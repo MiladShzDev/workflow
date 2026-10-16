@@ -1,5 +1,12 @@
 
 
+## 2026-10-16 — PR #302 terminal admission-state polling fix (NOT VALIDATED)
+
+- `desktop/lib/services/task_service.dart` now accepts `intelligence_proposed`, `clarify`, and `rejected` as known terminal statuses in both status-response validation and completion polling, matching outcomes already emitted by the backend TaskRunner.
+- Commit: `ba9423a19227249fb9ed4d0363c6d97506b710a4`. This is a narrow PR #302 slice; adaptive SSE cap changes and old bridge diagnostics were not ported. Existing main capture/payload bounds remain unchanged.
+- Tests, formatter, analyzer, build, and Desktop E2E were NOT run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
 ## 2026-10-16 — PR #304 Phase 28 acceptance contract and roadmap transferred (gated)
 
 - Ported the documentation-only `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and registered Phase 28 in `docs/roadmap/ROADMAP.md`; synchronized the canonical project context with the existing Phase 28 definition.
