@@ -22,6 +22,56 @@ class ProjectArtifactTests(unittest.TestCase):
             FileSystemManager(workspace),
         )
 
+    def test_registered_json_format_is_validated_at_registry_boundary(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            content = b'{"ok": true}'
+            (root / "result.json").write_bytes(content)
+            manager = self._manager(root)
+
+            artifact = manager.register(
+                "json-result",
+                "operation-1",
+                ProjectArtifactKind.SOURCE,
+                "result.json",
+            )
+
+            self.assertEqual(artifact.byte_size, len(content))
+            self.assertEqual(artifact.sha256, hashlib.sha256(content).hexdigest())
+            self.assertEqual(manager.get("json-result"), artifact)
+
+    def test_invalid_registered_json_is_not_registered(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "result.json").write_text("{invalid json", encoding="utf-8")
+            manager = self._manager(root)
+
+            with self.assertRaisesRegex(ValueError, "valid JSON"):
+                manager.register(
+                    "invalid-json",
+                    "operation-1",
+                    ProjectArtifactKind.SOURCE,
+                    "result.json",
+                )
+
+            self.assertEqual(manager.list(), ())
+
+    def test_binary_artifact_registration_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "bundle.zip").write_bytes(b"not a zip")
+            manager = self._manager(root)
+
+            with self.assertRaisesRegex(ValueError, "binary artifact registration"):
+                manager.register(
+                    "binary-artifact",
+                    "operation-1",
+                    ProjectArtifactKind.BINARY,
+                    "bundle.zip",
+                )
+
+            self.assertEqual(manager.list(), ())
+
     def test_registers_bounded_metadata_without_content(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
