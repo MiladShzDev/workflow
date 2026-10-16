@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 UI/TaskRunner reconciliation checkpoint
+
+The Desktop workspace refresh and Backend TaskRunner deltas were reviewed against live source and main. Workspace Explorer and WorkspaceService are identical; the main.dart refresh difference and TaskRunner lifecycle/semantic-admission changes need a more bounded contract before transfer. No code was ported in this pass and no validation commands were run. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
+
 ## 2026-10-16 — PR #302 bounded SSE review checkpoint
 
 PR #302 remains open/draft/unmerged. Current main already contains terminal task-status compatibility and bounded SSE completion for explicit `[DONE]`; adaptive 1–8 MiB capture and broader end-turn/status heuristics were not transferred due to capture-bound and request-scoped terminal-evidence risks. See `docs/history/BRANCH_MIGRATION_REGISTER.md`. No validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
