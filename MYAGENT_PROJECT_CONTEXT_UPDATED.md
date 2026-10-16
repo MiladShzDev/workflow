@@ -1,3 +1,13 @@
+## 2026-10-16 — Final branch-migration disposition recorded
+
+- Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` with the authoritative final migration disposition for current heads #298, #299, #300, #301, #302, #304 and #305.
+- Duplicate/already-present migration items are now closed for their exact reviewed source head; unchanged heads must not be re-reviewed or re-transferred absent a new concrete gap, changed contract, or source-head update. This closes migration bookkeeping only, not PRs or phase acceptance.
+- #301's bounded diagnostic subset remains the only partial port in this set; #299/#300/#304 are closed as already represented on main; #298/#302 remain blocked from whole-PR/partial transfer; #305's artifact-production slice remains a cohesive future batch.
+- No PR was merged/closed, no branch was created/deleted, and no code was changed. Static review/documentation only; no tests, formatter, analyzer, build, CI, link checker, or Desktop E2E were run.
+- Phase 25.7: OPEN / NOT ACCEPTED. Phase 26: BLOCKED. Phase 28: RESERVED / NOT ACTIVE. See the migration register for exact head SHAs and reopen triggers.
+
+---
+
 ## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
 
 - Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
