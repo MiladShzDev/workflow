@@ -644,3 +644,9 @@
 
 - Reviewed the remaining direct admitted-intent execution and explicit-provider fallback changes. They cross the semantic admission/execution boundary and Action validation; exception text logging is not proven free of sensitive content. No code was ported.
 - Static review only; no validation commands run. PR #298 remains open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+### 2026-10-16 — PR #305 artifact production seam follow-up
+
+- Provider alias/routing behavior is already represented on main; remaining diffs are non-functional. Main's Markdown/text extraction deliberately preserves fenced examples, unlike the PR's global fence unwrapping.
+- Artifact capability, output format contract, canonical Action execution, Workspace read-back and artifact metadata rollback remain a coupled implementation slice; no partial production code was transferred. No validation commands were run.
