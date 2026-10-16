@@ -1,3 +1,11 @@
+## 2026-10-16 — Live branch migration disposition
+
+Audited live PR metadata and compared #298, #302 and #305 against `main` `f10b70d8b913f288d1c790fafc692094f8b8d026`: respectively 207/505 (37 files), 593/505 (51 files; #302 is stacked on a non-main base), and 369/505 (65 files) ahead/behind. These are Git-history counts, not missing-capability counts. No open branch has its full intended scope proven transferred or superseded, so #298/#302/#305 remain open. No independent safe runtime slice was found in this pass; no runtime code changed. #307–#310 are merged for bounded scopes; older closed PR dispositions remain in the Migration Register. No branch refs deleted or force-updated.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Migration re-audit
 
 Re-audited live PRs #298, #302, and #305 against main `f116f2a8257134b4c495a2182062939b0aab24b1`. No additional runtime slice was transferred: #305's output-contract executor test assumes a secure Workspace read-back API not yet implemented on main, and transplanting the test or branch executor alone would be unsafe. #298, #302, and #305 remain open; #307–#310 are merged; older closed PR dispositions remain as recorded in the Migration Register. Validation NOT RUN.
