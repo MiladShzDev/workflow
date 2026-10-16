@@ -430,3 +430,12 @@ Every future migration entry must include source PR/branch/head SHA, source comm
 - Deferred-task cancellation remains coupled to RequestWorker cancellation, RequestStateManager terminal-state integrity, and late-result guards; no isolated backend hunk was accepted. The same PR’s network/SSE capture and semantic fallback changes remain a separate coupled transport/admission slice.
 - Outcome: no code port; no PR merged/closed; no branch deleted/created; no destructive Git operation. Static source inspection only. No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
 
+
+## 2026-10-16 — PR #301 safe SSE diagnostic subset port
+
+- Reviewed PR #301's exact two-file patch against current `main`. The 256 KiB capture-cap change was rejected: main intentionally retains its existing 1 MiB cap, and the PR's smaller value is not supported by evidence as a fix.
+- Ported only the bounded, content-free diagnostics subset to main: semantic-admission diagnostics now inspect the `semantic_sse` capture and its matching `semantic_sse_complete` flag (rather than reporting the unrelated latest-SSE fields), and diagnostic metadata includes `at_capture_limit`. Added a regression assertion for the new metadata field while preserving the existing 1 MiB cap expectation.
+- Commits: implementation `5a2986e6c37dad4b5d59c25df2bb3b5c4e97074b`; test `193c10fb5978ad19534c60554e53445eb1b5628a`.
+- Read-back verified on main: implementation blob `e5d7afbd6eca35e0b6852f766e818bb2b8a8ba28`; test blob `19a25636d7eafec404b37352615b3fbae3dbb7a9`.
+- Validation is static only. No tests, formatter, analyzer, build, CI, or Desktop E2E were run. The test assertion is added but NOT RUN. This does not establish Phase 25.7 acceptance; Phase 25.7 remains OPEN / NOT ACCEPTED, Phase 26 BLOCKED, and Phase 28 RESERVED / NOT ACTIVE.
+
