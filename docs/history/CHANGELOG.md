@@ -692,3 +692,9 @@
 - Rechecked live PR #302 and #305 heads. PR #302's remaining execution/verification and Desktop lifecycle edits are tightly coupled; no additional isolated safe hunk was transferred.
 - PR #305's remaining artifact-capability work spans the registry, output contract, production execution, canonical read-back/hash verification, metadata/rollback and tests. It was not copied as an incomplete slice; binary production remains fail-closed and Markdown fenced literals remain preserved.
 - Static review only; no validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — PR #299/#304 refresh-path and Phase 28 audit
+
+- PR #299's refresh test is already on main. Main also has the refresh-token flow plus stronger file-load generation/race handling than the older PR source; no overwrite or duplicate transfer was made.
+- PR #304's Phase 28 contract and definition are already present byte-identically on main. Phase 28 remains RESERVED / NOT ACTIVE.
+- Static review only; no validation commands were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED.
