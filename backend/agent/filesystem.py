@@ -1,3 +1,5 @@
+import ctypes
+import errno
 import os
 import hashlib
 import stat
@@ -353,6 +355,56 @@ class FileSystemManager:
         finally:
             os.close(parent_fd)
 
+    @staticmethod
+    def _rename_no_replace(source_name: str, destination_name: str, source_parent_fd: int, destination_parent_fd: int, destination: str) -> None:
+        """Rename without replacing an existing entry when the OS supports it atomically."""
+        if os.name == "posix" and hasattr(os, "O_DIRECTORY"):
+            try:
+                renameat2 = getattr(ctypes.CDLL(None, use_errno=True), "renameat2")
+            except (AttributeError, OSError):
+                renameat2 = None
+
+            if renameat2 is not None:
+                renameat2.argtypes = [
+                    ctypes.c_int,
+                    ctypes.c_char_p,
+                    ctypes.c_int,
+                    ctypes.c_char_p,
+                    ctypes.c_uint,
+                ]
+                renameat2.restype = ctypes.c_int
+                result = renameat2(
+                    source_parent_fd,
+                    os.fsencode(source_name),
+                    destination_parent_fd,
+                    os.fsencode(destination_name),
+                    1,  # Linux RENAME_NOREPLACE
+                )
+                if result == 0:
+                    return
+
+                error = ctypes.get_errno()
+                unsupported = {
+                    errno.ENOSYS,
+                    errno.EINVAL,
+                    getattr(errno, "EOPNOTSUPP", errno.ENOSYS),
+                    getattr(errno, "ENOTSUP", errno.ENOSYS),
+                }
+                if error == errno.EEXIST:
+                    raise FileExistsError(error, os.strerror(error), destination)
+                if error not in unsupported:
+                    raise OSError(error, os.strerror(error), destination)
+
+        # Portable fallback: preserves non-overwrite behavior for an already
+        # present target, but cannot close a concurrent check/rename race.
+        try:
+            os.stat(destination_name, dir_fd=destination_parent_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise FileExistsError(f"Destination already exists: {destination}")
+        os.rename(source_name, destination_name, src_dir_fd=source_parent_fd, dst_dir_fd=destination_parent_fd)
+
     def move_file(self, source: str, destination: str) -> None:
         source_path = self._resolve_safe_path(source)
         destination_path = self._resolve_safe_path(destination)
@@ -360,13 +412,13 @@ class FileSystemManager:
         destination_parent_fd = -1
         try:
             destination_parent_fd, destination_name = self._open_parent_directory(destination_path, create_missing=True)
-            try:
-                os.stat(destination_name, dir_fd=destination_parent_fd, follow_symlinks=False)
-            except FileNotFoundError:
-                pass
-            else:
-                raise FileExistsError(f"Destination already exists: {destination}")
-            os.rename(source_name, destination_name, src_dir_fd=source_parent_fd, dst_dir_fd=destination_parent_fd)
+            self._rename_no_replace(
+                source_name,
+                destination_name,
+                source_parent_fd,
+                destination_parent_fd,
+                destination,
+            )
         finally:
             os.close(source_parent_fd)
             if destination_parent_fd >= 0:
