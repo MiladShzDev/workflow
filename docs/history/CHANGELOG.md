@@ -543,3 +543,10 @@
 
 - Compared the current PR #298 source head (`7b14f04bcd34ea92fc9ab8302512925cdf448ea4`) with `main` for the Application Intent Integration and Execution Engine patches. Canonical execution-intent adaptation, existing-workspace routing, and the guarded ActionProtocol execution path are already present on `main`; no duplicate code was committed.
 - PR #298 remains open and Draft. This is migration bookkeeping only, not validation or acceptance. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-16 — PR #299 and #301 residual reconciliation
+
+- PR #299's workspace refresh-token behavior and regression test are already on main; the test file is byte-identical at the compared refs, and the current explorer contains additional evolved behavior that must not be overwritten by the older PR version. No duplicate code was copied.
+- PR #301's proposed 256 KiB SSE capture limit was rejected as stale because current main already uses a bounded 1 MiB capture cap, with 12 KiB chunks and a distinct 64 KiB WebKit/network payload limit. Its diagnostic patch targets an older bridge shape, so no partial diagnostic transplant was made.
+- Both PRs remain open/Draft/unmerged. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
