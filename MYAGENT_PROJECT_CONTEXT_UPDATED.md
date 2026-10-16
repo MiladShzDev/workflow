@@ -1,3 +1,12 @@
+## 2026-10-16 — Live branch migration disposition verified
+
+- Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `81add99b4100aff36d54a67b13396549abcad69d`; changelog commit `38b8ae3cf512452163ae93859600fbc1e12b6efc`.
+- Current comparison baseline before this documentation pass: `main` `f67c96331e2d5d04bf4091726f468d66e35b27e2`. #298/#302/#305 remain OPEN and incomplete (207/433, 593/433, 369/433 ahead/behind; 37/51/65 compared files). Counts are history divergence, not missing-capability counts.
+- #299/#300/#301/#304 remain CLOSED / UNMERGED; #306 remains CLOSED / MERGED into a non-main base. Their reviewed capabilities are present or superseded on main; source refs are preserved due to stacked-history dependencies. No remaining PR was safe to close.
+- No runtime code was changed because the remaining #305 artifact path needs a concurrency-safe transaction spanning validation, prior-state protection, read-back and artifact registration. No tests, formatter, analyzer, build, CI/GitHub Actions or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Migration audit refreshed against latest main
 
 - Current migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `76e2260caa97682a7110f41f49421d6cc322d1a0`; changelog entry commit `76129e73b4dab8124a08cb8bdbb003122f714da6`.
