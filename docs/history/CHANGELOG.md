@@ -680,3 +680,9 @@
 - Confirmed scheduler implementation and its regression tests are already byte-identical between the PR head and main; no duplicate code copied.
 - Deferred remaining planning correction, explicit-provider fallback, admitted-intent execution and semantic parameter changes because exception text may carry untrusted/user content and the changes cross admission, Action validation and Workspace verification boundaries.
 - PR #298 remains open/Draft/unmerged and currently non-mergeable. Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+### 2026-10-16 — PR #300/#301 semantic bridge residual audit
+
+- Confirmed PR #300's semantic NLU operations and related regression-test path already exist on main; no duplicate copy was needed.
+- Deferred native WebKit diagnostic logging because serialized exception details are not proven free of sensitive content. PR #301's 256 KiB capture cap is lower than main's existing 1 MiB limit and was not adopted.
+- PR #300 and #301 remain open/Draft/unmerged. Static review only; no validation commands run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
