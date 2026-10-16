@@ -1,3 +1,12 @@
+## 2026-10-16 — Final branch migration dispositions recorded
+
+- Finalized the per-PR disposition matrix in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `cc4dfb2f1d4b016da2cc64f347b7f425a4e57ebb`) using live PR metadata and audit baseline `281cbe30f020712b231bf69673880bae8963dd99`.
+- #298/#302/#305 remain open because cross-cutting execution/admission, request-lifecycle/transport and artifact-transaction capabilities are not fully reconciled. Current compare counts: #298 207 ahead / 415 behind (37 files); #302 593 / 415 (51 files); #305 369 / 415 (65 files).
+- #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed and its bounded response-acceptance capability is represented on `main`; this is not a claim that every historical commit from its branch was merged.
+- No source branch refs deleted; no whole-branch merge or runtime-code port performed in this audit. Static PR/diff/document inspection and read-back only. No tests, formatters, analyzers, builds, CI or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Safe-port audit: artifact transaction gap confirmed
 
 - Compared live open PR heads against main snapshot `4d6ef4373410c32b01d43f43d3ce747a5a693f0b`: #298 207 ahead / 412 behind (37 files), #302 593 / 412 (51 files), #305 369 / 412 (65 files).
