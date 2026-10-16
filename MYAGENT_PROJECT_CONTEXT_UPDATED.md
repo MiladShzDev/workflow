@@ -1,3 +1,13 @@
+## 2026-10-16 — Closed-PR capability disposition review
+
+- Migration Register updated in commit `3d68b7ca876c560a252b8c3c38edcbfcc8fd1229`; changelog commit `fa09dfa78a7102ca6eee62d205d52801342d17e8`. Both were read back from GitHub.
+- #299 capability is superseded by current main; its refresh regression test is already identical. #304 Phase 28 definition/acceptance contract files are already identical to main. These PRs were already CLOSED / UNMERGED; no merge is implied.
+- #300/#301 remain closed with their capabilities superseded/present as recorded; #306 remains closed/merged into #305, not main. #298/#302/#305 remain OPEN due incomplete cross-layer scope.
+- Branch refs were not deleted because no branch-ref deletion action is available in this session and stacked dependencies must be protected. No runtime code changed; validation commands NOT RUN.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — File-level branch reconciliation
 
 - File-level exact matches were verified against live GitHub content and recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `42e70cb14b5bd5e80a8fe67e1e78053c9c47ddea`; changelog commit `9a40bfe4444297183af8db8c54147dc0027b9697`. Both were read back.
