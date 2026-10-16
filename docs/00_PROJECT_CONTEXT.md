@@ -932,3 +932,9 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - PR #302's terminal admission statuses and explicit SSE `[DONE]` detection are already represented on main; the current capture remains bounded at 1 MiB. No duplicate or lifecycle-coupled source hunk was copied.
 - Adaptive capture/terminal heuristics and cancellation-reason changes remain deferred pending request-generation, cancellation, late-result and consumer-compatibility evidence. No code was transferred in this pass.
 - Static review only; no tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298 scheduler/planning residual audit
+
+- The scheduler checkpoint/resume implementation and regression tests are already byte-identical on main and PR #298's source head; no duplicate transfer was needed.
+- Remaining provider-planning recovery, explicit-provider fallback, admitted-intent execution and semantic content/path normalization remain deferred due to potential exception-content exposure and cross-boundary admission/execution/Workspace dependencies.
+- Static review only; no tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
