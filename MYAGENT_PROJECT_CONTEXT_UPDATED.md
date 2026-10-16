@@ -1,3 +1,12 @@
+## 2026-10-16 — Fresh migration audit: remaining heads are not safe to close
+
+- Rechecked the current PR heads against `main`. #298 (`7b14f04bcd34ea92fc9ab8302512925cdf448ea4`), #302 (`b37533d2c4a7930f6d138ddc7c150f63105609d7`) and #305 (`0a24773588e9f27931ad4626ae06b675a9392592`) still contain coupled behavior not fully represented on `main`; none was merged or closed.
+- #299, #300, #301 and #304 remain closed unmerged. Source branch refs were preserved.
+- The exact compare evidence and transfer decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`. Static inspection only; no tests, formatter, analyzer, build, CI or Desktop E2E were run.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Closed superseded SSE cap PR #301
 
 - Closed PR #301 without merging: its proposed 256 KiB capture cap is rejected in favor of the existing finite 1 MiB cap on `main`; its safe content-free diagnostics subset was already ported separately.
