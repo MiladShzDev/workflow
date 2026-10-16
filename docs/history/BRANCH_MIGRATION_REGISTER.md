@@ -1398,3 +1398,34 @@ This pass inspected live main blobs against the current heads of #302 and #305 a
 ### Final action after this pass
 
 No runtime code changed: the candidate capabilities above were already present on main, often in a stricter or more complete form. Keep #298, #302 and #305 open. No branch refs were deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7: OPEN / NOT ACCEPTED; Phase 26: BLOCKED; Phase 28: RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Live branch compare refresh: execution-response and provider/SSE branches (NOT VALIDATED)
+
+Live comparison baseline: `main` `746c578467a4f115a6b62ffcfdf405f010a300be`. These are Git-history comparisons, not capability counts. Relevant live compare results:
+
+| Branch | Ahead / behind main | Changed files | Classification / action |
+|---|---:|---:|---|
+| `fix/execution-response-contract-2026-10-15` | 367 / 611 | 65 | DIVERGED / NO WHOLE-BRANCH PORT; overlaps artifact, provider-planning, execution, semantic and Desktop changes. |
+| `fix/execution-response-envelope-regression-2026-10-16` | 371 / 611 | 65 | DIVERGED / NO WHOLE-BRANCH PORT; same broad cross-layer footprint as the contract branch, not an isolated envelope-only diff. |
+| `fix/execution-response-success-contract` | 2 / 3408 | 2 | REVIEWED FILES; test file is byte-identical to main; branch execution engine is an older, substantially different implementation. NO-PORT without a contract-aligned isolated hunk. |
+| `fix/provider-definition-api-tests` | 0 / 3486 | 0 | No branch-only commits relative to main; SUPERSEDED/ANCESTOR CONTENT, no transplant. |
+| `fix/provider-planning-json-only-response` | 0 / 609 | 0 | No branch-only commits relative to main; SUPERSEDED/ANCESTOR CONTENT, no transplant. |
+| `fix/provider-bridge-preserve-provider-failure-reason` | 0 / 608 | 0 | No branch-only commits relative to main; SUPERSEDED/ANCESTOR CONTENT, no transplant. |
+| `fix/phase25-7-semantic-sse-capture-limit` | 105 / 611 | 28 | DIVERGED / REVIEW REQUIRED; overlaps semantic admission, execution and Desktop bridge. Do not cherry-pick as a whole. |
+| `fix/phase25-7-semantic-sse-capture-main` | 0 / 1157 | 0 | No branch-only commits relative to main; no transplant. |
+| `fix/provider-capability-alias-routing-2026-10-15` | 369 / 611 | 65 | DIVERGED; alias routing and artifact/planning paths are already present on main per source inspection; no wholesale port. |
+| `fix/semantic-admission-verification-operations` | 103 / 611 | 28 | DIVERGED / stacked base for PR #302; lifecycle and semantic code is coupled. Keep base relationship intact. |
+| `fix/existing-workspace-task-admission` (PR #298 head) | 207 / 611 | 37 | DIVERGED; scoped intent/admission and scheduler behavior are documented as present on main; full PR scope remains unresolved. |
+| `fix/adaptive-chatgpt-sse-capture` (PR #302 head) | 593 / 611 | 51 | DIVERGED / STACKED; bounded cancellation and terminal semantic fallback slices are on main; adaptive capture and broader lifecycle/freshness/E2E remain unaccepted. |
+
+PR search still returns #298, #302 and #305 in the open-PR set. The latest available search result does not expose a fresh structured `merged` boolean for each PR, so this entry does not infer merge state from a merge SHA. No PR was closed, no branch ref was moved or deleted, and no runtime code was changed in this compare-only audit.
+
+### Contract/evidence disposition
+
+- Main's root project context and Provider Contract retain the required canonical `LLM Output → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace` boundary and the explicit PARTIAL status for artifact production.
+- The current main `backend/agent/execution/execution_engine.py` includes current routing/capability-profile, semantic-intent and workspace-verification integration absent from the older `fix/execution-response-success-contract` version. Its paired `test_execution_engine_action_results_contract.py` is identical to main (blob `59451ac8a0cf6bfa15793dae81238f2b7c806e1c`), so that branch does not provide a unique test slice to port.
+- Artifact production remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: transaction-safe Workspace publication, concurrency-aware expected-prior-state protection/rollback, and automatic ArtifactManager registration after verified production/generic read-back remain open. Do not change the canonical Batch 25.8 naming to fit the branch's artifact label.
+- Phase status unchanged: Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
