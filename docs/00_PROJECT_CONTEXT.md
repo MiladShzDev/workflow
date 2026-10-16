@@ -1,3 +1,11 @@
+## Phase 28 — Product Capability Correctness, Request Fidelity & Project Creation Acceptance
+
+**Status: RESERVED / NOT ACTIVE.** Tracking issue: [#303](https://github.com/MiladShzDev/workflow/issues/303). Contract: `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`. Definition: `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
+
+This is planning-only. It defines evidence-based coverage for supported request classes, project creation/modification, artifact read-back, durable lifecycle, failure/security behavior and independent Desktop visibility. It does not claim general correctness or replace Phase 25.7 acceptance. Activation remains gated on Phase 25 accepted and merged, Phase 26 complete, and Phase 27 complete.
+
+---
+
 ## 2026-10-16 — Workspace visibility verification transferred (validation pending)
 
 - PR #302 Workspace Visibility Verification is now wired across Backend verifier/API/ExecutionEngine and Desktop WorkspaceService/Workspace Explorer/main request lifecycle. It requires request-correlated rendered-row evidence for every expected path and fails closed after a 25-second timeout; exact file-content read-back remains independent.
