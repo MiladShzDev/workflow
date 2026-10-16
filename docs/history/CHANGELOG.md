@@ -1,3 +1,12 @@
+## 2026-10-16 — Live migration status rechecked against current main
+
+- Rechecked live PR metadata and refreshed the authoritative branch matrix in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `81add99b4100aff36d54a67b13396549abcad69d`). Audit-start main was `f67c96331e2d5d04bf4091726f468d66e35b27e2`; #298 is 207 ahead / 433 behind (37 files), #302 593 / 433 (51), and #305 369 / 433 (65). These counts reflect divergent history, not missing capabilities.
+- #299/#300/#301/#304 are closed unmerged; #306 is closed and merged into #305's non-main base. Their reviewed capability scopes are present or explicitly superseded on main. Source refs remain preserved because of stacked-history dependencies.
+- #298/#302/#305 remain open; no open PR is fully reconciled. #305 still needs one concurrency-safe boundary across format validation, prior-state protection, read-back and artifact registration; no unsafe partial port was made.
+- No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Migration audit refreshed against latest main
 
 - Rechecked live PR state and compare metadata against `main` `3879b712525d5a9135d4addf4b6919b0df48c2b5`; current migration register commit: `76e2260caa97682a7110f41f49421d6cc322d1a0`.
