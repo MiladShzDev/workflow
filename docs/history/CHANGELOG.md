@@ -1,3 +1,15 @@
+## 2026-10-16 — Centralized registered-format checks at ArtifactManager
+
+- Moved registered text-format validation into `ArtifactManager.register`, so direct lifecycle registration inherits the same checks. The registry reads actual Workspace text, validates the registered format, and compares actual byte size and SHA-256 before storing metadata.
+- `SoftwareFactoryArtifactBoundary` now delegates format checks to ArtifactManager, avoiding a second validator path. Binary artifact registration fails closed for both binary artifact kind and registered binary extensions; unknown legacy extensions remain compatible without format-validity claims.
+- Added ADR-046 and regression tests for valid JSON registration, invalid JSON rejection, binary-kind rejection, and ZIP-format rejection.
+- Artifact production remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: mutation/read-back/registration is not transactional, production execution does not automatically register verified output, and safe rollback/concurrency protection remain missing.
+- Commits: `1a48e5552600e3af90a65fc6a6c9dfc2e6c780cc`, `4600c96422046d651646d930fcf3ae826b4ce50b`, `07cb098c86ed0efed5e52c091d1665df695c055f`, `c97fe8fb1b3b87d6cad304fbed47312e61546f6b`, `52521b16230ce92bd1dccf0047e1b48786cd6030`, ADR `ba76e614f171d758bf86c9d044dc99fa7fa8f528`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Generic-composition registered artifact validation and read-back
 
 - Wired registered text-format validation into `TaskOutputContractExecutor`: explicit/inferred format resolution, fail-closed binary rejection, candidate validation before canonical Action execution, and exact Workspace read-back checks for content, byte size, SHA-256 and format.
