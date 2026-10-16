@@ -1,3 +1,15 @@
+## 2026-10-16 — Partial artifact-format validation and Workspace read-back
+
+- Added optional `TaskOutputContract.format_id` with normalized syntax validation.
+- Production provider-task execution now validates known registered text formats before canonical Action mutation and verifies exact Workspace read-back content, byte size, SHA-256, and format using the shared `FileSystemManager`.
+- Added regression coverage for format ID handling and rejecting malformed registered JSON before Action execution. Tests were NOT RUN.
+- This is an incomplete Phase 25.8 capability: read-back failure can occur after mutation, rollback/concurrent prior-state protection is absent, verified artifacts are not yet registered with `ArtifactManager`, and generic-composition execution has not been wired to this path. Batch 25.8 remains NOT ACCEPTED.
+- Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Follow-up source-level migration audit
 
 Recompared open PRs #298/#302/#305 against main `891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b`: 207/508, 593/508, and 369/508 commits ahead/behind, respectively (history divergence, not missing-feature counts). Shared `backend/agent/actions/executor.py` is blob-identical across main and all three branches. Planner and execution-engine code still diverges; main has defensive provider capability handling and privacy-safe correction diagnostics. #305's output-contract executor needs a complete secure Workspace read-back/publication/rollback boundary, so it was not transplanted alone. No runtime code changed; #298/#302/#305 remain open. No branch refs deleted. See the Migration Register for per-branch disposition.
