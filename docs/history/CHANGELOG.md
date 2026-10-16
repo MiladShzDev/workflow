@@ -1,8 +1,8 @@
-## 2026-10-16 — Move destination collision handling (tests NOT RUN)
+## 2026-10-16 — Atomic no-replace move where supported (tests NOT RUN)
 
-- `FileSystemManager.move_file` now checks the destination entry through its opened parent-directory descriptor and raises `FileExistsError` when a destination already exists, rather than silently replacing an existing file or directory.
-- Added regression tests for existing file and directory destinations; both assert that the source remains intact and the destination is not overwritten. The descriptor-based existence check and subsequent rename are not a portable atomic no-replace primitive, so a concurrent destination-creation race is not claimed to be eliminated.
-- Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+- `FileSystemManager.move_file` uses Linux `renameat2(RENAME_NOREPLACE)` through libc when available, making destination collision rejection atomic for files and directories on supporting filesystems.
+- Where the primitive is unavailable or unsupported, the descriptor-relative check-then-rename fallback rejects existing targets but cannot eliminate a concurrent destination-creation race.
+- Added regression coverage for fallback behavior alongside existing file/directory collision cases. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
 
 ## 2026-10-16 — Atomic write-file replacement (tests NOT RUN)
 
