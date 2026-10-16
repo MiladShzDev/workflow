@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.filesystem import FileSystemManager
 from agent.workspace import WorkspaceManager
@@ -19,6 +20,19 @@ class FileSystemManagementTests(unittest.TestCase):
             filesystem = self._filesystem(root)
             filesystem.create_file("hello.txt", "MYAGENT E2E PASS")
             self.assertEqual((root / "hello.txt").read_text(encoding="utf-8"), "MYAGENT E2E PASS")
+
+    def test_create_file_write_failure_does_not_publish_partial_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "workspace"
+            root.mkdir()
+            filesystem = self._filesystem(root)
+
+            with patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")):
+                with self.assertRaises(OSError):
+                    filesystem.create_file("partial.txt", "content that must not appear")
+
+            self.assertFalse((root / "partial.txt").exists())
+            self.assertEqual(list(root.iterdir()), [])
 
     def test_create_file_rejects_existing_path_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temp_dir:
