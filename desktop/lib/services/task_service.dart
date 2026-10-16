@@ -35,6 +35,18 @@ class TaskService {
     'completed',
     'failed',
     'cancelled',
+    'intelligence_proposed',
+    'clarify',
+    'rejected',
+  };
+
+  static const Set<String> _terminalStatuses = <String>{
+    'completed',
+    'failed',
+    'cancelled',
+    'intelligence_proposed',
+    'clarify',
+    'rejected',
   };
 
   static http.Client _client = http.Client();
@@ -220,10 +232,7 @@ class TaskService {
         last = status;
         onUpdate?.call(status);
         final state = status['status'];
-        if (state is String &&
-            (state == 'completed' ||
-                state == 'failed' ||
-                state == 'cancelled')) {
+        if (state is String && _terminalStatuses.contains(state)) {
           return status;
         }
       }
