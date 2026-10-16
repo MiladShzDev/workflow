@@ -1,3 +1,12 @@
+## 2026-10-16 — Continued safe branch migration review
+
+- Recompared open migration heads against the audit-start `main` snapshot `41c5b339ee62f88013734512b1ae63100680d015`: #298 207 ahead / 409 behind (37 files); #302 593 / 409 (51 files); #305 369 / 409 (65 files). Counts describe diverged history, not missing capabilities by themselves.
+- Static source review confirms existing-workspace admission (#298), workspace visibility verification (#302), capability alias matching and extension-aware document extraction (#305) already have implementations on `main`. Remaining #302 lifecycle/capture changes are coupled; #305's artifact capability registry is not connected to the production output/read-back path. No isolated dependency-complete code slice was safe to port in this pass.
+- #298/#302/#305 remain open; #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes; #306 remains closed/merged into a non-main base with its bounded response gate separately on `main`. No source refs deleted.
+- Register commit: `d508424cf0d78f7dd9ea605a49296e0ffcfaf9e6`. Static comparison/read-back only; no tests, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final live-head reconciliation for branch migration
 
 - Refreshed the authoritative `docs/history/BRANCH_MIGRATION_REGISTER.md` against current GitHub PR metadata and the audit-start `main` snapshot `292c2b30e716f1b3346df7541a2df59843fe8f86`.
