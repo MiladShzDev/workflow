@@ -1129,3 +1129,25 @@ Against the audit baseline above, live compare results are DIVERGED: #298 = 207 
 - No currently open PR has its entire intended capability scope proven transferred or formally superseded. Therefore no open PR qualifies for closure in this audit. No remote branch ref was deleted; branch-ref deletion is unavailable through the current connector.
 
 No runtime code was changed during this refresh because the remaining candidate changes depend on coupled runtime contracts and, for #305, a transaction-safety boundary that is not yet proven. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7: OPEN / NOT ACCEPTED; Phase 26: BLOCKED; Phase 28: RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Additional capability-level verification (NOT VALIDATED)
+
+This pass inspected live main blobs against the current heads of #302 and #305 after the preceding register refresh. It found additional capability overlap, but no complete open branch qualifies for closure.
+
+### #305 — Markdown/plain-text artifact generation is already present on main
+
+- backend/agent/execution/coding_task_decomposer.py: main blob 3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d; #305 head blob 91e1e6bc623ecb6128009f5b39bb151ce363d079. Main contains the Markdown-specific prompt, plain-text prompt, Markdown heading/list extraction and requested bullet-count checks. Main additionally preserves fenced examples for .md/.txt documents, so the branch version is not a safer replacement.
+- backend/tests/test_coding_task_decomposer.py: main blob 3dfa677be8f30e7f9699adc35897e4b8b829a1cc; #305 head blob ed8865238f5903725048a2c38a6e16572f71625b. Main includes the Markdown/plain-text tests and extra fenced-code/literal-content regressions.
+- backend/tests/test_artifact_capability_registry.py is exact-blob identical between main and #305 head: f9871961095d3284fb7f2e66d7e467a23f23d3f4.
+- Scoped disposition: provider response-to-Markdown/plain-text prompt and extraction behavior, plus the artifact registry test file, are transferred/superseded by current main content. This does not close #305: software_factory_artifact.py and task_output_contract_executor.py still materially diverge, and the branch's publication/registration/rollback transaction remains unproven.
+
+### #302 — terminal SSE handling is present; adaptive memory-scaled capture is not
+
+- Main desktop/lib/services/webview_bridge_service.dart blob ba6b6d06d831d38b45fccb741c4241ceacc0c1bc has terminal [DONE] handling, a finite chatGPTSseCaptureByteLimit = 1024 * 1024, and at_capture_limit / terminal_marker_seen diagnostics. The branch bridge blob is 6d0e6ca53441da015650575c98fffc6e22eda52e; it includes deviceMemory-scaled bounds but lacks main's at_capture_limit marker.
+- Main desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart blob 19a25636d7eafec404b37352615b3fbae3dbb7a9; #302 head blob 4c78c90e742d66ca6caf343f6be201b11feeaf2d. Main contains terminal and capture-limit coverage. The branch's adaptive scaling is not transplanted because main deliberately retains a fixed 1 MiB bound; do not infer that device-memory scaling or every branch lifecycle change has transferred.
+- Scoped disposition: terminal-marker handling and capture-limit diagnostics/tests are present on main. Adaptive deviceMemory scaling is not adopted. #302 remains partially migrated/unresolved due to the rest of its coupled lifecycle, fallback, verifier and bridge changes and its stacked non-main base.
+
+### Final action after this pass
+
+No runtime code changed: the candidate capabilities above were already present on main, often in a stricter or more complete form. Keep #298, #302 and #305 open. No branch refs were deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7: OPEN / NOT ACCEPTED; Phase 26: BLOCKED; Phase 28: RESERVED / NOT ACTIVE.
