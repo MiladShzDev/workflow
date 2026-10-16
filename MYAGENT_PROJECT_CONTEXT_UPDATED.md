@@ -1,3 +1,11 @@
+## 2026-10-16 — PR #304 Phase 28 acceptance contract and roadmap transferred (gated)
+
+- Added the source contract `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and registered Phase 28 in `docs/roadmap/ROADMAP.md`; the definition file was already present on `main`.
+- Source PR #304 branch `phase28-product-capability-correctness-acceptance`, head `a8d20e0de93765b55f1e00a144659ac84ed1549d`. Target contract commit `5e9e72844334cbbb1a002c27c68305a5e0cfd2cf`; roadmap commit `93b01b6349a53e29c1e645706878c30b13db95c7`.
+- Documentation/planning only. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 28 remains RESERVED / NOT ACTIVE; Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED.
+
+---
+
 ## 2026-10-16 — PR #302 workspace API scoped directory listing (validation pending)
 
 - `backend/api/workspace.py` now accepts an optional workspace-relative `path` on `GET /api/v1/workspace/scan`, defaulting to `.`. Delegation remains through the existing secure `filesystem.scan(path)` implementation; path containment and symlink protections remain in that boundary.
