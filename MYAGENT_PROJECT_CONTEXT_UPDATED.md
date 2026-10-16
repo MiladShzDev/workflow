@@ -1897,3 +1897,10 @@ Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows rep
 
 - Rechecked open Draft PR #300 at source head `18da74cae6436f1a354657f6683b8abc7e91a390`. The remaining semantic resolver diagnostics, provider failure metadata, verification-operation vocabulary, regression test, and bounded WebView native-error logging are already present on `main`; no additional code change was warranted.
 - PR #300 remains open/Draft/unmerged. This comparison does not establish validation. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 artifact-capability cluster safely deferred
+
+- Reconciled PR #305 at source head `0a24773588e9f27931ad4626ae06b675a9392592` against main. Previously ported routing aliases, Markdown/plain-text extraction, defensive routing/provider diagnostics and bounded provider-planning correction are already present; no duplicate changes were copied.
+- The remaining Batch 25.8 artifact-capability registry is coupled to output contract fields, production execution, secure Workspace read-back, ArtifactManager registration/rollback and tests. Because the registry module is not on main, this cluster was deferred rather than partially transferred. Binary production remains fail-closed pending canonical binary read-back.
+- No tests, formatter, analyzer, build, or Desktop E2E were run. PR #305 remains open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
