@@ -59,7 +59,7 @@ class ProjectArtifactTests(unittest.TestCase):
     def test_binary_artifact_registration_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            (root / "bundle.zip").write_bytes(b"not a zip")
+            (root / "bundle.bin").write_bytes(b"opaque binary")
             manager = self._manager(root)
 
             with self.assertRaisesRegex(ValueError, "binary artifact registration"):
@@ -67,6 +67,22 @@ class ProjectArtifactTests(unittest.TestCase):
                     "binary-artifact",
                     "operation-1",
                     ProjectArtifactKind.BINARY,
+                    "bundle.bin",
+                )
+
+            self.assertEqual(manager.list(), ())
+
+    def test_registered_binary_format_is_rejected_even_for_source_kind(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "bundle.zip").write_bytes(b"not a zip")
+            manager = self._manager(root)
+
+            with self.assertRaisesRegex(ValueError, "binary artifact registration"):
+                manager.register(
+                    "zip-artifact",
+                    "operation-1",
+                    ProjectArtifactKind.SOURCE,
                     "bundle.zip",
                 )
 
