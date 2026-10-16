@@ -90,6 +90,47 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         response = ProviderProjectPlanningAdapter.normalize_response(payload or _payload())
         return ProviderProjectPlanningAdapter()._materialize(_request(), response)
 
+    def test_output_contract_preserves_explicit_artifact_format(self):
+        payload = _payload(
+            output_contracts=[
+                {
+                    "task_id": "task-1",
+                    "relative_path": "reports/result.json",
+                    "mode": "create_file",
+                    "format_id": "JSON",
+                },
+                {
+                    "task_id": "task-2",
+                    "relative_path": "README.md",
+                    "mode": "replace_file",
+                },
+            ]
+        )
+
+        response = ProviderProjectPlanningAdapter.normalize_response(payload)
+
+        self.assertEqual(response.output_contracts.resolve("task-1").format_id, "json")
+
+    def test_output_contract_rejects_invalid_explicit_artifact_format(self):
+        payload = _payload(
+            output_contracts=[
+                {
+                    "task_id": "task-1",
+                    "relative_path": "reports/result.json",
+                    "mode": "create_file",
+                    "format_id": "../json",
+                },
+                {
+                    "task_id": "task-2",
+                    "relative_path": "README.md",
+                    "mode": "replace_file",
+                },
+            ]
+        )
+
+        with self.assertRaisesRegex(ValueError, "format_id has invalid syntax"):
+            ProviderProjectPlanningAdapter.normalize_response(payload)
+
     def test_normalizes_and_materializes_existing_planning_authorities(self):
         validated = self._validated()
         self.assertEqual(validated.plan.plan_id, "plan-1")
@@ -475,6 +516,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertNotIn("|", prompt["required_shape"]["output_contracts"][0]["mode"])
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["section"])
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["symbol"])
+        self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["format_id"])
         self.assertEqual(transport.request_id, "request-1")
 
     def test_provider_transport_is_non_mutating_boundary(self):
