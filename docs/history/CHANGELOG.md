@@ -1,3 +1,12 @@
+## 2026-10-16 — Branch capability transfer reconciliation
+
+- Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `b3e98711f09e0478c3103232076c95dd88518823`) after checking live PR metadata and reading current `main` source files.
+- Confirmed the reviewed capability scopes for #299 (Desktop workspace refresh), #300 (semantic verification admission and bounded failure diagnostics), #301 (interaction-aware capture diagnostics; its 256 KiB cap is superseded by the current 1 MiB bound), #304 (Phase 28 documentation only), and #306 (canonical execution-response envelope gate) are already represented or explicitly superseded on `main`. These PRs were already closed; source refs are retained.
+- #298 remains open (207 ahead / 424 behind; 37 compared files), #302 remains open (593 / 424; 51), and #305 remains open (369 / 424; 65). Their outstanding changes are still coupled or unsafe to port unchanged; see the Migration Register for exact blockers.
+- No additional PR was closed and no source ref was deleted. This was static source/metadata reconciliation; no tests, formatter, analyzer, build, CI or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Fresh live-head branch migration audit
 
 - Refreshed `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `b7063b9c97f650893d750038e03877f3ba009c24`) with current live PR states and compare counts: #298 207 ahead / 421 behind (37 compared files), #302 593 / 421 (51), #305 369 / 421 (65). These are divergent-history counts, not missing-capability counts.
