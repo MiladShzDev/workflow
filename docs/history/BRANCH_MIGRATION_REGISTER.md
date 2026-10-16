@@ -1,3 +1,21 @@
+## 2026-10-16 — Fresh live comparison and closure decision
+
+Audit baseline: `main` `e83a3d240cc3157b32d278bcc7ce915b61b46988`. Live PR states and file-level comparisons were refreshed against this snapshot.
+
+| PR | Live status | Current compare against main | Decision |
+|---|---|---|---|
+| #298 `fix/existing-workspace-task-admission` | OPEN, unmerged, non-mergeable | DIVERGED; 207 ahead / 475 behind; 37 files | KEEP OPEN. Scheduler implementation and tests are exact matches on main; the remaining planning, execution, application-intent, semantic and Desktop bridge changes are coupled. No new dependency-complete runtime slice was proven safe. |
+| #302 `fix/adaptive-chatgpt-sse-capture` | OPEN, unmerged; stacked on a non-main base | DIVERGED; 593 ahead / 475 behind; 51 files | KEEP OPEN. WebKit recovery and visibility-verifier regression coverage already transferred via #307/#308. Remaining SSE capture, deferred-task cancellation/diagnostics, request lifecycle and bridge changes are interdependent; no additional slice was merged. |
+| #305 `fix/provider-capability-alias-routing-2026-10-15` | OPEN, unmerged, non-mergeable | DIVERGED; 369 ahead / 475 behind; 65 files | KEEP OPEN. Artifact capability registry and its tests are exact matches on main. Production publication/read-back/ArtifactManager registration still lacks a proven concurrency-safe transaction. No further safe slice was merged. |
+| #307 | CLOSED / MERGED | WebKit process-recovery slice | Keep closed. |
+| #308 | CLOSED / MERGED | Visibility-verifier regression tests | Keep closed. |
+
+The ahead/behind figures are history divergence, not missing-capability counts. Rechecked exact matches: #298 scheduler implementation/test and #305 artifact registry/test already match main; do not copy them again. A #302 deferred TaskRunner diagnostics/cancellation transplant was rejected for this pass because its behavior depends on broader request lifecycle state; moving only its tests would test behavior absent from main. No entire capability scope of #298, #302 or #305 is proven transferred or superseded, so none is eligible for closure.
+
+No runtime code was changed in this pass. Closed PRs #299/#300/#301/#304/#306 remain closed as previously recorded. No branch ref was deleted or force-updated; this connector does not expose branch-ref deletion. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final disposition after latest safe-slice review (NOT VALIDATED)
 
 Audit baseline: `main` `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`.
