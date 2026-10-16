@@ -1,3 +1,13 @@
+## 2026-10-16 — Fresh live branch migration audit
+
+- Authoritative migration register refreshed at `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b7063b9c97f650893d750038e03877f3ba009c24`; changelog commit `8f9123d00256d4cf84e4c8b9f6ef81a25d663a06`.
+- Current open heads remain #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` (207 ahead / 421 behind; 37 compared files), #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7` (593 / 421; 51), and #305 `0a24773588e9f27931ad4626ae06b675a9392592` (369 / 421; 65). Compare counts describe divergent history, not missing capability.
+- #298 and #302 retain coupled execution/lifecycle/transport changes. #305's alias routing and Markdown/plain-text extraction are represented on `main`, but its artifact registry/format-aware read-back integration is not complete there; its candidate executor can fail after mutation without rollback. Keep all three PRs open.
+- #306 is complete for its reviewed bounded execution-response gate, regression cases and Desktop contract on `main`; the PR is already closed/merged into #305's non-main base. #299/#300/#301/#304 remain closed unmerged for their reviewed scopes. Source refs preserved; none deleted.
+- No runtime changes, tests, formatters, analyzers, builds, CI or Desktop E2E in this pass. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch migration status
 
 - Latest live-head migration decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `48ee59a7e9d60972d7a3cf63f83264f1fc8f54a4`); changelog checkpoint `c9e3c8e8c1ecdbf005051ac7e60de0497da6fa05`.
