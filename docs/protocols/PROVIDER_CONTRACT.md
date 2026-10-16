@@ -43,3 +43,14 @@ Provider selection باید policy-driven باشد و fan-out ناخواسته �
 
 ## Desktop ProviderService Boundary
 ProviderService queue and polling responses must be validated fail-closed, including exact boolean success and request identity. A rejected or mismatched response must never enter polling or terminal-state handling.
+
+
+## Registered Artifact Production — Current Partial Implementation
+
+For provider-backed Tasks with a `TaskOutputContract`, the production path may declare a `format_id` or infer a registered format from the destination extension. A known registered format must be validated before the canonical Action is executed. Provider output remains untrusted and must pass `ActionProtocol → ActionValidator → ActionExecutor`; a successful provider response alone is not artifact evidence.
+
+For registered text formats, production execution verifies Workspace read-back after Action success: exact content equality, byte size, SHA-256, and format validity must match the produced candidate. Read-back uses the shared secure `FileSystemManager`; Action success alone is not reported as sufficient artifact proof.
+
+**Implementation status: PARTIAL / NOT VALIDATED.** This post-mutation read-back check does not yet make publication transactional: if read-back or later registration fails, the Workspace mutation may already exist. Concurrency-safe prior-state protection, safe rollback/reconciliation, and `ArtifactManager` registration after verified read-back remain required. The generic-composition `TaskOutputContractExecutor` path is not yet wired to the same checks. Binary artifact production is not supported by this text-only production path. Do not treat registered format validation as a claim that arbitrary formats can be produced.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
