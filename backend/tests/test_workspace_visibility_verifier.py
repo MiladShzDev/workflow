@@ -46,3 +46,48 @@ def test_visibility_evidence_rejects_unexpected_path():
         verifier.submit_evidence("req-4", challenge["token"], ["folder/file.txt"])
         assert (await waiting)["success"] is True
     asyncio.run(scenario())
+
+
+
+def test_visibility_evidence_cannot_be_reused_after_verification_completes():
+    async def scenario():
+        verifier = WorkspaceVisibilityVerifier(timeout_seconds=1)
+        waiting = asyncio.create_task(verifier.verify("req-5", ["folder/file.txt"]))
+        await asyncio.sleep(0)
+        challenge = verifier.get_challenge("req-5")
+        assert challenge is not None
+
+        verified = verifier.submit_evidence(
+            "req-5", challenge["token"], ["folder/file.txt"]
+        )
+        assert verified["status"] == "verified"
+        assert (await waiting)["status"] == "verified"
+
+        duplicate = verifier.submit_evidence(
+            "req-5", challenge["token"], ["folder/file.txt"]
+        )
+        assert duplicate["success"] is False
+        assert duplicate["status"] == "already_complete"
+        assert duplicate["reason"] == "evidence_already_consumed"
+
+    asyncio.run(scenario())
+
+
+def test_visibility_verifier_bounds_expected_path_count_and_requires_a_list():
+    async def scenario():
+        verifier = WorkspaceVisibilityVerifier(timeout_seconds=0.01)
+        empty = await verifier.verify("req-6", [])
+        assert empty["success"] is False
+        assert empty["reason"] == "invalid_expected_paths"
+
+        too_many = await verifier.verify(
+            "req-7", [f"folder/file-{index}.txt" for index in range(65)]
+        )
+        assert too_many["success"] is False
+        assert too_many["reason"] == "invalid_expected_paths"
+
+        wrong_type = await verifier.verify("req-8", "folder/file.txt")
+        assert wrong_type["success"] is False
+        assert wrong_type["reason"] == "invalid_expected_paths"
+
+    asyncio.run(scenario())
