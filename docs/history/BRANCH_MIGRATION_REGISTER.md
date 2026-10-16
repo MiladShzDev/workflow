@@ -1,3 +1,16 @@
+## 2026-10-16 — Final disposition after latest safe-slice review (NOT VALIDATED)
+
+Audit baseline: `main` `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`.
+
+- Rechecked PRs #298, #302 and #305 against this exact main snapshot. All three remain OPEN and divergent: #298 207 commits ahead / 472 behind (37 changed files); #302 593 ahead / 472 behind (51 files); #305 369 ahead / 472 behind (65 files). These counts are history divergence, not feature-completion measures.
+- #307 and #308 are CLOSED / MERGED. #307 transferred the isolated WebKit process-recovery slice. #308 transferred test-only visibility-verifier replay/input-bound regression coverage. The #308 test file was read back from main.
+- No additional safe code slice was merged in this review. In particular, #302's deferred TaskRunner diagnostics/cancellation changes are coupled to runtime lifecycle behavior; transferring only their tests would assert behavior not present on main, while transplanting the branch's broader TaskRunner changes would cross several unresolved lifecycle seams. Keep #302 open.
+- #298 remains open because the remaining provider-planning/application-intent/execution/semantic/Desktop bridge changes are coupled and the branch is non-mergeable. #305 remains open because the full artifact publication/read-back/registration transaction is not established; do not claim the registry foundation alone completes artifact production.
+- No open PR was closed based on partial migration. No branch refs were deleted or force-updated; the connector has no branch-ref deletion operation. Closed PR status does not imply its source branch ref was deleted.
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Visibility verifier regression slice merged; remaining branch disposition
 
 Audit baseline after the test-only migration: `main` `8cf8b336a2ea5c088cfe2ce54917831fc423485e`.
