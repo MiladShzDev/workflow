@@ -1,3 +1,7 @@
+## 2026-10-16 — PR #302 remaining capture review checkpoint
+
+Remaining semantic fallback/capture changes are coupled to request-generation, cancellation, freshness, and semantic-admission lifecycle; no safe isolated code hunk was established. Main retains its 1 MiB capture limit and explicit [DONE] completion handling. No tests or validation commands run. Phase gates unchanged. See docs/history/BRANCH_MIGRATION_REGISTER.md.
+
 ## 2026-10-16 — PR #305 provider/artifact review checkpoint
 
 Selected PR source files for action logging, project execution loop, semantic conversion, and task runner are already identical to main; capability aliases are already present. Planning retry/documentation-intent changes and Phase 25.8 artifact registry remain deferred because they change coupled contracts, and source retry feedback includes raw validation error content. No code or validation evidence added. See `docs/history/BRANCH_MIGRATION_REGISTER.md`; phase gates unchanged.
