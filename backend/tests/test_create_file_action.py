@@ -75,5 +75,28 @@ class CreateFileActionTests(unittest.TestCase):
             )
 
 
+    def test_create_file_does_not_overwrite_existing_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            action = self._build_action(workspace)
+            existing = workspace / "existing.txt"
+            existing.write_text("keep existing data", encoding="utf-8")
+
+            result = action.execute(
+                ActionRequest(
+                    name="create_file",
+                    parameters={
+                        "path": "existing.txt",
+                        "content": "replacement data",
+                    },
+                )
+            )
+
+            self.assertFalse(result.success)
+            self.assertEqual(
+                existing.read_text(encoding="utf-8"),
+                "keep existing data",
+            )
+
 if __name__ == "__main__":
     unittest.main()
