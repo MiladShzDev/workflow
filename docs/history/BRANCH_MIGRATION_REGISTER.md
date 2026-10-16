@@ -1,3 +1,13 @@
+## 2026-10-16 — PR #298 focused main-vs-head safety check
+
+- Re-read the live #298 file inventory and compared its focused patches for `backend/agent/domain/provider_project_planning.py`, `backend/agent/runtime/application_intent_integration.py`, and `backend/tests/test_application_intent_integration.py` against current `main`.
+- The existing-workspace admission predicate and bounded conversion to `StructuredIntent` are already present on `main`; the focused integration regression cases are also present. Scheduler/checkpoint changes were previously confirmed present on main. These portions must not be ported a second time.
+- One deliberate safety difference remains in provider-planning repair: `main` sends only `type(first_error).__name__` as correction feedback and truncates it again at the prompt boundary. PR #298 sends truncated `str(first_error)`, which can carry untrusted provider text or sensitive data into another provider request. Preserve the safer main implementation; do not port this diff.
+- This focused review establishes no independent missing implementation slice in the examined #298 paths. Remaining changes overlap execution, Action validation, task lifecycle and Desktop transport contracts, so no partial code transfer is justified.
+- Outcome: no code change, merge/close, branch creation/deletion, or destructive Git operation. Static inspection only; no tests, formatter, analyzer, build, CI/GitHub Actions or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Live branch topology and Phase 28 documentation reconciliation
 
 - Re-read live project rules, root project context, migration register, open-PR inventory and PR metadata for #298, #299, #300, #301, #302, #304 and #305. All seven PRs remain OPEN / Draft / NOT MERGED.
