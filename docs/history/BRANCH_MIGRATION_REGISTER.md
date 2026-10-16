@@ -1,3 +1,13 @@
+## 2026-10-16 — Explicit closure of superseded SSE cap PR #301
+
+- Closed PR #301 (head `d143a5f8dcb175b663663cf112fdc4e38510d9da`) without merging. Its proposed 256 KiB SSE capture cap is not accepted: `main` retains the finite 1 MiB cap, and the safe content-free diagnostics subset has already been ported separately.
+- The PR's remaining diff does not justify transferring the cap change or reopening the same migration item. The branch ref is retained; history was not deleted or rewritten.
+- PR #301 state was read back as `closed`, `merged=false`. This is a migration disposition only, not Phase 25.7 acceptance. No tests, formatter, analyzer, build, CI or Desktop E2E were run.
+- Open tracked migration PRs after this action: #298, #302 and #305. #298/#302 remain coupled/blocked; #305's remaining artifact-production work requires a cohesive architecture batch.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Explicit closure of fully reconciled PRs #299, #300 and #304
 
 - At the user's explicit request, closed PR #299 (head `1d378bb4c699c5d94c5be7c15fd3705731ff8816`) without merging: its workspace refresh-only scope is already present on `main`, and main includes stronger refresh race/load-generation protections. This is a duplicate/superseded proposal, not a validation or Phase 25.7 acceptance.
