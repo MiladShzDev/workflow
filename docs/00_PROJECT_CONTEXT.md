@@ -1,3 +1,9 @@
+## 2026-10-16 — Atomic write-file replacement (tests NOT RUN)
+
+- `FileSystemManager.write_text` now stages replacement content in a same-directory temporary file, flushes and fsyncs it, then atomically replaces the destination. A failed write leaves an existing target untouched and removes the temporary name.
+- Existing regular-file permission bits are preserved when replacing content; symlink targets are rejected and non-regular targets fail closed.
+- Added regression coverage for fsync failure preserving original content and for preserving existing file mode. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
 ## 2026-10-16 — Atomic create-file cleanup and permissions (tests NOT RUN)
 
 - `FileSystemManager.create_file` writes to a same-directory temporary file and publishes it only after flush/fsync; hard-link publication preserves exclusive-create behavior. Cleanup removes the temporary name when writing or publication fails.
