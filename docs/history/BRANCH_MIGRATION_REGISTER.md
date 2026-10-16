@@ -1,3 +1,25 @@
+## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
+
+- Live `main` at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
+- PR #307 remains **CLOSED / MERGED** at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`. Its four changed files were read back from `main` and matched the merged source content. Its source branch ref still exists; this connector exposes no branch deletion operation.
+- Current GitHub comparison against `main`:
+
+| PR | State | Compare | Disposition |
+|---|---|---|---|
+| #298 | OPEN, not merged, non-mergeable | DIVERGED; 207 ahead / 460 behind; 37 files | KEEP OPEN. Remaining provider planning, execution/application integration, semantic conversion, diagnostics and Desktop bridge changes are cross-layer; no further independent safe slice was established in this audit. |
+| #302 | OPEN, not merged; base is closed PR #300 branch | DIVERGED; 593 ahead / 460 behind; 51 files | KEEP OPEN. WebKit process recovery is transferred via #307. TaskService terminal outcomes are already present on main. Remaining adaptive SSE capture-generation/transfer, request cancellation/lifecycle, visibility verification and bridge wiring require broader integration review. |
+| #305 | OPEN, not merged, non-mergeable | DIVERGED; 369 ahead / 460 behind; 65 files | KEEP OPEN. Artifact registry foundation is present; production contract-bound, concurrency-safe publish/read-back/registration transaction remains incomplete. |
+| #299/#300/#301/#304 | CLOSED / UNMERGED | Previously reviewed | Keep closed; recorded capabilities are present or superseded as detailed above. |
+| #306 | CLOSED / MERGED into #305, not main | Stacked on #305 | Keep closed; this does not complete #305. |
+| #307 | CLOSED / MERGED into main | Four-file isolated WebKit recovery slice | Correctly closed after merge; branch ref not deleted. |
+
+- Ahead/behind counts describe divergent commit history, **not** missing feature counts. Do not merge #298/#302/#305 wholesale or close them while their full intended capability scope is incomplete.
+- The current pass did not identify another independently safe runtime slice after rechecking candidate diffs and call sites; no additional runtime code was changed. In particular, do not re-transplant TaskService terminal statuses already present on main.
+- Branch refs were not deleted or force-updated. No branch deletion action is available through this connector; do not move refs as a substitute.
+- Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were **NOT RUN**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — PR #305 safe foundational artifact-registry slice transferred
 
 Audit baseline before this transfer: `main` `85395cc7c6264976803a814ebe2abe325697f319`. Current comparison counts against that baseline: #298 207 ahead / 438 behind (37 files), #302 593 / 438 (51 files), #305 369 / 438 (65 files). These counts measure divergent history, not missing capabilities.
