@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 cancellation-race review checkpoint
+
+- Deferred early-cancellation and page-signal changes because request-ID reuse and lifecycle race safety are not established by static review.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 application-intent review checkpoint
 
 - Deferred coupled semantic-routing and filesystem-action mapping changes from `application_intent_integration.py`; no safe independent hunk established.
