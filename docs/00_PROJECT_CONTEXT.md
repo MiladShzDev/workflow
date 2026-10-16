@@ -944,3 +944,9 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - PR #300's semantic NLU operations and related regression-test path are already present on main. Native WebKit exception-detail logging remains deferred because the details field is not proven safe to log.
 - PR #301's proposed 256 KiB SSE cap is a downgrade from main's existing 1 MiB limit; main retains explicit `[DONE]` detection. No code was transferred in this pass.
 - Static review only; no tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302/#305 bounded residual review
+
+- PR #302's remaining changes span task cancellation/ownership, semantic admission, Workspace visibility verification and WebView lifecycle; no additional independent safe change was identified.
+- PR #305's remaining artifact-capability changes require a coherent registry-to-production-executor-to-Workspace-read-back/registration slice and regression evidence. No partial transfer was made; binary output remains fail-closed.
+- No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
