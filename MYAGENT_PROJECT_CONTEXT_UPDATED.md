@@ -1,3 +1,16 @@
+## Migration status update — 2026-10-16 (Phase 25.8 artifact capability partially ported)
+
+A bounded part of PR #305's artifact-production capability is now on `main`: `TaskOutputContract.format_id` is explicit and validated; the production provider-task path validates registered text formats before canonical Action execution and checks exact Workspace read-back content, size, SHA-256, and format using the shared `FileSystemManager`. Regression tests were added but NOT RUN.
+
+This is PARTIAL / NOT VALIDATED / NOT ACCEPTED, not Phase 25.8 completion. A failed post-mutation read-back may leave the file changed; concurrency-safe prior-state protection, rollback/reconciliation, verified `ArtifactManager` registration, and equivalent generic-composition wiring remain incomplete. These are now explicit next-batch items in `docs/history/BRANCH_MIGRATION_REGISTER.md`. PR #305 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED; #298/#302 remain open for separate gaps. No wholesale merge or branch deletion occurred.
+
+Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`, `822f3633799a768dd188f72a53f19a5928bf09bf`, `1a8a349e43fb706ec44435b3a9c1946b54cc078c`, `c5b66e188426584bd7d628ae7442d48e02abd741`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (source-level branch re-audit)
 
 Follow-up audit on main baseline `891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b`: #298/#302/#305 compare at 207/508, 593/508, 369/508 commits ahead/behind, respectively. Shared ActionExecutor is identical across all three branch refs and main; divergent provider-planning, execution-engine and artifact output-contract components remain coupled. No safe independent runtime slice was established; no runtime code changed. Register commit `4a51a6965cfdc41eea9b92be7ce245ef7af1ebb6`; changelog commit `b88f0802ad0962d0124bb223eaefe21ccbe2b2a1`. All three PRs remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; no branch refs deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
