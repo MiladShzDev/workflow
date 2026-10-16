@@ -1361,15 +1361,21 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
+        final diagnosticSse =
+            interactionKind == 'semantic_admission' ? sse : latestSse;
+        final diagnosticCaptureComplete =
+            interactionKind == 'semantic_admission'
+                ? decoded['semantic_sse_complete'] == true
+                : decoded['latest_sse_complete'] == true;
         if ((interactionKind == 'planning' ||
                 interactionKind == 'semantic_admission') &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty) {
+            diagnosticSse is String &&
+            diagnosticSse.trim().isNotEmpty) {
           debugPrint(
             inspectChatGPTSseCaptureDiagnostics(
-              latestSse,
+              diagnosticSse,
               interactionKind: interactionKind,
-              captureComplete: decoded['latest_sse_complete'] == true,
+              captureComplete: diagnosticCaptureComplete,
             ),
           );
         }
@@ -2752,6 +2758,7 @@ JSON.stringify({
       'capture_chars': sseText.length,
       'at_network_payload_limit':
           sseText.length >= chatGPTNetworkPayloadLimit,
+      'at_capture_limit': sseText.length >= chatGPTSseCaptureByteLimit,
       'capture_complete': captureComplete,
       'terminal_marker_seen': terminal,
       'done_marker_count': doneMarkerCount,
