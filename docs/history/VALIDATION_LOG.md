@@ -1,3 +1,16 @@
+## 2026-10-16 — Terminal semantic fallback failure gate — NOT RUN
+
+- Scope: Desktop semantic-admission observer fails closed after three consecutive missing/rejected DOM/body fallback samples following a terminal SSE stream with no extractable network payload.
+- Regression coverage: `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart` covers the three-miss threshold, incomplete stream, valid fallback, and rejected fallback.
+- Contract: ADR-048, `docs/protocols/REQUEST_LIFECYCLE.md`, and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
+- Evidence: implementation and test source are committed; no command was executed and no test result is claimed. Real macOS Desktop E2E remains unverified.
+- Status: NOT VALIDATED / NOT ACCEPTED; PR #302 remains open.
+- Commits: implementation `f598570da2988753dd68ce6a371b7b7960920efa`; tests `94cf79443b6c64f596407710b74635330ea52df7`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Desktop bridge pre-activation cancellation regression — NOT RUN
 
 - Scope: bounded one-shot pending cancellation in `WebViewBridgeService`; test added in `desktop/test/services/webview_bridge_service_test.dart`.
