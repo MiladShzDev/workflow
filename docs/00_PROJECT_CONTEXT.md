@@ -1,3 +1,8 @@
+## 2026-10-16 — Branch migration checkpoint: PR #302 / #304
+
+- PR #302 remaining lifecycle/security/UI-evidence patches were reviewed against main; no additional isolated safe code change was found. PR #304 Phase 28 registration is already represented in the repository.
+- No validation commands were run and no acceptance status changed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 remaining capture review checkpoint
 
 Remaining semantic fallback/capture changes are coupled to request-generation, cancellation, freshness, and semantic-admission lifecycle; no safe isolated code hunk was established. Main retains its 1 MiB capture limit and explicit [DONE] completion handling. No tests or validation commands run. Phase gates unchanged. See docs/history/BRANCH_MIGRATION_REGISTER.md.
