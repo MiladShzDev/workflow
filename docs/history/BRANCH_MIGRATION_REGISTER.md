@@ -1838,4 +1838,38 @@ Re-read the current canonical entrypoint, system architecture, ADRs, Provider Co
 
 No new runtime or test code was transferred because each newly inspected candidate was already present in stronger form on main or coupled to unproven transaction/lifecycle contracts. PRs #298, #302 and #305 remain OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. No PR qualifies for closure because its full intended capability set is neither proven transferred nor formally superseded. Remote branch-ref deletion remains unavailable through the connected GitHub actions; no branch deletion is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
 
+## 2026-10-16 — Consolidated remaining-capability review for open PRs #298, #302, #305 (NOT ACCEPTED)
+
+This pass re-fetched all three live PR heads and compared remaining implementation deltas with current `main` and the binding architecture contracts. This is a disposition record, not runtime validation.
+
+### PR #298 — existing-workspace admission and planning handoff
+
+- **Already superseded on main:** scheduler final-batch checkpoint/resume behavior in `backend/agent/domain/task_scheduler.py` is byte-identical between the PR head and main. Do not transplant it again.
+- **Do not transfer:** the branch passes `str(first_error)[:240]` into provider correction feedback. Provider responses and validation messages are untrusted and may include user-controlled content. Current main passes only the exception type, which is safer; retain that behavior.
+- **Remaining candidate:** existing-workspace request admission/execution-intent handoff in `application_intent_integration.py`, together with production Action binding and exact requested-file acceptance in `project_execution_application.py`. These changes are coupled to identity resolution, NLU operation normalization, output-contract matching and the canonical Action path; divergent file snapshots are not a safe transplant.
+- **Disposition:** no runtime transfer. Keep PR open for a bounded, real Desktop acceptance chain: unprefixed PROJECT admission → provider planning/execution → canonical ActionProtocol/ActionValidator/ActionExecutor → exact expected file content and secure Workspace read-back, with request/project/task/operation identity preserved. Unsupported operation graphs must fail closed.
+
+### PR #302 — SSE capture, semantic fallback, verification operations and visibility evidence
+
+- **Do not transfer:** adaptive capture budgets (4 MiB default, 1–8 MiB bounds) violate ADR-048's fixed 1 MiB capture ceiling. The byte limit must not be raised to compensate for extraction or transport failures.
+- **Already present in main:** terminal semantic fallback and bounded pre-activation cancellation are present in the current architecture/source baseline. The WebKit recovery branch's scoped files were separately found byte-identical to main in the prior comparison; identical content is not E2E acceptance.
+- **Remaining candidate:** `WorkspaceVisibilityVerifier` and the new `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` operation adaptation. These are not accepted as an isolated transfer because event correlation, freshness, operation results, UI evidence and request terminal-state semantics must agree. The current branch is substantially diverged across Desktop bridge, task service, Workspace UI and backend intent/lifecycle paths.
+- **Disposition:** no runtime transfer. Keep PR open pending proof of freshness and request correlation, bounded recovery, cancellation of an already-active provider, fixed 1 MiB capture behavior, and real Desktop acceptance. A completed SSE stream alone does not prove semantic admission or a successful artifact task.
+
+### PR #305 — provider capability aliases and artifact publication
+
+- **Already present on main:** `backend/agent/domain/artifact_capability.py` is byte-identical to the PR head. Capability alias routing and extension-aware Markdown/plain-text extraction overlap current behavior or are coupled to the execution path; no wholesale transplant.
+- **Weaker than main:** the PR's `task_output_contract_executor.py` does not enforce the same `WorkspaceManager` identity binding and strict constructor-time checks as main. Do not replace the main implementation with it.
+- **Remaining candidate:** the branch adds real Workspace text read-back checks to `SoftwareFactoryArtifactBoundary` before calling the existing `ArtifactManager`. This is directionally useful as defense-in-depth, but it duplicates registered-format/content metadata checks and does not make Workspace mutation, read-back and registration transactional. A read-back failure can still leave the file mutated; no ownership/expected-prior-state reconciliation is supplied.
+- **Disposition:** do not transplant the boundary patch as a transaction-safety fix. Treat automatic verified Artifact registration after exact secure read-back as P0 integration work shared by production and generic Task paths, and design Workspace publication around expected-prior-state fingerprints/ownership and concurrency-safe reconciliation before claiming atomicity.
+
+### Consolidated transfer decision
+
+- **Safe isolated runtime transfers from these three heads in this pass: none.**
+- **Superseded by main:** scheduler checkpoint/resume delta in #298 and the artifact capability registry source in #305; previously compared scoped WebKit recovery/migration files remain content-identical to main. This supersedes only those exact scoped contents, not the full PRs or their end-to-end goals.
+- **Must remain open:** #298, #302 and #305 are still OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. Their complete intended capability sets are neither proven accepted nor formally superseded. Do not close them or claim remote branch deletion.
+- **P0 implementation order:** (1) expected-prior-state/ownership-safe Workspace publication and reconciliation; (2) register a verified Artifact in the existing ArtifactManager only after exact secure Workspace read-back while preserving request/project/task/operation identity and failure semantics.
+- **P1 acceptance order:** (3) complete #298's real Desktop PROJECT → Action → exact read-back chain; (4) complete #302's correlated freshness, bounded recovery and active-provider cancellation proof under the 1 MiB cap; (5) reconsider #305 only for a narrowly isolated gap not already covered by main.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
