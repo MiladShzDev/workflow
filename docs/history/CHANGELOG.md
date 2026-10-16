@@ -617,3 +617,10 @@
 
 - Reviewed the PR's defensive capability-reader fallback in semantic NLU. Not ported because converting missing/malformed provider capability metadata into an empty set could mask a broken provider contract and still select that provider; define an explicit failure policy first. Capability alias matching is already on main.
 - No validation commands run; PR #305 remains open/Draft/unmerged and phase gates remain unchanged.
+
+
+### 2026-10-16 — PR #302 residual lifecycle review; PR #304 registration reconciled
+
+- Re-reviewed remaining PR #302 execution-engine, API visibility-evidence, semantic routing, deferred-run, and Desktop/WebView lifecycle changes. They remain coupled to request identity, cancellation, security, and independent UI evidence; main keeps stricter duplicate-path validation. No additional code was ported.
+- PR #304 Phase 28 documentation registration is already represented on main; no duplicate documentation copied and no phase status changed.
+- Static review only. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PRs #302 and #304 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
