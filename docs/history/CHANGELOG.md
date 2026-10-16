@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #302 SSE capture reconciliation checkpoint (no additional code ported)
+
+- Re-read the live PR and compared the source Desktop services with current `main`. The task-status compatibility change is already present on main; remaining task-service differences are diagnostic logging that includes bounded message/reason/error fields, so they were not copied.
+- Main already has fixed 1 MiB SSE capture, a 64 KiB WebKit/network payload bound, request-generation isolation, and explicit `data: [DONE]` completion. The source's adaptive 1–8 MiB capture and broader end-turn/status heuristics remain deferred pending request-scoped false-positive review.
+- PR #302 remains open/draft/unmerged. No new code or validation evidence was added in this checkpoint. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase gates unchanged.
+
 
 
 ## 2026-10-16 — PR #302 terminal admission-state polling fix (NOT VALIDATED)
