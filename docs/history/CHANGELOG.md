@@ -1,3 +1,13 @@
+## 2026-10-16 — Isolated WebKit recovery migration (NOT VALIDATED)
+
+- PR #307 was merged into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`, transferring WebKit content-process recovery from stacked PR #302 as an isolated four-file change.
+- Migration Register updated in commit `fa7f20e894df7d7a844fba5cff9de2a9c5710918` and read back from GitHub.
+- #302 remains OPEN: only its WebKit recovery slice was migrated; adaptive SSE, cancellation/request lifecycle, visibility verification and remaining Desktop changes are still unresolved. #298 and #305 also remain OPEN.
+- PR #307 is closed/merged. Its source branch ref was not deleted because branch deletion is unavailable through this connector. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Final live branch disposition snapshot (NOT VALIDATED)
 
 - Rechecked GitHub metadata for PRs #298–#306 and comparisons against main `fe8accc89a2f21c9d2dd680f49a5cd89b48ea1e8`; current ahead/behind and mergeability findings are recorded in Migration Register commit `0c007e0d645e0087e415a599ff731be6a50cc782`.
