@@ -333,6 +333,9 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
                         ),
                     )
                 ),
+                documentation_intent=(
+                    replace(original.documentation_intent[0], relative_path="result.json"),
+                ),
             )
             materializer.materialize(validated_plan=plan)
             workspace = WorkspaceManager(
