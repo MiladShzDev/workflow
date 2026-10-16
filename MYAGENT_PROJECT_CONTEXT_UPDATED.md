@@ -1,3 +1,9 @@
+## 2026-10-16 — PR #298/#299/#305 dependency-boundary review checkpoint
+
+- PR #299's Workspace refresh changes are already represented on main; the source Explorer is older and was not copied over current code.
+- Reviewed remaining PR #298/#305 production execution and Batch 25.8 artifact-capability differences. They are coupled across admission, durable intent/outcome reconciliation, verification, output-contract format metadata, secure Workspace read-back, artifact registration and rollback. No safe independent hunk was identified.
+- No code was transferred and no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PRs #298, #299 and #305 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #298/#300/#301 residual review checkpoint
 
 - Compared the remaining candidate files for PRs #298 and #300 against main: `backend/agent/actions/executor.py`, `backend/agent/domain/task_scheduler.py`, `backend/agent/semantic/intent_converter.py`, `backend/agent/semantic/nlu.py`, and `backend/agent/task_runner.py` were identical at the inspected refs. No duplicate code was transferred.
