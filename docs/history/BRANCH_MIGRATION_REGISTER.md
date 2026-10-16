@@ -1,3 +1,18 @@
+## 2026-10-16 — Visibility verifier regression slice merged; remaining branch disposition
+
+Audit baseline after the test-only migration: `main` `8cf8b336a2ea5c088cfe2ce54917831fc423485e`.
+
+- PR #308 [test: strengthen workspace visibility verifier regressions](https://github.com/MiladShzDev/workflow/pull/308) is CLOSED / MERGED at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`. Its single-file, 45-line test-only slice adds regression cases for evidence replay after successful verification and invalid expected-path input bounds. The changed test file was read back from `main`; tests were NOT RUN.
+- Source branch `migration/phase25-7-visibility-verifier-regressions-2026-10-16` was not deleted: the available GitHub connector has no branch-ref deletion operation. Do not claim that the branch ref was deleted.
+- Fresh comparisons against this baseline: #298 OPEN, DIVERGED (207 ahead / 468 behind; 37 files); #302 OPEN, DIVERGED (593 ahead / 468 behind; 51 files); #305 OPEN, DIVERGED (369 ahead / 468 behind; 65 files). Ahead/behind values are history counts, not missing-capability counts.
+- #298 remains open: provider planning/execution/application-intent/semantic and Desktop bridge changes are not proven complete or independently safe to transfer as a group.
+- #302 remains open: WebKit recovery is already migrated by #307 and visibility-verifier baseline exists on main; remaining SSE capture, cancellation/lifecycle and bridge wiring are not fully reconciled.
+- #305 remains open: capability registry foundation exists on main, but the complete safe artifact publication/verification/registration transaction is not proven complete.
+- No whole divergent branch was merged, no PR was closed based on partial migration, and no branch ref was force-updated. #307 and #308 are closed/merged PRs; source branch refs are not confirmed deleted.
+- Validation commands (tests, formatter, analyzer/linter, build, CI/GitHub Actions, link checker, Desktop E2E) were NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Refreshed live branch disposition (NOT VALIDATED)
 
 Live audit baseline: `main` `70150d41094eb4902be83e2787c373358cb64785`. The audit re-fetched PR metadata and compared #298, #302 and #305 against this exact main snapshot.
