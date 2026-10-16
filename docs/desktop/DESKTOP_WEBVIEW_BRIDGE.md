@@ -73,3 +73,8 @@ These limits bound only bridge transfer payloads; they do not grant trust to pro
 ### Interaction-scoped network payload
 
 The bridge returns only the stream relevant to the current interaction: semantic SSE for `semantic_admission`, or latest-response SSE for planning/execution. It does not serialize both buffers into one WebKit result. This reduces transfer size without changing the existing Dart reconstruction/validation contract. Local Flutter regression and real macOS E2E are still required; this mitigation is not yet verified against the observed WebKit error.
+
+### Bounded SSE terminal metadata detection — 2026-10-16 (NOT VALIDATED)
+
+The terminal detector accepts the explicit `data: [DONE]` marker and existing JSON-patch terminal fields. It also recognizes `status: finished_successfully` and `end_turn: true` fields nested in provider message envelopes, with a maximum traversal depth of 32. The capture remains capped at 1 MiB; each WebKit-to-Dart payload field remains capped at 64 KiB and partial chunk transfers are rejected. The adaptive 4–8 MiB budget from PR #302 was not ported. Regression tests were added but not run; this change is not acceptance evidence.
+
