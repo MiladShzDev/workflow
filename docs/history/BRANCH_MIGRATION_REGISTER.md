@@ -1690,3 +1690,39 @@ First implementation priorities on main remain:
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## 2026-10-16 — Re-audit of all live open PR capabilities (NOT VALIDATED)
+
+Audit baseline: `main` at `c9bcee322206784bbc7c761582ed064a5884d294`. Canonical contracts reread: `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/protocols/ACTION_PROTOCOL.md`, `docs/protocols/REQUEST_LIFECYCLE.md`, and `docs/protocols/PROVIDER_CONTRACT.md`.
+
+### Live open PR inventory and disposition
+
+| PR | Live state / base | Main-relative compare | Capability decision |
+|---|---|---:|---|
+| [#298](https://github.com/MiladShzDev/workflow/pull/298) | OPEN / DRAFT / `merged=false`; base `main`; head `fix/existing-workspace-task-admission` at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` | 207 ahead / 626 behind; 37 changed files | PARTIAL / NOT ACCEPTED / KEEP OPEN. Existing-workspace task admission is a genuine remaining end-to-end gap, but the branch crosses provider planning, semantic conversion, execution engine, application integration, scheduler and Desktop bridge. Existing intent handoff/scheduler/path-matching slices are already represented on main. Do not import branch wholesale. Raw provider-planning exception text in correction feedback remains disallowed; use bounded, allowlisted reason codes. |
+| [#302](https://github.com/MiladShzDev/workflow/pull/302) | OPEN / DRAFT / `merged=false`; stacked base `fix/semantic-admission-verification-operations`; head `fix/adaptive-chatgpt-sse-capture` at `b37533d2c4a7930f6d138ddc7c150f63105609d7` | 593 ahead / 626 behind against main; 51 changed files | PARTIAL / NOT ACCEPTED / KEEP OPEN. Main already has bounded terminal semantic fallback, pre-activation cancellation and content-free diagnostics; fixed 1 MiB capture cap is intentional under ADR-048. Do not port adaptive 1–8 MiB capture or retarget/merge this stacked PR blindly. Freshness/lifecycle/process recovery, active-provider cancellation proof and real Desktop acceptance remain unresolved. |
+| [#305](https://github.com/MiladShzDev/workflow/pull/305) | OPEN / DRAFT / `merged=false`; base `main`; head `fix/provider-capability-alias-routing-2026-10-15` at `0a24773588e9f27931ad4626ae06b675a9392592` | 369 ahead / 626 behind; 65 changed files | PARTIAL / NOT ACCEPTED / KEEP OPEN. Capability alias matching, Markdown/plain-text extraction, explicit format contract and exact read-back checks already exist on main in equal or stronger form. Remaining ArtifactManager auto-registration and transaction/concurrency-safe publication are not complete. Broad artifact registry and execution changes are coupled; no wholesale transplant. |
+
+### Contract-driven classification
+
+- **Complete and already present on main (no duplicate transfer):** `code-generation` ↔ `coding` matching without equating `code-execution` to coding; extension-aware Markdown/plain-text generation/extraction; explicit `format_id`; registered text-format validation; exact Workspace read-back checks; bounded semantic terminal fallback; pre-activation cancellation; existing request/Action envelope validation; canonical Action mutation boundary.
+- **Partial capability worth completing, but no isolated safe patch proven in this pass:** existing-workspace admission through provider execution to exact artifact acceptance (#298); semantic-admission capture freshness and full Desktop lifecycle/recovery/cancellation evidence (#302); transaction-safe Workspace publication plus automatic registration after read-back (#305).
+- **Not accepted for transfer:** PR #298’s cross-layer execution/application changes; PR #302’s adaptive capture budget and broad WebView lifecycle changes; PR #305’s broad artifact-capability registry/publication changes. They are either already represented on main in stronger form or coupled to invariants that require focused implementation and evidence. Git ahead/behind counts are history divergence, not feature-completion metrics.
+- **Architecture invariant:** provider output remains untrusted; all Workspace mutation stays within `ActionProtocol → ActionValidator → ActionExecutor`; `ProjectExecutionLoop` remains the sole project execution authority. No parallel writer/executor or blind rollback is permitted.
+
+### Implementation queue — first work when implementation resumes on main
+
+1. **P0 — Workspace publication ownership and concurrency safety:** design an expected-prior-state fingerprint/ownership protocol and reconciliation strategy; never rollback over concurrent user edits.
+2. **P0 — Verified artifact registration:** connect production and generic composition paths to the existing `ArtifactManager` only after exact Workspace read-back, preserving request/operation identity and failure semantics.
+3. **P1 — #298 acceptance chain:** complete admission → execution → canonical Action path → exact requested file content → Workspace read-back, with real unprefixed PROJECT/Desktop evidence.
+4. **P1 — #302 lifecycle completion:** complete freshness correlation, bounded recovery, active-provider cancellation proof and real Desktop acceptance while preserving the current bounded capture contract.
+5. **Validation remains mandatory before acceptance:** the project constraint forbids running tests, formatter, analyzer/linter, build, link checker, CI or Desktop E2E in this workflow; therefore no branch is marked validated or accepted here.
+
+### Closure and branch-ref status
+
+No open PR has all intended capability slices proven transferred or explicitly superseded. #298, #302 and #305 remain open. No branch was deleted or moved; this connector does not expose a remote branch-ref deletion operation. No runtime source change was made in this audit because no independent safe missing code slice was proven. Documentation-only register update.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
