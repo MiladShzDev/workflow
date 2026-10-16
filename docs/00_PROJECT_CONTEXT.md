@@ -950,3 +950,9 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - PR #302's remaining changes span task cancellation/ownership, semantic admission, Workspace visibility verification and WebView lifecycle; no additional independent safe change was identified.
 - PR #305's remaining artifact-capability changes require a coherent registry-to-production-executor-to-Workspace-read-back/registration slice and regression evidence. No partial transfer was made; binary output remains fail-closed.
 - No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #299/#304 refresh-path and Phase 28 audit
+
+- PR #299's Workspace refresh test is already present on main. The current main implementation includes refresh-token handling and additional load-generation/race safeguards; the older source was not copied over it.
+- PR #304's Phase 28 contract and definition documents are already on main; no duplicate transfer was needed. Phase 28 remains RESERVED / NOT ACTIVE.
+- No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
