@@ -11,6 +11,9 @@ class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
   static final Set<String> _activeRequests = {};
   static final Set<String> _cancelledRequests = {};
+  // Bounded tombstones close the race where cancellation arrives before
+  // /send activates the request. Request IDs are unique per outer request.
+  static final Set<String> _pendingCancellationRequests = {};
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
@@ -18,6 +21,8 @@ class WebViewBridgeService {
   static const int requiredStableSamples = 3;
   // Keep WebKit-to-Dart return values bounded. WKWebView can reject large
   // evaluateJavaScript results before Dart gets a value to decode.
+  @visibleForTesting
+  static const int maxPendingCancellationRequests = 256;
   @visibleForTesting
   static const int chatGPTNetworkPayloadLimit = 64 * 1024;
   @visibleForTesting
@@ -49,8 +54,16 @@ class WebViewBridgeService {
   }
 
   static bool cancel(String requestId) {
-    if (!_activeRequests.contains(requestId)) return false;
-    _cancelledRequests.add(requestId);
+    if (requestId.trim().isEmpty) return false;
+    if (_activeRequests.contains(requestId)) {
+      _cancelledRequests.add(requestId);
+      return true;
+    }
+    if (_pendingCancellationRequests.contains(requestId)) return true;
+    if (_pendingCancellationRequests.length >= maxPendingCancellationRequests) {
+      return false;
+    }
+    _pendingCancellationRequests.add(requestId);
     return true;
   }
 
@@ -88,7 +101,10 @@ class WebViewBridgeService {
     String requestId, {
     String interactionKind = 'execution',
   }) async {
-    if (_isCancelled(requestId)) {
+    // Consume a bounded cancellation accepted before /send reached this
+    // service. This check is synchronous and precedes controller lookup,
+    // activation, and all awaits, so cancelled work cannot be submitted.
+    if (_pendingCancellationRequests.remove(requestId) || _isCancelled(requestId)) {
       return _failure(provider, requestId, 'cancelled');
     }
 
