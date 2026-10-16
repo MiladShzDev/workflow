@@ -33,6 +33,18 @@ Repository: MiladShzDev/workflow
 | PR #302, fix/adaptive-chatgpt-sse-capture | Adaptive SSE bounds/terminal detection; semantic fallback; Workspace visibility verification | Desktop WebView/Workspace/task services; backend task execution/verifier; tests and protocol docs | No whole-branch merge; very large divergent diff with inherited #298/#300 content. | PARTIAL / RECONCILIATION REQUIRED. Split into three batches: SSE capture/terminal behavior; semantic fallback; Workspace visibility verification/lifecycle. Reconcile each against main first. |
 | PR #304, phase28-product-capability-correctness-acceptance | Phase 28 acceptance contract and roadmap | docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md; Phase 28 definition; roadmap/context/history docs | Documentation-only branch; not merged. | RESERVED / GATED. Preserve unique material for later targeted reconciliation; do not activate Phase 28 or imply acceptance before its gates. |
 
+
+## Additional migration provenance
+
+The following PR #298 and #302 slices were already transferred directly to main. These are code transfers, not acceptance evidence.
+
+- **PR #298 — provider-planning response-shape correction:** implementation and focused tests; commits `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`. Status: PORTED — NOT VALIDATED.
+- **PR #298 — existing-workspace routing and canonical execution intent:** runtime intent integration, TaskRunner, IntentConverter, ExecutionEngine and regression tests; commits `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`, `1ebe6b9df1ae83af731775d4f2ca1f8bd9504009`, `3071b2daf5bb5e85bd453ea3c318fb0c103ded17`, `79df10c6dae633125f65ae4d8a5c5222b62540dd`, `29f7fc2e2437e195714cf3a6a856b98741736a84`, `4a9d7b9344c22878a2441c2f14fd7571bedd274e`. Status: PORTED — NOT VALIDATED; complete existing-workspace flow remains unaccepted.
+- **PR #298 — execution test fixture correction:** `backend/tests/test_project_execution_application.py`; commit `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`. Status: PORTED — NOT VALIDATED.
+- **PR #298 — bounded ChatGPT SSE bridge foundation:** `desktop/lib/services/webview_bridge_service.dart` and tests; commits `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`, `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`, `74bfbd4d40e59d04041170609908404e2f00eeab`. Scope includes bounded 1 MiB capture, generation isolation, chunked transfer, incomplete-transfer rejection and strict planning-envelope extraction. Status: PORTED — NOT VALIDATED; real Desktop E2E pending.
+- **PR #302 — fresh Semantic DOM/body-delta fallback:** WebView bridge and focused tests; commits `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`, `efa9a76a4440858f225dbf1ab114fa940173175a`. Status: PORTED — NOT VALIDATED; adaptive 4 MiB capture budget was not ported.
+- **PR #302 — explicit SSE terminal marker handling:** WebView bridge; commit `5e44cb51dcc0afcfc499bdd805f133c358fa6202`. Explicit `data: [DONE]` ends capture; status/end-turn heuristics were intentionally excluded. Status: PORTED — NOT VALIDATED.
+
 ## Current GitHub comparison snapshot (2026-10-16)
 
 | PR | Head branch | Declared base | Comparison with main | Decision |
