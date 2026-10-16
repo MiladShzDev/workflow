@@ -1,6 +1,6 @@
-## 2026-10-16 — Final live-head reconciliation (main at 292c2b30e716f1b3346df7541a2df59843fe8f86)
+## 2026-10-16 — Final live-head reconciliation (comparison baseline: main at 292c2b30e716f1b3346df7541a2df59843fe8f86)
 
-- Refetched GitHub PR metadata and compared all three still-open migration heads against the exact current `main` tip above. PR heads are unchanged:
+- Refetched GitHub PR metadata and compared all three still-open migration heads against the `main` tip captured at audit start. PR heads are unchanged:
   - #298 `fix/existing-workspace-task-admission` at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`: 207 ahead / 402 behind; 37 changed files. KEEP OPEN. Existing-workspace admission still spans planning, scheduler/checkpoint, execution engine, intent integration, Desktop bridge and regression coverage.
   - #302 `fix/adaptive-chatgpt-sse-capture` at `b37533d2c4a7930f6d138ddc7c150f63105609d7`: 593 ahead / 402 behind; 51 changed files. KEEP OPEN. SSE capture changes are interleaved with terminal/cancellation lifecycle, semantic admission, Workspace visibility verification and WebKit recovery. Inactive-cancellation reason also conflicts with the current Desktop contract; do not transplant only one side of that contract.
   - #305 `fix/provider-capability-alias-routing-2026-10-15` at `0a24773588e9f27931ad4626ae06b675a9392592`: 369 ahead / 402 behind; 65 changed files. KEEP OPEN. Provider aliases/routing are already represented on `main`; remaining artifact-capability work needs a coherent producer/output-contract/verification/read-back/rollback integration. The registry alone is not a complete production capability.
