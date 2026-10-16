@@ -1080,3 +1080,28 @@ This entry supersedes earlier statements in this register where later live file-
 - No additional runtime code was changed in this pass. No branch ref was deleted, and no remote branch deletion is claimed.
 - Validation commands remain prohibited for this task: tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**.
 - Phase 25.7: OPEN / NOT ACCEPTED. Phase 26: BLOCKED. Phase 28: RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Follow-up source/blob audit (NOT VALIDATED)
+
+This follow-up checks actual source blobs at current `main` and the live heads of #298, #302, and #305. It refines the prior feature-level disposition without treating branch age, merge metadata, or matching filenames as transfer proof.
+
+### Additional source-level evidence
+
+- **#298 — transferred/superseded slices confirmed by exact blob equality:**
+  - `backend/agent/domain/task_scheduler.py`: main and #298 head both blob `bf933a8212c7560bf87468b9df8cdc2d3714f7f3`.
+  - `backend/tests/test_task_scheduler.py`: both blob `fa03845916e43942e222f8821189afc8d63d00dd`.
+  - `backend/agent/semantic/intent_converter.py`: both blob `ac29f3396a66cd98a6a424f95e0e20d347d25922`.
+  - `backend/agent/task_runner.py` and `backend/agent/runtime/application_intent_integration.py` already contain the `execution_intent` handoff on main. The planning adapter also already has a single bounded correction attempt; main intentionally sends only the exception type as correction feedback, rather than the branch's truncated exception message, to preserve privacy.
+  - Do not replace current `execution_engine.py` or `project_execution_application.py` with #298 versions: both are materially divergent, and main has a different/newer implementation surface. Related branch tests are not independently portable without reconciling those runtime contracts.
+- **#302 — keep unresolved:** main already has the DOM fallback canonical Action-envelope guard in `desktop/lib/services/webview_bridge_service.dart` (blob `ba6b6d06d831d38b45fccb741c4241ceacc0c1bc`). The branch's bridge file is materially divergent (main length 134,091 chars; #302 head length 182,243 chars), spanning SSE capture, lifecycle, and fallback behavior. No additional isolated slice was proven safe in this pass.
+- **#305 — safe alias slice already represented on main:** `backend/agent/providers/capabilities.py` defines `code-generation` → `coding` normalization, and `backend/agent/providers/routing.py` uses `matching_capability_confidence`. The branch's changes to `task_output_contract.py` and `task_output_contract_executor.py` are not equivalent to main: the branch adds format-aware validation/read-back behavior whose complete publication/registration/rollback guarantees remain unproven. Do not port the executor/test slice alone or merge the branch wholesale.
+
+### Decision after follow-up
+
+- No new runtime code was written: the independently safe #298 scheduler/intent-converter slices and the #305 capability-alias behavior are already present on main; the remaining diffs require contract-level integration and local validation evidence.
+- #298 = **PARTIALLY MIGRATED / UNRESOLVED — KEEP OPEN**.
+- #302 = **PARTIALLY MIGRATED / UNRESOLVED — KEEP OPEN**.
+- #305 = **PARTIALLY MIGRATED / UNRESOLVED — KEEP OPEN**.
+- #299/#300/#301/#304 remain closed as recorded above; #306's PR-specific response guard is present on main by content inspection; #307–#310 remain complete only for their explicitly scoped slices. No branch-ref deletion is claimed.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
