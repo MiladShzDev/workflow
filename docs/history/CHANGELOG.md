@@ -1,3 +1,16 @@
+## 2026-10-16 — Contract-driven branch reconciliation and literal-content regression
+
+- Reviewed the canonical project context, system architecture, architecture decisions, Action Protocol, Request Lifecycle, Provider Contract, and generic Project planning contract against current code.
+- Added `test_natural_language_literal_content_request_stays_on_local_semantic_path` to `backend/tests/test_coding_task_decomposer.py`. The runtime guard already exists on main; only the missing English regression was migrated from the scoped intent of `fix/mpa05-literal-file-content-routing`. The branch's older runtime implementation was not copied.
+- Audited narrow branch scopes: ExecutionEngine ActionResult/request-identity validation, Desktop ProviderService request identity, Persian file-content conversion, provider failure-reason preservation, JSON-only planning, and older provider API/task routing/semantic-admission/SSE branches are present or superseded on main. See Migration Register for per-branch evidence and dispositions.
+- PRs #298, #302, and #305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. Their live divergence from current main is 207/546, 593/546, and 369/546 commits ahead/behind; these are history metrics, not feature counts. No PR was closed and no remote branch ref was deleted.
+- Commit: `4ae9faf1e1bfada0b0cf95e3a0317dabb6fa4fce`; Migration Register update: `942d5751c08c7ca27d3f6230a98c4d170c3f3587`.
+- Validation was NOT RUN due to project constraint.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Partial artifact-format validation and Workspace read-back
 
 - Added optional `TaskOutputContract.format_id` with normalized syntax validation and propagated it through the provider planning prompt/schema normalization.
