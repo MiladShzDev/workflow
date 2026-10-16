@@ -60,6 +60,11 @@ class FixedContentProvider:
         return "contract-bound README content"
 
 
+class InvalidJsonContentProvider:
+    async def produce(self, *, task, routing, contract):
+        return "{invalid json"
+
+
 class RecordingVerifier:
     def __init__(self) -> None:
         self.calls = []
@@ -277,7 +282,8 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             action_registry = ActionRegistry()
             workspace_manager = WorkspaceManager(project_workspaces_root=root / "action-workspaces")
             workspace_manager.set_workspace(str(workspace.root_path))
-            action_registry.register(CreateFileAction(FileSystemManager(workspace_manager)))
+            filesystem = FileSystemManager(workspace_manager)
+            action_registry.register(CreateFileAction(filesystem))
             action_executor = ActionExecutor(action_registry, workspace_manager)
             verifier = RecordingVerifier()
 
@@ -298,6 +304,7 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
                 verifier=verifier,
                 content_provider=FixedContentProvider(),
                 action_executor=action_executor,
+                filesystem_manager=filesystem,
             )
 
             self.assertEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
@@ -307,6 +314,64 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertFalse((workspace.root_path / "unexpected.txt").exists())
             self.assertEqual(verifier.calls, ["task-25-5"])
+
+    async def test_invalid_registered_json_fails_before_workspace_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manager = ProjectManager(base_path=str(root / "projects"))
+            materializer = ProjectControlPlaneMaterializer(manager)
+            original = build_validated_plan()
+            plan = replace(
+                original,
+                output_contracts=TaskOutputContractBinding(
+                    contracts=(
+                        TaskOutputContract(
+                            task_id="task-25-5",
+                            relative_path="result.json",
+                            mode=TaskOutputMode.CREATE_FILE,
+                            format_id="json",
+                        ),
+                    )
+                ),
+            )
+            materializer.materialize(validated_plan=plan)
+            workspace = WorkspaceManager(
+                project_workspaces_root=root / "workspaces"
+            ).create_project_workspace(
+                plan.plan.project.id,
+                plan.plan.project.workspace_id,
+            )
+            state_store = ProjectExecutionStateStore(workspace)
+            registry, profiles, health, quota = build_providers()
+            action_registry = ActionRegistry()
+            workspace_manager = WorkspaceManager(project_workspaces_root=root / "action-workspaces")
+            workspace_manager.set_workspace(str(workspace.root_path))
+            filesystem = FileSystemManager(workspace_manager)
+            action_registry.register(CreateFileAction(filesystem))
+            action_executor = ActionExecutor(action_registry, workspace_manager)
+
+            result = await GenericProjectExecutionComposition(
+                materializer=materializer
+            ).execute(
+                request=GenericProjectExecutionRequest(
+                    project_id=plan.plan.project.id,
+                    workspace_id=plan.plan.project.workspace_id,
+                    operation_binding=build_operation_binding(plan),
+                    request_id_prefix="batch25-8-invalid-json",
+                ),
+                state_store=state_store,
+                registry=registry,
+                profiles=profiles,
+                health=health,
+                quota=quota,
+                verifier=RecordingVerifier(),
+                content_provider=InvalidJsonContentProvider(),
+                action_executor=action_executor,
+                filesystem_manager=filesystem,
+            )
+
+            self.assertNotEqual(result.state.status, ProjectExecutionStatus.COMPLETED)
+            self.assertFalse((workspace.root_path / "result.json").exists())
 
     async def test_conflicting_prebound_output_path_blocks_before_provider_call(self):
         class CountingContentProvider:
