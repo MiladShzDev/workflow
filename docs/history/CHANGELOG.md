@@ -1042,3 +1042,11 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - #298 (207 ahead / 499 behind), #302 (593 / 499; stacked on a non-main base), and #305 (369 / 499) remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. Their remaining execution, request lifecycle, Desktop transport and artifact-transaction capabilities are not fully proven transferred or superseded.
 - #299/#300/#301/#304 remain closed/unmerged; #306 remains merged into #305's non-main base; #307–#310 remain merged to main for their bounded scopes only. No open PR qualified for closure, and no remote branch ref was deleted.
 - No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Additional branch capability verification
+
+- Migration Register updated in commit 9e934b13d0346e35c3e01d7c949687a8ca5fb3e8 with source-blob evidence for #302 and #305.
+- #305's Markdown/plain-text prompt and extraction behavior plus artifact capability registry tests are already present on main; main's decomposer also preserves fenced examples. The divergent executor/publication transaction remains unresolved.
+- #302's terminal SSE marker handling and capture-limit diagnostics/tests are present on main; adaptive deviceMemory scaling remains intentionally unadopted and the rest of #302 is unresolved.
+- No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: **NOT RUN (project constraint)**. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
