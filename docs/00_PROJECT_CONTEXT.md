@@ -1,3 +1,14 @@
+## 2026-10-16 — Open PR contract reconciliation (NOT VALIDATED)
+
+PR #298's scoped execution-intent handoff, scheduler checkpoint/resume, and path/content matching behavior are already on main; raw exception feedback from the branch was not copied because the main implementation uses privacy-safe exception-type feedback. PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and generic executor format/read-back checks are already on main. PR #302's bounded pre-activation cancellation is now implemented with regression coverage, but tests remain NOT RUN. Adaptive SSE capture and the remaining coupled Desktop lifecycle work remain unaccepted.
+
+All three PRs remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. The Migration Register records current branch evidence and follow-up gaps. No branch ref was deleted.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## 2026-10-16 — Desktop Bridge pre-activation cancellation (PARTIAL / NOT VALIDATED)
 
 The Desktop Bridge now accepts bounded, one-shot cancellation tombstones for a request ID when cancellation arrives before `send` activation. The marker is consumed before controller lookup or asynchronous work, preventing a queued-cancelled prompt from being submitted. ADR-047 and the Request Lifecycle/Desktop Bridge contracts define this behavior.
