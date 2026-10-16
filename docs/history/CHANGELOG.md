@@ -522,3 +522,9 @@
 
 - ChatGPT cloned-stream capture now treats an explicit `data: [DONE]` event as terminal, publishes completed state within the active capture generation, and requests reader cancellation rather than waiting indefinitely for reader closure. Existing 1 MiB capture cap remains unchanged. Broader status/end-turn heuristics were intentionally not ported without request-scoped freshness evidence. Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
 - Validation was not run per user direction; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### 2026-10-16 — PR #298 residual-slice reconciliation
+
+- Compared the current PR #298 source head (`7b14f04bcd34ea92fc9ab8302512925cdf448ea4`) with `main` for the Application Intent Integration and Execution Engine patches. Canonical execution-intent adaptation, existing-workspace routing, and the guarded ActionProtocol execution path are already present on `main`; no duplicate code was committed.
+- PR #298 remains open and Draft. This is migration bookkeeping only, not validation or acceptance. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
