@@ -1,3 +1,15 @@
+## 2026-10-16 — PR #302 application-intent integration review (no code ported)
+
+- Re-read the live project rules, root context, migration register, and PR #302 metadata before this pass. PR #302 is still OPEN / Draft / unmerged at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`.
+- Compared `backend/agent/runtime/application_intent_integration.py` on main (`16f301cbbf356f13acc2382b7062bb3fb32e78f9`) with the PR source (`46166e57bc16cbff1dd2f7070f4269344159744d`). The patch is a coupled semantic-routing/execution-contract change, not an isolated safe hunk:
+  - changes unsupported TASK-graph handling to an explicit reject;
+  - changes existing-workspace routing precedence when `workspace_name` is present and explicit project identity is absent;
+  - expands executable/verification operation kinds and transforms `verify_file_content` into `read_file` with expected-content metadata;
+  - transforms a provider `create_project` semantic label into a local `create_directory` operation;
+  - adds path and verification policy checks and report-only-if-verified semantics.
+- These deltas alter semantic admission, intent selection, and filesystem action mapping together. Static patch inspection cannot establish compatibility with all callers, workspace boundary enforcement, or correct verification result reporting. Because tests/build/analyzer are explicitly out of scope in this workflow, no code from this file was transferred.
+- No code was transferred in this pass. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
 ## 2026-10-16 — PR #302 WebKit recovery/cancellation reconciliation (no code ported)
 
 - Reviewed live PR #302 patches for `desktop/lib/webviews/ai_webview.dart`, `ai_webview_manager.dart`, `provider_runtime.dart`, their manager tests, and `desktop/lib/services/bridge_server.dart`.
