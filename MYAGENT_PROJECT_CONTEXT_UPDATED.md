@@ -1,3 +1,8 @@
+## 2026-10-16 — PR #302 application-intent review checkpoint
+
+- Deferred coupled semantic-routing and filesystem-action mapping changes from `application_intent_integration.py`; no safe independent hunk established.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
 ## 2026-10-16 — PR #302 WebKit recovery review checkpoint
 
 - WebKit termination recovery is a coupled multi-file lifecycle change and was not partially transferred. The bridge-server reason-string change remains deferred pending consumer compatibility evidence.
