@@ -59,6 +59,10 @@ class TaskService {
     'rejected',
   };
 
+  @visibleForTesting
+  static bool isTerminalStatus(String? status) =>
+      status != null && _terminalStatuses.contains(status);
+
   static http.Client _client = http.Client();
 
   @visibleForTesting
