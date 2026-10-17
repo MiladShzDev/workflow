@@ -1,3 +1,11 @@
+## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY; NOT VALIDATED)
+
+- Reviewed `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py`.
+- Evidence: the adapter invokes `osascript` for pointer/keyboard input and supports application launch/focus/close; RUN_PROCESS is delegated to a Workspace-cwd boundary allowing `flutter`/`dart`. These controls do not prevent GUI applications or child processes from writing files outside FileSystemManager coordination.
+- This is a concrete additional bypass, not proof that all mutation sites have been inventoried. No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace lifecycle mutation-site review (SOURCE-ONLY; NOT VALIDATED)
 
 Reviewed `backend/agent/workspace.py` and `backend/agent/filesystem.py` directly. Confirmed `WorkspaceManager` creates default/config/project directories, writes `workspace.json` and `.myagent/project.json` directly, and deletes project roots with `shutil.rmtree`. `FileSystemManager` publishes only absent targets, deletes files/directories, and moves files with a fallback check/rename race; it does not provide content-based atomic CAS. This is additional concrete evidence that the file manager is not a complete Workspace writer boundary. Repository-wide inventory remains incomplete. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
