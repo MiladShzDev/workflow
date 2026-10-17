@@ -1,3 +1,11 @@
+## 2026-10-17 — Coding provider routing regression test aligned
+
+- Updated the coding-artifact routing test's partial `ExecutionEngine` fixture to provide the current TaskRouter/provider-registry dependencies and assert the active routing path rather than the legacy AIRouter selection path.
+- Production code unchanged. Targeted validation is pending; no PASS claimed.
+- Test commit: `26a6b1abec4969e6bfcb21ec0d04348eed1518d8`.
+
+---
+
 ## 2026-10-17 — Filesystem management test validation
 
 - Recorded user-run macOS validation: the two targeted filesystem regression tests passed (`Ran 2 tests`, `OK`) and the full filesystem management module passed (`Ran 15 tests`, `OK`).
