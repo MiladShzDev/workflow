@@ -1158,3 +1158,13 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 ### Follow-up — Workspace REST publication error propagation (NOT VALIDATED)
 
 Updated `backend/api/workspace.py` so direct file create/write routes preserve known publication error codes in structured HTTP 409 detail; extended `backend/tests/test_workspace_publication.py` to assert filesystem-level codes. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. This is source review only; no PASS is claimed. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Conditional object-storage provider feasibility research (SOURCE REVIEW; NOT VALIDATED)
+
+- Reviewed official conditional-write documentation for Amazon S3 (`If-Match` / `If-None-Match`), Google Cloud Storage (`ifGenerationMatch`), and Azure Blob Storage (ETag + `If-Match`).
+- Evidence: these services expose conditional mutations at their own object-storage API boundaries. This does not prove CAS for arbitrary local/network filesystems or for direct external writers that bypass the storage API.
+- Decision: no runtime adapter or fallback was implemented. An interface alone cannot create the missing primitive. Existing-target replacement remains fail-closed; unknown/unverified backends must report `UNSUPPORTED_ATOMIC_CAS`.
+- Sources: https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html ; https://docs.cloud.google.com/storage/docs/request-preconditions ; https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage
+- Commands: none. Runtime tests, formatter, analyzer, linter, build, and race/crash tests: NOT RUN.
+- Result: research milestone recorded; no validation PASS claimed. ADR-049 remains BLOCKED / NOT ACCEPTED.
