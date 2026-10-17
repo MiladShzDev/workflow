@@ -1238,3 +1238,14 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - User-local evidence: `python -m unittest discover -s tests -p 'test_execution_engine*'` ran 39 tests and failed 2; 37 passed. Failures were (1) the non-executable coding-response test stopped at `no_provider_available` because its fixture configured the legacy router while the current engine selects through the TaskRouter/provider registry, and (2) the pre-resolved-intent assertion omitted the documented `interaction_kind="execution"` keyword.
 - Updated only tests: the false-positive-completion test now explicitly supplies `provider_name="openai"` to isolate response validation from provider routing; the NLU routing assertion now includes `interaction_kind="execution"`. Production code unchanged.
 - Test changes committed directly to `main`; post-change local validation is pending. No PASS is claimed for the changed tests or execution-engine suite.
+
+## 2026-10-17 — Execution-engine regression tests (PASS, user-local)
+
+- Targeted command:
+  `python -m unittest tests.test_execution_engine_false_positive_completion.ExecutionEngineFalsePositiveCompletionTests.test_provider_execution_path_rejects_non_executable_coding_response tests.test_execution_engine_nlu_routing.ExecutionEngineNaturalLanguageRoutingTests.test_pre_resolved_intent_is_not_resolved_again`
+  - Result reported by user: `Ran 2 tests in 0.006s`, `OK`.
+- Group command:
+  `python -m unittest discover -s tests -p 'test_execution_engine*'`
+  - Result reported by user: `Ran 39 tests in 0.339s`, `OK`.
+- Environment: user's local macOS virtual environment, Python 3.14.6 (Homebrew), as shown in the provided terminal output.
+- Scope: validates the two adjusted regression tests and the `test_execution_engine*` group only; does not establish that the entire backend suite passes.
