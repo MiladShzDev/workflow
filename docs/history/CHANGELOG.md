@@ -1575,3 +1575,11 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - User-local full backend discovery: `python -m unittest discover -s tests -p "test*.py"` — 1606 tests, `OK (skipped=4)`.
 - Implementation commit: `268a2999aa374d938686efc3e471a7d46903e069`.
 - Validation is specific to the local backend unittest suite; formatter/analyzer/linter/build and Desktop E2E were not covered.
+
+## 2026-10-17 — Desktop Workspace Explorer corrections (NOT VALIDATED)
+
+- Corrected flexible header sizing and compact-layout threshold.
+- Fixed the parent-navigation widget assertion to distinguish the directory row from the matching header text.
+- Batched viewport-verified Workspace visibility paths into one evidence request per challenge.
+- Exposed the Task terminal-status predicate as a production service API.
+- Flutter tests, formatter, analyzer and Desktop E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
