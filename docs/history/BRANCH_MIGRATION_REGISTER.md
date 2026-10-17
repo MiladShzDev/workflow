@@ -1944,3 +1944,25 @@ The PR #305 executor snapshot is not a safe transplant: compared with current ma
 No branch is eligible for closure/deletion because unresolved branch-only capabilities remain. The connected GitHub actions available in this session expose PR state updates but no remote branch-delete operation; therefore no branch deletion was performed or claimed. Reassess closure only after each branch's complete capability inventory is marked transferred or demonstrably superseded with evidence.
 
 **First implementation queue on main remains:** (P0) ownership- and expected-prior-state/fingerprint-aware Workspace publication/reconciliation; (P0) registration through the existing ArtifactManager only after exact secure read-back with identity and failure semantics preserved; (P1) real Desktop acceptance for #298 and request freshness/correlation/bounded recovery/active cancellation proof for #302; then reassess remaining #305 slices. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Audit of four standalone migration branches (NOT VALIDATED)
+
+Fresh `main` vs branch blob checks were performed for the scoped files of four migration-prefixed branches. These are separate from the three currently open PRs.
+
+| Branch | Evidence | Disposition |
+|---|---|---|
+| `migration/existing-workspace-real-action-readback-test-2026-10-16` | `backend/tests/test_execution_engine_local_actions.py` is byte-identical to main, blob `4a2a11902b129fd3277a7e47e3f00cc2e128cbd1`. | **ALREADY IN MAIN / SUPERSEDED.** No test slice remains to transfer. |
+| `migration/phase25-7-visibility-verifier-regressions-2026-10-16` | `backend/tests/test_workspace_visibility_verifier.py` is byte-identical to main, blob `eda48c72aadaa1ec3e72fc128afd2ad951bd4870`. | **ALREADY IN MAIN / SUPERSEDED.** Main already contains the stronger/current verifier regression set. |
+| `migration/phase25-7-webkit-process-recovery-2026-10-16` | All four scoped files are byte-identical to main: `desktop/lib/webviews/ai_webview.dart` `4552ebb048a903999993e3ef8b4d2e22d412748e`; `desktop/lib/webviews/ai_webview_manager.dart` `4591d85a50ade0246bfb2ae801273c14e101029a`; `desktop/lib/webviews/provider_runtime.dart` `4e2fbbb0b15bad767892f05bd751b04f1ab5d366`; `desktop/test/webviews/ai_webview_manager_test.dart` `2229bb29c4bc233736b7acb2db96d50e0f2b02eb`. | **ALREADY IN MAIN / SUPERSEDED.** No runtime or test changes remain to transfer. |
+| `migration/provider-planning-repair-regression-tests-2026-10-16` | Branch test blob `4e487588859961ba20fe9180350882a4f9a1abdc` differs from main `f2a870fc7806edd66320f18fe6772f59dcdd1782`; main's file is newer/larger (735 lines vs 693) and contains newer assertions absent from the branch snapshot. | **SUPERSEDED BY MAIN / NO TRANSFER.** Do not copy the older test file over main. Its branch-only state is not a safe additive patch without a focused diff and validation. |
+
+These four branches do not appear among the current open PR results; the only open PRs in this audit are #298, #302 and #305. A Git branch itself is deleted rather than “closed”. The connected GitHub actions available in this session do not expose a remote branch-delete/ref-delete operation, so these four superseded branch refs were **not deleted**. They are eligible for deletion by a repository maintainer after confirming the above blob evidence. No PR was closed as a substitute for deleting a branch.
+
+### Current open PR closure gate
+
+- #298 — **KEEP OPEN / PARTIAL / NOT ACCEPTED**: full admission-to-canonical-Action-to-exact-read-back path and real Desktop acceptance remain unproven.
+- #302 — **KEEP OPEN / PARTIAL / NOT ACCEPTED**: retain ADR-048's 1 MiB SSE cap; active Provider cancellation and request freshness/correlation/recovery remain unresolved. Existing bounded snapshot-cleanup slice is already on main.
+- #305 — **KEEP OPEN / PARTIAL / NOT ACCEPTED**: the branch executor does not preserve main's stronger WorkspaceManager identity guards and does not complete transactional publication or ArtifactManager registration after exact secure read-back.
+
+Implementation-first queue remains P0 ownership/expected-prior-state-safe Workspace publication/reconciliation; P0 existing ArtifactManager registration only after exact secure read-back; then P1 acceptance/lifecycle evidence for #298/#302 and a fresh isolated-gap review for #305. No new runtime code was transferred in this audit. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
