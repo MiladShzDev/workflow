@@ -17,7 +17,7 @@ class WebViewBridgeService {
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
-  static const Duration responsePollInterval = Duration(seconds: 1);
+  static const Duration responsePollInterval = Duration(milliseconds: 250);
   static const int requiredStableSamples = 3;
   // Keep WebKit-to-Dart return values bounded. WKWebView can reject large
   // evaluateJavaScript results before Dart gets a value to decode.
@@ -28,7 +28,7 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
   @visibleForTesting
-  static const int chatGPTSseCaptureByteLimit = 1024 * 1024;
+  static const int chatGPTSseCaptureByteLimit = 4 * 1024 * 1024;
   @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
@@ -149,6 +149,8 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.latest_sse_complete_at = 0;
     window.__myagentNetworkRequestProbe.semantic_sse_complete = false;
     window.__myagentNetworkRequestProbe.semantic_sse_complete_at = 0;
+    window.__myagentNetworkRequestProbe.latest_sse_capture_limit_reached = false;
+    window.__myagentNetworkRequestProbe.semantic_sse_capture_limit_reached = false;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -1385,17 +1387,18 @@ class WebViewBridgeService {
       typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
   const latestText = !semanticMode && probe &&
       typeof probe.latest_sse === "string" ? probe.latest_sse : "";
-  // Transfer both stream types in small consecutive chunks. Returning only
-  // the trailing 64 KiB of planning/execution SSE can retain a terminal marker
-  // while dropping the beginning of the JSON response, making an incomplete
-  // payload look terminal but impossible to parse.
+  const semanticComplete = probe && probe.semantic_sse_complete === true;
+  const latestComplete = probe && probe.latest_sse_complete === true;
+  // Only transfer the full SSE buffer after the page-side reader confirms
+  // completion. Reassembling an ever-growing stream on every poll caused
+  // repeated large bridge transfers and could dominate response latency.
   return JSON.stringify({
-    semantic_sse: semanticText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_sse_at: semanticMode && probe && probe.semantic_sse_at
         ? Number(probe.semantic_sse_at)
         : 0,
-    latest_sse: latestText.slice(0, $chatGPTNetworkPayloadChunkSize),
+    latest_sse: latestComplete ? latestText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     latest_sse_length: latestText.length,
     latest_sse_at: !semanticMode && probe && probe.latest_sse_at
         ? Number(probe.latest_sse_at)
@@ -1407,12 +1410,49 @@ class WebViewBridgeService {
     semantic_sse_complete: probe && probe.semantic_sse_complete === true,
     semantic_sse_complete_at: probe && probe.semantic_sse_complete_at
         ? Number(probe.semantic_sse_complete_at)
-        : 0
+        : 0,
+    latest_sse_capture_limit_reached:
+        probe && probe.latest_sse_capture_limit_reached === true,
+    semantic_sse_capture_limit_reached:
+        probe && probe.semantic_sse_capture_limit_reached === true
   });
 })();
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        final transferIsSemantic = interactionKind == 'semantic_admission';
+        final transferLengthKey =
+            transferIsSemantic ? 'semantic_sse_length' : 'latest_sse_length';
+        final transferCompleteKey =
+            transferIsSemantic ? 'semantic_sse_complete' : 'latest_sse_complete';
+        final transferLimitKey = transferIsSemantic
+            ? 'semantic_sse_capture_limit_reached'
+            : 'latest_sse_capture_limit_reached';
+        final capturedLength = decoded[transferLengthKey] is num
+            ? (decoded[transferLengthKey] as num).toInt()
+            : 0;
+        if (decoded[transferLimitKey] == true) {
+          debugPrint(
+            'CHATGPT SSE CAPTURE LIMIT REACHED '
+            'kind=$interactionKind chars=$capturedLength '
+            'limit=$chatGPTSseCaptureByteLimit',
+          );
+          return const _ChatGPTSemanticObservation(
+            captured: true,
+            failureReason: 'response_capture_limit',
+          );
+        }
+        // Partial streams need only a metadata poll. Avoid copying/parsing
+        // the whole buffer until the page-side reader marks it complete.
+        if (shouldDeferChatGPTNetworkPayloadTransfer(
+          streamComplete: decoded[transferCompleteKey] == true,
+          captureLimitReached: decoded[transferLimitKey] == true,
+        )) {
+          return _ChatGPTSemanticObservation(
+            captured: capturedLength > 0,
+            streamComplete: false,
+          );
+        }
         // Reassemble semantic-admission SSE with bounded bridge returns. Keep
         // the original event framing intact by concatenating consecutive
         // slices from the page's captured buffer before running the parser.
@@ -1691,7 +1731,9 @@ class WebViewBridgeService {
         latest_sse_complete: false,
         latest_sse_complete_at: 0,
         semantic_sse_complete: false,
-        semantic_sse_complete_at: 0
+        semantic_sse_complete_at: 0,
+        latest_sse_capture_limit_reached: false,
+        semantic_sse_capture_limit_reached: false
       };
       var record = function(kind, method, url, status, ok, responseMeta) {
         try {
@@ -1845,6 +1887,10 @@ class WebViewBridgeService {
                       }
                       if (completed) captured += decoder.decode();
                       if (captureGeneration === Number(state.capture_generation || 0)) {
+                        state.semantic_sse_capture_limit_reached =
+                            !completed && capturedBytes >= $chatGPTSseCaptureByteLimit;
+                        state.latest_sse_capture_limit_reached =
+                            !completed && capturedBytes >= $chatGPTSseCaptureByteLimit;
                         state.semantic_sse = captured;
                         state.semantic_sse_at = Date.now();
                         state.latest_sse = captured;
@@ -2648,6 +2694,14 @@ JSON.stringify({
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static bool shouldDeferChatGPTNetworkPayloadTransfer({
+    required bool streamComplete,
+    required bool captureLimitReached,
+  }) {
+    return !streamComplete && !captureLimitReached;
   }
 
   @visibleForTesting
