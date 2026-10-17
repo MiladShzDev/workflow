@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace writer-path audit (BLOCKED / NOT ACCEPTED)
+
+Static source review found that Workspace writes can bypass `FileSystemManager`: `CommandAction` permits mutating commands such as `touch`/`mkdir`, and `ProcessAction` runs `flutter`/`dart` with Workspace cwd. Consequently, a coordinator lock scoped only to the filesystem manager would not prevent concurrent/foreign writes. ADR-049 now requires a genuine atomic conditional filesystem primitive with documented platform semantics, or an architectural boundary that contains every writer including subprocesses. Until then, replacement of existing files remains fail-closed. Tests and runtime validation were NOT RUN. Work remains on `main`; no branch was created.
+
+---
+
 ## 2026-10-17 — Expected-state Workspace replacement gate (BLOCKED / NOT ACCEPTED)
 
 Static review did not identify a safe portable primitive for atomically comparing the expected prior content digest and replacing an existing path. A check followed by ordinary replacement can overwrite a concurrent writer, so the filesystem continues to fail closed for existing targets even when `expected_prior_sha256` matches. ADR-049 and the Action Protocol now state this gate and required evidence. New-file no-replace publication remains distinct from existing-file CAS. Tests and other validation were NOT RUN. Work remains on `main`; no branch was created.
