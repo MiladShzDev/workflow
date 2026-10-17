@@ -1,3 +1,11 @@
+## 2026-10-17 — Publication-to-artifact provenance contract gate (SOURCE-ONLY; NOT VALIDATED)
+
+- Updated ADR-049 with a design contract for publication provenance and artifact registration: bind Workspace identity, normalized path, operation identity, publication mode, expected prior digest, and resulting size/SHA-256; require matching secure read-back before registration.
+- Explicitly retained the limitation that receipts/read-back do not exclude external or later writes. Existing-file replacement remains fail-closed.
+- No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. This is documentation-only source review, not runtime validation; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Artifact registration read-back boundary (SOURCE-ONLY; NOT VALIDATED)
 
 - Reviewed `backend/agent/domain/project_artifact.py` and `backend/agent/domain/software_factory_artifact.py`.
