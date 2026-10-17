@@ -1,3 +1,11 @@
+## 2026-10-17 — ADR-049 capability matrix baseline
+
+- Added a conservative per-platform/storage enablement baseline: Linux, Windows, macOS and unclassified deployment classes remain unverified for existing-target digest-conditioned replacement.
+- Existing-target replacement remains disabled for unverified targets; external editing remains permitted; new-file no-replace is a separate capability.
+- Documentation only. Runtime unchanged; tests and validation NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — ADR-049 operating boundary clarified
 
 - Converted existing product constraints (Linux/Windows/macOS, arbitrary filesystem/deployment, external editing permitted) into a fail-closed operating rule: do not claim universal CAS; only enable existing-target replacement for proven target/environment semantics against all relevant writers.
