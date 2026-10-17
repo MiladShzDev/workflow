@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY; NOT VALIDATED)
+
+- Re-read current source: `backend/api/workspace.py`, `backend/agent/workspace.py`, `backend/agent/filesystem.py`, file Action handlers, `backend/agent/command_executor.py`, `backend/agent/process_manager.py`, `backend/agent/computer_use/terminal.py`, `backend/agent/computer_use/macos_adapter.py`, `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, `backend/agent/domain/project_revision_workspace_mutation.py`, and artifact registration code/contracts.
+- Evidence: canonical file Actions use FileSystemManager, but Workspace lifecycle/config writes bypass it; `touch`/`mkdir` subprocesses and `flutter`/`dart` processes can mutate within Workspace; IDE/Computer Use provides GUI-mediated mutation paths. Revision mutation plan is admission-only. Artifact read-back is not writer exclusion.
+- Conclusion: no storage-provider adapter can enforce CAS over a local Workspace when direct external/GUI/process writes bypass that provider. External editing remains a user-required capability. Do not implement a nominal CAS abstraction without a separately defined authoritative storage target and write mediation contract.
+- Command/evidence: repository source was fetched and reviewed via GitHub file/tree APIs. A local `git clone` attempt failed because this execution environment could not resolve `github.com`; no local source test command could be run.
+- Tests, formatter, analyzer, linter, build, CI and E2E: NOT RUN. Runtime validation: NOT RUN. Status: SOURCE REVIEW ONLY; no PASS claimed; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
 ## 2026-10-17 — Workspace ownership decision gate (SOURCE-ONLY; NOT VALIDATED)
 
 - Compared product/system architecture statements with fetched Workspace lifecycle, API, command/process, IDE/Computer Use and CI configuration sources.
