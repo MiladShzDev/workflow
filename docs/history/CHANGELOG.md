@@ -1,3 +1,11 @@
+## 2026-10-17 — Expected-prior-state contract propagation (NOT VALIDATED)
+
+- Canonical `write_file` protocol now allows `expected_prior_sha256`; ActionValidator validates its SHA-256 syntax. Task output contracts require a valid expected digest for replacement/update modes and bind it to the action request; create mode expects an absent target.
+- Regression tests updated/added; NOT RUN. Commits: `b04e6f2ab4c901194a0e800c2fd29f8fd77d8484`, `67b674374d1358f96f9be403c6ee7ca7589c989e`, `70ecbe9fb81b355b87de294144bc6af8e73c0215`, `3fbdc14251dbea6f73733d1b43e16f45b27ecdf9`, `b78736b790cfbca2ee9656f85cf2523ab9861ab6`.
+- Incomplete: registered write action integration has not yet been updated to consume the fingerprint; no end-to-end CAS, reconciliation, tests, or runtime validation is claimed.
+
+---
+
 ## 2026-10-17 — Workspace publication boundary (NOT VALIDATED)
 
 - Added `FileSystemManager.publish_text` with atomic no-replace publication and explicit conflict errors; `create_file` and `write_text` now use it.
