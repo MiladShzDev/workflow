@@ -104,7 +104,7 @@ class TaskRunnerProjectInitializationTests(unittest.IsolatedAsyncioTestCase):
     async def test_initialization_failure_is_terminal_for_submission(self):
         plan = make_plan()
         integration = Mock()
-        integration.evaluate.return_value = Mock(handled=True, kind='propose', plan=plan)
+        integration.evaluate_async = AsyncMock(return_value=Mock(handled=True, kind='propose', plan=plan))
         integration.summarize.return_value = {'handled': True, 'decision': 'propose'}
         initialization = Mock()
         initialization.initialize.return_value = Mock(succeeded=False, project_id=plan.project.id, workspace_id=plan.project.workspace_id, project_initialized=False, failure_reason='metadata persistence failed', lifecycle_state=Mock(stage=ProjectLifecycleStage.FAILED))
