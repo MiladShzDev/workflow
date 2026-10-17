@@ -197,7 +197,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
               .toDouble();
           _workspaceListController.jumpTo(targetOffset);
           await WidgetsBinding.instance.endOfFrame;
-          if (!_isVisibilityRequestActive(requestId)) return;
+          if (!mounted || !_isVisibilityRequestActive(requestId)) return;
           final entryContext = _visibilityEntryKeys[path]?.currentContext;
           final entryObject = entryContext?.findRenderObject();
           final viewportObject = position.context.storageContext.findRenderObject();
@@ -228,7 +228,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
     } finally {
       _checkingVisibility = false;
-      if (requestId != null && _isVisibilityRequestActive(requestId)) {
+      if (_isVisibilityRequestActive(requestId)) {
         if (hasPendingChallenge) {
           _visibilityPollDelay = _initialVisibilityPollDelay;
         } else {
