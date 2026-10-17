@@ -1118,3 +1118,8 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - Backend CI's Ubuntu 22.04 / Python 3.12 declaration is not a production support matrix. The reviewed native replacement APIs do not establish atomic replace-if-current-content-SHA256-matches semantics.
 - External Workspace editing remains permitted; external writers must be treated as potentially concurrent. Existing-target replacement remains fail-closed, while new-file no-replace publication remains separate.
 - Required next input is an owner-approved backend deployment matrix, followed by per-environment primitive evidence and race/crash validation. This is source-only evidence; no runtime code or tests changed/run.
+
+
+## 2026-10-17 — Universal portability goal recorded for ADR-049 (BLOCKED / NOT ACCEPTED)
+
+The product owner clarified that the application must work on Linux, Windows, and macOS, with any filesystem type and any deployment environment, while external Workspace editing remains permitted. This records the intended product goal; it does not prove feasibility of atomic expected-SHA-256 replacement on every possible filesystem or deployment. Existing-target replacement stays fail-closed where CAS cannot be guaranteed; no hash-then-replace/advisory-lock fallback may be presented as equivalent. New-file no-replace publication remains a separate capability with its own filesystem limitations. See [Issue #311 owner decision](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). Runtime code unchanged; tests and validation NOT RUN.
