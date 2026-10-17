@@ -1,3 +1,16 @@
+## 2026-10-16 — Follow-up execution-response inventory (SOURCE-ONLY; NOT VALIDATED)
+
+- Refreshed live compares against main SHA `5f159b1b2d26b28ce03b182d566828c603dfbebc`: the two execution-response branches remain divergent at 367/651 and 371/651 commits with 65 files each; the envelope branch adds only three test/history files relative to the other branch.
+- Compared key runtime blobs. The branch snapshots for `execution_engine.py`, `coding_task_decomposer.py`, `task_output_contract_executor.py`, provider planning and Desktop bridge are older or lifecycle-coupled; no new isolated runtime hunk was accepted. Existing documentation-intent, scheduler and artifact-capability behavior is already present in main.
+- Classified `fix/execution-response-success-contract` as SUPERSEDED BY MAIN for its scoped regression test; its old engine snapshot is not accepted. The failure-reason and semantic-SSE-main branches have zero branch-only diff.
+- Recorded seven content-level branch deletion candidates in Migration Register, but did not delete refs: the connected GitHub tool set does not expose remote branch-ref deletion. No PR was closed as a substitute.
+- PR #298/#302/#305 remain open. P0 remains transactional/concurrency-safe Workspace publication and ArtifactManager registration only after exact secure read-back.
+- Migration Register commit: `e8a6cd1222604c72cf48db9a324cabe9b05953b7`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+---
+
 ## 2026-10-16 — Live contract audit refreshed for open migration branches (NOT VALIDATED)
 
 - Re-read the canonical architecture, Provider Contract, Request Lifecycle and current artifact implementation on main; refreshed live PR metadata and branch compares.
