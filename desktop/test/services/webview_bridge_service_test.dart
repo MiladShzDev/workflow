@@ -73,6 +73,38 @@ void main() {
     },
   );
 
+  test('ChatGPT SSE capture defers expensive transfer until terminal', () {
+    expect(
+      WebViewBridgeService.responsePollInterval,
+      const Duration(milliseconds: 250),
+    );
+    expect(
+      WebViewBridgeService.chatGPTSseCaptureByteLimit,
+      greaterThanOrEqualTo(4 * 1024 * 1024),
+    );
+    expect(
+      WebViewBridgeService.shouldDeferChatGPTNetworkPayloadTransfer(
+        streamComplete: false,
+        captureLimitReached: false,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldDeferChatGPTNetworkPayloadTransfer(
+        streamComplete: true,
+        captureLimitReached: false,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldDeferChatGPTNetworkPayloadTransfer(
+        streamComplete: false,
+        captureLimitReached: true,
+      ),
+      isFalse,
+    );
+  });
+
   test(
     'network SSE transfer rejects a 64 KiB prefix of a longer response',
     () {
