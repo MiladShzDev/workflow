@@ -2602,3 +2602,9 @@ Current main was compared against the remaining literal-content/Persian-content,
 See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for scoped disposition and limitations. Branch refs were not deleted because the available GitHub connector has no remote branch-ref deletion action; no PR was closed in this pass. No tests, formatter, analyzer, linter, build, link checker, CI or Desktop E2E were run.
 
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration disposition follow-up — PRs #298 / #302 / #305 (2026-10-16; source-only)
+
+The four-step live review refreshed project rules/context/contracts and PR metadata, compared changed-file scope against main, defined acceptance evidence, and recorded the disposition. PR #298 remains open/draft for existing-workspace Desktop acceptance; PR #302 remains open/draft and stacked on #300 for freshness/correlation and active-provider cancellation evidence; PR #305 remains open/draft for safe Workspace publication and ArtifactManager registration after exact secure read-back. Per-PR action comments were posted (IDs 6230638018, 6230638328, 6230638827). None was closed or merged. The main 1 MiB SSE cap and ADR-048 bounded fallback remain protected. See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for the detailed capability matrix and required evidence.
+
+No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
