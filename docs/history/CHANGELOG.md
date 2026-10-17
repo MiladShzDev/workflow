@@ -1424,3 +1424,11 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 - Static comparison confirms the three capabilities are only partially resolved on main. #298 still needs real existing-workspace Desktop acceptance; #302 still needs request-correlated freshness and active-provider cancellation evidence, while its proposed adaptive 4 MiB/1–8 MiB budget is not accepted over the 1 MiB main cap; #305 still needs ownership/expected-prior-state-safe publication and ArtifactManager registration only after exact secure read-back.
 - Posted explicit per-PR acceptance-gate comments (#298: 6230638018; #302: 6230638328; #305: 6230638827). No wholesale merge, PR closure, or branch deletion was performed.
 - No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-17 — Typed Workspace publication failures
+
+- Added stable publication error codes for expected digest mismatch, missing target, existing target, and unsupported atomic CAS.
+- Propagated known publication conflict codes through `create_file` and `write_file` Action results as `data.error_code`; human-readable messages remain for display.
+- Added/updated regression test source for the error contract. Tests and other validation were NOT RUN; no PASS is claimed.
+- Existing-file replacement remains fail-closed; ADR-049 remains BLOCKED / NOT ACCEPTED.
