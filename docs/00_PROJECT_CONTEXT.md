@@ -1155,3 +1155,8 @@ File publication conflicts now expose stable `ActionResult.data.error_code` valu
 ## 2026-10-17 — Workspace REST error code propagation (NOT VALIDATED)
 
 Direct Workspace file create/write endpoints now preserve known publication conflict codes in HTTP 409 structured detail (`error_code`, `message`). Regression assertions were added but not run. This is error reporting only; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — CAS feasibility research update (NOT VALIDATED)
+
+Official S3, Google Cloud Storage, and Azure Blob documentation confirms conditional-write mechanisms at object-storage API boundaries. This does not solve CAS for arbitrary local/network filesystems or direct external writes bypassing those APIs. No runtime adapter was added because an interface alone cannot provide atomic semantics. Existing-target replacement remains fail-closed; ADR-049 remains BLOCKED / NOT ACCEPTED. No tests or runtime validation were run. Details: ADR-049 and Validation Log.
