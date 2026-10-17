@@ -1,3 +1,10 @@
+## 2026-10-17 — Write action expected-state forwarding — NOT RUN
+
+- Static source change: `WriteFileAction.execute` forwards `expected_prior_sha256` to `FileSystemManager.write_text`. Filesystem exceptions continue through the action's failure result path. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
+- No tests, formatter, analyzer, build, CI, or E2E validation was run. No successful validation is claimed. End-to-end safe replacement remains blocked because atomic CAS/ownership reconciliation are not implemented.
+
+---
+
 ## 2026-10-17 — Expected-prior-state contract propagation — NOT RUN
 
 - Source changes: canonical write protocol accepts `expected_prior_sha256`; validator checks lowercase 64-character SHA-256 syntax; TaskOutputContract requires the expected fingerprint for replace/update and passes it in the canonical action request.
