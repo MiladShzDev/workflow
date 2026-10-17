@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace publication design gate clarified (BLOCKED / NOT ACCEPTED)
+
+ADR-049 now specifies the next engineering sequence: inventory all mutation paths; define supported backend OS/filesystem/mounts and external-editor semantics; enforce either a proven per-target conditional primitive or a broker/access-isolation boundary that also constrains subprocesses and external writers; then implement conditional publication/reconciliation and exact read-back before ArtifactManager registration. Staging or an in-process lock alone does not prevent an external writer race. No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. Work remains directly on main; no branch created.
+
+---
+
 ## 2026-10-17 — Backend target platform evidence addendum (BLOCKED / NOT ACCEPTED)
 
 Inspected `.github/workflows/backend-ci.yml` (Ubuntu 22.04 / Python 3.12 backend CI), `.github/workflows/desktop-ci.yml` (macOS 14 desktop CI), `desktop/pubspec.yaml`, and `backend/requirements.txt`. CI runners do not establish production backend OS support or filesystem/mount guarantees; no authoritative deployment matrix or purpose-built conditional replacement dependency was identified in the inspected repository evidence. This does not prove no specialized CAS mechanism exists, but option 1 remains unproven for the product's actual target environments. Existing-file replacement remains fail-closed. Static source/documentation review only; tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E NOT RUN. Direct work on `main`; no branch created.
