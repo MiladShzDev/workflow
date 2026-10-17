@@ -2,7 +2,7 @@
 
 `FileSystemManager.publish_text` now publishes new UTF-8 files through a same-directory temporary file and atomic no-replace hard-link. A target that already exists or appears concurrently causes a conflict instead of an overwrite. `create_file` and `write_text` route through this boundary. Existing-file replacement is intentionally blocked even when an expected SHA-256 matches because portable atomic content-CAS replacement is not implemented; this prevents a check-then-replace race but temporarily blocks existing-file updates. Expected-state propagation, ownership-aware reconciliation, safe replacement, and automatic artifact registration wiring remain open.
 
-Runtime commit `c70b47c88caaed9867b899f21355ac990eb49900`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`. Regression tests added but NOT RUN. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. All work directly on `main`; no branch created.
+Runtime commit `c70b47c88caaed9867b899f21355ac990eb49900`, compatibility follow-up `c9deff33b47e1c7e59783f69d9445d31214d7b84`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`. Regression tests added but NOT RUN. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. All work directly on `main`; no branch created.
 
 ---
 
