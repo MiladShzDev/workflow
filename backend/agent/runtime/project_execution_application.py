@@ -96,6 +96,7 @@ class _ProductionTaskExecutor:
         output_contract_binding: TaskOutputContractBinding | None = None,
         filesystem_manager: FileSystemManager | None = None,
     ) -> None:
+        self._logger = logging.getLogger(__name__)
         self._action_executor = action_executor
         self._workspace_manager = workspace_manager
         self._action_request_resolver = action_request_resolver
@@ -971,16 +972,25 @@ class ProjectExecutionApplicationBoundary:
         def reconcile_unknown(intent: OperationIntent, outcome: object) -> ReconciliationResult:
             if intent.action_name in {"create_file", "write_file", "delete_file", "move_file", "command"}:
                 precondition = intent.filesystem_precondition
-                return filesystem_reconciler.reconcile(
+                reconciliation = filesystem_reconciler.reconcile(
                     intent=intent,
                     outcome=outcome,
                     precondition=precondition,
                 )
-            return process_reconciler.reconcile(
-                intent=intent,
-                outcome=outcome,
-                postcondition_present=None,
+            else:
+                reconciliation = process_reconciler.reconcile(
+                    intent=intent,
+                    outcome=outcome,
+                    postcondition_present=None,
+                )
+            self._logger.info(
+                "E2E OPERATION_RECONCILIATION task=%s action=%s effect=%s reason=%s",
+                intent.task_id,
+                intent.action_name,
+                reconciliation.effect.value,
+                reconciliation.reason,
             )
+            return reconciliation
 
         durable_executor = DurableOperationExecutionBoundary(
             model=model,
