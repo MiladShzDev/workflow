@@ -1,3 +1,23 @@
+## 2026-10-17 — Explicit product/deployment decision required for Workspace CAS (BLOCKED / NEEDS OWNER INPUT)
+
+This entry converts the ADR-049 blocker into a bounded decision gate; it does not select a product policy on behalf of the owner.
+
+**Decision questions that must be answered before implementation:**
+
+1. **Backend deployment scope:** which backend OS, filesystem type, mount type, and container/virtualization configurations are officially supported for Workspace mutation? CI runners are not a substitute for this matrix.
+2. **External editing semantics:** may a user or another process edit Workspace files in an IDE/editor/terminal/sync client while an Agent operation is in progress? The current product vision includes desktop coding and Computer Use; source review confirms IDE/GUI-mediated writes, so declaring these writers unsupported would be a product-level behavior change, not merely an internal refactor.
+3. **Enforcement model:** if concurrent external editing is disallowed, what OS/container/filesystem permission boundary actually prevents those writers from modifying authoritative Workspace files during publication? A cooperative lock or documentation-only prohibition is insufficient.
+4. **Conflict behavior:** when the target no longer matches `expected_prior_sha256`, the operation must fail without overwriting the newer content; rollback must never overwrite a newer/foreign version.
+
+**Decision branches:**
+
+- If external edits must remain possible, do not assume an in-process broker can establish CAS. Limit support to a target-specific primitive only after its atomic expected-state and durability semantics are evidenced for each declared filesystem; otherwise keep replacement disabled.
+- If external edits are intentionally excluded during mutation, document the user-visible contract and identify the enforceable access-control mechanism before implementing a broker. A staging directory does not solve the final promotion race by itself.
+- If neither condition can be met, keep `REPLACE_FILE` / `UPDATE_FILE` against existing targets blocked while preserving new-file no-replace creation.
+
+**Current disposition:** no owner decision or supported backend filesystem matrix is evidenced in the inspected repository. Do not infer either. Runtime code unchanged; no tests or runtime validation run. See ADR-049 and `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
+
+---
 ## 2026-10-17 — Backend target-platform evidence review (BLOCKED / NEEDS EVIDENCE)
 
 - Static evidence: `.github/workflows/backend-ci.yml` specifies `ubuntu-22.04` / Python 3.12 for CI; `.github/workflows/desktop-ci.yml` specifies `macos-14` for desktop CI. These do not prove production backend support on either host, nor do they define Workspace filesystem types.
