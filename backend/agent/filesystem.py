@@ -10,7 +10,7 @@ from pathlib import Path
 from agent.workspace import WorkspaceManager
 
 
-class WorkspacePublicationConflictError(RuntimeError):
+class WorkspacePublicationConflictError(FileExistsError):
     """A fail-closed Workspace publication conflict or unsupported replacement."""
 
 
