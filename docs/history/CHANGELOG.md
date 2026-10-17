@@ -1504,3 +1504,10 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - User-local validation passed for both targeted regression tests (`Ran 2 tests`, `OK`) and the full `test_execution_engine*` group (`Ran 39 tests`, `OK`).
 - This evidence is scoped to the targeted tests and execution-engine test group; the full backend suite remains unverified.
+
+
+## 2026-10-17 — Provider project planning output-contract validation
+
+- Preserved `expected_prior_sha256` while normalizing provider output contracts and included the field in the required response shape. Prompt guidance explicitly prohibits guessing a prior digest for replacement/update operations.
+- Aligned the bounded repair instruction with the regression test's expected wording.
+- User-local validation passed: `python -m unittest tests.test_provider_project_planning` — 44 tests, `OK`. This is module-scoped evidence, not a full backend-suite pass.
