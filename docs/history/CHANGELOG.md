@@ -1209,3 +1209,8 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 - Audited four `migration/*-2026-10-16` branches against main. The existing-workspace read-back test, visibility-verifier test, and WebKit process-recovery scoped files are byte-identical to main. The provider-planning branch carries an older test-file snapshot; main has a newer, larger test set. No runtime/test changes were transferred.
 - Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` with blob SHAs and dispositions. The four branches do not appear in current open PR results; #298, #302, #305 remain unresolved and open.
 - The available GitHub operations do not expose remote branch deletion; superseded branch refs were not deleted. No tests / formatter / analyzer / linter / build / CI / Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Execution-response and semantic-SSE branch audit
+
+Performed a source-only audit of six additional branches. The small execution-success-contract branch's test file is byte-identical to main and its runtime file is an older snapshot; two branches have zero commits ahead of main. Their dispositions are superseded/already in main and eligible for deletion, but refs were not deleted because the connected GitHub operations do not expose branch deletion. The semantic-SSE capture-limit branch and two broad execution-response branches remain preserved pending complete capability-level review. No runtime code changed and no validation commands were run. PRs #298/#302/#305 remain open and unresolved; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
