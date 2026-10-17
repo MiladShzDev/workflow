@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace replacement blocker refined (BLOCKED / NOT ACCEPTED)
+
+Static source review found command/process mutation paths that bypass `FileSystemManager`: `CommandAction` allows `touch`/`mkdir`, and `ProcessAction` launches `flutter`/`dart` inside the Workspace. A lock scoped to `FileSystemManager` cannot guarantee protection against these writers. Existing-target replacement therefore remains fail-closed. Next prerequisite: choose and document either a genuinely atomic conditional filesystem primitive for each supported platform, or an architectural isolation/broker boundary that contains all writers, including subprocesses. See ADR-049 and the latest Migration Register entry. Tests and runtime validation were NOT RUN.
+
+---
+
 ## 2026-10-16 — Live branch capability audit refresh (NOT VALIDATED)
 
 Live metadata reconfirmed PR #298, #302 and #305 are OPEN / DRAFT / `merged=false`; #302 remains stacked on `fix/semantic-admission-verification-operations`. The current Migration Register now records refreshed branch compares, contract findings, and explicit closure decisions. Scoped capabilities already present on main were not duplicated. Broad divergent execution-response and SSE branches were not merged wholesale.
