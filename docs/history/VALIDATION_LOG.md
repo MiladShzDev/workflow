@@ -1420,3 +1420,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - `flutter analyze` completed with **60 issues** (infos and warnings), down from the previously reported 61. Remaining findings include a BuildContext async-gap diagnostic and unnecessary null comparison in `workspace_explorer.dart`, deprecated `withOpacity` calls in `main.dart`, and style/unused/cast diagnostics in `webview_bridge_service.dart` and tests.
 - Scope: these two Flutter test files only; this does not establish a full Desktop test-suite pass or real Desktop E2E acceptance. Analyzer is not clean. Phase 25.7 remains OPEN / NOT ACCEPTED pending the specified real Desktop E2E evidence.
 - Test fix: `45b952d8895de258eb72ec48a4f6c92497088002`.
+## 2026-10-17 — Desktop analyzer follow-up (IMPLEMENTED; NOT VALIDATED)
+
+- Based on the user's latest analyzer output, added an explicit `mounted` guard after the asynchronous frame boundary and removed the analyzer-proven unnecessary null comparison in `workspace_explorer.dart`.
+- Replaced two deprecated `Color.withOpacity` calls with `withValues(alpha: ...)` in `main.dart`.
+- Removed the unreferenced private helper `_escapeDiagnosticText` from `webview_bridge_service.dart`.
+- Commits: `adc540fd35d1aa75c76a02aac6f64a08f7bc197e`, `c8964a7e5477a49fed3964ece4dd0d831a0820a2`, `ff64943dea89475fbaafd800f5805d5263894051`.
+- These code edits were made after the user's 37-test PASS / 60-issue analyzer run. They have **not** been locally re-tested or re-analyzed yet. Remaining style diagnostics have not been comprehensively cleaned up. Phase 25.7 remains OPEN / NOT ACCEPTED pending new local validation and real Desktop E2E evidence.
