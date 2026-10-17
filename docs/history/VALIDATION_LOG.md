@@ -1324,3 +1324,20 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - This confirms the two previously reported failures are no longer reproduced in this 12-module run after commits `479473ec397fba1344254aa9a9acb78f78e18141` and `48ba651b444d4f46a5796139c92d258bed85458d`.
 - Scope: targeted 12-module regression suite only. The complete backend test suite, formatter, analyzer, linter, build, and Desktop E2E were not run as part of this evidence. Do not describe this as a full backend-suite pass.
 - The semantic-admission diagnostics and intentional `RuntimeError("engine failure")` traceback appeared in the output, but unittest's final result was `OK`; no test failure was reported.
+
+## 2026-10-17 — Full backend regression suite after coding execution fix (PASS, user-local)
+
+- Environment: user-local macOS virtual environment, Python 3.14.6, command run from `backend`.
+- Code under validation: `backend/agent/execution/execution_engine.py`, commit `268a2999aa374d938686efc3e471a7d46903e069` (`fix(execution): distinguish coding artifacts from legacy explanations`).
+- Focused command:
+  ```bash
+  python -m unittest \
+    tests.test_execution_engine_coding_routing.ExecutionEngineCodingRoutingTests.test_coding_artifact_request_bypasses_local_file_heuristic \
+    tests.test_execution_engine_false_positive_completion.ExecutionEngineFalsePositiveCompletionTests.test_coding_explanation_only_response_cannot_complete_task \
+    tests.test_provider_text_result_lifecycle.ProviderTextResultLifecycleTests.test_explanation_only_provider_result_is_successful_even_for_legacy_coding_capability
+  ```
+- Focused result reported by user: `Ran 3 tests in 0.005s`, `OK`.
+- Full-suite command: `python -m unittest discover -s tests -p "test*.py"`.
+- Full-suite result reported by user: `Ran 1606 tests in 6.262s`, `OK (skipped=4)`.
+- Status: **PASS** for the discovered backend unittest suite. Four tests were skipped. Semantic-admission diagnostics, a ResourceWarning, and expected worker error/timeout tracebacks appeared in test output, but the final unittest result was successful.
+- Scope: this evidence covers tests discovered by the stated backend unittest command on the user's local environment. Formatter, analyzer, linter, build, Desktop E2E, and other platform environments were not validated by this command.
