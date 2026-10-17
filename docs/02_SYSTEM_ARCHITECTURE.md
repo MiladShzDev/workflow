@@ -1,3 +1,9 @@
+## 2026-10-17 — ADR-049 capability matrix baseline
+
+The current support target spans Linux, Windows, macOS and arbitrary filesystem/deployment configurations, while direct external Workspace editing remains permitted. Since the repository has no per-environment evidence proving atomic digest-conditioned replacement against competing writers, all OS/storage classes remain unverified and disabled for existing-target CAS by default. Unknown targets return `UNSUPPORTED_ATOMIC_CAS`; new-file no-replace is a separate capability. This table is a conservative enablement status, not a claim that every environment is inherently incapable. See ADR-049 and Issue #311.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement operating boundary
 
 The product requires Linux/Windows/macOS and arbitrary filesystem/deployment compatibility while allowing direct external Workspace edits. This does not prove universal CAS. Existing-target conditional replacement may be enabled only where a specific target's atomic expected-state primitive is proven against all relevant writers; otherwise return `UNSUPPORTED_ATOMIC_CAS` and preserve the current file. No fallback to hash-then-replace, advisory locks, staging, or read-back. Runtime unchanged; ADR-049 remains BLOCKED / NOT ACCEPTED pending per-environment evidence.
