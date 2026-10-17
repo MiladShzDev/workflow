@@ -1,3 +1,11 @@
+## 2026-10-17 — Computer-use UI mutation bypass detail (source-only)
+
+- Inspected the macOS computer-use adapter: it invokes `osascript` for pointer/keyboard actions and supports application launch/focus/close; the UI receiving typed input can write Workspace files without FileSystemManager coordination.
+- Terminal process execution limits executable names to `flutter`/`dart`, but does not prove those processes or GUI applications cannot mutate Workspace files.
+- No runtime code changed; tests and all validation were NOT RUN. CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Action registry and API mutation routes (source-only)
 
 - Located the inspected central `ActionRegistry` construction/registration in `backend/core/agent_container.py` and the shared `ActionExecutor` wiring.
