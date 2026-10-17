@@ -114,7 +114,15 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                     "mission_objective": payload["mission_objective"],
                     "architecture_intent": ["Generic application architecture"],
                     "architecture_plan": None,
-                    "documentation_intent": [],
+                    "documentation_intent": [{
+                        "relative_path": "README.md",
+                        "purpose": "Document the inventory application.",
+                        "phase_id": "phase-1",
+                        "batch_id": "batch-1",
+                        "task_id": "task-1",
+                        "content_responsibility": "Explain the inventory application's purpose and usage.",
+                        "verification_expectation": "Confirm the README matches the planned application.",
+                    }],
                     "phases": [{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
                     "batches": [{"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]}],
                     "tasks": [{
