@@ -1,3 +1,11 @@
+## 2026-10-17 — Write action expected-state forwarding (TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED)
+
+- `backend/agent/actions/write_file.py` now reads `expected_prior_sha256` from the canonical `ActionRequest` and passes it to `FileSystemManager.write_text`; filesystem conflicts continue to be converted into unsuccessful `ActionResult` responses. Runtime handler commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
+- The ActionProtocol, ActionValidator, and TaskOutputContract changes recorded below now reach the filesystem publication API through the registered write handler. This is propagation, not safe replacement: `publish_text` intentionally fails closed for existing targets even when the digest matches because atomic compare-and-swap and ownership-aware reconciliation are not implemented. Do not claim end-to-end update/replace acceptance.
+- Tests were not run; no new regression test was successfully committed in this step. Status remains NOT VALIDATED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Expected-prior-state contract propagation (TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED)
 
 - Extended canonical `write_file` ActionProtocol parameters with optional `expected_prior_sha256`; ActionValidator rejects malformed digests. `TaskOutputContract` now requires a valid expected prior SHA-256 for `REPLACE_FILE`/`UPDATE_FILE`, rejects a prior fingerprint for `CREATE_FILE`, and binds the expected digest into the canonical write action.
