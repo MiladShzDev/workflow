@@ -115,6 +115,11 @@ class ActionValidator:
                     message="File path must be a string",
                 )
 
+            path_validation = self._validate_workspace_path(path)
+
+            if not path_validation.success:
+                return path_validation
+
             if "content" not in parameters:
                 return ActionResult(
                     success=False,
@@ -127,11 +132,6 @@ class ActionValidator:
                     success=False,
                     message="File content must be a string",
                 )
-
-            path_validation = self._validate_workspace_path(path)
-
-            if not path_validation.success:
-                return path_validation
 
         elif action_name == "write_file":
 
