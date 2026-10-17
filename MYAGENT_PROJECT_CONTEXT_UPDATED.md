@@ -1,3 +1,9 @@
+## 2026-10-17 — Publication-to-artifact provenance contract gate (DESIGN ONLY)
+
+Defined the required future contract between conditional filesystem publication, secure read-back, and ArtifactManager registration in ADR-049. A publication receipt must bind Workspace identity, normalized relative path, operation identity, create/replace mode, expected prior digest (for replacement), and resulting byte size/SHA-256; registration must consume matching publication and read-back evidence rather than infer provenance from a fresh file hash alone. This is design guidance only: a receipt/read-back cannot exclude later or external writers, and does not close the CAS race. No runtime code changed; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Artifact read-back is consistency checking, not writer exclusion (SOURCE-ONLY)
 
 Inspected `backend/agent/domain/project_artifact.py` and `backend/agent/domain/software_factory_artifact.py`. Artifact registration reads UTF-8 text through FileSystemManager, computes SHA-256 from the returned content, then separately calls `file_metadata` and checks size/digest consistency before registering metadata. This catches many mismatches during read-back, but the separate observations do not hold an exclusion lock against external writers; a file can still change after the check or immediately after registration. Registration also derives its digest from observed file state rather than atomically binding registration to a successful expected-state publication. Thus read-back is a useful consistency check, not proof of CAS or durable artifact immutability. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
