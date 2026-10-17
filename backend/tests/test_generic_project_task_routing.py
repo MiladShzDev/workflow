@@ -13,6 +13,11 @@ from agent.domain.project_executable_operation import (
 )
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
+from agent.domain.task_output_contract import (
+    TaskOutputContract,
+    TaskOutputContractBinding,
+    TaskOutputMode,
+)
 from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
 from agent.providers.health import ProviderFailureKind, ProviderHealthTracker
 from agent.providers.intelligence import CapabilityProfile
@@ -101,7 +106,19 @@ class GenericProjectTaskRoutingBoundaryTests(unittest.TestCase):
             architecture_intent=("Use the existing routing authority.",),
             execution_constraints=("bounded",),
             verification_intent=("verify routing evidence",),
+            architecture_plan=None,
+            documentation_intent=(),
             schema_version="1",
+            output_contracts=TaskOutputContractBinding(
+                contracts=(
+                    TaskOutputContract(
+                        task_id=task_a.id,
+                        relative_path="README.md",
+                        mode=TaskOutputMode.CREATE_FILE,
+                        format_id="markdown",
+                    ),
+                )
+            ),
         )
 
     def _binding(self, validated: ValidatedProviderProjectPlan):
