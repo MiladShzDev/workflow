@@ -1427,3 +1427,9 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Removed the unreferenced private helper `_escapeDiagnosticText` from `webview_bridge_service.dart`.
 - Commits: `adc540fd35d1aa75c76a02aac6f64a08f7bc197e`, `c8964a7e5477a49fed3964ece4dd0d831a0820a2`, `ff64943dea89475fbaafd800f5805d5263894051`.
 - These code edits were made after the user's 37-test PASS / 60-issue analyzer run. They have **not** been locally re-tested or re-analyzed yet. Remaining style diagnostics have not been comprehensively cleaned up. Phase 25.7 remains OPEN / NOT ACCEPTED pending new local validation and real Desktop E2E evidence.
+
+## 2026-10-17 — Desktop async context guard compile regression and correction
+
+- User-local validation of commit `244e51710bfdf23cfabcb36517741f24ae7b7ffd` failed to compile because `ScrollContext` has no `mounted` getter. The targeted test run therefore did not pass on that revision; `flutter analyze` reported the same `undefined_getter` error plus 54 info/warning diagnostics.
+- Corrected the guard to use the owning State's `mounted` property and the active-request predicate before accessing `position.context.storageContext`; code commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`.
+- The correction has not yet been locally validated. Re-run the two targeted test files and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E evidence is still required.
