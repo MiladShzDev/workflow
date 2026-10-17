@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
+
+- Investigated the documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` APIs against the expected-prior-SHA-256 replacement contract.
+- The reviewed APIs provide no documented atomic content-digest compare-and-swap operation. The repository also lacks an explicit backend OS/filesystem support matrix, so a platform-specific implementation cannot yet be scoped safely.
+- No runtime code changed; existing-file replacement remains blocked. Sources: https://man7.org/linux/man-pages/man2/renameat2.2.html ; https://keith.github.io/xcode-man-pages/rename.2.html ; https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew .
+- No tests or runtime validation were run.
+
+---
+
 ## 2026-10-17 — Workspace replacement writer-path audit (NOT ACCEPTED)
 
 - Confirmed from current source that command/process actions can mutate Workspace outside `FileSystemManager`, so a local coordinator lock alone cannot guarantee no overwrite of foreign/concurrent changes.
