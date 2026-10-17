@@ -1,3 +1,10 @@
+## 2026-10-17 — Current blocker: CAS guarantee boundary needs product-owner decision
+
+ADR-049 remains BLOCKED / NOT ACCEPTED. The source audit found WorkspaceManager lifecycle/config writes, mutating command subprocesses, Flutter/Dart processes, IDE/Computer Use, and external editors can bypass FileSystemManager coordination. A provider-level CAS operation cannot guard direct local writes to the same files.
+
+**Next step:** resolve the explicit guarantee-boundary decision tracked in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311). No runtime CAS implementation or validation is authorized/claimed until that decision and supported deployment matrix are established. Existing-target replacement remains fail-closed.
+
+---
 ## 2026-10-17 — CAS feasibility: writer-boundary audit remains blocking
 
 The latest bounded source audit confirms canonical file Actions use FileSystemManager, but Workspace lifecycle/configuration, `touch`/`mkdir` commands, Flutter/Dart child processes, and IDE/Computer Use GUI editing can write outside that boundary. Artifact read-back is not concurrency control. See ADR-049 and Validation Log. Existing-target replacement remains fail-closed; no runtime change or validation PASS is claimed. Next gate: define whether expected-state CAS is guaranteed only for a separately managed/mediated target or is required despite arbitrary direct external edits; the latter cannot be guaranteed by the current architecture.
