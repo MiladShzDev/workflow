@@ -1,3 +1,10 @@
+## 2026-10-17 — ADR-049 decision gate clarified after mutation-path audit (BLOCKED / NOT ACCEPTED)
+
+The current-source audit confirms that canonical file Actions are not the only possible writers to a Workspace: WorkspaceManager lifecycle/config persistence, `touch`/`mkdir` subprocesses, allowed `flutter`/`dart` processes, IDE/Computer Use GUI paths, and explicitly permitted external editors can change files outside FileSystemManager coordination. A provider-level conditional-write API does not guard direct local writes to the same files; artifact hashing/read-back is not exclusion or CAS.
+
+**No implementation is authorized by this audit.** The product owner must choose the guarantee boundary: (1) CAS for a distinct authoritative target where all writes, including external edits, are mediated/synchronized; or (2) arbitrary direct edits on the same local Workspace, for which no universal expected-content CAS guarantee may be claimed without a proven primitive for every supported deployment and writer semantics. Issue #311 now records this decision gate. Existing-target replacement remains fail-closed; ADR-049 stays BLOCKED / NOT ACCEPTED.
+
+---
 ## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY; ADR-049 BLOCKED)
 
 A bounded re-read of the current `main` source was completed before choosing a CAS implementation. Evidence:
