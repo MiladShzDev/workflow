@@ -1251,3 +1251,7 @@ User-local rerun passed all 37 tests across `test/services/task_service_test.dar
 ## 2026-10-17 — Desktop analyzer follow-up (NOT VALIDATED)
 
 Applied narrow fixes for the Workspace Explorer async mounted guard and unnecessary null check, replaced deprecated `withOpacity` calls with `withValues`, and removed an unused private diagnostic helper. These edits were made after the last local run, so the earlier 37-test PASS / 60 analyzer findings does not validate this new revision. Re-run targeted tests and `flutter analyze`; real Desktop E2E remains outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-17 — Desktop context guard compile regression
+
+The latest user-local run failed to compile because `ScrollContext.mounted` does not exist. Corrected the guard to use the owning State's `mounted` check and active request predicate (commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`). The fix has not yet been validated locally; targeted tests and analyzer must be rerun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
