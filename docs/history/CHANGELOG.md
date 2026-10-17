@@ -1589,3 +1589,7 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Updated the parent-navigation widget assertion to account for the same directory name appearing in both the header and directory row.
 - User-reported validation before this follow-up: targeted Flutter tests failed on that assertion; `flutter analyze` reported 61 infos/warnings.
 - Follow-up test correction is not yet validated locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+## 2026-10-17 — Desktop targeted test validation
+
+- User-local rerun passed all 37 tests in `test/services/task_service_test.dart` and `test/screens/workspace_explorer_test.dart`, including the corrected parent-navigation widget assertion.
+- `flutter analyze` completed with 60 info/warning issues; analyzer is not clean. Full Desktop suite and real Desktop E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
