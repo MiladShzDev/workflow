@@ -1243,3 +1243,12 @@ Performed a source-only audit of six additional branches. The small execution-su
 - Kept main's newer `coding_task_decomposer.py`, `execution_engine.py`, and semantic converter implementations; older branch snapshots and engine-coupled broad tests were not copied. A matching Persian-content regression test was already present in main.
 - Provider request identity contract/tests were already identical to main. The command-recovery branch was an older runtime snapshot. Provider-runtime lifecycle branches remain under evidence review.
 - Migration Register records the transferred hunk as `TRANSFERRED — INCOMPLETE`. No tests or static checks were run. PRs #298/#302/#305 remain open and unresolved; no branch refs were deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Source-only follow-up on literal-content and Desktop runtime branches
+
+- Recompared the literal-content routing, Persian-content, command-recovery and provider-identity branches against current main. Main already contains the scoped literal-content routing and Persian regression coverage; older branch snapshots were not transplanted over the newer converter/decomposer/execution contracts.
+- Reviewed provider-runtime restore/build-notify branches against current Desktop manager/runtime/panel source. Main has newer lifecycle generation/disposal guards and controller reconciliation. No independent safe hunk was established; broader runtime-restoration behavior remains evidence-dependent.
+- Recorded scoped branch dispositions in Migration Register. Remote branch refs remain because the available GitHub connector has no branch-ref deletion action. No PR was closed as a substitute.
+- No tests or validation commands were run.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
