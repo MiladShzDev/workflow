@@ -160,6 +160,17 @@ class ActionValidator:
                     message="File content must be a string",
                 )
 
+            expected_prior_sha256 = parameters.get("expected_prior_sha256")
+            if expected_prior_sha256 is not None and (
+                not isinstance(expected_prior_sha256, str)
+                or len(expected_prior_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in expected_prior_sha256)
+            ):
+                return ActionResult(
+                    success=False,
+                    message="Expected prior SHA-256 must be a lowercase SHA-256 digest",
+                )
+
             path_validation = self._validate_workspace_path(path)
 
             if not path_validation.success:
