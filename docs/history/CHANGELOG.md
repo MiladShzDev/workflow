@@ -1511,3 +1511,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Preserved `expected_prior_sha256` while normalizing provider output contracts and included the field in the required response shape. Prompt guidance explicitly prohibits guessing a prior digest for replacement/update operations.
 - Aligned the bounded repair instruction with the regression test's expected wording.
 - User-local validation passed: `python -m unittest tests.test_provider_project_planning` — 44 tests, `OK`. This is module-scoped evidence, not a full backend-suite pass.
+
+## 2026-10-17 — Generic project routing and execution composition validation
+
+- User-local validation passed: `tests.test_generic_project_task_routing` (6 tests) and `tests.test_generic_project_execution_composition` (7 tests), both `OK`.
+- Test fixtures were aligned with the current validated-plan/output-contract and secure filesystem read-back dependencies. No production runtime code was changed in this batch.
+- Evidence is limited to these two test modules; the full backend suite remains unverified.
