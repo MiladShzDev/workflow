@@ -1153,3 +1153,8 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 **Tests:** `backend/tests/test_write_file_action.py` added; `backend/tests/test_create_file_action.py` updated. NOT RUN under the current project constraint. Formatter, analyzer, linter, build, link checker, CI, and Desktop E2E were also NOT RUN. No PASS is claimed.
 
 **Status:** implementation committed directly to `main`; runtime behavior has not been validated. Existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+### Follow-up — Workspace REST publication error propagation (NOT VALIDATED)
+
+Updated `backend/api/workspace.py` so direct file create/write routes preserve known publication error codes in structured HTTP 409 detail; extended `backend/tests/test_workspace_publication.py` to assert filesystem-level codes. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. This is source review only; no PASS is claimed. ADR-049 remains BLOCKED / NOT ACCEPTED.
