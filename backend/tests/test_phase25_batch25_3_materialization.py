@@ -100,7 +100,8 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         verification_intent=("reload persisted state",),
         schema_version="1",
         output_contracts=TaskOutputContractBinding(contracts=(
-            TaskOutputContract(task_id="task-1", relative_path="README.md", mode=TaskOutputMode.CREATE_FILE),
+            TaskOutputContract(task_id="task-1", relative_path="README.md", mode=TaskOutputMode.CREATE_FILE, format_id="markdown"),
+            TaskOutputContract(task_id="task-2", relative_path="docs/verification.md", mode=TaskOutputMode.CREATE_FILE, format_id="markdown"),
         )),
     )
 
