@@ -806,6 +806,7 @@ class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase
                 await asyncio.sleep(0.05)
                 return SimpleNamespace(
                     handled=False,
+                    execution_intent=None,
                     resolved_intent={"intent_class": "CHAT"},
                 )
 
