@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace lifecycle mutation sites expanded (source-only)
+
+- Enumerated direct `WorkspaceManager` directory/config/project metadata writes and recursive project workspace deletion; separated them from `FileSystemManager` publication, deletion and move APIs in ADR-049.
+- Existing-file CAS remains blocked; no runtime code changed. Tests and all validation were NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace writer caller-chain refinement (source-only)
 
 - Traced `ActionExecutor` → `ActionRegistry` and confirmed `CommandAction` → `CommandExecutor` plus `ProcessAction` → `ProcessManager` caller paths. The process action allowlist (`flutter`, `dart`) does not guarantee child processes are read-only or coordinate their writes through `FileSystemManager`.
