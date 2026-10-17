@@ -1404,3 +1404,8 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 **Consequences:** this is an error-contract improvement only. It does not create an atomic compare-and-swap primitive; `UNSUPPORTED_ATOMIC_CAS` remains the expected result for matching-digest replacement on the current backend, and no fallback to hash-then-replace is allowed. External Workspace editing remains permitted. ADR-049 remains BLOCKED / NOT ACCEPTED.
 
 **Validation:** regression tests were added/updated but not run under the current project constraint. No runtime test result is claimed.
+
+
+### Follow-up — Workspace REST error propagation (2026-10-17; NOT VALIDATED)
+
+The same stable publication codes are now preserved by the direct `/api/v1/workspace/file/create` and `/api/v1/workspace/file/write` endpoints as HTTP 409 structured detail: `{error_code, message}`. This closes the known API serialization gap for these endpoints, without changing CAS guarantees. Regression assertions were added to `backend/tests/test_workspace_publication.py`; tests remain NOT RUN.
