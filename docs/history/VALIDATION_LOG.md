@@ -1433,3 +1433,11 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - User-local validation of commit `244e51710bfdf23cfabcb36517741f24ae7b7ffd` failed to compile because `ScrollContext` has no `mounted` getter. The targeted test run therefore did not pass on that revision; `flutter analyze` reported the same `undefined_getter` error plus 54 info/warning diagnostics.
 - Corrected the guard to use the owning State's `mounted` property and the active-request predicate before accessing `position.context.storageContext`; code commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`.
 - The correction has not yet been locally validated. Re-run the two targeted test files and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E evidence is still required.
+
+## 2026-10-18 — Desktop targeted tests and analyzer (USER-REPORTED PASS / ANALYZER NOT CLEAN)
+
+- User ran from `desktop`:
+  `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart`
+- Result supplied by user: **PASS — all 37 tests passed**. This confirms the previous `ScrollContext.mounted` compile regression is resolved for these targeted tests.
+- User then ran `flutter analyze`: completed with **54 issues** (2 warnings for unnecessary casts in `lib/services/webview_bridge_service.dart`, plus info-level style/lint findings); no errors were reported. Analyzer is not clean.
+- The validated source includes fix commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Full Desktop test suite, formatter, and real Desktop E2E were not part of this run. Phase 25.7 remains OPEN / NOT ACCEPTED.
