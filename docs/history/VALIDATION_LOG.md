@@ -1,3 +1,15 @@
+## 2026-10-17 — Provider definition CRUD runtime synchronization tests
+
+- Developer-machine command, from `backend`:
+  `python -m unittest tests.test_provider_definition_api tests.test_provider_runtime_factory tests.test_dynamic_provider_runtime tests.test_provider_bridge_dynamic_runtime`
+- Result supplied by developer: **PASS — 22 tests, 0.031s, OK**.
+- Scope: Provider Definition API lifecycle, generic runtime factory, dynamic ProviderManager synchronization, and ProviderBridge resolution.
+- Test change: `7d3e24e16b1da6f372ae72e64db2bffadc3637c9`.
+- This focused run does not establish full Backend regression status or real Desktop acceptance. Phase 25.7 real unprefixed PROJECT Desktop E2E remains OPEN / NOT ACCEPTED.
+- Next acceptance step: execute the existing Phase 25.7 real Desktop E2E contract in `docs/history/PHASE25_BATCH25_7_REAL_DESKTOP_E2E_DEFINITION_2026-09-29.md` and capture its required local evidence.
+
+---
+
 ## 2026-10-17 — Provider definition CRUD runtime synchronization tests (NOT VALIDATED)
 
 - Source audit found the Provider Definition API tests replaced the module-level definition registry but left the imported production container untouched. The API test therefore did not prove that create/update/enable/disable/delete synchronizes the runtime adapter registry.
