@@ -1142,3 +1142,14 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 **Decision:** do not add a nominal adapter or enable replacement without a real provider. Existing-target replacement remains fail-closed. A future provider must identify the actual storage backend and prove linearizable expected-digest comparison and publication against non-cooperating writers, plus target identity, crash/durability and failure semantics. Any unknown/unverified backend must return unsupported. The owner's universal portability target remains recorded; it cannot be interpreted as universal availability of every mutation capability.
 
 No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Typed Workspace publication failure contract (NOT VALIDATED)
+
+**Scope:** `backend/agent/filesystem.py`, `backend/agent/actions/write_file.py`, `backend/agent/actions/create_file.py`, and focused publication regression tests; protocol documentation updated.
+
+**Source change:** publication conflict exceptions now carry stable codes: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. File Actions expose known codes as `ActionResult.data.error_code`.
+
+**Tests:** `backend/tests/test_write_file_action.py` added; `backend/tests/test_create_file_action.py` updated. NOT RUN under the current project constraint. Formatter, analyzer, linter, build, link checker, CI, and Desktop E2E were also NOT RUN. No PASS is claimed.
+
+**Status:** implementation committed directly to `main`; runtime behavior has not been validated. Existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
