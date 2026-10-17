@@ -1,3 +1,12 @@
+## 2026-10-17 — ADR-049 operating boundary clarified from existing product constraints (SOURCE-ONLY; NOT VALIDATED)
+
+- Derived the safe operating rule from already recorded requirements: broad Linux/Windows/macOS + arbitrary filesystem/deployment compatibility and continued external Workspace editing do not establish universal atomic expected-content CAS.
+- Existing-target replacement remains fail-closed except on a specific target/environment with evidence of atomic expected-prior-state comparison/publication against all relevant writers; unknown/unproven targets must return `UNSUPPORTED_ATOMIC_CAS`.
+- Explicitly disallowed hash-then-replace, advisory-lock, staging, and read-back fallbacks as CAS substitutes.
+- Runtime code unchanged. Tests, formatter, analyzer, linter, build, CI and E2E NOT RUN. Source/document review only; no PASS claimed. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — ADR-049 decision gate clarified (SOURCE-ONLY; NOT VALIDATED)
 
 - Updated Issue #311 with source-audit evidence and an explicit owner decision gate: mediated authoritative target vs unrestricted direct editing on the same local Workspace.
