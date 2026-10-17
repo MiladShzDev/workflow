@@ -1,3 +1,8 @@
+## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY)
+
+The current-source audit reconfirmed that canonical file Actions route through FileSystemManager, while Workspace lifecycle/configuration persistence, `touch`/`mkdir` subprocesses, Flutter/Dart child processes, and IDE/Computer Use GUI writes can bypass that boundary. A cloud provider's conditional write cannot guard direct local writes to the same files. ADR-049 remains BLOCKED / NOT ACCEPTED; existing-file replacement remains fail-closed. No runtime code changed and no tests/validation were run. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-10-17 — Workspace REST error-code propagation (IMPLEMENTED; NOT VALIDATED)
 
 Known publication conflicts from direct Workspace file create/write endpoints now return HTTP 409 structured detail containing `error_code` and `message`, matching the stable filesystem/Action error contract. Regression assertions were updated but NOT RUN. No validation PASS is claimed. This remains an error-reporting improvement only; existing-file replacement is fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
