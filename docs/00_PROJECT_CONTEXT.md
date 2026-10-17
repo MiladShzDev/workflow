@@ -1255,3 +1255,7 @@ Applied narrow fixes for the Workspace Explorer async mounted guard and unnecess
 ## 2026-10-17 — Desktop context guard compile regression
 
 The latest user-local run failed to compile because `ScrollContext.mounted` does not exist. Corrected the guard to use the owning State's `mounted` check and active request predicate (commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`). The fix has not yet been validated locally; targeted tests and analyzer must be rerun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Desktop context guard compile regression
+
+The latest user-local run failed to compile because `ScrollContext.mounted` does not exist. Corrected the guard to use the owning State's `mounted` check and active request predicate (commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`). The fix has not yet been validated locally; targeted tests and analyzer must be rerun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
