@@ -82,7 +82,7 @@ def _payload(**overrides):
                 "task_id": "task-2",
                 "relative_path": "README.md",
                 "mode": "replace_file",
-                "expected_prior_sha256": "a".repeat(64),
+                "expected_prior_sha256": "a" * 64,
             },
         ],
     }
