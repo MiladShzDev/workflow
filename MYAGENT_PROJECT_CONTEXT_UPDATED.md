@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace writer caller-chain refinement (SOURCE-ONLY)
+
+Inspected `ActionExecutor`, `ActionRegistry`, `CommandAction`, and `ProcessAction`. Command writes flow through `CommandAction → CommandExecutor`; process execution flows through `ProcessAction → ProcessManager`, with `flutter`/`dart` as the allowed executable names. That allowlist does not prove those processes are unable to mutate Workspace files outside `FileSystemManager`. Registry wiring and all direct filesystem/subprocess call sites remain incompletely inventoried. ADR-049 records this limitation. No runtime code changed; no tests or validation were run; status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace mutation-path inventory (SOURCE-ONLY; BLOCKED / NOT ACCEPTED)
 
 A bounded source inspection confirmed additional Workspace writes outside `FileSystemManager`: `WorkspaceManager.create_project_workspace` writes `.myagent/project.json` directly, `delete_project_workspace` uses `shutil.rmtree`, `CommandExecutor` permits `touch`/`mkdir`, and `ProcessManager` launches child processes in a supplied working directory. External editors/terminals/sync tools are not controlled by these APIs. The inventory is not exhaustive because code search was unavailable; continue from action registrations and all direct filesystem/subprocess call sites before choosing an enforcement boundary. No runtime code changed. Tests and all runtime validation were NOT RUN. Direct work on `main`; no branch created.
