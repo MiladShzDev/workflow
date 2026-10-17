@@ -1987,3 +1987,55 @@ Audit scope: live main content plus additional refs not dispositioned in the pre
 - Branches classified SUPERSEDED / ALREADY IN MAIN are deletion candidates, not deleted: the connected GitHub operations expose no remote branch-ref deletion operation. No PR was closed as a substitute.
 - The two broad execution-response branches and semantic-SSE capture-limit branch remain preserved because the full capability inventory is incomplete. Compare counts are not feature-completion evidence.
 - Validation remains NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Follow-up execution-response inventory and branch disposition (SOURCE-ONLY; NOT VALIDATED)
+
+Live main ref at this audit: `5f159b1b2d26b28ce03b182d566828c603dfbebc`. No runtime files were changed in this pass. No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run.
+
+### Fresh live compare
+
+| Branch | Ahead / behind main | Files in compare | Capability disposition |
+|---|---:|---:|---|
+| `fix/execution-response-contract-2026-10-15` | 367 / 651 | 65 | `NEEDS EVIDENCE` for remaining cross-layer unique behavior; no wholesale port |
+| `fix/execution-response-envelope-regression-2026-10-16` | 371 / 651 | 65 | `NEEDS EVIDENCE` for remaining cross-layer unique behavior; no wholesale port |
+| envelope branch compared with contract branch | 4 / 0 | 3 | Only Desktop bridge regression tests and two history docs differ; no distinct runtime change found |
+| `fix/phase25-7-semantic-sse-capture-limit` | 105 / 651 | 28 | `PARTIALLY SUPERSEDED / NEEDS EVIDENCE`; retain |
+| `fix/execution-response-success-contract` | 2 / 3448 | 2 | `SUPERSEDED BY MAIN` for the scoped regression test; old engine snapshot not accepted |
+| `fix/provider-bridge-preserve-provider-failure-reason` | 0 / 648 | 0 | `ALREADY IN MAIN`; no branch-only diff |
+| `fix/phase25-7-semantic-sse-capture-main` | 0 / 1197 | 0 | `ALREADY IN MAIN`; no branch-only diff |
+
+Counts are commit-history metadata, not feature completion. The compare baseline is the live main SHA above and can change after subsequent commits.
+
+### File-level evidence gathered for the two broad branches
+
+The following current-main blobs were compared with both execution-response branches:
+
+- `backend/agent/execution/coding_task_decomposer.py`: main `3f4ae13c6c7dfcee1351f9378b7c8f4d7272e14d`; both branches `91e1e6bc623ecb6128009f5b39bb151ce363d079`.
+- `backend/agent/project/task_output_contract_executor.py`: main `5f2fc5cdd5fdf040189c008acd92a3004c1c11e1`; both branches `0b1d24cfd6ae61e7ab204a6057c69b32dd240739`. Preserve main's exact shared WorkspaceManager identity and read-back checks.
+- `backend/agent/execution/execution_engine.py`: main `c3a0f2acda6ee96b4c4be0f946cdcf3bac84376d`; both branches `b9cd91e5c189023eee94fedfc4aa771b23013eba`. Branch snapshot is older and is not safe to replace wholesale.
+- `backend/agent/runtime/application_intent_integration.py`: main `16f301cbbf356f13acc2382b7062bb3fb32e78f9`; both branches `90aaa0be2d2d19a319965521611389f8a83825ce`. Identity and request lifecycle coupling remains unresolved.
+- `backend/agent/domain/provider_project_planning.py`: main `c74ee02ce1edff040fb022da5e4d52643ee74835`; both branches `7be8c97c96f5be4e3b0a22e122702012a54484fe`. The structured documentation-intent capability is already present in main; the branch version is not a missing feature to transplant.
+- `backend/agent/domain/task_scheduler.py`: identical blob `bf933a8212c7560bf87468b9df8cdc2d3714f7f3` on all three refs (`ALREADY IN MAIN`).
+- `backend/agent/domain/artifact_capability.py`: identical blob `53c8805b8f09fb44d1206e4063b6b8de933dce95` on all three refs (`ALREADY IN MAIN`).
+- `backend/agent/providers/capabilities.py`: main `1de895a0f4c9ca6ded3c66ad9b78a0d2fb22759f`; branches `556a62611f864c956e032810774172ea06069100`. Observed difference is comment wording only.
+- `backend/agent/providers/routing.py`: main `b1fba358bee2ac8f4733d36cf64a4a46ed1110c6`; branches `e70727cfcb83a14d8b85bd2667f074315631b194`. No standalone behavioral improvement was established by the inspected difference.
+- `desktop/lib/services/webview_bridge_service.dart`: main `ca31565320335a5743a8ffd2c8e1e61269da2a1f`; branches `b250724137b765214460470256b400c6b83e5f75`. The bridge change is coupled to request/SSE lifecycle and needs deeper hunk-level review before any transfer.
+- `backend/tests/test_task_output_contract_executor.py` differs, while `backend/tests/test_artifact_capability_registry.py` is identical (`f9871961095d3284fb7f2e66d7e467a23f23d3f4`). Tests were inspected as source only and not run.
+
+### Safe transfer decision
+
+No new runtime hunk from these two 65-file branches was accepted in this pass: the inspected differences were older implementations, already-present capabilities, comment-only changes, or cross-layer lifecycle changes whose safety could not be isolated from available evidence. This is `NEEDS EVIDENCE`, not a claim that every remaining branch change is redundant. Continue inventorying each remaining file/capability and accept a bounded improvement if its canonical Action, Workspace ownership, failure semantics, and lifecycle contracts can be demonstrated.
+
+### Branches eligible by content, but remote deletion unavailable
+
+The following refs have no remaining branch-only capability identified in the scoped audit and are content-eligible for deletion after a final compare: `fix/execution-response-success-contract`, `fix/provider-bridge-preserve-provider-failure-reason`, `fix/phase25-7-semantic-sse-capture-main`, `migration/existing-workspace-real-action-readback-test-2026-10-16`, `migration/phase25-7-visibility-verifier-regressions-2026-10-16`, `migration/phase25-7-webkit-process-recovery-2026-10-16`, and `migration/provider-planning-repair-regression-tests-2026-10-16`. This is a deletion-candidate classification, not a claim that refs were deleted. The connected GitHub tool set exposes no remote branch-ref deletion operation; no PR was closed as a substitute for branch deletion.
+
+The three open PRs remain unresolved and open: #298 (admission/real Desktop acceptance), #302 (freshness/correlation, bounded recovery and active-provider cancellation evidence), and #305 (transaction-safe Workspace publication and ArtifactManager registration after exact read-back).
+
+### First implementation work when coding resumes on main
+
+1. Design and implement Workspace publication/reconciliation with ownership and expected-prior-state protection; do not use blind rollback that could overwrite concurrent changes.
+2. Wire verified production and generic-composition output into the existing ArtifactManager only after exact secure read-back, preserving request/operation identity and failure semantics.
+3. Resume PR #298 Desktop acceptance and PR #302 active request lifecycle work only after P0 contracts are implemented or their dependency is made explicit.
+
+Status remains: Phase 25.7 `OPEN / NOT ACCEPTED`; Phase 26 `BLOCKED`; Phase 28 `RESERVED / NOT ACTIVE`.
