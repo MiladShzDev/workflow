@@ -1583,3 +1583,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Batched viewport-verified Workspace visibility paths into one evidence request per challenge.
 - Exposed the Task terminal-status predicate as a production service API.
 - Flutter tests, formatter, analyzer and Desktop E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-17 — Follow-up to user-local Desktop validation
+
+- Updated the parent-navigation widget assertion to account for the same directory name appearing in both the header and directory row.
+- User-reported validation before this follow-up: targeted Flutter tests failed on that assertion; `flutter analyze` reported 61 infos/warnings.
+- Follow-up test correction is not yet validated locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
