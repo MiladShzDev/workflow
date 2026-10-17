@@ -2871,3 +2871,8 @@ User-local evidence from the backend directory: `python -m unittest tests.test_g
 ## 2026-10-17 — Phase 23.6.9 production revised-execution acceptance (PASS)
 
 User-local evidence: from `backend`, `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance` passed all 4 tests (`Ran 4 tests in 0.086s`, `OK`). This confirms only that acceptance module; the full backend suite remains unverified. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Combined production execution lifecycle acceptance (PASS)
+
+User-local evidence from `backend`: `python -m unittest tests.test_project_execution_application tests.test_phase23_6_9_production_revised_execution_acceptance` passed 21 tests in 0.537s (`OK`). This jointly validates the project execution application module and Phase 23.6.9 revised-execution acceptance module only; it does not establish full backend-suite success. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
