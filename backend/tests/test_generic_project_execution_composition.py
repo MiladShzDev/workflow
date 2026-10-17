@@ -407,9 +407,8 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
                 project_workspaces_root=root / "action-workspaces"
             )
             action_workspace_manager.set_workspace(str(workspace.root_path))
-            action_registry.register(
-                CreateFileAction(FileSystemManager(action_workspace_manager))
-            )
+            filesystem = FileSystemManager(action_workspace_manager)
+            action_registry.register(CreateFileAction(filesystem))
             action_executor = ActionExecutor(action_registry, action_workspace_manager)
             verifier = RecordingVerifier()
             operation_binding = ProjectExecutableOperationBinding.from_model(
@@ -443,6 +442,7 @@ class GenericProjectExecutionCompositionTests(unittest.IsolatedAsyncioTestCase):
                 verifier=verifier,
                 content_provider=provider,
                 action_executor=action_executor,
+                filesystem_manager=filesystem,
             )
 
             self.assertEqual(provider.calls, 0)
