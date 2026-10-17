@@ -1231,3 +1231,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Sources: https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html ; https://docs.cloud.google.com/storage/docs/request-preconditions ; https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage
 - Commands: none. Runtime tests, formatter, analyzer, linter, build, and race/crash tests: NOT RUN.
 - Result: research milestone recorded; no validation PASS claimed. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+## 2026-10-17 — Execution-engine regression test alignment (NOT VALIDATED)
+
+- User-local evidence: `python -m unittest tests.test_execution_engine_coding_routing` passed (`Ran 1 test`, `OK`).
+- User-local evidence: `python -m unittest discover -s tests -p 'test_execution_engine*'` ran 39 tests and failed 2; 37 passed. Failures were (1) the non-executable coding-response test stopped at `no_provider_available` because its fixture configured the legacy router while the current engine selects through the TaskRouter/provider registry, and (2) the pre-resolved-intent assertion omitted the documented `interaction_kind="execution"` keyword.
+- Updated only tests: the false-positive-completion test now explicitly supplies `provider_name="openai"` to isolate response validation from provider routing; the NLU routing assertion now includes `interaction_kind="execution"`. Production code unchanged.
+- Test changes committed directly to `main`; post-change local validation is pending. No PASS is claimed for the changed tests or execution-engine suite.
