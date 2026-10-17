@@ -1227,3 +1227,11 @@ Merged [PR #309](https://github.com/MiladShzDev/workflow/pull/309) at `8f79c285b
 ## 2026-10-16 — Execution-response and semantic-SSE branch audit
 
 Performed a source-only audit of six additional branches. The small execution-success-contract branch's test file is byte-identical to main and its runtime file is an older snapshot; two branches have zero commits ahead of main. Their dispositions are superseded/already in main and eligible for deletion, but refs were not deleted because the connected GitHub operations do not expose branch deletion. The semantic-SSE capture-limit branch and two broad execution-response branches remain preserved pending complete capability-level review. No runtime code changed and no validation commands were run. PRs #298/#302/#305 remain open and unresolved; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Transferred artifact-production design definition; runtime work remains incomplete
+
+- Transferred the normative Phase 25 Batch 25.8 artifact-production capability definition from the divergent execution-response branch into main as a standalone specification. Branch-specific implementation progress was excluded so it cannot be mistaken for current-main validation evidence.
+- The transfer records the required architecture and acceptance criteria without claiming binary production, transaction-safe Workspace publication, or complete ArtifactManager wiring. These remain explicit incomplete capabilities in the Migration Register.
+- Continued source review found no independently safe runtime hunk to port from the inspected older task-output executor snapshots or lifecycle-coupled Desktop cancellation changes. Existing main Workspace identity guards and the 1 MiB SSE capture cap were preserved.
+- PRs #298, #302, and #305 remain open/unresolved. No branch refs were deleted because the available GitHub actions do not expose remote branch deletion. Tests / formatter / analyzer / linter / build / CI / Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
