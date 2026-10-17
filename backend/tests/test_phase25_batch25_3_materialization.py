@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,10 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         ),
         tasks=tasks,
     )
+    plan = replace(plan, output_contracts=(
+        TaskOutputContract(task_id="task-1", relative_path="README.md", mode=TaskOutputMode.CREATE_FILE, format_id="markdown"),
+        TaskOutputContract(task_id="task-2", relative_path="docs/verification.md", mode=TaskOutputMode.CREATE_FILE, format_id="markdown"),
+    ))
     model = ProjectExecutionModel.from_project_plan(
         plan=plan,
         phases=(ProjectPhase(id="phase-1", order=1, batch_ids=("batch-1",)),),
