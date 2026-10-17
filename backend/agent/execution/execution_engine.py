@@ -500,8 +500,12 @@ class ExecutionEngine:
         if not actions:
             semantic = execution_result.get("semantic")
             non_executable_reason = execution_result.get("non_executable_reason")
+            coding_artifact_required = (
+                capability == "coding"
+                and self.coding_task_decomposer.decompose(task) is not None
+            )
             explanation_only = (
-                capability != "coding"
+                not coding_artifact_required
                 and isinstance(semantic, dict)
                 and semantic.get("requires_execution") is False
             )
