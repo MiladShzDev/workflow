@@ -25,11 +25,15 @@ def test_whole_file_output_binds_to_canonical_create_action() -> None:
     }
 
 
-def test_replace_file_output_binds_to_canonical_write_action() -> None:
+def test_replace_file_output_binds_expected_prior_state_to_canonical_write_action() -> None:
+    import hashlib
+
+    expected_prior_sha256 = hashlib.sha256(b"previous project\n").hexdigest()
     contract = TaskOutputContract(
         task_id="task-a",
         relative_path="README.md",
         mode=TaskOutputMode.REPLACE_FILE,
+        expected_prior_sha256=expected_prior_sha256,
     )
 
     action = contract.bind_provider_output("project\n")
@@ -37,6 +41,18 @@ def test_replace_file_output_binds_to_canonical_write_action() -> None:
     assert action.name == "write_file"
     assert action.parameters["path"] == "README.md"
     assert action.parameters["content"] == "project\n"
+    assert action.parameters["expected_prior_sha256"] == expected_prior_sha256
+
+
+def test_replace_file_output_without_expected_prior_state_fails_closed() -> None:
+    contract = TaskOutputContract(
+        task_id="task-a",
+        relative_path="README.md",
+        mode=TaskOutputMode.REPLACE_FILE,
+    )
+
+    with pytest.raises(ValueError, match="requires expected_prior_sha256"):
+        contract.bind_provider_output("project\n")
 
 
 @pytest.mark.parametrize(
