@@ -45,14 +45,12 @@ def test_replace_file_output_binds_expected_prior_state_to_canonical_write_actio
 
 
 def test_replace_file_output_without_expected_prior_state_fails_closed() -> None:
-    contract = TaskOutputContract(
-        task_id="task-a",
-        relative_path="README.md",
-        mode=TaskOutputMode.REPLACE_FILE,
-    )
-
     with pytest.raises(ValueError, match="requires expected_prior_sha256"):
-        contract.bind_provider_output("project\n")
+        TaskOutputContract(
+            task_id="task-a",
+            relative_path="README.md",
+            mode=TaskOutputMode.REPLACE_FILE,
+        )
 
 
 @pytest.mark.parametrize(
