@@ -1,3 +1,9 @@
+## 2026-10-17 — Provider Runtime CRUD test-boundary audit (IMPLEMENTED; NOT VALIDATED)
+
+The current `main` already contains the definition-driven ProviderRuntimeAdapterFactory, generic Web/HTTP adapters, empty-by-default AgentContainer registration, and CRUD synchronization calls. The Provider Definition API test harness had replaced its module-level registry without replacing the imported container, so it did not prove that CRUD synchronized the tested runtime manager. The test harness now uses a consistent isolated registry/container and asserts create/update/enable/disable/delete runtime behavior. Production runtime code was not changed. Local validation is pending; no PASS is claimed. Test commit: `7d3e24e16b1da6f372ae72e64db2bffadc3637c9`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-17 — Project execution application recovery validation (PASS; module scope)
 
 User-local validation passed for the output-contract boundary test (`Ran 1 test`, `OK`) and `tests.test_project_execution_application` (`Ran 17 tests in 0.451s`, `OK`). The verifier logger fix restores artifact verification after authoritative recovery; crash recovery completes without duplicate execution, absent effects follow the existing retry policy, and ambiguous effects remain fail-closed. This validates only this module, not the full backend suite. See `docs/history/VALIDATION_LOG.md` and `docs/00_PROJECT_CONTEXT.md`.
