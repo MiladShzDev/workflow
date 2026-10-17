@@ -1403,3 +1403,12 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - TaskService.isTerminalStatus is now a regular service API because production UI consumes it.
 - Commits: fd8b8eb3274f3a7b89348088d6a78d3e5e4eb47e, 20d03079466708cb27c0c1630793e70351e20b24, 45be386a97bcedd4e4ae67fb1cba48f22b7ea07c, 5626682670207f3cff8b98f755936694909eff6a.
 - Flutter tests, formatter, analyzer and Desktop E2E were NOT RUN. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-17 — User-local Desktop validation feedback (FAIL; follow-up implemented)
+
+- User ran `dart format` on the five Desktop files; Dart reported all five formatted/changed.
+- User ran `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart`: **FAIL**, one widget-test failure in `opens a directory and navigates back to its parent`. The UI contains two `Batch25Acceptance` text widgets (header label and list row), while the assertion expected exactly one.
+- User ran `flutter analyze`: completed with 61 reported issues (infos and warnings, including pre-existing service/test style diagnostics; output also includes findings in `workspace_explorer.dart`).
+- Follow-up test-only correction commit: `332f1863fdcf39e23c0a7af1979fe9b3d18035a5`. The assertion now accounts for both labels and scopes the ListTile assertion to the final matching text.
+- This follow-up has **not yet been rerun locally**. No test PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
