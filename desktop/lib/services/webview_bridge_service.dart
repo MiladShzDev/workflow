@@ -1814,7 +1814,7 @@ class WebViewBridgeService {
                         // this capture hook has no request-scoped user-message
                         // proof to safely distinguish historical context events.
                         var hasDoneMarker =
-                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|$)/.test(captured);
+                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|\$)/.test(captured);
                         if (hasDoneMarker &&
                             captureGeneration === Number(state.capture_generation || 0)) {
                           completed = true;
