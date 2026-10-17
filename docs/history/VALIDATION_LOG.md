@@ -1,3 +1,11 @@
+## 2026-10-17 — Expected-prior-state contract propagation — NOT RUN
+
+- Source changes: canonical write protocol accepts `expected_prior_sha256`; validator checks lowercase 64-character SHA-256 syntax; TaskOutputContract requires the expected fingerprint for replace/update and passes it in the canonical action request.
+- Tests in `backend/tests/test_task_output_contract.py` were updated/added but NOT RUN. Commits: `b04e6f2ab4c901194a0e800c2fd29f8fd77d8484`, `67b674374d1358f96f9be403c6ee7ca7589c989e`, `70ecbe9fb81b355b87de294144bc6af8e73c0215`, `3fbdc14251dbea6f73733d1b43e16f45b27ecdf9`, `b78736b790cfbca2ee9656f85cf2523ab9861ab6`.
+- NOT VALIDATED. Registered write handler has not yet been wired to pass the fingerprint to the filesystem boundary; do not treat contract propagation as runtime conflict enforcement. No tests/formatters/analyzers/build/CI/E2E were run.
+
+---
+
 ## 2026-10-17 — Workspace publication boundary — NOT RUN
 
 - Static source change: `FileSystemManager.publish_text` permits atomic no-replace publication only; existing targets fail closed, stale expected fingerprints fail closed, and a matching expected fingerprint still fails closed because portable atomic content-CAS replacement is not implemented. `create_file` and `write_text` route through the new boundary.
