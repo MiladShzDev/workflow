@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace mutation-path inventory (SOURCE-ONLY; BLOCKED / NOT ACCEPTED)
+
+A bounded source inspection confirmed additional Workspace writes outside `FileSystemManager`: `WorkspaceManager.create_project_workspace` writes `.myagent/project.json` directly, `delete_project_workspace` uses `shutil.rmtree`, `CommandExecutor` permits `touch`/`mkdir`, and `ProcessManager` launches child processes in a supplied working directory. External editors/terminals/sync tools are not controlled by these APIs. The inventory is not exhaustive because code search was unavailable; continue from action registrations and all direct filesystem/subprocess call sites before choosing an enforcement boundary. No runtime code changed. Tests and all runtime validation were NOT RUN. Direct work on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Workspace publication design gate clarified (BLOCKED / NOT ACCEPTED)
 
 ADR-049 now specifies the next engineering sequence: inventory all mutation paths; define supported backend OS/filesystem/mounts and external-editor semantics; enforce either a proven per-target conditional primitive or a broker/access-isolation boundary that also constrains subprocesses and external writers; then implement conditional publication/reconciliation and exact read-back before ArtifactManager registration. Staging or an in-process lock alone does not prevent an external writer race. No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. Work remains directly on main; no branch created.
