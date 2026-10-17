@@ -1,3 +1,14 @@
+## 2026-10-17 — Project execution application recovery regression validation (USER-RUN; PASS)
+
+- User ran from `backend` in the local `.venv`:
+  - `python -m unittest tests.test_project_execution_application.ProjectExecutionApplicationBoundaryTests.test_provider_response_is_bound_to_planned_output_contract_before_action_execution` — `Ran 1 test`, `OK`.
+  - The logged full module command loading `tests.test_project_execution_application` — `Ran 17 tests in 0.451s`, `OK`.
+- The module evidence confirms production crash recovery recognizes authoritative present effects, verifies recovered artifacts, avoids duplicate operation execution, retries an absent filesystem effect under the existing policy, and remains fail-closed for ambiguous effects (`EFFECT_UNKNOWN`, blocked).
+- This is module-scoped local validation only; it does not establish a full backend-suite pass.
+- Relevant commits on `main`: test import `0331e18eab03af65f8c1557399243d66d4ec92ff`; verifier logger `b0e502cf7824cf5bd7b0e8572f4ad898c63f7c77`.
+
+---
+
 ## 2026-10-17 — Coding provider routing test fixture alignment (NOT VALIDATED)
 
 - The uploaded full-suite log showed `test_coding_artifact_request_bypasses_local_file_heuristic` failing because its `ExecutionEngine.__new__` fixture omitted `provider_registry`; the same test asserted the legacy `AIRouter.select_provider` path while current `ExecutionEngine._select_provider` uses `TaskRouter` plus a provider registry and capability profiles.
