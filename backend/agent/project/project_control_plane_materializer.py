@@ -118,6 +118,7 @@ class ProjectControlPlaneMaterializer:
         graph = plan.task_graph
         model = validated.execution_model
         routing = validated.routing_requirements
+        output_contracts = plan.output_contracts or validated.output_contracts.contracts
 
         if model.plan_id != plan.plan_id or model.project_id != plan.project.id:
             raise ValueError("validated execution model identity mismatch")
@@ -172,7 +173,7 @@ class ProjectControlPlaneMaterializer:
                     "format_id": item.format_id,
                     "expected_prior_sha256": item.expected_prior_sha256,
                 }
-                for item in validated.output_contracts.contracts
+                for item in output_contracts
             ],
             "project": {
                 "id": plan.project.id,
