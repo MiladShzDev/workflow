@@ -50,6 +50,18 @@ The canonical write contract carries `expected_prior_sha256`, but a read/hash fo
 - macOS `renamex_np` semantics: https://keith.github.io/xcode-man-pages/rename.2.html
 - Microsoft `ReplaceFileW`: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew
 
+**Publication-to-artifact contract gate (design-only; not yet implemented)**
+
+A future implementation must distinguish three separate facts and must not infer one from another:
+
+1. **Conditional publication result:** the filesystem boundary reports that the requested expected-prior state was atomically satisfied and the new bytes were published. This result must include the canonical Workspace identity, normalized relative path, operation identity, publication mode (create versus replace), expected prior digest when replacing, and resulting byte length/SHA-256.
+2. **Bound read-back evidence:** secure read-back through the same Workspace-bound filesystem boundary observes bytes whose length and SHA-256 equal the publication result. A separately sampled metadata value is only a consistency check; it is not a substitute for the publication result.
+3. **Artifact registration:** the registry accepts only the result plus matching read-back evidence for the same Workspace identity, path, operation, and resulting digest. A caller-provided path or a fresh digest computed without a successful publication result must not be treated as proof that this operation published the artifact.
+
+The publication result should be immutable and operation-scoped (a receipt/record, not a bearer capability). It must be issued only after the selected conditional primitive reports success; ambiguous outcomes, stale expected digests, identity changes, unsupported targets, or read-back mismatches fail closed. Registration failure must not trigger an unconditional rollback, because that could overwrite a newer or foreign write.
+
+**Critical limitation:** a receipt plus read-back does not solve mutation after the observation, and a FileSystemManager lock does not exclude IDEs, command/process children, Workspace lifecycle operations, or other external writers. Therefore this contract is necessary for provenance but insufficient for CAS acceptance until an enforceable all-writer boundary or a proven per-filesystem conditional primitive exists. Do not implement receipt-shaped metadata as a substitute for that missing guarantee. Existing-file replacement remains disabled.
+
 **Required evidence before acceptance**
 
 - An explicit supported backend OS/filesystem matrix and the exact conditional operation semantics for every supported target, or an approved all-writer isolation/broker architecture.
