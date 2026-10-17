@@ -1,3 +1,14 @@
+## 2026-10-17 — Main-only implementation kickoff: artifact read-back hardening (NOT VALIDATED)
+
+- Governing workflow rule was made explicit in `MYAGENT_PROJECT_RULES.md` section 11 and surfaced at the top of `MYAGENT_PROJECT_CONTEXT_UPDATED.md`: all changes must be made directly on `main`; creating new branches is prohibited unless the user explicitly changes the rule.
+- Implemented a bounded `ArtifactManager.register` hardening slice in `backend/agent/domain/project_artifact.py`: every artifact registration now reads text through the secure `FileSystemManager.read_file` boundary, then compares UTF-8 byte size and SHA-256 against `file_metadata`, including unknown/legacy extensions. Invalid UTF-8 fails closed. Known registered formats still receive their format-specific validation; binary artifact registration remains fail-closed.
+- Added regression coverage in `backend/tests/test_project_artifact.py` for invalid UTF-8 under an unknown extension and metadata/read-back size mismatch. Tests were added but NOT RUN.
+- Commits: rules `786576f8ff94958bdb0545231fe66c818471ab85`; context `ac4cf251d76dccaf6cb4385fde00e0cd2b61ef01`; runtime `80b6d6ee9c2b577abcbab74e7dcec778d42946a7`, follow-up fail-closed guard `a3dca46122d6813127c54b8fb82e984ca59e5280`; tests `2678e12291b8f8c119846f26f2d643272b51734b`.
+- This is a narrow safety improvement, not completion of artifact production. It does NOT provide atomic Workspace mutation, expected-prior-state compare-and-swap, concurrency-safe rollback/reconciliation, or automatic registration wiring after production execution. Those remain P0. No test, formatter, analyzer, linter, build, CI or Desktop E2E command was run; no branch was created.
+- Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Keep PRs #298/#302/#305 open until their full capability and acceptance gaps are resolved.
+
+---
+
 ## 2026-10-16 — Contract-led live audit of open PRs and execution/provider/SSE branches (NOT VALIDATED)
 
 Current main compare baseline: `cb3a072b89e2e2241cb1424b2f3790d84808e1f6`. This is the baseline reported by live compare immediately before this documentation batch.
