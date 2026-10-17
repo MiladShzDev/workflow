@@ -1354,3 +1354,24 @@ The application must work on Linux, Windows, and macOS, with any filesystem type
 This is the intended compatibility target, not proof that all OS/filesystem/mount/container/VM combinations provide atomic content-hash-conditioned replacement. Do not narrow the product goal or exclude external editors to simplify the CAS problem. Existing-target replacement remains fail-closed wherever the required atomic compare-and-publish guarantee cannot be established. No fallback to hash-then-replace, advisory locks, or post-write read-back may be described as CAS. New-file no-replace publication must be assessed separately, including filesystem-specific guarantees. A portable protocol may be investigated, but must account for external concurrent writers and must not claim atomicity without evidence.
 
 Owner decision recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). No runtime code changed and no validation was run. ADR-049 remains BLOCKED / NOT ACCEPTED pending a technically proven implementation or explicit handling of unsupported environments.
+
+## 2026-10-17 — Portable conditional-publication adapter design gate (DESIGN ONLY; BLOCKED)
+
+**Purpose:** define a safe abstraction boundary without pretending a cross-platform capability exists before it is proven.
+
+**Contract for a future publication adapter:**
+
+- Keep publish-new-if-absent and replace-if-prior-sha256-matches as distinct operations. Evidence for atomic no-replace does not establish content-conditioned replacement.
+- Define a provider interface whose replacement operation is one indivisible backend/filesystem primitive: it must compare the current target state with expected_prior_sha256 and publish the new bytes at the same linearization point. A sequence of stat/read/hash/rename is not an implementation of this interface.
+- The default provider is UNSUPPORTED; capability is opt-in only for an explicitly identified and validated deployment/filesystem combination. OS name, filesystem labels, a successful ordinary rename, or a one-time probe cannot by themselves prove resistance to concurrent external writers.
+- If the actual mount/server/filesystem semantics cannot be reliably identified or are outside the validated matrix, report replacement as unsupported and leave the existing target unchanged. Do not silently downgrade to check-then-replace or advisory locking.
+- Preserve explicit outcomes for unsupported primitive, missing expected target, prior-state mismatch, invalid target type, and I/O failure. A mismatch or unsupported result must not publish bytes or register an artifact as successful.
+- A successful primitive should return a publication receipt bound to operation identity, normalized Workspace-relative path, prior digest, resulting size and digest, and the provider/semantics identifier. This receipt is provenance for that operation, not a promise that the file cannot be changed afterwards.
+- Artifact registration remains a separate follow-up step requiring secure Workspace read-back and exact content/size/SHA-256 validation. Read-back detects some inconsistent observations but does not substitute for CAS and cannot prevent a later external edit.
+- External editing remains permitted. Therefore a provider is eligible only if its documented semantics remain atomic in the presence of non-cooperating external writers; a process-local lock or a “do not edit now” policy is insufficient unless the product changes that policy and enforces it (which is not the current decision).
+
+**Feasibility result from current evidence:** no reviewed standard primitive and no declared specialized dependency currently implements this contract across Linux, Windows, macOS and arbitrary filesystem/deployment types. A portable interface can standardize dispatch and fail-closed errors, but cannot manufacture the missing atomic primitive. Implementing only the interface now would add indirection without unlocking replacement, so no runtime refactor is accepted at this gate.
+
+**Next decision/evidence required:** identify a concrete primitive/provider and prove its linearization, external-writer race behavior, crash/durability behavior, target identity, and failure semantics for each environment where replacement will be enabled. If the requirement truly includes every possible filesystem, retain a valid unsupported outcome for filesystems without such a primitive; universal application availability must not be misrepresented as universal availability of this operation.
+
+Status remains **BLOCKED / NOT ACCEPTED**. No runtime code changed; tests and runtime validation NOT RUN.
