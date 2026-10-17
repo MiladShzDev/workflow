@@ -169,6 +169,8 @@ class ProjectControlPlaneMaterializer:
                     "mode": item.mode.value,
                     "section": item.section,
                     "symbol": item.symbol,
+                    "format_id": item.format_id,
+                    "expected_prior_sha256": item.expected_prior_sha256,
                 }
                 for item in validated.output_contracts.contracts
             ],
@@ -357,6 +359,8 @@ class ProjectControlPlaneMaterializer:
                     mode=TaskOutputMode(item["mode"]),
                     section=item.get("section"),
                     symbol=item.get("symbol"),
+                    format_id=item.get("format_id"),
+                    expected_prior_sha256=item.get("expected_prior_sha256"),
                 )
                 for item in payload.get("output_contracts", [])
             )
