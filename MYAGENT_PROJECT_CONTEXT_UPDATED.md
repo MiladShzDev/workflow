@@ -1,3 +1,11 @@
+## 2026-10-17 — ADR-049 initial capability matrix recorded (NOT VALIDATED)
+
+A conservative enablement matrix now lists Linux, Windows, macOS and local, network/shared, virtualized/container, and unclassified storage as **unverified** for digest-conditioned replacement. This is not a claim of inherent impossibility; it means no row is enabled until exact-environment atomic CAS semantics and competing-writer behavior are proven. External direct editing remains permitted. Existing-target replacement must return `UNSUPPORTED_ATOMIC_CAS` on unverified targets. New-file no-replace is separate. Runtime unchanged; tests and runtime validation NOT RUN.
+
+See ADR-049 and Issue #311.
+
+---
+
 ## 2026-10-17 — ADR-049 operating boundary derived from existing product constraints (BLOCKED / NOT ACCEPTED)
 
 The existing product requirements already require Linux, Windows, macOS, arbitrary filesystem/deployment compatibility, and continued direct external Workspace editing. The compatible operating boundary is therefore: preserve shared local Workspace editing, make no universal expected-content CAS claim, and permit existing-target conditional replacement only for a specific target/environment where an atomic expected-prior-state primitive is proven against all relevant writers. Unknown or unproven environments must fail closed with `UNSUPPORTED_ATOMIC_CAS`; never fall back to hash-then-replace, advisory locks, staging, or read-back. This records the safe consequence of existing constraints, not proof that universal CAS is feasible and not acceptance of ADR-049. The production support matrix and per-environment evidence remain outstanding. Runtime code unchanged; tests and runtime validation NOT RUN.
