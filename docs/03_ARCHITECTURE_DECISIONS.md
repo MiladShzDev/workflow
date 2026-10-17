@@ -1,3 +1,19 @@
+## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY; ADR-049 BLOCKED)
+
+A bounded re-read of the current `main` source was completed before choosing a CAS implementation. Evidence:
+
+- Canonical file Actions (`create_file`, `write_file`, `delete_file`, `move_file`) delegate to `FileSystemManager`; `ProjectRevisionWorkspaceMutationPlan` is admission-only and does not execute mutations.
+- `backend/api/workspace.py` also exposes Workspace lifecycle/configuration endpoints. Those call `WorkspaceManager`, whose config persistence and project/workspace lifecycle operations write or delete paths directly rather than through a publication coordinator.
+- `CommandExecutor` launches allowlisted `touch` and `mkdir` subprocesses with `shell=False`; argument/cwd checks constrain paths but do not route the resulting filesystem mutation through FileSystemManager.
+- `TerminalProcessBoundary` permits `flutter` and `dart` processes in Workspace directories. `IdeAction` launches Android Studio and the macOS Computer Use adapter can send GUI input via `osascript`; subsequent IDE/GUI writes are outside the FileSystemManager call boundary.
+- `GitSandbox` currently allowlists `status`, `diff`, `log`, and `branch`; the inspected code does not establish it as a general file-content writer, but branch operations are still side effects and should be represented in broader operation semantics if relevant.
+- ArtifactManager's file read/hash and metadata checks are observations, not an exclusion mechanism against subsequent or foreign writes.
+
+**Decision consequence:** an in-process lock, generic filesystem adapter, object-storage CAS API, staging directory, or read-back check alone cannot satisfy the existing requirement while arbitrary external editors and the above writer paths can mutate the same authoritative files. Cloud object-store preconditions only protect writes mediated by that provider API; they do not serialize local filesystem/IDE writes to a separate Workspace. Do not add a provider adapter until the product defines a storage-authority model and every mutation path, including external editing, is either mediated by it or explicitly outside the guarantee.
+
+**Next gate:** keep replacement fail-closed and ADR-049 BLOCKED / NOT ACCEPTED. The remaining useful product-level decision is to define the guarantee boundary: (A) CAS applies only to a separately managed storage target and edits must be mediated/synchronized, or (B) arbitrary direct external editing of the same target remains supported—in which case a universal expected-content CAS guarantee cannot be promised on the current architecture. This audit is bounded, not a claim of complete repository-wide mutation coverage. No runtime code changed; tests and runtime validation NOT RUN.
+
+---
 ## 2026-10-17 — External Workspace editing explicitly remains permitted (ADR-049; BLOCKED / NOT ACCEPTED)
 
 **Product decision supplied by the user:** external editing must remain permitted. This includes treating IDE/editor/terminal/sync-client writes as potentially concurrent with Agent operations; do not rely on a policy that excludes those writers or on an exclusive Workspace ownership/broker model that requires denying their write access.
