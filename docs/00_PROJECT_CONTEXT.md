@@ -1145,3 +1145,8 @@ A source review of FileSystemManager.publish_text and its focused regression cas
 **Decision:** do not add a nominal adapter or enable replacement without a real provider. Existing-target replacement remains fail-closed. A future provider must identify the actual storage backend and prove linearizable expected-digest comparison and publication against non-cooperating writers, plus target identity, crash/durability and failure semantics. Any unknown/unverified backend must return unsupported. The owner's universal portability target remains recorded; it cannot be interpreted as universal availability of every mutation capability.
 
 No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Typed Workspace publication failures (IMPLEMENTED; NOT VALIDATED)
+
+File publication conflicts now expose stable `ActionResult.data.error_code` values: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. This improves caller handling but does not enable existing-file CAS. Replacement remains fail-closed; ADR-049 is still BLOCKED / NOT ACCEPTED. Regression tests were added/updated but not run. See `docs/protocols/ACTION_PROTOCOL.md` and ADR-049.
