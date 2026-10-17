@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace publication boundary (NOT VALIDATED / INCOMPLETE)
+
+`FileSystemManager.publish_text` now publishes new UTF-8 files through a same-directory temporary file and atomic no-replace hard-link. A target that already exists or appears concurrently causes a conflict instead of an overwrite. `create_file` and `write_text` route through this boundary. Existing-file replacement is intentionally blocked even when an expected SHA-256 matches because portable atomic content-CAS replacement is not implemented; this prevents a check-then-replace race but temporarily blocks existing-file updates. Expected-state propagation, ownership-aware reconciliation, safe replacement, and automatic artifact registration wiring remain open.
+
+Runtime commit `c70b47c88caaed9867b899f21355ac990eb49900`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`. Regression tests added but NOT RUN. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. All work directly on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Desktop analyzer syntax corrections (NOT VALIDATED)
 
 The user supplied analyzer output showing a Dart parser error in `desktop/lib/services/webview_bridge_service.dart` at line 1817 and cascading syntax errors in the semantic extraction test at lines 145 and 151. On `main`, the interpolated JavaScript regex end anchor was escaped and two test expressions were corrected to pass valid Dart maps to `jsonEncode`.
