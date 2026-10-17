@@ -2751,3 +2751,8 @@ No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E w
 ## 2026-10-17 — Owner clarified universal portability target for ADR-049
 
 The product owner requires support for Linux, Windows, and macOS, any filesystem type, and any deployment environment; external Workspace editing must remain permitted. This requirement is recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). It is a target, not evidence that every combination supports atomic expected-SHA-256 replacement. Existing-target replacement remains fail-closed wherever CAS cannot be proven; never replace that guarantee with hash-then-replace, advisory locks, or post-write read-back. New-file no-replace is a separate capability with environment-specific limits. Runtime code unchanged; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Portable conditional-publication adapter feasibility gate
+
+The source review found that a portable adapter could standardize provider selection and explicit unsupported results, but cannot create the missing atomic expected-SHA-256 replacement primitive. Existing FileSystemManager.publish_text intentionally fails closed for existing targets even when the prior digest matches. With external editing permitted, only a concrete provider whose documented operation is atomic against non-cooperating writers may enable replacement for a validated target environment; ordinary hash-then-replace, advisory locks, and read-back are not substitutes. No interface-only runtime refactor was made. Existing-target replacement remains fail-closed; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED. See docs/03_ARCHITECTURE_DECISIONS.md.
