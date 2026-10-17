@@ -11,6 +11,7 @@ from agent.domain.planner_builder import PlannedTaskSpec, ProjectPlanBuilder
 from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_task_routing import ProjectTaskRoutingRequirements
 from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
+from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_control_plane_materializer import (
     ProjectControlPlaneMaterializer,
@@ -93,9 +94,14 @@ def build_validated_plan() -> ValidatedProviderProjectPlan:
         project_intent="generic durable project",
         mission_objective=mission.objective,
         architecture_intent=("canonical persistence",),
+        architecture_plan=None,
+        documentation_intent=(),
         execution_constraints=("bounded",),
         verification_intent=("reload persisted state",),
         schema_version="1",
+        output_contracts=TaskOutputContractBinding(contracts=(
+            TaskOutputContract(task_id="task-1", relative_path="README.md", mode=TaskOutputMode.CREATE_FILE),
+        )),
     )
 
 
