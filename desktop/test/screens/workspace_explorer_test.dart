@@ -331,6 +331,32 @@ void main() {
     expect(openedContent, 'second');
   });
 
+  testWidgets('backs off workspace visibility polling when no challenge is pending', (tester) async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'files': []}),
+      _jsonResponse({'success': true, 'status': 'not_pending'}),
+      _jsonResponse({'success': true, 'status': 'not_pending'}),
+      _jsonResponse({'success': true, 'status': 'not_pending'}),
+    ]);
+    WorkspaceService.setHttpClient(client);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: WorkspaceExplorer(requestId: 'request-idle')),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(client.requests, hasLength(2));
+
+    // The first empty challenge result backs off from 750 ms to 1.5 s.
+    await tester.pump(const Duration(seconds: 1));
+    expect(client.requests, hasLength(2));
+
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(client.requests, hasLength(3));
+  });
+
   test('loads a request-correlated visibility challenge from Backend', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
