@@ -1240,3 +1240,8 @@ After commit `268a2999aa374d938686efc3e471a7d46903e069`, the user ran the three 
 ## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
 
 Header width handling, parent-directory test selection, batched viewport-verified visibility evidence, and the Task terminal-status service API were corrected on main. Flutter tests, formatter, analyzer and Desktop E2E have NOT RUN; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md and docs/history/CHANGELOG.md.
+
+
+## 2026-10-17 — Desktop validation feedback and follow-up (NOT VALIDATED)
+
+User ran formatter, the targeted TaskService/Workspace Explorer tests, and `flutter analyze`. The targeted tests reported one failure because the parent-navigation view contains the directory name in both the header and list row; analyze reported 61 issues. The test assertion was corrected in commit `332f1863fdcf39e23c0a7af1979fe9b3d18035a5`, but the correction has not yet been rerun. No PASS is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
