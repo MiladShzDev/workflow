@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace publication design gate clarification — STATIC DOCUMENTATION REVIEW
+
+- Activity: documented a concrete implementation sequence and the external-writer constraint in ADR-049, based on the current source audit of FileSystemManager, CommandAction/CommandExecutor, and ProcessAction/ProcessManager.
+- Finding: a staging directory or in-process broker is insufficient unless all internal mutation paths are routed through it and subprocesses cannot write the authoritative Workspace directly; arbitrary external writers require an enforceable OS-level access boundary or an explicit product concurrency contract.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+- Result: documentation only; no CAS implementation or acceptance claim. Status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace CAS platform evidence review
 
 - Activity: static inspection of repository metadata and CI configurations only.
