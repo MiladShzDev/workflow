@@ -200,9 +200,10 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
           if (!mounted || !_isVisibilityRequestActive(requestId)) return;
           final entryContext = _visibilityEntryKeys[path]?.currentContext;
           final entryObject = entryContext?.findRenderObject();
-          final scrollContext = position.context;
-          if (!scrollContext.mounted) return;
-          final storageContext = scrollContext.storageContext;
+          // State.mounted is the lifecycle guard for the ScrollPosition's
+          // context; ScrollContext itself does not expose a mounted getter.
+          if (!mounted || !_isVisibilityRequestActive(requestId)) return;
+          final storageContext = position.context.storageContext;
           if (!storageContext.mounted) return;
           final viewportObject = storageContext.findRenderObject();
           if (entryObject is! RenderBox ||
