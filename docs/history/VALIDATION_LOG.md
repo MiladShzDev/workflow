@@ -2,7 +2,7 @@
 
 - Static source change: `FileSystemManager.publish_text` permits atomic no-replace publication only; existing targets fail closed, stale expected fingerprints fail closed, and a matching expected fingerprint still fails closed because portable atomic content-CAS replacement is not implemented. `create_file` and `write_text` route through the new boundary.
 - Added tests in `backend/tests/test_workspace_publication.py` for create, conflict, stale fingerprint, matching fingerprint fail-closed, and missing prior file.
-- Commits: runtime `c70b47c88caaed9867b899f21355ac990eb49900`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`.
+- Commits: runtime `c70b47c88caaed9867b899f21355ac990eb49900`, compatibility follow-up `c9deff33b47e1c7e59783f69d9445d31214d7b84`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`.
 - Validation status: NOT RUN. No tests, formatter, analyzer, linter, build, CI, or Desktop E2E command was executed. This is source-only review and is NOT ACCEPTED as complete safe replacement/reconciliation.
 
 ---
