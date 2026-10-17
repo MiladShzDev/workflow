@@ -1,3 +1,12 @@
+## 2026-10-17 — Provider definition API tests now exercise runtime synchronization (NOT VALIDATED)
+
+- Fixed the test harness so the API's definition registry and runtime container share the same isolated ProviderRegistry and ProviderManager.
+- Expanded the CRUD regression to assert immediate generic adapter creation/replacement, disable/delete removal, enable recreation, and empty-install state.
+- Production code unchanged. Local tests are pending; no validation PASS is claimed.
+- Test commit: `7d3e24e16b1da6f372ae72e64db2bffadc3637c9`.
+
+---
+
 ## 2026-10-17 — Project execution recovery verification fixes
 
 - Initialized the production task verifier logger so successful reconciliation can proceed through artifact verification instead of failing and attempting to rerun the operation.
