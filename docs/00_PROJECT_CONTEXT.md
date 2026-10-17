@@ -1196,3 +1196,7 @@ Official S3, Google Cloud Storage, and Azure Blob documentation confirms conditi
 ## 2026-10-17 — Targeted materialization and execution regression validation (PASS; module scope)
 
 User-local macOS / Python 3.14.6 validation passed for the targeted 12-module backend regression command: `Ran 98 tests in 0.325s`, `OK`. The two previously reported materialization and local execution-flow failures were not reproduced after the fixture commits `48ba651b444d4f46a5796139c92d258bed85458d` and `479473ec397fba1344254aa9a9acb78f78e18141`. This is not a full backend-suite result; broader backend validation remains unverified. Details and exact command are in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Full backend unittest validation (PASS; user-local)
+
+After commit `268a2999aa374d938686efc3e471a7d46903e069`, the user ran the three focused coding-routing/completion regressions successfully (`Ran 3 tests`, `OK`) and then ran `python -m unittest discover -s tests -p "test*.py"` from `backend`. Result: `Ran 1606 tests in 6.262s`, `OK (skipped=4)`. The discovered backend unittest suite is PASS on the user's macOS / Python 3.14.6 environment. This does not claim formatter, analyzer, linter, build, Desktop E2E, or cross-platform validation. Details: `docs/history/VALIDATION_LOG.md`.
