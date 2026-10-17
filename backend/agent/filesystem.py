@@ -11,7 +11,11 @@ from agent.workspace import WorkspaceManager
 
 
 class WorkspacePublicationConflictError(FileExistsError):
-    """A fail-closed Workspace publication conflict or unsupported replacement."""
+    """A fail-closed publication failure with a stable machine-readable code."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
 
 
 class FileSystemManager:
@@ -306,19 +310,23 @@ class FileSystemManager:
                     observed = self.file_metadata(relative_path)
                     if observed.get("sha256") != expected_prior_sha256:
                         raise WorkspacePublicationConflictError(
-                            "Workspace publication conflict: prior file fingerprint changed"
+                            "PRECONDITION_FAILED",
+                            "Workspace publication conflict: prior file fingerprint changed",
                         )
                     raise WorkspacePublicationConflictError(
+                        "UNSUPPORTED_ATOMIC_CAS",
                         "Workspace publication conflict: atomic compare-and-swap replacement "
-                        "is unavailable; existing file was left unchanged"
+                        "is unavailable; existing file was left unchanged",
                     )
                 raise WorkspacePublicationConflictError(
-                    "Workspace publication conflict: target already exists"
+                    "TARGET_EXISTS",
+                    "Workspace publication conflict: target already exists",
                 )
 
             if expected_prior_sha256 is not None:
                 raise WorkspacePublicationConflictError(
-                    "Workspace publication conflict: expected prior file is missing"
+                    "TARGET_MISSING",
+                    "Workspace publication conflict: expected prior file is missing",
                 )
 
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
@@ -347,7 +355,8 @@ class FileSystemManager:
                 )
             except FileExistsError as exc:
                 raise WorkspacePublicationConflictError(
-                    "Workspace publication conflict: target appeared during publication"
+                    "TARGET_EXISTS",
+                    "Workspace publication conflict: target appeared during publication",
                 ) from exc
 
             os.fsync(parent_fd)
