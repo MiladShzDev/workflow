@@ -88,7 +88,7 @@ class ExecutionEngineFlowTests(unittest.IsolatedAsyncioTestCase):
 
         result = await engine.execute(
             project_id="test_execution_engine",
-            capability="coding",
+            capability="text-generation",
             task="فایل test_engine.txt را بساز content: hello",
             request_id="1",
         )
