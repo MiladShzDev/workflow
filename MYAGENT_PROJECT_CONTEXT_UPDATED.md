@@ -2854,3 +2854,7 @@ User-local evidence: both targeted regression tests passed (`Ran 2 tests in 0.00
 ## 2026-10-17 — Provider project planning output-contract validation (PASS)
 
 User-local evidence: `python -m unittest tests.test_provider_project_planning` passed all 44 tests (`Ran 44 tests in 0.005s`, `OK`). Provider output-contract normalization now preserves `expected_prior_sha256`, the response shape and planning guidance include the field, and the bounded repair prompt matches the regression assertion. This validates only the provider project planning module, not the entire backend suite. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Generic project routing and execution composition validation (PASS)
+
+User-local evidence from the backend directory: `python -m unittest tests.test_generic_project_task_routing` passed 6 tests, and `python -m unittest tests.test_generic_project_execution_composition` passed 7 tests. The batch aligns test fixtures with the current validated-plan output-contract fields and the filesystem manager required for secure read-back; production runtime code was unchanged. This is module-scoped validation only, not a full backend-suite pass. See `docs/history/VALIDATION_LOG.md`.
