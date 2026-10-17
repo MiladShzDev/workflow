@@ -1604,3 +1604,8 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - User validation exposed a compile error in the latest Workspace Explorer guard: `ScrollContext.mounted` is not defined. Replaced it with the owning State lifecycle check plus the active-request predicate before reading the storage context.
 - Fix commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Local re-validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-17 — Desktop context guard compile correction
+
+- User validation exposed a compile error in the latest Workspace Explorer guard: `ScrollContext.mounted` is not defined. Replaced it with the owning State lifecycle check plus the active-request predicate before reading the storage context.
+- Fix commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Local re-validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
