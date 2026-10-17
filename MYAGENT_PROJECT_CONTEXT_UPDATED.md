@@ -2929,3 +2929,8 @@ User-local validation on macOS / Python 3.14.6 passed all three focused coding-r
 ## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
 
 Current main includes flexible header sizing, a corrected parent-directory widget assertion, batched visibility evidence for rows confirmed to intersect the viewport, and a production-visible Task terminal-status predicate. Local Flutter validation and real Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. Details are recorded in docs/00_PROJECT_CONTEXT.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-17 — Desktop validation feedback and follow-up (NOT VALIDATED)
+
+User-local targeted Flutter tests failed on a duplicate directory-label assertion; `flutter analyze` reported 61 issues. The assertion was corrected in commit `332f1863fdcf39e23c0a7af1979fe9b3d18035a5`; local rerun is pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
