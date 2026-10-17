@@ -1111,3 +1111,10 @@ The PR source tolerates missing or malformed provider capability metadata in sem
 - PR #298's remaining admitted-intent execution and path/action reconciliation is coupled to semantic admission, Action validation, Workspace security and verification; no isolated safe code change was transferred.
 - PR #300's semantic verification-operation guidance is already on main. Native WebKit error-detail logging was not copied because the fields are not proven free of sensitive/page-derived content and would not resolve the process-termination failure.
 - No tests or validation commands were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-17 — ADR-049 supplemental evidence and Issue #311 (BLOCKED / NOT ACCEPTED)
+
+- Supplemental source evidence is recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233468731).
+- Backend CI's Ubuntu 22.04 / Python 3.12 declaration is not a production support matrix. The reviewed native replacement APIs do not establish atomic replace-if-current-content-SHA256-matches semantics.
+- External Workspace editing remains permitted; external writers must be treated as potentially concurrent. Existing-target replacement remains fail-closed, while new-file no-replace publication remains separate.
+- Required next input is an owner-approved backend deployment matrix, followed by per-environment primitive evidence and race/crash validation. This is source-only evidence; no runtime code or tests changed/run.
