@@ -1,3 +1,13 @@
+## 2026-10-17 — Desktop task polling cancellation lifecycle (IMPLEMENTED; NOT VALIDATED)
+
+- Added an explicit `TaskPollingCancellation` token to `TaskService.waitForCompletion`. Once cancellation is confirmed by Backend, Desktop stops scheduling further status polls after any in-flight status request settles.
+- Wired `AgentShell.cancelActiveTask` to signal the polling token only after `cancelTask` confirms cancellation; adjusted terminal snackbar text so cancelled/failed/timeout outcomes are not reported generically as “Task finished”.
+- Added unit tests for cancellation during polling and pre-cancelled polling.
+- Commits: `7d5d6b47f58e9839e6e891f55f35ba4e77247e64` (service), `f61e0ddfda6e8b2d348e35a28c52a811265e4b62` (tests), `93322255b28582053c3e9f7e30d19c037ebf2ace` (Desktop wiring).
+- Flutter tests, analyzer, formatter and real Desktop E2E have NOT RUN after these changes. No PASS is claimed. This bounds polling after confirmed cancellation; it does not yet resolve unknown/transient task status handling or prove the original log’s terminal-polling root cause. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Provider definition CRUD runtime synchronization tests
 
 - Developer-machine command, from `backend`:
