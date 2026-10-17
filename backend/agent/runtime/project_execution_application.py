@@ -430,6 +430,7 @@ class _ProductionTaskVerifier:
         workspace_manager: WorkspaceManager,
         executor: _ProductionTaskExecutor,
     ) -> None:
+        self._logger = logging.getLogger(__name__)
         self._workspace_manager = workspace_manager
         self._executor = executor
         self._filesystem = FileSystemManager(workspace_manager)
