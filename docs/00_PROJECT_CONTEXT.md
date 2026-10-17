@@ -1192,3 +1192,7 @@ Direct Workspace file create/write endpoints now preserve known publication conf
 ## 2026-10-17 — CAS feasibility research update (NOT VALIDATED)
 
 Official S3, Google Cloud Storage, and Azure Blob documentation confirms conditional-write mechanisms at object-storage API boundaries. This does not solve CAS for arbitrary local/network filesystems or direct external writes bypassing those APIs. No runtime adapter was added because an interface alone cannot provide atomic semantics. Existing-target replacement remains fail-closed; ADR-049 remains BLOCKED / NOT ACCEPTED. No tests or runtime validation were run. Details: ADR-049 and Validation Log.
+
+## 2026-10-17 — Targeted materialization and execution regression validation (PASS; module scope)
+
+User-local macOS / Python 3.14.6 validation passed for the targeted 12-module backend regression command: `Ran 98 tests in 0.325s`, `OK`. The two previously reported materialization and local execution-flow failures were not reproduced after the fixture commits `48ba651b444d4f46a5796139c92d258bed85458d` and `479473ec397fba1344254aa9a9acb78f78e18141`. This is not a full backend-suite result; broader backend validation remains unverified. Details and exact command are in `docs/history/VALIDATION_LOG.md`.
