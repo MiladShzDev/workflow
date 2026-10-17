@@ -1,3 +1,9 @@
+## 2026-10-17 — ADR-049 operating boundary (BLOCKED / NOT ACCEPTED)
+
+Existing product requirements retain Linux, Windows, macOS, arbitrary filesystem/deployment compatibility, and external Workspace editing. The safe consequence is **not** to promise universal expected-content CAS. Existing-target replacement stays fail-closed unless a specific target/environment has a proven atomic expected-prior-state primitive covering its competing writers; unknown/unproven targets return `UNSUPPORTED_ATOMIC_CAS`. No hash-then-replace, advisory-lock, staging, or read-back fallback. The supported deployment matrix and per-entry evidence remain outstanding. Runtime unchanged; tests/validation NOT RUN. See Issue #311 and ADR-049.
+
+---
+
 ## 2026-10-17 — Current blocker: CAS guarantee boundary needs product-owner decision
 
 ADR-049 remains BLOCKED / NOT ACCEPTED. The source audit found WorkspaceManager lifecycle/config writes, mutating command subprocesses, Flutter/Dart processes, IDE/Computer Use, and external editors can bypass FileSystemManager coordination. A provider-level CAS operation cannot guard direct local writes to the same files.
