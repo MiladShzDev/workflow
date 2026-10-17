@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace selection and IDE writer boundary (SOURCE-ONLY; NOT VALIDATED)
+
+- Reviewed `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, and `backend/api/workspace.py`.
+- Confirmed Android Studio can be launched with a Workspace project, creating a GUI-mediated writer outside FileSystemManager coordination. API endpoints can change active/default Workspace via WorkspaceManager; this review did not establish lifecycle serialization against concurrent file operations or project deletion.
+- GitSandbox's inspected operation allowlist is `status`, `diff`, `log`, and `branch`; no write command is exposed by that allowlist. This does not establish a complete repository-wide inventory.
+- No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY; NOT VALIDATED)
 
 - Reviewed `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py`.
