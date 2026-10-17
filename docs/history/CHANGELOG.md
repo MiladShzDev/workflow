@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace publication design gate clarified (documentation only)
+
+- ADR-049 now defines the immediate sequence before runtime implementation: inventory every mutation path; explicitly define supported backend OS/filesystem/mounts and external-editor semantics; enforce either a proven conditional primitive or an access-isolated Workspace broker that constrains subprocesses and external writers; then implement publication/reconciliation and read-back-before-registration.
+- Clarified that staging, a process-local lock, and post-write read-back alone do not provide CAS against external writers.
+- No runtime code changed. Tests and runtime validation were NOT RUN. Status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace CAS platform evidence review (documentation only)
 
 Recorded that repository CI targets are Ubuntu 22.04 for backend CI and macOS 14 for desktop CI, but these are not an authoritative production backend/filesystem support matrix. No declared purpose-built conditional replacement dependency was found in the inspected backend requirements. CAS remains unimplemented and existing-file replacement remains fail-closed. No runtime code changed; no tests or validation were run. Status: BLOCKED / NOT ACCEPTED.
