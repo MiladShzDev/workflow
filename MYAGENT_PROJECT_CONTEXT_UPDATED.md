@@ -2561,3 +2561,10 @@ All three PRs remain OPEN / PARTIALLY MIGRATED / NOT ACCEPTED. No branch qualifi
 Compared four standalone migration branches with current main. The scoped files in `migration/existing-workspace-real-action-readback-test-2026-10-16`, `migration/phase25-7-visibility-verifier-regressions-2026-10-16`, and `migration/phase25-7-webkit-process-recovery-2026-10-16` are already byte-identical to main. `migration/provider-planning-repair-regression-tests-2026-10-16` contains an older test-file snapshot than main and was not copied over it. The Migration Register records exact blob SHAs and dispositions.
 
 These four refs do not have open PRs in the current search results and are classified ALREADY IN MAIN / SUPERSEDED or SUPERSEDED BY MAIN / NO TRANSFER. They are eligible for remote deletion after maintainer confirmation, but the connected GitHub actions in this session do not expose branch-ref deletion, so no deletion is claimed. Open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (execution-response/SSE branch audit; NOT VALIDATED)
+
+A source-only audit classified fix/execution-response-success-contract, fix/provider-bridge-preserve-provider-failure-reason, and fix/phase25-7-semantic-sse-capture-main as SUPERSEDED BY MAIN / ALREADY IN MAIN with no transfer needed. Their branch refs remain present because remote branch deletion is not exposed by the connected GitHub operations. fix/phase25-7-semantic-sse-capture-limit and the two broad execution-response branches remain preserved as NEEDS EVIDENCE because their cross-layer capability inventory is incomplete. See docs/history/BRANCH_MIGRATION_REGISTER.md.
+
+No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
