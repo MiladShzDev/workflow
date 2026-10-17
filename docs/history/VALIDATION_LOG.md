@@ -1,3 +1,13 @@
+## 2026-10-17 — Filesystem management tests (USER-RUN; PASS)
+
+- User ran from `backend` in local `.venv`:
+  - Two targeted tests: `Ran 2 tests in 0.002s`, `OK`.
+  - Full module `python -m unittest tests.test_filesystem_management`: `Ran 15 tests in 0.011s`, `OK`.
+- This validates the updated filesystem-management test module on the user's macOS environment. It does not validate the full backend suite or resolve unrelated failures from the earlier 1,605-test run.
+- Evidence: terminal output provided by the user in conversation. No claim that tests were run in the assistant environment.
+
+---
+
 ## 2026-10-17 — Filesystem management test contract alignment (NOT VALIDATED)
 
 - User-reported local command ran two targeted tests from `backend`; result: `Ran 2 tests`, `FAILED (errors=1)`. The failure was `test_write_text_preserves_existing_file_mode`, which expected replacement of an existing target but received `WorkspacePublicationConflictError: target already exists`. The output does not establish an isolated result for the second test.
