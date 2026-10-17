@@ -1,3 +1,11 @@
+## 2026-10-17 — Expected-state Workspace replacement — BLOCKED / NOT RUN
+
+- Static review only: current publication API safely handles absent-target no-replace publication, but it cannot atomically compare the current content fingerprint and replace an existing path. A read/hash/check followed by ordinary replacement has a race window.
+- Existing-target replacement intentionally remains rejected even when the expected digest matches. No tests, formatter, analyzer, build, CI, or E2E commands were run; no PASS is claimed.
+- Acceptance requires an explicit supported-filesystem/coordinator contract, race-focused regression evidence, exact secure read-back before artifact registration, and local validation results supplied by the developer.
+
+---
+
 ## 2026-10-17 — Write action expected-state forwarding — NOT RUN
 
 - Static source change: `WriteFileAction.execute` forwards `expected_prior_sha256` to `FileSystemManager.write_text`. Filesystem exceptions continue through the action's failure result path. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
