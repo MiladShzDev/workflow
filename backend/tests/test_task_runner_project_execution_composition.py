@@ -146,9 +146,13 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             project_execution_application=None,
         )
 
-        result = asyncio.run(
-            runner.run("Build an unprefixed inventory application.")
-        )
+        async def submit_and_drain():
+            result = await runner.run("Build an unprefixed inventory application.")
+            if runner._background_runs:
+                await asyncio.gather(*tuple(runner._background_runs))
+            return result
+
+        result = asyncio.run(submit_and_drain())
 
         self.assertTrue(result["success"])
         self.assertEqual(result["status"], "queued")
