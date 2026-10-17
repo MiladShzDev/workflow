@@ -2093,3 +2093,26 @@ Disposition: the literal-content extraction hunk is `TRANSFERRED — INCOMPLETE`
 - `fix/provider-runtime-build-notify` and `fix/provider-runtime-restore`: lifecycle changes remain broader than the isolated hunk reviewed here; no runtime transplant was made. Keep `NEEDS EVIDENCE` until controller generation, disposal, notification, and WebView lifecycle behavior are reconciled against main.
 
 Open PRs #298, #302, and #305 remain unresolved and open. Branch-ref deletion is still unavailable through the connected GitHub operations; no branch deletion or PR closure is claimed. Tests / formatter / analyzer / linter / build / CI / Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Follow-up review: literal-content and Desktop provider-runtime branches (SOURCE-ONLY; NOT VALIDATED)
+
+### Literal-content routing branch
+- Rechecked live compare for `fix/mpa05-literal-file-content-routing`: 12 commits ahead / 2448 behind, with remaining file diffs in the decomposer, execution engine, analyzer, action mapper, intent converter and related tests.
+- Main already has the literal-content guard in `CodingTaskDecomposer`, broader Markdown/plain-text extraction safeguards, and the narrow English literal-content extraction hunk previously transferred to `IntentConverter` and `ActionMapper`. The branch's decomposer/execution snapshots are older and do not justify replacing main. Its analyzer is an older snapshot without the current resolver integration. No additional code hunk was accepted.
+- Final scoped disposition: **SUPERSEDED BY MAIN** for the inspected literal-content routing capability; this is not a claim that all historical branch content is equivalent. No open PR was found for this branch. The remote branch ref remains because the connected GitHub operations expose no branch-ref deletion action; it was not deleted.
+
+### Persian literal-content branches
+- `fix/persian-content-intent-converter` (2 ahead / 3448 behind) and `fix/intent-converter-persian-file-content` (2 / 3442): their scoped Persian regression coverage is already present on main; main's converter supports additional canonical operation types absent from the older branch snapshots. **SUPERSEDED BY MAIN** for inspected scope; no duplicate runtime port.
+- `fix/real-product-persian-file-content` (2 / 3451): scoped ActionMapper regression file is identical to main. **ALREADY IN MAIN** for inspected scope; no duplicate port.
+
+### Desktop provider-runtime branches
+- `fix/provider-runtime-build-notify` (2 / 3448) and `fix/provider-runtime-restore` (11 / 3450) were compared against current manager/runtime/panel implementations. Main now includes lifecycle generation guards, disposed-state checks, manager listener notification, controller registration/reconciliation, runtime restore behavior, and a substantially expanded provider panel. The branch snapshots lack current lifecycle/controller guards or are materially older. No isolated behavior could be safely transplanted without regressing main's lifecycle contract.
+- Disposition: **SUPERSEDED BY MAIN for inspected lifecycle slices; NEEDS EVIDENCE for any broader claimed runtime-restoration behavior**. This is source review only; no runtime lifecycle acceptance is claimed. Branch refs remain because deletion is unavailable through the connected GitHub operations; no PR closure was used as a substitute.
+
+### Other scoped comparisons
+- `fix-command-recovery-verification` (5 / 1960): inspected runtime/test deltas are older than current main and the scoped runtime is superseded; no additional code port accepted. Do not infer full end-to-end recovery acceptance from this classification.
+- `fix/provider-request-identity-contract` (4 / 2450): its provider-service change is older than main; the contract/test deltas do not establish an independent behavioral improvement. No transplant.
+
+No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. No branch ref was deleted and no PR was closed in this pass.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
