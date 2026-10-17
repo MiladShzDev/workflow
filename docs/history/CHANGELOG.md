@@ -1235,3 +1235,11 @@ Performed a source-only audit of six additional branches. The small execution-su
 - The transfer records the required architecture and acceptance criteria without claiming binary production, transaction-safe Workspace publication, or complete ArtifactManager wiring. These remain explicit incomplete capabilities in the Migration Register.
 - Continued source review found no independently safe runtime hunk to port from the inspected older task-output executor snapshots or lifecycle-coupled Desktop cancellation changes. Existing main Workspace identity guards and the 1 MiB SSE capture cap were preserved.
 - PRs #298, #302, and #305 remain open/unresolved. No branch refs were deleted because the available GitHub actions do not expose remote branch deletion. Tests / formatter / analyzer / linter / build / CI / Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Literal English file-content extraction hunk transferred (NOT VALIDATED)
+
+- Transferred the bounded `containing exactly the text ...` / `with the text ...` extraction pattern from the literal-content routing branch into both the current `IntentConverter` and `ActionMapper`, and added focused regression test files for the exact literal and destination path.
+- Kept main's newer `coding_task_decomposer.py`, `execution_engine.py`, and semantic converter implementations; older branch snapshots and engine-coupled broad tests were not copied. A matching Persian-content regression test was already present in main.
+- Provider request identity contract/tests were already identical to main. The command-recovery branch was an older runtime snapshot. Provider-runtime lifecycle branches remain under evidence review.
+- Migration Register records the transferred hunk as `TRANSFERRED — INCOMPLETE`. No tests or static checks were run. PRs #298/#302/#305 remain open and unresolved; no branch refs were deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
