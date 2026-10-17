@@ -232,7 +232,9 @@ class _AgentShellState extends State<AgentShell> {
         next.add({'id': id, 'label': label});
       }
     }
-    if (status['status'] != 'running' && status['status'] != 'queued') {
+    // Keep the last visible progress while a request is non-terminal
+    // (for example, during the created -> queued transition).
+    if (TaskService.isTerminalStatus(status['status']?.toString())) {
       next.clear();
     }
     setState(() => activeProgress = next);
