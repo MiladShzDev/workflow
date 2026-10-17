@@ -2933,4 +2933,4 @@ Current main includes flexible header sizing, a corrected parent-directory widge
 
 ## 2026-10-17 — Desktop validation feedback and follow-up (NOT VALIDATED)
 
-User-local targeted Flutter tests failed on a duplicate directory-label assertion; `flutter analyze` reported 61 issues. The assertion was corrected in commit `332f1863fdcf39e23c0a7af1979fe9b3d18035a5`; local rerun is pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+User-local targeted Flutter tests failed on a duplicate directory-label assertion; `flutter analyze` reported 61 issues. The assertion was corrected in commit `45b952d8895de258eb72ec48a4f6c92497088002`; local rerun is pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
