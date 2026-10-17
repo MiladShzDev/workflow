@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace writer caller-chain review (SOURCE-ONLY; NOT VALIDATED)
+
+Static inspection confirmed `ActionExecutor` dispatches through `ActionRegistry`; `CommandAction` invokes `CommandExecutor`; `ProcessAction` allows `flutter`/`dart` and invokes `ProcessManager`. These caller paths do not establish a complete mutation inventory and do not prove subprocesses cannot mutate Workspace files outside `FileSystemManager`. Registry wiring and remaining direct filesystem/subprocess call sites are still open. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace publication design gate clarification — STATIC DOCUMENTATION REVIEW
 
 - Activity: documented a concrete implementation sequence and the external-writer constraint in ADR-049, based on the current source audit of FileSystemManager, CommandAction/CommandExecutor, and ProcessAction/ProcessManager.
