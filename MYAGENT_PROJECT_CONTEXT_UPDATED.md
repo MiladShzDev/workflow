@@ -2948,3 +2948,7 @@ User-local validation failed to compile because `ScrollContext.mounted` is undef
 ## 2026-10-18 — Desktop targeted validation result
 
 User-local targeted Flutter tests passed all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart`, confirming the `ScrollContext.mounted` compile regression is resolved for this tested revision. `flutter analyze` completed with 54 info/warning findings and no errors; two unnecessary-cast warnings remain and the analyzer is not clean. Full Desktop and real Desktop E2E acceptance remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-18 — Desktop targeted re-validation
+
+User-local validation after commit `a27617f9fdb82b537173ac5ac54158530fcd3b77` passed all 37 tests across `task_service_test.dart` and `workspace_explorer_test.dart`. The subsequent `flutter analyze` output contains 52 info-level diagnostics and shows no errors or warnings; the analyzer is not clean. This is targeted validation only, not a full Desktop suite, build/format validation, or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
