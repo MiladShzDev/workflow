@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace expected-state replacement gate (NOT ACCEPTED)
+
+- Documented why ordinary check-then-replace cannot safely implement expected-prior-state compare-and-swap against concurrent/foreign writers.
+- Existing-file replacement remains fail-closed; no claim of atomic CAS or reconciliation support. Updated ADR-049 and the Action Protocol contract.
+- No tests, formatter, analyzer, build, CI, or E2E validation was run.
+
+---
+
 ## 2026-10-17 — Write action expected-state forwarding (NOT VALIDATED)
 
 - `WriteFileAction.execute` now forwards optional `expected_prior_sha256` to `FileSystemManager.write_text`, preserving fail-closed filesystem conflict results as action failures. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
