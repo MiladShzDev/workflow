@@ -106,6 +106,51 @@ class ProjectArtifactTests(unittest.TestCase):
             )
             self.assertFalse(hasattr(artifact, "content"))
 
+    def test_unknown_extension_requires_valid_utf8_read_back(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "legacy.data").write_bytes(bytes([255, 254]))
+            manager = self._manager(root)
+
+            with self.assertRaisesRegex(ValueError, "valid UTF-8 text read-back"):
+                manager.register(
+                    "legacy-binary",
+                    "operation-1",
+                    ProjectArtifactKind.OTHER,
+                    "legacy.data",
+                )
+
+            self.assertEqual(manager.list(), ())
+
+    def test_metadata_mismatch_after_read_back_is_not_registered(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            content = b"verified text"
+            (root / "legacy.data").write_bytes(content)
+            manager = self._manager(root)
+            observed_metadata = {
+                "path": "legacy.data",
+                "size": len(content) + 1,
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+
+            with patch.object(
+                manager.filesystem,
+                "file_metadata",
+                return_value=observed_metadata,
+            ):
+                with self.assertRaisesRegex(ValueError, "byte size changed"):
+                    manager.register(
+                        "legacy-text",
+                        "operation-1",
+                        ProjectArtifactKind.OTHER,
+                        "legacy.data",
+                    )
+
+            self.assertEqual(manager.list(), ())
+
     def test_rejects_path_escape_and_symlink(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
