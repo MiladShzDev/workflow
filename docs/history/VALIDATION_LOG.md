@@ -1,3 +1,12 @@
+## 2026-10-17 — Artifact registry secure read-back hardening — NOT RUN
+
+- Scope: `ArtifactManager.register` now performs secure UTF-8 text read-back for known and unknown extensions and checks byte size plus SHA-256 against `FileSystemManager.file_metadata` before registering metadata.
+- Regression coverage added in `backend/tests/test_project_artifact.py`: unknown-extension invalid UTF-8 fails closed; metadata size mismatch after read-back prevents registration.
+- Relevant commits: runtime `80b6d6ee9c2b577abcbab74e7dcec778d42946a7`, follow-up guard `a3dca46122d6813127c54b8fb82e984ca59e5280`; tests `2678e12291b8f8c119846f26f2d643272b51734b`.
+- Validation status: NOT RUN. No tests, formatter, analyzer, linter, build, CI, or Desktop E2E command was executed. This is source review only; it does not establish atomic publication or concurrency-safe rollback/reconciliation.
+
+---
+
 ## 2026-10-16 — Terminal semantic fallback failure gate — NOT RUN
 
 - Scope: Desktop semantic-admission observer fails closed after three consecutive missing/rejected DOM/body fallback samples following a terminal SSE stream with no extractable network payload.
