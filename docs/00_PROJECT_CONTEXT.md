@@ -1150,3 +1150,8 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 ## 2026-10-17 — Typed Workspace publication failures (IMPLEMENTED; NOT VALIDATED)
 
 File publication conflicts now expose stable `ActionResult.data.error_code` values: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. This improves caller handling but does not enable existing-file CAS. Replacement remains fail-closed; ADR-049 is still BLOCKED / NOT ACCEPTED. Regression tests were added/updated but not run. See `docs/protocols/ACTION_PROTOCOL.md` and ADR-049.
+
+
+## 2026-10-17 — Workspace REST error code propagation (NOT VALIDATED)
+
+Direct Workspace file create/write endpoints now preserve known publication conflict codes in HTTP 409 structured detail (`error_code`, `message`). Regression assertions were added but not run. This is error reporting only; ADR-049 remains BLOCKED / NOT ACCEPTED.
