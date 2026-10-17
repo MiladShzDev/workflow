@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace writer-path audit (BLOCKED / NOT ACCEPTED)
+
+- Static review of `backend/agent/actions/command.py`, `backend/agent/command_executor.py`, `backend/agent/actions/process.py`, and `backend/agent/process_manager.py` shows that Workspace mutations are not exclusively routed through `FileSystemManager`: command actions permit `touch`/`mkdir`, and process actions run `flutter`/`dart` with Workspace cwd.
+- Therefore an in-process lock around `FileSystemManager` cannot guarantee protection from all concurrent/foreign writes under the current architecture. Do not implement CAS as read/hash/check plus `os.replace`, and do not claim an advisory lock solves this.
+- ADR-049 now records the two acceptable directions: a genuine atomic conditional filesystem primitive with a documented support matrix, or an architectural isolation/broker boundary that contains every writer (including subprocesses). Until evidence exists, existing-target replacement remains fail-closed.
+- Source review only; no tests or runtime validation were run. No branch created; changes are on `main`.
+
+---
+
 ## 2026-10-17 — Expected-state Workspace replacement design gate (BLOCKED / NOT ACCEPTED)
 
 - Static architecture review confirms that a read/hash/check followed by ordinary replacement cannot guarantee atomic expected-prior-state compare-and-swap against concurrent or foreign writers.
