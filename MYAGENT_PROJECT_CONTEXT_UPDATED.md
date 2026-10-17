@@ -1,3 +1,11 @@
+## 2026-10-17 — Filesystem test validation confirmed by user
+
+The user ran the two targeted filesystem regression tests successfully (`Ran 2 tests`, `OK`) and the complete `tests.test_filesystem_management` module successfully (`Ran 15 tests`, `OK`) on local macOS. This confirms only that module; the earlier full backend suite reported 21 failures and 46 errors and still requires triage. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+Validation log commit: `cb347f2643ba7a898cd03d6f9df5ac6f718f8de6`; changelog commit: `c2214c13ba8ec29dae4ab4774d5a2f203cf99a25`.
+
+---
+
 ## 2026-10-17 — Filesystem management tests aligned with fail-closed publication (NOT VALIDATED)
 
 The filesystem management regression tests now assert that `write_text` rejects existing targets without mutating contents or mode, and exercise fsync-failure cleanup against an absent target. Production behavior is unchanged. User-reported pre-change targeted run failed because the old test expected overwrite; post-change local validation is pending and no PASS is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
