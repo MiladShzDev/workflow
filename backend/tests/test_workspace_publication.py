@@ -32,8 +32,9 @@ class WorkspacePublicationTests(unittest.TestCase):
             target.write_text("user content", encoding="utf-8")
             filesystem = self._filesystem(root)
 
-            with self.assertRaisesRegex(WorkspacePublicationConflictError, "target already exists"):
+            with self.assertRaisesRegex(WorkspacePublicationConflictError, "target already exists") as context:
                 filesystem.publish_text("result.txt", "agent content")
+            self.assertEqual(context.exception.code, "TARGET_EXISTS")
 
             self.assertEqual(target.read_text(encoding="utf-8"), "user content")
 
@@ -45,12 +46,13 @@ class WorkspacePublicationTests(unittest.TestCase):
             filesystem = self._filesystem(root)
 
             stale_sha = hashlib.sha256(b"older content").hexdigest()
-            with self.assertRaisesRegex(WorkspacePublicationConflictError, "fingerprint changed"):
+            with self.assertRaisesRegex(WorkspacePublicationConflictError, "fingerprint changed") as context:
                 filesystem.publish_text(
                     "result.txt",
                     "agent content",
                     expected_prior_sha256=stale_sha,
                 )
+            self.assertEqual(context.exception.code, "PRECONDITION_FAILED")
 
             self.assertEqual(target.read_text(encoding="utf-8"), "newer user content")
 
@@ -62,12 +64,13 @@ class WorkspacePublicationTests(unittest.TestCase):
             filesystem = self._filesystem(root)
             expected_sha = hashlib.sha256(b"expected content").hexdigest()
 
-            with self.assertRaisesRegex(WorkspacePublicationConflictError, "atomic compare-and-swap"):
+            with self.assertRaisesRegex(WorkspacePublicationConflictError, "atomic compare-and-swap") as context:
                 filesystem.publish_text(
                     "result.txt",
                     "agent content",
                     expected_prior_sha256=expected_sha,
                 )
+            self.assertEqual(context.exception.code, "UNSUPPORTED_ATOMIC_CAS")
 
             self.assertEqual(target.read_text(encoding="utf-8"), "expected content")
 
@@ -76,12 +79,13 @@ class WorkspacePublicationTests(unittest.TestCase):
             root = Path(temp_dir)
             filesystem = self._filesystem(root)
 
-            with self.assertRaisesRegex(WorkspacePublicationConflictError, "expected prior file is missing"):
+            with self.assertRaisesRegex(WorkspacePublicationConflictError, "expected prior file is missing") as context:
                 filesystem.publish_text(
                     "missing.txt",
                     "agent content",
                     expected_prior_sha256=hashlib.sha256(b"prior").hexdigest(),
                 )
+            self.assertEqual(context.exception.code, "TARGET_MISSING")
 
             self.assertFalse((root / "missing.txt").exists())
 
