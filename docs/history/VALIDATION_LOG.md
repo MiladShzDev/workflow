@@ -1109,3 +1109,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Backend CI declares Ubuntu 22.04 / Python 3.12, but this does not establish the production deployment support matrix. Reviewed `renameat2`, `renamex_np`, and `ReplaceFileW` evidence did not prove atomic content-hash-conditioned replacement.
 - External editing remains allowed, so external writes are potentially concurrent. Existing-target replacement remains fail-closed; no runtime code was changed.
 - No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. No validation pass is claimed. Owner input on supported OS/filesystem/mount/container/VM configurations remains required.
+
+
+## 2026-10-17 — Universal portability requirement recorded (SOURCE-ONLY; NOT VALIDATED)
+
+- Owner clarified the target: Linux, Windows, and macOS; any filesystem type and deployment environment; external Workspace editing remains permitted. Recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286).
+- This is a product requirement, not validation evidence. No claim is made that all such environments support atomic expected-content-hash replacement.
+- Existing-target replacement remains fail-closed where CAS cannot be proven; new-file no-replace is a separate capability and must not be overclaimed on unsupported filesystems.
+- No runtime code changed. No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. ADR-049 remains BLOCKED / NOT ACCEPTED.
