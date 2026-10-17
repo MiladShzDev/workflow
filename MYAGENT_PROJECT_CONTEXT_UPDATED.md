@@ -1,3 +1,11 @@
+## 2026-10-17 — Coding routing test fixture aligned to current TaskRouter (NOT VALIDATED)
+
+The failing coding-artifact routing test in the uploaded full-suite log used a partially constructed `ExecutionEngine` without the current `provider_registry`/TaskRouter dependencies and asserted the legacy router. The test fixture now models the current routing path; production code is unchanged. Local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+Test commit: `26a6b1abec4969e6bfcb21ec0d04348eed1518d8`; validation-log commit: `6c1f96df6cbb37021722f38ff7a11125c18b55ac`.
+
+---
+
 ## 2026-10-17 — Filesystem test validation confirmed by user
 
 The user ran the two targeted filesystem regression tests successfully (`Ran 2 tests`, `OK`) and the complete `tests.test_filesystem_management` module successfully (`Ran 15 tests`, `OK`) on local macOS. This confirms only that module; the earlier full backend suite reported 21 failures and 46 errors and still requires triage. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
