@@ -1,3 +1,8 @@
+## 2026-10-17 — Workspace mutation-path feasibility audit
+
+Recorded current-source evidence that direct Workspace lifecycle/config writes, mutating command subprocesses, allowed Flutter/Dart processes, and IDE/Computer Use GUI interactions bypass a FileSystemManager-only coordination boundary. A provider-level CAS primitive would protect only writes mediated by that provider, not arbitrary direct local Workspace edits. No runtime code changed; local validation was not run. ADR-049 remains BLOCKED / NOT ACCEPTED pending a product-level guarantee-boundary decision.
+
+---
 ## 2026-10-17 — External editing remains supported; CAS implementation still blocked
 
 - Recorded the explicit product constraint that external Workspace editing remains permitted, including potential concurrent writes from IDEs, editors, terminals, and sync clients.
