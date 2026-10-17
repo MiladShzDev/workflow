@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace writer-path audit — STATIC REVIEW ONLY
+
+- Reviewed current `CommandAction`/`CommandExecutor`: allowlisted commands include `touch` and `mkdir`, which mutate Workspace without `FileSystemManager` publication. Reviewed `ProcessAction`/`ProcessManager`: `flutter` and `dart` processes run with a Workspace working directory and can mutate files directly.
+- Conclusion: a lock only inside `FileSystemManager` cannot serialize these mutation paths or external editors. No CAS implementation was added because it would not meet the existing no-overwrite-of-foreign-writes invariant.
+- Tests, formatter, analyzer, build, CI, and E2E were NOT RUN. This is source-review evidence only, not runtime validation or acceptance.
+
+---
+
 ## 2026-10-17 — Expected-state Workspace replacement — BLOCKED / NOT RUN
 
 - Static review only: current publication API safely handles absent-target no-replace publication, but it cannot atomically compare the current content fingerprint and replace an existing path. A read/hash/check followed by ordinary replacement has a race window.
