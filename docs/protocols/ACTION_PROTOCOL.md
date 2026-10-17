@@ -39,3 +39,15 @@ ActionProtocol canonical boundary بین semantic model output و execution laye
 
 ## Security
 Action payload untrusted است؛ arguments و paths باید policy و Workspace boundary را پاس کنند.
+
+
+## File publication failure codes
+
+File publication actions preserve a stable machine-readable code in `ActionResult.data.error_code` when the failure is a known publication conflict. Callers must branch on this code, not parse the human-readable `message`.
+
+- `PRECONDITION_FAILED`: the observed prior digest did not match `expected_prior_sha256`.
+- `TARGET_MISSING`: a prior digest was supplied, but the target was absent.
+- `TARGET_EXISTS`: create-only publication found or raced with an existing destination.
+- `UNSUPPORTED_ATOMIC_CAS`: the prior digest matched the observation, but this backend cannot safely replace the existing target atomically under that precondition; the file remains unchanged by this action.
+
+These codes improve failure clarity; they do not implement CAS. In particular, `UNSUPPORTED_ATOMIC_CAS` must not be retried using hash-then-replace, advisory locks, or post-write read-back. Other unexpected failures continue to return a failed `ActionResult` with a human-readable message and without a publication error code. Existing-file replacement remains fail-closed.
