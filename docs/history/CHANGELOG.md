@@ -1550,3 +1550,11 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Recorded user-local validation of the 12 targeted backend test modules: `Ran 98 tests in 0.325s`, `OK`, on macOS with Python 3.14.6.
 - The previously reported canonical materialization reload mismatch and local execution pipeline status failure were not reproduced after test-fixture commits `48ba651b444d4f46a5796139c92d258bed85458d` and `479473ec397fba1344254aa9a9acb78f78e18141`.
 - This is scoped regression evidence only; the full backend suite remains unverified. No production runtime code changed in this validation step.
+
+## 2026-10-17 — Coding execution semantics and full backend regression suite
+
+- Refined the explanation-only completion rule so actual coding-artifact requests cannot be marked complete by explanation-only output, while legacy coding-capability explanation requests remain successful when no coding artifact is required.
+- User-local focused regression: 3 tests, `OK`.
+- User-local full backend discovery: `python -m unittest discover -s tests -p "test*.py"` — 1606 tests, `OK (skipped=4)`.
+- Implementation commit: `268a2999aa374d938686efc3e471a7d46903e069`.
+- Validation is specific to the local backend unittest suite; formatter/analyzer/linter/build and Desktop E2E were not covered.
