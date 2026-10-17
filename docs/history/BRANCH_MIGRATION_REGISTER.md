@@ -1,3 +1,13 @@
+## 2026-10-17 — External editing decision resolved; CAS platform gate remains (ADR-049 BLOCKED)
+
+**Resolved product input:** external editing must remain permitted while the Agent operates. Treat external IDE/editor/terminal/sync-client changes as legitimate concurrent writers. Do not select an ownership policy that depends on excluding them from Workspace writes.
+
+**Updated decision path:** pursue only a proven atomic conditional replacement primitive for every supported backend OS/filesystem/mount/deployment combination. The product/deployment owner still needs to define that support matrix, and engineering must provide evidence that the chosen primitive atomically replaces only when the current target state matches `expected_prior_sha256`. A check-then-replace sequence, cooperative/process-local lock, staging, or read-back does not meet this requirement.
+
+**Status:** BLOCKED / NOT ACCEPTED. Existing-file replacement remains fail-closed until the support matrix and per-target CAS guarantee are evidenced. New-file no-replace publication is unaffected. Runtime code unchanged; tests and validation NOT RUN.
+
+---
+
 ## 2026-10-17 — Explicit product/deployment decision required for Workspace CAS (BLOCKED / NEEDS OWNER INPUT)
 
 This entry converts the ADR-049 blocker into a bounded decision gate; it does not select a product policy on behalf of the owner.
