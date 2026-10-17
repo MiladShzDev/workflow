@@ -38,6 +38,7 @@ class TaskOutputContract:
     section: str | None = None
     symbol: str | None = None
     format_id: str | None = None
+    expected_prior_sha256: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.task_id, str) or not self.task_id.strip():
@@ -53,6 +54,17 @@ class TaskOutputContract:
         section = self._optional_text(self.section, "section", MAX_SECTION_LENGTH)
         symbol = self._optional_text(self.symbol, "symbol", MAX_SYMBOL_LENGTH)
         format_id = self._optional_text(self.format_id, "format_id", 64)
+        expected_prior_sha256 = self.expected_prior_sha256
+        if expected_prior_sha256 is not None and (
+            not isinstance(expected_prior_sha256, str)
+            or len(expected_prior_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in expected_prior_sha256)
+        ):
+            raise ValueError("expected_prior_sha256 must be a lowercase SHA-256 digest")
+        if self.mode in (TaskOutputMode.REPLACE_FILE, TaskOutputMode.UPDATE_FILE) and expected_prior_sha256 is None:
+            raise ValueError("replace/update output requires expected_prior_sha256")
+        if self.mode is TaskOutputMode.CREATE_FILE and expected_prior_sha256 is not None:
+            raise ValueError("create output must expect a missing target, not a prior fingerprint")
         if format_id is not None:
             format_id = format_id.lower()
             if not ("a" <= format_id[0] <= "z") or any(
@@ -73,6 +85,7 @@ class TaskOutputContract:
         object.__setattr__(self, "section", section)
         object.__setattr__(self, "symbol", symbol)
         object.__setattr__(self, "format_id", format_id)
+        object.__setattr__(self, "expected_prior_sha256", expected_prior_sha256)
 
     @staticmethod
     def _text(value: Any, field_name: str, maximum: int) -> str:
@@ -107,6 +120,8 @@ class TaskOutputContract:
             "path": self.relative_path,
             "content": content,
         }
+        if self.expected_prior_sha256 is not None:
+            parameters["expected_prior_sha256"] = self.expected_prior_sha256
         if self.mode is TaskOutputMode.UPDATE_SECTION:
             parameters["section"] = self.section
         elif self.mode is TaskOutputMode.UPDATE_SYMBOL:
