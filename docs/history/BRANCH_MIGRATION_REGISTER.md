@@ -1,3 +1,12 @@
+## 2026-10-17 — Expected-prior-state contract propagation (TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED)
+
+- Extended canonical `write_file` ActionProtocol parameters with optional `expected_prior_sha256`; ActionValidator rejects malformed digests. `TaskOutputContract` now requires a valid expected prior SHA-256 for `REPLACE_FILE`/`UPDATE_FILE`, rejects a prior fingerprint for `CREATE_FILE`, and binds the expected digest into the canonical write action.
+- Added/updated `backend/tests/test_task_output_contract.py` coverage for digest propagation and fail-closed missing expected state. Tests were NOT RUN.
+- Commits: protocol `b04e6f2ab4c901194a0e800c2fd29f8fd77d8484`; validator `67b674374d1358f96f9be403c6ee7ca7589c989e`; contract `70ecbe9fb81b355b87de294144bc6af8e73c0215`; tests `3fbdc14251dbea6f73733d1b43e16f45b27ecdf9`, `b78736b790cfbca2ee9656f85cf2523ab9861ab6`.
+- This is contract propagation only, not runtime enforcement end-to-end: the registered `write_file` action handler has not yet been located/updated to pass `expected_prior_sha256` to `FileSystemManager.write_text`. Do not claim existing-file CAS or ownership-aware replacement is implemented. Until that integration is made, replacement/update output is not accepted as complete; atomic existing-file CAS and reconciliation remain open.
+
+---
+
 ## 2026-10-17 — Workspace publication boundary (TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED)
 
 - Added `FileSystemManager.publish_text` as the canonical fail-closed text publication entry point. It securely resolves the Workspace path, writes/fsyncs a same-directory temporary file, and publishes only with atomic no-replace hard-link semantics; a target created concurrently is a conflict, not an overwrite.
