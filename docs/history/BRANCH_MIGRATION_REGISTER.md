@@ -1,3 +1,12 @@
+## 2026-10-17 — Expected-state Workspace replacement design gate (BLOCKED / NOT ACCEPTED)
+
+- Static architecture review confirms that a read/hash/check followed by ordinary replacement cannot guarantee atomic expected-prior-state compare-and-swap against concurrent or foreign writers.
+- Existing-target writes remain intentionally rejected even when `expected_prior_sha256` matches. Atomic no-replace creation is not equivalent to conditional replacement.
+- Recorded the safety gate in ADR-049 and clarified the Action Protocol contract. Do not enable existing-file replacement until the supported filesystem/coordinator guarantee is explicit and race-focused evidence exists.
+- Tests and runtime validation were NOT RUN. This is a design blocker record, not implementation acceptance. Changes committed directly on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Write action expected-state forwarding (TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED)
 
 - `backend/agent/actions/write_file.py` now reads `expected_prior_sha256` from the canonical `ActionRequest` and passes it to `FileSystemManager.write_text`; filesystem conflicts continue to be converted into unsuccessful `ActionResult` responses. Runtime handler commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
