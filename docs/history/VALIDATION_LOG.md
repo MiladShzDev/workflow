@@ -1284,3 +1284,11 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Command reported by the user from the `backend` directory: `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance`.
 - Result: `Ran 4 tests in 0.086s`, `OK`.
 - Scope: the four tests in this Phase 23.6.9 production revised-execution acceptance module passed in the user's local macOS virtual environment. This is module-scoped evidence only; it does not establish that the full backend suite passes. No production code was changed in this validation step.
+
+
+## 2026-10-17 — Combined production execution lifecycle acceptance (PASS, user-local)
+
+- Command reported by the user from the `backend` directory:
+  `python -m unittest tests.test_project_execution_application tests.test_phase23_6_9_production_revised_execution_acceptance`
+- Result: `Ran 21 tests in 0.537s`, `OK`.
+- Scope: both the project execution application module (17 tests) and Phase 23.6.9 production revised-execution acceptance module (4 tests) passed together. This is user-local, module-scoped evidence; it does not establish a full backend-suite pass. No runtime code changed in this validation step.
