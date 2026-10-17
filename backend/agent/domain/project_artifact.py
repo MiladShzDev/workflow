@@ -163,7 +163,12 @@ class ArtifactManager:
         # Every registered artifact must be read back through the secure text
         # filesystem boundary, including legacy/unknown extensions. Metadata-only
         # registration could otherwise admit an unreadable or changing file.
-        observed = self._filesystem.read_file(relative_path)
+        try:
+            observed = self._filesystem.read_file(relative_path)
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                "artifact registration requires valid UTF-8 text read-back"
+            ) from exc
         content = observed.get("content")
         if not isinstance(content, str):
             raise ValueError("artifact Workspace read-back did not return text content")
