@@ -1,3 +1,8 @@
+## 2026-10-17 — ADR-049 next-step gate recorded (SOURCE-ONLY)
+
+Issue #311 now records the decision required before CAS implementation: (1) restrict the guarantee to a distinct authoritative target whose writes are mediated/synchronized, or (2) retain unrestricted direct edits to the same local Workspace and do not claim universal expected-content CAS without concrete per-deployment proof. Source audit confirms WorkspaceManager, mutating subprocesses, Flutter/Dart, IDE/Computer Use and external editors can bypass FileSystemManager. Existing-target replacement remains fail-closed; ADR-049 BLOCKED / NOT ACCEPTED. Runtime unchanged; no tests or runtime validation run. See Issue #311, ADR-049, and `docs/02_SYSTEM_ARCHITECTURE.md`.
+
+---
 ## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY)
 
 The current-source audit reconfirmed that canonical file Actions route through FileSystemManager, while Workspace lifecycle/configuration persistence, `touch`/`mkdir` subprocesses, Flutter/Dart child processes, and IDE/Computer Use GUI writes can bypass that boundary. A cloud provider's conditional write cannot guard direct local writes to the same files. ADR-049 remains BLOCKED / NOT ACCEPTED; existing-file replacement remains fail-closed. No runtime code changed and no tests/validation were run. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
