@@ -3,7 +3,7 @@
 - Added `FileSystemManager.publish_text` as the canonical fail-closed text publication entry point. It securely resolves the Workspace path, writes/fsyncs a same-directory temporary file, and publishes only with atomic no-replace hard-link semantics; a target created concurrently is a conflict, not an overwrite.
 - `create_file` and `write_text` now route through this boundary. Existing-file replacement is deliberately blocked, including when the expected SHA-256 matches, because this cross-platform implementation has no atomic content compare-and-swap primitive. This prevents check-then-replace races but also means existing-file updates fail closed until a real CAS-capable coordinator/primitive is designed and wired through ActionProtocol/ActionExecutor.
 - Added `backend/tests/test_workspace_publication.py` coverage for missing-target publication, existing-target conflict, stale prior fingerprint, matching fingerprint fail-closed behavior, and missing prior target. Tests were NOT RUN.
-- Runtime commit: `c70b47c88caaed9867b899f21355ac990eb49900`; test commit: `998db43fa46fb451e5f30767983fd0f3728d5372`.
+- Runtime commit: `c70b47c88caaed9867b899f21355ac990eb49900`, compatibility follow-up `c9deff33b47e1c7e59783f69d9445d31214d7b84`; test commit: `998db43fa46fb451e5f30767983fd0f3728d5372`.
 - This does not yet implement atomic existing-file replacement, rollback/reconciliation, ownership-aware publication, or end-to-end artifact registration wiring. Do not treat this slice as accepted or validated.
 
 ---
