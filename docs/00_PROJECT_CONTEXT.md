@@ -1236,3 +1236,7 @@ User-local macOS / Python 3.14.6 validation passed for the targeted 12-module ba
 ## 2026-10-17 — Full backend unittest validation (PASS; user-local)
 
 After commit `268a2999aa374d938686efc3e471a7d46903e069`, the user ran the three focused coding-routing/completion regressions successfully (`Ran 3 tests`, `OK`) and then ran `python -m unittest discover -s tests -p "test*.py"` from `backend`. Result: `Ran 1606 tests in 6.262s`, `OK (skipped=4)`. The discovered backend unittest suite is PASS on the user's macOS / Python 3.14.6 environment. This does not claim formatter, analyzer, linter, build, Desktop E2E, or cross-platform validation. Details: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
+
+Header width handling, parent-directory test selection, batched viewport-verified visibility evidence, and the Task terminal-status service API were corrected on main. Flutter tests, formatter, analyzer and Desktop E2E have NOT RUN; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md and docs/history/CHANGELOG.md.
