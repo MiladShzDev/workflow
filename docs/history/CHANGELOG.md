@@ -1,3 +1,11 @@
+## 2026-10-17 — External editing remains supported; CAS implementation still blocked
+
+- Recorded the explicit product constraint that external Workspace editing remains permitted, including potential concurrent writes from IDEs, editors, terminals, and sync clients.
+- Ruled out relying on exclusive Workspace ownership that requires excluding external writers; the remaining path is a proven atomic expected-state replacement primitive for every supported backend OS/filesystem/mount/deployment combination.
+- The supported deployment matrix and suitable per-target CAS primitive remain unproven. Existing-file replacement stays fail-closed. Documentation only; runtime code unchanged; tests and validation NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace ownership decision gate (design-only)
 
 - Recorded a writer-containment assessment and clarified that the canonical Local Agent Action boundary does not prove all physical writes are mediated by FileSystemManager.
