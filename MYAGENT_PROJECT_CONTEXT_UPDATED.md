@@ -1,3 +1,9 @@
+## 2026-10-17 — Expected-state Workspace replacement gate (BLOCKED / NOT ACCEPTED)
+
+Static review did not identify a safe portable primitive for atomically comparing the expected prior content digest and replacing an existing path. A check followed by ordinary replacement can overwrite a concurrent writer, so the filesystem continues to fail closed for existing targets even when `expected_prior_sha256` matches. ADR-049 and the Action Protocol now state this gate and required evidence. New-file no-replace publication remains distinct from existing-file CAS. Tests and other validation were NOT RUN. Work remains on `main`; no branch was created.
+
+---
+
 ## 2026-10-17 — Write action expected-state forwarding (INCOMPLETE / NOT VALIDATED)
 
 `WriteFileAction.execute` now passes `expected_prior_sha256` from the canonical `ActionRequest` into `FileSystemManager.write_text`, completing propagation across ActionProtocol → ActionValidator → ActionExecutor → registered write handler → Workspace filesystem boundary. The filesystem still deliberately rejects replacement of existing files, including when the digest matches, because portable atomic compare-and-swap and ownership-aware reconciliation are not implemented. No tests or other validation were run; status remains TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`. All changes are directly on `main`; no branch created.
