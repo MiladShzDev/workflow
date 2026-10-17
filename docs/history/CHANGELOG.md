@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace ownership decision gate (design-only)
+
+- Recorded a writer-containment assessment and clarified that the canonical Local Agent Action boundary does not prove all physical writes are mediated by FileSystemManager.
+- Left the CAS implementation choice open pending explicit product/deployment ownership semantics and a backend OS/filesystem support matrix.
+- Documentation only; runtime code unchanged; tests and validation NOT RUN. Existing-file replacement remains fail-closed.
+
+---
 ## 2026-10-17 — Workspace mutation-path inventory refinement (source-only)
 
 - Rechecked central action registrations and Workspace API routes, plus WorkspaceManager, FileSystemManager, command/process, IDE and Computer Use writer paths.
