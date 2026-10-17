@@ -1,3 +1,8 @@
+## 2026-10-17 — ADR-049 CAS guarantee-boundary gate clarified
+
+Recorded that canonical Action execution does not provide exclusive physical write authority over Workspace because lifecycle/config persistence, subprocesses, Flutter/Dart, IDE/Computer Use and external editors can bypass FileSystemManager coordination. Issue #311 now requires an explicit product-owner decision between mediated authoritative storage and unrestricted direct edits to the same local target. Existing-target replacement remains fail-closed; no runtime change or validation PASS is claimed.
+
+---
 ## 2026-10-17 — Workspace mutation-path feasibility audit
 
 Recorded current-source evidence that direct Workspace lifecycle/config writes, mutating command subprocesses, allowed Flutter/Dart processes, and IDE/Computer Use GUI interactions bypass a FileSystemManager-only coordination boundary. A provider-level CAS primitive would protect only writes mediated by that provider, not arbitrary direct local Workspace edits. No runtime code changed; local validation was not run. ADR-049 remains BLOCKED / NOT ACCEPTED pending a product-level guarantee-boundary decision.
