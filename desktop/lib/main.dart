@@ -516,10 +516,10 @@ class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: primary.withOpacity(0.28)),
+        border: Border.all(color: primary.withValues(alpha: 0.28)),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.08),
+            color: primary.withValues(alpha: 0.08),
             blurRadius: 18,
             spreadRadius: 1,
           ),
