@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
+
+Reviewed the documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` contracts. The reviewed APIs provide no documented atomic “replace only if current bytes match expected SHA-256” operation. The repository does not declare a backend OS/filesystem support matrix, so there is no evidence-based platform scope for implementing option 1 yet. No runtime code changed; existing-file replacement remains fail-closed. Next: define the supported backend platform/filesystem matrix and establish an appropriate primitive for each target, or approve an architecture that contains every writer. Sources and details are recorded in ADR-049 and the Migration Register. No tests or runtime validation were run; work remains on `main`, no branch created.
+
+---
+
 ## 2026-10-17 — Workspace writer-path audit (BLOCKED / NOT ACCEPTED)
 
 Static source review found that Workspace writes can bypass `FileSystemManager`: `CommandAction` permits mutating commands such as `touch`/`mkdir`, and `ProcessAction` runs `flutter`/`dart` with Workspace cwd. Consequently, a coordinator lock scoped only to the filesystem manager would not prevent concurrent/foreign writes. ADR-049 now requires a genuine atomic conditional filesystem primitive with documented platform semantics, or an architectural boundary that contains every writer including subprocesses. Until then, replacement of existing files remains fail-closed. Tests and runtime validation were NOT RUN. Work remains on `main`; no branch was created.
