@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED) — DOCUMENTATION / API-SEMANTICS REVIEW ONLY
+
+- Inspected current ADR-049, Workspace filesystem implementation, project architecture context, backend dependency metadata, and Desktop Flutter manifest. No authoritative backend OS/filesystem support matrix was found.
+- Compared documented native API contracts: Linux `renameat2` exposes no-replace/exchange flags; macOS `renamex_np` exposes exclusive-destination/swap semantics; Windows `ReplaceFileW` documents replacement and metadata behavior but not an expected-content-digest condition. These do not establish the required content-CAS primitive.
+- External references: https://man7.org/linux/man-pages/man2/renameat2.2.html ; https://keith.github.io/xcode-man-pages/rename.2.html ; https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew .
+- No tests, formatter, analyzer, linter, build, CI, or E2E were run. This is not runtime validation. Status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace writer-path audit — STATIC REVIEW ONLY
 
 - Reviewed current `CommandAction`/`CommandExecutor`: allowlisted commands include `touch` and `mkdir`, which mutate Workspace without `FileSystemManager` publication. Reviewed `ProcessAction`/`ProcessManager`: `flutter` and `dart` processes run with a Workspace working directory and can mutate files directly.
