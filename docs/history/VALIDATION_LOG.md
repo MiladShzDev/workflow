@@ -1,3 +1,11 @@
+## 2026-10-17 — Artifact registration read-back boundary (SOURCE-ONLY; NOT VALIDATED)
+
+- Reviewed `backend/agent/domain/project_artifact.py` and `backend/agent/domain/software_factory_artifact.py`.
+- ArtifactManager reads UTF-8 text through FileSystemManager, hashes the returned content, separately reads file metadata, and checks byte size/SHA-256 before registry insertion. These checks can detect inconsistent observations, but no writer exclusion is held across the sequence; a file may change after the check or immediately after registration. The observed digest is not an atomic receipt tied to expected-state publication.
+- No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. This is source inspection only, not runtime validation. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace selection and IDE writer boundary (SOURCE-ONLY; NOT VALIDATED)
 
 - Reviewed `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, and `backend/api/workspace.py`.
