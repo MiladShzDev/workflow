@@ -1441,3 +1441,9 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Result supplied by user: **PASS — all 37 tests passed**. This confirms the previous `ScrollContext.mounted` compile regression is resolved for these targeted tests.
 - User then ran `flutter analyze`: completed with **54 issues** (2 warnings for unnecessary casts in `lib/services/webview_bridge_service.dart`, plus info-level style/lint findings); no errors were reported. Analyzer is not clean.
 - The validated source includes fix commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Full Desktop test suite, formatter, and real Desktop E2E were not part of this run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Remove two analyzer-reported redundant casts (IMPLEMENTED; NOT VALIDATED)
+
+- Removed the two unnecessary `as List` casts in `desktop/lib/services/webview_bridge_service.dart` identified by the user's analyzer output.
+- Code commit: `a27617f9fdb82b537173ac5ac54158530fcd3b77`.
+- The previous 37-test PASS and 54-issue analyzer output predate this edit and do not validate this revision. Re-run the two targeted test files and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED.
