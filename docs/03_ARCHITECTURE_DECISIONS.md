@@ -1,3 +1,9 @@
+## 2026-10-17 — Backend platform evidence addendum for ADR-049 (BLOCKED / NOT ACCEPTED)
+
+Repository inspection adds the following bounded evidence: `.github/workflows/backend-ci.yml` runs backend CI on `ubuntu-22.04` with Python 3.12, while `.github/workflows/desktop-ci.yml` runs desktop CI on `macos-14`. These are CI runner configurations, not an authoritative product deployment/support matrix. `desktop/pubspec.yaml` does not establish backend filesystem targets; `backend/requirements.txt` does not declare a purpose-built conditional replacement dependency. The inspected repository evidence does not establish whether production supports Windows/macOS backend hosts, containers, or network/shared filesystems. Therefore this evidence does not unlock option 1: existing-file replacement remains fail-closed until supported OS/filesystem combinations and per-target CAS semantics are explicitly established, or an all-writer isolation/broker architecture is approved. No runtime code changed; tests and validation were NOT RUN. No branch was created.
+
+---
+
 ## ADR-049 — Expected-State Workspace Replacement
 
 **Status:** BLOCKED / NOT ACCEPTED.
