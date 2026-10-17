@@ -78,7 +78,12 @@ def _payload(**overrides):
         }],
         "output_contracts": [
             {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
-            {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
+            {
+                "task_id": "task-2",
+                "relative_path": "README.md",
+                "mode": "replace_file",
+                "expected_prior_sha256": "a".repeat(64),
+            },
         ],
     }
     payload.update(overrides)
@@ -89,6 +94,32 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
     def _validated(self, payload=None):
         response = ProviderProjectPlanningAdapter.normalize_response(payload or _payload())
         return ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_output_contract_preserves_expected_prior_sha256(self):
+        expected_prior_sha256 = "b" * 64
+        payload = _payload(
+            output_contracts=[
+                {
+                    "task_id": "task-1",
+                    "relative_path": "src/domain.py",
+                    "mode": "replace_file",
+                    "expected_prior_sha256": expected_prior_sha256,
+                },
+                {
+                    "task_id": "task-2",
+                    "relative_path": "README.md",
+                    "mode": "replace_file",
+                    "expected_prior_sha256": "c" * 64,
+                },
+            ]
+        )
+
+        response = ProviderProjectPlanningAdapter.normalize_response(payload)
+
+        self.assertEqual(
+            response.output_contracts.resolve("task-1").expected_prior_sha256,
+            expected_prior_sha256,
+        )
 
     def test_output_contract_preserves_explicit_artifact_format(self):
         payload = _payload(
@@ -103,6 +134,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
                     "task_id": "task-2",
                     "relative_path": "README.md",
                     "mode": "replace_file",
+                    "expected_prior_sha256": "a" * 64,
                 },
             ]
         )
@@ -124,6 +156,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
                     "task_id": "task-2",
                     "relative_path": "README.md",
                     "mode": "replace_file",
+                    "expected_prior_sha256": "a" * 64,
                 },
             ]
         )
