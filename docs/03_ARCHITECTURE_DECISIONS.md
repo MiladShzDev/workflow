@@ -50,6 +50,20 @@ The canonical write contract carries `expected_prior_sha256`, but a read/hash fo
 - macOS `renamex_np` semantics: https://keith.github.io/xcode-man-pages/rename.2.html
 - Microsoft `ReplaceFileW`: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew
 
+**Mutation-path inventory refinement (source-only; bounded)**
+
+The following concrete registration and API paths were re-fetched from main for this review:
+
+- `backend/core/agent_container.py` constructs one `WorkspaceManager` and `FileSystemManager`, then registers file create/write/delete/move, directory creation, command, process, IDE, and Computer Use actions in the central `ActionRegistry`.
+- `backend/api/workspace.py` binds the container-level `workspace_manager` and `filesystem`. Its routes can change active/default Workspace, create/write files and directories, delete files/directories, and move files. These API operations share in-process objects but do not establish isolation from independent processes.
+- `backend/agent/workspace.py` directly creates directories and writes Workspace configuration (`workspace.json`) and project metadata (`.myagent/project.json`); project deletion recursively removes a project root. These lifecycle/configuration writes are not mediated by `FileSystemManager`.
+- `backend/agent/filesystem.py` uses descriptor-relative operations for much of its path handling and no-replace publication, but existing-file replacement intentionally rejects. The move fallback still performs a destination check followed by `os.rename`, as already documented.
+- `CommandAction` reaches `CommandExecutor`, whose allowlist includes `touch` and `mkdir`; `ProcessAction` and the Computer Use terminal boundary allow `flutter`/`dart` processes with Workspace-contained working directories. Those child processes can write without routing each filesystem operation through `FileSystemManager`.
+- `IdeAction` launches Android Studio for a project; the macOS Computer Use adapter can also launch processes and issue GUI input through `osascript`. Those paths do not provide a filesystem write-exclusion contract.
+
+**Inventory result:** this confirms the central action registration and several direct and process-mediated writer classes, but does not prove repository-wide completeness. Targeted GitHub code searches returned no indexed matches, so search absence is not evidence that additional writers do not exist. This review did not exhaustively inspect every module for direct filesystem APIs, every subprocess caller, extension/plugin boundary, or OS-level process. No enforceable external-writer exclusion or authoritative backend OS/filesystem support matrix was found in the inspected evidence.
+
+**Decision unchanged:** do not implement a broker, receipt, or replacement path on the assumption that this inventory is exhaustive. Existing-file replacement remains fail-closed. Before selecting an all-writer broker, complete the source audit and specify how external editors/processes are prevented from mutating authoritative Workspace state (or explicitly exclude those writers from the supported contract with enforceable product semantics).
 **Publication-to-artifact contract gate (design-only; not yet implemented)**
 
 A future implementation must distinguish three separate facts and must not infer one from another:
