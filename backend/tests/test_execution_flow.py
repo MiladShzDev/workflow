@@ -77,7 +77,9 @@ class ExecutionEngineFlowTests(unittest.IsolatedAsyncioTestCase):
 
         registry = ActionRegistry()
         registry.register(MockEngineAction())
-        executor = ActionExecutor(registry, WorkspaceManager())
+        workspace_manager = WorkspaceManager()
+        workspace_manager.set_workspace(tempfile.gettempdir())
+        executor = ActionExecutor(registry, workspace_manager)
         orchestrator = Orchestrator(executor, ActionPlanner())
         engine = ExecutionEngine(
             orchestrator,
