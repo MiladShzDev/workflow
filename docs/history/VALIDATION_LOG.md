@@ -1249,3 +1249,12 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
   - Result reported by user: `Ran 39 tests in 0.339s`, `OK`.
 - Environment: user's local macOS virtual environment, Python 3.14.6 (Homebrew), as shown in the provided terminal output.
 - Scope: validates the two adjusted regression tests and the `test_execution_engine*` group only; does not establish that the entire backend suite passes.
+
+
+## 2026-10-17 — Provider project planning contract tests (PASS, user-local)
+
+- Command reported by user: `python -m unittest tests.test_provider_project_planning`
+- Result: `Ran 44 tests in 0.005s`, `OK`.
+- The change preserves `expected_prior_sha256` when parsing provider output contracts and exposes it in the required output-contract shape; replacement/update planning guidance says not to invent a digest. The repair prompt wording was aligned with the existing regression assertion.
+- Relevant commits: production parser/prompt `e60ed429c002a57361cfc4f99fc9286d77b0ab71`; tests `70ce70c7c05e878d7e74e3bcb2d8ad9ff485f825`; fixture syntax correction `e325bb13cddf67ee0827a4fd480343755898b43a`; repair wording `b8d627815b9e7eeede09c9b7ebfcd1994966c413`.
+- Scope: validates the `tests.test_provider_project_planning` module only; the full backend suite remains unverified.
