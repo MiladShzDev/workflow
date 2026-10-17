@@ -2039,3 +2039,33 @@ The three open PRs remain unresolved and open: #298 (admission/real Desktop acce
 3. Resume PR #298 Desktop acceptance and PR #302 active request lifecycle work only after P0 contracts are implemented or their dependency is made explicit.
 
 Status remains: Phase 25.7 `OPEN / NOT ACCEPTED`; Phase 26 `BLOCKED`; Phase 28 `RESERVED / NOT ACTIVE`.
+
+
+## 2026-10-16 — Continued branch inventory and safe design transfer (NOT VALIDATED)
+
+### Safe transfer completed
+
+- Transferred the branch-only design definition from `fix/execution-response-contract-2026-10-15` into `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md` (main commit `b5ea5361e74022460cfcdc8263ce58b785d5c752`). Only the normative capability definition, target flow, non-goals, and acceptance criteria were transferred. Branch-specific implementation-progress notes were deliberately excluded so branch claims are not presented as main evidence.
+- Classification: `TRANSFERRED — INCOMPLETE` for the artifact-production design specification; implementation/acceptance remains incomplete. This is a documentation transfer, not a runtime capability claim.
+
+### Continued source comparison and disposition
+
+- `fix/execution-response-contract-2026-10-15`, `fix/execution-response-envelope-regression-2026-10-16`, and `fix/provider-capability-alias-routing-2026-10-15` remain cross-layer divergent. Current main already has the artifact capability registry and secure text read-back slice, but no independently safe runtime hunk was established in this pass. The branch's older `task_output_contract_executor.py` snapshot does not preserve main's `ActionExecutor.workspace_manager` identity guard and exact shared `FileSystemManager` boundary; it was not copied.
+- `fix/adaptive-chatgpt-sse-capture` and `fix/semantic-admission-verification-operations` contain active-provider/page cancellation and controller-lifecycle changes not yet proven compatible with main's request lifecycle. The safe snapshot-acquisition try/finally behavior is already present on main. No cancellation code was transplanted; active-provider cancellation remains `NEEDS EVIDENCE`.
+- `fix/phase25-7-semantic-sse-capture-limit` remains `NEEDS EVIDENCE`: do not raise the 1 MiB SSE cap or bypass ADR-048's bounded terminal fallback without request-correlated evidence.
+- The unique artifact-production definition was absent from main and has now been transferred as a standalone specification. Its remaining implementation work is explicitly incomplete: ownership/expected-prior-state-safe publication and reconciliation; ArtifactManager registration only after exact secure read-back; binary-safe production; and end-to-end acceptance.
+
+### Branch / PR closure decisions
+
+- Open PRs #298, #302, and #305 remain open because their unique capabilities are not fully resolved. No PR was closed.
+- The previously identified no-diff/superseded refs remain deletion candidates only after a final compare. The connected GitHub tools available here do not expose remote branch-ref deletion, so no branch was deleted and no deletion is claimed. PR closure is not a substitute for deleting a branch ref.
+- Current live main baseline at the start of this continuation was `beb1673858f6ddc7afa88fcb51f2e5a42de853c4`; the design transfer created commit `b5ea5361e74022460cfcdc8263ce58b785d5c752`. Commit ahead/behind counts are historical comparisons and must not be interpreted as capability completion.
+
+### First implementation work when coding resumes on main
+
+1. Implement Workspace publication/reconciliation with explicit ownership and expected-prior-state comparison; no blind rollback over concurrent user changes.
+2. Wire production and generic-composition outputs to the existing ArtifactManager only after exact secure read-back, preserving Task/request/operation identity and failure semantics.
+3. Keep binary production fail-closed until byte-oriented canonical Action/write/read-back and registered structural validation are implemented.
+4. Continue PR #298 admission/real Desktop acceptance and PR #302 active-provider cancellation/freshness/recovery only with request-correlated evidence.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
