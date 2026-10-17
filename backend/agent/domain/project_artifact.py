@@ -159,8 +159,23 @@ class ArtifactManager:
                 raise ValueError(
                     "binary artifact registration is not supported by the current text filesystem boundary"
                 )
-            observed = self._filesystem.read_file(relative_path)
-            content = observed.get("content")
+
+        # Every registered artifact must be read back through the secure text
+        # filesystem boundary, including legacy/unknown extensions. Metadata-only
+        # registration could otherwise admit an unreadable or changing file.
+        observed = self._filesystem.read_file(relative_path)
+        content = observed.get("content")
+        if not isinstance(content, str):
+            raise ValueError("artifact Workspace read-back did not return text content")
+        content_bytes = content.encode("utf-8")
+        expected_sha256 = hashlib.sha256(content_bytes).hexdigest()
+        metadata = self._filesystem.file_metadata(relative_path)
+        if metadata.get("size") != len(content_bytes):
+            raise ValueError("artifact byte size changed during Workspace read-back")
+        if metadata.get("sha256") != expected_sha256:
+            raise ValueError("artifact SHA-256 does not match Workspace read-back content")
+
+        if format_id is not None:
             validation = self._artifact_registry.validate(
                 ArtifactRequirement(
                     task_id=artifact_id,
@@ -170,14 +185,8 @@ class ArtifactManager:
                 ),
                 content,
             )
-            metadata = self._filesystem.file_metadata(relative_path)
-            expected_sha256 = hashlib.sha256(content.encode("utf-8")).hexdigest()
-            if metadata.get("size") != validation.size_bytes:
-                raise ValueError("artifact byte size changed during Workspace read-back")
-            if metadata.get("sha256") != expected_sha256:
-                raise ValueError("artifact SHA-256 does not match Workspace read-back content")
-        else:
-            metadata = self._filesystem.file_metadata(relative_path)
+            if validation.size_bytes != len(content_bytes):
+                raise ValueError("artifact byte size does not match format validation")
         if ownership_metadata is None:
             ownership_metadata = ArtifactOwnershipMetadata(
                 ownership=ArtifactOwnership.AGENT,
