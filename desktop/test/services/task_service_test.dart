@@ -93,6 +93,54 @@ void main() {
     expect(client.requests, hasLength(2));
   });
 
+  test('cancelled polling stops scheduling additional status requests', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-cancel',
+          'status': 'running',
+        },
+      }),
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-cancel',
+          'status': 'running',
+        },
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+    final cancellation = TaskPollingCancellation();
+
+    final pending = TaskService.waitForCompletion(
+      'request-cancel',
+      initial: {'id': 'request-cancel', 'status': 'queued'},
+      cancellation: cancellation,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    cancellation.cancel();
+
+    final result = await pending;
+    expect(result['status'], 'cancelled');
+    expect(result['message'], contains('cancellation was confirmed'));
+    expect(client.requests, hasLength(1));
+  });
+
+  test('pre-cancelled polling does not send a status request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+    final cancellation = TaskPollingCancellation()..cancel();
+
+    final result = await TaskService.waitForCompletion(
+      'request-cancel',
+      cancellation: cancellation,
+    );
+
+    expect(result['status'], 'cancelled');
+    expect(client.requests, isEmpty);
+  });
+
   test('accepted task without request id is rejected at queue boundary', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
