@@ -402,11 +402,8 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final narrow = constraints.maxWidth < 180;
-                  final actionWidth = narrow ? 28.0 : 144.0;
-                  final titleWidth = constraints.maxWidth > actionWidth
-                      ? constraints.maxWidth - actionWidth
-                      : 0.0;
+                  final narrow = constraints.maxWidth < 240;
+                  const actionWidth = 28.0;
 
                   if (narrow) {
                     return Row(children: [
@@ -453,12 +450,11 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                   return Row(children: [
                     if (_currentDirectory != '.')
                       IconButton(tooltip: 'Back', onPressed: _busy ? null : _navigateUp, icon: const Icon(Icons.arrow_back, size: 18)),
-                    SizedBox(
-                      width: titleWidth,
+                    Expanded(
                       child: Text(
                         _currentDirectory == '.' ? 'FILES' : _currentDirectory,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                     IconButton(tooltip: 'New file', onPressed: _busy ? null : _createFile, icon: const Icon(Icons.note_add_outlined, size: 18)),
