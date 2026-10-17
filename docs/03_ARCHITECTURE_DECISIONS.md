@@ -10,6 +10,30 @@ Repository inspection adds the following bounded evidence: `.github/workflows/ba
 
 ---
 
+## 2026-10-17 — Workspace ownership decision gate (DESIGN ONLY; BLOCKED)
+
+**Decision:** the repository evidence is insufficient to select or implement an all-writer broker. The current product/architecture documents say Local Agent is the sole mutation authority and that Workspace mutation passes through the canonical Action boundary, but source inspection confirms process-mediated and lifecycle writes outside FileSystemManager coordination. The documents do not define whether external editors/terminals/sync clients are supported concurrent writers or whether they must be denied write access.
+
+**Writer containment assessment (source-derived):**
+
+| Writer class | Current source evidence | Can an in-process FileSystemManager lock contain it? | Missing condition |
+| --- | --- | --- | --- |
+| Canonical file Actions | Registered through ActionRegistry and use FileSystemManager | Only other cooperating calls through that same lock, if one existed | No current lock proves cross-process exclusion |
+| Workspace lifecycle/config | WorkspaceManager directly creates directories, writes config/project metadata, and recursively deletes project roots | No | Route lifecycle mutation through an authoritative owner and serialize workspace identity/lifecycle with publication |
+| Mutating command Actions | Command allowlist includes `touch` and `mkdir` | No | Replace direct mutation with broker-mediated effects or prevent the child process from writing authoritative Workspace paths |
+| Tool subprocesses | `flutter`/`dart` can run with Workspace as cwd | No | Enforceable filesystem sandbox/permissions or a non-authoritative staging tree with controlled promotion plus safe final CAS |
+| IDE / Computer Use | Android Studio and GUI input can change project files; `osascript` and process launch paths exist | No | Explicit product semantics plus enforceable OS-level access boundary; cooperative routing alone is insufficient |
+| External editors / terminals / sync clients | Not controlled or proven absent by inspected repository source | No | Deployment-level ownership/access isolation, or a documented and enforceable contract excluding concurrent external writes |
+
+**Options remain open; none is approved by this evidence:**
+
+1. **Per-filesystem conditional primitive:** declare exact supported backend OS, filesystem, mount and deployment configurations, then prove target identity, atomic expected-state comparison, durability, and failure semantics for each supported configuration.
+2. **Exclusive Workspace ownership:** define who may write authoritative Workspace files, route every in-product writer through the owner, and enforce external/process isolation at the OS/container/filesystem boundary. Staging alone is not sufficient unless final promotion is itself safe against foreign writers.
+3. **Scoped product contract:** if external editing is intentionally unsupported during an operation, define the user-visible semantics and enforcement mechanism. A policy statement without enforcement does not establish CAS safety.
+
+**Gate to proceed:** product/deployment ownership semantics and the supported backend OS/filesystem matrix must be explicitly decided and recorded. Until then, do not implement a broker or claim the writer inventory is complete. Existing-file replacement remains fail-closed; no runtime code changed; no tests or runtime validation were run.
+
+---
 ## ADR-049 — Expected-State Workspace Replacement
 
 **Status:** BLOCKED / NOT ACCEPTED.
