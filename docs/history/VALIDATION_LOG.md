@@ -1394,3 +1394,12 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Full-suite result reported by user: `Ran 1606 tests in 6.262s`, `OK (skipped=4)`.
 - Status: **PASS** for the discovered backend unittest suite. Four tests were skipped. Semantic-admission diagnostics, a ResourceWarning, and expected worker error/timeout tracebacks appeared in test output, but the final unittest result was successful.
 - Scope: this evidence covers tests discovered by the stated backend unittest command on the user's local environment. Formatter, analyzer, linter, build, Desktop E2E, and other platform environments were not validated by this command.
+
+## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
+
+- Header title uses flexible available width; compact controls activate below 240 logical pixels.
+- Parent-navigation widget test now accounts for the directory path appearing in both header and list.
+- Visibility evidence is batched into one POST after checking which expected rows actually intersect the viewport.
+- TaskService.isTerminalStatus is now a regular service API because production UI consumes it.
+- Commits: fd8b8eb3274f3a7b89348088d6a78d3e5e4eb47e, 0c4c2781c001490303993689e8462e18bcd1a5c9, 45be386a97bcedd4e4ae67fb1cba48f22b7ea07c, 5626682670207f3cff8b98f755936694909eff6a.
+- Flutter tests, formatter, analyzer and Desktop E2E were NOT RUN. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
