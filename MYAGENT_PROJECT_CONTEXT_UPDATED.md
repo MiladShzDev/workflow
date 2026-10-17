@@ -1,3 +1,11 @@
+## 2026-10-17 — Desktop analyzer syntax corrections (NOT VALIDATED)
+
+The user supplied analyzer output showing a Dart parser error in `desktop/lib/services/webview_bridge_service.dart` at line 1817 and cascading syntax errors in the semantic extraction test at lines 145 and 151. On `main`, the interpolated JavaScript regex end anchor was escaped and two test expressions were corrected to pass valid Dart maps to `jsonEncode`.
+
+Commits: `7d059ac1304baac481277a073f00607daec0bc3f`, `be0018b4f3f87e78abf1573905b048ed90e8410e`. The assistant did not run `flutter analyze` or tests. Rerun locally before treating this as validated. No branch was created.
+
+---
+
 ## 2026-10-17 — Main-only implementation kickoff (NOT VALIDATED)
 
 A bounded safety slice is now on `main`: `ArtifactManager.register` reads back all registered artifact paths through the secure text filesystem boundary and verifies UTF-8 byte size and SHA-256 against filesystem metadata before metadata registration. Unknown/legacy extensions no longer bypass content read-back; invalid UTF-8 fails closed. Regression tests were added but NOT RUN.
