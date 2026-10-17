@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace conditional replacement operating boundary
+
+The product requires Linux/Windows/macOS and arbitrary filesystem/deployment compatibility while allowing direct external Workspace edits. This does not prove universal CAS. Existing-target conditional replacement may be enabled only where a specific target's atomic expected-state primitive is proven against all relevant writers; otherwise return `UNSUPPORTED_ATOMIC_CAS` and preserve the current file. No fallback to hash-then-replace, advisory locks, staging, or read-back. Runtime unchanged; ADR-049 remains BLOCKED / NOT ACCEPTED pending per-environment evidence.
+
+---
+
 ## 2026-10-17 — Workspace CAS guarantee boundary (DESIGN ONLY; OWNER DECISION REQUIRED)
 
 The canonical Local Agent Action path is not equivalent to exclusive physical write authority over Workspace. WorkspaceManager lifecycle/config writes, child processes, IDE/Computer Use, and external editors can mutate local files outside FileSystemManager. Therefore a FileSystemManager lock or an object-storage conditional-write adapter alone cannot guarantee expected-content CAS over arbitrary shared local files.
