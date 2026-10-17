@@ -59,7 +59,6 @@ class TaskService {
     'rejected',
   };
 
-  @visibleForTesting
   static bool isTerminalStatus(String? status) =>
       status != null && _terminalStatuses.contains(status);
 
