@@ -1,3 +1,15 @@
+## Migration follow-up — 2026-10-16 (execution-response inventory; NOT VALIDATED)
+
+A source-only follow-up compared the two 65-file execution-response branches against live main. They remain divergent (367/651 and 371/651); the envelope branch differs from the other branch in three test/history files only. Key runtime blobs were inspected; no isolated safe runtime hunk was accepted because inspected changes were superseded by main, older implementation snapshots, comment-only differences, or coupled to request/Workspace lifecycle contracts. This does not mean all branch-only capabilities are proven redundant.
+
+Migration Register was updated at commit `e8a6cd1222604c72cf48db9a324cabe9b05953b7`. Content-level deletion candidates are documented, but no remote branch was deleted because the connected GitHub tool set lacks a branch-ref deletion operation. PR #298/#302/#305 remain open and unresolved.
+
+First implementation priority when coding resumes on main: (1) ownership- and expected-prior-state-safe Workspace publication/reconciliation; (2) exact secure read-back followed by registration through the existing ArtifactManager; then (3) remaining Desktop/request-lifecycle acceptance gaps. No tests or validation commands were run.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
 ## Migration status update — 2026-10-16 (Live contract audit; NOT VALIDATED)
 
 Live GitHub metadata reconfirmed PR #298, #302 and #305 are OPEN / DRAFT / `merged=false`; #302 remains stacked on `fix/semantic-admission-verification-operations`. No merge was inferred from its merge SHA. The refreshed Migration Register records live compare counts and branch-specific capability decisions. Current main already contains the scoped execution-intent/scheduler/path matching, provider capability alias and artifact format/read-back behavior, plus bounded Desktop cancellation and terminal semantic fallback. Remaining priority is transactional/concurrency-safe Workspace publication and wiring verified production/generic outputs into the existing ArtifactManager after read-back. Broad divergent execution-response/SSE branches were not transplanted wholesale. No PR was closed and no branch ref was deleted.
