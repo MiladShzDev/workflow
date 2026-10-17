@@ -230,10 +230,12 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
         } else {
           final doubled = _visibilityPollDelay.inMilliseconds * 2;
           _visibilityPollDelay = Duration(
-            milliseconds: doubled.clamp(
-              _initialVisibilityPollDelay.inMilliseconds,
-              _maxVisibilityPollDelay.inMilliseconds,
-            ),
+            milliseconds: doubled
+                .clamp(
+                  _initialVisibilityPollDelay.inMilliseconds,
+                  _maxVisibilityPollDelay.inMilliseconds,
+                )
+                .toInt(),
           );
         }
         _scheduleVisibilityPoll(_visibilityPollDelay);
