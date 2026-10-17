@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.filesystem import FileSystemManager
+from agent.filesystem import FileSystemManager, WorkspacePublicationConflictError
 from agent.workspace import WorkspaceManager
 
 
@@ -34,22 +34,20 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertFalse((root / "partial.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
 
-    def test_write_text_failure_preserves_existing_content_and_cleans_up(self):
+    def test_write_text_failure_does_not_publish_partial_file(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
             root.mkdir()
-            target = root / "existing.txt"
-            target.write_text("original content", encoding="utf-8")
             filesystem = self._filesystem(root)
 
             with patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")):
                 with self.assertRaises(OSError):
-                    filesystem.write_text("existing.txt", "replacement content")
+                    filesystem.write_text("partial.txt", "content that must not appear")
 
-            self.assertEqual(target.read_text(encoding="utf-8"), "original content")
-            self.assertEqual([entry.name for entry in root.iterdir()], ["existing.txt"])
+            self.assertFalse((root / "partial.txt").exists())
+            self.assertEqual(list(root.iterdir()), [])
 
-    def test_write_text_preserves_existing_file_mode(self):
+    def test_write_text_rejects_existing_file_without_modifying_it(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
             root.mkdir()
@@ -58,9 +56,10 @@ class FileSystemManagementTests(unittest.TestCase):
             target.chmod(0o640)
             filesystem = self._filesystem(root)
 
-            filesystem.write_text("existing.txt", "replacement content")
+            with self.assertRaises(WorkspacePublicationConflictError):
+                filesystem.write_text("existing.txt", "replacement content")
 
-            self.assertEqual(target.read_text(encoding="utf-8"), "replacement content")
+            self.assertEqual(target.read_text(encoding="utf-8"), "original content")
             self.assertEqual(target.stat().st_mode & 0o777, 0o640)
 
     def test_create_file_link_failure_cleans_up_temporary_file(self):
