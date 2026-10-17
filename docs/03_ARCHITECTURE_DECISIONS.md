@@ -1,3 +1,9 @@
+## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY; ADR-049)
+
+Further bounded source review of `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py` confirms the macOS adapter uses `osascript` for pointer/keyboard input and supports application launch/focus/close. The RUN_PROCESS route validates cwd within Workspace and restricts executable names to `flutter`/`dart`, but these controls do not stop the GUI application receiving input or child processes from writing Workspace files outside FileSystemManager coordination. This adds a concrete GUI-mediated writer path; it does not establish an exhaustive mutation inventory or an enforceable all-writer boundary. Existing-file replacement remains fail-closed. No runtime code changed; tests/validation NOT RUN.
+
+---
+
 ## 2026-10-17 — Backend platform evidence addendum for ADR-049 (BLOCKED / NOT ACCEPTED)
 
 Repository inspection adds the following bounded evidence: `.github/workflows/backend-ci.yml` runs backend CI on `ubuntu-22.04` with Python 3.12, while `.github/workflows/desktop-ci.yml` runs desktop CI on `macos-14`. These are CI runner configurations, not an authoritative product deployment/support matrix. `desktop/pubspec.yaml` does not establish backend filesystem targets; `backend/requirements.txt` does not declare a purpose-built conditional replacement dependency. The inspected repository evidence does not establish whether production supports Windows/macOS backend hosts, containers, or network/shared filesystems. Therefore this evidence does not unlock option 1: existing-file replacement remains fail-closed until supported OS/filesystem combinations and per-target CAS semantics are explicitly established, or an all-writer isolation/broker architecture is approved. No runtime code changed; tests and validation were NOT RUN. No branch was created.
