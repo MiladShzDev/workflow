@@ -1117,3 +1117,10 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - This is a product requirement, not validation evidence. No claim is made that all such environments support atomic expected-content-hash replacement.
 - Existing-target replacement remains fail-closed where CAS cannot be proven; new-file no-replace is a separate capability and must not be overclaimed on unsupported filesystems.
 - No runtime code changed. No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+## 2026-10-17 — Portable conditional-publication adapter design gate (SOURCE-ONLY; NOT VALIDATED)
+
+- Reviewed backend/agent/filesystem.py::FileSystemManager.publish_text and its focused regression cases; the existing implementation deliberately refuses replacement even when the expected prior digest matches, and preserves the current target in the covered cases (source inspection only; tests not executed).
+- Defined a future adapter contract: distinct no-replace and digest-conditioned replace operations; default unsupported provider; enable only with concrete per-environment atomic semantics; no hash-then-replace/advisory-lock downgrade; preserve external editing; bind receipts to operation/path/prior and resulting digests; validate artifact read-back separately.
+- Finding: an abstraction can standardize dispatch/fail-closed behavior but cannot supply a missing atomic primitive. No reviewed primitive/dependency proves the required semantics for all OS/filesystem/deployment combinations. No runtime refactor justified; existing-target replacement remains fail-closed.
+- No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. This entry is not a PASS and does not change ADR-049 status: BLOCKED / NOT ACCEPTED.
