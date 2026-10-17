@@ -2944,3 +2944,7 @@ Applied narrow fixes for the Workspace Explorer async mounted guard and unnecess
 ## 2026-10-17 — Desktop context guard compile regression
 
 User-local validation failed to compile because `ScrollContext.mounted` is undefined. Corrected the guard to use the owning State's `mounted` check and active request predicate before accessing the storage context. Fix commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Local validation of the correction is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E evidence remains outstanding.
+
+## 2026-10-18 — Desktop targeted validation result
+
+User-local targeted Flutter tests passed all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart`, confirming the `ScrollContext.mounted` compile regression is resolved for this tested revision. `flutter analyze` completed with 54 info/warning findings and no errors; two unnecessary-cast warnings remain and the analyzer is not clean. Full Desktop and real Desktop E2E acceptance remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
