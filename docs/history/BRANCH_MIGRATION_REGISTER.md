@@ -1,3 +1,13 @@
+## 2026-10-17 — Backend target-platform evidence review (BLOCKED / NEEDS EVIDENCE)
+
+- Static evidence: `.github/workflows/backend-ci.yml` specifies `ubuntu-22.04` / Python 3.12 for CI; `.github/workflows/desktop-ci.yml` specifies `macos-14` for desktop CI. These do not prove production backend support on either host, nor do they define Workspace filesystem types.
+- `desktop/pubspec.yaml` is not a backend platform support declaration. The inspected `backend/requirements.txt` contains no declared specialized conditional filesystem replacement library. No repository deployment/container manifest was identified in the repository tree inspection; this is not proof that external deployment configuration does not exist.
+- Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` still do not establish a documented atomic “replace iff current content SHA-256 equals expected” contract. Shared/network/FUSE/container filesystem semantics remain unspecified.
+- Decision: keep existing-target replacement fail-closed. Before reconsidering primitive-based CAS, product/deployment owners must define backend OS + filesystem + mount combinations; otherwise pursue approved all-writer isolation/broker design. Status: BLOCKED / NEEDS EVIDENCE / NOT ACCEPTED.
+- Source inspection only. No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. Direct work on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
 
 - Reviewed the repository's Workspace filesystem implementation and platform references. The repo does not currently declare a backend OS/filesystem support matrix; Flutter's Windows-related metadata is not evidence that the Python backend's filesystem boundary supports Windows semantics.
