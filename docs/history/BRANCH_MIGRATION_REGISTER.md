@@ -1,3 +1,14 @@
+## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
+
+- Reviewed the repository's Workspace filesystem implementation and platform references. The repo does not currently declare a backend OS/filesystem support matrix; Flutter's Windows-related metadata is not evidence that the Python backend's filesystem boundary supports Windows semantics.
+- Reviewed documented native rename/replace APIs for Linux, macOS, and Windows. Linux `renameat2(RENAME_NOREPLACE)` prevents replacing an existing target, and `RENAME_EXCHANGE` swaps two paths; neither compares the target's content digest. macOS `renamex_np` flags documented here provide exclusive destination or swap behavior, not content-digest compare-and-swap. Windows `ReplaceFileW` performs replacement but its documented contract does not atomically assert an expected prior SHA-256.
+- Therefore no reviewed native primitive implements the required single atomic operation “replace this path only if its current bytes hash to expected_prior_sha256”. This is not a claim that no specialized filesystem or application-specific mechanism can exist; it means option 1 is not established for the current project's unspecified support matrix.
+- No runtime code was changed. Existing-file replacement remains fail-closed. Next decision is either to formally constrain supported environments and prove a suitable platform-specific primitive exists, or move to an isolation/broker architecture that actually controls all writers. Do not substitute check-then-replace or a cooperative lock.
+- References: Linux man-pages `renameat2(2)` https://man7.org/linux/man-pages/man2/renameat2.2.html ; Apple/macOS `renamex_np` semantics https://keith.github.io/xcode-man-pages/rename.2.html ; Microsoft `ReplaceFileW` https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew .
+- Source/documentation research only. No tests, formatter, analyzer, build, CI, or E2E commands were run. Work is directly on `main`; no branch was created.
+
+---
+
 ## 2026-10-17 — Workspace writer-path audit (BLOCKED / NOT ACCEPTED)
 
 - Static review of `backend/agent/actions/command.py`, `backend/agent/command_executor.py`, `backend/agent/actions/process.py`, and `backend/agent/process_manager.py` shows that Workspace mutations are not exclusively routed through `FileSystemManager`: command actions permit `touch`/`mkdir`, and process actions run `flutter`/`dart` with Workspace cwd.
