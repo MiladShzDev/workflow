@@ -142,13 +142,13 @@ void main() {
   test('recognizes root and nested terminal metadata fields', () {
     expect(
       WebViewBridgeService.isChatGPTSseTerminal(
-        'data: \${jsonEncode({'status': 'finished_successfully'})}\n',
+        'data: ${jsonEncode({"status": "finished_successfully"})}\n',
       ),
       isTrue,
     );
     expect(
       WebViewBridgeService.isChatGPTSseTerminal(
-        'data: \${jsonEncode({'message': {'end_turn': true}})}\n',
+        'data: ${jsonEncode({"message": {"end_turn": true}})}\n',
       ),
       isTrue,
     );
