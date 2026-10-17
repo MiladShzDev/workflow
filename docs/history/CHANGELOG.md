@@ -1,3 +1,10 @@
+## 2026-10-17 — Artifact read-back consistency boundary (source-only)
+
+- Reviewed ArtifactManager registration: UTF-8 read-back is compared with separately obtained size/SHA-256 metadata before registry insertion.
+- This detects inconsistent observations but does not exclude concurrent/external writes after the check, nor atomically bind the artifact registry entry to the expected-state publication. CAS remains BLOCKED / NOT ACCEPTED; no runtime code changed and tests/validation were NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace selection and IDE writer boundary (source-only)
 
 - Confirmed IDE launch can hand a project to Android Studio, whose later file writes bypass FileSystemManager coordination.
