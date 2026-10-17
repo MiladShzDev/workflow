@@ -220,7 +220,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 new=fake_execution_loop_run,
             ):
                 result = asyncio.run(
-                    runner.run("Create and run a Flutter counter project.")
+                    runner.run("project: Create and run a Flutter counter project.")
                 )
 
             self.assertTrue(result["success"], result)
