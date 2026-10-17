@@ -1,3 +1,12 @@
+## 2026-10-17 — ADR-049 capability matrix baseline (SOURCE-ONLY; NOT VALIDATED)
+
+- Recorded an initial enablement matrix for Linux, Windows, macOS across local, network/shared, virtualized/container, and unclassified storage.
+- Every row remains UNVERIFIED / disabled for existing-target digest-conditioned replacement until exact-environment atomic semantics and competing-writer behavior are evidenced; external editing remains permitted.
+- Clarified that this is conservative enablement status, not a claim that all filesystems are inherently incapable; new-file no-replace is separate.
+- Runtime unchanged. Tests, formatter, analyzer, linter, build, CI and E2E NOT RUN. No validation PASS claimed; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — ADR-049 operating boundary clarified from existing product constraints (SOURCE-ONLY; NOT VALIDATED)
 
 - Derived the safe operating rule from already recorded requirements: broad Linux/Windows/macOS + arbitrary filesystem/deployment compatibility and continued external Workspace editing do not establish universal atomic expected-content CAS.
