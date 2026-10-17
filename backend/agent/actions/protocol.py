@@ -39,7 +39,7 @@ class ActionProtocol:
 
     _ALLOWED_PARAMETERS = {
         "create_file": frozenset({"path", "content"}),
-        "write_file": frozenset({"path", "content"}),
+        "write_file": frozenset({"path", "content", "expected_prior_sha256"}),
         "read_file": frozenset({"path"}),
         "delete_file": frozenset({"path"}),
         "move_file": frozenset({"source", "destination"}),
