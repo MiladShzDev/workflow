@@ -2881,3 +2881,7 @@ User-local evidence from `backend`: `python -m unittest tests.test_project_execu
 ## 2026-10-17 — Project execution test discovery (PASS)
 
 User-local evidence from `backend`: `python -m unittest discover -s tests -p 'test_project_execution*'` passed 81 tests in 0.566s (`OK`). This covers the test files matching `test_project_execution*`, not the entire backend suite. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Targeted project materialization and execution validation (PASS)
+
+User-local validation passed for the 12-module regression command covering natural-language intent resolution, project mission initialization, Phase 25 materialization, project artifacts, actions, application intent integration, execution flow, Phase 25 intent resolution, provider project execution, provider text-result lifecycle, request-worker engine failure handling, and task-runner composition. Result: `Ran 98 tests in 0.325s`, `OK`, on macOS / Python 3.14.6. Local `main` and `origin/main` were both at `48ba651b`, and pull reported up to date. The two previously reported failures were not reproduced after commits `479473ec397fba1344254aa9a9acb78f78e18141` and `48ba651b444d4f46a5796139c92d258bed85458d`. This is targeted 12-module evidence only, not a full backend-suite pass; broader backend validation remains outstanding. See `docs/history/VALIDATION_LOG.md`.
