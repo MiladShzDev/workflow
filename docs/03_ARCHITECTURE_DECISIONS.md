@@ -1393,3 +1393,14 @@ Status remains **BLOCKED / NOT ACCEPTED**. No runtime code changed; tests and ru
 **Decision:** do not add a nominal adapter or enable replacement without a real provider. Existing-target replacement remains fail-closed. A future provider must identify the actual storage backend and prove linearizable expected-digest comparison and publication against non-cooperating writers, plus target identity, crash/durability and failure semantics. Any unknown/unverified backend must return unsupported. The owner's universal portability target remains recorded; it cannot be interpreted as universal availability of every mutation capability.
 
 No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Stable file publication failure codes (ADR-049; BLOCKED / NOT ACCEPTED)
+
+**Decision:** file publication conflicts surfaced by `FileSystemManager` now carry stable codes and file Actions expose those codes as `ActionResult.data.error_code`: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. Callers must not parse the human-readable message to distinguish these conditions.
+
+**Rationale:** callers need to distinguish a failed precondition from a missing/existing target and from an unsupported safety capability. This improves deterministic error handling without weakening the safety gate.
+
+**Consequences:** this is an error-contract improvement only. It does not create an atomic compare-and-swap primitive; `UNSUPPORTED_ATOMIC_CAS` remains the expected result for matching-digest replacement on the current backend, and no fallback to hash-then-replace is allowed. External Workspace editing remains permitted. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+**Validation:** regression tests were added/updated but not run under the current project constraint. No runtime test result is claimed.
