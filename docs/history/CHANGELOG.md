@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace CAS platform evidence review (documentation only)
+
+Recorded that repository CI targets are Ubuntu 22.04 for backend CI and macOS 14 for desktop CI, but these are not an authoritative production backend/filesystem support matrix. No declared purpose-built conditional replacement dependency was found in the inspected backend requirements. CAS remains unimplemented and existing-file replacement remains fail-closed. No runtime code changed; no tests or validation were run. Status: BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
 
 - Investigated the documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` APIs against the expected-prior-SHA-256 replacement contract.
