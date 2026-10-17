@@ -1,3 +1,13 @@
+## 2026-10-17 — Main-only implementation kickoff (NOT VALIDATED)
+
+- Made the main-only/no-new-branch rule explicitly highest priority in `MYAGENT_PROJECT_RULES.md` and surfaced it in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
+- `ArtifactManager.register` now requires secure UTF-8 text read-back for all artifact paths, checks exact byte size and SHA-256 against filesystem metadata, and fails closed for invalid UTF-8. Registered formats retain their format-specific validation; binary registration remains unsupported.
+- Added regression tests for invalid UTF-8 legacy extensions and read-back/metadata mismatch. Tests were NOT RUN.
+- Runtime commits: `80b6d6ee9c2b577abcbab74e7dcec778d42946a7`, `a3dca46122d6813127c54b8fb82e984ca59e5280`; test commit: `2678e12291b8f8c119846f26f2d643272b51734b`.
+- This does not solve atomic publication, concurrent prior-state protection, rollback/reconciliation, or automatic ArtifactManager registration from production execution. Those remain the next P0 implementation items. No validation commands were run and no branch was created.
+
+---
+
 ## 2026-10-16 — Follow-up execution-response inventory (SOURCE-ONLY; NOT VALIDATED)
 
 - Refreshed live compares against main SHA `5f159b1b2d26b28ce03b182d566828c603dfbebc`: the two execution-response branches remain divergent at 367/651 and 371/651 commits with 65 files each; the envelope branch adds only three test/history files relative to the other branch.
