@@ -2849,3 +2849,8 @@ User-local run: `tests.test_execution_engine_coding_routing` passed (1 test). Th
 ## 2026-10-17 — Execution-engine regression validation (PASS)
 
 User-local evidence: both targeted regression tests passed (`Ran 2 tests in 0.006s`, `OK`); `python -m unittest discover -s tests -p 'test_execution_engine*'` passed all 39 tests (`Ran 39 tests in 0.339s`, `OK`). This validates the execution-engine test group only, not the full backend suite. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Provider project planning output-contract validation (PASS)
+
+User-local evidence: `python -m unittest tests.test_provider_project_planning` passed all 44 tests (`Ran 44 tests in 0.005s`, `OK`). Provider output-contract normalization now preserves `expected_prior_sha256`, the response shape and planning guidance include the field, and the bounded repair prompt matches the regression assertion. This validates only the provider project planning module, not the entire backend suite. See `docs/history/VALIDATION_LOG.md`.
