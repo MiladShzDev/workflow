@@ -2594,3 +2594,11 @@ The next main implementation priorities remain: (1) ownership- and expected-prio
 A narrow literal-content extraction improvement from `fix/mpa05-literal-file-content-routing` was transferred into the current `IntentConverter` and `ActionMapper`: English requests phrased as `containing exactly the text ...` or `with the text ...` now have a dedicated extraction pattern. Two focused regression test files were added. Main's newer decomposer and execution-engine implementations were preserved; older branch snapshots were not copied. The existing Persian file-content test was already in main. This is a parsing-only improvement, marked `TRANSFERRED — INCOMPLETE`; tests and canonical Workspace execution were not validated.
 
 The request-identity branch's scoped contract/tests were already present in main. The command-recovery branch was an older snapshot than main. Provider runtime lifecycle branches remain `NEEDS EVIDENCE`. See `docs/history/BRANCH_MIGRATION_REGISTER.md` for branch-by-branch disposition. PRs #298, #302, and #305 remain open and unresolved. Remote branch deletion is unavailable through the connected GitHub operations. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration follow-up — 2026-10-16 (literal-content and Desktop provider-runtime branches; SOURCE-ONLY)
+
+Current main was compared against the remaining literal-content/Persian-content, command-recovery, provider-identity and Desktop provider-runtime branches. Main already contains the inspected literal-content behavior and regression coverage, while the provider-runtime branches are older than the current lifecycle-generation, disposal and controller-reconciliation implementation. No further independent safe code hunk was accepted; broad branch history was not merged.
+
+See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for scoped disposition and limitations. Branch refs were not deleted because the available GitHub connector has no remote branch-ref deletion action; no PR was closed in this pass. No tests, formatter, analyzer, linter, build, link checker, CI or Desktop E2E were run.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
