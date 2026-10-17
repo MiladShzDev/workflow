@@ -1544,3 +1544,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - User-local targeted discovery passed: `python -m unittest discover -s tests -p 'test_project_execution*'` — 81 tests, `OK`.
 - Documentation-only evidence update; no runtime code changed. Full backend-suite status remains unverified.
+
+## 2026-10-17 — Targeted project/execution regression suite passes
+
+- Recorded user-local validation of the 12 targeted backend test modules: `Ran 98 tests in 0.325s`, `OK`, on macOS with Python 3.14.6.
+- The previously reported canonical materialization reload mismatch and local execution pipeline status failure were not reproduced after test-fixture commits `48ba651b444d4f46a5796139c92d258bed85458d` and `479473ec397fba1344254aa9a9acb78f78e18141`.
+- This is scoped regression evidence only; the full backend suite remains unverified. No production runtime code changed in this validation step.
