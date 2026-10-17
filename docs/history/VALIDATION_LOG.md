@@ -1,3 +1,12 @@
+## 2026-10-17 — Coding provider routing test fixture alignment (NOT VALIDATED)
+
+- The uploaded full-suite log showed `test_coding_artifact_request_bypasses_local_file_heuristic` failing because its `ExecutionEngine.__new__` fixture omitted `provider_registry`; the same test asserted the legacy `AIRouter.select_provider` path while current `ExecutionEngine._select_provider` uses `TaskRouter` plus a provider registry and capability profiles.
+- Updated only the test fixture/assertions to supply the current routing dependencies and assert TaskRouter is used. Production behavior unchanged.
+- Change committed to `main`: `26a6b1abec4969e6bfcb21ec0d04348eed1518d8`.
+- Targeted test and module validation have NOT RUN after this change. No PASS claimed; awaiting user-local execution.
+
+---
+
 ## 2026-10-17 — Filesystem management tests (USER-RUN; PASS)
 
 - User ran from `backend` in local `.venv`:
