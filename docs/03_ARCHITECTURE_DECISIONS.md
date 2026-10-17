@@ -2,9 +2,25 @@
 
 **Status:** BLOCKED / NOT ACCEPTED.
 
-Existing-file replacement must remain fail-closed. A digest read followed by an ordinary replace is not atomic compare-and-swap and can overwrite a concurrent writer. The current implementation therefore rejects replacement even when `expected_prior_sha256` matches. Do not enable replacement until the supported filesystem contract supplies a genuinely atomic conditional operation, or the architecture explicitly limits the guarantee to a coordinator used by every writer. Any coordinator-only guarantee must not claim protection from non-cooperating writers.
+**Decision**
 
-Before acceptance, require a documented OS/filesystem support matrix, race-focused regression tests (matching and stale fingerprints, concurrent change, deletion/recreation, symlink and non-regular targets), exact secure Workspace read-back before artifact registration, and local validation evidence. Preserve failure-as-failure semantics and never reconcile by overwriting a newer version. Tests and runtime validation were NOT RUN. Changes are on `main`; no branch was created.
+- Existing-file replacement remains fail-closed. A digest read followed by ordinary replacement is not atomic compare-and-swap and can overwrite a concurrent writer. The current implementation therefore rejects replacement even when `expected_prior_sha256` matches.
+- A shared in-process mutation lock is not sufficient for the current architecture. `CommandAction` permits filesystem-mutating commands such as `touch` and `mkdir`, while `ProcessAction` launches `flutter`/`dart` in the Workspace and those tools can mutate files without going through `FileSystemManager`. External editors and other processes can also write directly. A lock used only by `FileSystemManager` cannot serialize these writers.
+- Do not add a read/check/`os.replace` sequence, advisory lock, or coordinator-only implementation and describe it as protection against foreign writers.
+- Safe replacement requires either (a) a genuinely atomic conditional replacement primitive with documented semantics on each supported OS/filesystem, or (b) an architectural security boundary that prevents all non-cooperating writes to managed targets while a coordinator serializes every permitted mutation. Option (b) would require revisiting raw command/process capabilities and cannot be claimed under the current execution model.
+- If neither condition is met, retain fail-closed replacement and treat existing-file `REPLACE_FILE`/`UPDATE_FILE` as blocked rather than successful.
+- Preserve Workspace ownership and expected-state identity across publication/reconciliation; never roll back by overwriting a newer or foreign version. Conflicts and unsupported replacement must produce `ActionResult(success=False, ...)`.
+
+**Required evidence before acceptance**
+
+- Documented supported OS/filesystem matrix and the exact conditional operation semantics; or an approved architecture change that contains all file mutations, including subprocesses and external editors.
+- Race-focused tests for matching/stale fingerprints, concurrent write, target deletion/recreation, symlink/non-regular targets, and preservation of foreign writes on failure.
+- Exact secure Workspace read-back through the same bound `FileSystemManager` before ArtifactManager registration.
+- Static review of permissions, cleanup, durability, ambiguous publication outcomes, and reconciliation; then local validation evidence supplied by the developer.
+
+**Consequences**
+
+Atomic no-replace creation is a separate capability and does not prove safe existing-file replacement. Existing-file replacement remains BLOCKED / NOT ACCEPTED. Tests and runtime validation were NOT RUN. Changes are on `main`; no branch was created.
 
 ---
 
