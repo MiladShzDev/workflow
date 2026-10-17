@@ -2253,3 +2253,11 @@ For #305: locally run focused backend tests and compile checks listed in the PR,
 - First implementation dependency on main remains P0: ownership- and expected-prior-state-safe Workspace publication/reconciliation; then exact secure read-back and ArtifactManager registration through the existing boundary; then PR #298 Desktop acceptance and PR #302 active-provider lifecycle evidence.
 
 Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E: NOT RUN (project constraint). No PR was closed and no branch ref was deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-17 — Universal portability requirement for Workspace CAS (BLOCKED / OWNER DECISION RECORDED)
+
+- Product owner requirement: support Linux, Windows, and macOS across any filesystem type and deployment environment; external Workspace editing remains permitted.
+- Decision is recorded in [Issue #311 comment](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). It does not establish that atomic expected-SHA-256 replacement is technically available on every such environment.
+- Existing-target replacement remains fail-closed unless a correct CAS primitive is proven for the actual environment. Do not substitute preflight hash plus replace, advisory locking, or read-back. New-file no-replace guarantees remain separately qualified by platform/filesystem support.
+- Documentation-only update; no runtime code or validation was performed. ADR-049 remains BLOCKED / NOT ACCEPTED.
