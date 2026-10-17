@@ -1,3 +1,12 @@
+## 2026-10-17 — Filesystem management test contract alignment (NOT VALIDATED)
+
+- User-reported local command ran two targeted tests from `backend`; result: `Ran 2 tests`, `FAILED (errors=1)`. The failure was `test_write_text_preserves_existing_file_mode`, which expected replacement of an existing target but received `WorkspacePublicationConflictError: target already exists`. The output does not establish an isolated result for the second test.
+- Updated `backend/tests/test_filesystem_management.py`: existing-target write test now asserts fail-closed conflict and preservation of content/mode; the fsync-failure cleanup test now uses an absent target so it reaches the publication/fsync path and asserts no partial file remains.
+- Production filesystem behavior was not weakened. Changes were committed directly to `main` in `100609ceb059460c342a37447dd3a3f726df5ebf`.
+- Post-change local tests have NOT RUN; no PASS is claimed. Await developer-machine validation.
+
+---
+
 ## 2026-10-17 — ADR-049 capability matrix baseline (SOURCE-ONLY; NOT VALIDATED)
 
 - Recorded an initial enablement matrix for Linux, Windows, macOS across local, network/shared, virtualized/container, and unclassified storage.
