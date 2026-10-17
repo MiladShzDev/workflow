@@ -1328,3 +1328,16 @@ Execution success proves only that an authorized Action completed. It does not p
 **Validation**
 
 Developer-machine validation is pending. Phase 25.7 remains OPEN / NOT PASS until the focused regression suite and the required real macOS Desktop E2E pass with correct Workspace artifacts.
+
+
+## 2026-10-17 — ADR-049 supplemental platform evidence (BLOCKED / NOT ACCEPTED)
+
+**Evidence record**
+
+- Supplemental bounded source findings are tracked in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233468731).
+- Backend CI's Ubuntu 22.04 / Python 3.12 runner is not a declaration of supported production deployment environments. The absence of deployment files at a few inspected paths is not proof that no other deployment configuration exists.
+- Reviewed native APIs `renameat2`, `renamex_np`, and `ReplaceFileW` did not establish a documented atomic primitive for replacing a target only when its current bytes match an expected SHA-256.
+
+**Decision remains unchanged**
+
+External Workspace editing is permitted and must be treated as a source of concurrent writes. Do not impose exclusive ownership to exclude external editors, terminals, or sync clients. Existing-target replacement remains fail-closed until an owner-approved backend OS/filesystem/mount/container/VM support matrix exists and a suitable primitive's comparison, publication, identity, durability, crash, and conflict semantics are evidenced for each supported entry. No runtime change or validation is implied by this source-only record.
