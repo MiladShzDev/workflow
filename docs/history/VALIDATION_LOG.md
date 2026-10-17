@@ -1299,3 +1299,28 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Command reported by the user from `backend`: `python -m unittest discover -s tests -p 'test_project_execution*'`
 - Result: `Ran 81 tests in 0.566s`, `OK`.
 - Scope: all tests discovered by the `test_project_execution*` filename pattern passed. This is a targeted discovery run, not a full backend-suite result. No runtime code changed in this validation step.
+
+## 2026-10-17 — Canonical plan materialization and local execution-flow regression suite (PASS, user-local)
+
+- Environment: user-local macOS virtual environment, Python 3.14.6 (Homebrew), from the supplied terminal output.
+- Git evidence: branch `main`; `HEAD` and `origin/main` both at `48ba651b`; `git pull --ff-only origin main` reported `Already up to date.`.
+- Command, run from `backend`:
+  ```bash
+  python -m unittest \
+    tests.test_natural_language_intent_resolver \
+    tests.test_phase21_batch21_1_project_mission_initialization \
+    tests.test_phase25_batch25_3_materialization \
+    tests.test_project_artifact \
+    tests.test_actions \
+    tests.test_application_intent_integration \
+    tests.test_execution_flow \
+    tests.test_phase25_batch25_1_intent_resolution \
+    tests.test_provider_project_execution \
+    tests.test_provider_text_result_lifecycle \
+    tests.test_request_worker_engine_failure \
+    tests.test_task_runner_project_execution_composition
+  ```
+- Result reported by user: `Ran 98 tests in 0.325s`, `OK`.
+- This confirms the two previously reported failures are no longer reproduced in this 12-module run after commits `479473ec397fba1344254aa9a9acb78f78e18141` and `48ba651b444d4f46a5796139c92d258bed85458d`.
+- Scope: targeted 12-module regression suite only. The complete backend test suite, formatter, analyzer, linter, build, and Desktop E2E were not run as part of this evidence. Do not describe this as a full backend-suite pass.
+- The semantic-admission diagnostics and intentional `RuntimeError("engine failure")` traceback appeared in the output, but unittest's final result was `OK`; no test failure was reported.
