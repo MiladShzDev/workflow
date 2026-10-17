@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace mutation-path inventory (source-only)
+
+- Reviewed `FileSystemManager`, `WorkspaceManager`, `CommandExecutor`, and `ProcessManager` source directly. Confirmed direct lifecycle writes/deletes, mutating allowlisted commands, and child processes launched with Workspace working directories can bypass a lock scoped to `FileSystemManager`.
+- Recorded these paths and the bounded-coverage limitation in ADR-049. External OS writers remain outside the in-process boundary; the complete call-site inventory is still open.
+- No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI, and Desktop E2E were NOT RUN. Status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace publication design gate clarified (documentation only)
 
 - ADR-049 now defines the immediate sequence before runtime implementation: inventory every mutation path; explicitly define supported backend OS/filesystem/mounts and external-editor semantics; enforce either a proven conditional primitive or an access-isolated Workspace broker that constrains subprocesses and external writers; then implement publication/reconciliation and read-back-before-registration.
