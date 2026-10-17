@@ -2841,3 +2841,7 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 ## 2026-10-17 — Conditional object-storage provider research (RESEARCH ONLY; NOT VALIDATED)
 
 Reviewed official conditional-write documentation for S3, Google Cloud Storage, and Azure Blob Storage. These APIs provide conditional mutations within the service boundary, but do not protect local files changed directly by external editors or establish CAS across arbitrary filesystems/deployments. No runtime adapter was added; an interface alone cannot create atomic CAS. Existing-target replacement remains fail-closed; unknown backends must report `UNSUPPORTED_ATOMIC_CAS`. No tests or runtime validation were run. ADR-049 remains BLOCKED / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Execution-engine regression test updates (NOT VALIDATED)
+
+User-local run: `tests.test_execution_engine_coding_routing` passed (1 test). The broader `test_execution_engine*` group ran 39 tests with 2 failures (37 passed): one false-positive coding-response test used legacy router setup and reached `no_provider_available`; one NLU test expected the old three-argument bridge call and omitted `interaction_kind="execution"`. Updated those test fixtures/assertions only; production code unchanged. Re-run targeted tests and the grouped suite before claiming validation. Details: `docs/history/VALIDATION_LOG.md`.
