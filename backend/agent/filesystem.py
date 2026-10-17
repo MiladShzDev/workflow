@@ -10,6 +10,10 @@ from pathlib import Path
 from agent.workspace import WorkspaceManager
 
 
+class WorkspacePublicationConflictError(RuntimeError):
+    """A fail-closed Workspace publication conflict or unsupported replacement."""
+
+
 class FileSystemManager:
     def __init__(self, workspace_manager: WorkspaceManager):
         self._workspace_manager = workspace_manager
@@ -257,81 +261,101 @@ class FileSystemManager:
                 return "other"
             raise
 
-    def create_file(self, relative_path: str, content: str) -> None:
+    def publish_text(
+        self,
+        relative_path: str,
+        content: str,
+        *,
+        expected_prior_sha256: str | None = None,
+    ) -> dict:
+        """Publish UTF-8 text only when the target is provably absent.
+
+        A digest can describe the caller's expected prior version, but this
+        backend deliberately fails closed for replacement even when that
+        digest matches: portable filesystems do not provide a content-based
+        atomic compare-and-swap for a path. A read/check followed by os.replace
+        would permit a concurrent or foreign writer to be overwritten.
+        """
         if not isinstance(content, str):
             raise ValueError("File content must be a string")
+        if expected_prior_sha256 is not None:
+            if (
+                not isinstance(expected_prior_sha256, str)
+                or len(expected_prior_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in expected_prior_sha256)
+            ):
+                raise ValueError("expected_prior_sha256 must be a lowercase SHA-256 digest")
+
         path = self._resolve_safe_path(relative_path)
+        workspace = self._workspace_root()
         parent_fd, name = self._open_parent_directory(path, create_missing=True)
-        temporary_name = f".myagent-create-{uuid.uuid4().hex}.tmp"
+        temporary_name = f".myagent-publish-{uuid.uuid4().hex}.tmp"
         descriptor = -1
         try:
-            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(temporary_name, flags, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH, dir_fd=parent_fd)
-            with os.fdopen(descriptor, "wb") as handle:
-                descriptor = -1
-                handle.write(content.encode("utf-8"))
-                handle.flush()
-                os.fsync(handle.fileno())
-
-            # Publish only after the complete content is written. A hard link
-            # makes the final name appear atomically and fails if it exists.
-            os.link(
-                temporary_name,
-                name,
-                src_dir_fd=parent_fd,
-                dst_dir_fd=parent_fd,
-                follow_symlinks=False,
-            )
-        finally:
-            if descriptor >= 0:
-                os.close(descriptor)
-            try:
-                os.unlink(temporary_name, dir_fd=parent_fd)
-            except FileNotFoundError:
-                pass
-            finally:
-                os.close(parent_fd)
-
-    def write_text(self, relative_path: str, content: str) -> None:
-        path = self._resolve_safe_path(relative_path)
-        parent_fd, name = self._open_parent_directory(path, create_missing=True)
-        temporary_name = f".myagent-write-{uuid.uuid4().hex}.tmp"
-        descriptor = -1
-        try:
-            existing_mode = None
             try:
                 existing = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
             except FileNotFoundError:
-                pass
-            else:
+                existing = None
+
+            if existing is not None:
                 if stat.S_ISLNK(existing.st_mode):
                     raise ValueError("Symlink paths are not allowed")
                 if not stat.S_ISREG(existing.st_mode):
                     raise IsADirectoryError(relative_path)
-                existing_mode = stat.S_IMODE(existing.st_mode)
+                if expected_prior_sha256 is not None:
+                    observed = self.file_metadata(relative_path)
+                    if observed.get("sha256") != expected_prior_sha256:
+                        raise WorkspacePublicationConflictError(
+                            "Workspace publication conflict: prior file fingerprint changed"
+                        )
+                    raise WorkspacePublicationConflictError(
+                        "Workspace publication conflict: atomic compare-and-swap replacement "
+                        "is unavailable; existing file was left unchanged"
+                    )
+                raise WorkspacePublicationConflictError(
+                    "Workspace publication conflict: target already exists"
+                )
+
+            if expected_prior_sha256 is not None:
+                raise WorkspacePublicationConflictError(
+                    "Workspace publication conflict: expected prior file is missing"
+                )
 
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(
                 temporary_name,
                 flags,
-                existing_mode if existing_mode is not None else 0o644,
+                stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH,
                 dir_fd=parent_fd,
             )
-            if existing_mode is not None:
-                os.fchmod(descriptor, existing_mode)
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
-                handle.write(content.encode("utf-8"))
+                payload = content.encode("utf-8")
+                handle.write(payload)
                 handle.flush()
                 os.fsync(handle.fileno())
 
-            # Replace the destination only after the complete new content is durable.
-            os.replace(
-                temporary_name,
-                name,
-                src_dir_fd=parent_fd,
-                dst_dir_fd=parent_fd,
-            )
+            # Atomic no-replace publication: link fails if any writer created
+            # the target after our initial observation.
+            try:
+                os.link(
+                    temporary_name,
+                    name,
+                    src_dir_fd=parent_fd,
+                    dst_dir_fd=parent_fd,
+                    follow_symlinks=False,
+                )
+            except FileExistsError as exc:
+                raise WorkspacePublicationConflictError(
+                    "Workspace publication conflict: target appeared during publication"
+                ) from exc
+
+            os.fsync(parent_fd)
+            return {
+                "path": str(path.relative_to(workspace)),
+                "size": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            }
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
@@ -341,6 +365,29 @@ class FileSystemManager:
                 pass
             finally:
                 os.close(parent_fd)
+
+    def create_file(self, relative_path: str, content: str) -> None:
+        self.publish_text(relative_path, content)
+
+    def write_text(
+        self,
+        relative_path: str,
+        content: str,
+        *,
+        expected_prior_sha256: str | None = None,
+    ) -> None:
+        """Fail-closed text publication; replacing existing files is not yet supported.
+
+        Callers that intend to create a file may omit expected_prior_sha256.
+        Callers that intend to replace a file must provide its expected digest;
+        until the backend has a portable atomic compare-and-swap primitive, even
+        a matching digest is rejected rather than risking a concurrent overwrite.
+        """
+        self.publish_text(
+            relative_path,
+            content,
+            expected_prior_sha256=expected_prior_sha256,
+        )
 
     def delete_file(self, relative_path: str) -> None:
         path = self._resolve_safe_path(relative_path)
