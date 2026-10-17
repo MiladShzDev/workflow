@@ -1620,3 +1620,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - Removed two analyzer-reported redundant `as List` casts from `webview_bridge_service.dart` (commit `a27617f9fdb82b537173ac5ac54158530fcd3b77`).
 - This edit has not yet been locally validated. See `docs/history/VALIDATION_LOG.md`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Desktop targeted re-validation
+
+- User-reported targeted Flutter tests passed all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart` after the redundant-cast cleanup.
+- `flutter analyze` reports 52 info-level diagnostics, with no errors or warnings shown in the supplied output; the analyzer is still not clean. This is a reduction from 54 findings.
+- Full Desktop test-suite, build/format checks, and real Desktop E2E acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
