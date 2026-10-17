@@ -2845,3 +2845,7 @@ Reviewed official conditional-write documentation for S3, Google Cloud Storage, 
 ## 2026-10-17 — Execution-engine regression test updates (NOT VALIDATED)
 
 User-local run: `tests.test_execution_engine_coding_routing` passed (1 test). The broader `test_execution_engine*` group ran 39 tests with 2 failures (37 passed): one false-positive coding-response test used legacy router setup and reached `no_provider_available`; one NLU test expected the old three-argument bridge call and omitted `interaction_kind="execution"`. Updated those test fixtures/assertions only; production code unchanged. Re-run targeted tests and the grouped suite before claiming validation. Details: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Execution-engine regression validation (PASS)
+
+User-local evidence: both targeted regression tests passed (`Ran 2 tests in 0.006s`, `OK`); `python -m unittest discover -s tests -p 'test_execution_engine*'` passed all 39 tests (`Ran 39 tests in 0.339s`, `OK`). This validates the execution-engine test group only, not the full backend suite. See `docs/history/VALIDATION_LOG.md`.
