@@ -1,3 +1,9 @@
+## 2026-10-17 — Provider Runtime CRUD test coverage (NOT VALIDATED)
+
+The definition-driven runtime implementation is present on `main`; a source audit found that the Provider Definition API test harness detached its tested registry from the container used by CRUD synchronization. The test now wires an isolated registry and ProviderManager together and asserts runtime adapter lifecycle behavior. Production code unchanged. Local validation pending; no PASS claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-17 — Project execution application recovery validation (PASS; module scope)
 
 User-local validation passed for the output-contract boundary test (`Ran 1 test`, `OK`) and `tests.test_project_execution_application` (`Ran 17 tests in 0.451s`, `OK`). Production verifier logging now allows recovered, authoritatively present effects to pass artifact verification without duplicate execution; absent effects use the existing retry policy; ambiguous effects remain blocked. This is not a full backend-suite pass. See `docs/history/VALIDATION_LOG.md`.
