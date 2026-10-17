@@ -1,3 +1,9 @@
+## 2026-10-17 — Action registry and API mutation routes (SOURCE-ONLY)
+
+Inspected `backend/core/agent_container.py`: it constructs shared filesystem, command, and process managers; registers file operations, command/process, IDE, Git, and computer-use actions; then builds `ActionExecutor` from the registry. This identifies the inspected central registration site but does not prove no other registry exists. `backend/api/workspace.py` separately exposes file create/write, directory create, delete, and move endpoints using the shared filesystem manager. `IdeAction` launches Android Studio through `ProcessManager`; the trusted macOS computer-use adapter also exposes application/input and process-running capabilities. These tools can affect files without routing individual writes through `FileSystemManager`. The terminal-process boundary and all repository mutation sites remain incompletely audited. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace lifecycle mutation sites expanded (SOURCE-ONLY)
 
 Further source inspection enumerated direct `WorkspaceManager` mutations: default/config directory creation; direct persistence of `workspace.json`; project root and `.myagent` layout creation; direct write of `.myagent/project.json`; and recursive project workspace deletion. `FileSystemManager` separately provides hard-link no-replace creation, file/directory deletion, and move with a fallback check/rename race; it intentionally rejects existing-file replacement. ADR-049 now records these surfaces separately. This remains a bounded source review; complete registry wiring and repository-wide direct mutation inventory are not proven. No runtime code changed; tests/validation NOT RUN; status remains BLOCKED / NOT ACCEPTED.
