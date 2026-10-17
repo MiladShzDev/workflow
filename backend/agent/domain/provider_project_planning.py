@@ -267,6 +267,9 @@ class ProviderProjectPlanningAdapter:
                     "file_verification": "prefer reasoning when the task requires inspecting or verifying generated artifacts",
                     "runtime_thresholds": "Use JSON null (not the string 'null') for unspecified modality, min_context_capacity, and max_latency_ms. min_context_capacity must be a positive JSON integer or null; do not infer a threshold.",
                 },
+                "output_contract_guidance": {
+                    "rule": "create_file is for a new target. replace_file and update_file require expected_prior_sha256 to be the known lowercase SHA-256 digest of the current target. Never invent or guess a digest; if the prior digest is not supplied or known, do not plan a replacement.",
+                },
                 "graph_consistency_guidance": {
                     "rule": "The phases, batches, tasks, documentation_intent, routing_requirements, and output_contracts form one linked graph and must use the exact same IDs.",
                     "phase_batch_binding": "For every batch, batch.phase_id must exactly equal the id of the phase whose batch_ids contains that batch id. For every documentation_intent item, phase_id must exactly equal the phase referenced by batch_id; never invent, renumber, or normalize these IDs.",
@@ -322,7 +325,8 @@ class ProviderProjectPlanningAdapter:
                         "mode": "create_file",
                         "section": None,
                         "symbol": None,
-                        "format_id": None
+                        "format_id": None,
+                        "expected_prior_sha256": None
                     }]
                 },
             }
@@ -722,6 +726,7 @@ class ProviderProjectPlanningAdapter:
             section=item.get("section"),
             symbol=item.get("symbol"),
             format_id=item.get("format_id"),
+            expected_prior_sha256=item.get("expected_prior_sha256"),
         )
 
     @classmethod
