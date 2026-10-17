@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace ownership decision gate (SOURCE-ONLY; NOT VALIDATED)
+
+- Compared product/system architecture statements with fetched Workspace lifecycle, API, command/process, IDE/Computer Use and CI configuration sources.
+- CI runners are not treated as the production support matrix. No enforced external-writer exclusion contract was established.
+- Recorded the unresolved choice between a proven conditional primitive for each supported target and enforceable exclusive Workspace ownership. No runtime code changed.
+- Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
 ## 2026-10-17 — Workspace mutation-path inventory refinement (SOURCE-ONLY; NOT VALIDATED)
 
 - Re-fetched `backend/core/agent_container.py`, `backend/agent/actions/registry.py`, `backend/api/workspace.py`, `backend/agent/workspace.py`, `backend/agent/filesystem.py`, command/process actions, IDE and macOS Computer Use boundaries.
