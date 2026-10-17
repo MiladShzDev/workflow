@@ -1,3 +1,11 @@
+## 2026-10-17 — ADR-049 decision gate clarified (SOURCE-ONLY; NOT VALIDATED)
+
+- Updated Issue #311 with source-audit evidence and an explicit owner decision gate: mediated authoritative target vs unrestricted direct editing on the same local Workspace.
+- Updated ADR-049, system architecture, and project context to record that canonical Action authority does not equal exclusive physical write authority.
+- Conclusion: do not implement a nominal provider adapter or claim universal CAS while direct WorkspaceManager/process/IDE/Computer Use/external-editor writes can bypass it. Existing-target replacement remains fail-closed.
+- Runtime code unchanged. Tests, race tests, formatter, analyzer, linter, build, CI and E2E NOT RUN. Source review only; no validation PASS claimed.
+
+---
 ## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY; NOT VALIDATED)
 
 - Re-read current source: `backend/api/workspace.py`, `backend/agent/workspace.py`, `backend/agent/filesystem.py`, file Action handlers, `backend/agent/command_executor.py`, `backend/agent/process_manager.py`, `backend/agent/computer_use/terminal.py`, `backend/agent/computer_use/macos_adapter.py`, `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, `backend/agent/domain/project_revision_workspace_mutation.py`, and artifact registration code/contracts.
