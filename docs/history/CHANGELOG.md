@@ -1,3 +1,11 @@
+## 2026-10-17 — Publication-to-artifact provenance contract gate (design-only)
+
+- ADR-049 now specifies the required evidence chain: successful conditional publication result → matching secure read-back → artifact registration bound to the same Workspace/path/operation/digest.
+- Explicitly warns that a receipt plus read-back is not writer exclusion and cannot independently enable CAS.
+- Documentation-only change. No runtime code changed; tests and validation were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Artifact read-back consistency boundary (source-only)
 
 - Reviewed ArtifactManager registration: UTF-8 read-back is compared with separately obtained size/SHA-256 metadata before registry insertion.
