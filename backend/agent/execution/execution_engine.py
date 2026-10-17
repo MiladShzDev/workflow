@@ -78,11 +78,7 @@ class ExecutionEngine:
         # even when a provider is explicitly supplied. A provider may be the
         # NLU boundary, while a resolved local action (for example create_file)
         # must still execute through the local ActionProtocol path.
-        coding_plan = (
-            self.coding_task_decomposer.decompose(task)
-            if capability == "coding"
-            else None
-        )
+        coding_plan = None
 
         if (
             coding_plan is None
@@ -199,6 +195,9 @@ class ExecutionEngine:
                     "local action execution failed",
                     capability=capability,
                 )
+
+        if coding_plan is None and capability == "coding":
+            coding_plan = self.coding_task_decomposer.decompose(task)
 
         provider_task = (
             coding_plan.provider_prompt
