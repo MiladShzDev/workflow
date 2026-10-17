@@ -113,6 +113,15 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                     "project_intent": payload["project_intent"],
                     "mission_objective": payload["mission_objective"],
                     "architecture_intent": ["Generic application architecture"],
+                    "architecture_plan": {
+                        "technology_selections": [],
+                        "structure_constraints": ["Keep the application structure simple."],
+                        "architecture_rules": ["Use maintainable, modular code."],
+                        "required_phases": ["implementation", "verification"],
+                        "required_capabilities": ["coding", "reasoning"],
+                        "verification_expectations": ["Verify the inventory application."],
+                    },
+                    "documentation_intent": [],
                     "phases": [{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
                     "batches": [{"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]}],
                     "tasks": [{
@@ -139,6 +148,8 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                         "mode": "create_file",
                         "section": None,
                         "symbol": None,
+                        "format_id": "markdown",
+                        "expected_prior_sha256": None,
                     }],
                 }
 
