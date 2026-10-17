@@ -1410,5 +1410,5 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - User ran `dart format` on the five Desktop files; Dart reported all five formatted/changed.
 - User ran `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart`: **FAIL**, one widget-test failure in `opens a directory and navigates back to its parent`. The UI contains two `Batch25Acceptance` text widgets (header label and list row), while the assertion expected exactly one.
 - User ran `flutter analyze`: completed with 61 reported issues (infos and warnings, including pre-existing service/test style diagnostics; output also includes findings in `workspace_explorer.dart`).
-- Follow-up test-only correction commit: `332f1863fdcf39e23c0a7af1979fe9b3d18035a5`. The assertion now accounts for both labels and scopes the ListTile assertion to the final matching text.
+- Follow-up test-only correction commit: `45b952d8895de258eb72ec48a4f6c92497088002`. The assertion now accounts for both labels and scopes the ListTile assertion to the final matching text.
 - This follow-up has **not yet been rerun locally**. No test PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
