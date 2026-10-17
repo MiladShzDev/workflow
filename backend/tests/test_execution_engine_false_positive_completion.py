@@ -119,12 +119,6 @@ class ExecutionEngineFalsePositiveCompletionTests(unittest.IsolatedAsyncioTestCa
 
     async def test_provider_execution_path_rejects_non_executable_coding_response(self):
         engine, context = self._engine()
-        engine.router.select_provider = Mock(
-            return_value={
-                "provider": "openai",
-                "reason": "test route",
-            }
-        )
         engine.bridge.execute = AsyncMock(
             return_value={
                 "success": True,
@@ -150,6 +144,7 @@ class ExecutionEngineFalsePositiveCompletionTests(unittest.IsolatedAsyncioTestCa
                 capability="coding",
                 task="create test01.dart with a TextField",
                 request_id="false-positive-003",
+                provider_name="openai",
             )
 
         self.assertFalse(result["success"])
