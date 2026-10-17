@@ -1409,3 +1409,19 @@ No runtime code changed. Tests, formatter, analyzer, linter, build, link checker
 ### Follow-up — Workspace REST error propagation (2026-10-17; NOT VALIDATED)
 
 The same stable publication codes are now preserved by the direct `/api/v1/workspace/file/create` and `/api/v1/workspace/file/write` endpoints as HTTP 409 structured detail: `{error_code, message}`. This closes the known API serialization gap for these endpoints, without changing CAS guarantees. Regression assertions were added to `backend/tests/test_workspace_publication.py`; tests remain NOT RUN.
+
+
+## 2026-10-17 — Conditional object-storage APIs are not universal filesystem CAS (RESEARCH; BLOCKED)
+
+**Official provider evidence reviewed**
+- Amazon S3 documents conditional writes using `If-Match` (current object ETag precondition) and `If-None-Match: *` (create only when absent): https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
+- Google Cloud Storage documents `ifGenerationMatch` preconditions, rejecting a mutation when the current object generation differs: https://docs.cloud.google.com/storage/docs/request-preconditions
+- Azure Blob Storage documents optimistic concurrency using the current ETag with `If-Match`, returning HTTP 412 when another process changed the blob: https://learn.microsoft.com/en-us/azure/storage/blobs/concurrency-manage
+
+**Finding**
+These are genuine conditional-write capabilities at the respective object-storage service boundary. They do not establish conditional replacement for arbitrary local/network filesystems, and they cannot protect a local file from a direct IDE/editor/terminal write that bypasses the object-storage API. Provider-issued generation/version tokens or ETags must not be assumed to equal SHA-256; use the provider's documented concurrency token and separately verify content digests where required.
+
+**Decision**
+Do not add an interface-only adapter to the current local filesystem implementation and do not enable replacement based on these references alone. An optional object-storage-backed Workspace could be investigated only if the authoritative storage model and every-writer behavior are explicitly defined, including how permitted external editors interact with that storage. Until then, existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED. The product goal of supporting arbitrary filesystems/deployments does not imply every environment supports CAS; unsupported environments must report `UNSUPPORTED_ATOMIC_CAS`.
+
+No runtime code changed. No tests or runtime validation were run. This is external-documentation research, not proof that an object-storage provider has been integrated or that the project's complete requirements are met.
