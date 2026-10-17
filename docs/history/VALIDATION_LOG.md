@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace mutation-path inventory refinement (SOURCE-ONLY; NOT VALIDATED)
+
+- Re-fetched `backend/core/agent_container.py`, `backend/agent/actions/registry.py`, `backend/api/workspace.py`, `backend/agent/workspace.py`, `backend/agent/filesystem.py`, command/process actions, IDE and macOS Computer Use boundaries.
+- Confirmed central registration paths, direct Workspace configuration/project metadata writes, API mutation routes, and command/process/IDE/GUI writer classes that bypass FileSystemManager coordination.
+- Targeted code-search returned no indexed results; absence of results is not proof of absence. Inventory is bounded and not exhaustive.
+- No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. Source inspection only; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
 ## 2026-10-17 — Publication-to-artifact provenance contract gate (SOURCE-ONLY; NOT VALIDATED)
 
 - Updated ADR-049 with a design contract for publication provenance and artifact registration: bind Workspace identity, normalized path, operation identity, publication mode, expected prior digest, and resulting size/SHA-256; require matching secure read-back before registration.
