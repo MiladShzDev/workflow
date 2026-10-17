@@ -1,3 +1,24 @@
+## ADR-049 — Initial backend capability matrix (2026-10-17; evidence status: UNVERIFIED)
+
+This is the **current enablement matrix**, not a claim that every listed platform/filesystem is inherently incapable of CAS. The product portability requirement remains broad, but the repository has not supplied per-target proof of atomic expected-prior-state replacement against non-cooperating writers. Therefore the effective default for existing-target conditional replacement is disabled for every unverified entry.
+
+| Backend OS target | Storage/mount class | Existing-target digest-conditioned atomic replacement | External direct editing |
+|---|---|---|---|
+| Linux | Local filesystem (specific type/version not established) | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Linux | Network/shared filesystem or remote mount | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Linux | Container/VM/bind-mounted/virtualized storage | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Windows | Local filesystem (specific type/version not established) | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Windows | Network/shared filesystem or remote mount | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Windows | Container/VM/bind-mounted/virtualized storage | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| macOS | Local filesystem (specific type/version not established) | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| macOS | Network/shared filesystem or remote mount | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| macOS | Container/VM/bind-mounted/virtualized storage | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+| Any OS | Any other/unclassified filesystem or deployment | DISABLED — `UNSUPPORTED_ATOMIC_CAS` until proven | Permitted |
+
+**Promotion criteria for an individual matrix entry:** identify the exact OS/version, filesystem/provider and version, mount/virtualization configuration, target identity rules, and competing-writer model; cite authoritative primitive semantics; then run local race, replacement-conflict, symlink/identity, crash and durability tests on that exact environment. A CI runner or passing test on one environment does not promote other rows. No row is currently promoted by this repository evidence. New-file no-replace publication is a separate capability and is not certified by this table.
+
+---
+
 ## 2026-10-17 — Operating boundary from existing product requirements (BLOCKED / NOT ACCEPTED)
 
 The already-recorded product requirements are broad portability across Linux, Windows, macOS, any filesystem/deployment, while external Workspace editing remains permitted. These requirements do not establish that universal digest-conditioned atomic replacement is feasible. Operating boundary: do not promise universal CAS for arbitrary shared local files; enable existing-target conditional replacement only for a specific target/environment after proving atomic expected-prior-state comparison and publication against the actual competing-writer model. Unknown/unproven targets return `UNSUPPORTED_ATOMIC_CAS`. Keep fail-closed behavior; no hash-then-replace, advisory-lock, staging, or read-back fallback. This is a constraint-derived operating rule, not an accepted universal implementation. The official deployment matrix and per-entry evidence remain required. Runtime unchanged; tests/validation NOT RUN.
