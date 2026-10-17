@@ -36,6 +36,9 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   bool _busy = false;
   Timer? _visibilityPollTimer;
   bool _checkingVisibility = false;
+  static const Duration _initialVisibilityPollDelay = Duration(milliseconds: 750);
+  static const Duration _maxVisibilityPollDelay = Duration(seconds: 5);
+  Duration _visibilityPollDelay = _initialVisibilityPollDelay;
   final ScrollController _workspaceListController = ScrollController();
   final Map<String, GlobalKey> _visibilityEntryKeys = <String, GlobalKey>{};
 
@@ -99,12 +102,26 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
   void _syncVisibilityPolling() {
     _visibilityPollTimer?.cancel();
     _visibilityPollTimer = null;
+    _visibilityPollDelay = _initialVisibilityPollDelay;
     if (widget.requestId == null || widget.requestId!.trim().isEmpty) return;
-    _visibilityPollTimer = Timer.periodic(
-      const Duration(milliseconds: 750),
-      (_) => unawaited(_checkWorkspaceVisibilityChallenge()),
-    );
+    // Start immediately, then schedule the next check only after the current
+    // asynchronous check has settled. This prevents overlapping poll timers.
     unawaited(_checkWorkspaceVisibilityChallenge());
+  }
+
+  void _scheduleVisibilityPoll(Duration delay) {
+    _visibilityPollTimer?.cancel();
+    _visibilityPollTimer = null;
+    final requestId = widget.requestId;
+    if (requestId == null ||
+        requestId.trim().isEmpty ||
+        !_isVisibilityRequestActive(requestId)) {
+      return;
+    }
+    _visibilityPollTimer = Timer(delay, () {
+      _visibilityPollTimer = null;
+      unawaited(_checkWorkspaceVisibilityChallenge());
+    });
   }
 
   bool _isVisibilityRequestActive(String requestId) =>
@@ -120,9 +137,11 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     }
     _checkingVisibility = true;
     String? token;
+    var hasPendingChallenge = false;
     try {
       final challenge = await WorkspaceService.getVisibilityChallenge(requestId);
       if (!_isVisibilityRequestActive(requestId) || challenge == null) return;
+      hasPendingChallenge = true;
       if (challenge['request_id'] != requestId) return;
       token = challenge['token'];
       final rawPaths = challenge['paths'];
@@ -205,6 +224,20 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
       debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
     } finally {
       _checkingVisibility = false;
+      if (requestId != null && _isVisibilityRequestActive(requestId)) {
+        if (hasPendingChallenge) {
+          _visibilityPollDelay = _initialVisibilityPollDelay;
+        } else {
+          final doubled = _visibilityPollDelay.inMilliseconds * 2;
+          _visibilityPollDelay = Duration(
+            milliseconds: doubled.clamp(
+              _initialVisibilityPollDelay.inMilliseconds,
+              _maxVisibilityPollDelay.inMilliseconds,
+            ),
+          );
+        }
+        _scheduleVisibilityPoll(_visibilityPollDelay);
+      }
     }
   }
 
