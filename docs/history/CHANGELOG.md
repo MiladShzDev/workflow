@@ -1438,3 +1438,8 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 
 - Direct Workspace file create/write routes now return structured HTTP 409 detail for known publication conflicts, preserving `error_code` and `message`.
 - Publication exception code assertions added to `backend/tests/test_workspace_publication.py`. Validation NOT RUN; no PASS is claimed.
+
+
+## 2026-10-17 — CAS feasibility research: object storage conditional writes (documentation only)
+
+Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write capabilities and clarified their boundary: they protect mutations submitted through the corresponding storage API, not arbitrary local/network filesystem writes or external editors bypassing that API. No runtime code changed; no tests were run. Existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
