@@ -2866,3 +2866,8 @@ User-local evidence: `python -m unittest tests.test_provider_project_planning` p
 ## 2026-10-17 — Generic project routing and execution composition validation (PASS)
 
 User-local evidence from the backend directory: `python -m unittest tests.test_generic_project_task_routing` passed 6 tests, and `python -m unittest tests.test_generic_project_execution_composition` passed 7 tests. The batch aligns test fixtures with the current validated-plan output-contract fields and the filesystem manager required for secure read-back; production runtime code was unchanged. This is module-scoped validation only, not a full backend-suite pass. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Phase 23.6.9 production revised-execution acceptance (PASS)
+
+User-local evidence: from `backend`, `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance` passed all 4 tests (`Ran 4 tests in 0.086s`, `OK`). This confirms only that acceptance module; the full backend suite remains unverified. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
