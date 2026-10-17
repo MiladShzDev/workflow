@@ -1,3 +1,14 @@
+## 2026-10-17 — Provider definition CRUD runtime synchronization tests (NOT VALIDATED)
+
+- Source audit found the Provider Definition API tests replaced the module-level definition registry but left the imported production container untouched. The API test therefore did not prove that create/update/enable/disable/delete synchronizes the runtime adapter registry.
+- Updated `backend/tests/test_provider_definition_api.py` to use a consistent isolated registry/container/ProviderManager and assert immediate Web→HTTP adapter replacement, disable/delete removal, enable recreation, and the empty-install runtime state.
+- Production runtime code unchanged. Tests have NOT been run after this change; no PASS is claimed.
+- Test commit: `7d3e24e16b1da6f372ae72e64db2bffadc3637c9`.
+- Required local validation from `backend`: `python -m unittest tests.test_provider_definition_api tests.test_provider_runtime_factory tests.test_dynamic_provider_runtime tests.test_provider_bridge_dynamic_runtime`.
+- Provider Runtime local acceptance remains pending; Phase 25.7 real Desktop E2E remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Project execution application recovery regression validation (USER-RUN; PASS)
 
 - User ran from `backend` in the local `.venv`:
