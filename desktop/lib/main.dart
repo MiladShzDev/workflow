@@ -61,6 +61,7 @@ class _AgentShellState extends State<AgentShell> {
   String? openedFileContent;
   Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
+  TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
   List<Map<String, dynamic>> activeProgress = const [];
   int _selectionGeneration = 0;
@@ -166,8 +167,10 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
       return;
     }
+    final pollingCancellation = TaskPollingCancellation();
     setState(() {
       activeRequestId = requestId;
+      _activeTaskPollingCancellation = pollingCancellation;
       taskRunning = true;
       activeProgress = const [];
     });
@@ -175,10 +178,14 @@ class _AgentShellState extends State<AgentShell> {
       requestId,
       initial: queued,
       onUpdate: _applyTaskProgress,
+      cancellation: pollingCancellation,
     );
     if (!mounted) return;
     setState(() {
       activeRequestId = null;
+      if (identical(_activeTaskPollingCancellation, pollingCancellation)) {
+        _activeTaskPollingCancellation = null;
+      }
       taskRunning = false;
       activeProgress = const [];
     });
@@ -192,7 +199,15 @@ class _AgentShellState extends State<AgentShell> {
       });
     }
     final status = result['status'] ?? 'unknown';
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(status == 'completed' ? 'Task completed' : 'Task finished')));
+    final message = switch (status) {
+      'completed' => 'Task completed',
+      'cancelled' => 'Task cancelled',
+      'failed' => result['failure_reason'] == 'task_polling_timeout'
+          ? 'Task status polling timed out'
+          : 'Task failed',
+      _ => 'Task ended with status: $status',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> refreshWorkspaceEntries() async {
@@ -232,9 +247,13 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
+    // The backend confirmed cancellation. Stop the client polling lifecycle as
+    // well so the sendMessage future cannot keep issuing status requests.
+    _activeTaskPollingCancellation?.cancel();
     setState(() {
       taskRunning = false;
       activeRequestId = null;
+      _activeTaskPollingCancellation = null;
       activeProgress = const [];
     });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
