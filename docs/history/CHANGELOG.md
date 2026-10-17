@@ -1,3 +1,12 @@
+## 2026-10-17 — Workspace publication boundary (NOT VALIDATED)
+
+- Added `FileSystemManager.publish_text` with atomic no-replace publication and explicit conflict errors; `create_file` and `write_text` now use it.
+- Existing-file replacement fails closed even when the caller supplies a matching expected SHA-256, because check-then-replace is not an atomic compare-and-swap and could overwrite a concurrent/foreign writer. This is a safe but incomplete boundary: updating existing files remains blocked pending a CAS-capable design and explicit expected-state propagation through the canonical action path.
+- Added `backend/tests/test_workspace_publication.py` regression cases; NOT RUN.
+- Runtime commit `c70b47c88caaed9867b899f21355ac990eb49900`; tests commit `998db43fa46fb451e5f30767983fd0f3728d5372`. No tests, analyzer, formatter, linter, build, CI, or Desktop E2E were run. No branch created.
+
+---
+
 ## 2026-10-17 — Desktop analyzer syntax corrections (user-reported; NOT RE-RUN)
 
 - User supplied `flutter analyze` output reporting a Dart parser error at `desktop/lib/services/webview_bridge_service.dart:1817` and cascading syntax errors at lines 145 and 151 of `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
