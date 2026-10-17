@@ -25,6 +25,7 @@ class WriteFileAction(Action):
 
         path = request.parameters.get("path")
         content = request.parameters.get("content")
+        expected_prior_sha256 = request.parameters.get("expected_prior_sha256")
 
 
         if not path:
@@ -46,6 +47,7 @@ class WriteFileAction(Action):
             self._filesystem.write_text(
                 path,
                 content,
+                expected_prior_sha256=expected_prior_sha256,
             )
 
 
