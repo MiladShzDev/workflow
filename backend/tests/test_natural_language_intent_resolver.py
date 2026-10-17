@@ -82,7 +82,7 @@ class NaturalLanguageIntentResolverTests(unittest.IsolatedAsyncioTestCase):
             def capabilities(self):
                 return ["coding"]
 
-            async def send(self, message, request_id):
+            async def send(self, message, request_id, **kwargs):
                 return {
                     "language": "en",
                     "confidence": 1.0,
