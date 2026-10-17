@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace lifecycle mutation sites expanded (SOURCE-ONLY)
+
+Further source inspection enumerated direct `WorkspaceManager` mutations: default/config directory creation; direct persistence of `workspace.json`; project root and `.myagent` layout creation; direct write of `.myagent/project.json`; and recursive project workspace deletion. `FileSystemManager` separately provides hard-link no-replace creation, file/directory deletion, and move with a fallback check/rename race; it intentionally rejects existing-file replacement. ADR-049 now records these surfaces separately. This remains a bounded source review; complete registry wiring and repository-wide direct mutation inventory are not proven. No runtime code changed; tests/validation NOT RUN; status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace writer caller-chain refinement (SOURCE-ONLY)
 
 Inspected `ActionExecutor`, `ActionRegistry`, `CommandAction`, and `ProcessAction`. Command writes flow through `CommandAction → CommandExecutor`; process execution flows through `ProcessAction → ProcessManager`, with `flutter`/`dart` as the allowed executable names. That allowlist does not prove those processes are unable to mutate Workspace files outside `FileSystemManager`. Registry wiring and all direct filesystem/subprocess call sites remain incompletely inventoried. ADR-049 records this limitation. No runtime code changed; no tests or validation were run; status remains BLOCKED / NOT ACCEPTED.
