@@ -151,7 +151,9 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         )
 
         self.assertTrue(result["success"])
-        self.assertEqual(result["status"], "intelligence_proposed")
+        self.assertEqual(result["status"], "queued")
+        if runner._background_runs:
+            await asyncio.gather(*tuple(runner._background_runs))
         self.assertTrue(intent.async_called)
         self.assertFalse(intent.sync_called)
 
