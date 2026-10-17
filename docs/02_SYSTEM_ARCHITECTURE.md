@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace CAS guarantee boundary (DESIGN ONLY; OWNER DECISION REQUIRED)
+
+The canonical Local Agent Action path is not equivalent to exclusive physical write authority over Workspace. WorkspaceManager lifecycle/config writes, child processes, IDE/Computer Use, and external editors can mutate local files outside FileSystemManager. Therefore a FileSystemManager lock or an object-storage conditional-write adapter alone cannot guarantee expected-content CAS over arbitrary shared local files.
+
+Before changing runtime behavior, the product owner must define whether CAS applies only to a separately managed target with mediated/synchronized writes, or is required despite unrestricted direct edits to the same target. The latter remains unsupported unless a concrete primitive is evidenced for every supported OS/filesystem/deployment and concurrent-writer model. See Issue #311 and ADR-049. No runtime code changed.
+
+---
 ## 2026-10-17 — Workspace mutation invariant qualification (DESIGN ONLY)
 
 The invariant that Local Agent is the canonical Workspace mutation authority describes the in-product Action path; it does not prove that every physical write (WorkspaceManager lifecycle/configuration writes, child processes, IDEs, or external editors) is mediated by FileSystemManager or excluded by OS permissions. Expected-state replacement remains blocked until the product/deployment ownership contract and supported backend OS/filesystem matrix are explicit. See ADR-049.
