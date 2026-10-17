@@ -1,3 +1,12 @@
+## 2026-10-17 — Filesystem management test contract alignment
+
+- Updated the filesystem management tests to reflect the intentional fail-closed write contract: writing to an existing target must raise `WorkspacePublicationConflictError` without changing its contents or mode.
+- Moved the fsync failure/cleanup test to an absent target, so it verifies temporary-file cleanup on the actual publication path.
+- Production code unchanged. Tests require local re-run; validation is pending and no PASS is claimed.
+- Test-source commit: `100609ceb059460c342a37447dd3a3f726df5ebf`.
+
+---
+
 ## 2026-10-17 — ADR-049 capability matrix baseline
 
 - Added a conservative per-platform/storage enablement baseline: Linux, Windows, macOS and unclassified deployment classes remain unverified for existing-target digest-conditioned replacement.
