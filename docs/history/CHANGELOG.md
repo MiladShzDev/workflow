@@ -1432,3 +1432,9 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 - Propagated known publication conflict codes through `create_file` and `write_file` Action results as `data.error_code`; human-readable messages remain for display.
 - Added/updated regression test source for the error contract. Tests and other validation were NOT RUN; no PASS is claimed.
 - Existing-file replacement remains fail-closed; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+### Follow-up — Workspace REST publication errors
+
+- Direct Workspace file create/write routes now return structured HTTP 409 detail for known publication conflicts, preserving `error_code` and `message`.
+- Publication exception code assertions added to `backend/tests/test_workspace_publication.py`. Validation NOT RUN; no PASS is claimed.
