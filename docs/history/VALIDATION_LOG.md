@@ -1,3 +1,13 @@
+## 2026-10-17 — Workspace visibility idle polling backoff (IMPLEMENTED; NOT VALIDATED)
+
+- Replaced the fixed 750 ms periodic Workspace Visibility timer with one-shot scheduling that starts immediately and schedules the next check only after the asynchronous check settles.
+- When no pending challenge is returned, the delay backs off from 750 ms to 1.5 s, 3 s, and at most 5 s. A pending challenge resets the delay to 750 ms. Changing/clearing `requestId` and Widget disposal still cancel the timer.
+- Added a widget regression test for the initial backoff interval.
+- Commits: `e20278e3d78e64d4110974af81f10b733005a250` (implementation), `2ee69c7144fe1d2e5f80d4093a10a2e17b3c88d7` (test).
+- Flutter tests/analyzer/formatter and real Desktop E2E have NOT RUN. No PASS is claimed. Backoff reduces idle request/log frequency but does not replace the requirement to clear the active request ID at terminal Task state. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Desktop task polling cancellation lifecycle (IMPLEMENTED; NOT VALIDATED)
 
 - Added an explicit `TaskPollingCancellation` token to `TaskService.waitForCompletion`. Once cancellation is confirmed by Backend, Desktop stops scheduling further status polls after any in-flight status request settles.
