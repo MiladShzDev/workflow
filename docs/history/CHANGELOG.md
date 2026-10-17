@@ -1,3 +1,11 @@
+## 2026-10-17 — Action registry and API mutation routes (source-only)
+
+- Located the inspected central `ActionRegistry` construction/registration in `backend/core/agent_container.py` and the shared `ActionExecutor` wiring.
+- Confirmed Workspace API endpoints also call `FileSystemManager` for create/write/delete/move; IDE and computer-use paths can invoke external application/process capabilities.
+- CAS remains blocked; no runtime code changed. Tests and validation were NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace lifecycle mutation sites expanded (source-only)
 
 - Enumerated direct `WorkspaceManager` directory/config/project metadata writes and recursive project workspace deletion; separated them from `FileSystemManager` publication, deletion and move APIs in ADR-049.
