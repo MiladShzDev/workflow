@@ -93,6 +93,7 @@ class CreateFileActionTests(unittest.TestCase):
             )
 
             self.assertFalse(result.success)
+            self.assertEqual(result.data["error_code"], "TARGET_EXISTS")
             self.assertEqual(
                 existing.read_text(encoding="utf-8"),
                 "keep existing data",
