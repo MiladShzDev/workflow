@@ -1,3 +1,13 @@
+## 2026-10-17 — Main-only implementation kickoff (NOT VALIDATED)
+
+A bounded safety slice is now on `main`: `ArtifactManager.register` reads back all registered artifact paths through the secure text filesystem boundary and verifies UTF-8 byte size and SHA-256 against filesystem metadata before metadata registration. Unknown/legacy extensions no longer bypass content read-back; invalid UTF-8 fails closed. Regression tests were added but NOT RUN.
+
+Commits: runtime `80b6d6ee9c2b577abcbab74e7dcec778d42946a7`, follow-up guard `a3dca46122d6813127c54b8fb82e984ca59e5280`; tests `2678e12291b8f8c119846f26f2d643272b51734b`.
+
+This is **TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED**. It does not solve atomic Workspace publication, expected-prior-state compare-and-swap, concurrency-safe rollback/reconciliation, or automatic ArtifactManager registration after production execution. These remain the next P0 items. All work was performed directly on `main`; no branch was created and no validation command was run.
+
+---
+
 ## Governing Git rule — main only
 
 `MYAGENT_PROJECT_RULES.md` section 11 is the highest-priority project rule: all implementation, tests, documentation and commits must be made directly on `main`; creating any new branch is prohibited unless the user explicitly changes this rule. If a safe direct-to-main operation is unavailable, stop and report the limitation rather than creating a branch. This rule overrides conflicting workflow suggestions or documentation.
