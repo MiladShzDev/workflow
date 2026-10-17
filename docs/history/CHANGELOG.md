@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace writer caller-chain refinement (source-only)
+
+- Traced `ActionExecutor` → `ActionRegistry` and confirmed `CommandAction` → `CommandExecutor` plus `ProcessAction` → `ProcessManager` caller paths. The process action allowlist (`flutter`, `dart`) does not guarantee child processes are read-only or coordinate their writes through `FileSystemManager`.
+- Recorded the finding and remaining inventory gaps in ADR-049 and project context. No runtime code changed; tests and all validation were NOT RUN. Status remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace mutation-path inventory (source-only)
 
 - Reviewed `FileSystemManager`, `WorkspaceManager`, `CommandExecutor`, and `ProcessManager` source directly. Confirmed direct lifecycle writes/deletes, mutating allowlisted commands, and child processes launched with Workspace working directories can bypass a lock scoped to `FileSystemManager`.
