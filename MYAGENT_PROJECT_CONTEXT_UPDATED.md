@@ -1,3 +1,7 @@
+## Governing Git rule — main only
+
+`MYAGENT_PROJECT_RULES.md` section 11 is the highest-priority project rule: all implementation, tests, documentation and commits must be made directly on `main`; creating any new branch is prohibited unless the user explicitly changes this rule. If a safe direct-to-main operation is unavailable, stop and report the limitation rather than creating a branch. This rule overrides conflicting workflow suggestions or documentation.
+
 ## Migration follow-up — 2026-10-16 (execution-response inventory; NOT VALIDATED)
 
 A source-only follow-up compared the two 65-file execution-response branches against live main. They remain divergent (367/651 and 371/651); the envelope branch differs from the other branch in three test/history files only. Key runtime blobs were inspected; no isolated safe runtime hunk was accepted because inspected changes were superseded by main, older implementation snapshots, comment-only differences, or coupled to request/Workspace lifecycle contracts. This does not mean all branch-only capabilities are proven redundant.
