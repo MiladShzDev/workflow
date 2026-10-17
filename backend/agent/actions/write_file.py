@@ -4,7 +4,7 @@ from agent.actions.models import (
     ActionResult,
 )
 
-from agent.filesystem import FileSystemManager
+from agent.filesystem import FileSystemManager, WorkspacePublicationConflictError
 
 
 class WriteFileAction(Action):
@@ -61,8 +61,14 @@ class WriteFileAction(Action):
             )
 
 
-        except Exception as exc:
+        except WorkspacePublicationConflictError as exc:
+            return ActionResult(
+                success=False,
+                message=str(exc),
+                data={"error_code": exc.code},
+            )
 
+        except Exception as exc:
             return ActionResult(
                 success=False,
                 message=str(exc),
