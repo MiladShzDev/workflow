@@ -876,13 +876,7 @@ class WebViewBridgeService {
     return const _ObservationResult(reason: 'response_timeout');
   }
 
-  static String _escapeDiagnosticText(String value) {
-    final compact = value.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final truncated = compact.length > 240 ? compact.substring(0, 240) + '…' : compact;
-    return jsonEncode(truncated);
-  }
-
-  static String _compactSemanticSummary(String response) {
+    static String _compactSemanticSummary(String response) {
     try {
       final decoded = jsonDecode(response);
       if (decoded is Map) {
