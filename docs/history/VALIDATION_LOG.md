@@ -1,3 +1,13 @@
+## 2026-10-17 — Desktop progress display follows Task terminal-state contract (IMPLEMENTED; NOT VALIDATED)
+
+- Added a shared `TaskService.isTerminalStatus` predicate based on the existing canonical terminal-status set.
+- `AgentShell._applyTaskProgress` now clears progress only for a terminal Task status, rather than treating every state other than `running`/ `queued` (including non-terminal `created`) as finished.
+- Added a unit test for terminal vs non-terminal statuses.
+- Commits: `bd8ea8e84fb8b587a802a5767295d0d956236d17`, `18c4506263c0ed0c084703fab517817f476e1efe`, `8cfe20377e293f76778a7b08b8266ac338121c33`.
+- Tests, analyzer, formatter and real Desktop E2E have NOT RUN. No PASS is claimed. This aligns the progress display with the declared state contract but does not prove the original observed run's status sequence. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace visibility idle polling backoff (IMPLEMENTED; NOT VALIDATED)
 
 - Replaced the fixed 750 ms periodic Workspace Visibility timer with one-shot scheduling that starts immediately and schedules the next check only after the asynchronous check settles.
