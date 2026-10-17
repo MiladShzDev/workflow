@@ -1,3 +1,11 @@
+## 2026-10-17 — Expected-prior-state contract propagation (INCOMPLETE / NOT VALIDATED)
+
+`ActionProtocol` now permits `expected_prior_sha256` on canonical `write_file`, `ActionValidator` validates its syntax, and `TaskOutputContract` requires and propagates the digest for replace/update modes while create mode represents an absent-target expectation. Regression tests were updated/added but NOT RUN.
+
+This is not end-to-end runtime enforcement yet: the registered `write_file` handler has not been updated to consume and pass the digest into `FileSystemManager.write_text`. Existing-file atomic compare-and-swap, ownership-aware reconciliation, and automatic artifact registration remain open. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Commits: `b04e6f2ab4c901194a0e800c2fd29f8fd77d8484`, `67b674374d1358f96f9be403c6ee7ca7589c989e`, `70ecbe9fb81b355b87de294144bc6af8e73c0215`, `3fbdc14251dbea6f73733d1b43e16f45b27ecdf9`, `b78736b790cfbca2ee9656f85cf2523ab9861ab6`. All changes directly on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Workspace publication boundary (NOT VALIDATED / INCOMPLETE)
 
 `FileSystemManager.publish_text` now publishes new UTF-8 files through a same-directory temporary file and atomic no-replace hard-link. A target that already exists or appears concurrently causes a conflict instead of an overwrite. `create_file` and `write_text` route through this boundary. Existing-file replacement is intentionally blocked even when an expected SHA-256 matches because portable atomic content-CAS replacement is not implemented; this prevents a check-then-replace race but temporarily blocks existing-file updates. Expected-state propagation, ownership-aware reconciliation, safe replacement, and automatic artifact registration wiring remain open.
