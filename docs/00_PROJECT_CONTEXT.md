@@ -1,3 +1,9 @@
+## 2026-10-17 — Backend platform evidence review (BLOCKED / NOT ACCEPTED)
+
+Repository CI config currently identifies Ubuntu 22.04 / Python 3.12 for backend CI and macOS 14 for desktop CI; these are CI runners, not a declared production backend support matrix. No inspected deployment/container configuration or specialized conditional replacement dependency establishes the supported Workspace filesystem set. No runtime code changed. Existing-file replacement remains fail-closed pending an explicit deployment OS/filesystem matrix and proven per-target conditional semantics, or an approved architecture controlling all writers. Static review only; tests and runtime validation NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
 
 A focused review of documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` APIs did not establish a native operation that atomically replaces a file only when its current content SHA-256 matches an expected value. The repository also does not declare a backend OS/filesystem support matrix. No runtime code changed; replacement of existing files remains fail-closed. Next step: define the supported backend platform/filesystem matrix and prove a suitable primitive per target, or approve a writer-isolation/broker design that contains all writers. API references and review evidence are in ADR-049 and the latest Migration Register entry. No tests or runtime validation were run.
