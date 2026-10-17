@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from core.agent_container import container
+from agent.filesystem import WorkspacePublicationConflictError
 
 
 router = APIRouter(prefix="/api/v1/workspace", tags=["workspace"])
@@ -109,6 +110,11 @@ async def create_workspace_file(request: FileCreateRequest):
         filesystem.create_file(request.path, request.content)
     except RuntimeError:
         raise HTTPException(status_code=409, detail="Workspace is not configured")
+    except WorkspacePublicationConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={"error_code": exc.code, "message": str(exc)},
+        )
     except FileExistsError:
         raise HTTPException(status_code=409, detail="Path already exists")
     except (IsADirectoryError, NotADirectoryError):
@@ -124,6 +130,11 @@ async def write_workspace_file(request: FileWriteRequest):
         filesystem.write_text(request.path, request.content)
     except RuntimeError:
         raise HTTPException(status_code=409, detail="Workspace is not configured")
+    except WorkspacePublicationConflictError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={"error_code": exc.code, "message": str(exc)},
+        )
     except IsADirectoryError:
         raise HTTPException(status_code=400, detail="Path is a directory")
     except ValueError:
