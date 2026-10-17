@@ -1615,3 +1615,8 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - User-local targeted Flutter tests passed: all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart`.
 - `flutter analyze` completed with 54 info/warning findings and no errors; two unnecessary-cast warnings remain. Analyzer is not clean, and full Desktop/E2E acceptance is not established.
 - Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Desktop analyzer cleanup follow-up
+
+- Removed two analyzer-reported redundant `as List` casts from `webview_bridge_service.dart` (commit `a27617f9fdb82b537173ac5ac54158530fcd3b77`).
+- This edit has not yet been locally validated. See `docs/history/VALIDATION_LOG.md`; Phase 25.7 remains OPEN / NOT ACCEPTED.
