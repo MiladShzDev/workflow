@@ -1412,3 +1412,11 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - User ran `flutter analyze`: completed with 61 reported issues (infos and warnings, including pre-existing service/test style diagnostics; output also includes findings in `workspace_explorer.dart`).
 - Follow-up test-only correction commit: `45b952d8895de258eb72ec48a4f6c92497088002`. The assertion now accounts for both labels and scopes the ListTile assertion to the final matching text.
 - This follow-up has **not yet been rerun locally**. No test PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+## 2026-10-17 — Desktop targeted Flutter tests rerun (PASS; analyzer findings remain)
+
+- User-local macOS validation reran:
+  `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart`.
+- Result: **All tests passed; 37 tests**, including the previously failing `opens a directory and navigates back to its parent` assertion.
+- `flutter analyze` completed with **60 issues** (infos and warnings), down from the previously reported 61. Remaining findings include a BuildContext async-gap diagnostic and unnecessary null comparison in `workspace_explorer.dart`, deprecated `withOpacity` calls in `main.dart`, and style/unused/cast diagnostics in `webview_bridge_service.dart` and tests.
+- Scope: these two Flutter test files only; this does not establish a full Desktop test-suite pass or real Desktop E2E acceptance. Analyzer is not clean. Phase 25.7 remains OPEN / NOT ACCEPTED pending the specified real Desktop E2E evidence.
+- Test fix: `45b952d8895de258eb72ec48a4f6c92497088002`.
