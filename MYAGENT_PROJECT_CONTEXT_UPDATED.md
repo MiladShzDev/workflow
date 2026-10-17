@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace REST error-code propagation (IMPLEMENTED; NOT VALIDATED)
+
+Known publication conflicts from direct Workspace file create/write endpoints now return HTTP 409 structured detail containing `error_code` and `message`, matching the stable filesystem/Action error contract. Regression assertions were updated but NOT RUN. No validation PASS is claimed. This remains an error-reporting improvement only; existing-file replacement is fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Typed Workspace publication failure contract (IMPLEMENTED; NOT VALIDATED)
 
 File publication conflicts now carry stable codes and `create_file`/`write_file` Actions expose them through `ActionResult.data.error_code`: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. This makes failure handling deterministic but does not enable conditional replacement. Existing-file replacement remains fail-closed; external editing remains permitted; ADR-049 remains BLOCKED / NOT ACCEPTED. Regression tests were added/updated but NOT RUN, so no validation PASS is claimed. See `docs/protocols/ACTION_PROTOCOL.md`, ADR-049, and `docs/history/VALIDATION_LOG.md`.
