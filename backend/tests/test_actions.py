@@ -103,11 +103,11 @@ class WorkspaceActionValidatorTests(unittest.TestCase):
         self.validator = ActionValidator(self.registry, self.workspace_manager, self.command_executor)
 
     def test_create_file_path_inside_workspace(self):
-        result = self.validator.validate(ActionRequest(name="create_file", parameters={"path": "safe.txt"}))
+        result = self.validator.validate(ActionRequest(name="create_file", parameters={"path": "safe.txt", "content": "safe"}))
         self.assertTrue(result.success)
 
     def test_create_file_path_outside_workspace(self):
-        result = self.validator.validate(ActionRequest(name="create_file", parameters={"path": "../outside.txt"}))
+        result = self.validator.validate(ActionRequest(name="create_file", parameters={"path": "../outside.txt", "content": "blocked"}))
         self.assertFalse(result.success)
         self.assertEqual(result.message, "Path is outside workspace")
 
