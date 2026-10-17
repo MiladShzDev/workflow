@@ -2069,3 +2069,27 @@ Status remains: Phase 25.7 `OPEN / NOT ACCEPTED`; Phase 26 `BLOCKED`; Phase 28 `
 4. Continue PR #298 admission/real Desktop acceptance and PR #302 active-provider cancellation/freshness/recovery only with request-correlated evidence.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Literal file-content routing improvement transferred (NOT VALIDATED)
+
+### Transfer completed into main
+
+Source branches reviewed: `fix/mpa05-literal-file-content-routing`, `fix/persian-content-intent-converter`, `fix/intent-converter-persian-file-content`, and `fix/real-product-persian-file-content`.
+
+A narrow, independently reviewable improvement from the literal-content routing work was transferred without replacing current main snapshots:
+
+- Added a bounded English `containing exactly the text ...` / `with the text ...` extraction pattern to `backend/agent/semantic/intent_converter.py` and `backend/agent/semantic/action_mapper.py`.
+- Added focused regression cases in `backend/tests/test_intent_converter_literal_content.py` and `backend/tests/test_action_mapper_literal_content.py` for the exact literal `MYAGENT_ACCEPTANCE_OK` and destination `acceptance_probe.txt`.
+- Main blob SHAs after transfer: `backend/agent/semantic/intent_converter.py` = `8c72cf69f37ae1e69be27d66f8a99219dcaf2f3a`; `backend/agent/semantic/action_mapper.py` = `2cb07051a4443e06d0f5c764daabb5fc511adc22`; new tests = `b235902924791786366698cdc1c11a42b2514e43` and `8f50163b3876e9702b1727b760122e1ca254bd4d`.
+- The existing path/action normalization and canonical Action boundary are unchanged. This is a parsing improvement only; it is not proof of Workspace mutation or artifact verification success.
+
+Disposition: the literal-content extraction hunk is `TRANSFERRED — INCOMPLETE` pending the project's allowed validation and real canonical execution evidence. The older `coding_task_decomposer.py` and `execution_engine.py` snapshots from `fix/mpa05-literal-file-content-routing` were not copied because main has newer implementations and the branch's broad routing tests are coupled to its older engine shape. `fix/persian-content-intent-converter` contains an older converter snapshot; main's current converter is more complete and was preserved. The `fix/real-product-persian-file-content` regression test is byte-identical to the existing main test, so it needed no transfer.
+
+### Additional branch decisions
+
+- `fix/provider-request-identity-contract`: its request-identity contract/test files are already byte-identical to main; the service diff does not establish an additional safe behavioral improvement. `ALREADY IN MAIN / NEEDS NO TRANSFER`.
+- `fix-command-recovery-verification`: its runtime and test snapshots are substantially older than main's production execution boundary and recovery/reconciliation wiring. No branch snapshot was copied; `SUPERSEDED BY MAIN` for the inspected scoped files, with no claim that runtime recovery acceptance has been validated.
+- `fix/provider-runtime-build-notify` and `fix/provider-runtime-restore`: lifecycle changes remain broader than the isolated hunk reviewed here; no runtime transplant was made. Keep `NEEDS EVIDENCE` until controller generation, disposal, notification, and WebView lifecycle behavior are reconciled against main.
+
+Open PRs #298, #302, and #305 remain unresolved and open. Branch-ref deletion is still unavailable through the connected GitHub operations; no branch deletion or PR closure is claimed. Tests / formatter / analyzer / linter / build / CI / Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
