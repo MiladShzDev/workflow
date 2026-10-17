@@ -1259,3 +1259,7 @@ The latest user-local run failed to compile because `ScrollContext.mounted` does
 ## 2026-10-17 — Desktop context guard compile regression
 
 The latest user-local run failed to compile because `ScrollContext.mounted` does not exist. Corrected the guard to use the owning State's `mounted` check and active request predicate (commit `140fb58a9582503f10ebec132d5dacfdabfb50fe`). The fix has not yet been validated locally; targeted tests and analyzer must be rerun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-18 — Desktop targeted validation result
+
+User-local targeted Flutter tests passed all 37 tests across `task_service_test.dart` and `workspace_explorer_test.dart`; the `ScrollContext.mounted` compile regression is resolved in the tested revision. `flutter analyze` completed with 54 info/warning findings and no errors, including two unnecessary-cast warnings; analyzer remains non-clean. This is targeted test evidence only, not full Desktop or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
