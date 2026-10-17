@@ -51,6 +51,16 @@ Map<String, dynamic> _requestJson(http.BaseRequest request) {
 void main() {
   tearDown(TaskService.resetHttpClient);
 
+  test('terminal status contract excludes created and running states', () {
+    expect(TaskService.isTerminalStatus('created'), false);
+    expect(TaskService.isTerminalStatus('queued'), false);
+    expect(TaskService.isTerminalStatus('running'), false);
+    expect(TaskService.isTerminalStatus('completed'), true);
+    expect(TaskService.isTerminalStatus('failed'), true);
+    expect(TaskService.isTerminalStatus('cancelled'), true);
+    expect(TaskService.isTerminalStatus(null), false);
+  });
+
   test('rejected task never enters polling lifecycle', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
