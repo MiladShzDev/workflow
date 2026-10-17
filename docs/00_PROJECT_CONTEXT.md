@@ -1,3 +1,9 @@
+## 2026-10-17 — ADR-049 initial capability matrix baseline (BLOCKED / NOT ACCEPTED)
+
+The product target remains Linux, Windows, macOS and arbitrary filesystem/deployment, with external editing permitted. No exact environment has yet been promoted by evidence. Existing-target digest-conditioned replacement is disabled by default on all unverified local, network/shared, virtualized/container, and unclassified targets; report `UNSUPPORTED_ATOMIC_CAS` instead of fallback. New-file no-replace remains separate. Runtime unchanged; tests/validation NOT RUN. See ADR-049 and Issue #311.
+
+---
+
 ## 2026-10-17 — ADR-049 operating boundary (BLOCKED / NOT ACCEPTED)
 
 Existing product requirements retain Linux, Windows, macOS, arbitrary filesystem/deployment compatibility, and external Workspace editing. The safe consequence is **not** to promise universal expected-content CAS. Existing-target replacement stays fail-closed unless a specific target/environment has a proven atomic expected-prior-state primitive covering its competing writers; unknown/unproven targets return `UNSUPPORTED_ATOMIC_CAS`. No hash-then-replace, advisory-lock, staging, or read-back fallback. The supported deployment matrix and per-entry evidence remain outstanding. Runtime unchanged; tests/validation NOT RUN. See Issue #311 and ADR-049.
