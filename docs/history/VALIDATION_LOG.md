@@ -1292,3 +1292,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
   `python -m unittest tests.test_project_execution_application tests.test_phase23_6_9_production_revised_execution_acceptance`
 - Result: `Ran 21 tests in 0.537s`, `OK`.
 - Scope: both the project execution application module (17 tests) and Phase 23.6.9 production revised-execution acceptance module (4 tests) passed together. This is user-local, module-scoped evidence; it does not establish a full backend-suite pass. No runtime code changed in this validation step.
+
+
+## 2026-10-17 — Project execution test discovery (PASS, user-local)
+
+- Command reported by the user from `backend`: `python -m unittest discover -s tests -p 'test_project_execution*'`
+- Result: `Ran 81 tests in 0.566s`, `OK`.
+- Scope: all tests discovered by the `test_project_execution*` filename pattern passed. This is a targeted discovery run, not a full backend-suite result. No runtime code changed in this validation step.
