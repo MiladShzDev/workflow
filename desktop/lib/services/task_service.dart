@@ -22,6 +22,16 @@ class TaskHistoryResult {
   });
 }
 
+class TaskPollingCancellation {
+  bool _isCancelled = false;
+
+  bool get isCancelled => _isCancelled;
+
+  void cancel() {
+    _isCancelled = true;
+  }
+}
+
 class TaskService {
   static const String baseUrl = 'http://127.0.0.1:8765';
   static const Duration requestTimeout = Duration(seconds: 10);
@@ -213,6 +223,7 @@ class TaskService {
     String requestId, {
     Map<String, dynamic>? initial,
     void Function(Map<String, dynamic> status)? onUpdate,
+    TaskPollingCancellation? cancellation,
   }) async {
     if (requestId.trim().isEmpty) {
       throw ArgumentError.value(requestId, 'requestId', 'must not be blank');
@@ -225,8 +236,19 @@ class TaskService {
       'status': 'queued',
     };
 
-    while (DateTime.now().isBefore(deadline)) {
+    while (DateTime.now().isBefore(deadline) &&
+        !(cancellation?.isCancelled ?? false)) {
       final status = await getTaskStatus(requestId);
+
+      // Cancellation may arrive while the HTTP request is in flight. Do not
+      // schedule another poll after the current request settles.
+      if (cancellation?.isCancelled ?? false) {
+        return <String, dynamic>{
+          ...last,
+          'status': 'cancelled',
+          'message': 'Task polling cancelled after cancellation was confirmed',
+        };
+      }
 
       if (status != null) {
         last = status;
@@ -240,10 +262,19 @@ class TaskService {
       await Future<void>.delayed(pollInterval);
     }
 
+    if (cancellation?.isCancelled ?? false) {
+      return <String, dynamic>{
+        ...last,
+        'status': 'cancelled',
+        'message': 'Task polling cancelled after cancellation was confirmed',
+      };
+    }
+
     return <String, dynamic>{
       ...last,
       'status': 'failed',
       'message': 'Task polling timed out',
+      'failure_reason': 'task_polling_timeout',
     };
   }
 
