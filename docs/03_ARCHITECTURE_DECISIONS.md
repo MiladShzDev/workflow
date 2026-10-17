@@ -2,28 +2,41 @@
 
 **Status:** BLOCKED / NOT ACCEPTED.
 
+**Context**
+
+The canonical write contract carries `expected_prior_sha256`, but a read/hash followed by ordinary replacement is not atomic compare-and-swap and can overwrite a concurrent writer. The current implementation therefore rejects replacement even when the digest matches.
+
 **Decision**
 
-- Existing-file replacement remains fail-closed. A digest read followed by ordinary replacement is not atomic compare-and-swap and can overwrite a concurrent writer. The current implementation therefore rejects replacement even when `expected_prior_sha256` matches.
-- A shared in-process mutation lock is not sufficient for the current architecture. `CommandAction` permits filesystem-mutating commands such as `touch` and `mkdir`, while `ProcessAction` launches `flutter`/`dart` in the Workspace and those tools can mutate files without going through `FileSystemManager`. External editors and other processes can also write directly. A lock used only by `FileSystemManager` cannot serialize these writers.
-- Do not add a read/check/`os.replace` sequence, advisory lock, or coordinator-only implementation and describe it as protection against foreign writers.
-- Safe replacement requires either (a) a genuinely atomic conditional replacement primitive with documented semantics on each supported OS/filesystem, or (b) an architectural security boundary that prevents all non-cooperating writes to managed targets while a coordinator serializes every permitted mutation. Option (b) would require revisiting raw command/process capabilities and cannot be claimed under the current execution model.
-- If neither condition is met, retain fail-closed replacement and treat existing-file `REPLACE_FILE`/`UPDATE_FILE` as blocked rather than successful.
-- Preserve Workspace ownership and expected-state identity across publication/reconciliation; never roll back by overwriting a newer or foreign version. Conflicts and unsupported replacement must produce `ActionResult(success=False, ...)`.
+- Existing-file replacement remains fail-closed.
+- The repository does not currently define an authoritative backend OS/filesystem support matrix. Desktop Flutter metadata is not enough to infer backend filesystem guarantees.
+- The reviewed native APIs do not establish the required operation “replace this target only if its current bytes have SHA-256 X”:
+  - Linux `renameat2` documents `RENAME_NOREPLACE` (reject if destination exists) and `RENAME_EXCHANGE` (atomically exchange paths); neither performs a content-digest precondition.
+  - macOS `renamex_np` documents exclusive-destination and swap operations on supported filesystems; neither performs a content-digest precondition.
+  - Windows `ReplaceFileW` performs file replacement and preserves selected metadata, but its documented contract does not atomically assert an expected prior content digest.
+- These API reviews do not prove that no specialized filesystem or purpose-built mechanism can ever provide CAS. They show that option 1 is not established by the standard native operations reviewed and cannot be implemented safely without a defined support matrix and stronger evidence.
+- A shared in-process lock is insufficient in the current architecture: `CommandAction` permits `touch`/`mkdir`, `ProcessAction` runs `flutter`/`dart` inside Workspace, and external processes can write directly. Do not use check-then-`os.replace`, or describe a cooperative lock as protection against foreign writers.
+- Next gate: define supported backend OS/filesystem combinations and prove a suitable conditional primitive for each, including identity, race, durability, and failure semantics. If no such primitive is available, explicitly choose an architecture that contains every writer (including subprocesses and external editors) or retain the limitation.
+- Preserve Workspace ownership and expected-state identity across publication/reconciliation. Never roll back over a newer/foreign version. Conflicts and unsupported replacement must return `ActionResult(success=False, ...)`.
+
+**References**
+
+- Linux `renameat2(2)`: https://man7.org/linux/man-pages/man2/renameat2.2.html
+- macOS `renamex_np` semantics: https://keith.github.io/xcode-man-pages/rename.2.html
+- Microsoft `ReplaceFileW`: https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew
 
 **Required evidence before acceptance**
 
-- Documented supported OS/filesystem matrix and the exact conditional operation semantics; or an approved architecture change that contains all file mutations, including subprocesses and external editors.
+- An explicit supported backend OS/filesystem matrix and the exact conditional operation semantics for every supported target, or an approved all-writer isolation/broker architecture.
 - Race-focused tests for matching/stale fingerprints, concurrent write, target deletion/recreation, symlink/non-regular targets, and preservation of foreign writes on failure.
 - Exact secure Workspace read-back through the same bound `FileSystemManager` before ArtifactManager registration.
 - Static review of permissions, cleanup, durability, ambiguous publication outcomes, and reconciliation; then local validation evidence supplied by the developer.
 
 **Consequences**
 
-Atomic no-replace creation is a separate capability and does not prove safe existing-file replacement. Existing-file replacement remains BLOCKED / NOT ACCEPTED. Tests and runtime validation were NOT RUN. Changes are on `main`; no branch was created.
+Atomic no-replace creation is distinct from safe replacement. Existing-file replacement remains BLOCKED / NOT ACCEPTED. This research changed documentation only; tests and runtime validation were NOT RUN. Changes are on `main`; no branch was created.
 
 ---
-
 ## ADR-048 — Bounded Failure After Terminal Semantic SSE
 
 **Status:** Implemented on main; regression tests added but NOT RUN.
