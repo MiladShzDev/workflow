@@ -1,3 +1,9 @@
+## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY)
+
+Inspected `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py`. The macOS adapter executes `osascript` via `subprocess.run` for pointer/keyboard input, supports launching/focusing/closing applications, and routes RUN_PROCESS through the terminal boundary. The terminal boundary constrains the executable to `flutter`/`dart` and validates cwd within Workspace, but that does not constrain writes performed by the GUI application receiving typed input or by those child processes. This confirms a concrete GUI-mediated writer path in addition to direct filesystem and subprocess paths; it does not prove the full writer inventory is complete. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Action registry and API mutation routes (SOURCE-ONLY)
 
 Inspected `backend/core/agent_container.py`: it constructs shared filesystem, command, and process managers; registers file operations, command/process, IDE, Git, and computer-use actions; then builds `ActionExecutor` from the registry. This identifies the inspected central registration site but does not prove no other registry exists. `backend/api/workspace.py` separately exposes file create/write, directory create, delete, and move endpoints using the shared filesystem manager. `IdeAction` launches Android Studio through `ProcessManager`; the trusted macOS computer-use adapter also exposes application/input and process-running capabilities. These tools can affect files without routing individual writes through `FileSystemManager`. The terminal-process boundary and all repository mutation sites remain incompletely audited. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
