@@ -1,3 +1,11 @@
+## 2026-10-17 — Project execution application recovery validation (PASS; module scope)
+
+User-local validation passed for the output-contract boundary test (`Ran 1 test`, `OK`) and `tests.test_project_execution_application` (`Ran 17 tests in 0.451s`, `OK`). Production verifier logging now allows recovered, authoritatively present effects to pass artifact verification without duplicate execution; absent effects use the existing retry policy; ambiguous effects remain blocked. This is not a full backend-suite pass. See `docs/history/VALIDATION_LOG.md`.
+
+Relevant commits: `0331e18eab03af65f8c1557399243d66d4ec92ff`, `b0e502cf7824cf5bd7b0e8572f4ad898c63f7c77`.
+
+---
+
 ## 2026-10-17 — ADR-049 initial capability matrix baseline (BLOCKED / NOT ACCEPTED)
 
 The product target remains Linux, Windows, macOS and arbitrary filesystem/deployment, with external editing permitted. No exact environment has yet been promoted by evidence. Existing-target digest-conditioned replacement is disabled by default on all unverified local, network/shared, virtualized/container, and unclassified targets; report `UNSUPPORTED_ATOMIC_CAS` instead of fallback. New-file no-replace remains separate. Runtime unchanged; tests/validation NOT RUN. See ADR-049 and Issue #311.
