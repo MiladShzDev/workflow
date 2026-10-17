@@ -133,6 +133,13 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
                     }],
                     "execution_constraints": ["Planning is non-mutating."],
                     "verification_intent": ["Verify the inventory application."],
+                    "output_contracts": [{
+                        "task_id": "task-1",
+                        "relative_path": "README.md",
+                        "mode": "create_file",
+                        "section": None,
+                        "symbol": None,
+                    }],
                 }
 
         boundary = ApplicationIntentIntegrationBoundary(
