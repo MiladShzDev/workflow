@@ -1,3 +1,10 @@
+## 2026-10-17 — Filesystem management test validation
+
+- Recorded user-run macOS validation: the two targeted filesystem regression tests passed (`Ran 2 tests`, `OK`) and the full filesystem management module passed (`Ran 15 tests`, `OK`).
+- Validation scope is limited to `tests.test_filesystem_management`; the full backend suite remains unvalidated after the test updates.
+
+---
+
 ## 2026-10-17 — Filesystem management test contract alignment
 
 - Updated the filesystem management tests to reflect the intentional fail-closed write contract: writing to an existing target must raise `WorkspacePublicationConflictError` without changing its contents or mode.
