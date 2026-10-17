@@ -1,3 +1,8 @@
+## 2026-10-17 — Workspace mutation invariant qualification (DESIGN ONLY)
+
+The invariant that Local Agent is the canonical Workspace mutation authority describes the in-product Action path; it does not prove that every physical write (WorkspaceManager lifecycle/configuration writes, child processes, IDEs, or external editors) is mediated by FileSystemManager or excluded by OS permissions. Expected-state replacement remains blocked until the product/deployment ownership contract and supported backend OS/filesystem matrix are explicit. See ADR-049.
+
+---
 ## 2026-09-27 — Phase 23.7.3 Durable Outcome & Crash Recovery Boundary
 
 Batch 23.7.3 defines the operation-level crash recovery boundary:
