@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace mutation-path inventory refinement (source-only)
+
+- Rechecked central action registrations and Workspace API routes, plus WorkspaceManager, FileSystemManager, command/process, IDE and Computer Use writer paths.
+- Confirmed direct Workspace lifecycle/configuration writes and process/GUI-mediated write paths outside FileSystemManager coordination; the inventory remains bounded, not exhaustive.
+- No runtime code changed; tests and validation were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
 ## 2026-10-17 — Publication-to-artifact provenance contract gate (design-only)
 
 - ADR-049 now specifies the required evidence chain: successful conditional publication result → matching secure read-back → artifact registration bound to the same Workspace/path/operation/digest.
