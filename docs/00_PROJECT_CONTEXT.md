@@ -1,3 +1,11 @@
+## 2026-10-17 — Desktop task polling cancellation lifecycle (IMPLEMENTED; NOT VALIDATED)
+
+Desktop TaskService now accepts an explicit cancellation token. After Backend confirms task cancellation, the UI signals the token and the polling loop stops scheduling further status requests once any in-flight request settles. Cancellation/timeout/failure outcomes are distinguished in the task snackbar. Regression tests were added for pre-cancelled and in-flight polling cancellation, but tests/analyzer/formatter/Desktop E2E have NOT RUN. This does not resolve all polling ownership or status-contract issues; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+Relevant commits: `7d5d6b47f58e9839e6e891f55f35ba4e77247e64`, `f61e0ddfda6e8b2d348e35a28c52a811265e4b62`, `93322255b28582053c3e9f7e30d19c037ebf2ace`.
+
+---
+
 ## 2026-10-17 — Provider Runtime focused tests PASS
 
 Developer-supplied local result: 22 focused tests passed for Provider Definition API lifecycle, runtime factory, dynamic ProviderManager synchronization, and ProviderBridge. This is not full Backend regression or real Desktop E2E evidence. Phase 25.7 remains open until the existing unprefixed PROJECT Desktop acceptance contract is completed locally.
