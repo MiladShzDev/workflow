@@ -1401,5 +1401,5 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Parent-navigation widget test now accounts for the directory path appearing in both header and list.
 - Visibility evidence is batched into one POST after checking which expected rows actually intersect the viewport.
 - TaskService.isTerminalStatus is now a regular service API because production UI consumes it.
-- Commits: fd8b8eb3274f3a7b89348088d6a78d3e5e4eb47e, 0c4c2781c001490303993689e8462e18bcd1a5c9, 45be386a97bcedd4e4ae67fb1cba48f22b7ea07c, 5626682670207f3cff8b98f755936694909eff6a.
+- Commits: fd8b8eb3274f3a7b89348088d6a78d3e5e4eb47e, 20d03079466708cb27c0c1630793e70351e20b24, 45be386a97bcedd4e4ae67fb1cba48f22b7ea07c, 5626682670207f3cff8b98f755936694909eff6a.
 - Flutter tests, formatter, analyzer and Desktop E2E were NOT RUN. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
