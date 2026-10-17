@@ -1499,3 +1499,8 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - User's local execution-engine group ran 39 tests: 37 passed, 2 failed. The routing coding test passed separately.
 - Updated the non-executable coding-response test to explicitly choose `openai`, so it tests response validation rather than TaskRouter availability; updated the pre-resolved-intent mock assertion for `interaction_kind="execution"`.
 - Production code unchanged. Re-run targeted tests and the execution-engine group locally before claiming PASS.
+
+## 2026-10-17 — Execution-engine regression validation
+
+- User-local validation passed for both targeted regression tests (`Ran 2 tests`, `OK`) and the full `test_execution_engine*` group (`Ran 39 tests`, `OK`).
+- This evidence is scoped to the targeted tests and execution-engine test group; the full backend suite remains unverified.
