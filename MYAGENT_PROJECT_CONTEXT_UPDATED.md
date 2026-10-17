@@ -1,3 +1,9 @@
+## 2026-10-17 — Artifact read-back is consistency checking, not writer exclusion (SOURCE-ONLY)
+
+Inspected `backend/agent/domain/project_artifact.py` and `backend/agent/domain/software_factory_artifact.py`. Artifact registration reads UTF-8 text through FileSystemManager, computes SHA-256 from the returned content, then separately calls `file_metadata` and checks size/digest consistency before registering metadata. This catches many mismatches during read-back, but the separate observations do not hold an exclusion lock against external writers; a file can still change after the check or immediately after registration. Registration also derives its digest from observed file state rather than atomically binding registration to a successful expected-state publication. Thus read-back is a useful consistency check, not proof of CAS or durable artifact immutability. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace selection and IDE writer boundary (SOURCE-ONLY)
 
 Reviewed `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, and `backend/api/workspace.py`. `IdeAction` launches Android Studio for a Workspace project through `ProcessManager`; application writes thereafter are outside FileSystemManager coordination. Workspace API endpoints also allow changing the active/default Workspace through `WorkspaceManager`, while file operations use the shared FileSystemManager. No cross-operation lock or lifecycle coordination was established by this source review, so concurrent workspace switching/deletion and file publication require explicit lifecycle semantics. The inspected GitSandbox commands are limited to `status`, `diff`, `log`, and `branch`, and appear observational in this implementation; this does not close the broader writer inventory. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
