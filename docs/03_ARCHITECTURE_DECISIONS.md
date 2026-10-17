@@ -15,6 +15,13 @@ The canonical write contract carries `expected_prior_sha256`, but a read/hash fo
 **Decision**
 
 - Existing-file replacement remains fail-closed.
+- **Source-only mutation-path inventory (bounded, not exhaustive):**
+  - `FileSystemManager` provides text publication/write, file deletion, directory deletion/creation, and file move operations. Its no-replace helper uses Linux `renameat2(RENAME_NOREPLACE)` where available; the fallback performs a destination check followed by `os.rename` and is not a general cross-process atomic no-replace guarantee. This helper is not a content-CAS primitive.
+  - `WorkspaceManager.create_project_workspace` creates directories and writes `.myagent/project.json` directly with `Path.write_text`; `delete_project_workspace` calls `shutil.rmtree`. These lifecycle mutations bypass `FileSystemManager` and therefore any lock scoped only to it.
+  - `CommandExecutor.execute` launches allowlisted commands with `subprocess.run(..., shell=False)`. The allowlist includes mutating `touch` and `mkdir`, so path validation does not make these writes participate in filesystem-manager coordination.
+  - `ProcessManager.run` launches a supplied executable with `subprocess.Popen(..., cwd=...)`, `shell=False`. Its API does not itself constrain executable identity or filesystem write capability; any action caller and its executable policy must be audited. A child process can mutate files under its working directory without using `FileSystemManager`.
+  - External editors, terminals, synchronization tools, and other OS processes remain outside these in-process APIs; repository source cannot establish that they are absent or blocked by OS permissions.
+  - **Coverage limitation:** this inventory confirms concrete bypasses but is not a repository-wide proof that every writer has been found. The GitHub code-search connector returned no indexed results for targeted searches, so the reviewed paths were fetched directly. Before selecting a broker architecture, continue the audit from action registrations/callers and enumerate every direct filesystem API, subprocess launch, and Workspace lifecycle operation.
 - The repository does not currently define an authoritative backend OS/filesystem support matrix. Desktop Flutter metadata is not enough to infer backend filesystem guarantees.
 - The reviewed native APIs do not establish the required operation “replace this target only if its current bytes have SHA-256 X”:
   - Linux `renameat2` documents `RENAME_NOREPLACE` (reject if destination exists) and `RENAME_EXCHANGE` (atomically exchange paths); neither performs a content-digest precondition.
