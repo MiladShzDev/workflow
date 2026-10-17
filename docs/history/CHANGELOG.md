@@ -1,3 +1,10 @@
+## 2026-10-17 — Write action expected-state forwarding (NOT VALIDATED)
+
+- `WriteFileAction.execute` now forwards optional `expected_prior_sha256` to `FileSystemManager.write_text`, preserving fail-closed filesystem conflict results as action failures. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`.
+- This connects the canonical request contract to the filesystem boundary, but does not implement atomic replacement of existing files. Tests not run; acceptance remains incomplete.
+
+---
+
 ## 2026-10-17 — Expected-prior-state contract propagation (NOT VALIDATED)
 
 - Canonical `write_file` protocol now allows `expected_prior_sha256`; ActionValidator validates its SHA-256 syntax. Task output contracts require a valid expected digest for replacement/update modes and bind it to the action request; create mode expects an absent target.
