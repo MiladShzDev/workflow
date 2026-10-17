@@ -182,7 +182,8 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Batch25Acceptance'), findsOneWidget);
+    expect(find.text('Batch25Acceptance'), findsNWidgets(2));
+    expect(find.byType(ListTile), findsOneWidget);
     expect(client.requests[2].url.queryParameters, {'path': '.'});
   });
 
