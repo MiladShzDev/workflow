@@ -230,7 +230,7 @@ class ProviderExecutionFilesystemE2ETests(unittest.IsolatedAsyncioTestCase):
             def status(self):
                 return {"connected": True}
 
-            async def send(self, prompt, request_id):
+            async def send(self, prompt, request_id, **kwargs):
                 return {
                     "result": """```json
 {
@@ -300,7 +300,7 @@ class ProviderMultiActionExecutionFilesystemE2ETests(unittest.IsolatedAsyncioTes
             def status(self):
                 return {"connected": True}
 
-            async def send(self, prompt, request_id):
+            async def send(self, prompt, request_id, **kwargs):
                 return {
                     "result": """```json
 {
