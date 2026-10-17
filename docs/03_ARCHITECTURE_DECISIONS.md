@@ -1341,3 +1341,16 @@ Developer-machine validation is pending. Phase 25.7 remains OPEN / NOT PASS unti
 **Decision remains unchanged**
 
 External Workspace editing is permitted and must be treated as a source of concurrent writes. Do not impose exclusive ownership to exclude external editors, terminals, or sync clients. Existing-target replacement remains fail-closed until an owner-approved backend OS/filesystem/mount/container/VM support matrix exists and a suitable primitive's comparison, publication, identity, durability, crash, and conflict semantics are evidenced for each supported entry. No runtime change or validation is implied by this source-only record.
+
+
+## 2026-10-17 — Universal portability target clarified (ADR-049; BLOCKED / NOT ACCEPTED)
+
+**Owner product requirement**
+
+The application must work on Linux, Windows, and macOS, with any filesystem type and any deployment environment. External Workspace editing remains permitted.
+
+**Engineering interpretation**
+
+This is the intended compatibility target, not proof that all OS/filesystem/mount/container/VM combinations provide atomic content-hash-conditioned replacement. Do not narrow the product goal or exclude external editors to simplify the CAS problem. Existing-target replacement remains fail-closed wherever the required atomic compare-and-publish guarantee cannot be established. No fallback to hash-then-replace, advisory locks, or post-write read-back may be described as CAS. New-file no-replace publication must be assessed separately, including filesystem-specific guarantees. A portable protocol may be investigated, but must account for external concurrent writers and must not claim atomicity without evidence.
+
+Owner decision recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). No runtime code changed and no validation was run. ADR-049 remains BLOCKED / NOT ACCEPTED pending a technically proven implementation or explicit handling of unsupported environments.
