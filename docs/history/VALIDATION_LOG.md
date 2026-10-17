@@ -1447,3 +1447,9 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - Removed the two unnecessary `as List` casts in `desktop/lib/services/webview_bridge_service.dart` identified by the user's analyzer output.
 - Code commit: `a27617f9fdb82b537173ac5ac54158530fcd3b77`.
 - The previous 37-test PASS and 54-issue analyzer output predate this edit and do not validate this revision. Re-run the two targeted test files and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Desktop targeted re-validation after analyzer cast cleanup (USER-REPORTED PASS; ANALYZER NOT CLEAN)
+
+- User re-ran from `desktop`: `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart` — **all 37 tests passed**.
+- User then ran `flutter analyze` — **52 issues**, all shown as info-level diagnostics; no errors or warnings appear in the supplied output. This is down from the previous 54 findings, consistent with the two redundant-cast diagnostics having been removed.
+- The run validates these two targeted test files on the user's current checkout; it does not establish a full test-suite pass, formatting/build validation, or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending real Desktop E2E evidence.
