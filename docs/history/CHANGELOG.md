@@ -1593,3 +1593,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - User-local rerun passed all 37 tests in `test/services/task_service_test.dart` and `test/screens/workspace_explorer_test.dart`, including the corrected parent-navigation widget assertion.
 - `flutter analyze` completed with 60 info/warning issues; analyzer is not clean. Full Desktop suite and real Desktop E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+## 2026-10-17 — Desktop analyzer follow-up
+
+- Addressed three analyzer findings: explicit mounted guard across an async frame boundary, unnecessary null comparison removal, and deprecated color alpha calls replaced with `withValues`.
+- Removed an unused private diagnostic helper.
+- Commits: `adc540fd35d1aa75c76a02aac6f64a08f7bc197e`, `c8964a7e5477a49fed3964ece4dd0d831a0820a2`, `ff64943dea89475fbaafd800f5805d5263894051`.
+- Local tests/analyzer have not been rerun after these edits; no validation PASS is implied.
