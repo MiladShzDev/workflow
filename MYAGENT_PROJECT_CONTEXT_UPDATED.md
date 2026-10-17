@@ -1,3 +1,9 @@
+## 2026-10-17 — External editing policy resolved; conditional replacement remains blocked
+
+The user explicitly decided that external Workspace editing must remain permitted. Treat external IDE/editor/terminal/sync-client writes as potentially concurrent and legitimate; do not solve CAS by requiring exclusive Workspace ownership that denies those writes. The remaining viable route is a proven atomic expected-prior-state replacement primitive across every supported backend OS/filesystem/mount/deployment combination. That support matrix and primitive remain unproven, so ADR-049 remains BLOCKED / NOT ACCEPTED and existing-file replacement stays fail-closed. No runtime code changed; tests and validation NOT RUN.
+
+---
+
 ## 2026-10-17 — Workspace ownership decision gate (DESIGN ONLY; BLOCKED)
 
 Reviewed canonical architecture/product statements against concrete mutation paths and deployment evidence. The Local Agent Action boundary is the intended in-product mutation authority, but WorkspaceManager lifecycle/configuration writes, command/process child writers, IDE/Computer Use, and external editors are not all contained by FileSystemManager coordination. No supported backend OS/filesystem matrix or enforceable external-writer exclusion contract was found. ADR-049 now distinguishes the two viable technical directions (per-target proven conditional primitive, or enforced exclusive Workspace ownership) and records that neither is selected yet. Product/deployment ownership semantics and the support matrix are required before implementation. Existing-target replacement remains fail-closed; runtime code unchanged; tests/validation NOT RUN.
