@@ -1,3 +1,13 @@
+## ADR-049 — Expected-State Workspace Replacement
+
+**Status:** BLOCKED / NOT ACCEPTED.
+
+Existing-file replacement must remain fail-closed. A digest read followed by an ordinary replace is not atomic compare-and-swap and can overwrite a concurrent writer. The current implementation therefore rejects replacement even when `expected_prior_sha256` matches. Do not enable replacement until the supported filesystem contract supplies a genuinely atomic conditional operation, or the architecture explicitly limits the guarantee to a coordinator used by every writer. Any coordinator-only guarantee must not claim protection from non-cooperating writers.
+
+Before acceptance, require a documented OS/filesystem support matrix, race-focused regression tests (matching and stale fingerprints, concurrent change, deletion/recreation, symlink and non-regular targets), exact secure Workspace read-back before artifact registration, and local validation evidence. Preserve failure-as-failure semantics and never reconcile by overwriting a newer version. Tests and runtime validation were NOT RUN. Changes are on `main`; no branch was created.
+
+---
+
 ## ADR-048 — Bounded Failure After Terminal Semantic SSE
 
 **Status:** Implemented on main; regression tests added but NOT RUN.
