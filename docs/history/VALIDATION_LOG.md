@@ -1101,3 +1101,11 @@ Status: **RECONCILED — Batch 25.3 READY TO START**
 - Main commit `3e03d00fa84a1c5879176c30c707703b40e5c5ae` moves initial Provider response snapshot acquisition inside the existing Desktop Bridge request `try/finally` to guarantee cleanup on snapshot exceptions.
 - Source commit/blob evidence was recorded in the Migration Register. This is a scoped lifecycle safety change only; adaptive SSE capture, controller-bound active cancellation, Workspace publication reconciliation, and ArtifactManager registration gaps remain open.
 - No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run (project constraint). No validation pass or Phase 25.7 acceptance is claimed.
+
+
+## 2026-10-17 — ADR-049 supplemental evidence posted to Issue #311 (SOURCE-ONLY; NOT VALIDATED)
+
+- Posted bounded source findings and acceptance dependencies to [Issue #311 comment](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233468731).
+- Backend CI declares Ubuntu 22.04 / Python 3.12, but this does not establish the production deployment support matrix. Reviewed `renameat2`, `renamex_np`, and `ReplaceFileW` evidence did not prove atomic content-hash-conditioned replacement.
+- External editing remains allowed, so external writes are potentially concurrent. Existing-target replacement remains fail-closed; no runtime code was changed.
+- No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. No validation pass is claimed. Owner input on supported OS/filesystem/mount/container/VM configurations remains required.
