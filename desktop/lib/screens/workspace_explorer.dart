@@ -200,7 +200,11 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
           if (!mounted || !_isVisibilityRequestActive(requestId)) return;
           final entryContext = _visibilityEntryKeys[path]?.currentContext;
           final entryObject = entryContext?.findRenderObject();
-          final viewportObject = position.context.storageContext.findRenderObject();
+          final scrollContext = position.context;
+          if (!scrollContext.mounted) return;
+          final storageContext = scrollContext.storageContext;
+          if (!storageContext.mounted) return;
+          final viewportObject = storageContext.findRenderObject();
           if (entryObject is! RenderBox ||
               viewportObject is! RenderBox ||
               !entryObject.attached ||
