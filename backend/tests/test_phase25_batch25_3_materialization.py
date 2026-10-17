@@ -206,9 +206,19 @@ class Phase25Batch25_3MaterializationTests(unittest.TestCase):
             project_intent="conflict",
             mission_objective=conflicting_mission.objective,
             architecture_intent=("different",),
+            architecture_plan=None,
+            documentation_intent=(),
             execution_constraints=("bounded",),
             verification_intent=("different",),
             schema_version="1",
+            output_contracts=TaskOutputContractBinding(contracts=(
+                TaskOutputContract(
+                    task_id="task-1",
+                    relative_path="README.md",
+                    mode=TaskOutputMode.CREATE_FILE,
+                    format_id="markdown",
+                ),
+            )),
         )
 
         with self.assertRaises(ProjectMaterializationConflict):
