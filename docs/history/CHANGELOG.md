@@ -1493,3 +1493,9 @@ Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE
 ## 2026-10-17 — CAS feasibility research: object storage conditional writes (documentation only)
 
 Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write capabilities and clarified their boundary: they protect mutations submitted through the corresponding storage API, not arbitrary local/network filesystem writes or external editors bypassing that API. No runtime code changed; no tests were run. Existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+## 2026-10-17 — Execution-engine test fixture alignment (validation pending)
+
+- User's local execution-engine group ran 39 tests: 37 passed, 2 failed. The routing coding test passed separately.
+- Updated the non-executable coding-response test to explicitly choose `openai`, so it tests response validation rather than TaskRouter availability; updated the pre-resolved-intent mock assertion for `interaction_kind="execution"`.
+- Production code unchanged. Re-run targeted tests and the execution-engine group locally before claiming PASS.
