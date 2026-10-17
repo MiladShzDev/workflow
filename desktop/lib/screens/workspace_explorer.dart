@@ -171,6 +171,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
         pathsByDirectory.putIfAbsent(parent, () => <String>[]).add(path);
       }
 
+      final renderedPaths = <String>[];
       for (final entry in pathsByDirectory.entries) {
         for (final path in entry.value) {
           _visibilityEntryKeys.putIfAbsent(path, () => GlobalKey());
@@ -212,13 +213,16 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
           final viewportRect = viewportObject.localToGlobal(Offset.zero) & viewportObject.size;
           if (!entryRect.overlaps(viewportRect)) continue;
           if (!_isVisibilityRequestActive(requestId)) return;
-          await WorkspaceService.reportVisibilityEvidence(
-            requestId: requestId,
-            token: token,
-            renderedPaths: [path],
-          );
-          if (!_isVisibilityRequestActive(requestId)) return;
+          renderedPaths.add(path);
         }
+      }
+      if (renderedPaths.isNotEmpty &&
+          _isVisibilityRequestActive(requestId)) {
+        await WorkspaceService.reportVisibilityEvidence(
+          requestId: requestId,
+          token: token,
+          renderedPaths: renderedPaths,
+        );
       }
     } catch (error) {
       debugPrint('WORKSPACE VISIBILITY evidence attempt failed reason=${error.runtimeType}');
