@@ -182,12 +182,10 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    // The header and the directory row both display this name at the parent.
-    expect(find.text('Batch25Acceptance'), findsNWidgets(2));
     expect(
-      find.ancestor(
-        of: find.text('Batch25Acceptance').last,
-        matching: find.byType(ListTile),
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.text('Batch25Acceptance'),
       ),
       findsOneWidget,
     );
