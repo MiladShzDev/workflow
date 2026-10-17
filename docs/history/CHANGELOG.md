@@ -1,3 +1,12 @@
+## 2026-10-17 — Desktop analyzer syntax corrections (user-reported; NOT RE-RUN)
+
+- User supplied `flutter analyze` output reporting a Dart parser error at `desktop/lib/services/webview_bridge_service.dart:1817` and cascading syntax errors at lines 145 and 151 of `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Escaped the `$` regex end anchor inside the Dart-interpolated JavaScript installer string, and corrected two semantic extraction test strings so `jsonEncode` receives valid Dart maps.
+- Commits: service `7d059ac1304baac481277a073f00607daec0bc3f`; test `be0018b4f3f87e78abf1573905b048ed90e8410e`.
+- The user's analyzer output is evidence of the pre-fix state only. `flutter analyze` and tests were NOT run by this assistant; fixes are NOT VALIDATED until the user reruns analysis.
+
+---
+
 ## 2026-10-17 — Main-only implementation kickoff (NOT VALIDATED)
 
 - Made the main-only/no-new-branch rule explicitly highest priority in `MYAGENT_PROJECT_RULES.md` and surfaced it in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
