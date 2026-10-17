@@ -1,3 +1,9 @@
+## 2026-10-17 — Workspace lifecycle mutation-site review (SOURCE-ONLY; NOT VALIDATED)
+
+Reviewed `backend/agent/workspace.py` and `backend/agent/filesystem.py` directly. Confirmed `WorkspaceManager` creates default/config/project directories, writes `workspace.json` and `.myagent/project.json` directly, and deletes project roots with `shutil.rmtree`. `FileSystemManager` publishes only absent targets, deletes files/directories, and moves files with a fallback check/rename race; it does not provide content-based atomic CAS. This is additional concrete evidence that the file manager is not a complete Workspace writer boundary. Repository-wide inventory remains incomplete. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace writer caller-chain review (SOURCE-ONLY; NOT VALIDATED)
 
 Static inspection confirmed `ActionExecutor` dispatches through `ActionRegistry`; `CommandAction` invokes `CommandExecutor`; `ProcessAction` allows `flutter`/`dart` and invokes `ProcessManager`. These caller paths do not establish a complete mutation inventory and do not prove subprocesses cannot mutate Workspace files outside `FileSystemManager`. Registry wiring and remaining direct filesystem/subprocess call sites are still open. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. No PASS claim; ADR-049 remains BLOCKED / NOT ACCEPTED.
