@@ -1245,3 +1245,6 @@ Header width handling, parent-directory test selection, batched viewport-verifie
 ## 2026-10-17 — Desktop validation feedback and follow-up (NOT VALIDATED)
 
 User ran formatter, the targeted TaskService/Workspace Explorer tests, and `flutter analyze`. The targeted tests reported one failure because the parent-navigation view contains the directory name in both the header and list row; analyze reported 61 issues. The test assertion was corrected in commit `45b952d8895de258eb72ec48a4f6c92497088002`, but the correction has not yet been rerun. No PASS is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+## 2026-10-17 — Desktop targeted validation result
+
+User-local rerun passed all 37 tests across `test/services/task_service_test.dart` and `test/screens/workspace_explorer_test.dart`. The parent-navigation assertion failure is resolved. `flutter analyze` still reports 60 issues (infos/warnings), including two actionable diagnostics in `workspace_explorer.dart`; analyzer is not clean. This is targeted test evidence only, not full Desktop or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
