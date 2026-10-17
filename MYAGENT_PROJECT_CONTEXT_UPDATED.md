@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace visibility idle polling backoff (IMPLEMENTED; NOT VALIDATED)
+
+Workspace Visibility polling now uses one-shot scheduling instead of a fixed periodic timer. Empty/no-pending challenge results back off from 750 ms to a 5-second cap; a pending challenge restores the fast interval. This reduces repeated idle requests and avoids overlapping timer ticks while an async check is still running. A widget regression test was added but has not been run. This does not establish Desktop E2E acceptance or replace Task terminal-state ownership. See `docs/history/VALIDATION_LOG.md`.
+
+Commits: `e20278e3d78e64d4110974af81f10b733005a250`, `2ee69c7144fe1d2e5f80d4093a10a2e17b3c88d7`.
+
+---
+
 ## 2026-10-17 — Desktop task polling cancellation lifecycle (IMPLEMENTED; NOT VALIDATED)
 
 Desktop TaskService now accepts an explicit cancellation token. After Backend confirms task cancellation, the UI signals the token and the polling loop stops scheduling further status requests once any in-flight request settles. Cancellation/timeout/failure outcomes are distinguished in the task snackbar. Regression tests were added for pre-cancelled and in-flight polling cancellation, but tests/analyzer/formatter/Desktop E2E have NOT RUN. This does not resolve all polling ownership or status-contract issues; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
