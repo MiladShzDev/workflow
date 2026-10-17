@@ -73,12 +73,16 @@ class ExecutionEngine:
         if provider_names is not None:
             return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
 
-        # Coding-artifact plans have their own canonical provider path.
-        # Otherwise, resolve local semantic intent before provider execution,
-        # even when a provider is explicitly supplied. A provider may be the
-        # NLU boundary, while a resolved local action (for example create_file)
-        # must still execute through the local ActionProtocol path.
-        coding_plan = None
+        # Identify coding artifacts before local semantic resolution. These
+        # requests have a canonical provider-to-artifact path and must not be
+        # rejected by local file heuristics before the provider can generate
+        # the requested source. Literal-content requests are intentionally
+        # excluded by CodingTaskDecomposer and continue through local NLU.
+        coding_plan = (
+            self.coding_task_decomposer.decompose(task)
+            if capability == "coding"
+            else None
+        )
 
         if (
             coding_plan is None
@@ -195,9 +199,6 @@ class ExecutionEngine:
                     "local action execution failed",
                     capability=capability,
                 )
-
-        if coding_plan is None and capability == "coding":
-            coding_plan = self.coding_task_decomposer.decompose(task)
 
         provider_task = (
             coding_plan.provider_prompt
@@ -500,7 +501,8 @@ class ExecutionEngine:
             semantic = execution_result.get("semantic")
             non_executable_reason = execution_result.get("non_executable_reason")
             explanation_only = (
-                isinstance(semantic, dict)
+                capability != "coding"
+                and isinstance(semantic, dict)
                 and semantic.get("requires_execution") is False
             )
             if explanation_only:
