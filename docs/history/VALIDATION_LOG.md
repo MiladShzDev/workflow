@@ -1,3 +1,12 @@
+## 2026-10-17 — Desktop analyzer syntax corrections — NOT RE-RUN
+
+- Input evidence: user-provided `flutter analyze` output reported a parser error at `desktop/lib/services/webview_bridge_service.dart:1817` and cascading syntax errors at lines 145 and 151 in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Source changes on `main`: escaped the `$` regex end anchor in the interpolated installer script; corrected two JSON-encoding test expressions to use valid Dart map syntax.
+- Commits: `7d059ac1304baac481277a073f00607daec0bc3f`, `be0018b4f3f87e78abf1573905b048ed90e8410e`.
+- Validation: NOT RUN by the assistant. No analyzer or test command was executed. Rerun `flutter analyze` locally to confirm the parser errors are gone; the other infos/warnings are not addressed by this narrow fix.
+
+---
+
 ## 2026-10-17 — Artifact registry secure read-back hardening — NOT RUN
 
 - Scope: `ArtifactManager.register` now performs secure UTF-8 text read-back for known and unknown extensions and checks byte size plus SHA-256 against `FileSystemManager.file_metadata` before registering metadata.
