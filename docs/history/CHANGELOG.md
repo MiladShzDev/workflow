@@ -1,3 +1,11 @@
+## 2026-10-17 — Workspace selection and IDE writer boundary (source-only)
+
+- Confirmed IDE launch can hand a project to Android Studio, whose later file writes bypass FileSystemManager coordination.
+- Workspace API permits active/default Workspace changes; no lifecycle serialization against concurrent publication/deletion was established by static inspection.
+- GitSandbox is limited to observational Git operations in the inspected source. Writer inventory remains bounded; CAS remains BLOCKED / NOT ACCEPTED. No runtime code changed; tests and validation were NOT RUN.
+
+---
+
 ## 2026-10-17 — Computer-use UI mutation bypass detail (source-only)
 
 - Inspected the macOS computer-use adapter: it invokes `osascript` for pointer/keyboard actions and supports application launch/focus/close; the UI receiving typed input can write Workspace files without FileSystemManager coordination.
