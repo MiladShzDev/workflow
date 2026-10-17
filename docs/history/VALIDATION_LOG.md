@@ -1277,3 +1277,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
   - `python -m unittest tests.test_generic_project_execution_composition` — `Ran 7 tests`, `OK`.
 - The routing fixture now supplies the current validated-plan fields and a typed create-file output contract. The composition test supplies the filesystem manager required for secure read-back.
 - Scope: these two modules passed in the user's local virtual environment. This does not validate the full backend suite or unrelated modules.
+
+
+## 2026-10-17 — Phase 23.6.9 production revised-execution acceptance (PASS, user-local)
+
+- Command reported by the user from the `backend` directory: `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance`.
+- Result: `Ran 4 tests in 0.086s`, `OK`.
+- Scope: the four tests in this Phase 23.6.9 production revised-execution acceptance module passed in the user's local macOS virtual environment. This is module-scoped evidence only; it does not establish that the full backend suite passes. No production code was changed in this validation step.
