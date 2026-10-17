@@ -183,7 +183,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Batch25Acceptance'), findsOneWidget);
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Batch25Acceptance'),
+        matching: find.byType(ListTile),
+      ),
+      findsOneWidget,
+    );
     expect(client.requests[2].url.queryParameters, {'path': '.'});
   });
 
