@@ -1,3 +1,9 @@
+## 2026-10-17 — Operating boundary from existing product requirements (BLOCKED / NOT ACCEPTED)
+
+The already-recorded product requirements are broad portability across Linux, Windows, macOS, any filesystem/deployment, while external Workspace editing remains permitted. These requirements do not establish that universal digest-conditioned atomic replacement is feasible. Operating boundary: do not promise universal CAS for arbitrary shared local files; enable existing-target conditional replacement only for a specific target/environment after proving atomic expected-prior-state comparison and publication against the actual competing-writer model. Unknown/unproven targets return `UNSUPPORTED_ATOMIC_CAS`. Keep fail-closed behavior; no hash-then-replace, advisory-lock, staging, or read-back fallback. This is a constraint-derived operating rule, not an accepted universal implementation. The official deployment matrix and per-entry evidence remain required. Runtime unchanged; tests/validation NOT RUN.
+
+---
+
 ## 2026-10-17 — ADR-049 decision gate clarified after mutation-path audit (BLOCKED / NOT ACCEPTED)
 
 The current-source audit confirms that canonical file Actions are not the only possible writers to a Workspace: WorkspaceManager lifecycle/config persistence, `touch`/`mkdir` subprocesses, allowed `flutter`/`dart` processes, IDE/Computer Use GUI paths, and explicitly permitted external editors can change files outside FileSystemManager coordination. A provider-level conditional-write API does not guard direct local writes to the same files; artifact hashing/read-back is not exclusion or CAS.
