@@ -2116,3 +2116,33 @@ Open PRs #298, #302, and #305 remain unresolved and open. Branch-ref deletion is
 No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. No branch ref was deleted and no PR was closed in this pass.
 
 Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Four-step disposition of PR #298 / #302 / #305 (source-only; NOT VALIDATED)
+### Step 1 — Refresh canonical context and live PR metadata
+- Re-read `MYAGENT_PROJECT_RULES.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, this register, `docs/history/CHANGELOG.md`, `docs/protocols/PROVIDER_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`.
+- Live PR state: #298 OPEN / DRAFT, base `main`, head `fix/existing-workspace-task-admission`, 37 changed files, `mergeable=false`; #302 OPEN / DRAFT, base `fix/semantic-admission-verification-operations`, head `fix/adaptive-chatgpt-sse-capture`, 34 changed files, `mergeable=true`; #305 OPEN / DRAFT, base `main`, head `fix/provider-capability-alias-routing-2026-10-15`, 65 changed files, `mergeable=false`. These are metadata only, not validation.
+- #302 is stacked (#298 → #300 → #302). Its main-vs-head commit count includes ancestor history and must not be treated as its incremental scope.
+
+### Step 2 — Static capability comparison against current main
+| PR | Disposition of unique capability | Remaining blocker |
+|---|---|---|
+| #298 existing-workspace task admission | Partially transferred; keep open | End-to-end existing-workspace request must create both expected files with exact secure Workspace read-back and UI visibility; no false success. Resolve merge conflicts and reconcile remaining diff file-by-file. |
+| #302 bounded SSE / semantic fallback | Narrow pieces already in main; keep open | Do not accept proposed 4 MiB/adaptive 1–8 MiB budget over main's 1 MiB cap without request-correlated evidence. Active-provider cancellation, request freshness/correlation, stale-generation rejection and failure-path acceptance remain unproven. Resolve stacked dependency in order. |
+| #305 provider routing / artifact generation | Routing and text-format foundations exist on main; keep open | Ownership- and expected-prior-state-safe Workspace publication/reconciliation and ArtifactManager registration only after exact secure read-back remain incomplete. Preserve shared FileSystemManager / ActionExecutor identity and fail-closed binary behavior. |
+
+No wholesale merge or additional runtime hunk was accepted in this pass. Current provider contract explicitly says read-back is not transactional and the production provider-task path is not automatically wired to ArtifactManager after verified read-back.
+
+### Step 3 — Acceptance evidence gate
+For #298: locally run the focused backend regression suite listed in the PR and relevant backend suite; then perform real macOS Desktop E2E against an existing workspace. Record exact commands/results, file paths, exact expected/read-back contents, Workspace UI visibility without restart, and failure behavior in `docs/history/VALIDATION_LOG.md`.
+
+For #302: locally run focused Flutter tests, formatter/analyzer and real macOS Desktop E2E, including incomplete stream, stale baseline, fresh valid semantic response, pre-activation cancellation and cancellation during active provider work. Preserve the 1 MiB cap and ADR-048 bounded terminal fallback unless separately justified by correlated evidence. Diagnostics must not expose prompt/response body.
+
+For #305: locally run focused backend tests and compile checks listed in the PR, focused Desktop bridge test and analyzer, then real macOS Desktop E2E. Demonstrate extension-aware output, rejection of explanation/refusal as artifact, exact content/byte-size/SHA-256 read-back, registration-after-read-back ordering, and concurrency/foreign-owner/read-back/registration failure safety.
+
+### Step 4 — Live disposition and next action
+- Posted a concrete disposition/acceptance-gate comment on each PR: #298 comment 6230638018; #302 comment 6230638328; #305 comment 6230638827.
+- **All three remain OPEN / DRAFT / unresolved.** None is safe to close or merge based on current source-only evidence. Closure can be reconsidered only after the unique capability is either safely transferred and documented as incomplete/superseded, or deliberately rejected with rationale, and the appropriate acceptance evidence is recorded. Closing is not a substitute for merge or branch deletion.
+- First implementation dependency on main remains P0: ownership- and expected-prior-state-safe Workspace publication/reconciliation; then exact secure read-back and ArtifactManager registration through the existing boundary; then PR #298 Desktop acceptance and PR #302 active-provider lifecycle evidence.
+
+Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E: NOT RUN (project constraint). No PR was closed and no branch ref was deleted. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
