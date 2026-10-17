@@ -3092,7 +3092,7 @@ JSON.stringify({
                   patch.containsKey('o'),
             ));
     if (isNestedPatchBatch) {
-      for (final patch in patchValue as List) {
+      for (final patch in patchValue) {
         _appendChatGPTAssistantResponseStrings(patch, output);
       }
       return;
@@ -3264,7 +3264,7 @@ JSON.stringify({
                     patch.containsKey('o'),
               ));
       if (isNestedPatchBatch) {
-        for (final patch in patchValue as List) {
+        for (final patch in patchValue) {
           _appendSemanticStrings(patch, output);
         }
         return;
