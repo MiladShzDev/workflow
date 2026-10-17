@@ -1,3 +1,11 @@
+## 2026-10-17 — ADR-049 operating boundary clarified
+
+- Converted existing product constraints (Linux/Windows/macOS, arbitrary filesystem/deployment, external editing permitted) into a fail-closed operating rule: do not claim universal CAS; only enable existing-target replacement for proven target/environment semantics against all relevant writers.
+- Unknown/unproven targets remain `UNSUPPORTED_ATOMIC_CAS`; no hash-then-replace, advisory-lock, staging, or read-back fallback.
+- Documentation only. Runtime code unchanged; tests and validation NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — ADR-049 CAS guarantee-boundary gate clarified
 
 Recorded that canonical Action execution does not provide exclusive physical write authority over Workspace because lifecycle/config persistence, subprocesses, Flutter/Dart, IDE/Computer Use and external editors can bypass FileSystemManager coordination. Issue #311 now requires an explicit product-owner decision between mediated authoritative storage and unrestricted direct edits to the same local target. Existing-target replacement remains fail-closed; no runtime change or validation PASS is claimed.
