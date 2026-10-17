@@ -1,3 +1,11 @@
+## 2026-10-17 — Filesystem management tests aligned with fail-closed publication (NOT VALIDATED)
+
+The filesystem management regression tests now assert that `write_text` rejects existing targets without mutating contents or mode, and exercise fsync-failure cleanup against an absent target. Production behavior is unchanged. User-reported pre-change targeted run failed because the old test expected overwrite; post-change local validation is pending and no PASS is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+Commits: test `100609ceb059460c342a37447dd3a3f726df5ebf`; validation log `4ab02159c1d7e61c5ad405beafc5bd417fdcffb2`; changelog `56db9b73e40dc9f462be3fde18b4a8b928301bd1`.
+
+---
+
 ## 2026-10-17 — ADR-049 initial capability matrix recorded (NOT VALIDATED)
 
 A conservative enablement matrix now lists Linux, Windows, macOS and local, network/shared, virtualized/container, and unclassified storage as **unverified** for digest-conditioned replacement. This is not a claim of inherent impossibility; it means no row is enabled until exact-environment atomic CAS semantics and competing-writer behavior are proven. External direct editing remains permitted. Existing-target replacement must return `UNSUPPORTED_ATOMIC_CAS` on unverified targets. New-file no-replace is separate. Runtime unchanged; tests and runtime validation NOT RUN.
