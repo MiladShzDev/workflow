@@ -334,7 +334,7 @@ class ProviderProjectPlanningAdapter:
             payload["correction"] = {
                 "previous_response_rejected_because": correction_feedback[:120],
                 "instruction": (
-                    "This is one bounded repair attempt. Return a fresh, complete "
+                    "This is one bounded repair attempt. Return a fresh complete response: "
                     "JSON object matching required_shape, with schema_version as "
                     "the string \"1\" and every required field. No Markdown, "
                     "commentary, or execution claims."
