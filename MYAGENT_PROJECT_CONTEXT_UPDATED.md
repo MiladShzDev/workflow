@@ -2876,3 +2876,8 @@ User-local evidence: from `backend`, `python -m unittest tests.test_phase23_6_9_
 ## 2026-10-17 — Combined production execution lifecycle acceptance (PASS)
 
 User-local evidence from `backend`: `python -m unittest tests.test_project_execution_application tests.test_phase23_6_9_production_revised_execution_acceptance` passed 21 tests in 0.537s (`OK`). This jointly validates the project execution application module and Phase 23.6.9 revised-execution acceptance module only; it does not establish full backend-suite success. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Project execution test discovery (PASS)
+
+User-local evidence from `backend`: `python -m unittest discover -s tests -p 'test_project_execution*'` passed 81 tests in 0.566s (`OK`). This covers the test files matching `test_project_execution*`, not the entire backend suite. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
