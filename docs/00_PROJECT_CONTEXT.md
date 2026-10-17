@@ -1,3 +1,8 @@
+## 2026-10-17 — CAS feasibility: writer-boundary audit remains blocking
+
+The latest bounded source audit confirms canonical file Actions use FileSystemManager, but Workspace lifecycle/configuration, `touch`/`mkdir` commands, Flutter/Dart child processes, and IDE/Computer Use GUI editing can write outside that boundary. Artifact read-back is not concurrency control. See ADR-049 and Validation Log. Existing-target replacement remains fail-closed; no runtime change or validation PASS is claimed. Next gate: define whether expected-state CAS is guaranteed only for a separately managed/mediated target or is required despite arbitrary direct external edits; the latter cannot be guaranteed by the current architecture.
+
+---
 ## 2026-10-17 — Backend platform evidence review (BLOCKED / NOT ACCEPTED)
 
 Repository CI config currently identifies Ubuntu 22.04 / Python 3.12 for backend CI and macOS 14 for desktop CI; these are CI runners, not a declared production backend support matrix. No inspected deployment/container configuration or specialized conditional replacement dependency establishes the supported Workspace filesystem set. No runtime code changed. Existing-file replacement remains fail-closed pending an explicit deployment OS/filesystem matrix and proven per-target conditional semantics, or an approved architecture controlling all writers. Static review only; tests and runtime validation NOT RUN.
