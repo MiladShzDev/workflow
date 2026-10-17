@@ -2786,3 +2786,8 @@ The source review found that a portable adapter could standardize provider selec
 **Decision:** do not add a nominal adapter or enable replacement without a real provider. Existing-target replacement remains fail-closed. A future provider must identify the actual storage backend and prove linearizable expected-digest comparison and publication against non-cooperating writers, plus target identity, crash/durability and failure semantics. Any unknown/unverified backend must return unsupported. The owner's universal portability target remains recorded; it cannot be interpreted as universal availability of every mutation capability.
 
 No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Conditional object-storage provider research (RESEARCH ONLY; NOT VALIDATED)
+
+Reviewed official conditional-write documentation for S3, Google Cloud Storage, and Azure Blob Storage. These APIs provide conditional mutations within the service boundary, but do not protect local files changed directly by external editors or establish CAS across arbitrary filesystems/deployments. No runtime adapter was added; an interface alone cannot create atomic CAS. Existing-target replacement remains fail-closed; unknown backends must report `UNSUPPORTED_ATOMIC_CAS`. No tests or runtime validation were run. ADR-049 remains BLOCKED / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
