@@ -165,6 +165,8 @@ class ArtifactManager:
         # registration could otherwise admit an unreadable or changing file.
         try:
             observed = self._filesystem.read_file(relative_path)
+        except IsADirectoryError as exc:
+            raise ValueError("artifact path must reference a file, not a directory") from exc
         except UnicodeDecodeError as exc:
             raise ValueError(
                 "artifact registration requires valid UTF-8 text read-back"
