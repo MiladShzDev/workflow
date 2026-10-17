@@ -1,3 +1,10 @@
+## 2026-10-17 — Workspace replacement writer-path audit (NOT ACCEPTED)
+
+- Confirmed from current source that command/process actions can mutate Workspace outside `FileSystemManager`, so a local coordinator lock alone cannot guarantee no overwrite of foreign/concurrent changes.
+- ADR-049 now requires either a genuine atomic conditional primitive with OS/filesystem support evidence or an architecture that contains every writer. Existing-file replacement stays fail-closed. No tests or other validation were run.
+
+---
+
 ## 2026-10-17 — Workspace expected-state replacement gate (NOT ACCEPTED)
 
 - Documented why ordinary check-then-replace cannot safely implement expected-prior-state compare-and-swap against concurrent/foreign writers.
