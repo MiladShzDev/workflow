@@ -1609,3 +1609,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 
 - User validation exposed a compile error in the latest Workspace Explorer guard: `ScrollContext.mounted` is not defined. Replaced it with the owning State lifecycle check plus the active-request predicate before reading the storage context.
 - Fix commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Local re-validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Desktop targeted validation
+
+- User-local targeted Flutter tests passed: all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart`.
+- `flutter analyze` completed with 54 info/warning findings and no errors; two unnecessary-cast warnings remain. Analyzer is not clean, and full Desktop/E2E acceptance is not established.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
