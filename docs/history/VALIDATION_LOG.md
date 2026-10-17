@@ -1,3 +1,14 @@
+## 2026-10-17 — Workspace CAS platform evidence review
+
+- Activity: static inspection of repository metadata and CI configurations only.
+- Evidence: `.github/workflows/backend-ci.yml` declares Ubuntu 22.04 / Python 3.12 for backend CI; `.github/workflows/desktop-ci.yml` declares macOS 14 for desktop CI. Neither establishes production backend support or Workspace filesystem semantics.
+- Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+- Runtime validation: NOT RUN.
+- Result: no acceptance evidence for a portable or per-platform atomic content-CAS primitive; existing-target replacement remains fail-closed.
+- Status: BLOCKED / NEEDS EVIDENCE / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED) — DOCUMENTATION / API-SEMANTICS REVIEW ONLY
 
 - Inspected current ADR-049, Workspace filesystem implementation, project architecture context, backend dependency metadata, and Desktop Flutter manifest. No authoritative backend OS/filesystem support matrix was found.
