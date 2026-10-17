@@ -2925,3 +2925,7 @@ User-local validation passed for the 12-module regression command covering natur
 ## 2026-10-17 — Coding execution regression and full backend suite (PASS)
 
 User-local validation on macOS / Python 3.14.6 passed all three focused coding-routing/completion regression tests (`Ran 3 tests in 0.005s`, `OK`) and the full discovered backend unittest suite: `python -m unittest discover -s tests -p "test*.py"` — `Ran 1606 tests in 6.262s`, `OK (skipped=4)`. Commit `268a2999aa374d938686efc3e471a7d46903e069` distinguishes genuine coding-artifact requests from legacy coding-capability explanation-only requests. The discovered backend unittest suite is PASS; formatter, analyzer, linter, build, Desktop E2E and other platform environments were not validated here. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
+
+Current main includes flexible header sizing, a corrected parent-directory widget assertion, batched visibility evidence for rows confirmed to intersect the viewport, and a production-visible Task terminal-status predicate. Local Flutter validation and real Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. Details are recorded in docs/00_PROJECT_CONTEXT.md and docs/history/VALIDATION_LOG.md.
