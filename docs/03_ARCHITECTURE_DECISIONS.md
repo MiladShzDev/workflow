@@ -1,3 +1,13 @@
+## 2026-10-17 — External Workspace editing explicitly remains permitted (ADR-049; BLOCKED / NOT ACCEPTED)
+
+**Product decision supplied by the user:** external editing must remain permitted. This includes treating IDE/editor/terminal/sync-client writes as potentially concurrent with Agent operations; do not rely on a policy that excludes those writers or on an exclusive Workspace ownership/broker model that requires denying their write access.
+
+**Consequence for ADR-049:** the exclusive-ownership/isolation branch is not an acceptable substitute if it would prohibit external editing. The viable path is a genuinely atomic expected-prior-state conditional replacement primitive for every officially supported backend OS + filesystem + mount/deployment combination, with documented race, identity, durability, and failure semantics. A preflight hash followed by ordinary replace, process-local/advisory locks, staging, and post-write read-back are insufficient against concurrent external writers.
+
+**Remaining blocker:** the supported backend deployment matrix and a proven primitive for every supported combination are still unspecified/unproven. Therefore existing-target replacement remains fail-closed; no runtime code changed; tests and runtime validation NOT RUN. This records the user's product constraint, not an implementation acceptance.
+
+---
+
 ## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY; ADR-049)
 
 Further bounded source review of `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py` confirms the macOS adapter uses `osascript` for pointer/keyboard input and supports application launch/focus/close. The RUN_PROCESS route validates cwd within Workspace and restricts executable names to `flutter`/`dart`, but these controls do not stop the GUI application receiving input or child processes from writing Workspace files outside FileSystemManager coordination. This adds a concrete GUI-mediated writer path; it does not establish an exhaustive mutation inventory or an enforceable all-writer boundary. Existing-file replacement remains fail-closed. No runtime code changed; tests/validation NOT RUN.
