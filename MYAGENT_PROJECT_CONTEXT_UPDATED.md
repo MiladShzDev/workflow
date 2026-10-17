@@ -1,3 +1,11 @@
+## 2026-10-17 — Project execution application recovery validation (PASS; module scope)
+
+User-local validation passed for the output-contract boundary test (`Ran 1 test`, `OK`) and `tests.test_project_execution_application` (`Ran 17 tests in 0.451s`, `OK`). The verifier logger fix restores artifact verification after authoritative recovery; crash recovery completes without duplicate execution, absent effects follow the existing retry policy, and ambiguous effects remain fail-closed. This validates only this module, not the full backend suite. See `docs/history/VALIDATION_LOG.md` and `docs/00_PROJECT_CONTEXT.md`.
+
+Relevant commits: `0331e18eab03af65f8c1557399243d66d4ec92ff`, `b0e502cf7824cf5bd7b0e8572f4ad898c63f7c77`.
+
+---
+
 ## 2026-10-17 — Coding routing test fixture aligned to current TaskRouter (NOT VALIDATED)
 
 The failing coding-artifact routing test in the uploaded full-suite log used a partially constructed `ExecutionEngine` without the current `provider_registry`/TaskRouter dependencies and asserted the legacy router. The test fixture now models the current routing path; production code is unchanged. Local validation is pending. See `docs/history/VALIDATION_LOG.md`.
