@@ -1,3 +1,9 @@
+## 2026-10-17 — Write action expected-state forwarding (INCOMPLETE / NOT VALIDATED)
+
+`WriteFileAction.execute` now passes `expected_prior_sha256` from the canonical `ActionRequest` into `FileSystemManager.write_text`, completing propagation across ActionProtocol → ActionValidator → ActionExecutor → registered write handler → Workspace filesystem boundary. The filesystem still deliberately rejects replacement of existing files, including when the digest matches, because portable atomic compare-and-swap and ownership-aware reconciliation are not implemented. No tests or other validation were run; status remains TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`. All changes are directly on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Expected-prior-state contract propagation (INCOMPLETE / NOT VALIDATED)
 
 `ActionProtocol` now permits `expected_prior_sha256` on canonical `write_file`, `ActionValidator` validates its syntax, and `TaskOutputContract` requires and propagates the digest for replace/update modes while create mode represents an absent-target expectation. Regression tests were updated/added but NOT RUN.
