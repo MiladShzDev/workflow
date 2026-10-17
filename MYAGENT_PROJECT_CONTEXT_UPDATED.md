@@ -1,3 +1,9 @@
+## 2026-10-17 — Backend target platform evidence addendum (BLOCKED / NOT ACCEPTED)
+
+Inspected `.github/workflows/backend-ci.yml` (Ubuntu 22.04 / Python 3.12 backend CI), `.github/workflows/desktop-ci.yml` (macOS 14 desktop CI), `desktop/pubspec.yaml`, and `backend/requirements.txt`. CI runners do not establish production backend OS support or filesystem/mount guarantees; no authoritative deployment matrix or purpose-built conditional replacement dependency was identified in the inspected repository evidence. This does not prove no specialized CAS mechanism exists, but option 1 remains unproven for the product's actual target environments. Existing-file replacement remains fail-closed. Static source/documentation review only; tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E NOT RUN. Direct work on `main`; no branch created.
+
+---
+
 ## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
 
 Reviewed the documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` contracts. The reviewed APIs provide no documented atomic “replace only if current bytes match expected SHA-256” operation. The repository does not declare a backend OS/filesystem support matrix, so there is no evidence-based platform scope for implementing option 1 yet. No runtime code changed; existing-file replacement remains fail-closed. Next: define the supported backend platform/filesystem matrix and establish an appropriate primitive for each target, or approve an architecture that contains every writer. Sources and details are recorded in ADR-049 and the Migration Register. No tests or runtime validation were run; work remains on `main`, no branch created.
