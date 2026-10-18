@@ -1,3 +1,13 @@
+## 2026-10-18 — Desktop planning transport source audit (ROOT CAUSE NOT YET PROVEN)
+
+- Audited `desktop/lib/services/webview_bridge_service.dart` and its regression tests on `main`. The production path already emits metadata-only `CHATGPT SSE CAPTURE DIAGNOSTICS`, `CHATGPT PLANNING SSE DIAGNOSTICS`, `CHATGPT PLANNING RAW ROUTING`, and `CHATGPT PLANNING CANDIDATE DIAGNOSTICS` for planning captures. It deliberately avoids logging provider response contents.
+- Existing reconstruction replays nested ChatGPT patch batches, honors content-path `replace` events by clearing prior fragments, and rejects unacceptable planning responses before returning them. Existing tests cover patch batches, replacement semantics, and split JSON fragments. Therefore, the last E2E summary (`json_parseable=false`, `starts_with_json_object=false`) alone is insufficient evidence to justify changing extraction or loosening the planning contract.
+- The Desktop excerpt does not establish whether the 13,314-character candidate is a genuinely non-JSON provider answer, an unintended combination of multiple assistant content messages, or a reconstruction defect. The paired Backend normalization/API failure is also absent. No production code was changed in this audit.
+- Next required evidence remains the correlated Backend log for request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`, including the allowlisted `error_code` and API failure category; pair it with the Desktop `CHATGPT PLANNING SSE DIAGNOSTICS` event metadata from that same attempt. Use those records to choose a narrow regression and fix. Do not log raw provider output or bypass the plan-first gate.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; no real plan persistence, review-required stop, or explicit Resume Build acceptance is evidenced.
+
+---
+
 ## 2026-10-18 — Real macOS Desktop E2E retest FAILED before plan review
 
 - Developer reran `flutter run -d macos` and sent request `c98b56b3-c152-4df3-b9b3-ff3458f8e691` for generic `PROJECT` admission.
