@@ -2968,3 +2968,10 @@ Canonical documents:
 - `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` — normative plan-first, review/resume, routing, idempotency and acceptance contract.
 
 **Important status boundary:** these commits record the target contract only. The source-to-contract gap audit and implementation work are still pending; this is not evidence that the runtime already follows the desired behavior. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop/provider E2E evidence is recorded. The implementation sequence is: source audit and gap matrix → durable schemas/state transitions → plan-only materialization → Desktop review gate → explicit dependency-aware Resume Build → capability-aware routing → independent artifact/state/UI verification → regression and real Desktop acceptance.
+
+
+## 2026-10-18 — Plan-first Project Creation implementation checkpoint (SOURCE IMPLEMENTED; NOT VALIDATED)
+
+The generic provider-backed natural-language PROJECT path now has a plan-review barrier: after initialization, the validated plan and review files are materialized under the configured project Workspace and the request ends at `planning_review_required`; implementation execution is delegated only after explicit Resume Build. The project control plane and `.myagent/state/project-lifecycle.json` persist lifecycle, and the Project API/Desktop expose plan phases, batches, tasks, dependencies and execution state. Resume validates review files against the canonical plan and delegates to the existing ProjectExecutionApplication; no parallel executor was added.
+
+Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md`. New tests exist but tests/format/analyze/Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. This is not acceptance evidence.
