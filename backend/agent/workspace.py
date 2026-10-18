@@ -460,6 +460,16 @@ class WorkspaceManager:
             lambda value: f"- {value}",
         )
 
+        # Validate every existing plan target before creating implementation roots
+        # or publishing any new plan file.
+        for path, content in files.items():
+            if path.is_symlink():
+                raise ValueError("Project plan file cannot be a symlink")
+            if path.exists() and (
+                not path.is_file() or path.read_text(encoding="utf-8") != content
+            ):
+                raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
+
         written: dict[str, str] = {}
 
         def slug(value: str) -> str:
