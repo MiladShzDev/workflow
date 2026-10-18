@@ -112,7 +112,7 @@ async def get_project(project_id: str):
             if execution_state is not None else None
         ),
         "provider_history": control_plane.get("provider_history", []),
-        "decisions": control_plane.get("routing_requirements", []),
+        "decisions": control_plane.get("routing_decisions", []),
         "activity": control_plane.get("history", []),
     }
 
