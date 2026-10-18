@@ -28,7 +28,7 @@ class WebViewBridgeService {
   @visibleForTesting
   static const int chatGPTNetworkPayloadChunkSize = 12 * 1024;
   @visibleForTesting
-  static const int chatGPTSseCaptureByteLimit = 1024 * 1024;
+  static const int chatGPTSseCaptureByteLimit = 4 * 1024 * 1024;
   @visibleForTesting
   static const int chatGPTBodyTextPayloadLimit = 24 * 1024;
 
