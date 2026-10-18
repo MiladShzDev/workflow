@@ -1626,3 +1626,9 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - User-reported targeted Flutter tests passed all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart` after the redundant-cast cleanup.
 - `flutter analyze` reports 52 info-level diagnostics, with no errors or warnings shown in the supplied output; the analyzer is still not clean. This is a reduction from 54 findings.
 - Full Desktop test-suite, build/format checks, and real Desktop E2E acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-18 — Desktop SSE capture cap regression fixed
+
+- Restored the ChatGPT SSE capture byte limit from 4 MiB to the contract's 1 MiB in `desktop/lib/services/webview_bridge_service.dart` (commit `c74b757f721a8a49f9c3916508c3200f2766c17a`).
+- User-local targeted Flutter validation passed all 80 tests across task service, Workspace Explorer, and semantic extraction/bridge payload bounds. `flutter analyze` reports 35 infos and no errors/warnings in the supplied output; analyzer remains non-clean.
+- Real Desktop E2E remains outstanding; Phase 25.7 remains OPEN / NOT ACCEPTED.
