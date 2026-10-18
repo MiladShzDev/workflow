@@ -4,6 +4,7 @@
 - Emit bounded, metadata-only event/patch summaries for semantic_admission as well as planning. Provider text, patch values, status values and credentials are not included.
 - When a completed semantic-admission stream has no extractable response, report a terminal extraction failure to the observer instead of silently waiting for the generic response timeout. The existing bounded fresh-DOM fallback and fail-closed semantic validation remain in force.
 - Added regression tests for semantic-vs-response extractor diagnostics and metadata-only semantic patch summaries. Tests were not run in this session; no PASS is claimed.
+- Commits on main: implementation/diagnostics `f66ad433fd2c933fc2a0df10bbb16c454ca10e7c`, tests `433448176ba67a2de72c48ab1ca509d4e5f6f701`, docs `fc76a24705ca4199820ba6ebaf812504b5002f05`, `0e39f3fd081f6e9e8de45c096d9fc078d07b96c4`, `40ad39ac1e5ee6d33d860d613c8bf923f86b8af3`; follow-ups `3b8fd5e18a143fa1e210bbdc91541bff4871bc51`, `f03e31653649ce5aad5e15071d01250551f29c03`, and fixture correction `f2f099084f2b74aa352f41bf9ca70684ec211d5b`.
 - Phase 25.7 remains OPEN / NOT ACCEPTED pending local Flutter validation and the real Desktop plan-review-Resume Build E2E.
 
 ---
