@@ -569,6 +569,7 @@ class TaskRunner:
                     request_id=request_id,
                     progress_callback=report_resume_progress,
                     routing_requirements=validated.routing_requirements,
+                    execution_model=validated.execution_model,
                 )
                 state = execution.execution.state
                 execution_status = state.status.value
