@@ -152,7 +152,7 @@ async def cancel_task(request_id: str):
             "message": "Task not found",
         }
 
-    if result["status"] in {"completed", "failed", "cancelled"}:
+    if result["status"] in runner.request_manager.TERMINAL_STATUSES:
         return {
             "success": False,
             "request": result,
