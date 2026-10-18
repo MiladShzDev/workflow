@@ -61,6 +61,7 @@ from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_manager import ProjectManager
+from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
 from agent.project.project_revision_target_resolution_composition import ProjectRevisionTargetResolutionComposition
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
@@ -288,6 +289,10 @@ class AgentContainer:
             ProjectVerificationIntegrator(),
         )
         self.project_manager = ProjectManager()
+        self.project_control_plane_materializer = ProjectControlPlaneMaterializer(
+            self.project_manager,
+            self.workspace_manager,
+        )
         self.project_bootstrap_integrator = ProjectBootstrapIntegrator(
             self.workspace_manager,
             self.project_manager,
