@@ -1,5 +1,15 @@
 ## 2026-10-18 — Semantic SSE focused Flutter tests (USER-RUN; PASS)
 
+## 2026-10-18 — ChatGPT semantic SSE premature terminal detection (FIX IMPLEMENTED; VALIDATION PENDING)
+
+- User-provided Desktop E2E log showed a complete 1,298-character SSE capture, no `[DONE]` marker, zero semantic extraction, and only three data events; structural diagnostics identified the final event as an `add` patch whose message author was `system`.
+- Root cause in the WebView-side terminal detector: recursive inspection treated any nested `status=finished_successfully` or `end_turn=true` as completion, including a non-assistant message envelope. The cloned response reader could therefore cancel before the assistant response deltas arrived.
+- Updated both the JavaScript capture detector and Dart terminal detector to accept bare terminal metadata only on an `assistant` message. Explicit `/message/status` and `/message/end_turn` patch records and `[DONE]` remain supported.
+- Added regression tests proving a terminal-looking system message does not complete the stream and an assistant message does.
+- Commits: `d40d06661c03e0f6d3ca7ff3892a393f2671a601` (runtime), `9a97dd6b32834d5a859bab47b067b76b3356f142` (tests).
+- Assistant has NOT run Flutter tests or live Desktop E2E in this environment. Re-run the focused test and then real macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
 - User ran `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` from `desktop/`: all 49 tests passed.
 - User also ran `dart format --output=none --set-exit-if-changed` on the implementation and test file. It reported both files as changed, which means formatting is still needed; because `--output=none` was used, this command did not write formatting changes.
 - Next local step: run `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the focused test and review `git diff`.
