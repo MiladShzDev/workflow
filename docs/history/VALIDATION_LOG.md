@@ -1,3 +1,13 @@
+## 2026-10-18 — Real Desktop E2E provider-planning failure triage (DIAGNOSTICS IMPLEMENTED; NOT VALIDATED)
+
+- User-provided macOS Desktop/backend log shows the real unprefixed PROJECT request `23a1b1a7-f688-47e4-a6a7-e2bcd0c69be4` reached provider planning, failed normalization twice, and never reached `planning_review_required` or Resume Build. The log intentionally omitted the validator reason, so the exact provider-response defect cannot yet be established from this evidence.
+- Added stable, privacy-safe `error_code` categories to provider-planning normalization rejection logs; raw provider output, request IDs, and arbitrary exception text remain excluded. Added a regression assertion for the missing-required-fields category.
+- Commits: implementation `08e0234b9379ba31fd819afd05dbfde80d3c52d4`; test `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`.
+- Tests and real Desktop E2E have NOT been rerun after this change. This is not a validation PASS. Next: run the focused provider-planning tests, then repeat the same unprefixed PROJECT request and capture the new `error_code` log. Fix the identified validator/contract mismatch without relaxing validation or bypassing the plan-first stop.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning architecture fallback (USER VALIDATION PASS)
 
 - Developer reran `python -m unittest tests.test_provider_project_planning`: 47 tests, OK.
