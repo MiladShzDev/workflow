@@ -1,3 +1,9 @@
+## 2026-10-18 — Provider planning focused tests PASS; real Desktop retest required
+
+Developer reports `python -m unittest tests.test_provider_project_planning` passes: 47 tests, OK, after correcting the test assertion to expect the observed `unsupported_schema_version` diagnostic category. Validation Log updated in commit `8726ca8f5c168b8d3aafa22eb4598fdaea385157`. This is unit-test evidence only; it does not prove the previous real Desktop PROJECT request is fixed. Repeat the unprefixed generic PROJECT request in the real macOS Desktop and inspect whether provider planning succeeds. On success, verify durable plan/workspace artifacts, review-required stop, and no build before explicit Resume Build. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Real Desktop E2E blocked at provider planning (diagnostics added; retest pending)
 
 The supplied macOS trace for request `23a1b1a7-f688-47e4-a6a7-e2bcd0c69be4` confirms that the unprefixed PROJECT request reached provider planning but normalization failed on both attempts. The trace does not disclose the safe validator category, so the exact mismatch is not yet established. Added privacy-safe allowlisted `error_code` logging and a regression assertion. Commits: `08e0234b9379ba31fd819afd05dbfde80d3c52d4`, `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`. Focused tests and the real Desktop E2E must be rerun before further diagnosis. Phase 25.7 remains OPEN / NOT ACCEPTED; no Workspace artifact, plan-review stop, or Resume Build acceptance is evidenced by this run.
