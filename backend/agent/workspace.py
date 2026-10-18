@@ -460,6 +460,8 @@ class WorkspaceManager:
             lambda value: f"- {value}",
         )
 
+        written: dict[str, str] = {}
+
         def slug(value: str) -> str:
             return "".join(character.lower() if character.isalnum() else "_" for character in value).strip("_")
 
@@ -488,7 +490,6 @@ class WorkspaceManager:
             root_path.mkdir(exist_ok=True)
             written[root_name] = str(root_path)
 
-        written: dict[str, str] = {}
         for path, content in files.items():
             if path.is_symlink():
                 raise ValueError("Project plan file cannot be a symlink")
