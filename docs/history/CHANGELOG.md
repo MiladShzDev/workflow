@@ -1745,3 +1745,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Aligned structured FastAPI architecture test outputs with the declared `fastapi_backend/` implementation root; made the architecture-preservation test actually omit the provider architecture plan.
 - Updated the generic PROJECT admission regression to reflect the existing canonical-goal fallback when no explicit project label is supplied, and isolated the Phase 21 initialization test from the separate provider-plan review materializer by setting `provider_plan=None`.
 - Local targeted tests and full Backend suite remain **NOT VALIDATED** after these edits. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Desktop ChatGPT SSE capture budget alignment (implemented; validation pending)
+
+- Aligned the Dart-side ChatGPT SSE capture budget with the existing 4 MiB bound documented in the page-side fetch observer. Previously the Dart constant was 1 MiB, so large but otherwise valid provider streams failed early with `response_capture_limit`.
+- Kept the capture bounded and retained fail-closed behavior for incomplete streams. Updated focused tests for the 4 MiB threshold.
+- Focused Flutter tests and real Desktop E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
