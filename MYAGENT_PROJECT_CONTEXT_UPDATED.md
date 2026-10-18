@@ -3109,3 +3109,11 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 - Latest user-provided E2E log shows 14,174 captured characters / 12 valid SSE data events, `terminal_marker_seen=true`, `done_marker_count=0`, and zero extracted semantic response characters. The captured tail contains context envelopes rather than a current assistant answer; backend correctly rejected the missing semantic payload and no Workspace plan was persisted.
 - Updated terminal detection so generic `status` / `end_turn` metadata only completes the stream at the event root or direct `message` envelope; explicit terminal patch paths still work when nested in patch batches. Added a regression test for historical context metadata.
 - Commits: source `1611cb791e6678974df5cfb7cef7aaceb34a6d2c`, test `a66d257742ca215afdb12ed4ae9e6e385318d42d`. Flutter test and live Desktop E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — SSE wrapped assistant event regression correction (VALIDATION PENDING)
+
+- User-reported focused Flutter test failure exposed an unreachable condition: the current assistant message is wrapped as `v.message` in a top-level `p: ''`, `o: 'add'` event.
+- The detector now recognizes that explicit event shape, while generic terminal metadata remains restricted to known current-event/message paths; recursive context traversal only recognizes explicit terminal patch paths. SSE line framing handles both LF and CRLF.
+- Source commits: `af5c396387926dda5cec8aab74109a09a2a8c6b2`, `dda347235590ad40a95775905231ba751b22d468`; validation record: `8b85085d26b790a93a24c82eddb12dd917b1b3e3`.
+- Focused Flutter test and real Desktop E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
