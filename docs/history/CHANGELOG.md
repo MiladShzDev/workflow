@@ -1,3 +1,13 @@
+## 2026-10-19 — Desktop semantic SSE extraction diagnostics and terminal failure (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Corrected the SSE capture diagnostic so extractor_response_chars measures the extractor for the active interaction kind. Added separate response-text and semantic-extractor lengths plus a boolean indicating whether a semantic contract candidate was found.
+- Emit bounded, metadata-only event/patch summaries for semantic_admission as well as planning. Provider text, patch values, status values and credentials are not included.
+- When a completed semantic-admission stream has no extractable response, report a terminal extraction failure to the observer instead of silently waiting for the generic response timeout. The existing bounded fresh-DOM fallback and fail-closed semantic validation remain in force.
+- Added regression tests for semantic-vs-response extractor diagnostics and metadata-only semantic patch summaries. Tests were not run in this session; no PASS is claimed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending local Flutter validation and the real Desktop plan-review-Resume Build E2E.
+
+---
+
 ## 2026-10-19 — Project admission accepts verification/report declarations
 
 - Fixed the canonical Project-intent adapter allowlist to accept `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` when they appear as planned operations. The adapter only admits the plan; execution remains controlled by the explicit Resume Build lifecycle.
