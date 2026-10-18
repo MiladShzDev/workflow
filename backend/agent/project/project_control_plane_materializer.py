@@ -34,8 +34,9 @@ class ProjectMaterializationResult:
 class ProjectControlPlaneMaterializer:
     """Persist one validated Project plan through the canonical ProjectManager seam.
 
-    This boundary owns admission persistence only. It never creates a Workspace,
-    executes a Task, routes a provider, or invokes the ProjectExecutionLoop.
+    This boundary owns validated plan persistence and lifecycle state only. It
+    writes into an initialized Workspace, but never creates the Workspace, executes
+    a Task, routes a provider, or invokes the ProjectExecutionLoop.
     """
 
     def __init__(
@@ -171,6 +172,12 @@ class ProjectControlPlaneMaterializer:
             objective=mission["objective"],
             control_plane=payload,
         )
+        if self._workspace_manager is not None:
+            self._workspace_manager.persist_project_lifecycle_state(
+                project_id,
+                project["workspace_id"],
+                status,
+            )
 
     @staticmethod
     def _validate_existing_project_identity(
