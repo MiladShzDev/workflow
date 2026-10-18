@@ -7,6 +7,7 @@ class ProjectPresentationModel {
   final dynamic lifecycle;
   final dynamic verification;
   final dynamic result;
+  final dynamic execution;
   final dynamic revision;
   final dynamic version;
   final List<Map<String, dynamic>> providerHistory;
@@ -23,6 +24,7 @@ class ProjectPresentationModel {
     this.lifecycle,
     this.verification,
     this.result,
+    this.execution,
     this.revision,
     this.version,
     this.providerHistory = const [],
@@ -57,6 +59,7 @@ class ProjectPresentationModel {
       lifecycle: payload['lifecycle'],
       verification: payload['verification'],
       result: payload['result'],
+      execution: payload['execution'],
       revision: payload['revision'],
       version: payload['version'],
       providerHistory: maps(payload['provider_history']),
