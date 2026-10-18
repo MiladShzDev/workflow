@@ -1659,3 +1659,12 @@ Generic provider-backed Project submissions now stop at `planning_review_require
 Regression tests were added for plan-only admission, review-file/lifecycle materialization, response state, Resume Build delegation and API behavior. Python tests, formatter/analyzer, Flutter tests/build and real Desktop/provider E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` and `docs/history/VALIDATION_LOG.md`.
 
 Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b7e830e34626efb6fe5b7f49634d561c47378ebe`, `230a4b001e2adae694beab86285b446a02a380c5`, `6f5feb73d9269bcec5440d8edbe857621b415212`, `f3de2c1bb64a292ab4c45ea695b34948834fd7f6`, `0e66e7e7a7662c03168bf85cefaf4f0c29dffd9f`, `7880bdb657d55d51c6c102dbb67d6f232f7a4a72`, `f24b1cee22ae6da242681c2744d0c4a6cd2976f7`, `12f9457d6dcc7e149c20f048f292a1ac76a28eec`, `2f2058acfa54e534e5bca6c7f065314ceaa0d5da`.
+
+
+## 2026-10-18 — Technology-root enforcement and lifecycle projection follow-up
+
+- Provider planning now validates that source output paths are under a selected technology root and prohibits `.myagent/` targets; the prompt names stable roots for Flutter, FastAPI, frontend/backend, desktop and CLI stacks.
+- Project Workspace materialization creates selected implementation roots and rejects conflicting plan files before publishing new roots/files. Lifecycle and execution state are projected to Desktop with active phase/batch/task and per-task status.
+- Resume Build supports explicitly recoverable states, serializes same-project runs in-process, reconciles review files and only reports success when execution state is verified. Desktop request polling treats `planning_review_required` as terminal.
+- Regression tests were added/updated. No tests, formatter, analyzer, build or real Desktop/provider E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Follow-up commits include `3afc0a356a015d897ecb67e8e24e412d2fa9c97d`, `81391269afe55bf7c80dd3cd67153d27951ee202`, `320dc6f7f7d32c27370d21bac985bb7ec28546e2`, `7eb10f9f3c83cca1174fb5d21010b37ed33342d9`, `76bbc18c79c0a087fbd67a556c731ae1dd13b94c`, `11a7246d39ddf527e2dcaee977a77d179287f3f3`, `8627838804bae61f7479965ff599a90fc809dec9`, `5b488f846d0a2f3ce0cd5157d0ba3ec28b931747`, `6cbaa64984f3a5c1804304b80d65a4de5a5b45f9`.
