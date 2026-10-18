@@ -115,7 +115,8 @@ class ProjectManager:
         project_id = self._validate_project_id(project_id)
 
         return ProjectContext(
-            project_id
+            project_id,
+            storage_path=str(self.base_path),
         ).get_context()
 
     def list_projects(self):
