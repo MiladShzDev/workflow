@@ -1,3 +1,12 @@
+## 2026-10-18 — Planning envelope escaped-text normalization and SSE diagnostics (IMPLEMENTED; VALIDATION PENDING)
+
+- The latest real Desktop trace shows a complete captured stream and a reconstructed 13.8 KB response, but the planning envelope parser cannot extract a valid envelope. The log's prior `at_network_payload_limit` flag was misleading: it compared total capture characters with a separate 64 KiB constant, not the actual 4 MiB capture bound.
+- Planning-envelope extraction now retries escaped-quote normalization only if the original candidate yields no valid envelope. It preserves the required versioned fields and fails closed if multiple valid envelopes are present.
+- SSE diagnostics now report actual UTF-8 `capture_bytes` and the real capture-bound comparison; the misleading `at_network_payload_limit` field was removed.
+- Added focused regression assertions for escaped planning JSON and unambiguous capture diagnostics.
+- Source commit: `541149bef15a07e52e6026d6c553b057b4aa812e`; follow-up source commits: `b564304620c0e7cbec0a15666d3b95aa0f8526d0`, `4c8bc2b2ca600f594042621e6f62ebaec0b219d2`. Test commits: `9983eed6ac6ac94156a8d8726137bc48fe056b2a`, `05f267cebc4eba95a18edc8be2a3cc2df261049a`.
+- Flutter tests, format/analyzer and real Desktop E2E have NOT been run by the assistant. This is a bounded parser/diagnostics correction, not proof that the latest provider response will normalize. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Fail closed for ChatGPT planning DOM/body fallback (IMPLEMENTED; VALIDATION PENDING)
 
 - Planning responses are now sourced only from the correlated network response. The DOM/body-delta fallback remains available for other interaction kinds, but cannot be treated as a completed planning response.
