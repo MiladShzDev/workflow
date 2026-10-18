@@ -1,3 +1,9 @@
+## 2026-10-18 — Desktop planning transport audit (NO PRODUCTION CHANGE)
+
+Audited `desktop/lib/services/webview_bridge_service.dart` and its tests after the latest failed real Desktop E2E. Existing metadata-only diagnostics already report SSE event shapes and planning-candidate validity; existing tests cover nested patch batches, replacement semantics, and split JSON fragments. The observed 13,314-character non-JSON candidate does not establish whether the provider returned non-JSON or the transport reconstruction combined content incorrectly. No production code was changed without correlated Backend rejection evidence. Audit recorded in Validation Log commit `71ca89912c408e996dd828f5f5c2011b03f6e632` and Changelog commit `a1478c447cd3913b22262ca38ce73b2568381804`. Next: correlate Backend `error_code` and API failure category with Desktop `CHATGPT PLANNING SSE DIAGNOSTICS` from request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Real macOS Desktop E2E retest FAILED at planning response boundary
 
 Request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`: semantic admission succeeded, but the completed planning stream produced a 13,314-character extracted response that was not parseable JSON; no planning envelope was extracted and the candidate was not acceptable. The supplied Desktop log does not include backend normalization `error_code` or the corresponding API failure result, so the exact backend rejection remains unconfirmed. No plan persistence, review-required stop, or Resume Build gate acceptance is evidenced. Validation Log updated in commit `66a341317ebc92c5f4525d85acd1a28a999d7506`. Next: correlate backend logs for this request and diagnose the allowlisted validation category before changing behavior. Phase 25.7 remains OPEN / NOT ACCEPTED.
