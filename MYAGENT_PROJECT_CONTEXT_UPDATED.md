@@ -1,3 +1,9 @@
+## 2026-10-18 — Backend validation PASS; Desktop E2E remains open
+
+Developer-local validation now passes after the provider planning architecture fallback fix: `tests.test_provider_project_planning` 47 tests OK; full Backend discovery 1,622 tests OK with 4 skipped; `compileall agent tests` completed successfully. Validation evidence recorded in `docs/history/VALIDATION_LOG.md` (commit `545362d2a50ba30706a9c4a572d10956cd0c31e4`). This does not establish real macOS Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the required Desktop scenario and evidence.
+
+---
+
 ## 2026-10-18 — Provider planning architecture fallback ordering (FIX APPLIED; RETEST PENDING)
 
 The latest local run still reported one provider-planning error and one corresponding full-suite error. Source inspection identified a production ordering defect: implementation-root validation considered only the provider response architecture, while the fallback to the requested architecture was applied afterward. Fixed by resolving the effective architecture before validating output paths, without weakening path enforcement. Commit: `3e5bd2d25eb01f8fe734eba4ffa67ee87811981a`. Local retest is pending; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
