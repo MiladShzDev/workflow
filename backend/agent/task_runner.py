@@ -553,7 +553,6 @@ class TaskRunner:
                 self.project_control_plane_materializer.materialize(validated_plan=validated)
                 self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
                 def report_resume_progress(task_id: str, label: str, active: bool) -> None:
-                    stage_text = f"{task_id} {label}".casefold()
                     is_verification = label.endswith("در حال بررسی نتیجه...") or "project_verification" in task_id.casefold()
                     if active and is_verification:
                         if self.project_control_plane_materializer.lifecycle_status(project_id) == "building":
