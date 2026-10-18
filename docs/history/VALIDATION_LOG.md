@@ -1647,3 +1647,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Updated the WebView-side SSE reader to recognize explicit `[DONE]` and structured terminal message patches (`/message/status = finished_successfully`, `/message/end_turn = true`, or equivalent terminal metadata) while reading the capture-generation response, then cancel the cloned reader and publish the completed stream. JSON traversal is depth-bounded and only `data:` lines are inspected. Incomplete/nonterminal streams still cannot be accepted.
 - Required validation: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the real Desktop PROJECT flow. Confirm planning produces a non-empty, complete versioned plan envelope and that the plan is persisted for review; do not click Resume Build during this planning-only check.
 - Assistant did not run Flutter or Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Typed provider transport boundary (IMPLEMENTED; NOT RUN)
+
+- Added ProviderTransportOutcome, ProviderTransportResult and ProviderTransportError in backend/agent/domain/provider_project_planning.py. The planner adapter rejects typed incomplete/error outcomes, mismatched request IDs and completed results without payload before schema normalization.
+- Added regression cases in backend/tests/test_provider_project_planning.py for completed typed result handling, incomplete outcome without planner correction, and stale request correlation.
+- Transitional limitation: raw provider payloads remain accepted for existing adapters. This does not yet fully enforce the contract across all live providers. Inventory and migrate every adapter before removing compatibility.
+- Tests and static checks have NOT been run by the assistant. This is not a validation PASS. No durable lifecycle or Desktop E2E behavior changed. Phase 25.7 remains OPEN / NOT ACCEPTED.
