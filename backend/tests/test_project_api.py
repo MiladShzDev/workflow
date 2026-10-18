@@ -88,6 +88,46 @@ class ProjectApiTest(unittest.TestCase):
             }],
         )
 
+
+    def test_project_detail_exposes_safe_execution_state_read_error(self):
+        from main import app
+
+        client = TestClient(app)
+        project_record = {
+            "project": {
+                "name": "Example",
+                "workspace_id": "workspace-1",
+                "mission_id": "mission-1",
+                "objective": "Build an example",
+                "workspace_path": "/tmp/example",
+            },
+            "tasks": [],
+            "decisions": [],
+            "files_changed": [],
+            "provider_history": [],
+            "updated_at": "2026-10-18T00:00:00+00:00",
+        }
+        with patch("api.project.project_manager.exists", return_value=True), \
+             patch("api.project.project_manager.get_project", return_value=project_record), \
+             patch(
+                 "api.project.container.workspace_manager.get_project_workspace",
+                 side_effect=ValueError("private execution-state detail"),
+             ):
+            response = client.get("/api/v1/project/project-1")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload["success"])
+        self.assertIsNone(payload["execution"])
+        self.assertEqual(
+            payload["execution_state_error"],
+            {
+                "code": "execution_state_invalid",
+                "reason": "ValueError",
+            },
+        )
+        self.assertNotIn("private execution-state detail", response.text)
+
     def test_project_detail_rejects_invalid_id_without_raising_server_error(self):
         from main import app
 
