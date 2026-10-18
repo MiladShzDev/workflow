@@ -46,6 +46,7 @@ class TaskService {
     'failed',
     'cancelled',
     'intelligence_proposed',
+    'planning_review_required',
     'clarify',
     'rejected',
   };
