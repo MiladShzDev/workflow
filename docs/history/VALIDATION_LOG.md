@@ -1631,3 +1631,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Applied bounded changes to production correction feedback and these regression fixtures/assertions. **No post-change local test command has been run**, so this entry is not a PASS and none of the edits is claimed validated.
 - Required next commands from `backend/`: `python -m unittest tests.test_provider_project_planning`; then `python -m unittest tests.test_application_intent_integration tests.test_phase21_batch21_1_project_mission_initialization`; then `python -m unittest discover -s tests`; then `python -m compileall agent tests` and from repository root `git diff --check`.
 - Phase 25.7 remains OPEN / NOT ACCEPTED pending local test evidence and the real Desktop E2E acceptance contract.
+
+
+## 2026-10-18 — Desktop ChatGPT SSE capture budget alignment (IMPLEMENTED; NOT VALIDATED)
+
+- Increased the bounded ChatGPT conversation SSE capture budget from 1 MiB to 4 MiB to match the existing page-side capture-hook contract/comment. This addresses the observed `response_capture_limit` at 1 MiB without removing the hard bound or allowing truncated streams to be accepted.
+- Updated semantic-extraction tests to assert and exercise the 4 MiB limit, including incomplete-at-cap and completed-at-cap behavior.
+- Validation has **not** been run in this environment. Required local command: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Then reproduce the original Desktop PROJECT request and inspect privacy-safe diagnostics.
+- This is a bounded mitigation, not proof that all provider streams fit within 4 MiB. If the same failure recurs, capture-limit diagnostics must guide further work; do not accept incomplete streams. Phase 25.7 remains OPEN / NOT ACCEPTED.
