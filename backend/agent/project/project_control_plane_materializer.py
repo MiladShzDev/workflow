@@ -14,6 +14,7 @@ from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
 from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.providers.routing import TaskRoutingRequirements
 from agent.project.project_manager import ProjectManager
+from agent.workspace import WorkspaceManager
 
 
 PROJECT_CONTROL_PLANE_SCHEMA_VERSION = 1
@@ -37,10 +38,17 @@ class ProjectControlPlaneMaterializer:
     executes a Task, routes a provider, or invokes the ProjectExecutionLoop.
     """
 
-    def __init__(self, project_manager: ProjectManager) -> None:
+    def __init__(
+        self,
+        project_manager: ProjectManager,
+        workspace_manager: WorkspaceManager | None = None,
+    ) -> None:
         if not isinstance(project_manager, ProjectManager):
             raise TypeError("project_manager must be ProjectManager")
+        if workspace_manager is not None and not isinstance(workspace_manager, WorkspaceManager):
+            raise TypeError("workspace_manager must be WorkspaceManager")
         self._project_manager = project_manager
+        self._workspace_manager = workspace_manager
 
     def load(
         self,
@@ -66,10 +74,15 @@ class ProjectControlPlaneMaterializer:
             validated_plan.plan.project.id,
         )
         if existing is not None:
-            if existing != payload:
+            existing_plan = {key: value for key, value in existing.items() if key != "lifecycle_status"}
+            if existing_plan != payload:
                 raise ProjectMaterializationConflict(
                     "project already has a conflicting durable control-plane plan"
                 )
+            payload = existing
+            self._persist_workspace_files(payload)
+            if self.lifecycle_status(validated_plan.plan.project.id) is None:
+                self.set_lifecycle_status(validated_plan.plan.project.id, "planning_review_required")
             return ProjectMaterializationResult(
                 materialized=self._decode(payload),
                 created=False,
@@ -92,6 +105,66 @@ class ProjectControlPlaneMaterializer:
         return ProjectMaterializationResult(
             materialized=self._decode(payload),
             created=True,
+        )
+
+    def _persist_workspace_files(self, payload: dict[str, Any]) -> None:
+        if self._workspace_manager is None:
+            return
+        project = payload.get("project")
+        if not isinstance(project, dict):
+            raise ProjectMaterializationConflict("project metadata is malformed")
+        plan_payload = {key: value for key, value in payload.items() if key != "lifecycle_status"}
+        self._workspace_manager.persist_project_plan_files(
+            project["id"],
+            project["workspace_id"],
+            plan_payload,
+        )
+
+    def lifecycle_status(self, project_id: str) -> str | None:
+        payload = self._project_manager.load_control_plane(project_id)
+        if payload is None:
+            return None
+        status = payload.get("lifecycle_status")
+        return status if isinstance(status, str) else None
+
+    def set_lifecycle_status(self, project_id: str, status: str) -> None:
+        allowed = {
+            "planning_review_required", "building", "verifying", "completed",
+            "failed", "cancelled", "partial", "recovery_required", "blocked",
+        }
+        if status not in allowed:
+            raise ValueError("project lifecycle status is invalid")
+        payload = self._project_manager.load_control_plane(project_id)
+        if payload is None:
+            raise ProjectMaterializationConflict("project control-plane plan was not found")
+        current = payload.get("lifecycle_status")
+        transitions = {
+            None: {"planning_review_required"},
+            "planning_review_required": {"building", "cancelled"},
+            "building": {"verifying", "completed", "failed", "cancelled", "partial", "recovery_required", "blocked"},
+            "verifying": {"completed", "failed", "partial", "recovery_required"},
+            "recovery_required": {"building", "blocked"},
+            "blocked": {"building", "cancelled"},
+            "partial": {"building", "cancelled"},
+            "failed": {"building", "cancelled"},
+            "cancelled": {"building"},
+            "completed": set(),
+        }
+        if current == status:
+            return
+        if status not in transitions.get(current, set()):
+            raise ProjectMaterializationConflict(
+                f"invalid project lifecycle transition: {current!r} -> {status!r}"
+            )
+        project = payload["project"]
+        mission = payload["mission"]
+        payload["lifecycle_status"] = status
+        self._project_manager.persist_control_plane(
+            project_id,
+            workspace_id=project["workspace_id"],
+            mission_id=mission["id"],
+            objective=mission["objective"],
+            control_plane=payload,
         )
 
     @staticmethod
