@@ -359,10 +359,16 @@ class ProviderProjectPlanningAdapter:
             return index, provider.name
 
         provider = sorted(providers, key=rank)[0]
-        return await provider.send(
+        payload = await provider.send(
             prompt,
             envelope.request_id,
             interaction_kind="planning",
+        )
+        return ProviderTransportResult(
+            request_id=envelope.request_id,
+            outcome=ProviderTransportOutcome.COMPLETED,
+            payload=payload,
+            provider_id=str(provider.name),
         )
 
     @staticmethod
