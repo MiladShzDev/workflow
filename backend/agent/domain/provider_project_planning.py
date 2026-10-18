@@ -96,6 +96,7 @@ class ProviderTransportOutcome(str, Enum):
     TRANSPORT_ERROR = "transport_error"
     INVALID_RESPONSE = "invalid_response"
 
+
 @dataclass(frozen=True, slots=True)
 class ProviderTransportResult:
     """Transport-neutral response envelope correlated to one logical request."""
@@ -124,6 +125,7 @@ class ProviderTransportError(RuntimeError):
     def __init__(self, outcome: ProviderTransportOutcome) -> None:
         self.outcome = outcome
         super().__init__(f"provider transport did not complete: {outcome.value}")
+
 
 class ProviderProjectPlanningTransport(Protocol):
     async def plan(self, *, prompt: str, request_id: str) -> ProviderTransportResult | Any:
@@ -329,6 +331,7 @@ class ProviderProjectPlanningAdapter:
             logger.warning("provider_transport_result_rejected reason=completed_without_payload")
             raise ProviderTransportError(ProviderTransportOutcome.INVALID_RESPONSE)
         return raw.payload
+
     async def _request_provider(
         self,
         envelope: ProviderProjectPlanningRequest,
