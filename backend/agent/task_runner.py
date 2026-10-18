@@ -548,6 +548,9 @@ class TaskRunner:
                     raise ValueError("Durable project plan was not found")
                 if self.project_control_plane_materializer.lifecycle_status(project_id) != "planning_review_required":
                     raise ValueError("Project is no longer awaiting plan review")
+                # Reconcile the reviewable files against the durable validated plan.
+                # User edits must not be silently ignored or executed as unvalidated input.
+                self.project_control_plane_materializer.materialize(validated_plan=validated)
                 self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
                 execution = await self.project_execution_application.run(
                     plan=validated.plan,
