@@ -684,7 +684,7 @@ class WebViewBridgeService {
             'reason=semantic_stream_incomplete '
             'stream_complete=$semanticStreamComplete '
             'network_acceptable=$networkResponseAcceptable '
-            'bytes=' + networkSemanticResponse.length.toString(),
+            'bytes=${networkSemanticResponse.length}',
           );
           continue;
         }
