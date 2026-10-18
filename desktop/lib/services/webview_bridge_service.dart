@@ -1605,6 +1605,7 @@ class WebViewBridgeService {
         // WebView for the full observer timeout. Report capture/completion to
         // the observer so its bounded fresh-DOM fallback can fail promptly.
         if (extractedNetworkResponse == null &&
+            streamTransferComplete &&
             diagnosticSse is String &&
             diagnosticSse.trim().isNotEmpty &&
             (diagnosticCaptureComplete ||
