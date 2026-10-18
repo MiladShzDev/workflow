@@ -718,3 +718,9 @@ Local developer-machine execution is authoritative. GitHub Actions is not accept
 ## Next planning gate
 
 Phase 23 must not be selected from assumption or from backend-only acceptance. First complete the Manual Product Acceptance Gate, record the actual evidence in docs/history/VALIDATION_LOG.md, classify any failure, and then perform fresh repository/architecture/contract/implementation inspection before selecting the next phase.
+
+## 2026-10-18 — Phase 25.7 remediation target: plan-first Project Creation
+
+A fresh source audit established a concrete Phase 25.7 conformance gap: the generic provider-backed Project submission path initialized the Project and immediately invoked `ProjectExecutionApplicationBoundary.run()`, without a user review/Resume Build boundary. A first implementation slice is now on `main`: validated plan/control-plane files and lifecycle are persisted, the generic request stops at `planning_review_required`, the Project API/Desktop expose the plan and Resume Build, and resume delegates to the existing execution application after plan-file reconciliation.
+
+**Status: IMPLEMENTED IN SOURCE / NOT VALIDATED.** New regression tests have been added but have NOT RUN. Do not mark Phase 25.7 accepted. Next gate: run focused backend tests, the full relevant backend suite, Dart format/analyze and Desktop tests on the developer machine; fix all failures; then execute the real unprefixed PROJECT request through Desktop and collect artifact/read-back, task/dependency/routing, terminal-state, verification and refreshed UI evidence. Phase 28 remains RESERVED / NOT ACTIVE under its existing activation gate.
