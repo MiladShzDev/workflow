@@ -1700,3 +1700,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - User-reported live Desktop E2E captured 14,174 characters and 12 valid SSE data events, with `terminal_marker_seen=true`, no `[DONE]` marker, no extractable semantic response, and final captured events including system/user/model-editable-context envelopes. Backend correctly rejected the missing semantic payload; Workspace remained empty.
 - Narrowed generic `status=finished_successfully` / `end_turn=true` detection to the root SSE event or its direct `message` envelope. Explicit `/message/status` and `/message/end_turn` patch records remain supported at nested patch-batch depths. Added a regression test that terminal metadata inside historical conversation context does not terminate capture.
 - User confirmed focused Flutter suite passed after prior fix (`+51: All tests passed`), but this new regression and the updated source have not been run locally yet. Required: pull `main`, run the focused Flutter test, then repeat live Desktop E2E and verify captured events include the current assistant response before stream completion. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — SSE wrapped assistant event regression correction (IMPLEMENTED; VALIDATION PENDING)
+
+- User ran `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` after commit `26a826391e2849fcc179af105b77d942a532245b`; it failed at line 257: the test expected `true` for a terminal assistant message wrapped in an event's `v.message`, but received `false`.
+- Root cause: the previous detector allowed only root metadata and a direct `message` child, but the supported `{p: '', o: 'add', v: {message: ...}}` event places that message one level deeper. The attempted depth-based exception was therefore unreachable.
+- Corrected detection to explicitly recognize a top-level message event's `v.message`, while keeping generic metadata checks confined to known event/message envelope paths. Recursive traversal is now limited to explicit terminal patch paths, so historical context metadata cannot terminate the stream. Corrected SSE CRLF/LF line splitting as part of the same fix.
+- Commits: source `af5c396387926dda5cec8aab74109a09a2a8c6b2` (initial correction), `dda347235590ad40a95775905231ba751b22d468` (cleanup/framing correction).
+- The assistant has not run Flutter locally. The focused Flutter test and real Desktop E2E remain unvalidated. Phase 25.7 remains OPEN / NOT ACCEPTED.
