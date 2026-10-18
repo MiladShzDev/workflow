@@ -1,5 +1,13 @@
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
+## 2026-10-18 — Root cause found in live ChatGPT SSE capture (VALIDATION PENDING)
+
+- Latest user-run Desktop log showed a 1,298-character complete capture, three data events, no `[DONE]`, and no semantic payload. The last event was structurally identified as a system-message `add` patch.
+- Fixed premature terminal detection: nested `finished_successfully` / `end_turn` metadata on system/user messages no longer ends the cloned stream; assistant-message metadata still can. Explicit terminal patch paths and `[DONE]` remain supported.
+- Runtime commit `d40d06661c03e0f6d3ca7ff3892a393f2671a601`; regression test commit `9a97dd6b32834d5a859bab47b067b76b3356f142`.
+- Validation is pending. Run the focused Flutter test and a real macOS Desktop E2E; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
 Semantic admission now logs privacy-safe patch/event metadata and measures the semantic extractor separately from the general response-text extractor. Completed streams with no semantic candidate return a terminal failure to the existing bounded fallback instead of waiting for the generic response timeout; a partial bridge transfer cannot trigger this terminal failure. Focused Flutter tests were added but not run in this session. Commits: implementation `f66ad433fd2c933fc2a0df10bbb16c454ca10e7c`, test `433448176ba67a2de72c48ab1ca509d4e5f6f701`, follow-ups `3b8fd5e18a143fa1e210bbdc91541bff4871bc51`, `f03e31653649ce5aad5e15071d01250551f29c03`, and test fixture `f2f099084f2b74aa352f41bf9ca70684ec211d5b`. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
