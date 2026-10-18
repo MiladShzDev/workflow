@@ -33,9 +33,12 @@ class ProjectPresentationModel {
 
   factory ProjectPresentationModel.fromPayload(Map<String, dynamic> payload) {
     final metadata = payload['project'];
-    final project = metadata is Map
+    var project = metadata is Map
         ? Map<String, dynamic>.from(metadata)
         : <String, dynamic>{};
+    if (project['project'] is Map) {
+      project = Map<String, dynamic>.from(project['project'] as Map);
+    }
 
     List<Map<String, dynamic>> maps(dynamic value) {
       if (value is! List) return const [];
