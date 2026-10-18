@@ -92,6 +92,61 @@ void main() {
     expect(diagnostics, isNot(contains('SECRET_PLAN_TEXT')));
   });
 
+  test('semantic capture diagnostics measure the semantic extractor itself', () {
+    const semantic = {
+      'intent_class': 'PROJECT',
+      'language': 'en',
+      'confidence': 1.0,
+      'evidence': ['user requested a project'],
+      'goal': 'Create Batch25Acceptance',
+      'operations': [],
+    };
+    final sse = 'data: ${jsonEncode(semantic)}\\n';
+
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"response_extractor_response_chars":0'));
+    expect(diagnostics, contains('"semantic_extractor_response_chars":'));
+    expect(diagnostics, contains('"semantic_contract_candidate_found":true'));
+  });
+
+  test('semantic SSE diagnostics expose patch metadata without content', () {
+    const privateFragment = 'PRIVATE_SEMANTIC_RESPONSE';
+    final sse = 'data: ' + jsonEncode({
+      'p': '',
+      'o': 'replace',
+      'v': [
+        {
+          'p': '/message/content/parts/0',
+          'o': 'append',
+          'v': privateFragment,
+        },
+        {
+          'p': '/message/status',
+          'o': 'replace',
+          'v': 'finished_successfully',
+        },
+      ],
+    });
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
+      sse,
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(diagnostics, contains('CHATGPT SEMANTIC SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"interaction_kind":"semantic_admission"'));
+    expect(diagnostics, contains('"patch_count":2'));
+    expect(diagnostics, contains('"value_length":'));
+    expect(diagnostics, isNot(contains(privateFragment)));
+    expect(diagnostics, isNot(contains('finished_successfully')));
+  });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
