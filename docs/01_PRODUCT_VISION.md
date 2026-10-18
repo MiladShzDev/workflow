@@ -36,3 +36,12 @@ Provider specialization is never hard-coded to a specific vendor. Capability is 
 Computer Use remains a general execution capability. Android Studio/Flutter is an acceptance scenario, not the product architecture.
 
 The quality bar remains: Correctness → Security → Architecture → Maintainability → Reliability → Observability → Performance → Simplicity.
+
+
+## User-visible product contract: plan first, then explicit build
+
+For a natural-language request to create a software project, MYAGENT must first produce a durable, reviewable project plan under `myagentworkspace`: requirements, architecture, technology decisions, phases, batches, tasks, dependencies, provider capability needs and verification criteria. The initial operation stops after this plan is materialized and read back. No implementation task starts before the user reviews it and explicitly selects **Resume Build**.
+
+Resume Build reloads the persisted plan, orders eligible pending work by phase → batch → task, honors dependencies and routes each task through evidenced provider capabilities. All implementation effects remain on the existing `ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace` path. Project-control records remain separate from technology-specific roots such as `flutter_app/` and `fastapi_backend/`. Desktop must show the real durable lifecycle and evidence, not inferred progress.
+
+This is a product requirement and target, not a claim of current conformance. Acceptance requires the versioned contract in `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`, architecture details in `docs/02_SYSTEM_ARCHITECTURE.md`, and real Desktop/provider evidence. Phase 25.7 remains OPEN / NOT ACCEPTED until its acceptance gate passes.
