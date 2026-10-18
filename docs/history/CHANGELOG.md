@@ -1641,3 +1641,12 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Preserved the existing canonical execution/mutation boundary and prohibited parallel orchestration/execution authorities.
 - Documentation-only change. Runtime source audit, implementation conformance, automated validation and real Desktop/provider E2E were not performed in this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Related commits: `de1ce7b5c59027cc8c6808de76afab36c481e7cd`, `06e515540917d4aebfdd39339b0c0a551f39514c`, `11bb1d3bb42fc41cf5f69b2bf61d8b608511cede`, `297f151eb5e410ff7c6d5e2d10cd7c3fd0be1e0b`.
+
+
+## 2026-10-18 — Project Creation conformance source audit (IN PROGRESS)
+
+- Source inspection found existing project planning/control-plane/execution components, but the inspected Desktop Project surface is read-only: `backend/api/project.py` exposes list/detail GET routes, `desktop/lib/services/project_service.dart` exposes list/detail retrieval, and `desktop/lib/screens/project_overview.dart` has no Resume Build action.
+- `ProjectControlPlaneMaterializer` persists a validated plan via ProjectManager but explicitly does not create a Workspace or execute tasks; this alone does not prove the required project-directory artifacts or a plan-first execution barrier.
+- Added `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` with findings and the implementation sequence.
+- Source reads only; no local tests, formatter, analyzer or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Audit record commit: `031e332ace002d45c847ed81b4ae415c4733ec58`.
