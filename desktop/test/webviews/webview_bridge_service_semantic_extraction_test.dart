@@ -1198,4 +1198,19 @@ void main() {
     );
   });
 
+  test('extracts a planning envelope from escaped assistant JSON text', () {
+    const escaped =
+        r'{\"schema_version\":\"1\",\"plan_id\":\"plan-1\",'
+        r'\"mission_id\":\"mission-1\",\"project_id\":\"project-1\",'
+        r'\"workspace_id\":\"workspace-1\",'
+        r'\"project_intent\":\"Create a small notes app\"}';
+
+    expect(
+      WebViewBridgeService.extractChatGPTPlanningJsonFromText(escaped),
+      '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+      '"project_id":"project-1","workspace_id":"workspace-1",'
+      '"project_intent":"Create a small notes app"}',
+    );
+  });
+
 }
