@@ -1,3 +1,12 @@
+## 2026-10-18 — Provider planning requested-architecture fixture correction (NOT VALIDATED)
+
+- Developer reran focused provider-planning tests: 47 tests, one error remains in `test_preserves_requested_architecture_plan_when_provider_omits_it`; the 30 admission/lifecycle tests passed, and the full Backend suite had the same single error (1,622 tests; 4 skipped).
+- The failing fixture requested only Python as a technology and did not define an implementation root, while its provider response still required source-output materialization. Updated the requested architecture fixture to explicitly declare `Implementation root: python_backend/`, preserving the production fail-closed validation.
+- New test-fixture commit: `dd5350df3b08fb85b49af228f3619ab588eb5d7b`.
+- This correction has NOT been rerun locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Generic Project admission and Project-list reliability (IMPLEMENTED; NOT VALIDATED)
 
 - Generic PROJECT admission now derives the display name from the canonical goal only when no explicit project name exists; conflicting explicit names still fail closed.
