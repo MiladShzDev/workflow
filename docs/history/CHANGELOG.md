@@ -1,3 +1,12 @@
+## 2026-10-18 — Privacy-safe provider-planning failure diagnostics
+
+- The supplied real Desktop trace reached provider planning but failed normalization twice; the original log did not include enough safe detail to identify the validator mismatch.
+- Added stable allowlisted `error_code` values to normalization rejection logs and a regression assertion, without logging raw provider content or arbitrary exception text.
+- Commits: `08e0234b9379ba31fd819afd05dbfde80d3c52d4`, `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`.
+- Validation and E2E rerun are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning fixture root-selection correction (RETEST PENDING)
 
 - The developer reran validation and the same single error remained. The prior fixture adjustment was insufficient: root inference is based on technology selection category/name, not by parsing `structure_constraints`.
