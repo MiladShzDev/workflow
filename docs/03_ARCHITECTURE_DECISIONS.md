@@ -1487,7 +1487,7 @@ The target is a generic natural-language request that creates a durable, reviewa
 ### Decision
 1. Separate plan admission/materialization from implementation with a durable `planning_review_required` gate.
 2. Persist the validated plan and review files before declaring the plan ready.
-3. Do not execute implementation tasks until explicit Resume Build. Resume reloads the validated plan and reconciles review files; conflicting or edited files are not silently executed.
+3. Do not execute implementation tasks until explicit Resume Build. Initial Resume Build reloads the validated plan and reconciles review files; subsequent retries are permitted only from explicitly recoverable states. Conflicting or edited files are not silently executed.
 4. Resume through existing provider routing and `ProjectExecutionApplication` / `ProjectExecutionLoop` / `ActionProtocol → ActionValidator → ActionExecutor → Workspace` boundaries.
 5. Keep `.myagent/` control-plane files separate from technology-specific implementation roots. Source outputs must be under a selected technology root; `.myagent/` is prohibited as an implementation target.
 6. Preserve dependency ordering, idempotency, durable recovery and no-duplicate execution. Do not add a parallel scheduler, executor, mutation or recovery authority.
