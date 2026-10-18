@@ -95,15 +95,15 @@ void main() {
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
-    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 1024 * 1024);
+    expect(WebViewBridgeService.chatGPTSseCaptureByteLimit, 4 * 1024 * 1024);
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
 
   test('incomplete ChatGPT SSE at the capture cap fails closed', () {
     expect(
       WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
-        capturedLength: 1024 * 1024,
-        captureLimit: 1024 * 1024,
+        capturedLength: 4 * 1024 * 1024,
+        captureLimit: 4 * 1024 * 1024,
         streamComplete: false,
         captureLimitFlag: false,
       ),
@@ -114,8 +114,8 @@ void main() {
   test('incomplete ChatGPT SSE below the capture cap is not a limit failure', () {
     expect(
       WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
-        capturedLength: 1024 * 1024 - 1,
-        captureLimit: 1024 * 1024,
+        capturedLength: 4 * 1024 * 1024 - 1,
+        captureLimit: 4 * 1024 * 1024,
         streamComplete: false,
         captureLimitFlag: false,
       ),
@@ -126,8 +126,8 @@ void main() {
   test('completed ChatGPT SSE at the cap is not a limit failure', () {
     expect(
       WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
-        capturedLength: 1024 * 1024,
-        captureLimit: 1024 * 1024,
+        capturedLength: 4 * 1024 * 1024,
+        captureLimit: 4 * 1024 * 1024,
         streamComplete: true,
         captureLimitFlag: false,
       ),
@@ -139,7 +139,7 @@ void main() {
     expect(
       WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
         capturedLength: 12,
-        captureLimit: 1024 * 1024,
+        captureLimit: 4 * 1024 * 1024,
         streamComplete: false,
         captureLimitFlag: true,
       ),
