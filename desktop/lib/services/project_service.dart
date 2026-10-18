@@ -39,6 +39,25 @@ class ProjectService {
         .toList();
   }
 
+  static Future<Map<String, dynamic>> resumeProject(String projectId) async {
+    if (projectId.trim().isEmpty) {
+      throw const ProjectServiceException('Project ID must not be empty.');
+    }
+    final uri = Uri.parse('$baseUrl/${Uri.encodeComponent(projectId)}/resume');
+    final response = await _client.post(uri).timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw ProjectServiceException(
+        'Resume Build request failed (${response.statusCode}).',
+      );
+    }
+    final payload = jsonDecode(response.body);
+    if (payload is! Map<String, dynamic> || payload['success'] != true) {
+      final message = payload is Map ? payload['message']?.toString() : null;
+      throw ProjectServiceException(message ?? 'Resume Build request was rejected.');
+    }
+    return Map<String, dynamic>.from(payload);
+  }
+
   static Future<Map<String, dynamic>> getProject(String projectId) async {
     if (projectId.trim().isEmpty) {
       throw const ProjectServiceException('Project ID must not be empty.');
