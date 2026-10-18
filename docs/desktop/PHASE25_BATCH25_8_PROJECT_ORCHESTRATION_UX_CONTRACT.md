@@ -46,6 +46,12 @@ For an admitted Project, the Desktop SHALL provide access to:
 
 Provider/session diagnostics are secondary detail.
 
+## API Payload Preservation
+
+The Project detail service MUST preserve the complete successful API payload. Project metadata is nested under `payload.project`, while canonical `plan`, `task_graph`, `tasks`, `execution`, `lifecycle`, `verification`, provider history, routing decisions, and activity are top-level response fields. A service adapter must not flatten the Project context in a way that drops those sibling fields.
+
+A Desktop projection test MUST use the actual API response shape and verify that a `planning_review_required` Project exposes its plan, lifecycle, tasks, and Resume Build action without inferring unavailable verification evidence.
+
 ## 5. Read-Only Projection Rules
 
 Presentation adapters MAY reshape backend payloads for rendering, but:
