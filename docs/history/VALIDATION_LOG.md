@@ -1,3 +1,12 @@
+## 2026-10-18 — Provider planning architecture fallback ordering (FIX APPLIED; RETEST PENDING)
+
+- Latest developer-local evidence still shows 1 error in `tests.test_provider_project_planning` (47 tests) and 1 error in full Backend discovery (1,622 tests; 4 skipped); `compileall` completed.
+- Root cause was in production ordering, not just the test fixture: implementation-root validation read only `response.architecture_plan`, while fallback to `request.architecture_plan` occurred after that validation.
+- Production fix commit: `3e5bd2d25eb01f8fe734eba4ffa67ee87811981a`. Effective architecture is now resolved before implementation-root validation; path enforcement remains intact.
+- This fix has NOT been run locally yet. No PASS is claimed. Next validation: rerun the focused provider-planning module, then full Backend discovery and compileall. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning fixture root-selection correction (USER VALIDATION; RETEST PENDING)
 
 - The developer reran the provider-planning suite and full Backend suite after the previous fixture change. Both still had the same one error: `test_preserves_requested_architecture_plan_when_provider_omits_it`; the full suite reported 1,622 tests, 1 error, 4 skipped. `compileall` completed without syntax errors.
