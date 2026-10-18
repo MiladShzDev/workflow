@@ -1,3 +1,12 @@
+## 2026-10-18 — Provider planning fixture root-selection correction (USER VALIDATION; RETEST PENDING)
+
+- The developer reran the provider-planning suite and full Backend suite after the previous fixture change. Both still had the same one error: `test_preserves_requested_architecture_plan_when_provider_omits_it`; the full suite reported 1,622 tests, 1 error, 4 skipped. `compileall` completed without syntax errors.
+- Root cause in the fixture correction: implementation-root inference uses technology selection category/name; it does not parse `structure_constraints`. The requested architecture fixture used category `language`, so it did not yield a Python backend root.
+- Corrected the fixture to use category `backend` with name `Python`, which maps to `python_backend` under the existing resolver. Commit: `d12606de760e279448c5e74003881b249052cb6e`.
+- This latest change is NOT yet locally retested. No PASS is claimed for provider planning or the full suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning requested-architecture fixture correction (USER VALIDATION; FIX NOT YET RETESTED)
 
 - Developer-reported results before the latest fixture correction:
