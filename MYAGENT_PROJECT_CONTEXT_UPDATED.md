@@ -1,3 +1,9 @@
+## 2026-10-19 — Desktop semantic SSE extraction diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Semantic admission now logs privacy-safe patch/event metadata and measures the semantic extractor separately from the general response-text extractor. Completed streams with no semantic candidate return a terminal failure to the existing bounded fallback instead of waiting for the generic response timeout. Focused Flutter tests were added but not run in this session. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Project admission verification/report operation allowlist (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Fixed `CanonicalApplicationIntentAdapter` rejecting otherwise valid PROJECT intents when plans included read/verification/report declarations (`read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, `report_operation_results`).
