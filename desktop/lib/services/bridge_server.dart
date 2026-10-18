@@ -57,7 +57,7 @@ class BridgeServer {
         final boundary = _responseBoundaryDiagnostics(result);
         // Boundary diagnostics intentionally record shape/parseability only;
         // provider response content and credentials must never be logged.
-        print(
+        debugPrint(
           'BRIDGE RESPONSE BOUNDARY provider=$provider request=$requestId '
           'kind=$interactionKind diagnostics=$boundary',
         );
