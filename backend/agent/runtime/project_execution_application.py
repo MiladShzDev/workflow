@@ -741,11 +741,14 @@ class ProjectExecutionApplicationBoundary:
         plan: ProjectPlan,
         request_id: str,
         routing_requirements: ProjectTaskRoutingRequirements | None = None,
+        execution_model: ProjectExecutionModel | None = None,
         resume_plan_revision_id: str | None = None,
         progress_callback: Callable[[str, str, bool], None] | None = None,
     ) -> ProjectExecutionApplicationResult:
         if not isinstance(plan, ProjectPlan):
             raise ValueError("plan must be ProjectPlan")
+        if execution_model is not None and not isinstance(execution_model, ProjectExecutionModel):
+            raise ValueError("execution_model must be ProjectExecutionModel")
         if not isinstance(request_id, str) or not request_id.strip():
             raise ValueError("request_id must not be empty")
         if resume_plan_revision_id is not None and (
@@ -826,7 +829,16 @@ class ProjectExecutionApplicationBoundary:
                 active_model=model,
             )
         else:
-            model = self._execution_model_from_plan(plan)
+            if execution_model is None:
+                model = self._execution_model_from_plan(plan)
+            else:
+                if execution_model.plan_id != plan.plan_id:
+                    raise ValueError("supplied execution model plan does not match requested plan")
+                if execution_model.project_id != plan.project.id:
+                    raise ValueError("supplied execution model project does not match requested project")
+                if execution_model.task_graph != plan.task_graph:
+                    raise ValueError("supplied execution model TaskGraph does not match requested plan")
+                model = execution_model
             if routing_requirements is not None:
                 operation_kinds = self._operation_kinds(
                     model,
