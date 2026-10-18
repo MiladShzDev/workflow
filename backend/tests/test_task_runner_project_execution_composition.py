@@ -246,10 +246,8 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             def load(self, *, project_id):
                 return validated
 
-            def materialize(self, *, validated_plan):
-                if validated_plan is not validated:
-                    raise AssertionError("Resume Build must use the persisted validated plan")
-                return SimpleNamespace(materialized=validated, created=False)
+            def reconcile_workspace_files(self, project_id):
+                return validated
 
             def set_lifecycle_status(self, project_id, status):
                 allowed = {
