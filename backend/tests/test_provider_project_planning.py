@@ -789,7 +789,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
 
         logs = "\n".join(captured.output)
         self.assertIn("provider_planning_normalization_rejected attempt=2", logs)
-        self.assertIn("error_code=missing_required_fields", logs)
+        self.assertIn("error_code=unsupported_schema_version", logs)
         self.assertIn("correction_available=false", logs)
         self.assertNotIn("do not log this", logs)
         self.assertNotIn("request-privacy-test", logs)
