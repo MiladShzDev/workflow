@@ -1,3 +1,9 @@
+## 2026-10-18 — Real macOS Desktop E2E retest FAILED at planning response boundary
+
+Request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`: semantic admission succeeded, but the completed planning stream produced a 13,314-character extracted response that was not parseable JSON; no planning envelope was extracted and the candidate was not acceptable. The supplied Desktop log does not include backend normalization `error_code` or the corresponding API failure result, so the exact backend rejection remains unconfirmed. No plan persistence, review-required stop, or Resume Build gate acceptance is evidenced. Validation Log updated in commit `66a341317ebc92c5f4525d85acd1a28a999d7506`. Next: correlate backend logs for this request and diagnose the allowlisted validation category before changing behavior. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning focused tests PASS; real Desktop retest required
 
 Developer reports `python -m unittest tests.test_provider_project_planning` passes: 47 tests, OK, after correcting the test assertion to expect the observed `unsupported_schema_version` diagnostic category. Validation Log updated in commit `8726ca8f5c168b8d3aafa22eb4598fdaea385157`. This is unit-test evidence only; it does not prove the previous real Desktop PROJECT request is fixed. Repeat the unprefixed generic PROJECT request in the real macOS Desktop and inspect whether provider planning succeeds. On success, verify durable plan/workspace artifacts, review-required stop, and no build before explicit Resume Build. Phase 25.7 remains OPEN / NOT ACCEPTED.
