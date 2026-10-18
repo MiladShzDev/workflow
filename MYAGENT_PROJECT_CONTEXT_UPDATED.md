@@ -1,3 +1,9 @@
+## 2026-10-18 — Real Desktop E2E blocked at provider planning (diagnostics added; retest pending)
+
+The supplied macOS trace for request `23a1b1a7-f688-47e4-a6a7-e2bcd0c69be4` confirms that the unprefixed PROJECT request reached provider planning but normalization failed on both attempts. The trace does not disclose the safe validator category, so the exact mismatch is not yet established. Added privacy-safe allowlisted `error_code` logging and a regression assertion. Commits: `08e0234b9379ba31fd819afd05dbfde80d3c52d4`, `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`. Focused tests and the real Desktop E2E must be rerun before further diagnosis. Phase 25.7 remains OPEN / NOT ACCEPTED; no Workspace artifact, plan-review stop, or Resume Build acceptance is evidenced by this run.
+
+---
+
 ## 2026-10-18 — Backend validation PASS; Desktop E2E remains open
 
 Developer-local validation now passes after the provider planning architecture fallback fix: `tests.test_provider_project_planning` 47 tests OK; full Backend discovery 1,622 tests OK with 4 skipped; `compileall agent tests` completed successfully. Validation evidence recorded in `docs/history/VALIDATION_LOG.md` (commit `545362d2a50ba30706a9c4a572d10956cd0c31e4`). This does not establish real macOS Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the required Desktop scenario and evidence.
