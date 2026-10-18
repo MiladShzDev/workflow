@@ -142,6 +142,34 @@ class ValidatedProviderProjectPlan:
     output_contracts: TaskOutputContractBinding
 
 
+def _safe_validation_error_code(error: TypeError | ValueError) -> str:
+    """Return a stable, privacy-safe category for known validator failures."""
+    message = str(error)
+    known_codes = {
+        "provider planning response must be an object": "response_not_object",
+        "unsupported provider planning schema_version": "unsupported_schema_version",
+        "provider planning response is missing required fields": "missing_required_fields",
+        "provider planning response is not valid JSON": "invalid_json",
+        "provider planning response has unsupported type": "unsupported_response_type",
+        "phases and batches must be arrays": "invalid_phase_batch_shape",
+        "tasks and routing_requirements must be arrays": "invalid_task_routing_shape",
+        "tasks must not be empty": "empty_tasks",
+        "output_contracts must be a non-empty array": "empty_output_contracts",
+        "invalid phase count": "invalid_phase_count",
+        "invalid batch count": "invalid_batch_count",
+        "phase entries must be objects": "invalid_phase_entry",
+        "batch entries must be objects": "invalid_batch_entry",
+        "task entries must be objects": "invalid_task_entry",
+        "routing requirement entries must be objects": "invalid_routing_entry",
+        "output_contract entries must be objects": "invalid_output_contract_entry",
+    }
+    if message in known_codes:
+        return known_codes[message]
+    # Do not log arbitrary exception text: validators may include provider-controlled
+    # field names or values. Unknown failures remain diagnosable as a safe category.
+    return "unclassified_validation_error"
+
+
 def _safe_correction_feedback(error: TypeError | ValueError) -> str:
     """Map known validation failures to bounded feedback without echoing raw details."""
     known_feedback = {
@@ -207,8 +235,9 @@ class ProviderProjectPlanningAdapter:
             # One bounded correction attempt for malformed response shape only.
             # Keep provider/user content out of logs and never relax validation.
             logger.warning(
-                "provider_planning_normalization_rejected attempt=1 error_type=%s correction_available=true",
+                "provider_planning_normalization_rejected attempt=1 error_type=%s error_code=%s correction_available=true",
                 type(first_error).__name__,
+                _safe_validation_error_code(first_error),
             )
             logger.info("provider_planning_correction_started")
             try:
@@ -226,8 +255,9 @@ class ProviderProjectPlanningAdapter:
                 response = self.normalize_response(raw)
             except (TypeError, ValueError) as second_error:
                 logger.error(
-                    "provider_planning_normalization_rejected attempt=2 error_type=%s correction_available=false",
+                    "provider_planning_normalization_rejected attempt=2 error_type=%s error_code=%s correction_available=false",
                     type(second_error).__name__,
+                    _safe_validation_error_code(second_error),
                 )
                 raise
             logger.info("provider_planning_correction_accepted")
