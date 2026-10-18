@@ -1173,7 +1173,7 @@ class WebViewBridgeService {
     // was found in the original text; multiple valid envelopes remain
     // ambiguous and fail closed.
     if (validObjects.isNotEmpty) return null;
-    final unescapedCandidate = candidate.replaceAll(r'\\"', '"');
+    final unescapedCandidate = candidate.replaceAll(r'\"', '"');
     if (unescapedCandidate != candidate) {
       return extractChatGPTPlanningJsonFromText(unescapedCandidate);
     }
