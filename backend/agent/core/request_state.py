@@ -13,6 +13,7 @@ class RequestStateManager:
         "failed",
         "cancelled",
         "intelligence_proposed",
+        "planning_review_required",
         "clarify",
         "rejected",
     })
@@ -23,9 +24,9 @@ class RequestStateManager:
     })
 
     ALLOWED_TRANSITIONS = {
-        "created": frozenset({"queued", "failed", "intelligence_proposed", "clarify", "rejected"}),
+        "created": frozenset({"queued", "failed", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled"}),
-        "running": frozenset({"completed", "failed", "cancelled"}),
+        "running": frozenset({"completed", "failed", "cancelled", "planning_review_required"}),
         "completed": frozenset(),
         "failed": frozenset(),
         "cancelled": frozenset(),
@@ -125,8 +126,8 @@ class RequestStateManager:
                     target_status = "failed"
                 else:
                     target_status = "failed"
-            elif execution_status in {"intelligence_proposed", "clarify", "rejected"}:
-                if execution_status == "intelligence_proposed" and success is not True:
+            elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
+                if execution_status in {"intelligence_proposed", "planning_review_required"} and success is not True:
                     response = self._invalid_execution_response(response)
                     target_status = "failed"
                 elif execution_status in {"clarify", "rejected"} and success is not False:
