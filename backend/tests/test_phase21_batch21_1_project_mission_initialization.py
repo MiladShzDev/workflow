@@ -87,7 +87,7 @@ class TaskRunnerProjectInitializationTests(unittest.IsolatedAsyncioTestCase):
     async def test_admitted_project_is_initialized_before_execution_is_pending(self):
         plan = make_plan()
         integration = Mock()
-        integration.evaluate_async = AsyncMock(return_value=Mock(handled=True, kind='propose', plan=plan))
+        integration.evaluate_async = AsyncMock(return_value=Mock(handled=True, kind='propose', plan=plan, provider_plan=None))
         integration.summarize.return_value = {'handled': True, 'decision': 'propose', 'project': {'id': plan.project.id}}
         initialization = Mock()
         initialization.initialize.return_value = Mock(succeeded=True, project_id=plan.project.id, workspace_id=plan.project.workspace_id, project_initialized=True, lifecycle_state=Mock(stage=ProjectLifecycleStage.READY))
