@@ -513,6 +513,50 @@ class ProviderProjectPlanningAdapter:
             path = contract.relative_path.replace(chr(92), "/")
             if path == ".myagent" or path.startswith(".myagent/"):
                 raise ValueError("project implementation output cannot target the MYAGENT control plane")
+            filename = path.rsplit("/", 1)[-1]
+            suffix = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+            if suffix not in source_extensions:
+                continue
+            if not implementation_roots:
+                raise ValueError("source output requires a selected technology implementation root")
+            if suffix == ".dart":
+                required_roots = [root for _, root in implementation_roots if root == "flutter_app"]
+            elif suffix == ".py":
+                required_roots = [root for category, root in implementation_roots if category in {"backend", "server", "api"} or root == "fastapi_backend"]
+            else:
+                required_roots = [root for _, root in implementation_roots]
+            if not required_roots or not any(path == root or path.startswith(root + "/") for root in required_roots):
+                raise ValueError(f"implementation output path is outside its selected technology root: {path}")
+
+        implementation_roots: list[tuple[str, str]] = []
+        if response.architecture_plan is not None:
+            for selection in response.architecture_plan.technology_selections:
+                category = selection.category.strip().lower()
+                name = selection.name.strip()
+                normalized_name = name.lower()
+                root = None
+                if "flutter" in normalized_name:
+                    root = "flutter_app"
+                elif "fastapi" in normalized_name:
+                    root = "fastapi_backend"
+                elif category in {"frontend", "web_frontend", "client", "mobile"} and name:
+                    slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
+                    root = f"{category}_{slug}"
+                elif category in {"backend", "server", "api"} and name:
+                    slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
+                    root = f"{slug}_backend"
+                if root is not None:
+                    implementation_roots.append((category, root))
+
+        source_extensions = {
+            ".py", ".dart", ".js", ".jsx", ".ts", ".tsx", ".html", ".css",
+            ".go", ".rs", ".java", ".kt", ".swift", ".c", ".cc", ".cpp",
+            ".h", ".hpp", ".cs", ".php", ".rb", ".vue", ".svelte",
+        }
+        for contract in response.output_contracts.contracts:
+            path = contract.relative_path.replace(chr(92), "/")
+            if path == ".myagent" or path.startswith(".myagent/"):
+                raise ValueError("project implementation output cannot target the MYAGENT control plane")
             suffix = "." + path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
             if suffix not in source_extensions:
                 continue
