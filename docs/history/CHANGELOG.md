@@ -1792,3 +1792,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Prevent generic terminal metadata found deep inside historical conversation/context snapshots from prematurely completing the current ChatGPT SSE capture. Root event and direct message-envelope metadata remain supported; explicit terminal patch records remain supported inside nested patch batches.
 - Added regression coverage for a historical assistant message with `finished_successfully` inside context. Flutter test and live Desktop E2E validation are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Fixed wrapped assistant message terminal detection
+
+- Recognize a current assistant message under `v.message` for a top-level ChatGPT `add`/message event.
+- Keep generic terminal metadata out of arbitrary nested historical context and preserve explicit terminal patch detection.
+- Correct LF/CRLF SSE framing. Flutter focused tests and Desktop E2E are pending; no validation PASS is claimed.
