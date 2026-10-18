@@ -1,3 +1,10 @@
+## 2026-10-18 — Fail closed for ChatGPT planning DOM/body fallback (IMPLEMENTED; VALIDATION PENDING)
+
+- Planning responses are now sourced only from the correlated network response. The DOM/body-delta fallback remains available for other interaction kinds, but cannot be treated as a completed planning response.
+- Added a focused regression test for the planning fallback policy. This addresses the observed false acceptance of a 17-byte `body_delta` while `stream_complete=false`, `network_acceptable=false`, and `json_parseable=false`.
+- Implementation commit: `0b3c57663c7c04ce2dec6d256c42fb226bc84cd9`; regression test commit: `bae4fd2b3272b72c43bd8abb58bdcb99f8d35134`.
+- Local Flutter test and real macOS Desktop E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics and terminal failure (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 ## 2026-10-18 — Prevent premature ChatGPT SSE termination on system messages
