@@ -246,7 +246,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
 
     def test_rejects_documentation_intent_phase_batch_identity_mismatch(self):
         bad = _payload(documentation_intent=[{
-            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "relative_path": "python_backend/src/domain.py", "purpose": "Describe domain model",
             "phase_id": "phase-2", "batch_id": "batch-1", "task_id": "task-1",
             "content_responsibility": "Document domain entities and invariants",
             "verification_expectation": "Ensure names and paths match implementation"
