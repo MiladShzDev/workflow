@@ -293,6 +293,22 @@ void main() {
     );
   });
 
+  test('ignores terminal metadata in historical messages nested in context', () {
+    final sse = 'data: ' + jsonEncode({
+      'conversation': {
+        'messages': [
+          {
+            'author': {'role': 'assistant'},
+            'status': 'finished_successfully',
+            'content': {'content_type': 'model_editable_context'},
+          },
+        ],
+      },
+    }) + '\n';
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isFalse);
+  });
+
   test('bounds terminal metadata traversal for deeply nested provider payloads', () {
     dynamic nested = {'status': 'finished_successfully'};
     for (var depth = 0; depth < 40; depth++) {
