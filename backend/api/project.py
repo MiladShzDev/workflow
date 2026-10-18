@@ -86,6 +86,7 @@ async def get_project(project_id: str):
     task_graph = control_plane.get("task_graph")
     task_graph = task_graph if isinstance(task_graph, dict) else {}
     execution_state = None
+    execution_state_error = None
     execution_tasks = {}
     workspace_id = metadata.get("workspace_id") if isinstance(metadata, dict) else None
     if isinstance(workspace_id, str) and workspace_id.strip():
@@ -117,8 +118,31 @@ async def get_project(project_id: str):
                 execution_tasks = {
                     item["task_id"]: item for item in execution_state["tasks"]
                 }
-        except (FileNotFoundError, OSError, TypeError, ValueError):
-            execution_state = None
+        except FileNotFoundError:
+            execution_state_error = {
+                "code": "project_workspace_unavailable",
+                "reason": "FileNotFoundError",
+            }
+        except OSError as exc:
+            _logger.warning(
+                "PROJECT_EXECUTION_STATE_READ_FAILED project_id=%s reason=%s",
+                project_id,
+                type(exc).__name__,
+            )
+            execution_state_error = {
+                "code": "execution_state_unreadable",
+                "reason": type(exc).__name__,
+            }
+        except (TypeError, ValueError) as exc:
+            _logger.warning(
+                "PROJECT_EXECUTION_STATE_INVALID project_id=%s reason=%s",
+                project_id,
+                type(exc).__name__,
+            )
+            execution_state_error = {
+                "code": "execution_state_invalid",
+                "reason": type(exc).__name__,
+            }
 
     tasks = []
     for task in task_graph.get("tasks", []):
@@ -140,6 +164,7 @@ async def get_project(project_id: str):
         "task_graph": task_graph or None,
         "tasks": tasks,
         "execution": execution_state,
+        "execution_state_error": execution_state_error,
         "lifecycle": (
             {"status": control_plane.get("lifecycle_status", "unknown")}
             if control_plane else None
