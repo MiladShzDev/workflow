@@ -1,3 +1,14 @@
+## 2026-10-19 — Project admission rejected verification/report plan declarations (FIX APPLIED; LOCAL VALIDATION PENDING)
+
+- Root-cause inspection of `CanonicalApplicationIntentAdapter._is_unambiguous_project_semantics` found that its Project operation allowlist accepted file creation/list/search and build/test declarations but rejected `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results`. A valid high-level PROJECT plan containing those verification/report steps therefore adapted to `None` and was rejected as “Natural-language project intent is insufficient or ambiguous.”
+- Added those four operation kinds to the adapter’s planning/admission allowlist. This adapter only validates/adapts the plan; it does not execute these operations. Existing rejection of command/computer-use/destructive operations remains fail-closed.
+- Added regression coverage for plans containing read/verification/report plus implementation/test declarations, and for rejecting a `command` operation.
+- Commits on `main`: production `a6b1873ad60dc632a565321569d54b440ec7b190`; tests `988b36c0df167640c929bc107ed4024b9de40112`.
+- Local tests have NOT been run by the assistant. Required local validation from `backend/`: `python -m unittest tests.test_canonical_application_intent_adapter`, then `python -m unittest tests.test_application_intent_integration`, followed by the full relevant Project planning/materialization/resume tests. Re-run the real Desktop E2E and verify durable plan persistence, review-required stop with no pre-approval writes, and actual artifact/test results only after explicit Resume Build.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Project API execution-state diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Updated `backend/api/project.py` to expose a bounded `execution_state_error` field when the workspace is unavailable or persisted execution state cannot be read/validated. Error codes are stable and allowlisted; response/log details include only the exception class, not exception text or persisted/provider contents.
