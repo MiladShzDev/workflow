@@ -148,7 +148,7 @@ class ProjectControlPlaneMaterializer:
             None: {"planning_review_required"},
             "planning_review_required": {"building", "cancelled"},
             "building": {"verifying", "completed", "failed", "cancelled", "partial", "recovery_required", "blocked"},
-            "verifying": {"completed", "failed", "partial", "recovery_required"},
+            "verifying": {"completed", "failed", "cancelled", "partial", "recovery_required"},
             "recovery_required": {"building", "blocked"},
             "blocked": {"building", "cancelled"},
             "partial": {"building", "cancelled"},
