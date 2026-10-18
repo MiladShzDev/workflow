@@ -497,6 +497,118 @@ class TaskRunner:
                 },
             )
 
+    def resume_project(self, project_id: str) -> dict[str, Any]:
+        """Queue an explicit Resume Build command for a durable reviewed Project."""
+        if not isinstance(project_id, str) or not project_id.strip():
+            return {"success": False, "status": "invalid_request", "message": "project_id must be non-empty"}
+        if self.project_control_plane_materializer is None or self.project_execution_application is None:
+            return {"success": False, "status": "unavailable", "message": "Project resume is not configured"}
+        project_id = project_id.strip()
+        try:
+            lifecycle_status = self.project_control_plane_materializer.lifecycle_status(project_id)
+        except (TypeError, ValueError, OSError) as exc:
+            return {"success": False, "status": "invalid_request", "message": str(exc)}
+        if lifecycle_status != "planning_review_required":
+            return {
+                "success": False,
+                "status": "conflict",
+                "project_id": project_id,
+                "lifecycle_status": lifecycle_status,
+                "message": "Resume Build requires a project in planning_review_required state",
+            }
+
+        request_id = str(uuid.uuid4())
+        self.request_manager.create(request_id, "project_resume", f"Resume Build: {project_id}")
+        if not self.request_manager.update_status(request_id, "queued"):
+            return {"success": False, "status": "failed", "message": "Could not queue Resume Build"}
+        background = asyncio.create_task(
+            self._run_project_resume(project_id=project_id, request_id=request_id)
+        )
+        self._background_runs.add(background)
+        background.add_done_callback(self._background_runs.discard)
+        return {
+            "success": True,
+            "id": request_id,
+            "project_id": project_id,
+            "status": "queued",
+            "message": "Resume Build queued",
+        }
+
+    async def _run_project_resume(self, *, project_id: str, request_id: str) -> None:
+        try:
+            if not self.request_manager.update_status(request_id, "running"):
+                raise RuntimeError("Resume Build request could not transition to running")
+            if self.project_control_plane_materializer is None or self.project_execution_application is None:
+                raise RuntimeError("Project resume is not configured")
+            validated = self.project_control_plane_materializer.load(project_id=project_id)
+            if validated is None:
+                raise ValueError("Durable project plan was not found")
+            if self.project_control_plane_materializer.lifecycle_status(project_id) != "planning_review_required":
+                raise ValueError("Project is no longer awaiting plan review")
+            self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
+            execution = await self.project_execution_application.run(
+                plan=validated.plan,
+                request_id=request_id,
+                progress_callback=lambda task_id, label, active: self._set_progress(
+                    request_id, task_id, label, active=active
+                ),
+                routing_requirements=validated.routing_requirements,
+            )
+            state = execution.execution.state
+            execution_status = state.status.value
+            lifecycle_status = (
+                execution_status
+                if execution_status in {
+                    "completed", "failed", "cancelled", "partial",
+                    "recovery_required", "blocked",
+                }
+                else "failed"
+            )
+            self.project_control_plane_materializer.set_lifecycle_status(
+                project_id,
+                lifecycle_status,
+            )
+            success = execution_status == "completed"
+            response = {
+                "success": success,
+                "status": execution_status if execution_status in {"completed", "cancelled", "failed"} else "failed",
+                "project_id": project_id,
+                "execution": {
+                    "plan_id": state.plan_id,
+                    "project_id": state.project_id,
+                    "workspace_id": state.workspace_id,
+                    "status": execution_status,
+                    "verification_status": state.verification_status.value,
+                    "verification_reason": state.verification_reason,
+                    "recovery_attempts": state.recovery_attempts,
+                    "replan_attempts": state.replan_attempts,
+                    "tasks": [
+                        {
+                            "task_id": item.task_id,
+                            "status": item.status.value,
+                            "attempt_count": item.attempt_count,
+                            "last_error": item.last_error,
+                            "verification_status": item.verification_status.value,
+                            "verification_reason": item.verification_reason,
+                        }
+                        for item in state.tasks
+                    ],
+                },
+            }
+            self.request_manager.set_response(request_id, response)
+        except (TypeError, ValueError, OSError, RuntimeError) as exc:
+            if self.project_control_plane_materializer is not None:
+                try:
+                    current = self.project_control_plane_materializer.lifecycle_status(project_id)
+                    if current == "building":
+                        self.project_control_plane_materializer.set_lifecycle_status(project_id, "failed")
+                except (TypeError, ValueError, OSError, RuntimeError):
+                    pass
+            self.request_manager.set_response(
+                request_id,
+                {"success": False, "status": "failed", "project_id": project_id, "reason": str(exc)},
+            )
+
     def cancel(self, request_id: str) -> bool:
         return self._request_worker.cancel(request_id, self.request_manager)
 
