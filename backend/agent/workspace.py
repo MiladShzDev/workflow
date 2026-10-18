@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass
 from enum import Enum
@@ -360,6 +361,100 @@ class WorkspaceManager:
         if identity != (project_id, workspace_id):
             raise ValueError("Project/workspace identity mismatch")
         return self._build_project_workspace(project_id, workspace_id, root)
+
+    def persist_project_plan_files(
+        self,
+        project_id: str,
+        workspace_id: str,
+        payload: dict,
+    ) -> dict[str, str]:
+        """Materialize a validated plan as immutable, reviewable control-plane files."""
+        if not isinstance(payload, dict):
+            raise ValueError("project plan payload must be a dictionary")
+        workspace = self.get_project_workspace(project_id, workspace_id)
+        task_graph = payload.get("task_graph")
+        if not isinstance(task_graph, dict):
+            raise ValueError("project plan payload is missing its task graph")
+        phases = payload.get("phases")
+        batches = payload.get("batches")
+        tasks = task_graph.get("tasks")
+        if not all(isinstance(value, list) for value in (phases, batches, tasks)):
+            raise ValueError("project plan phase, batch and task collections must be lists")
+
+        architecture = payload.get("architecture_plan")
+        architecture = architecture if isinstance(architecture, dict) else {}
+        technology_selections = architecture.get("technology_selections", [])
+        if not isinstance(technology_selections, list):
+            raise ValueError("technology selections must be a list")
+
+        def lines(title: str, values: list, formatter) -> str:
+            result = [f"# {title}", ""]
+            if not values:
+                result.append("- No entries recorded.")
+            else:
+                result.extend(formatter(value) for value in values)
+            return "\n".join(result) + "\n"
+
+        files = {
+            workspace.planning_path / "project-plan.json": (
+                json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            ),
+            workspace.planning_path / "requirements.md": lines(
+                "Project requirements",
+                [payload.get("mission_objective", "")],
+                lambda value: f"- {value}",
+            ),
+            workspace.architecture_path / "architecture.md": lines(
+                "Architecture",
+                payload.get("architecture_intent", []),
+                lambda value: f"- {value}",
+            ),
+            workspace.architecture_path / "technology-decisions.md": lines(
+                "Technology decisions",
+                technology_selections,
+                lambda value: (
+                    f"- {value.get('category', 'technology')}: {value.get('name', 'unspecified')}"
+                    + (f" (version: {value['version']})" if value.get("version") else "")
+                ),
+            ),
+            workspace.planning_path / "phases.md": lines(
+                "Phases and batches",
+                phases,
+                lambda value: (
+                    f"## Phase {value.get('order', '?')}: {value.get('id', 'unknown')}\n"
+                    + "- Batches: " + (", ".join(value.get("batch_ids", [])) or "none")
+                ),
+            ),
+            workspace.planning_path / "tasks.md": lines(
+                "Tasks and dependencies",
+                tasks,
+                lambda value: (
+                    f"## {value.get('id', 'unknown')} — {value.get('title', 'Untitled')}\n"
+                    + f"- Description: {value.get('description', '')}\n"
+                    + f"- Depends on: {', '.join(value.get('depends_on', [])) or 'none'}\n"
+                    + f"- Acceptance criteria: {', '.join(value.get('acceptance_criteria', [])) or 'not specified'}"
+                ),
+            ),
+        }
+        written: dict[str, str] = {}
+        for path, content in files.items():
+            if path.is_symlink():
+                raise ValueError("Project plan file cannot be a symlink")
+            if path.exists():
+                if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                    raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
+                written[path.name] = str(path)
+                continue
+            try:
+                with path.open("x", encoding="utf-8") as handle:
+                    handle.write(content)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+            except FileExistsError:
+                if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                    raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
+            written[path.name] = str(path)
+        return written
 
     def list_entries(self) -> list[dict]:
         workspace = self.get_workspace()
