@@ -645,6 +645,8 @@ class TaskRunner:
             return "Task completed successfully"
         if status == "cancelled":
             return "Task cancelled"
+        if status == "planning_review_required":
+            return "Project plan is ready for review; select Resume Build to start implementation"
         if status == "intelligence_proposed":
             return "Intent accepted by Intelligence; execution awaits the application workflow boundary"
         if status == "project_initialized":
