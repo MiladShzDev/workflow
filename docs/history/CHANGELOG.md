@@ -1686,3 +1686,11 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Added regression assertions for the correction feedback and for suppressing private error details.
 - Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
 - Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
+
+
+## 2026-10-18 — Provider planning regression alignment (IMPLEMENTED; NOT VALIDATED)
+
+- Kept correction feedback for a missing-field response explicit and actionable: the provider is told to return one complete planning JSON object directly and include every required top-level field, without echoing arbitrary error details.
+- Aligned structured FastAPI architecture test outputs with the declared `fastapi_backend/` implementation root; made the architecture-preservation test actually omit the provider architecture plan.
+- Updated the generic PROJECT admission regression to reflect the existing canonical-goal fallback when no explicit project label is supplied, and isolated the Phase 21 initialization test from the separate provider-plan review materializer by setting `provider_plan=None`.
+- Local targeted tests and full Backend suite remain **NOT VALIDATED** after these edits. Phase 25.7 remains OPEN / NOT ACCEPTED.
