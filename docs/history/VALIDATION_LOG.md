@@ -1,3 +1,14 @@
+## 2026-10-18 — Project API execution-state diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Updated `backend/api/project.py` to expose a bounded `execution_state_error` field when the workspace is unavailable or persisted execution state cannot be read/validated. Error codes are stable and allowlisted; response/log details include only the exception class, not exception text or persisted/provider contents.
+- Added `test_project_detail_exposes_safe_execution_state_read_error` in `backend/tests/test_project_api.py`, asserting the API reports a stable code and does not expose private exception text.
+- Commits on `main`: implementation `537dab6d76ad786c94c54f9378e519e9f5cfe385`; regression test `50de7c50b47d5700c1a13a6f2e8cc16bfddc89ec`.
+- Local commands/tests have NOT RUN in the developer environment available to this session. No test PASS is claimed. The test source and production behavior require local verification before acceptance.
+- Next: run `python -m unittest tests.test_project_api`, then focused Project execution/materialization/resume modules; inspect and fix any failures. After local regression passes, run the real Desktop/provider E2E from natural-language PROJECT admission through durable plan review, verify no implementation occurs before explicit Resume Build, then verify generated project artifacts.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Desktop planning transport source audit (ROOT CAUSE NOT YET PROVEN)
 
 - Audited `desktop/lib/services/webview_bridge_service.dart` and its regression tests on `main`. The production path already emits metadata-only `CHATGPT SSE CAPTURE DIAGNOSTICS`, `CHATGPT PLANNING SSE DIAGNOSTICS`, `CHATGPT PLANNING RAW ROUTING`, and `CHATGPT PLANNING CANDIDATE DIAGNOSTICS` for planning captures. It deliberately avoids logging provider response contents.
