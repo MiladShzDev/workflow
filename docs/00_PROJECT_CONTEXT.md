@@ -1283,3 +1283,11 @@ User-local targeted Flutter tests passed all 37 tests across `task_service_test.
 Generic provider-backed natural-language Project requests now stop after plan materialization and return `planning_review_required`. The plan and review documents are written under the configured project Workspace `.myagent/planning/` and `.myagent/architecture/`; lifecycle is stored in the project control plane and `.myagent/state/project-lifecycle.json`. Resume Build reloads and reconciles the validated plan, then delegates to the existing ProjectExecutionApplication. The Project API and Desktop Project Overview expose lifecycle/task data and a Resume Build action.
 
 Tests were added for the plan-only gate, materialization, lifecycle state, Resume Build delegation and API. Tests, formatter, analyzer and real Desktop E2E have NOT RUN. No validation PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md`, `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`.
+
+
+## 2026-10-18 — Provider planning correction feedback (implemented; local validation pending)
+
+- Provider planning retry now receives bounded, allowlisted structural feedback for known validation failures; unknown failures receive a generic instruction. Raw provider payloads and dynamic validation details are not echoed into correction feedback.
+- Added regression assertions for the correction feedback and for suppressing private error details.
+- Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
+- Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
