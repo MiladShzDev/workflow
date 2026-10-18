@@ -1885,7 +1885,7 @@ class WebViewBridgeService {
                           // for system/user messages. Only an assistant message's own
                           // terminal metadata may complete this response stream.
                           var authorRole = value.author && value.author.role;
-                          if (authorRole === 'assistant' &&
+                          if ((authorRole === 'assistant' || authorRole == null) &&
                               (value.status === 'finished_successfully' || value.end_turn === true)) {
                             return true;
                           }
@@ -2865,7 +2865,7 @@ JSON.stringify({
       // records are handled below.
       final author = value['author'];
       final authorRole = author is Map ? author['role'] : null;
-      if (authorRole == 'assistant' &&
+      if ((authorRole == 'assistant' || authorRole == null) &&
           (value['status'] == 'finished_successfully' ||
               value['end_turn'] == true)) {
         return true;
