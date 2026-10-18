@@ -16,7 +16,7 @@ from agent.actions.models import ActionRequest
 from agent.domain.planner import ProjectPlan
 from agent.domain.task_output_contract import TaskOutputContract, TaskOutputContractBinding, TaskOutputMode
 from agent.domain.project_executable_operation import ProjectExecutableOperationKind
-from agent.domain.project_execution_model import ProjectExecutionModel
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.registry import ProviderRegistry
 from agent.runtime.project_execution_application import (
@@ -244,6 +244,68 @@ class ProjectExecutionApplicationBoundaryTests(unittest.TestCase):
         )
         self.assertEqual(len(model.phases), 5)
         self.assertEqual(len(model.batches), 5)
+
+    def test_run_preserves_supplied_validated_phase_batch_model(self):
+        plan = self.make_plan()
+        model = ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=(
+                ProjectPhase("phase-plan", 1, ("batch-plan",)),
+                ProjectPhase(
+                    "phase-build",
+                    2,
+                    ("batch-build-2", "batch-build-3", "batch-build-4", "batch-build-5"),
+                ),
+            ),
+            batches=(
+                ProjectBatch("batch-plan", "phase-plan", 1, ("task-0",)),
+                ProjectBatch("batch-build-2", "phase-build", 1, ("task-1",)),
+                ProjectBatch("batch-build-3", "phase-build", 2, ("task-2",)),
+                ProjectBatch("batch-build-4", "phase-build", 3, ("task-3",)),
+                ProjectBatch("batch-build-5", "phase-build", 4, ("task-4",)),
+            ),
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            workspace_manager = WorkspaceManager(project_workspaces_root=Path(directory))
+            workspace_manager.create_project_workspace(
+                plan.project.id,
+                plan.project.workspace_id,
+            )
+            boundary = ProjectExecutionApplicationBoundary(
+                workspace_manager=workspace_manager,
+                process_manager=ProcessManager(),
+                provider_registry=ProviderRegistry(),
+            )
+            observed = {}
+
+            async def capture_execution_model(self_loop, **kwargs):
+                observed["model"] = kwargs["model"]
+                return SimpleNamespace(
+                    state=SimpleNamespace(
+                        plan_id=model.plan_id,
+                        status=SimpleNamespace(value="completed"),
+                        verification_status=SimpleNamespace(value="verified"),
+                        recovery_attempts=0,
+                        replan_attempts=0,
+                    )
+                )
+
+            with patch(
+                "agent.runtime.project_execution_application.ProjectExecutionLoop.run",
+                new=capture_execution_model,
+            ):
+                result = asyncio.run(
+                    boundary.run(
+                        plan=plan,
+                        request_id="preserve-reviewed-phase-batch-model",
+                        execution_model=model,
+                    )
+                )
+
+        self.assertIs(observed["model"], model)
+        self.assertEqual(result.model.phases, model.phases)
+        self.assertEqual(result.model.batches, model.batches)
 
     def test_supported_workflow_has_explicit_operation_binding(self):
         plan = self.make_plan()
