@@ -231,6 +231,87 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 [("project-production-path", "planning_review_required")],
             )
 
+    def test_resume_build_delegates_to_existing_execution_application(self):
+        plan = self.make_plan()
+        validated = SimpleNamespace(plan=plan, routing_requirements=None)
+
+        class Materializer:
+            def __init__(self):
+                self.status = "planning_review_required"
+                self.transitions = []
+
+            def lifecycle_status(self, project_id):
+                return self.status
+
+            def load(self, *, project_id):
+                return validated
+
+            def set_lifecycle_status(self, project_id, status):
+                allowed = {
+                    "planning_review_required": {"building"},
+                    "building": {"completed", "failed"},
+                }
+                if status != self.status and status not in allowed.get(self.status, set()):
+                    raise ValueError("invalid test lifecycle transition")
+                self.status = status
+                self.transitions.append(status)
+
+        class Execution:
+            def __init__(self):
+                self.calls = 0
+
+            async def run(self, **kwargs):
+                self.calls += 1
+                model = kwargs["plan"]
+                tasks = tuple(
+                    ProjectTaskExecutionState(
+                        task_id=task.id,
+                        status=TaskStatus.COMPLETED,
+                        attempt_count=1,
+                        verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+                    )
+                    for task in model.task_graph.tasks
+                )
+                state = ProjectExecutionState(
+                    project_id=model.project.id,
+                    workspace_id=model.project.workspace_id,
+                    plan_id=model.plan_id,
+                    status=ProjectExecutionStatus.COMPLETED,
+                    current_phase_id=None,
+                    current_batch_id=None,
+                    active_task_id=None,
+                    tasks=tasks,
+                    verification_status=ProjectExecutionVerificationStatus.VERIFIED,
+                )
+                return SimpleNamespace(execution=SimpleNamespace(state=state))
+
+        materializer = Materializer()
+        execution = Execution()
+        request_manager = RequestStateManager()
+        runner = TaskRunner(
+            workspace_manager=None,
+            orchestrator=None,
+            planner=None,
+            request_worker=None,
+            context=None,
+            request_manager=request_manager,
+            project_control_plane_materializer=materializer,
+            project_execution_application=execution,
+        )
+
+        async def resume_and_drain():
+            accepted = runner.resume_project(plan.project.id)
+            await asyncio.gather(*tuple(runner._background_runs))
+            return accepted
+
+        accepted = asyncio.run(resume_and_drain())
+        state = request_manager.get(accepted["id"])
+        self.assertEqual(accepted["status"], "queued")
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["response"]["execution"]["status"], "completed")
+        self.assertEqual(execution.calls, 1)
+        self.assertEqual(materializer.transitions, ["building", "completed"])
+
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
         plan = self.make_plan()
 
