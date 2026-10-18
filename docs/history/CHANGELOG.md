@@ -1752,3 +1752,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Aligned the Dart-side ChatGPT SSE capture budget with the existing 4 MiB bound documented in the page-side fetch observer. Previously the Dart constant was 1 MiB, so large but otherwise valid provider streams failed early with `response_capture_limit`.
 - Kept the capture bounded and retained fail-closed behavior for incomplete streams. Updated focused tests for the 4 MiB threshold.
 - Focused Flutter tests and real Desktop E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — ChatGPT planning stream completion (implemented; validation pending)
+
+- Fixed a mismatch between Dart's terminal SSE recognition and the WebView-side stream reader: the reader previously waited only for `[DONE]` or stream EOF, even though terminal status/end-turn patches are also recognized by the Dart parser. A WebKit clone that stayed open caused planning to time out with an empty response.
+- The reader now recognizes structured terminal metadata in `data:` events with bounded recursive inspection, then cancels the cloned reader. Capture remains bounded and nonterminal/incomplete streams remain rejected.
+- Focused Flutter test and real Desktop E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
