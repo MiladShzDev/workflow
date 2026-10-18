@@ -523,8 +523,8 @@ class WebViewBridgeService {
           );
           if (semanticObservation.failureReason != null) {
             debugPrint(
-              'E2E SEMANTIC_OBSERVER_ABORT provider=${provider} '
-              'request=${requestId} reason=${semanticObservation.failureReason}',
+              'E2E SEMANTIC_OBSERVER_ABORT provider=$provider '
+              'request=$requestId reason=$semanticObservation.failureReason',
             );
             return _ObservationResult(
               reason: semanticObservation.failureReason,
@@ -549,7 +549,7 @@ class WebViewBridgeService {
             // DOM/body delta before declaring extraction failure.
             debugPrint(
               'E2E SEMANTIC_DOM_FALLBACK_CHECK provider=${provider} '
-              'request=${requestId} kind=${interactionKind}',
+              'request=${requestId} kind=$interactionKind',
             );
           } else if (
               semanticCaptureAvailable &&
@@ -1524,9 +1524,7 @@ class WebViewBridgeService {
             inspectChatGPTPlanningRawResponse(latestSse),
           );
           debugPrint(
-            'CHATGPT PLANNING RAW ROUTING '
-            'request_capture=' +
-            inspectChatGPTPlanningRoutingThresholds(latestSse),
+            'CHATGPT PLANNING RAW ROUTING request_capture=${inspectChatGPTPlanningRoutingThresholds(latestSse)}',
           );
         }
         final extractedProviderResponse =
@@ -1596,9 +1594,7 @@ class WebViewBridgeService {
             (decoded['latest_sse_complete'] == true ||
                 isChatGPTSseTerminal(latestSse))) {
           debugPrint(
-            'CHATGPT PLANNING EXTRACTION FAILED '
-            'reason=completed_stream_without_response '
-            'sseLength=' + latestSse.length.toString(),
+            'CHATGPT PLANNING EXTRACTION FAILED reason=completed_stream_without_response sseLength=${latestSse.length}',
           );
           return const _ChatGPTSemanticObservation(
             captured: true,
@@ -2856,20 +2852,20 @@ JSON.stringify({
     }
     final normalizedPlanningJson =
         extractChatGPTPlanningJsonFromText(response);
-    return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ' + jsonEncode({
+    return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ${jsonEncode({
       'response_bytes': utf8.encode(response).length,
       'stream_complete': streamComplete,
       'network_acceptable': networkAcceptable,
       'json_parseable': jsonParseable,
       'json_type': jsonType,
-      if (keys != null) 'json_keys': keys,
+      'json_keys': ?keys,
       'planning_envelope_extracted': normalizedPlanningJson != null,
       'has_schema_version_token': response.contains('"schema_version"'),
       'has_plan_id_token': response.contains('"plan_id"'),
       'has_mission_id_token': response.contains('"mission_id"'),
       'starts_with_json_object': response.trimLeft().startsWith('{'),
       'starts_with_markdown_fence': response.trimLeft().startsWith('```'),
-    });
+    })}';
   }
 
   /// Summarizes the captured SSE envelope without logging provider content.
@@ -2922,7 +2918,7 @@ JSON.stringify({
           sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
     };
-    return 'CHATGPT SSE CAPTURE DIAGNOSTICS ' + jsonEncode(summary);
+    return 'CHATGPT SSE CAPTURE DIAGNOSTICS ${jsonEncode(summary)}';
   }
 
   @visibleForTesting
@@ -2939,9 +2935,9 @@ JSON.stringify({
       }
       events.add(_summarizeChatGPTPlanningEvent(decoded));
     }
-    return 'CHATGPT PLANNING SSE DIAGNOSTICS ' + jsonEncode({
+    return 'CHATGPT PLANNING SSE DIAGNOSTICS ${jsonEncode({
       'event_count': events.length, 'events': events,
-    });
+    })}';
   }
 
   static Map<String, dynamic> _summarizeChatGPTPlanningEvent(dynamic value) {
@@ -3006,7 +3002,7 @@ JSON.stringify({
       if (value == '"null"') return 'string-null';
       return 'number';
     }).toList();
-    return 'min_context_capacity=' + values.join(',');
+    return 'min_context_capacity=${values.join(',')}';
   }
   @visibleForTesting
   static String? extractChatGPTResponseFromSse(String sseText) {
