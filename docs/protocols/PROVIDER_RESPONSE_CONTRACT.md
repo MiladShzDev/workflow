@@ -78,3 +78,18 @@ This is a conceptual contract, not yet a production Python/Dart type. A producti
 - No provider-specific marker is a canonical planner success signal.
 - No new execution engine or direct provider-to-Workspace write path.
 - No claim that switching to an API transport alone solves planner quality or lifecycle correctness.
+
+
+## Implementation checkpoint — typed boundary started (validation pending)
+
+The first runtime slice now exists in backend/agent/domain/provider_project_planning.py:
+
+- ProviderTransportOutcome defines completed, incomplete, timeout, cancelled, transport_error and invalid_response.
+- ProviderTransportResult carries a request_id, outcome, payload and provider correlation metadata.
+- ProviderTransportError exposes a stable outcome without embedding provider payloads.
+- ProviderProjectPlanningAdapter rejects typed results correlated to another request, non-completed outcomes, and completed results with no payload before planner normalization.
+- Regression tests were added for completed typed results, incomplete results that must not trigger planner correction, and stale request IDs.
+
+Compatibility note: legacy adapters that return raw payloads are still accepted temporarily so this first migration slice does not break every existing provider at once. This is an explicit transitional gap; the transport inventory and follow-up migration must convert adapters and remove the raw-payload compatibility path before claiming a fully enforced boundary.
+
+Validation status: tests have NOT been run by the assistant. Do not infer test success from the source changes. Durable plan persistence, review gate, alternative API transport and Desktop E2E are not changed by this checkpoint. Phase 25.7 remains OPEN / NOT ACCEPTED.
