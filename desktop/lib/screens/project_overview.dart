@@ -178,6 +178,7 @@ class _PlanSection extends StatelessWidget {
     final phases = maps(plan['phases']);
     final batches = maps(plan['batches']);
     final technologies = maps(architecture['technology_selections']);
+    final routing = maps(plan['routing_requirements']);
     final architectureIntent = plan['architecture_intent'] is List
         ? (plan['architecture_intent'] as List).map((value) => value.toString()).toList()
         : const <String>[];
@@ -238,6 +239,19 @@ class _PlanSection extends StatelessWidget {
                 'Batch ${batch['order'] ?? '?'} — ${batch['id'] ?? 'unknown'}'
                 ' | phase: ${batch['phase_id'] ?? 'unknown'}'
                 ' | tasks: ${(batch['task_ids'] as List? ?? const []).join(', ')}',
+              ),
+            )),
+          const SizedBox(height: 14),
+          const Text('TASK ROUTING REQUIREMENTS', style: TextStyle(fontWeight: FontWeight.w700)),
+          if (routing.isEmpty)
+            const Text('No task routing requirements recorded.')
+          else
+            ...routing.map((item) => Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                'Task ${item['task_id'] ?? 'unknown'}: '
+                '${(item['required_capabilities'] as List? ?? const []).join(', ')}'
+                ' | modality: ${item['modality'] ?? 'unspecified'}',
               ),
             )),
         ],
