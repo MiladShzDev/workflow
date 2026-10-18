@@ -1528,15 +1528,21 @@ class WebViewBridgeService {
             ),
           );
         }
-        if (interactionKind == 'planning' &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty) {
+        if ((interactionKind == 'planning' ||
+                interactionKind == 'semantic_admission') &&
+            diagnosticSse is String &&
+            diagnosticSse.trim().isNotEmpty) {
           debugPrint(
-            inspectChatGPTPlanningRawResponse(latestSse),
+            inspectChatGPTPlanningRawResponse(
+              diagnosticSse,
+              interactionKind: interactionKind,
+            ),
           );
-          debugPrint(
-            'CHATGPT PLANNING RAW ROUTING request_capture=${inspectChatGPTPlanningRoutingThresholds(latestSse)}',
-          );
+          if (interactionKind == 'planning') {
+            debugPrint(
+              'CHATGPT PLANNING RAW ROUTING request_capture=${inspectChatGPTPlanningRoutingThresholds(latestSse!)}',
+            );
+          }
         }
         final extractedProviderResponse =
             extractChatGPTNetworkResponseFromProbePayload(
@@ -1598,14 +1604,18 @@ class WebViewBridgeService {
         // terminal extraction failure, not a reason to poll the WebView for
         // the full 60-second observer timeout. Report capture/completion to
         // the observer so it can fail promptly and diagnostically.
-        if (interactionKind == 'planning' &&
-            extractedNetworkResponse == null &&
-            latestSse is String &&
-            latestSse.trim().isNotEmpty &&
-            (decoded['latest_sse_complete'] == true ||
-                isChatGPTSseTerminal(latestSse))) {
+        if (extractedNetworkResponse == null &&
+            diagnosticSse is String &&
+            diagnosticSse.trim().isNotEmpty &&
+            (diagnosticCaptureComplete ||
+                isChatGPTSseTerminal(diagnosticSse))) {
+          final failureKind = interactionKind == 'semantic_admission'
+              ? 'SEMANTIC'
+              : 'PLANNING';
           debugPrint(
-            'CHATGPT PLANNING EXTRACTION FAILED reason=completed_stream_without_response sseLength=${latestSse.length}',
+            'CHATGPT ${failureKind} EXTRACTION FAILED '
+            'reason=completed_stream_without_response '
+            'sseLength=${diagnosticSse.length}',
           );
           return const _ChatGPTSemanticObservation(
             captured: true,
@@ -2966,7 +2976,11 @@ JSON.stringify({
         invalidJsonDataLineCount++;
       }
     }
-    final extracted = extractChatGPTResponseFromSse(sseText);
+    final responseExtracted = extractChatGPTResponseFromSse(sseText);
+    final semanticExtracted = extractChatGPTJsonFromSse(sseText);
+    final extracted = interactionKind == 'semantic_admission'
+        ? semanticExtracted
+        : responseExtracted;
     final terminal = isChatGPTSseTerminal(sseText);
     final summary = <String, Object>{
       'interaction_kind': interactionKind,
@@ -2984,12 +2998,18 @@ JSON.stringify({
       'ends_with_line_boundary':
           sseText.endsWith('\n') || sseText.endsWith('\r'),
       'extractor_response_chars': extracted?.length ?? 0,
+      'response_extractor_response_chars': responseExtracted?.length ?? 0,
+      'semantic_extractor_response_chars': semanticExtracted?.length ?? 0,
+      'semantic_contract_candidate_found': semanticExtracted != null,
     };
     return 'CHATGPT SSE CAPTURE DIAGNOSTICS ${jsonEncode(summary)}';
   }
 
   @visibleForTesting
-  static String inspectChatGPTPlanningRawResponse(String sseText) {
+  static String inspectChatGPTPlanningRawResponse(
+    String sseText, {
+    String interactionKind = 'planning',
+  }) {
     final events = <Map<String, dynamic>>[];
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
@@ -3002,8 +3022,13 @@ JSON.stringify({
       }
       events.add(_summarizeChatGPTPlanningEvent(decoded));
     }
-    return 'CHATGPT PLANNING SSE DIAGNOSTICS ${jsonEncode({
-      'event_count': events.length, 'events': events,
+    final label = interactionKind == 'semantic_admission'
+        ? 'CHATGPT SEMANTIC SSE DIAGNOSTICS'
+        : 'CHATGPT PLANNING SSE DIAGNOSTICS';
+    return '$label ${jsonEncode({
+      'interaction_kind': interactionKind,
+      'event_count': events.length,
+      'events': events,
     })}';
   }
 
