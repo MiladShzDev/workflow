@@ -1,3 +1,15 @@
+## 2026-10-18 — Real macOS Desktop E2E retest FAILED before plan review
+
+- Developer reran `flutter run -d macos` and sent request `c98b56b3-c152-4df3-b9b3-ff3458f8e691` for generic `PROJECT` admission.
+- Semantic admission succeeded: `E2E SEMANTIC_ACCEPTED`, intent `PROJECT`, confidence 1.0, 5 operations.
+- Planning stream completed and was captured (`capture_complete=true`, terminal marker seen, 74 valid JSON SSE data lines), but the extracted assistant response was 13,314 characters and **not parseable as JSON** (`json_parseable=false`, `starts_with_json_object=false`, `planning_envelope_extracted=false`). The candidate was marked `network_acceptable=false` and sent to backend validation.
+- No evidence in the supplied excerpt shows a normalized plan, durable plan/workspace artifacts, `planning_review_required`, or a plan-first stop. Therefore this E2E attempt is FAILED / NOT ACCEPTED; Phase 25.7 remains OPEN.
+- The Flutter excerpt does not include the backend's corresponding `provider_planning_normalization_rejected ... error_code=...` lines or the backend HTTP response body/status after planning validation. Do not infer a specific validator failure from the desktop parser diagnostics alone.
+- Next diagnostic: correlate backend logs for request ID `c98b56b3-c152-4df3-b9b3-ff3458f8e691` and capture the allowlisted normalization `error_code` plus the API failure category (without raw provider output or secrets). Then fix the actual boundary defect; do not weaken schema/path validation, fabricate a plan, or bypass the explicit Resume Build gate.
+- Additional observed noise: Workspace Visibility checks returned `state=not_pending` repeatedly, with occasional `ClientException`; these do not establish the planning root cause.
+
+---
+
 ## 2026-10-18 — Provider planning focused tests PASS after diagnostic assertion correction
 
 - Developer reran `python -m unittest tests.test_provider_project_planning`: 47 tests, OK.
