@@ -1600,10 +1600,10 @@ class WebViewBridgeService {
           );
         }
 
-        // A completed planning stream that yielded no response is a
-        // terminal extraction failure, not a reason to poll the WebView for
-        // the full 60-second observer timeout. Report capture/completion to
-        // the observer so it can fail promptly and diagnostically.
+        // A completed semantic-admission or planning stream that yielded no
+        // response is a terminal extraction failure, not a reason to poll the
+        // WebView for the full observer timeout. Report capture/completion to
+        // the observer so its bounded fresh-DOM fallback can fail promptly.
         if (extractedNetworkResponse == null &&
             diagnosticSse is String &&
             diagnosticSse.trim().isNotEmpty &&
