@@ -1,3 +1,9 @@
+## 2026-10-18 — Provider planning regression triage (IMPLEMENTED; NOT VALIDATED)
+
+Applied a bounded correction to provider planning feedback and aligned regression tests with the current architecture-root, architecture-omission, canonical Project identity fallback, and plan-review materialization contracts. User-reported pre-change validation remains failing; no post-change local tests have been run. **Do not treat this as validated.** Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; NOT VALIDATED)
 
 A bounded source correction is available on branch fix/project-admission-and-project-list-reliability:
