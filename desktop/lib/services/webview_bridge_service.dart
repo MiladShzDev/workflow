@@ -722,7 +722,7 @@ class WebViewBridgeService {
             'reason=semantic_candidate_invalid '
             'stream_complete=$semanticStreamComplete '
             'network_acceptable=$networkResponseAcceptable '
-            'bytes=' + networkSemanticResponse.length.toString(),
+            'bytes=${networkSemanticResponse.length}',
           );
           return const _ObservationResult(
             reason: 'semantic_candidate_invalid',
