@@ -130,10 +130,11 @@ class _ProjectDetail extends StatelessWidget {
     final name = project.project['name']?.toString();
     final objective = project.project['objective']?.toString();
     final lifecycle = project.lifecycle is Map ? (project.lifecycle as Map)['status']?.toString() : null;
+    final canResume = {'planning_review_required', 'failed', 'partial', 'recovery_required', 'blocked', 'cancelled'}.contains(lifecycle);
     return SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 24, 28, 32), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(child: Text(name == null || name.isEmpty ? 'Project' : name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700))),
-        if (lifecycle == 'planning_review_required')
+        if (canResume)
           FilledButton.icon(onPressed: resuming ? null : onResume, icon: const Icon(Icons.play_arrow_rounded), label: Text(resuming ? 'Starting…' : 'Resume Build')),
       ]),
       const SizedBox(height: 8), Text('Project ID: ${project.projectId.isEmpty ? 'unknown' : project.projectId}', style: const TextStyle(color: Colors.white54)),
