@@ -181,6 +181,13 @@ class Phase25Batch25_3MaterializationTests(unittest.TestCase):
                 "planning_review_required",
             )
 
+            lifecycle_file = workspace.state_path / "project-lifecycle.json"
+            self.assertTrue(lifecycle_file.is_file())
+            self.assertEqual(
+                json.loads(lifecycle_file.read_text(encoding="utf-8"))["status"],
+                "planning_review_required",
+            )
+
             materializer.set_lifecycle_status(self.plan.plan.project.id, "building")
             self.assertEqual(
                 materializer.lifecycle_status(self.plan.plan.project.id),
