@@ -97,8 +97,8 @@ async def get_project(project_id: str):
         "success": True,
         "project_id": project_id,
         "project": project,
-        "plan": control_plane,
-        "task_graph": task_graph,
+        "plan": control_plane or None,
+        "task_graph": task_graph or None,
         "tasks": tasks,
         "execution": execution_state,
         "lifecycle": {
