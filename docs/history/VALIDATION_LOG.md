@@ -1,3 +1,13 @@
+## 2026-10-18 — Provider planning architecture fallback (USER VALIDATION PASS)
+
+- Developer reran `python -m unittest tests.test_provider_project_planning`: 47 tests, OK.
+- Developer reran `python -m unittest discover -s tests`: 1,622 tests, OK; 4 skipped.
+- Developer reran `python -m compileall agent tests`: completed successfully with no syntax errors.
+- These results validate the provider-planning fallback regression fix and the current Backend test suite. The four skipped tests remain skipped; logged diagnostic traces did not cause test failures.
+- Real macOS Desktop E2E and provider-backed generic PROJECT acceptance have not been evidenced by this run. Phase 25.7 remains OPEN / NOT ACCEPTED until the remaining Desktop acceptance checks are completed.
+
+---
+
 ## 2026-10-18 — Provider planning architecture fallback ordering (FIX APPLIED; RETEST PENDING)
 
 - Latest developer-local evidence still shows 1 error in `tests.test_provider_project_planning` (47 tests) and 1 error in full Backend discovery (1,622 tests; 4 skipped); `compileall` completed.
