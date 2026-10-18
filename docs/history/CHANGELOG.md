@@ -1,3 +1,11 @@
+## 2026-10-18 — Provider planning fixture root-selection correction (RETEST PENDING)
+
+- The developer reran validation and the same single error remained. The prior fixture adjustment was insufficient: root inference is based on technology selection category/name, not by parsing `structure_constraints`.
+- Corrected the requested architecture fixture to select `TechnologySelection("backend", "Python")`, which maps to the implementation root `python_backend` under the current resolver.
+- Commit: `d12606de760e279448c5e74003881b249052cb6e`. This correction has NOT been rerun locally. Production fail-closed validation remains unchanged; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning requested-architecture fixture correction (NOT VALIDATED)
 
 - Developer reran focused provider-planning tests: 47 tests, one error remains in `test_preserves_requested_architecture_plan_when_provider_omits_it`; the 30 admission/lifecycle tests passed, and the full Backend suite had the same single error (1,622 tests; 4 skipped).
