@@ -3032,9 +3032,9 @@ JSON.stringify({
     final summary = <String, Object>{
       'interaction_kind': interactionKind,
       'capture_chars': sseText.length,
-      'at_network_payload_limit':
-          sseText.length >= chatGPTNetworkPayloadLimit,
-      'at_capture_limit': sseText.length >= chatGPTSseCaptureByteLimit,
+      'capture_bytes': utf8.encode(sseText).length,
+      'at_capture_limit':
+          utf8.encode(sseText).length >= chatGPTSseCaptureByteLimit,
       'capture_complete': captureComplete,
       'terminal_marker_seen': terminal,
       'done_marker_count': doneMarkerCount,
