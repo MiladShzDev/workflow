@@ -509,13 +509,17 @@ class TaskRunner:
             lifecycle_status = self.project_control_plane_materializer.lifecycle_status(project_id)
         except (TypeError, ValueError, OSError) as exc:
             return {"success": False, "status": "invalid_request", "message": str(exc)}
-        if lifecycle_status != "planning_review_required":
+        resumable_statuses = {
+            "planning_review_required", "failed", "partial",
+            "recovery_required", "blocked", "cancelled",
+        }
+        if lifecycle_status not in resumable_statuses:
             return {
                 "success": False,
                 "status": "conflict",
                 "project_id": project_id,
                 "lifecycle_status": lifecycle_status,
-                "message": "Resume Build requires a project in planning_review_required state",
+                "message": "Resume Build requires a review-ready or recoverable project state",
             }
 
         request_id = str(uuid.uuid4())
@@ -546,8 +550,12 @@ class TaskRunner:
                 validated = self.project_control_plane_materializer.load(project_id=project_id)
                 if validated is None:
                     raise ValueError("Durable project plan was not found")
-                if self.project_control_plane_materializer.lifecycle_status(project_id) != "planning_review_required":
-                    raise ValueError("Project is no longer awaiting plan review")
+                current_status = self.project_control_plane_materializer.lifecycle_status(project_id)
+                if current_status not in {
+                    "planning_review_required", "failed", "partial",
+                    "recovery_required", "blocked", "cancelled",
+                }:
+                    raise ValueError("Project is not in a resumable lifecycle state")
                 # Reconcile the reviewable files against the durable validated plan.
                 # User edits must not be silently ignored or executed as unvalidated input.
                 self.project_control_plane_materializer.materialize(validated_plan=validated)
