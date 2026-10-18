@@ -1,3 +1,13 @@
+## 2026-10-18 — Generic Project admission and Project-list reliability (IMPLEMENTED; NOT VALIDATED)
+
+- Generic PROJECT admission now derives the display name from the canonical goal only when no explicit project name exists; conflicting explicit names still fail closed.
+- ProjectManager reads each project through its configured storage path.
+- Project listing isolates malformed/unreadable records, logs them, and reports per-record errors instead of returning HTTP 500 for the entire collection.
+- Added regression tests for admission, configured storage, and partial list failure behavior.
+- Local tests and real Desktop E2E have not been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — Provider Runtime focused validation
 
 - Developer supplied local result: 22 Provider Definition API, runtime factory, dynamic runtime, and ProviderBridge tests passed.
