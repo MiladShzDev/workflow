@@ -19,6 +19,7 @@ from agent.project.project_control_plane_materializer import (
     ProjectMaterializationConflict,
 )
 from agent.project.project_manager import ProjectManager
+from agent.workspace import WorkspaceManager
 
 
 def build_validated_plan() -> ValidatedProviderProjectPlan:
@@ -142,6 +143,54 @@ class Phase25Batch25_3MaterializationTests(unittest.TestCase):
             ("task-1", "task-2"),
         )
         self.assertIsNone(self.manager.load_control_plane("missing-project"))
+
+    def test_materializes_reviewable_plan_files_and_lifecycle(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workspace_manager = WorkspaceManager(
+                project_workspaces_root=root / "workspaces",
+            )
+            workspace_manager.create_project_workspace(
+                self.plan.plan.project.id,
+                self.plan.plan.project.workspace_id,
+            )
+            project_manager = ProjectManager(base_path=str(root / "projects"))
+            materializer = ProjectControlPlaneMaterializer(
+                project_manager,
+                workspace_manager,
+            )
+
+            materializer.materialize(validated_plan=self.plan)
+            workspace = workspace_manager.get_project_workspace(
+                self.plan.plan.project.id,
+                self.plan.plan.project.workspace_id,
+            )
+            plan_file = workspace.planning_path / "project-plan.json"
+            self.assertTrue(plan_file.is_file())
+            persisted = json.loads(plan_file.read_text(encoding="utf-8"))
+            self.assertEqual(persisted["plan_id"], self.plan.plan.plan_id)
+            self.assertEqual(
+                [task["id"] for task in persisted["task_graph"]["tasks"]],
+                ["task-1", "task-2"],
+            )
+            self.assertTrue((workspace.planning_path / "phases.md").is_file())
+            self.assertTrue((workspace.planning_path / "batches.md").is_file())
+            self.assertTrue((workspace.planning_path / "tasks.md").is_file())
+            self.assertEqual(
+                materializer.lifecycle_status(self.plan.plan.project.id),
+                "planning_review_required",
+            )
+
+            materializer.set_lifecycle_status(self.plan.plan.project.id, "building")
+            self.assertEqual(
+                materializer.lifecycle_status(self.plan.plan.project.id),
+                "building",
+            )
+            with self.assertRaises(ProjectMaterializationConflict):
+                materializer.set_lifecycle_status(
+                    self.plan.plan.project.id,
+                    "planning_review_required",
+                )
 
     def test_exact_retry_is_idempotent(self) -> None:
         first = self.materializer.materialize(validated_plan=self.plan)
