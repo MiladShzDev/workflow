@@ -1851,14 +1851,59 @@ class WebViewBridgeService {
                           state.latest_sse = captured;
                           state.latest_sse_at = Date.now();
                         }
-                        // The provider's explicit [DONE] SSE event is terminal
-                        // even if WebKit leaves the cloned reader open. Do not
-                        // infer completion from an arbitrary status patch here:
-                        // this capture hook has no request-scoped user-message
-                        // proof to safely distinguish historical context events.
-                        var hasDoneMarker =
-                          /(?:^|\\r?\\n)data:\\s*\\[DONE\\](?:\\r?\\n|\$)/.test(captured);
-                        if (hasDoneMarker &&
+                        // The capture generation is advanced immediately before
+                        // the user-triggered provider interaction. Treat [DONE] or
+                        // a terminal message patch in this response stream as terminal.
+                        // Waiting only for ReadableStream EOF is unreliable in WebKit:
+                        // completed ChatGPT streams can leave the cloned reader open.
+                        // Parse SSE data lines (rather than searching arbitrary text)
+                        // and bound recursion for provider-controlled JSON.
+                        var hasTerminalMarker = false;
+                        var dataLines = captured.split(/\\r?\\n/);
+                        var isTerminalPatch = function(value, depth) {
+                          if (depth > 24 || value == null || typeof value !== 'object') {
+                            return false;
+                          }
+                          if (Array.isArray(value)) {
+                            for (var itemIndex = 0; itemIndex < value.length; itemIndex++) {
+                              if (isTerminalPatch(value[itemIndex], depth + 1)) return true;
+                            }
+                            return false;
+                          }
+                          if (value.status === 'finished_successfully' || value.end_turn === true) {
+                            return true;
+                          }
+                          var path = value.p;
+                          var operation = value.o;
+                          var patchValue = value.v;
+                          if ((operation === 'replace' || operation === 'add' || operation === 'patch') &&
+                              ((path === '/message/status' && patchValue === 'finished_successfully') ||
+                               (path === '/message/end_turn' && patchValue === true))) {
+                            return true;
+                          }
+                          var keys = Object.keys(value);
+                          for (var keyIndex = 0; keyIndex < keys.length; keyIndex++) {
+                            if (isTerminalPatch(value[keys[keyIndex]], depth + 1)) return true;
+                          }
+                          return false;
+                        };
+                        for (var lineIndex = 0; lineIndex < dataLines.length; lineIndex++) {
+                          var dataLine = dataLines[lineIndex].trim();
+                          if (dataLine.indexOf('data:') !== 0) continue;
+                          var dataPayload = dataLine.slice(5).trim();
+                          if (dataPayload === '[DONE]') {
+                            hasTerminalMarker = true;
+                            break;
+                          }
+                          if (!dataPayload) continue;
+                          try {
+                            if (isTerminalPatch(JSON.parse(dataPayload), 0)) {
+                              hasTerminalMarker = true;
+                              break;
+                            }
+                          } catch (_) {}
+                        }
+                        if (hasTerminalMarker &&
                             captureGeneration === Number(state.capture_generation || 0)) {
                           completed = true;
                           state.semantic_sse = captured;
