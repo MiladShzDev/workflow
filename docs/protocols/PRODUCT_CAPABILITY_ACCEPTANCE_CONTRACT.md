@@ -191,3 +191,10 @@ Implement in dependency order, with each stage tied to code paths, tests and vis
 8. **Regression and closure:** cover generic project domains, ambiguity, provider failures, partial materialization, duplicate submission, restart/resume, dependency blockers, pre-existing files, path containment and all supported platforms. Update validation log, context, roadmap and changelog only with evidence actually observed.
 
 A stage is not complete merely because its code or tests exist. Report separately: implemented, automated tests run, local runtime validated, real provider/Desktop E2E validated, and accepted. Phase 25.7 remains OPEN / NOT ACCEPTED until its real Desktop evidence is recorded. Phase 28 activation gates remain in force; this product contract does not silently bypass them.
+
+
+## 11.9 Review-file integrity and Resume Build authorization
+
+The durable validated control-plane plan is the canonical execution input. Before Resume Build changes the project lifecycle to `building`, MYAGENT must re-materialize/compare the expected review files and verify they still match that validated plan. Missing files may be restored only when the exact canonical content is known and no conflict exists. A modified or conflicting review file blocks execution; MYAGENT must not silently ignore edits or execute unvalidated file content. Plan changes require an explicit replan/revision path that validates a new plan identity and dependency graph.
+
+Resume Build is accepted only from `PLANNING_REVIEW_REQUIRED`. The transition to `BUILDING` must be guarded against duplicate submissions; a second concurrent submission must not execute the same plan again. The existing durable execution/recovery contracts remain responsible for side-effect ambiguity and restart behavior.
