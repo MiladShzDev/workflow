@@ -567,22 +567,34 @@ class TaskRunner:
                 )
                 state = execution.execution.state
                 execution_status = state.status.value
+                verified = state.verification_status.value == "verified"
                 lifecycle_status = (
-                    execution_status
-                    if execution_status in {
-                        "completed", "failed", "cancelled", "partial",
-                        "recovery_required", "blocked",
-                    }
-                    else "failed"
+                    "blocked"
+                    if execution_status == "completed" and not verified
+                    else (
+                        execution_status
+                        if execution_status in {
+                            "completed", "failed", "cancelled", "partial",
+                            "recovery_required", "blocked",
+                        }
+                        else "failed"
+                    )
                 )
                 self.project_control_plane_materializer.set_lifecycle_status(
                     project_id,
                     lifecycle_status,
                 )
-                success = execution_status == "completed"
+                success = execution_status == "completed" and verified
                 response = {
                     "success": success,
-                    "status": execution_status if execution_status in {"completed", "cancelled", "failed"} else "failed",
+                    "status": (
+                        "completed" if success
+                        else ("cancelled" if execution_status == "cancelled" else "failed")
+                    ),
+                    "reason": (
+                        None if success or execution_status != "completed"
+                        else "Execution reported completed without verified project output"
+                    ),
                     "project_id": project_id,
                     "execution": {
                         "plan_id": state.plan_id,
