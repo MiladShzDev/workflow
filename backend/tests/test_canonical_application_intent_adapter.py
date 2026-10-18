@@ -7,7 +7,14 @@ from agent.semantic.nlu import IntentKind, NaturalLanguageIntent, Phase25IntentK
 
 
 class CanonicalApplicationIntentAdapterTests(unittest.TestCase):
-    def make_intent(self, *, parameters=None, entities=None, goal="Create a small Python CLI project"):
+    def make_intent(
+        self,
+        *,
+        parameters=None,
+        entities=None,
+        operation_parameters=None,
+        goal="Create a small Python CLI project",
+    ):
         return NaturalLanguageIntent(
             kind=IntentKind.CREATE_PROJECT,
             language="en",
@@ -15,7 +22,7 @@ class CanonicalApplicationIntentAdapterTests(unittest.TestCase):
             parameters=parameters or {},
             operations=({
                 "kind": IntentKind.CREATE_PROJECT,
-                "parameters": {},
+                "parameters": operation_parameters or {},
             },),
             goal=goal,
             entities=entities or {},
@@ -40,6 +47,16 @@ class CanonicalApplicationIntentAdapterTests(unittest.TestCase):
 
         self.assertIsNotNone(adapted)
         self.assertEqual(adapted.project_name, "cli-tool")
+
+    def test_project_name_is_read_from_create_project_operation(self):
+        intent = self.make_intent(
+            operation_parameters={"project_name": "operation-named-cli"}
+        )
+
+        adapted = CanonicalApplicationIntentAdapter.adapt(intent)
+
+        self.assertIsNotNone(adapted)
+        self.assertEqual(adapted.project_name, "operation-named-cli")
 
     def test_conflicting_explicit_project_names_are_rejected(self):
         intent = self.make_intent(
