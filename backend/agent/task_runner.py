@@ -552,12 +552,17 @@ class TaskRunner:
                 # User edits must not be silently ignored or executed as unvalidated input.
                 self.project_control_plane_materializer.materialize(validated_plan=validated)
                 self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
+                def report_resume_progress(task_id: str, label: str, active: bool) -> None:
+                    stage_text = f"{task_id} {label}".casefold()
+                    if active and any(token in stage_text for token in ("verify", "verification", "تأیید", "بررسی")):
+                        if self.project_control_plane_materializer.lifecycle_status(project_id) == "building":
+                            self.project_control_plane_materializer.set_lifecycle_status(project_id, "verifying")
+                    self._set_progress(request_id, task_id, label, active=active)
+
                 execution = await self.project_execution_application.run(
                     plan=validated.plan,
                     request_id=request_id,
-                    progress_callback=lambda task_id, label, active: self._set_progress(
-                        request_id, task_id, label, active=active
-                    ),
+                    progress_callback=report_resume_progress,
                     routing_requirements=validated.routing_requirements,
                 )
                 state = execution.execution.state
@@ -606,7 +611,7 @@ class TaskRunner:
             if self.project_control_plane_materializer is not None:
                 try:
                     current = self.project_control_plane_materializer.lifecycle_status(project_id)
-                    if current == "building":
+                    if current in {"building", "verifying"}:
                         self.project_control_plane_materializer.set_lifecycle_status(project_id, "failed")
                 except (TypeError, ValueError, OSError, RuntimeError):
                     pass
