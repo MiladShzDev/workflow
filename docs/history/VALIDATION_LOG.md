@@ -1655,3 +1655,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added regression cases in backend/tests/test_provider_project_planning.py for completed typed result handling, incomplete outcome without planner correction, and stale request correlation.
 - Transitional limitation: raw provider payloads remain accepted for existing adapters. This does not yet fully enforce the contract across all live providers. Inventory and migrate every adapter before removing compatibility.
 - Tests and static checks have NOT been run by the assistant. This is not a validation PASS. No durable lifecycle or Desktop E2E behavior changed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Backend regression validation (USER-RUN; PASS)
+
+- User ran `python -m unittest tests.test_application_intent_integration tests.test_phase21_batch21_1_project_mission_initialization`: 30 tests, `OK`.
+- User ran `python -m unittest discover -s tests`: 1,628 tests, `OK (skipped=4)`.
+- User ran `python -m compileall agent tests` and repository-root `git diff --check`; neither reported errors.
+- These are user-provided local validation results, not independently run by the assistant. Flutter tests and real Desktop/provider E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
