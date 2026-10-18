@@ -547,18 +547,15 @@ class TaskRunner:
                     raise RuntimeError("Resume Build request could not transition to running")
                 if self.project_control_plane_materializer is None or self.project_execution_application is None:
                     raise RuntimeError("Project resume is not configured")
-                validated = self.project_control_plane_materializer.load(project_id=project_id)
-                if validated is None:
-                    raise ValueError("Durable project plan was not found")
                 current_status = self.project_control_plane_materializer.lifecycle_status(project_id)
                 if current_status not in {
                     "planning_review_required", "failed", "partial",
                     "recovery_required", "blocked", "cancelled",
                 }:
                     raise ValueError("Project is not in a resumable lifecycle state")
-                # Reconcile the reviewable files against the durable validated plan.
-                # User edits must not be silently ignored or executed as unvalidated input.
-                self.project_control_plane_materializer.materialize(validated_plan=validated)
+                # Reconcile review files against the stored canonical plan. User edits
+                # are rejected rather than silently ignored or executed as unvalidated input.
+                validated = self.project_control_plane_materializer.reconcile_workspace_files(project_id)
                 self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
                 def report_resume_progress(task_id: str, label: str, active: bool) -> None:
                     is_verification = label.endswith("در حال بررسی نتیجه...") or "project_verification" in task_id.casefold()
