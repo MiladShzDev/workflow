@@ -1,16 +1,28 @@
 # Project Creation Conformance Audit — 2026-10-18
 
-Status: SOURCE AUDIT IN PROGRESS; no runtime validation performed.
+Status: SOURCE IMPLEMENTATION UPDATED; NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
-The repository contains project planning, control-plane persistence, routing, execution-loop and recovery components. However, the inspected Desktop-facing project surface does not implement the requested explicit review/resume workflow: `backend/api/project.py` exposes GET list/detail routes only; `desktop/lib/services/project_service.dart` provides list/detail retrieval only; `desktop/lib/screens/project_overview.dart` provides refresh and project inspection but no Resume Build action.
+## Intended product behavior
 
-`backend/agent/project/project_control_plane_materializer.py` persists a validated plan through ProjectManager and explicitly does not create a Workspace or execute a Task. Thus its presence alone does not prove plan files exist under `myagentworkspace`, nor that implementation execution is blocked until review.
+1. An unprefixed natural-language request is classified as a generic Project request without depending on a domain-specific phrase or explicit `project:` prefix.
+2. Provider-backed planning validates the Project, Mission, TaskGraph, Phase/Batch grouping, technology selections, documentation intents, routing requirements, and output contracts.
+3. MYAGENT initializes the project Workspace under the configured `myagentworkspace` root, persists the canonical control-plane plan and reviewable files, and stops with `planning_review_required`. No implementation Task executes during this submission.
+4. The user reviews the plan in Desktop and explicitly selects Resume Build.
+5. Resume Build reloads and reconciles the durable plan, preserves the validated Phase/Batch execution model, and delegates to the existing ProjectExecutionApplication and ProjectExecutionLoop. Task dependencies, provider capability/modality routing, ActionProtocol/Validator/Executor, Workspace mutation, verification, and recovery remain under their existing authorities.
+6. Desktop presents canonical lifecycle, plan, task, routing, execution, verification, and activity evidence; unknown data stays unknown.
 
-Existing `ProjectExecutionLoop`, project execution state, provider routing and restart/resume components must be composed; no parallel scheduler/executor/mutation/recovery authority may be added.
+## Source findings
 
-Next: trace `TaskRunner.run()` through intent integration, provider-backed planning, control-plane materialization, mission/task-graph initialization and `ProjectExecutionApplication` / `ProjectExecutionLoop`; identify the first execution side effect. Then implement a durable plan-only gate, project API command, explicit Desktop Resume Build, and evidence-based dependency-aware resume through the existing loop.
+- `backend/agent/task_runner.py` now stops generic provider-backed Project submissions at `planning_review_required` and exposes an explicit Resume Build path.
+- `backend/agent/project/project_control_plane_materializer.py` persists validated plan state through ProjectManager and calls WorkspaceManager to create immutable review-file projections.
+- `backend/agent/workspace.py` materializes project-plan, requirements, architecture, technology decisions, phases, batches, tasks/dependencies, routing, verification, and technology-specific implementation roots.
+- `backend/api/project.py`, `desktop/lib/services/project_service.dart`, and `desktop/lib/screens/project_overview.dart` expose Project details and the Resume Build command.
+- Resume Build previously passed only ProjectPlan to the execution application, which reconstructed Phase/Batch grouping. The current source passes the validated ProjectExecutionModel and the application boundary validates plan/project/TaskGraph identity before using it. Persisted active revision models remain authoritative for revised-execution resume.
+- The focused TaskRunner test asserts propagation of the exact validated execution model. This test and the broader relevant suites have not been run in this environment.
 
-No local tests, formatter, analyzer or Desktop E2E were run in this audit. Phase 25.7 remains OPEN / NOT ACCEPTED.
+## Remaining acceptance gap
+
+Source presence and unit tests do not prove real provider planning, filesystem materialization, Desktop presentation, execution, or verification. Real developer-machine Desktop E2E evidence is still required for Phase 25.7. Do not mark Phase 25.7 PASS or ACCEPTED without that evidence.
 
 ## Implementation checkpoint — 2026-10-18
 
