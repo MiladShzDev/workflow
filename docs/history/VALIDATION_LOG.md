@@ -1639,3 +1639,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Updated semantic-extraction tests to assert and exercise the 4 MiB limit, including incomplete-at-cap and completed-at-cap behavior.
 - Validation has **not** been run in this environment. Required local command: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Then reproduce the original Desktop PROJECT request and inspect privacy-safe diagnostics.
 - This is a bounded mitigation, not proof that all provider streams fit within 4 MiB. If the same failure recurs, capture-limit diagnostics must guide further work; do not accept incomplete streams. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — ChatGPT planning stream terminal detection (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest Desktop log showed semantic admission succeeds, then planning capture grows to about 1.78 MB but remains marked incomplete until the 60-second observer timeout. Backend consequently receives an empty response and planning normalization rejects a non-object body-delta candidate twice (`response_not_object`). The stream was below the 4 MiB capture limit; increasing that limit was not the root fix.
+- Updated the WebView-side SSE reader to recognize explicit `[DONE]` and structured terminal message patches (`/message/status = finished_successfully`, `/message/end_turn = true`, or equivalent terminal metadata) while reading the capture-generation response, then cancel the cloned reader and publish the completed stream. JSON traversal is depth-bounded and only `data:` lines are inspected. Incomplete/nonterminal streams still cannot be accepted.
+- Required validation: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the real Desktop PROJECT flow. Confirm planning produces a non-empty, complete versioned plan envelope and that the plan is persisted for review; do not click Resume Build during this planning-only check.
+- Assistant did not run Flutter or Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
