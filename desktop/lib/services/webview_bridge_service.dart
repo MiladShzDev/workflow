@@ -569,16 +569,18 @@ class WebViewBridgeService {
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
         final response = networkSemanticResponse ??
-            (interactionKind == 'semantic_admission'
-                ? selectFreshChatGPTSemanticFallbackCandidate(
-                    snapshot.response,
-                    bodyDelta,
-                    prompt,
-                    initialSignature,
-                    initialMessageCount,
-                    snapshot.messageCount,
-                  )
-                : snapshot.response ?? bodyDelta);
+            (shouldUseChatGPTResponseFallback(interactionKind)
+                ? (interactionKind == 'semantic_admission'
+                    ? selectFreshChatGPTSemanticFallbackCandidate(
+                        snapshot.response,
+                        bodyDelta,
+                        prompt,
+                        initialSignature,
+                        initialMessageCount,
+                        snapshot.messageCount,
+                      )
+                    : snapshot.response ?? bodyDelta)
+                : null);
         final finalCandidate = response?.trim() ?? '';
         final networkResponseAcceptable = networkSemanticResponse != null &&
             (interactionKind == 'semantic_admission'
@@ -934,6 +936,14 @@ class WebViewBridgeService {
     bool networkResponseAcceptable,
   ) {
     return response.trim().isNotEmpty && !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
+  static bool shouldUseChatGPTResponseFallback(String interactionKind) {
+    // Planning must be sourced from the correlated network stream. DOM/body
+    // deltas are observational fragments and can be accepted before the
+    // provider stream completes, bypassing the planning transport boundary.
+    return interactionKind != 'planning';
   }
 
   @visibleForTesting
