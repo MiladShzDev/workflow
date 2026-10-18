@@ -14,16 +14,20 @@ class CanonicalApplicationIntentAdapterTests(unittest.TestCase):
         entities=None,
         operation_parameters=None,
         goal="Create a small Python CLI project",
+        extra_operations=(),
     ):
         return NaturalLanguageIntent(
             kind=IntentKind.CREATE_PROJECT,
             language="en",
             confidence=0.99,
             parameters=parameters or {},
-            operations=({
-                "kind": IntentKind.CREATE_PROJECT,
-                "parameters": operation_parameters or {},
-            },),
+            operations=(
+                {
+                    "kind": IntentKind.CREATE_PROJECT,
+                    "parameters": operation_parameters or {},
+                },
+                *extra_operations,
+            ),
             goal=goal,
             entities=entities or {},
             requirements=("Include a README, implementation, and unit tests.",),
@@ -57,6 +61,40 @@ class CanonicalApplicationIntentAdapterTests(unittest.TestCase):
 
         self.assertIsNotNone(adapted)
         self.assertEqual(adapted.project_name, "operation-named-cli")
+
+    def test_plan_verification_and_reporting_operations_do_not_reject_project(self):
+        intent = self.make_intent(
+            extra_operations=(
+                {"kind": "read_file", "parameters": {"path": "README.md"}},
+                {
+                    "kind": "verify_file_content",
+                    "parameters": {"path": "README.md", "expected": "usage"},
+                },
+                {
+                    "kind": "verify_workspace_ui_visibility",
+                    "parameters": {"target": "project preview"},
+                },
+                {"kind": "report_operation_results", "parameters": {}},
+                {"kind": "implement", "parameters": {}},
+                {"kind": "write_tests", "parameters": {}},
+                {"kind": "run_tests", "parameters": {}},
+            ),
+        )
+
+        adapted = CanonicalApplicationIntentAdapter.adapt(intent)
+
+        self.assertIsNotNone(adapted)
+        self.assertEqual(
+            tuple(operation["kind"] for operation in adapted.operations),
+            tuple(operation["kind"] for operation in intent.operations),
+        )
+
+    def test_command_operation_still_fails_closed_for_project_admission(self):
+        intent = self.make_intent(
+            extra_operations=({"kind": "command", "parameters": {"command": "echo unsafe"}},),
+        )
+
+        self.assertIsNone(CanonicalApplicationIntentAdapter.adapt(intent))
 
     def test_conflicting_explicit_project_names_are_rejected(self):
         intent = self.make_intent(
