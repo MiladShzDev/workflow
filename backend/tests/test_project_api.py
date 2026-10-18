@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 
 class ProjectApiTest(unittest.TestCase):
-    def test_project_routes_are_read_only_and_expose_canonical_context(self):
+    def test_project_routes_expose_canonical_context_and_resume_command(self):
         from main import app
 
         client = TestClient(app)
@@ -35,6 +35,21 @@ class ProjectApiTest(unittest.TestCase):
 
             mutation = client.post("/api/v1/project/project-1")
             self.assertEqual(mutation.status_code, 405)
+
+        with patch(
+            "api.task.runner.resume_project",
+            return_value={
+                "success": True,
+                "id": "resume-request-1",
+                "project_id": "project-1",
+                "status": "queued",
+                "message": "Resume Build queued",
+            },
+        ):
+            resumed = client.post("/api/v1/project/project-1/resume")
+            self.assertEqual(resumed.status_code, 200)
+            self.assertEqual(resumed.json()["status"], "queued")
+            self.assertEqual(resumed.json()["project_id"], "project-1")
 
     def test_project_detail_rejects_invalid_id_without_raising_server_error(self):
         from main import app
