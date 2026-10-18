@@ -70,6 +70,22 @@ class RequestStateResponseContractTests(unittest.TestCase):
         self.assertEqual(state["status"], "failed")
         self.assertEqual(state["response"], response)
 
+    def test_plan_review_required_is_a_terminal_successful_admission(self):
+        manager = RequestStateManager()
+        request_id = "request-plan-review-required"
+        self._create_running_request(manager, request_id)
+
+        response = {
+            "success": True,
+            "status": "planning_review_required",
+            "project": {"id": "project-review"},
+        }
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "planning_review_required")
+        self.assertEqual(state["response"], response)
+        self.assertIn("planning_review_required", manager.TERMINAL_STATUSES)
+
     def test_explicit_cancelled_status_is_terminal(self):
         manager = RequestStateManager()
         request_id = "request-state-cancelled-response"
