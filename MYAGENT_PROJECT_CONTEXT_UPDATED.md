@@ -2988,3 +2988,11 @@ Canonical documents:
 The generic provider-backed natural-language PROJECT path now has a plan-review barrier: after initialization, the validated plan and review files are materialized under the configured project Workspace and the request ends at `planning_review_required`; implementation execution is delegated only after explicit Resume Build. The project control plane and `.myagent/state/project-lifecycle.json` persist lifecycle, and the Project API/Desktop expose plan phases, batches, tasks, dependencies and execution state. Resume validates review files against the canonical plan and delegates to the existing ProjectExecutionApplication; no parallel executor was added.
 
 Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md`. New tests exist but tests/format/analyze/Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. This is not acceptance evidence.
+
+
+## 2026-10-18 — Provider planning correction feedback (implemented; local validation pending)
+
+- Provider planning retry now receives bounded, allowlisted structural feedback for known validation failures; unknown failures receive a generic instruction. Raw provider payloads and dynamic validation details are not echoed into correction feedback.
+- Added regression assertions for the correction feedback and for suppressing private error details.
+- Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
+- Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
