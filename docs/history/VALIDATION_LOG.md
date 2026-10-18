@@ -1508,3 +1508,11 @@ Not run in this environment: Python unit tests, backend suite, format/lint/type 
 Additional source changes enforce technology-root paths for planned source artifacts and prohibit implementation output paths under `.myagent/`; the provider planning prompt now instructs technology-specific roots, including Flutter, FastAPI and other frontend/backend/desktop/CLI stacks. Workspace materialization creates selected roots and preflights plan-file conflicts. Resume Build now accepts explicitly recoverable terminal outcomes, uses the existing execution application, tracks verification progress where the canonical loop reports it, and refuses to report success without verified output. The Project API/Desktop show active phase, batch, task and task statuses. Desktop TaskService now treats `planning_review_required` as terminal.
 
 Additional tests cover root selection, output-path rejection, conflict safety and the Desktop terminal-state contract. All tests, formatting, analyzer, build and real Desktop/provider E2E remain NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Provider planning correction feedback (implemented; local validation pending)
+
+- Provider planning retry now receives bounded, allowlisted structural feedback for known validation failures; unknown failures receive a generic instruction. Raw provider payloads and dynamic validation details are not echoed into correction feedback.
+- Added regression assertions for the correction feedback and for suppressing private error details.
+- Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
+- Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
