@@ -418,11 +418,20 @@ class WorkspaceManager:
                 ),
             ),
             workspace.planning_path / "phases.md": lines(
-                "Phases and batches",
+                "Phases",
                 phases,
                 lambda value: (
                     f"## Phase {value.get('order', '?')}: {value.get('id', 'unknown')}\n"
                     + "- Batches: " + (", ".join(value.get("batch_ids", [])) or "none")
+                ),
+            ),
+            workspace.planning_path / "batches.md": lines(
+                "Batches",
+                batches,
+                lambda value: (
+                    f"## Batch {value.get('order', '?')}: {value.get('id', 'unknown')}\n"
+                    + f"- Phase: {value.get('phase_id', 'unknown')}\n"
+                    + "- Tasks: " + (", ".join(value.get("task_ids", [])) or "none")
                 ),
             ),
             workspace.planning_path / "tasks.md": lines(
@@ -436,6 +445,49 @@ class WorkspaceManager:
                 ),
             ),
         }
+        files[workspace.planning_path / "routing.md"] = lines(
+            "Provider routing requirements",
+            payload.get("routing_requirements", []),
+            lambda value: (
+                f"- Task {value.get('task_id', 'unknown')}: "
+                + ", ".join(value.get("required_capabilities", []))
+                + f"; modality={value.get('modality', 'unspecified')}"
+            ),
+        )
+        files[workspace.planning_path / "verification.md"] = lines(
+            "Verification expectations",
+            payload.get("verification_intent", []),
+            lambda value: f"- {value}",
+        )
+
+        def slug(value: str) -> str:
+            return "".join(character.lower() if character.isalnum() else "_" for character in value).strip("_")
+
+        for selection in technology_selections:
+            if not isinstance(selection, dict):
+                continue
+            name = str(selection.get("name", "")).strip()
+            category = str(selection.get("category", "")).strip().lower()
+            normalized_name = name.lower()
+            root_name = None
+            if "flutter" in normalized_name:
+                root_name = "flutter_app"
+            elif "fastapi" in normalized_name:
+                root_name = "fastapi_backend"
+            elif category in {"frontend", "web_frontend", "client", "mobile"} and name:
+                root_name = f"{slug(category)}_{slug(name)}"
+            elif category in {"backend", "server", "api"} and name:
+                root_name = f"{slug(name)}_backend"
+            if not root_name:
+                continue
+            root_path = workspace.root_path / root_name
+            if root_path.is_symlink():
+                raise ValueError("Implementation root cannot be a symlink")
+            if root_path.exists() and not root_path.is_dir():
+                raise FileExistsError(f"Implementation root conflicts with a file: {root_name}")
+            root_path.mkdir(exist_ok=True)
+            written[root_name] = str(root_path)
+
         written: dict[str, str] = {}
         for path, content in files.items():
             if path.is_symlink():
