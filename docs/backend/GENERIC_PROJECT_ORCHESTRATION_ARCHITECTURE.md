@@ -127,9 +127,11 @@ Phase 25 composes with it. It does not replace it.
 
 ### Workspace
 
-All filesystem mutation remains behind:
+All implementation-artifact filesystem mutation remains behind:
 
 `ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+
+The only bounded pre-build exception is deterministic review-only planning projection (plan, requirements, architecture/technology decisions, phases, batches, tasks/dependencies, routing, verification expectations, and implementation-root directories) through the existing WorkspaceManager API. This projection is control-plane materialization, not provider execution: it accepts only the validated canonical plan, rejects symlinks/conflicting files, is idempotent for exact content, and cannot write implementation source artifacts. Providers cannot call this projection or mutate Workspace directly.
 
 ## Data Contracts
 
