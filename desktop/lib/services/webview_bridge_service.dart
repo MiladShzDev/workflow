@@ -536,7 +536,7 @@ class WebViewBridgeService {
           if (networkSemanticResponse != null &&
               networkSemanticResponse.trim().isNotEmpty) {
             debugPrint(
-              'E2E SEMANTIC_CAPTURE request=${requestId} '
+              'E2E SEMANTIC_CAPTURE request=$requestId '
               '${_compactSemanticSummary(networkSemanticResponse)}',
             );
           } else if (
@@ -548,8 +548,8 @@ class WebViewBridgeService {
             // DOM after network capture finishes. Inspect a bounded, fresh
             // DOM/body delta before declaring extraction failure.
             debugPrint(
-              'E2E SEMANTIC_DOM_FALLBACK_CHECK provider=${provider} '
-              'request=${requestId} kind=$interactionKind',
+              'E2E SEMANTIC_DOM_FALLBACK_CHECK provider=$provider '
+              'request=$requestId kind=$interactionKind',
             );
           } else if (
               semanticCaptureAvailable &&
@@ -557,7 +557,7 @@ class WebViewBridgeService {
               (interactionKind == 'semantic_admission' ||
                   interactionKind == 'planning')) {
             debugPrint(
-              'E2E SEMANTIC_WAIT provider=${provider} request=${requestId} '
+              'E2E SEMANTIC_WAIT provider=$provider request=$requestId '
               'reason=awaiting_stream_completion '
               'response_extracted=${networkSemanticResponse != null}',
             );
@@ -754,7 +754,7 @@ class WebViewBridgeService {
               await EventClient.send(event);
               debugPrint('EXECUTION COMPLETED EVENT SENT');
             } catch (error) {
-              debugPrint('EVENT SEND ERROR: ${error}');
+              debugPrint('EVENT SEND ERROR: $error');
             }
           } else {
             debugPrint('E2E SEMANTIC_DONE request=$requestId kind=$interactionKind');
@@ -1555,7 +1555,7 @@ class WebViewBridgeService {
                   'capturedAt=${sseAt ?? 0} '
                   'extracted=true'
                 : 'CHATGPT NETWORK RESPONSE CAPTURE '
-                  'kind=${interactionKind} '
+                  'kind=$interactionKind '
                   'sseLength=${latestSse is String ? latestSse.length : 0} '
                   'capturedAt=$latestSseAt '
                   'extracted=true',
