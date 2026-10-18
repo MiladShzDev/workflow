@@ -113,6 +113,14 @@ class ProjectControlPlaneMaterializer:
             created=True,
         )
 
+    def reconcile_workspace_files(self, project_id: str) -> ValidatedProviderProjectPlan:
+        """Read the canonical plan and verify/restore its immutable review-file projection."""
+        payload = self._project_manager.load_control_plane(project_id)
+        if payload is None:
+            raise ProjectMaterializationConflict("project control-plane plan was not found")
+        self._persist_workspace_files(payload)
+        return self._decode(payload)
+
     def _persist_workspace_files(self, payload: dict[str, Any]) -> None:
         if self._workspace_manager is None:
             return
