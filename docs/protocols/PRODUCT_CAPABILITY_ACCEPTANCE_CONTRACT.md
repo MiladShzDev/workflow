@@ -89,3 +89,105 @@ Phase 28 closes only when every supported capability has a coverage status; the 
 ## 10. Activation gate
 
 Phase 28 is **RESERVED / NOT ACTIVE** until Phase 25 is accepted and merged to `main`, Phase 26 cross-platform parity is complete, and Phase 27 UI/UX stabilization is complete. This contract does not replace the independent Phase 25.7 acceptance gate.
+
+
+## 11. Canonical user-owned Project Creation lifecycle (PRODUCT REQUIREMENT)
+
+This section makes the expected end-user behavior explicit. It is a normative target contract, not a claim that the current implementation already satisfies it. Implementation and acceptance status must be reported separately.
+
+### 11.1 Entry and intent resolution
+
+A user submits a natural-language request in the real Desktop UI. The request is resolved through the canonical intent-resolution path. Domain-specific vocabulary must not be required for PROJECT admission: a request to build a new application, service, tool, website, or other software product is a PROJECT when its meaning and requested outcome establish that intent. If the target or requirements are materially ambiguous, ask a focused clarification rather than silently inventing essential requirements. Do not classify every coding-related question as PROJECT.
+
+### 11.2 Mandatory plan-first boundary
+
+For a newly admitted PROJECT, MYAGENT must complete a durable planning/materialization stage before implementation begins. The stage produces reviewable files in a project-specific directory under the configured `myagentworkspace` root. It must record at least:
+
+- project identity, purpose, scope, assumptions and acceptance criteria;
+- selected technologies and rationale, with unresolved choices explicitly marked;
+- architecture and component boundaries;
+- phases, batches and tasks;
+- dependency edges and deterministic ordering constraints;
+- task-specific deliverables, verification commands/oracles, required capabilities and provider-routing constraints;
+- current lifecycle state and durable execution history.
+
+The planning stage MUST NOT start implementation tasks. It terminates in a visible `PLANNING_REVIEW_REQUIRED` state only after the plan and its durable metadata have been written and independently read back. If planning or materialization is incomplete, report failure/partial state and do not present the project as ready to resume.
+
+### 11.3 Project directory and ownership boundaries
+
+The project directory separates MYAGENT control-plane records from generated implementation roots. Exact filenames may evolve only through a versioned contract and migration; the separation is mandatory.
+
+Illustrative shape (technology-specific roots are created according to the accepted plan, not blindly all at once):
+
+```text
+myagentworkspace/
+  <project-id>-<slug>/
+    .myagent/
+      project.json
+      requirements.md
+      architecture.md
+      technology-decisions.md
+      phases/
+        phase-001/
+          phase.md
+          batches/
+            batch-001/
+              batch.md
+              tasks/
+                task-001.md
+      dependency-graph.json
+      execution-state.json
+      routing-decisions.jsonl
+      verification/
+      history/
+    flutter_app/          # only when selected by the plan
+    fastapi_backend/      # only when selected by the plan
+    <other-planned-root>/ # for other selected technologies
+```
+
+Control-plane files are durable, schema-versioned, tied to a stable project identity, and never confused with application deliverables. Every path must remain contained in the configured workspace. Materialization is idempotent: retrying creation for the same identity must not duplicate projects or overwrite unrelated/pre-existing files. Conflicts must be surfaced for review.
+
+### 11.4 Review gate and Resume Build
+
+After successful plan materialization, Desktop must show the project and its reviewable plan, including technology choices, phase/batch/task structure, dependencies, state and any unresolved decisions. The initial flow stops here. No build task starts automatically.
+
+Only an explicit user action, **Resume Build**, authorizes transition from `PLANNING_REVIEW_REQUIRED` to execution eligibility. Resume must reload and validate durable state; it must not rely solely on stale in-memory UI state. It selects only eligible pending tasks in phase → batch → task order, respects dependency completion and existing execution-loop concurrency/cancellation/recovery rules, and never skips a prerequisite. Already verified work is not repeated unnecessarily. Stale plans, unresolved conflicts, invalid dependency graphs or ambiguous prior side effects must fail closed or enter the established review/reconciliation path.
+
+### 11.5 Capability-aware provider routing
+
+Each task declares required capabilities and expected outputs. The existing provider-definition/profile and routing mechanisms select an enabled provider whose evidenced expertise/capabilities match the task. Routing decisions, capability evidence, fallback and failure reasons are durable and auditable. Provider identity/vendor names are not hard-coded as the product architecture. Missing, unprobed or contradicted capabilities are treated as unverified; do not claim a match based on a label alone.
+
+Providers may produce plans, reasoning and proposed actions, but never directly mutate Workspace. All effects remain behind the existing canonical chain:
+
+`ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace`
+
+No parallel scheduler, executor, mutation authority, verifier or recovery authority may be introduced.
+
+### 11.6 Task execution and truthful completion
+
+For each task, MYAGENT persists task identity, dependencies, selected provider, execution attempts, canonical actions, outputs, verification evidence and terminal state. A task is complete only when its declared output contract and independent verification pass. Project completion requires all required tasks to reach verified terminal states and all project-level acceptance criteria to pass. HTTP success, provider text, a task status alone, or the existence of a directory is insufficient.
+
+Failure, timeout, cancellation, partial output and ambiguous side effects must remain visible. Resume may continue only under the existing durable recovery/idempotency contracts; it must not create duplicate effects or silently turn unknown outcomes into success.
+
+### 11.7 Required Desktop states
+
+The UI must distinguish at least:
+
+`RECEIVED → CLASSIFYING → PLANNING → MATERIALIZING → PLANNING_REVIEW_REQUIRED → BUILDING → VERIFYING → COMPLETED`
+
+and the applicable `NEEDS_CLARIFICATION`, `BLOCKED`, `FAILED`, `CANCELLED`, `PARTIAL` and `RECOVERY_REQUIRED` outcomes. The UI must show the durable project identity, current phase/batch/task, dependency blockers, provider routing, progress, artifact links/paths and verification result. State must be sourced from canonical backend/project records; the UI must not invent progress or infer success from transport-level events.
+
+### 11.8 Implementation order and acceptance gates
+
+Implement in dependency order, with each stage tied to code paths, tests and visible evidence:
+
+1. **Source audit and gap matrix:** map the existing Desktop entry, intent resolution, planner, project/mission/task graph models, materializer, routing, execution loop, action boundary, persistence, verification and UI. Mark each behavior implemented/partial/missing/unverified with source references.
+2. **Contract and state model:** define versioned schemas, stable identities, lifecycle transitions, plan validation, dependency semantics, idempotency/conflict policy and API/UI contract.
+3. **Plan-first materialization:** create/reopen the project control-plane and selected implementation roots; persist and read back the plan; prove no implementation task ran before review.
+4. **Desktop review gate:** display the actual durable plan and unresolved decisions; make Resume Build an explicit state transition.
+5. **Dependency-aware resume:** reload durable state and feed eligible tasks into the existing ProjectExecutionLoop only; preserve cancellation, concurrency, recovery and no-duplicate-effect guarantees.
+6. **Capability-aware routing:** bind each task's required capabilities to existing provider profiles and evidenced routing outcomes.
+7. **End-to-end evidence:** verify exact paths and contents through Workspace operations, run applicable project checks, inspect durable terminal state, refresh Desktop independently and confirm UI/backend/artifact agreement.
+8. **Regression and closure:** cover generic project domains, ambiguity, provider failures, partial materialization, duplicate submission, restart/resume, dependency blockers, pre-existing files, path containment and all supported platforms. Update validation log, context, roadmap and changelog only with evidence actually observed.
+
+A stage is not complete merely because its code or tests exist. Report separately: implemented, automated tests run, local runtime validated, real provider/Desktop E2E validated, and accepted. Phase 25.7 remains OPEN / NOT ACCEPTED until its real Desktop evidence is recorded. Phase 28 activation gates remain in force; this product contract does not silently bypass them.
