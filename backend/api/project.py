@@ -101,9 +101,10 @@ async def get_project(project_id: str):
         "task_graph": task_graph or None,
         "tasks": tasks,
         "execution": execution_state,
-        "lifecycle": {
-            "status": control_plane.get("lifecycle_status", "unknown"),
-        },
+        "lifecycle": (
+            {"status": control_plane.get("lifecycle_status", "unknown")}
+            if control_plane else None
+        ),
         "verification": (
             {
                 "status": execution_state.get("verification_status"),
