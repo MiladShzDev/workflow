@@ -1,3 +1,12 @@
+## 2026-10-18 — Project execution-state API diagnostics
+
+- Project detail now distinguishes an unavailable Workspace or invalid/unreadable persisted execution state from a state artifact that has not yet been created, using stable error codes and exception-class-only diagnostics.
+- Added a regression test asserting that private exception text is not returned in the API response.
+- Implementation and test commits are on `main`: `537dab6d76ad786c94c54f9378e519e9f5cfe385`, `50de7c50b47d5700c1a13a6f2e8cc16bfddc89ec`.
+- Local tests have not run; see `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Desktop planning transport source audit
 
 - Audited the existing ChatGPT planning stream reconstruction and its regression tests. Metadata-only SSE/event/candidate diagnostics already exist; current tests cover nested patch batches, replacement events, and split JSON fragments.
