@@ -10,6 +10,7 @@ from unittest.mock import patch
 from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.models import Mission, MissionStatus, Project, Task, TaskStatus
 from agent.domain.planner import ProjectPlan
+from agent.domain.project_execution_model import ProjectBatch, ProjectExecutionModel, ProjectPhase
 from agent.domain.project_execution_state import (
     ProjectExecutionState,
     ProjectExecutionStatus,
@@ -233,7 +234,25 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
 
     def test_resume_build_delegates_to_existing_execution_application(self):
         plan = self.make_plan()
-        validated = SimpleNamespace(plan=plan, routing_requirements=None)
+        execution_model = ProjectExecutionModel.from_project_plan(
+            plan=plan,
+            phases=(
+                ProjectPhase("phase-plan", 1, ("batch-plan",)),
+                ProjectPhase("phase-build", 2, ("batch-build-2", "batch-build-3", "batch-build-4", "batch-build-5")),
+            ),
+            batches=(
+                ProjectBatch("batch-plan", "phase-plan", 1, ("task-production-path-0",)),
+                ProjectBatch("batch-build-2", "phase-build", 1, ("task-production-path-1",)),
+                ProjectBatch("batch-build-3", "phase-build", 2, ("task-production-path-2",)),
+                ProjectBatch("batch-build-4", "phase-build", 3, ("task-production-path-3",)),
+                ProjectBatch("batch-build-5", "phase-build", 4, ("task-production-path-4",)),
+            ),
+        )
+        validated = SimpleNamespace(
+            plan=plan,
+            routing_requirements=None,
+            execution_model=execution_model,
+        )
 
         class Materializer:
             def __init__(self):
@@ -262,9 +281,11 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         class Execution:
             def __init__(self):
                 self.calls = 0
+                self.execution_models = []
 
             async def run(self, **kwargs):
                 self.calls += 1
+                self.execution_models.append(kwargs.get("execution_model"))
                 model = kwargs["plan"]
                 tasks = tuple(
                     ProjectTaskExecutionState(
@@ -313,6 +334,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         self.assertEqual(state["status"], "completed")
         self.assertEqual(state["response"]["execution"]["status"], "completed")
         self.assertEqual(execution.calls, 1)
+        self.assertIs(execution.execution_models[0], execution_model)
         self.assertEqual(materializer.transitions, ["building", "completed"])
 
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
