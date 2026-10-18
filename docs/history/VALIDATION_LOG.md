@@ -1,3 +1,13 @@
+## 2026-10-18 — Provider planning focused tests PASS after diagnostic assertion correction
+
+- Developer reran `python -m unittest tests.test_provider_project_planning`: 47 tests, OK.
+- This validates the focused unit-test suite after the privacy-safe error-code diagnostic and matching assertion change. It does not establish that the original real Desktop PROJECT request now succeeds.
+- Relevant commits: diagnostic implementation `08e0234b9379ba31fd819afd05dbfde80d3c52d4`; regression test `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`; corrected observed-code assertion `a463f77b155eddc679e6d040bcf57677be4c8bf0`.
+- Next required evidence: repeat the real macOS Desktop E2E using an unprefixed generic PROJECT request and inspect the provider-planning outcome. If normalization fails, capture the allowlisted `error_code`; if it passes, verify durable plan/workspace artifacts, the review-required stop, and that no build occurs before explicit Resume Build.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending full E2E evidence.
+
+---
+
 ## 2026-10-18 — Real Desktop E2E provider-planning failure triage (DIAGNOSTICS IMPLEMENTED; NOT VALIDATED)
 
 - User-provided macOS Desktop/backend log shows the real unprefixed PROJECT request `23a1b1a7-f688-47e4-a6a7-e2bcd0c69be4` reached provider planning, failed normalization twice, and never reached `planning_review_required` or Resume Build. The log intentionally omitted the validator reason, so the exact provider-response defect cannot yet be established from this evidence.
