@@ -3102,3 +3102,10 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 - Test commit a9982e7ddd1a0303ec9e377445b01a938b6948b1 adds coverage for completed, incomplete and stale typed transport results.
 - Contract/docs commits: 09a039c3db8f1a9f66f65efa76d313f143c474db, e454aaeffb0fc64b25a4673ce773cf9c3ccf42eb, 193ac5850fb8e0a51b801af75b0d699e81d09027.
 - Legacy raw payloads remain accepted temporarily; this first slice does not yet enforce typed outcomes on all provider adapters. Tests have NOT been run by the assistant. Durable plan lifecycle, alternative API transport and Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Current ChatGPT SSE terminal-detection follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-provided E2E log shows 14,174 captured characters / 12 valid SSE data events, `terminal_marker_seen=true`, `done_marker_count=0`, and zero extracted semantic response characters. The captured tail contains context envelopes rather than a current assistant answer; backend correctly rejected the missing semantic payload and no Workspace plan was persisted.
+- Updated terminal detection so generic `status` / `end_turn` metadata only completes the stream at the event root or direct `message` envelope; explicit terminal patch paths still work when nested in patch batches. Added a regression test for historical context metadata.
+- Commits: source `1611cb791e6678974df5cfb7cef7aaceb34a6d2c`, test `a66d257742ca215afdb12ed4ae9e6e385318d42d`. Flutter test and live Desktop E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
