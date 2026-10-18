@@ -51,6 +51,7 @@ class TaskRunner:
         self.project_control_plane_materializer = project_control_plane_materializer
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
+        self._project_resume_locks: dict[str, asyncio.Lock] = {}
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)
@@ -535,67 +536,69 @@ class TaskRunner:
         }
 
     async def _run_project_resume(self, *, project_id: str, request_id: str) -> None:
+        lock = self._project_resume_locks.setdefault(project_id, asyncio.Lock())
         try:
-            if not self.request_manager.update_status(request_id, "running"):
-                raise RuntimeError("Resume Build request could not transition to running")
-            if self.project_control_plane_materializer is None or self.project_execution_application is None:
-                raise RuntimeError("Project resume is not configured")
-            validated = self.project_control_plane_materializer.load(project_id=project_id)
-            if validated is None:
-                raise ValueError("Durable project plan was not found")
-            if self.project_control_plane_materializer.lifecycle_status(project_id) != "planning_review_required":
-                raise ValueError("Project is no longer awaiting plan review")
-            self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
-            execution = await self.project_execution_application.run(
-                plan=validated.plan,
-                request_id=request_id,
-                progress_callback=lambda task_id, label, active: self._set_progress(
-                    request_id, task_id, label, active=active
-                ),
-                routing_requirements=validated.routing_requirements,
-            )
-            state = execution.execution.state
-            execution_status = state.status.value
-            lifecycle_status = (
-                execution_status
-                if execution_status in {
-                    "completed", "failed", "cancelled", "partial",
-                    "recovery_required", "blocked",
+            async with lock:
+                if not self.request_manager.update_status(request_id, "running"):
+                    raise RuntimeError("Resume Build request could not transition to running")
+                if self.project_control_plane_materializer is None or self.project_execution_application is None:
+                    raise RuntimeError("Project resume is not configured")
+                validated = self.project_control_plane_materializer.load(project_id=project_id)
+                if validated is None:
+                    raise ValueError("Durable project plan was not found")
+                if self.project_control_plane_materializer.lifecycle_status(project_id) != "planning_review_required":
+                    raise ValueError("Project is no longer awaiting plan review")
+                self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
+                execution = await self.project_execution_application.run(
+                    plan=validated.plan,
+                    request_id=request_id,
+                    progress_callback=lambda task_id, label, active: self._set_progress(
+                        request_id, task_id, label, active=active
+                    ),
+                    routing_requirements=validated.routing_requirements,
+                )
+                state = execution.execution.state
+                execution_status = state.status.value
+                lifecycle_status = (
+                    execution_status
+                    if execution_status in {
+                        "completed", "failed", "cancelled", "partial",
+                        "recovery_required", "blocked",
+                    }
+                    else "failed"
+                )
+                self.project_control_plane_materializer.set_lifecycle_status(
+                    project_id,
+                    lifecycle_status,
+                )
+                success = execution_status == "completed"
+                response = {
+                    "success": success,
+                    "status": execution_status if execution_status in {"completed", "cancelled", "failed"} else "failed",
+                    "project_id": project_id,
+                    "execution": {
+                        "plan_id": state.plan_id,
+                        "project_id": state.project_id,
+                        "workspace_id": state.workspace_id,
+                        "status": execution_status,
+                        "verification_status": state.verification_status.value,
+                        "verification_reason": state.verification_reason,
+                        "recovery_attempts": state.recovery_attempts,
+                        "replan_attempts": state.replan_attempts,
+                        "tasks": [
+                            {
+                                "task_id": item.task_id,
+                                "status": item.status.value,
+                                "attempt_count": item.attempt_count,
+                                "last_error": item.last_error,
+                                "verification_status": item.verification_status.value,
+                                "verification_reason": item.verification_reason,
+                            }
+                            for item in state.tasks
+                        ],
+                    },
                 }
-                else "failed"
-            )
-            self.project_control_plane_materializer.set_lifecycle_status(
-                project_id,
-                lifecycle_status,
-            )
-            success = execution_status == "completed"
-            response = {
-                "success": success,
-                "status": execution_status if execution_status in {"completed", "cancelled", "failed"} else "failed",
-                "project_id": project_id,
-                "execution": {
-                    "plan_id": state.plan_id,
-                    "project_id": state.project_id,
-                    "workspace_id": state.workspace_id,
-                    "status": execution_status,
-                    "verification_status": state.verification_status.value,
-                    "verification_reason": state.verification_reason,
-                    "recovery_attempts": state.recovery_attempts,
-                    "replan_attempts": state.replan_attempts,
-                    "tasks": [
-                        {
-                            "task_id": item.task_id,
-                            "status": item.status.value,
-                            "attempt_count": item.attempt_count,
-                            "last_error": item.last_error,
-                            "verification_status": item.verification_status.value,
-                            "verification_reason": item.verification_reason,
-                        }
-                        for item in state.tasks
-                    ],
-                },
-            }
-            self.request_manager.set_response(request_id, response)
+                self.request_manager.set_response(request_id, response)
         except (TypeError, ValueError, OSError, RuntimeError) as exc:
             if self.project_control_plane_materializer is not None:
                 try:
