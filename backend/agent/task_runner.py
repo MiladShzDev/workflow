@@ -13,6 +13,7 @@ from agent.core.request_state import RequestStateManager
 from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
+from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 
@@ -35,6 +36,7 @@ class TaskRunner:
         intent_integration: ApplicationIntentIntegrationBoundary | None = None,
         project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
         project_execution_application: ProjectExecutionApplicationBoundary | None = None,
+        project_control_plane_materializer: ProjectControlPlaneMaterializer | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -46,6 +48,7 @@ class TaskRunner:
         self.intent_integration = intent_integration
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
+        self.project_control_plane_materializer = project_control_plane_materializer
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
 
@@ -245,6 +248,48 @@ class TaskRunner:
                     }
                     if not initialization.succeeded:
                         response["reason"] = initialization.failure_reason
+                    elif intent_result.provider_plan is not None:
+                        # Generic natural-language Project admission is plan-first:
+                        # persist/read back the plan and stop for explicit user review.
+                        # No implementation task may start in this submission.
+                        try:
+                            if self.project_control_plane_materializer is None:
+                                raise RuntimeError("Project control-plane materializer is not configured")
+                            materialized = self.project_control_plane_materializer.materialize(
+                                validated_plan=intent_result.provider_plan,
+                            )
+                        except (TypeError, ValueError, OSError, RuntimeError) as exc:
+                            response = {
+                                "success": False,
+                                "status": "failed",
+                                "intent": summary,
+                                "project": response.get("project", {}),
+                                "reason": f"Project was initialized but its reviewable plan could not be materialized: {exc}",
+                            }
+                        else:
+                            self.project_control_plane_materializer.set_lifecycle_status(
+                                materialized.materialized.plan.project.id,
+                                "planning_review_required",
+                            )
+                            response = {
+                                "success": True,
+                                "status": "planning_review_required",
+                                "intent": summary,
+                                "project": {
+                                    **response.get("project", {}),
+                                    "id": materialized.materialized.plan.project.id,
+                                    "workspace_id": materialized.materialized.plan.project.workspace_id,
+                                    "workspace_path": initialization.workspace_path,
+                                    "lifecycle_status": "planning_review_required",
+                                    "plan_materialized": True,
+                                },
+                                "plan": {
+                                    "plan_id": materialized.materialized.plan.plan_id,
+                                    "phase_count": len(materialized.materialized.execution_model.phases),
+                                    "batch_count": len(materialized.materialized.execution_model.batches),
+                                    "task_count": len(materialized.materialized.plan.task_graph.tasks),
+                                },
+                            }
                     elif self.project_execution_application is not None:
                         try:
                             execution = await self.project_execution_application.run(
@@ -308,11 +353,15 @@ class TaskRunner:
                             "Project execution completed and verified"
                             if response.get("status") == "completed"
                             else (
+                                "Project plan is ready for review; select Resume Build to start implementation"
+                                if response.get("status") == "planning_review_required"
+                                else (
                                 "Project mission initialized; execution remains pending"
                                 if response.get("status") == "project_initialized"
                                 else response.get("reason")
                                 or initialization.failure_reason
                                 or "Project execution failed"
+                                )
                             )
                         ),
                         "created_at": state.get(
