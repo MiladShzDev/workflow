@@ -221,3 +221,10 @@ The implementation must integrate with existing intent resolution, project missi
 ### Architecture conformance gate
 
 The architecture is considered implemented only after source-level mapping and tests establish: (a) plan-only creation with no task execution before review; (b) durable control-plane and technology-root materialization; (c) explicit Resume Build; (d) dependency-aware ordered execution through the existing loop; (e) evidence-based provider routing; (f) independent artifact and terminal-state verification; and (g) refreshed Desktop agreement with durable state. Until real Desktop/provider evidence is recorded, Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### Implementation checkpoint — plan-first gate and Resume Build (2026-10-18)
+
+The first implementation slice wires provider-backed Project plans into ProjectControlPlaneMaterializer, writes review files into an initialized Workspace, records lifecycle state, and stops generic natural-language Project submission at planning_review_required. The Desktop Project API exposes plan/task/lifecycle data and Resume Build; the existing ProjectExecutionApplicationBoundary remains the execution target. Resume Build reloads the validated plan, compares review files to canonical content, serializes submissions per project in-process, and only then transitions to building.
+
+**Validation status: NOT RUN.** These source changes are not verified runtime behavior. Local tests, formatter/analyzer, duplicate/resume/restart tests, provider-routing evidence, generated project checks and real Desktop E2E remain outstanding. The workspace root follows WorkspaceManager configuration (default folder name in code is MyAgentWorkSpaces).
