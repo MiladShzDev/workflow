@@ -41,6 +41,14 @@ def _payload(**overrides):
         "project_intent": "Build a generic product with a verifiable workflow",
         "mission_objective": "Build a generic product",
         "architecture_intent": ["separate domain and infrastructure"],
+        "architecture_plan": {
+            "technology_selections": [{"category": "backend", "name": "Python", "version": None}],
+            "structure_constraints": ["Implementation root: python_backend/"],
+            "architecture_rules": [],
+            "required_phases": [],
+            "required_capabilities": [],
+            "verification_expectations": [],
+        },
         "phases": [
             {"id": "phase-1", "order": 1, "batch_ids": ["batch-1", "batch-2"]}
         ],
@@ -71,13 +79,13 @@ def _payload(**overrides):
         "execution_constraints": ["bounded", "no direct workspace mutation"],
         "verification_intent": ["run task acceptance checks"],
         "documentation_intent": [{
-            "relative_path": "src/domain.py", "purpose": "Describe domain model",
+            "relative_path": "docs/domain.md", "purpose": "Describe domain model",
             "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
             "content_responsibility": "Document domain entities and invariants",
             "verification_expectation": "Ensure names and paths match implementation"
         }],
         "output_contracts": [
-            {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
+            {"task_id": "task-1", "relative_path": "python_backend/src/domain.py", "mode": "create_file"},
             {
                 "task_id": "task-2",
                 "relative_path": "README.md",
@@ -176,7 +184,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(validated.architecture_intent, ("separate domain and infrastructure",))
         self.assertEqual(validated.execution_constraints, ("bounded", "no direct workspace mutation"))
         self.assertEqual(validated.verification_intent, ("run task acceptance checks",))
-        self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "src/domain.py")
+        self.assertEqual(validated.output_contracts.resolve("task-1").relative_path, "python_backend/src/domain.py")
         self.assertEqual(validated.documentation_intent[0].task_id, "task-1")
         self.assertEqual(validated.documentation_intent[0].batch_id, "batch-1")
         self.assertEqual(tuple(item.task_id for item in validated.plan.output_contracts), ("task-1", "task-2"))
