@@ -102,6 +102,11 @@ class ProjectControlPlaneMaterializer:
             objective=validated_plan.plan.mission.objective,
             control_plane=payload,
         )
+        self._persist_workspace_files(payload)
+        self.set_lifecycle_status(
+            validated_plan.plan.project.id,
+            "planning_review_required",
+        )
         return ProjectMaterializationResult(
             materialized=self._decode(payload),
             created=True,
