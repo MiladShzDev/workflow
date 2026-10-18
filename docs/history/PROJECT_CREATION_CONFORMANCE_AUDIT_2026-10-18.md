@@ -1,3 +1,13 @@
+## Follow-up source fix — 2026-10-18 (IMPLEMENTED; NOT VALIDATED)
+
+The local request trace showed the unprefixed request was rejected at the application-intent adapter with the natural-language Project intent ambiguity message. Source review identified that the adapter required a separate project-name field even when the validated Project goal and requirements were already present. The adapter now uses the canonical goal as display name only when no explicit name exists; conflicting explicit names continue to be rejected.
+
+The Project list endpoint returned HTTP 500. Source review found two reliability defects: ProjectManager.get_project() did not use the manager's configured storage path, and the list endpoint allowed one malformed/unreadable JSON record to abort the entire list. Both are addressed with focused regression tests; invalid entries are reported rather than silently treated as valid projects.
+
+Implementation is on branch fix/project-admission-and-project-list-reliability. Local tests have NOT RUN here. The real Desktop flow must still verify provider planning, durable materialization, review-required lifecycle and Desktop presentation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 # Project Creation Conformance Audit — 2026-10-18
 
 Status: SOURCE IMPLEMENTATION UPDATED; NOT VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED.
