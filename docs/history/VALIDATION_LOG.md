@@ -1,3 +1,12 @@
+## 2026-10-18 — Semantic SSE focused Flutter tests (USER-RUN; PASS)
+
+- User ran `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` from `desktop/`: all 49 tests passed.
+- User also ran `dart format --output=none --set-exit-if-changed` on the implementation and test file. It reported both files as changed, which means formatting is still needed; because `--output=none` was used, this command did not write formatting changes.
+- Next local step: run `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then rerun the focused test and review `git diff`.
+- This validates the focused tests only. The real Desktop semantic admission → durable plan → review stop → explicit Resume Build E2E remains unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics and terminal failure (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Corrected the SSE capture diagnostic so extractor_response_chars measures the extractor for the active interaction kind. Added separate response-text and semantic-extractor lengths plus a boolean indicating whether a semantic contract candidate was found.
