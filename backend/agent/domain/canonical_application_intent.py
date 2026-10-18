@@ -139,6 +139,19 @@ class CanonicalApplicationIntentAdapter:
             return None
         return candidates[0]
 
+    @classmethod
+    def _has_explicit_project_name(cls, intent: NaturalLanguageIntent) -> bool:
+        return any(
+            isinstance(source.get(key), str) and source[key].strip()
+            for source in (intent.parameters, intent.entities or {})
+            for key in cls._PROJECT_NAME_KEYS
+        )
+
+    @staticmethod
+    def _project_name_from_goal(intent: NaturalLanguageIntent) -> str | None:
+        goal = intent.goal.strip()
+        return goal or None
+
     @staticmethod
     def _is_unambiguous_project_semantics(
         intent: NaturalLanguageIntent,
