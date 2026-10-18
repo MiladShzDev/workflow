@@ -1,3 +1,17 @@
+## 2026-10-18 — Provider planning requested-architecture fixture correction (USER VALIDATION; FIX NOT YET RETESTED)
+
+- Developer-reported results before the latest fixture correction:
+  - `python -m unittest tests.test_provider_project_planning`: 47 tests, 1 error.
+  - `python -m unittest tests.test_application_intent_integration tests.test_phase21_batch21_1_project_mission_initialization`: 30 tests, OK.
+  - `python -m unittest discover -s tests`: 1,622 tests, 1 error, 4 skipped.
+  - `python -m compileall agent tests`: completed without syntax errors.
+  - `git diff --check`: no output was shown; working tree contains many modified/untracked runtime data files and Desktop files.
+- Remaining error: `test_preserves_requested_architecture_plan_when_provider_omits_it` raised `source output requires a selected technology implementation root`. The requested architecture fixture selected Python but supplied no implementation-root constraint, while the response fixture contained a Python source output.
+- Corrected the fixture to explicitly include `Implementation root: python_backend/` without weakening production validation. Commit: `dd5350df3b08fb85b49af228f3619ab588eb5d7b`.
+- The correction is pending local retest; no PASS is claimed for the provider-planning suite or full suite after this commit. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — ChatGPT SSE capture-limit regression coverage (IMPLEMENTED; NOT RUN)
 
 - Extracted the capture-limit decision into a pure `@visibleForTesting` helper and added four focused regression cases: incomplete stream exactly at the 1 MiB cap, incomplete stream below the cap, completed stream at the cap, and explicit capture-limit flag.
