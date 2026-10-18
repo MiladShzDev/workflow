@@ -2854,59 +2854,122 @@ JSON.stringify({
   /// remains open.
   @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
-    bool isTerminalPatch(dynamic value, [int depth = 0, String? parentKey]) {
+    bool hasTerminalMetadata(dynamic value) {
+      if (value is! Map) return false;
+      final author = value['author'];
+      final role = author is Map ? author['role'] : null;
+      return (role == 'assistant' || role == null) &&
+          (value['status'] == 'finished_successfully' ||
+              value['end_turn'] == true);
+    }
+
+    bool hasTerminalPatch(dynamic value, [int depth = 0]) {
       // Provider-controlled JSON must not trigger unbounded recursion.
       if (depth > 32) return false;
       if (value is List) {
-        return value.any((item) => isTerminalPatch(item, depth + 1));
+        return value.any((item) => hasTerminalPatch(item, depth + 1));
       }
       if (value is! Map) return false;
 
-      // Generic terminal metadata is valid only on the SSE event itself or
-      // its direct message envelope. Do not recursively interpret old messages
-      // embedded in conversation/context snapshots as the current response.
-      final isEventOrMessageEnvelope =
-          depth == 0 || (depth == 1 && parentKey == 'message');
-      final author = value['author'];
-      final authorRole = author is Map ? author['role'] : null;
-      if (isEventOrMessageEnvelope &&
-          (authorRole == 'assistant' || authorRole == null) &&
-          (value['status'] == 'finished_successfully' ||
-              value['end_turn'] == true)) {
+      // Only inspect generic metadata at known current-event envelope paths.
+      // Conversation snapshots can contain old assistant messages with terminal
+      // status; recursive traversal is reserved for explicit patch records.
+      if (hasTerminalMetadata(value)) return true;
+      final directMessage = value['message'];
+      if (hasTerminalMetadata(directMessage)) return true;
+
+      // ChatGPT message-add events wrap the current message at event.v.message.
+      // Require the outer event shape so arbitrary context nesting is ignored.
+      final operation = value['o'];
+      final path = value['p'];
+      final eventValue = value['v'];
+      final isMessageEvent = path == '' &&
+          operation is String &&
+          (operation == 'add' || operation == 'replace' || operation == 'patch') &&
+          eventValue is Map;
+      if (isMessageEvent &&
+          hasTerminalMetadata((eventValue as Map)['message'])) {
         return true;
       }
 
-      // Explicit terminal patch records may appear in nested patch batches.
-      final path = value['p'];
-      final operation = value['o'];
+      final patchPath = value['p'];
+      final patchOperation = value['o'];
       final patchValue = value['v'];
-      final validOperation = operation is String &&
-          (operation == 'replace' || operation == 'add' || operation == 'patch');
-      if (path == '/message/status' &&
+      final validOperation = patchOperation is String &&
+          (patchOperation == 'replace' ||
+              patchOperation == 'add' ||
+              patchOperation == 'patch');
+      if (patchPath == '/message/status' &&
           validOperation &&
           patchValue == 'finished_successfully') {
         return true;
       }
-      if (path == '/message/end_turn' &&
+      if (patchPath == '/message/end_turn' &&
           validOperation &&
           patchValue == true) {
         return true;
       }
 
+      // Recurse only to discover explicit terminal patch records, not generic
+      // status/end_turn fields in historical context objects.
       return value.entries.any(
-        (entry) => isTerminalPatch(entry.value, depth + 1, entry.key.toString()),
+        (entry) => hasExplicitTerminalPatch(entry.value, depth + 1),
       );
     }
 
-    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
+    bool hasExplicitTerminalPatch(dynamic value, [int depth = 0]) {
+      if (depth > 32) return false;
+      if (value is List) {
+        return value.any((item) => hasExplicitTerminalPatch(item, depth + 1));
+      }
+      if (value is! Map) return false;
+      final path = value['p'];
+      final operation = value['o'];
+      final patchValue = value['v'];
+      final validOperation = operation is String &&
+          (operation == 'replace' ||
+              operation == 'add' ||
+              operation == 'patch');
+      if ((path == '/message/status' &&
+              validOperation &&
+              patchValue == 'finished_successfully') ||
+          (path == '/message/end_turn' && validOperation && patchValue == true)) {
+        return true;
+      }
+      return value.entries.any(
+        (entry) => hasExplicitTerminalPatch(entry.value, depth + 1),
+      );
+    }
+
+    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
-      // Keep the explicit SSE terminal marker already present on main.
       if (payload == '[DONE]') return true;
       if (payload.isEmpty) continue;
       try {
-        if (isTerminalPatch(jsonDecode(payload))) return true;
+        final decoded = jsonDecode(payload);
+        if (decoded is Map) {
+          // Current event root and direct message envelope are legitimate.
+          if (hasTerminalMetadata(decoded) ||
+              hasTerminalMetadata(decoded['message'])) {
+            return true;
+          }
+          // A wrapped message is legitimate only for a top-level message event.
+          final operation = decoded['o'];
+          final path = decoded['p'];
+          final eventValue = decoded['v'];
+          if (path == '' &&
+              operation is String &&
+              (operation == 'add' ||
+                  operation == 'replace' ||
+                  operation == 'patch') &&
+              eventValue is Map &&
+              hasTerminalMetadata(eventValue['message'])) {
+            return true;
+          }
+        }
+        if (hasExplicitTerminalPatch(decoded)) return true;
       } catch (_) {
         // Incomplete SSE snapshots are expected while the stream is active.
       }
