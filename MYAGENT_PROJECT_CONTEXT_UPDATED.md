@@ -1,6 +1,6 @@
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-Semantic admission now logs privacy-safe patch/event metadata and measures the semantic extractor separately from the general response-text extractor. Completed streams with no semantic candidate return a terminal failure to the existing bounded fallback instead of waiting for the generic response timeout. Focused Flutter tests were added but not run in this session. Phase 25.7 remains OPEN / NOT ACCEPTED.
+Semantic admission now logs privacy-safe patch/event metadata and measures the semantic extractor separately from the general response-text extractor. Completed streams with no semantic candidate return a terminal failure to the existing bounded fallback instead of waiting for the generic response timeout; a partial bridge transfer cannot trigger this terminal failure. Focused Flutter tests were added but not run in this session. Commits: implementation `f66ad433fd2c933fc2a0df10bbb16c454ca10e7c`, test `433448176ba67a2de72c48ab1ca509d4e5f6f701`, follow-ups `3b8fd5e18a143fa1e210bbdc91541bff4871bc51`, `f03e31653649ce5aad5e15071d01250551f29c03`, and test fixture `f2f099084f2b74aa352f41bf9ca70684ec211d5b`. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
