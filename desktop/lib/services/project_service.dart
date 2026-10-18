@@ -84,8 +84,11 @@ class ProjectService {
         'Project detail response did not contain project data.',
       );
     }
+    // Preserve the complete canonical detail response. Project, plan, TaskGraph,
+    // execution, lifecycle and verification are separate top-level API fields;
+    // flattening only payload['project'] silently discards most of the screen data.
     return {
-      ...Map<String, dynamic>.from(project),
+      ...Map<String, dynamic>.from(payload),
       'project_id': payload['project_id']?.toString() ?? projectId,
     };
   }
