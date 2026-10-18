@@ -1632,3 +1632,12 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Restored the ChatGPT SSE capture byte limit from 4 MiB to the contract's 1 MiB in `desktop/lib/services/webview_bridge_service.dart` (commit `c74b757f721a8a49f9c3916508c3200f2766c17a`).
 - User-local targeted Flutter validation passed all 80 tests across task service, Workspace Explorer, and semantic extraction/bridge payload bounds. `flutter analyze` reports 35 infos and no errors/warnings in the supplied output; analyzer remains non-clean.
 - Real Desktop E2E remains outstanding; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Plan-first Project Creation product contract
+
+- Documented the required natural-language PROJECT lifecycle: plan and materialize durable control-plane records first; stop for user review; start implementation only after explicit Resume Build.
+- Defined separation between `.myagent/` planning/control records and technology-specific implementation roots; phase/batch/task dependencies; capability-evidence-based routing; idempotency/conflict handling; Desktop state projection; and acceptance evidence.
+- Preserved the existing canonical execution/mutation boundary and prohibited parallel orchestration/execution authorities.
+- Documentation-only change. Runtime source audit, implementation conformance, automated validation and real Desktop/provider E2E were not performed in this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Related commits: `de1ce7b5c59027cc8c6808de76afab36c481e7cd`, `06e515540917d4aebfdd39339b0c0a551f39514c`, `11bb1d3bb42fc41cf5f69b2bf61d8b608511cede`, `297f151eb5e410ff7c6d5e2d10cd7c3fd0be1e0b`.
