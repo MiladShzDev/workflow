@@ -522,9 +522,12 @@ class ProviderProjectPlanningAdapter:
         task_by_batch = {task_id: batch.id for batch in response.batches for task_id in batch.task_ids}
         output_by_task = {item.task_id: item for item in response.output_contracts.contracts}
 
+        # Resolve the requested architecture before validating output paths. A provider
+        # may omit an architecture plan that was already selected by the caller.
+        architecture_plan = response.architecture_plan or request.architecture_plan
         implementation_roots: list[tuple[str, str]] = []
-        if response.architecture_plan is not None:
-            for selection in response.architecture_plan.technology_selections:
+        if architecture_plan is not None:
+            for selection in architecture_plan.technology_selections:
                 category = selection.category.strip().lower()
                 name = selection.name.strip()
                 normalized_name = name.lower()
@@ -589,7 +592,6 @@ class ProviderProjectPlanningAdapter:
                 raise ValueError("documentation intent must match its Task output contract path")
             if output.mode not in (TaskOutputMode.CREATE_FILE, TaskOutputMode.REPLACE_FILE):
                 raise ValueError("documentation intent must target a complete-file output contract")
-        architecture_plan = response.architecture_plan or request.architecture_plan
         effective_request = request
         if architecture_plan is not None:
             if architecture_plan.project_id != request.project.id or architecture_plan.workspace_id != request.project.workspace_id:
