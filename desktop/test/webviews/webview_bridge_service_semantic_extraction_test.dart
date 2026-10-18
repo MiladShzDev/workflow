@@ -221,6 +221,42 @@ void main() {
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
   });
 
+  test('does not treat terminal status on a system message as stream completion', () {
+    final sse = 'data: ' +
+        jsonEncode({
+          'p': '',
+          'o': 'add',
+          'v': {
+            'message': {
+              'author': {'role': 'system'},
+              'status': 'finished_successfully',
+              'content': {
+                'content_type': 'text',
+                'parts': ['system prompt'],
+              },
+            },
+          },
+        });
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isFalse);
+  });
+
+  test('accepts terminal status on an assistant message', () {
+    final sse = 'data: ' +
+        jsonEncode({
+          'p': '',
+          'o': 'add',
+          'v': {
+            'message': {
+              'author': {'role': 'assistant'},
+              'status': 'finished_successfully',
+            },
+          },
+        });
+
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
   test('detects terminal markers across CRLF SSE framing and end_turn patches', () {
     final sse = 'data: ' +
         jsonEncode({
