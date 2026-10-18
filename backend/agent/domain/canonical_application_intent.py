@@ -71,7 +71,17 @@ class CanonicalApplicationIntentAdapter:
 
         project_name = cls._project_name(intent)
         if project_name is None:
+            # Conflicting explicit names are a semantic contradiction, not a
+            # missing label. Do not silently override them from paths or goal.
+            if cls._has_explicit_project_name(intent):
+                return None
             project_name = cls._project_name_from_file_operations(intent)
+        if project_name is None:
+            # Project identity is operational metadata, not a required user
+            # requirement. When the goal and requirements establish a Project
+            # but no label was supplied, preserve the canonical goal as its
+            # display name instead of rejecting an otherwise valid request.
+            project_name = cls._project_name_from_goal(intent)
         if project_name is None:
             return None
 
