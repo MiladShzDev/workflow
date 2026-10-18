@@ -1,3 +1,8 @@
+
+## 2026-10-18 — Provider planning regression triage (IMPLEMENTED; NOT VALIDATED)
+
+The provider-planning correction message and related regression fixtures were aligned with the current contracts: complete JSON-object feedback is actionable; architecture output paths match the selected FastAPI root; an omitted provider architecture plan is tested as omitted; canonical project-goal fallback is tested as intended; and the lifecycle initialization fixture explicitly has no provider plan when plan-review materialization is outside its scope. User-reported pre-change results were 47 focused tests with 1 failure/2 errors and 1622 full-suite tests with 3 failures/2 errors/4 skipped. No post-change tests have run. See `docs/history/VALIDATION_LOG.md`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; NOT VALIDATED)
 
 A bounded source correction is available on branch fix/project-admission-and-project-list-reliability:
