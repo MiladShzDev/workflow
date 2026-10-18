@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from core.agent_container import container
+from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 
 
 router = APIRouter(prefix="/api/v1/project", tags=["project"])
@@ -50,17 +51,66 @@ async def get_project(project_id: str):
     control_plane = control_plane if isinstance(control_plane, dict) else {}
     task_graph = control_plane.get("task_graph")
     task_graph = task_graph if isinstance(task_graph, dict) else {}
+    execution_state = None
+    execution_tasks = {}
+    workspace_id = metadata.get("workspace_id") if isinstance(metadata, dict) else None
+    if isinstance(workspace_id, str) and workspace_id.strip():
+        try:
+            workspace = container.workspace_manager.get_project_workspace(project_id, workspace_id)
+            stored_state = ProjectExecutionStateStore(workspace).load()
+            if stored_state is not None:
+                execution_state = {
+                    "status": stored_state.status.value,
+                    "verification_status": stored_state.verification_status.value,
+                    "verification_reason": stored_state.verification_reason,
+                    "tasks": [
+                        {
+                            "task_id": item.task_id,
+                            "status": item.status.value,
+                            "attempt_count": item.attempt_count,
+                            "last_error": item.last_error,
+                            "verification_status": item.verification_status.value,
+                            "verification_reason": item.verification_reason,
+                        }
+                        for item in stored_state.tasks
+                    ],
+                }
+                execution_tasks = {
+                    item["task_id"]: item for item in execution_state["tasks"]
+                }
+        except (FileNotFoundError, OSError, TypeError, ValueError):
+            execution_state = None
+
+    tasks = []
+    for task in task_graph.get("tasks", []):
+        if not isinstance(task, dict):
+            continue
+        current = execution_tasks.get(task.get("id"), {})
+        tasks.append({
+            **task,
+            "status": current.get("status", task.get("status", "pending")),
+            "attempt_count": current.get("attempt_count", 0),
+            "last_error": current.get("last_error"),
+            "verification_status": current.get("verification_status", "not_run"),
+        })
     return {
         "success": True,
         "project_id": project_id,
         "project": project,
         "plan": control_plane,
         "task_graph": task_graph,
-        "tasks": task_graph.get("tasks", []),
+        "tasks": tasks,
+        "execution": execution_state,
         "lifecycle": {
             "status": control_plane.get("lifecycle_status", "unknown"),
         },
-        "verification": control_plane.get("verification"),
+        "verification": (
+            {
+                "status": execution_state.get("verification_status"),
+                "reason": execution_state.get("verification_reason"),
+            }
+            if execution_state is not None else None
+        ),
         "provider_history": control_plane.get("provider_history", []),
         "decisions": control_plane.get("routing_requirements", []),
         "activity": control_plane.get("history", []),
