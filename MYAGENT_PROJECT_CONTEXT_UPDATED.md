@@ -1,3 +1,10 @@
+## 2026-10-18 — Planning response fallback false acceptance (FIX IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-run Desktop E2E falsely logged a 17-byte `body_delta` as accepted despite an incomplete stream, unacceptable network candidate, invalid JSON, and no planning envelope. Backend later rejected it as `invalid_json` / `response_not_object`; no persisted plan evidence was observed.
+- Root cause confirmed in Desktop response selection: planning could fall back to a generic DOM/body delta and reach the stable-response acceptance path without a correlated network response.
+- Planning now fails closed when no network candidate exists; a focused regression test covers the policy. Commits: implementation `0b3c57663c7c04ce2dec6d256c42fb226bc84cd9`, test `bae4fd2b3272b72c43bd8abb58bdcb99f8d35134`.
+- Local Flutter validation and real Desktop E2E retest remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 ## 2026-10-18 — Root cause found in live ChatGPT SSE capture (VALIDATION PENDING)
