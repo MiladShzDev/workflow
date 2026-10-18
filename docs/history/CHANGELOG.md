@@ -1,5 +1,13 @@
 ## 2026-10-19 — Desktop semantic SSE extraction diagnostics and terminal failure (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
+## 2026-10-18 — Prevent premature ChatGPT SSE termination on system messages
+
+- The live E2E trace showed the SSE capture was declared terminal after a system-message `add` event, before any semantic assistant response was extracted.
+- Tightened terminal detection in both WebView JavaScript and Dart: ordinary `status`/`end_turn` metadata only terminates when attached to an assistant message. Explicit terminal JSON-patch paths and `[DONE]` remain valid.
+- Added focused regression coverage for system-versus-assistant message terminal metadata.
+- Implementation commit: `d40d06661c03e0f6d3ca7ff3892a393f2671a601`; test commit: `9a97dd6b32834d5a859bab47b067b76b3356f142`. Tests and real Desktop E2E are still pending; do not treat the phase as accepted.
+
+
 - Corrected the SSE capture diagnostic so extractor_response_chars measures the extractor for the active interaction kind. Added separate response-text and semantic-extractor lengths plus a boolean indicating whether a semantic contract candidate was found.
 - Emit bounded, metadata-only event/patch summaries for semantic_admission as well as planning. Provider text, patch values, status values and credentials are not included.
 - When a completed semantic-admission stream has no extractable response, report a terminal extraction failure to the observer instead of silently waiting for the generic response timeout. The existing bounded fresh-DOM fallback and fail-closed semantic validation remain in force.
