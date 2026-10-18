@@ -1453,3 +1453,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - User re-ran from `desktop`: `flutter test test/services/task_service_test.dart test/screens/workspace_explorer_test.dart` — **all 37 tests passed**.
 - User then ran `flutter analyze` — **52 issues**, all shown as info-level diagnostics; no errors or warnings appear in the supplied output. This is down from the previous 54 findings, consistent with the two redundant-cast diagnostics having been removed.
 - The run validates these two targeted test files on the user's current checkout; it does not establish a full test-suite pass, formatting/build validation, or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending real Desktop E2E evidence.
+
+## 2026-10-18 — Desktop targeted validation after restoring the 1 MiB SSE cap (USER-RUN; PASS)
+
+- User-local command from `desktop` passed all tests in `test/services/task_service_test.dart`, `test/screens/workspace_explorer_test.dart`, and `test/webviews/webview_bridge_service_semantic_extraction_test.dart`: **All tests passed** (80 tests reported by Flutter).
+- The preceding run exposed a regression where the ChatGPT SSE capture limit was 4 MiB while the test contract requires 1 MiB. Restored the production limit to 1 MiB in commit `c74b757f721a8a49f9c3916508c3200f2766c17a`; this user-local run validates that targeted regression suite on the updated revision.
+- `flutter analyze` completed with **35 info-level diagnostics**, with no errors or warnings shown in the supplied output. Analyzer is not clean; remaining infos include interpolation/string-escape style findings in production and tests plus `avoid_print` in `bridge_server.dart`.
+- This is targeted Desktop test evidence only. It does not establish full Desktop suite/build acceptance or real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
