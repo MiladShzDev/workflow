@@ -3065,3 +3065,11 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 - Added regression assertions for the correction feedback and for suppressing private error details.
 - Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
 - Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
+
+
+## 2026-10-18 — Desktop ChatGPT SSE capture budget alignment (IMPLEMENTED; NOT VALIDATED)
+
+- The real Desktop failure log showed `response_capture_limit` at the 1 MiB threshold before provider planning could proceed. Aligned `chatGPTSseCaptureByteLimit` to the existing 4 MiB bounded capture contract already described by the page-side observer.
+- Updated focused Flutter regression coverage and Validation Log/Changelog. Incomplete streams still fail closed; no terminal inference or unbounded buffering was introduced.
+- Commits on `main`: implementation `d46b600248f6dedde4a08282f52e348f4f7fa807`, test `b578cd123e86f324b340d1d5553efc5b56a44cd7`, Validation Log `270332e6ebb57ade85a080ae99ac3891e7a5bf6e`, Changelog `268789ecc9a0d3a751ecff5c04d338c31d558008`.
+- Assistant could not run Flutter tests or real Desktop E2E. Required next step: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then reproduce the real PROJECT request. If the capture again reaches 4 MiB, investigate stream size/terminal framing from privacy-safe diagnostics rather than increasing the cap blindly. Phase 25.7 remains OPEN / NOT ACCEPTED.
