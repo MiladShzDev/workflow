@@ -1263,3 +1263,10 @@ The latest user-local run failed to compile because `ScrollContext.mounted` does
 ## 2026-10-18 — Desktop targeted validation result
 
 User-local targeted Flutter tests passed all 37 tests across `task_service_test.dart` and `workspace_explorer_test.dart`; the `ScrollContext.mounted` compile regression is resolved in the tested revision. `flutter analyze` completed with 54 info/warning findings and no errors, including two unnecessary-cast warnings; analyzer remains non-clean. This is targeted test evidence only, not full Desktop or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-18 — Project plan review and Resume Build (SOURCE IMPLEMENTED; NOT VALIDATED)
+
+Generic provider-backed natural-language Project requests now stop after plan materialization and return `planning_review_required`. The plan and review documents are written under the configured project Workspace `.myagent/planning/` and `.myagent/architecture/`; lifecycle is stored in the project control plane and `.myagent/state/project-lifecycle.json`. Resume Build reloads and reconciles the validated plan, then delegates to the existing ProjectExecutionApplication. The Project API and Desktop Project Overview expose lifecycle/task data and a Resume Build action.
+
+Tests were added for the plan-only gate, materialization, lifecycle state, Resume Build delegation and API. Tests, formatter, analyzer and real Desktop E2E have NOT RUN. No validation PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md`, `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md`.
