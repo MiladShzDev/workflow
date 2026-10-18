@@ -1,3 +1,7 @@
+## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The latest Desktop trace captures a complete stream but the extracted planning response is not parseable JSON and no planning envelope is found. Corrected misleading capture diagnostics (the previous 64 KiB comparison was not the actual capture bound) and added a fail-closed escaped-quote normalization retry for planning envelopes. Required schema fields and ambiguity rejection remain unchanged. Regression coverage was added but not run by the assistant. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Planning response fallback false acceptance (FIX IMPLEMENTED; VALIDATION PENDING)
 
 The latest user-run Desktop E2E exposed a false planning acceptance: a 17-byte incomplete `body_delta` was logged as accepted while network capture was incomplete/unacceptable and the candidate was not JSON. Source inspection confirmed planning was using the generic DOM/body fallback path. Planning now requires a correlated network candidate; a focused regression test was added. Commits: `0b3c57663c7c04ce2dec6d256c42fb226bc84cd9`, `bae4fd2b3272b72c43bd8abb58bdcb99f8d35134`. Local Flutter validation and real Desktop E2E retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
