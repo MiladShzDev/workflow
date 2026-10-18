@@ -18,7 +18,8 @@ Status: SOURCE IMPLEMENTATION UPDATED; NOT VALIDATED. Phase 25.7 remains OPEN / 
 - `backend/agent/workspace.py` materializes project-plan, requirements, architecture, technology decisions, phases, batches, tasks/dependencies, routing, verification, and technology-specific implementation roots.
 - `backend/api/project.py`, `desktop/lib/services/project_service.dart`, and `desktop/lib/screens/project_overview.dart` expose Project details and the Resume Build command.
 - Resume Build previously passed only ProjectPlan to the execution application, which reconstructed Phase/Batch grouping. The current source passes the validated ProjectExecutionModel and the application boundary validates plan/project/TaskGraph identity before using it. Persisted active revision models remain authoritative for revised-execution resume.
-- The focused TaskRunner test asserts propagation of the exact validated execution model. This test and the broader relevant suites have not been run in this environment.
+- `desktop/lib/services/project_service.dart` previously flattened only the nested Project context and dropped the API's top-level plan, TaskGraph, task, execution, lifecycle, and verification fields. It now preserves the complete canonical detail payload. The Desktop overview test fixture now uses the actual API response shape and asserts that plan/lifecycle and Resume Build are visible while missing verification remains explicitly unavailable.
+- Focused tests now cover the Resume Build execution-model handoff and Desktop canonical detail projection. These tests and the broader relevant suites have not been run in this environment.
 
 ## Remaining acceptance gap
 
