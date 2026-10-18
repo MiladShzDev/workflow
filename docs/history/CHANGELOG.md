@@ -1650,3 +1650,12 @@ Recorded official S3, Google Cloud Storage, and Azure Blob conditional-write cap
 - Added `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` with findings and the implementation sequence.
 - Source reads only; no local tests, formatter, analyzer or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Audit record commit: `031e332ace002d45c847ed81b4ae415c4733ec58`.
+
+
+## 2026-10-18 — Plan-first Project Creation and Resume Build (SOURCE IMPLEMENTED; NOT VALIDATED)
+
+Generic provider-backed Project submissions now stop at `planning_review_required` instead of immediately invoking project implementation. The validated plan is written to Workspace review files covering requirements, architecture, technology decisions, phases, batches, tasks, routing and verification. Lifecycle state is persisted. The Project API and Desktop expose plan details and Resume Build. Resume re-loads and reconciles the validated plan, serializes same-project submissions in-process, and delegates to the existing ProjectExecutionApplication; no parallel executor was added.
+
+Regression tests were added for plan-only admission, review-file/lifecycle materialization, response state, Resume Build delegation and API behavior. Python tests, formatter/analyzer, Flutter tests/build and real Desktop/provider E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` and `docs/history/VALIDATION_LOG.md`.
+
+Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b7e830e34626efb6fe5b7f49634d561c47378ebe`, `230a4b001e2adae694beab86285b446a02a380c5`, `6f5feb73d9269bcec5440d8edbe857621b415212`, `f3de2c1bb64a292ab4c45ea695b34948834fd7f6`, `0e66e7e7a7662c03168bf85cefaf4f0c29dffd9f`, `7880bdb657d55d51c6c102dbb67d6f232f7a4a72`, `f24b1cee22ae6da242681c2744d0c4a6cd2976f7`, `12f9457d6dcc7e149c20f048f292a1ac76a28eec`, `2f2058acfa54e534e5bca6c7f065314ceaa0d5da`.
