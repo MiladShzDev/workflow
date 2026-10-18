@@ -1460,3 +1460,10 @@ Updated `backend/api/workspace.py` so direct file create/write routes preserve k
 - The preceding run exposed a regression where the ChatGPT SSE capture limit was 4 MiB while the test contract requires 1 MiB. Restored the production limit to 1 MiB in commit `c74b757f721a8a49f9c3916508c3200f2766c17a`; this user-local run validates that targeted regression suite on the updated revision.
 - `flutter analyze` completed with **35 info-level diagnostics**, with no errors or warnings shown in the supplied output. Analyzer is not clean; remaining infos include interpolation/string-escape style findings in production and tests plus `avoid_print` in `bridge_server.dart`.
 - This is targeted Desktop test evidence only. It does not establish full Desktop suite/build acceptance or real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Plan-first Project Creation / Resume Build source changes (NOT RUN)
+
+**Implemented in source; validation not performed.** Generic provider-backed PROJECT admission now persists the validated plan/control-plane and review files, records `planning_review_required`, and stops before implementation execution. A new Resume Build application method reloads and reconciles the reviewed plan and delegates to the existing ProjectExecutionApplication. The Project API/Desktop expose lifecycle/task state and a Resume Build action. Regression tests were added for plan-only admission, review-file/lifecycle materialization, response-state handling, resume delegation and the API endpoint.
+
+Not run in this environment: Python unit tests, backend suite, format/lint/type checks, Flutter/Dart format/analyze/tests, application build, or real Desktop/provider E2E. No PASS is claimed. Required developer-machine validation should start with `python -m unittest tests.test_phase25_batch25_3_materialization tests.test_task_runner_project_execution_composition tests.test_request_state_response_contract tests.test_project_api`, then run the full backend suite and relevant Desktop validation. Any failure must be fixed and revalidated before Phase 25.7 acceptance. The real Desktop E2E gate remains outstanding.
