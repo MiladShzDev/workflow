@@ -148,7 +148,7 @@ class _ProjectDetail extends StatelessWidget {
         _MetadataChip(label: 'Workspace path', value: project.project['workspace_path']),
       ])),
       const SizedBox(height: 16), _PlanSection(project: project),
-      const SizedBox(height: 16), _ExecutionSection(tasks: project.tasks),
+      const SizedBox(height: 16), _ExecutionSection(tasks: project.tasks, execution: project.execution),
       const SizedBox(height: 16), _VerificationSection(project: project),
       const SizedBox(height: 16), _ObservabilitySection(project: project),
     ]));
@@ -263,15 +263,31 @@ class _PlanSection extends StatelessWidget {
 
 class _ExecutionSection extends StatelessWidget {
   final List<Map<String, dynamic>> tasks;
-  const _ExecutionSection({required this.tasks});
+  final dynamic execution;
+  const _ExecutionSection({required this.tasks, required this.execution});
 
   @override
-  Widget build(BuildContext context) => _Section(
-    title: 'TASKS / EXECUTION',
-    child: tasks.isEmpty
-        ? const Text('No tasks are stored in the canonical project plan.')
-        : Column(
-            children: tasks.map((task) {
+  Widget build(BuildContext context) {
+    final state = execution is Map
+        ? Map<String, dynamic>.from(execution as Map)
+        : <String, dynamic>{};
+    return _Section(
+      title: 'TASKS / EXECUTION',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (state.isNotEmpty) ...[
+            Text('Execution status: ${state['status'] ?? 'unknown'}'),
+            Text('Current phase: ${state['current_phase_id'] ?? '—'}'),
+            Text('Current batch: ${state['current_batch_id'] ?? '—'}'),
+            Text('Active task: ${state['active_task_id'] ?? '—'}'),
+            Text('Recovery attempts: ${state['recovery_attempts'] ?? 0}'),
+            const SizedBox(height: 12),
+          ],
+          if (tasks.isEmpty)
+            const Text('No tasks are stored in the canonical project plan.')
+          else
+            ...tasks.map((task) {
               final dependencies = task['depends_on'] is List
                   ? (task['depends_on'] as List).join(', ')
                   : 'none';
@@ -295,9 +311,11 @@ class _ExecutionSection extends StatelessWidget {
                   ],
                 ),
               );
-            }).toList(),
-          ),
-  );
+            }),
+        ],
+      ),
+    );
+  }
 }
 
 class _VerificationSection extends StatelessWidget {
