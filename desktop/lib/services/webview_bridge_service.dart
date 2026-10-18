@@ -1428,9 +1428,12 @@ class WebViewBridgeService {
         // Treat the exact bounded-buffer size as a capture-limit failure
         // even if the page-side boolean was lost or stale during bridge transfer.
         // An incomplete stream at the configured cap cannot be parsed safely.
-        final captureLimitReached = decoded[transferLimitKey] == true ||
-            (decoded[transferCompleteKey] != true &&
-                capturedLength >= chatGPTSseCaptureByteLimit);
+        final captureLimitReached = isChatGPTSseCaptureLimitFailure(
+          capturedLength: capturedLength,
+          captureLimit: chatGPTSseCaptureByteLimit,
+          streamComplete: decoded[transferCompleteKey] == true,
+          captureLimitFlag: decoded[transferLimitKey] == true,
+        );
         if (captureLimitReached) {
           debugPrint(
             'CHATGPT SSE CAPTURE LIMIT REACHED '
@@ -2700,6 +2703,17 @@ JSON.stringify({
     required bool captureLimitReached,
   }) {
     return !streamComplete && !captureLimitReached;
+  }
+
+  @visibleForTesting
+  static bool isChatGPTSseCaptureLimitFailure({
+    required int capturedLength,
+    required int captureLimit,
+    required bool streamComplete,
+    required bool captureLimitFlag,
+  }) {
+    return captureLimitFlag ||
+        (!streamComplete && capturedLength >= captureLimit);
   }
 
   @visibleForTesting
