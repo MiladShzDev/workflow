@@ -11,6 +11,7 @@ from agent.domain.provider_project_planning import (
     MAX_VERIFICATION_INTENT_ITEMS,
     ProviderProjectPlanningAdapter,
     SUPPORTED_PROVIDER_PLANNING_VERSION,
+    _safe_correction_feedback,
 )
 
 
@@ -635,6 +636,16 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(len(transport.calls), 2)
         self.assertNotIn("correction", transport.calls[0])
         self.assertIn("correction", transport.calls[1])
+        feedback = transport.calls[1]["correction"]["previous_response_rejected_because"]
+        self.assertIn("planning JSON object directly", feedback)
+        self.assertNotIn("ValueError", feedback)
+
+    def test_safe_correction_feedback_does_not_echo_unknown_error_details(self):
+        error = ValueError("private path /users/private/project-secret")
+        feedback = _safe_correction_feedback(error)
+
+        self.assertIn("required_shape", feedback)
+        self.assertNotIn("/users/private/project-secret", feedback)
 
     def test_provider_planning_repair_is_bounded_to_one_retry(self):
         class FakeTransport:
