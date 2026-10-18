@@ -58,6 +58,7 @@ void main() {
     expect(TaskService.isTerminalStatus('completed'), true);
     expect(TaskService.isTerminalStatus('failed'), true);
     expect(TaskService.isTerminalStatus('cancelled'), true);
+    expect(TaskService.isTerminalStatus('planning_review_required'), true);
     expect(TaskService.isTerminalStatus(null), false);
   });
 
