@@ -228,8 +228,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             self.assertEqual(state["response"]["status"], "planning_review_required")
             self.assertEqual(
                 materializer.statuses,
-                [("project-production-path", "planning_review_required"),
-                 ("project-production-path", "planning_review_required")],
+                [("project-production-path", "planning_review_required")],
             )
 
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
