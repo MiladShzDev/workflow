@@ -1,3 +1,16 @@
+## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; NOT VALIDATED)
+
+A bounded source correction is available on branch fix/project-admission-and-project-list-reliability:
+- Missing standalone Project name no longer rejects a concrete canonical PROJECT goal with requirements; the goal is used as display name only when there is no explicit name.
+- Conflicting explicit Project names remain fail-closed.
+- ProjectManager loads through its configured storage path.
+- Project listing isolates malformed records and exposes per-record errors instead of failing the whole collection.
+- Focused regression tests were added. Local tests and real Desktop E2E have NOT RUN in this environment.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED until developer-machine tests and real Desktop E2E evidence pass. See docs/history/VALIDATION_LOG.md and docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md.
+
+---
+
 ## 2026-10-17 — Desktop progress display follows Task terminal-state contract (IMPLEMENTED; NOT VALIDATED)
 
 Desktop progress is now cleared only when the status belongs to TaskService's canonical terminal-status set. A non-terminal `created` state no longer implicitly clears visible progress. A regression test was added for terminal-state classification; local tests/analyzer/formatter/Desktop E2E remain NOT RUN. This is a state-display correction, not real Desktop acceptance. See `docs/history/VALIDATION_LOG.md`.
