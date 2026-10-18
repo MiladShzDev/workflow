@@ -1,3 +1,9 @@
+## 2026-10-18 — Project API execution-state diagnostics (IMPLEMENTED; NOT VALIDATED)
+
+Added safe `execution_state_error` reporting to the Project detail API and a regression test that checks stable error codes without leaking exception text. Changes and documentation are committed directly to `main` (implementation `537dab6d76ad786c94c54f9378e519e9f5cfe385`, test `50de7c50b47d5700c1a13a6f2e8cc16bfddc89ec`). Validation Log and Changelog updated. Local tests were not run in this session; do not treat this as validated. Next: run API and project lifecycle regression tests locally, then complete the real Desktop/provider plan-review-Resume Build E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Desktop planning transport audit (NO PRODUCTION CHANGE)
 
 Audited `desktop/lib/services/webview_bridge_service.dart` and its tests after the latest failed real Desktop E2E. Existing metadata-only diagnostics already report SSE event shapes and planning-candidate validity; existing tests cover nested patch batches, replacement semantics, and split JSON fragments. The observed 13,314-character non-JSON candidate does not establish whether the provider returned non-JSON or the transport reconstruction combined content incorrectly. No production code was changed without correlated Backend rejection evidence. Audit recorded in Validation Log commit `71ca89912c408e996dd828f5f5c2011b03f6e632` and Changelog commit `a1478c447cd3913b22262ca38ce73b2568381804`. Next: correlate Backend `error_code` and API failure category with Desktop `CHATGPT PLANNING SSE DIAGNOSTICS` from request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`. Phase 25.7 remains OPEN / NOT ACCEPTED.
