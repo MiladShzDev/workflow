@@ -61,8 +61,13 @@ async def get_project(project_id: str):
             if stored_state is not None:
                 execution_state = {
                     "status": stored_state.status.value,
+                    "current_phase_id": stored_state.current_phase_id,
+                    "current_batch_id": stored_state.current_batch_id,
+                    "active_task_id": stored_state.active_task_id,
                     "verification_status": stored_state.verification_status.value,
                     "verification_reason": stored_state.verification_reason,
+                    "recovery_attempts": stored_state.recovery_attempts,
+                    "replan_attempts": stored_state.replan_attempts,
                     "tasks": [
                         {
                             "task_id": item.task_id,
