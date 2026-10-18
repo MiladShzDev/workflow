@@ -267,6 +267,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             request=ProjectArchitecturePlanRequest(
                 project=request.project,
                 technology_selections=(TechnologySelection("language", "Python"),),
+                structure_constraints=("Implementation root: python_backend/",),
                 architecture_rules=("fail closed",),
             ),
         )
