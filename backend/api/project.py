@@ -1,6 +1,11 @@
+import logging
+
 from fastapi import APIRouter
 from core.agent_container import container
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+
+
+_logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/api/v1/project", tags=["project"])
@@ -11,9 +16,33 @@ project_manager = container.project_manager
 async def list_projects():
     project_ids = project_manager.list_projects()
     projects = []
+    errors = []
     for project_id in project_ids:
-        project = project_manager.get_project(project_id)
-        metadata = project.get("project", {}) if isinstance(project, dict) else {}
+        try:
+            project = project_manager.get_project(project_id)
+            if not isinstance(project, dict):
+                raise ValueError("project record must be a JSON object")
+            metadata = project.get("project", {})
+            if not isinstance(metadata, dict):
+                raise ValueError("project metadata must be an object")
+            control_plane = metadata.get("control_plane")
+            if not isinstance(control_plane, dict):
+                control_plane = {}
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            # One damaged/legacy JSON record must not make every valid Project
+            # invisible to Desktop. Keep the failure observable and fail closed
+            # for that record rather than fabricating empty metadata.
+            _logger.exception(
+                "PROJECT_LIST_ENTRY_UNREADABLE project_id=%s",
+                project_id,
+            )
+            errors.append({
+                "project_id": project_id,
+                "code": "project_record_unreadable",
+                "reason": type(exc).__name__,
+            })
+            continue
+
         projects.append({
             "id": project_id,
             "name": metadata.get("name"),
@@ -21,10 +50,15 @@ async def list_projects():
             "mission_id": metadata.get("mission_id"),
             "objective": metadata.get("objective"),
             "workspace_path": metadata.get("workspace_path"),
-            "lifecycle_status": (metadata.get("control_plane") or {}).get("lifecycle_status"),
-            "updated_at": project.get("updated_at") if isinstance(project, dict) else None,
+            "lifecycle_status": control_plane.get("lifecycle_status"),
+            "updated_at": project.get("updated_at"),
         })
-    return {"success": True, "count": len(projects), "projects": projects}
+    return {
+        "success": True,
+        "count": len(projects),
+        "projects": projects,
+        "errors": errors,
+    }
 
 
 @router.get("/{project_id}")
