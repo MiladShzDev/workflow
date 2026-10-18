@@ -270,6 +270,12 @@ class ProviderProjectPlanningAdapter:
                 "output_contract_guidance": {
                     "rule": "create_file is for a new target. replace_file and update_file require expected_prior_sha256 to be the known lowercase SHA-256 digest of the current target. Never invent or guess a digest; if the prior digest is not supplied or known, do not plan a replacement.",
                 },
+                "implementation_layout_guidance": {
+                    "rule": "Separate MYAGENT control-plane files from implementation outputs. Never target the .myagent directory from a project implementation task.",
+                    "flutter_root": "When Flutter is selected, use flutter_app/ as its implementation root and prefix Flutter source/config output_contract paths with flutter_app/.",
+                    "fastapi_root": "When FastAPI is selected for the backend, use fastapi_backend/ as its implementation root and prefix backend source/config output_contract paths with fastapi_backend/.",
+                    "other_stacks": "For other selected frontend/client technologies use a stable category_technology root; for backend/server/API technologies use technology_backend. Record chosen roots in architecture_plan.structure_constraints and prefix implementation output_contract paths with the matching root. Project-level documentation may remain at the project root.",
+                },
                 "graph_consistency_guidance": {
                     "rule": "The phases, batches, tasks, documentation_intent, routing_requirements, and output_contracts form one linked graph and must use the exact same IDs.",
                     "phase_batch_binding": "For every batch, batch.phase_id must exactly equal the id of the phase whose batch_ids contains that batch id. For every documentation_intent item, phase_id must exactly equal the phase referenced by batch_id; never invent, renumber, or normalize these IDs.",
