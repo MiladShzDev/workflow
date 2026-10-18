@@ -1693,3 +1693,10 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - User ran `python -m unittest discover -s tests`: 1,628 tests, `OK (skipped=4)`.
 - User ran `python -m compileall agent tests` and repository-root `git diff --check`; neither reported errors.
 - These are user-provided local validation results, not independently run by the assistant. Flutter tests and real Desktop/provider E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Ignore historical context terminal metadata (IMPLEMENTED; VALIDATION PENDING)
+
+- User-reported live Desktop E2E captured 14,174 characters and 12 valid SSE data events, with `terminal_marker_seen=true`, no `[DONE]` marker, no extractable semantic response, and final captured events including system/user/model-editable-context envelopes. Backend correctly rejected the missing semantic payload; Workspace remained empty.
+- Narrowed generic `status=finished_successfully` / `end_turn=true` detection to the root SSE event or its direct `message` envelope. Explicit `/message/status` and `/message/end_turn` patch records remain supported at nested patch-batch depths. Added a regression test that terminal metadata inside historical conversation context does not terminate capture.
+- User confirmed focused Flutter suite passed after prior fix (`+51: All tests passed`), but this new regression and the updated source have not been run locally yet. Required: pull `main`, run the focused Flutter test, then repeat live Desktop E2E and verify captured events include the current assistant response before stream completion. Phase 25.7 remains OPEN / NOT ACCEPTED.
