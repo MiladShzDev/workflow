@@ -9,29 +9,35 @@ It is subordinate to the canonical system architecture and Phase 25 roadmap.
 ## Layered Architecture
 
 ```
-Desktop / API Request
+Desktop natural-language request
         ↓
-Generic Intent Resolver
-        ↓
-Intent Admission Contract
+Generic Intent Resolver + Intent Admission
         ↓
 Provider-backed Project Planner
         ↓
 Plan Normalizer / Validator
         ↓
-Project Control-Plane Materializer
+Project / Mission / TaskGraph / Phase / Batch persistence
         ↓
-Task Capability / Modality Router
+Review-file projection + implementation-root scaffolding
+        ↓
+planning_review_required (terminal for this submission)
+        ↓
+Desktop presents canonical plan; user reviews
+        ↓
+Explicit Resume Build command
+        ↓
+Reload + reconcile durable plan and exact Phase/Batch model
+        ↓
+Existing ProjectExecutionApplication
+        ↓
+Capability / Modality-aware Task routing
         ↓
 Existing ProjectExecutionLoop
         ↓
-ActionProtocol
+ActionProtocol → ActionValidator → ActionExecutor
         ↓
-ActionValidator
-        ↓
-ActionExecutor
-        ↓
-Workspace
+Implementation Workspace
         ↓
 Existing Verification / Recovery / Revision Authorities
 ```
@@ -43,7 +49,9 @@ Existing Verification / Recovery / Revision Authorities
 | Generic Intent Resolver | classify semantic request | No | No |
 | Provider-backed Planner | generate Mission/Project/TaskGraph plan | No | No |
 | Plan Normalizer/Validator | validate canonical plan | No | No |
-| Project Control-Plane Materializer | persist canonical Project state | No | No |
+| Project Control-Plane Materializer | persist canonical Project state and deterministic review-only planning projections | Limited to review-file projection through the existing WorkspaceManager boundary; no implementation artifacts | No |
+| Desktop Project Overview | present canonical plan/lifecycle and submit explicit Resume Build | No | No |
+| Resume Build composition | reload/reconcile the durable plan and delegate to ProjectExecutionApplication | No | No |
 | Task Router | assign compatible Provider/session | No | No |
 | ProjectExecutionLoop | orchestrate executable Project Tasks | No direct filesystem mutation | **Yes — sole Project execution authority** |
 | ActionProtocol | canonicalize/represent authorized Action | No | No |
@@ -51,6 +59,17 @@ Existing Verification / Recovery / Revision Authorities
 | ActionExecutor | execute validated Action | **Yes — sole Workspace mutation boundary** | Bounded Action execution only |
 | Verification | produce/assess evidence | No | No |
 | Revision Control Plane | admit/reconcile/version Project changes | No | No |
+
+## Plan Review and Resume Contract
+
+A generic natural-language Project submission is a two-stage operation:
+
+1. **Plan stage:** validate provider output, persist the canonical plan, write reviewable planning files, and return planning_review_required. No implementation Task starts in this request.
+2. **Build stage:** only an explicit Resume Build command may reload/reconcile the plan and enter the existing ProjectExecutionApplication / ProjectExecutionLoop.
+
+Resume MUST preserve the durable validated ProjectExecutionModel's Phase/Batch grouping. The application boundary validates plan ID, project ID, and TaskGraph identity before accepting a supplied model. When durable revised execution exists, its persisted active model remains authoritative.
+
+The Desktop adapter MUST preserve the complete Project detail API payload, including top-level plan, TaskGraph, tasks, execution, lifecycle, verification, routing, and activity fields. Missing evidence remains unknown rather than inferred.
 
 ## Trust Boundaries
 
@@ -88,12 +107,16 @@ It may:
 
 - admit a validated Project plan;
 - persist Project/Mission/Architecture/Phase/Batch/TaskGraph state;
+- project deterministic review-only planning files and technology-specific implementation-root directories through the existing WorkspaceManager boundary;
 - persist execution identity/state through existing stores.
+
+The review-file projection is bounded to plan, requirements, architecture/technology decisions, phases, batches, tasks/dependencies, routing, and verification expectations. It must be idempotent, reject conflicting existing files and symlinks, and must not write implementation source artifacts or execute Tasks. Implementation artifacts remain behind the canonical ActionProtocol → ActionValidator → ActionExecutor boundary.
 
 It may not:
 
 - execute Tasks;
-- mutate Workspace;
+- generate or mutate implementation artifacts;
+- route a provider;
 - verify Task completion by itself.
 
 ### ProjectExecutionLoop
