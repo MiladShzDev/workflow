@@ -99,6 +99,54 @@ void main() {
     expect(WebViewBridgeService.chatGPTBodyTextPayloadLimit, 24 * 1024);
   });
 
+  test('incomplete ChatGPT SSE at the capture cap fails closed', () {
+    expect(
+      WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
+        capturedLength: 1024 * 1024,
+        captureLimit: 1024 * 1024,
+        streamComplete: false,
+        captureLimitFlag: false,
+      ),
+      isTrue,
+    );
+  });
+
+  test('incomplete ChatGPT SSE below the capture cap is not a limit failure', () {
+    expect(
+      WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
+        capturedLength: 1024 * 1024 - 1,
+        captureLimit: 1024 * 1024,
+        streamComplete: false,
+        captureLimitFlag: false,
+      ),
+      isFalse,
+    );
+  });
+
+  test('completed ChatGPT SSE at the cap is not a limit failure', () {
+    expect(
+      WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
+        capturedLength: 1024 * 1024,
+        captureLimit: 1024 * 1024,
+        streamComplete: true,
+        captureLimitFlag: false,
+      ),
+      isFalse,
+    );
+  });
+
+  test('explicit ChatGPT SSE capture-limit flag fails closed', () {
+    expect(
+      WebViewBridgeService.isChatGPTSseCaptureLimitFailure(
+        capturedLength: 12,
+        captureLimit: 1024 * 1024,
+        streamComplete: false,
+        captureLimitFlag: true,
+      ),
+      isTrue,
+    );
+  });
+
   test('detects a terminal status patch even when the reader is not done', () {
     final sse = 'data: ' + jsonEncode({
       'v': [
