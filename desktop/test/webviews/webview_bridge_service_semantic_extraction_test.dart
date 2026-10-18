@@ -101,7 +101,7 @@ void main() {
       'goal': 'Create Batch25Acceptance',
       'operations': [],
     };
-    final sse = 'data: ${jsonEncode(semantic)}\\n';
+    final sse = 'data: ${jsonEncode(semantic)}';
 
     final diagnostics =
         WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
