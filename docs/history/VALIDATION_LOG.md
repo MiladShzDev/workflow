@@ -1,3 +1,11 @@
+## 2026-10-18 — Planning fallback false acceptance (USER-RUN E2E FAIL; FIX IMPLEMENTED; RETEST PENDING)
+
+- User-provided Desktop log showed `E2E RESPONSE_ACCEPTED` for a 17-byte `body_delta` even though `stream_complete=false`, `network_acceptable=false`, `json_parseable=false`, and no planning envelope was extracted. The planning observer subsequently timed out with an empty final bridge response; backend normalization rejected the payload as `invalid_json` and then `response_not_object`. Workspace API returned no persisted plan evidence.
+- Root cause confirmed in Desktop source: planning shared the generic DOM/body-delta fallback response selection and stable-response acceptance path. A short, incomplete UI delta could therefore be returned as a planning response without a correlated network capture.
+- Changed planning to fail closed when the network candidate is absent; added regression coverage for the fallback policy. Commits: implementation `0b3c57663c7c04ce2dec6d256c42fb226bc84cd9`, test `bae4fd2b3272b72c43bd8abb58bdcb99f8d35134`.
+- Validation command: NOT RUN in this environment. Required locally: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then repeat the real macOS Desktop plan-review E2E and verify durable Workspace plan artifacts and the Resume Build gate.
+- Status: FAIL for the supplied E2E; code fix implemented but not validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Semantic SSE focused Flutter tests (USER-RUN; PASS)
 
 ## 2026-10-18 — ChatGPT semantic SSE premature terminal detection (FIX IMPLEMENTED; VALIDATION PENDING)
