@@ -2956,3 +2956,15 @@ User-local validation after commit `a27617f9fdb82b537173ac5ac54158530fcd3b77` pa
 ## Desktop validation update — 2026-10-18
 
 The user reran the targeted Flutter suite after the ChatGPT SSE capture limit was restored to 1 MiB in commit `c74b757f721a8a49f9c3916508c3200f2766c17a`. All tests passed across `task_service_test.dart`, `workspace_explorer_test.dart`, and `webview_bridge_service_semantic_extraction_test.dart` (80 tests reported). `flutter analyze` completed with 35 info-level diagnostics and no errors or warnings shown; analyzer is still not clean. This does not establish full Desktop acceptance or the required real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Canonical plan-first Project Creation contract recorded (DOCUMENTED; IMPLEMENTATION CONFORMANCE NOT YET AUDITED)
+
+The user-visible target is now explicitly documented: a generic natural-language PROJECT request must produce a durable, reviewable plan under `myagentworkspace` and stop at `PLANNING_REVIEW_REQUIRED`; implementation begins only after explicit **Resume Build**. The plan separates MYAGENT control-plane records from technology-specific implementation roots, records phases/batches/tasks/dependencies and verification criteria, and routes eligible tasks by evidenced provider capabilities through the existing `ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace` path. Desktop must reflect durable state.
+
+Canonical documents:
+- `docs/01_PRODUCT_VISION.md` — product requirement.
+- `docs/02_SYSTEM_ARCHITECTURE.md` — component ownership, lifecycle, data boundaries and architecture conformance gate.
+- `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` — normative plan-first, review/resume, routing, idempotency and acceptance contract.
+
+**Important status boundary:** these commits record the target contract only. The source-to-contract gap audit and implementation work are still pending; this is not evidence that the runtime already follows the desired behavior. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop/provider E2E evidence is recorded. The implementation sequence is: source audit and gap matrix → durable schemas/state transitions → plan-only materialization → Desktop review gate → explicit dependency-aware Resume Build → capability-aware routing → independent artifact/state/UI verification → regression and real Desktop acceptance.
