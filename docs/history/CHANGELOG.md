@@ -1678,3 +1678,11 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Resume Build supports explicitly recoverable states, serializes same-project runs in-process, reconciles review files and only reports success when execution state is verified. Desktop request polling treats `planning_review_required` as terminal.
 - Regression tests were added/updated. No tests, formatter, analyzer, build or real Desktop/provider E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Follow-up commits include `3afc0a356a015d897ecb67e8e24e412d2fa9c97d`, `81391269afe55bf7c80dd3cd67153d27951ee202`, `320dc6f7f7d32c27370d21bac985bb7ec28546e2`, `7eb10f9f3c83cca1174fb5d21010b37ed33342d9`, `76bbc18c79c0a087fbd67a556c731ae1dd13b94c`, `11a7246d39ddf527e2dcaee977a77d179287f3f3`, `8627838804bae61f7479965ff599a90fc809dec9`, `5b488f846d0a2f3ce0cd5157d0ba3ec28b931747`, `6cbaa64984f3a5c1804304b80d65a4de5a5b45f9`.
+
+
+## 2026-10-18 — Provider planning correction feedback (implemented; local validation pending)
+
+- Provider planning retry now receives bounded, allowlisted structural feedback for known validation failures; unknown failures receive a generic instruction. Raw provider payloads and dynamic validation details are not echoed into correction feedback.
+- Added regression assertions for the correction feedback and for suppressing private error details.
+- Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
+- Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
