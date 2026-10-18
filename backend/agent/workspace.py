@@ -486,7 +486,7 @@ class WorkspaceManager:
                 root_name = "flutter_app"
             elif "fastapi" in normalized_name:
                 root_name = "fastapi_backend"
-            elif category in {"frontend", "web_frontend", "client", "mobile"} and name:
+            elif category in {"frontend", "web_frontend", "client", "mobile", "desktop", "cli", "application", "tool"} and name:
                 root_name = f"{slug(category)}_{slug(name)}"
             elif category in {"backend", "server", "api"} and name:
                 root_name = f"{slug(name)}_backend"
