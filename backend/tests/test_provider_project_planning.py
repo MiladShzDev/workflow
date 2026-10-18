@@ -10,6 +10,9 @@ from agent.domain.provider_project_planning import (
     MAX_TEXT_CHARS,
     MAX_VERIFICATION_INTENT_ITEMS,
     ProviderProjectPlanningAdapter,
+    ProviderTransportError,
+    ProviderTransportOutcome,
+    ProviderTransportResult,
     SUPPORTED_PROVIDER_PLANNING_VERSION,
     _safe_correction_feedback,
 )
@@ -603,6 +606,77 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["symbol"])
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["format_id"])
         self.assertEqual(transport.request_id, "request-1")
+
+    def test_typed_completed_transport_result_is_unwrapped_before_plan_validation(self):
+        import asyncio
+
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                return ProviderTransportResult(
+                    request_id=request_id,
+                    outcome=ProviderTransportOutcome.COMPLETED,
+                    payload=_payload(),
+                    provider_id="fake",
+                    provider_response_id="response-1",
+                )
+
+        result = asyncio.run(
+            ProviderProjectPlanningAdapter(transport=FakeTransport()).plan(
+                request=_request(),
+                user_request="Build a generic product",
+                request_id="request-typed-complete",
+            )
+        )
+        self.assertEqual(result.schema_version, "1")
+
+    def test_typed_incomplete_transport_result_fails_without_planner_correction(self):
+        import asyncio
+
+        class FakeTransport:
+            def __init__(self):
+                self.calls = 0
+
+            async def plan(self, *, prompt, request_id):
+                self.calls += 1
+                return ProviderTransportResult(
+                    request_id=request_id,
+                    outcome=ProviderTransportOutcome.INCOMPLETE,
+                    provider_id="fake",
+                )
+
+        transport = FakeTransport()
+        with self.assertRaises(ProviderTransportError) as raised:
+            asyncio.run(
+                ProviderProjectPlanningAdapter(transport=transport).plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="request-incomplete",
+                )
+            )
+        self.assertEqual(raised.exception.outcome, ProviderTransportOutcome.INCOMPLETE)
+        self.assertEqual(transport.calls, 1)
+
+    def test_typed_stale_transport_result_is_rejected_before_plan_validation(self):
+        import asyncio
+
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                return ProviderTransportResult(
+                    request_id="older-request",
+                    outcome=ProviderTransportOutcome.COMPLETED,
+                    payload=_payload(),
+                    provider_id="fake",
+                )
+
+        with self.assertRaises(ProviderTransportError) as raised:
+            asyncio.run(
+                ProviderProjectPlanningAdapter(transport=FakeTransport()).plan(
+                    request=_request(),
+                    user_request="Build a generic product",
+                    request_id="current-request",
+                )
+            )
+        self.assertEqual(raised.exception.outcome, ProviderTransportOutcome.INVALID_RESPONSE)
 
     def test_provider_transport_is_non_mutating_boundary(self):
         class FakeTransport:
