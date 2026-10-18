@@ -32,3 +32,16 @@ Source tracing confirmed the initial lifecycle mismatch: `backend/agent/task_run
 A further source-level defect was identified in Resume Build: the runner passed only `validated.plan`, while `ProjectExecutionApplicationBoundary` rebuilt Phase/Batch grouping from TaskGraph order. The boundary now accepts the validated `ProjectExecutionModel`, checks plan/project/TaskGraph identity, and uses that model for base-plan execution. Durable revised-execution resume continues to use its existing persisted active model. Resume Build now passes the durable model through.
 
 The focused TaskRunner test was updated to assert that the exact validated execution model reaches the existing execution boundary. The source and contract changes are **IMPLEMENTED IN SOURCE / NOT VALIDATED**. Tests, formatting, analyzer, and real provider/Desktop E2E have **NOT RUN** in this environment. Phase 25.7 remains **OPEN / NOT ACCEPTED** until real Desktop evidence is recorded.
+
+## Change record
+
+Source and test commits on main include:
+
+- `589da1f58dad70c51c480cd51840f80e5e9f1303` — preserve the validated execution model at the application boundary.
+- `535888e5bbb737f3bf6d43e62689ee7f974dfe87` — pass the durable model from Resume Build.
+- `9e9cf2be2d8fd9f504069f3c2149fb1c1d0d1b0b` and `1ee7c89a19b6b94a8763d3da4457c7f7ceb7efac` — regression coverage for model handoff and application model preservation.
+- `664dc75ec0303409c0a1a446d0b7a197b498c869` — preserve the full Project detail API payload in Desktop.
+- `9707c2ca32b08fba74b7c2ae08ddfb279f7f4ea9` — test the real Project detail response shape and Resume Build visibility.
+- `088aa23e2028f391a3c369acebffb1766934bdf4`, `ef56d27e14e65adf6226af3fb2cd4c35cbff6a53`, and `9f04fadabff25430199821b6d1a2b781be35cb6d` — update execution-model, Desktop UX, and orchestration architecture contracts.
+
+Validation status remains NOT RUN: this environment has no checked-out repository or local Flutter/Python test environment. Do not interpret the presence of regression tests as a passing result.
