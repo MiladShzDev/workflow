@@ -500,7 +500,7 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
         self.assertIsNone(result.plan)
 
-    async def test_missing_project_identity_fails_closed(self):
+    async def test_missing_project_label_uses_concrete_canonical_goal(self):
         payload = _project_payload()
         payload["entities"] = {}
         payload["operations"][0]["parameters"] = {}
@@ -509,7 +509,9 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
             request_id="request-missing-name",
             task="Create an application.",
         )
-        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
+        self.assertIsNotNone(result.plan)
+        self.assertEqual(result.plan.project.name, "Build an inventory application")
 
     async def test_task_file_operations_are_forwarded_as_canonical_execution_intent(self):
         payload = {
