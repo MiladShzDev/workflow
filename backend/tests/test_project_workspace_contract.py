@@ -47,6 +47,67 @@ class ProjectWorkspaceContractTests(unittest.TestCase):
             self.assertEqual(manager.get_workspace(), legacy.resolve())
             self.assertNotEqual(manager.get_workspace(), project_workspace.root_path)
 
+    def test_plan_materialization_creates_selected_implementation_roots(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "workspaces"
+            manager = WorkspaceManager(project_workspaces_root=root)
+            workspace = manager.create_project_workspace("project-1", "workspace-1")
+            payload = {
+                "plan_id": "plan-1",
+                "mission_objective": "Build a full-stack application",
+                "architecture_intent": ["Separate client and API"],
+                "architecture_plan": {
+                    "technology_selections": [
+                        {"category": "mobile", "name": "Flutter", "version": None},
+                        {"category": "backend", "name": "FastAPI", "version": None},
+                    ],
+                },
+                "phases": [{"id": "phase-1", "order": 1, "batch_ids": ["batch-1"]}],
+                "batches": [{"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]}],
+                "task_graph": {
+                    "tasks": [{
+                        "id": "task-1",
+                        "title": "Create application",
+                        "description": "Create client and API",
+                        "depends_on": [],
+                        "acceptance_criteria": ["Application exists"],
+                    }],
+                },
+                "routing_requirements": [],
+                "verification_intent": ["Run tests"],
+            }
+
+            manager.persist_project_plan_files("project-1", "workspace-1", payload)
+
+            self.assertTrue((workspace.root_path / "flutter_app").is_dir())
+            self.assertTrue((workspace.root_path / "fastapi_backend").is_dir())
+            self.assertTrue((workspace.planning_path / "project-plan.json").is_file())
+            self.assertTrue((workspace.planning_path / "batches.md").is_file())
+
+    def test_conflicting_review_file_prevents_partial_root_creation(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "workspaces"
+            manager = WorkspaceManager(project_workspaces_root=root)
+            workspace = manager.create_project_workspace("project-1", "workspace-1")
+            (workspace.planning_path / "tasks.md").write_text("external edit", encoding="utf-8")
+            payload = {
+                "mission_objective": "Build an application",
+                "architecture_intent": [],
+                "architecture_plan": {
+                    "technology_selections": [{"category": "mobile", "name": "Flutter", "version": None}],
+                },
+                "phases": [],
+                "batches": [],
+                "task_graph": {"tasks": []},
+                "routing_requirements": [],
+                "verification_intent": [],
+            }
+
+            with self.assertRaises(FileExistsError):
+                manager.persist_project_plan_files("project-1", "workspace-1", payload)
+
+            self.assertFalse((workspace.root_path / "flutter_app").exists())
+
     def test_existing_workspace_with_invalid_metadata_is_rejected(self):
         with TemporaryDirectory() as temp:
             root = Path(temp) / "workspaces"
