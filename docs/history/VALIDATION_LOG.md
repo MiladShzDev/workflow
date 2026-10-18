@@ -1,3 +1,12 @@
+## 2026-10-18 — ChatGPT SSE capture-limit regression coverage (IMPLEMENTED; NOT RUN)
+
+- Extracted the capture-limit decision into a pure `@visibleForTesting` helper and added four focused regression cases: incomplete stream exactly at the 1 MiB cap, incomplete stream below the cap, completed stream at the cap, and explicit capture-limit flag.
+- Test file: `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Production behavior remains fail-closed for truncated provider output.
+- Commits: implementation/test seam `26579cffab0e4662e59eb0ac06792d758fdac1a4`; regression tests `51a45dd8f775582a00d982b5b2d44f46e50d4271`.
+- Flutter test, formatter, analyzer, and real macOS Desktop E2E have NOT RUN here. This entry is not a PASS. Run the targeted test and formatter on the developer Mac before the unprefixed natural-language PROJECT scenario. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — ChatGPT SSE capture-limit fallback detection (IMPLEMENTED; NOT VALIDATED)
 
 - The Desktop bridge now treats an incomplete ChatGPT SSE capture whose reported length reaches the configured 1 MiB cap as `response_capture_limit`, even if the page-side `*_capture_limit_reached` boolean is missing or stale.
