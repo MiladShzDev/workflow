@@ -1,3 +1,13 @@
+## 2026-10-18 — ChatGPT SSE capture-limit fallback detection (IMPLEMENTED; NOT VALIDATED)
+
+- The Desktop bridge now treats an incomplete ChatGPT SSE capture whose reported length reaches the configured 1 MiB cap as `response_capture_limit`, even if the page-side `*_capture_limit_reached` boolean is missing or stale.
+- The diagnostic includes the reported flag and stream-completion state. The existing fail-closed behavior remains: truncated provider output is not passed to planning normalization as a complete response.
+- Change: `desktop/lib/services/webview_bridge_service.dart`; commit `5724a3662c850306ab4f4d58f265b4686d2fcd0f`.
+- Flutter tests, analyzer, formatter, and real macOS Desktop E2E have NOT RUN after this change. This is not a validation PASS. Verify with regression coverage for (a) incomplete stream at the cap, (b) incomplete stream below the cap, and (c) completed stream; then rerun the real unprefixed PROJECT E2E.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
 
 - Bounded scope: canonical generic PROJECT admission plus durable Project metadata lookup/listing.
