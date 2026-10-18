@@ -1,3 +1,11 @@
+## 2026-10-19 — Project admission accepts verification/report declarations
+
+- Fixed the canonical Project-intent adapter allowlist to accept `read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, and `report_operation_results` when they appear as planned operations. The adapter only admits the plan; execution remains controlled by the explicit Resume Build lifecycle.
+- Added regression coverage for verification/report planning and fail-closed handling of `command`.
+- Local validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Project execution-state API diagnostics
 
 - Project detail now distinguishes an unavailable Workspace or invalid/unreadable persisted execution state from a state artifact that has not yet been created, using stable error codes and exception-class-only diagnostics.
