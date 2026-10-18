@@ -185,6 +185,13 @@ class CanonicalApplicationIntentAdapter:
             "create_directory",
             "list_files",
             "search_files",
+            # These declarations describe validation and reporting work in the
+            # proposed plan. They are not executed by this admission adapter;
+            # execution remains behind the explicit Resume Build lifecycle.
+            "read_file",
+            "verify_file_content",
+            "verify_workspace_ui_visibility",
+            "report_operation_results",
         }
         if any(
             not isinstance(operation, dict)
