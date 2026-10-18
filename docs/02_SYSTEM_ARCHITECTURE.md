@@ -162,3 +162,62 @@ User-owned artifacts are protected by explicit ownership metadata and conflict c
 
 Existing task-level selective invalidation, replanning and verification are integrated into this control plane rather than duplicated.
 \n\n\n## Phase 25 — Generic Autonomous Project Orchestration\n\nPhase 25 adds a bounded generic intake/orchestration layer above the existing Project execution and revision authorities:\n\n```\nUser Request\n → Generic Intent Resolution\n → PROJECT / TASK / CHAT / QUESTION / AMBIGUOUS\n → Provider-backed Project Planning\n → Plan Normalization / Validation\n → Durable Project Control Plane\n → Capability / Modality-aware Task Routing\n → Existing ProjectExecutionLoop\n → ActionProtocol → ActionValidator → ActionExecutor\n → Workspace\n → Existing Verification / Recovery / Revision Control Plane\n```\n\nIntent resolution and Project planning are semantic/provider-backed boundaries. They have no Workspace mutation authority. Project control-plane materialization persists validated state but does not execute Actions. Task routing assigns compatible Provider capacity but does not execute Tasks.\n\nGeneric admission must not depend on hard-coded Flutter, Android Studio, counter-app, vendor, framework or domain recognizers. Explicit `project:` / `mission:` inputs remain compatible.\n\nThe existing ProjectExecutionLoop remains the sole Project-level execution authority, and `ActionProtocol → ActionValidator → ActionExecutor` remains the sole Workspace mutation boundary. Verification, recovery/reconciliation and Project Revision Control Plane remain existing authorities.\n\nPhase 25 architecture details: `docs/backend/GENERIC_PROJECT_ORCHESTRATION_ARCHITECTURE.md`.\n
+
+## Canonical Project Creation → Plan Review → Resume Build architecture (2026-10-18)
+
+**Status:** Target architecture contract; implementation conformance and real Desktop acceptance are not yet established. This section must not be read as evidence that every component is implemented.
+
+### Component responsibilities
+
+1. **Desktop request surface** submits the user's unprefixed natural-language request and renders canonical backend state. It does not classify project intent authoritatively, create task graphs locally, or infer success from HTTP/SSE events.
+2. **Canonical intent resolver** classifies `PROJECT`, `TASK`, `CHAT`, `QUESTION` or `AMBIGUOUS`. PROJECT admission is domain-independent; ambiguous essential requirements trigger clarification.
+3. **Project planning application** derives requirements, technology decisions, architecture, acceptance criteria, phase/batch/task plan, dependency graph, capability requirements and verification oracles. Provider responses are untrusted proposal data and must pass deterministic schema/invariant validation.
+4. **Project materializer** creates an idempotent project identity and writes the plan/control-plane records under the configured `myagentworkspace` root. It creates implementation roots only for technologies selected in the plan. It must preserve unrelated existing files and fail visibly on conflicts.
+5. **Plan review gate** marks the durable project `PLANNING_REVIEW_REQUIRED`, returns a read-back representation and blocks build execution until an explicit Resume Build command is accepted.
+6. **Resume application** reloads durable state, validates schema/version/dependencies and recovers prior execution state through existing contracts. It selects eligible pending tasks deterministically in phase → batch → task order.
+7. **Capability-aware TaskRouter** compares task requirements with provider definitions/profiles and evidenced capability outcomes. Selection/fallback/rejection is auditable; an unknown capability is not treated as verified.
+8. **Existing ProjectExecutionLoop** remains the sole orchestration authority for execution, sequencing, cancellation, concurrency and recovery.
+9. **Canonical action boundary** remains `ActionProtocol → ActionValidator → ActionExecutor → Workspace`. Provider output never directly mutates files.
+10. **Independent verifier and durable evidence** verify declared task outputs, project-level acceptance criteria and terminal state. Verification is evidence, not a second execution or recovery authority.
+11. **Desktop projection** refreshes from durable backend records and displays project, phase, batch, task, dependencies, routing, artifact locations, verification and failure/partial states.
+
+### Data ownership and directory boundary
+
+`myagentworkspace/<project-id>-<slug>/.myagent/` is the project control plane: schema-versioned project manifest, requirements, architecture, technology decisions, phase/batch/task records, dependency graph, execution state, routing decisions, verification evidence and history. Technology-specific implementation roots (for example `flutter_app/` and `fastapi_backend/`) are distinct sibling directories created only when selected by the accepted plan. Exact schema and file names must be centralized in the project materialization contract, versioned, and migrated deliberately.
+
+Control-plane writes and implementation artifact writes share the configured Workspace security boundary but have different schemas and purposes. Both remain subject to path containment, pre-existing-file conflict rules and durable outcome handling. No provider is granted direct filesystem mutation access.
+
+### Lifecycle and transition authority
+
+```text
+RECEIVED
+  → CLASSIFYING
+    → NEEDS_CLARIFICATION → RECEIVED (new clarified request)
+    → PLANNING
+      → MATERIALIZING
+        → PLANNING_REVIEW_REQUIRED
+          -- explicit Resume Build -->
+          → BUILDING → VERIFYING → COMPLETED
+             ↘ BLOCKED / FAILED / CANCELLED / PARTIAL / RECOVERY_REQUIRED
+```
+
+Only the canonical backend/project lifecycle owner may authorize transitions. The planning/materialization stage has a hard barrier: implementation tasks are ineligible until `PLANNING_REVIEW_REQUIRED` is durably established and the user explicitly resumes. UI rendering is a projection of this state, not its owner.
+
+### Determinism, durability and restart
+
+- Project, phase, batch, task, plan revision and execution identities are stable and persisted before dependent side effects.
+- Materialization is idempotent for the same project/plan identity; a conflicting pre-existing path is never silently overwritten.
+- Dependency edges are validated for valid references and cycles before build eligibility.
+- Resume re-reads persisted state, validates the plan revision and selects only tasks whose dependencies are verified terminal successes.
+- A previously verified task is not repeated without an explicit revision/re-execution policy.
+- Unknown side-effect outcomes use the existing durable outcome/reconciliation policy; no new retry/recovery authority is created.
+- Provider capability declarations are distinguished from probes and observed outcomes.
+- Desktop progress and completion are derived from canonical task/project terminal-state contracts.
+
+### Required integration boundaries
+
+The implementation must integrate with existing intent resolution, project mission initialization, task graph, Phase 25 materialization, provider routing, `ProjectExecutionLoop`, ActionProtocol/Validator/Executor, Workspace and current durable recovery services. Before code changes, the audit must identify the exact existing classes, persistence models, API routes and UI entry points. New parallel orchestration or mutation systems are prohibited.
+
+### Architecture conformance gate
+
+The architecture is considered implemented only after source-level mapping and tests establish: (a) plan-only creation with no task execution before review; (b) durable control-plane and technology-root materialization; (c) explicit Resume Build; (d) dependency-aware ordered execution through the existing loop; (e) evidence-based provider routing; (f) independent artifact and terminal-state verification; and (g) refreshed Desktop agreement with durable state. Until real Desktop/provider evidence is recorded, Phase 25.7 remains OPEN / NOT ACCEPTED.
