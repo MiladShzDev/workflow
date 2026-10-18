@@ -1475,3 +1475,29 @@ These are genuine conditional-write capabilities at the respective object-storag
 Do not add an interface-only adapter to the current local filesystem implementation and do not enable replacement based on these references alone. An optional object-storage-backed Workspace could be investigated only if the authoritative storage model and every-writer behavior are explicitly defined, including how permitted external editors interact with that storage. Until then, existing-target replacement remains fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED. The product goal of supporting arbitrary filesystems/deployments does not imply every environment supports CAS; unsupported environments must report `UNSUPPORTED_ATOMIC_CAS`.
 
 No runtime code changed. No tests or runtime validation were run. This is external-documentation research, not proof that an object-storage provider has been integrated or that the project's complete requirements are met.
+
+
+## ADR-050 — Plan-first Project Creation and explicit Resume Build (2026-10-18)
+
+**Status:** ACCEPTED PRODUCT/ARCHITECTURE REQUIREMENT; implementation and acceptance remain NOT VALIDATED.
+
+### Context
+The target is a generic natural-language request that creates a durable, reviewable plan under the configured project Workspace and stops before implementation. The user explicitly selects Resume Build after reviewing architecture, technology choices, phases, batches, tasks, dependencies and verification criteria. The source audit found that the previous generic provider-backed path could invoke ProjectExecutionApplication in the same submission after project initialization.
+
+### Decision
+1. Separate plan admission/materialization from implementation with a durable `planning_review_required` gate.
+2. Persist the validated plan and review files before declaring the plan ready.
+3. Do not execute implementation tasks until explicit Resume Build. Resume reloads the validated plan and reconciles review files; conflicting or edited files are not silently executed.
+4. Resume through existing provider routing and `ProjectExecutionApplication` / `ProjectExecutionLoop` / `ActionProtocol → ActionValidator → ActionExecutor → Workspace` boundaries.
+5. Keep `.myagent/` control-plane files separate from technology-specific implementation roots. Source outputs must be under a selected technology root; `.myagent/` is prohibited as an implementation target.
+6. Preserve dependency ordering, idempotency, durable recovery and no-duplicate execution. Do not add a parallel scheduler, executor, mutation or recovery authority.
+7. Desktop state projects durable backend state and exposes plan, tasks, routing requirements, lifecycle and verification.
+
+### Rationale
+The review gate gives the user control before implementation side effects and makes technology/dependency decisions inspectable. Reusing the existing execution and mutation boundaries avoids competing authorities and duplicate effects.
+
+### Consequences
+Project creation and Resume Build are separate lifecycle operations. Plan files and state must be durable, versioned, path-contained and idempotent. Modified files fail closed until a validated replan/revision path is used. Provider capability labels alone are insufficient routing evidence. Automated tests and real Desktop/provider E2E are required before Phase 25.7 acceptance.
+
+### Validation
+Source changes and regression tests exist, but tests/format/analyze/Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` and `docs/history/VALIDATION_LOG.md`.
