@@ -2863,60 +2863,6 @@ JSON.stringify({
               value['end_turn'] == true);
     }
 
-    bool hasTerminalPatch(dynamic value, [int depth = 0]) {
-      // Provider-controlled JSON must not trigger unbounded recursion.
-      if (depth > 32) return false;
-      if (value is List) {
-        return value.any((item) => hasTerminalPatch(item, depth + 1));
-      }
-      if (value is! Map) return false;
-
-      // Only inspect generic metadata at known current-event envelope paths.
-      // Conversation snapshots can contain old assistant messages with terminal
-      // status; recursive traversal is reserved for explicit patch records.
-      if (hasTerminalMetadata(value)) return true;
-      final directMessage = value['message'];
-      if (hasTerminalMetadata(directMessage)) return true;
-
-      // ChatGPT message-add events wrap the current message at event.v.message.
-      // Require the outer event shape so arbitrary context nesting is ignored.
-      final operation = value['o'];
-      final path = value['p'];
-      final eventValue = value['v'];
-      final isMessageEvent = path == '' &&
-          operation is String &&
-          (operation == 'add' || operation == 'replace' || operation == 'patch') &&
-          eventValue is Map;
-      if (isMessageEvent &&
-          hasTerminalMetadata((eventValue as Map)['message'])) {
-        return true;
-      }
-
-      final patchPath = value['p'];
-      final patchOperation = value['o'];
-      final patchValue = value['v'];
-      final validOperation = patchOperation is String &&
-          (patchOperation == 'replace' ||
-              patchOperation == 'add' ||
-              patchOperation == 'patch');
-      if (patchPath == '/message/status' &&
-          validOperation &&
-          patchValue == 'finished_successfully') {
-        return true;
-      }
-      if (patchPath == '/message/end_turn' &&
-          validOperation &&
-          patchValue == true) {
-        return true;
-      }
-
-      // Recurse only to discover explicit terminal patch records, not generic
-      // status/end_turn fields in historical context objects.
-      return value.entries.any(
-        (entry) => hasExplicitTerminalPatch(entry.value, depth + 1),
-      );
-    }
-
     bool hasExplicitTerminalPatch(dynamic value, [int depth = 0]) {
       if (depth > 32) return false;
       if (value is List) {
@@ -2941,7 +2887,7 @@ JSON.stringify({
       );
     }
 
-    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       final payload = line.substring(5).trim();
