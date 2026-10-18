@@ -1516,3 +1516,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added regression assertions for the correction feedback and for suppressing private error details.
 - Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
 - Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
+
+
+## 2026-10-18 — Provider planning regression triage (NOT VALIDATED)
+
+- Developer-provided evidence before the latest correction: `tests.test_provider_project_planning` reported 47 tests with 1 failure and 2 errors. Full `unittest discover -s tests` reported 1622 tests with 3 failures, 2 errors, and 4 skipped.
+- Failures were traced to: stale architecture fixture paths under the selected FastAPI root; a preservation test whose fixture still supplied a provider architecture plan; correction feedback that omitted the required “planning JSON object directly” instruction; an admission test asserting the pre-fallback rejection behavior; and a lifecycle fixture whose unconstrained Mock made `provider_plan` truthy, unintentionally entering plan-review materialization.
+- Applied bounded changes to production correction feedback and these regression fixtures/assertions. **No post-change local test command has been run**, so this entry is not a PASS and none of the edits is claimed validated.
+- Required next commands from `backend/`: `python -m unittest tests.test_provider_project_planning`; then `python -m unittest tests.test_application_intent_integration tests.test_phase21_batch21_1_project_mission_initialization`; then `python -m unittest discover -s tests`; then `python -m compileall agent tests` and from repository root `git diff --check`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending local test evidence and the real Desktop E2E acceptance contract.
