@@ -13,6 +13,7 @@ import json
 import logging
 import math
 from dataclasses import dataclass, replace
+from enum import Enum
 from typing import Any, Protocol
 
 from agent.domain.architecture_plan import (
@@ -85,8 +86,47 @@ class ProjectDocumentationIntent:
 
 
 
+class ProviderTransportOutcome(str, Enum):
+    """Transport result classification; separate from plan validity."""
+
+    COMPLETED = "completed"
+    INCOMPLETE = "incomplete"
+    TIMEOUT = "timeout"
+    CANCELLED = "cancelled"
+    TRANSPORT_ERROR = "transport_error"
+    INVALID_RESPONSE = "invalid_response"
+
+@dataclass(frozen=True, slots=True)
+class ProviderTransportResult:
+    """Transport-neutral response envelope correlated to one logical request."""
+
+    request_id: str
+    outcome: ProviderTransportOutcome
+    payload: Any = None
+    provider_id: str = "unknown"
+    provider_response_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.request_id, str) or not self.request_id.strip():
+            raise ValueError("provider transport request_id must not be empty")
+        if not isinstance(self.outcome, ProviderTransportOutcome):
+            raise ValueError("provider transport outcome is invalid")
+        if not isinstance(self.provider_id, str) or not self.provider_id.strip():
+            raise ValueError("provider transport provider_id must not be empty")
+        if self.provider_response_id is not None and not isinstance(self.provider_response_id, str):
+            raise ValueError("provider transport provider_response_id must be a string or None")
+        if self.outcome is not ProviderTransportOutcome.COMPLETED and self.payload is not None:
+            raise ValueError("non-completed provider transport result must not carry a payload")
+
+class ProviderTransportError(RuntimeError):
+    """Safe, stable failure raised when transport did not complete successfully."""
+
+    def __init__(self, outcome: ProviderTransportOutcome) -> None:
+        self.outcome = outcome
+        super().__init__(f"provider transport did not complete: {outcome.value}")
+
 class ProviderProjectPlanningTransport(Protocol):
-    async def plan(self, *, prompt: str, request_id: str) -> Any:
+    async def plan(self, *, prompt: str, request_id: str) -> ProviderTransportResult | Any:
         ...
 
 
@@ -229,6 +269,7 @@ class ProviderProjectPlanningAdapter:
             request_id=request_id,
         )
         raw = await self._request_provider(envelope)
+        raw = self._unwrap_transport_result(raw, envelope.request_id)
         try:
             response = self.normalize_response(raw)
         except (TypeError, ValueError) as first_error:
@@ -245,6 +286,7 @@ class ProviderProjectPlanningAdapter:
                     envelope,
                     correction_feedback=_safe_correction_feedback(first_error),
                 )
+                raw = self._unwrap_transport_result(raw, envelope.request_id)
             except Exception as correction_error:
                 logger.error(
                     "provider_planning_correction_request_failed error_type=%s",
@@ -263,6 +305,30 @@ class ProviderProjectPlanningAdapter:
             logger.info("provider_planning_correction_accepted")
         return self._materialize(envelope.request, response)
 
+    @staticmethod
+    def _unwrap_transport_result(raw: Any, expected_request_id: str) -> Any:
+        """Reject failed or stale typed transport results before planner parsing.
+
+        Raw payloads remain temporarily accepted for existing provider adapters;
+        new adapters should return ProviderTransportResult. The compatibility
+        path is explicit and can be removed after every adapter migrates.
+        """
+        if not isinstance(raw, ProviderTransportResult):
+            return raw
+        if raw.request_id != expected_request_id:
+            logger.warning("provider_transport_result_rejected reason=request_id_mismatch")
+            raise ProviderTransportError(ProviderTransportOutcome.INVALID_RESPONSE)
+        if raw.outcome is not ProviderTransportOutcome.COMPLETED:
+            logger.warning(
+                "provider_transport_result_rejected outcome=%s provider_id=%s",
+                raw.outcome.value,
+                raw.provider_id,
+            )
+            raise ProviderTransportError(raw.outcome)
+        if raw.payload is None:
+            logger.warning("provider_transport_result_rejected reason=completed_without_payload")
+            raise ProviderTransportError(ProviderTransportOutcome.INVALID_RESPONSE)
+        return raw.payload
     async def _request_provider(
         self,
         envelope: ProviderProjectPlanningRequest,
