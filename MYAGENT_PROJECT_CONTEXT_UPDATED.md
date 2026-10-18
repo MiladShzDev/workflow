@@ -1,3 +1,12 @@
+## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-provided Desktop trace captured 76 valid JSON SSE events and a terminal marker, but the reconstructed 13,827-byte planning response was not parseable JSON; backend rejected both normalization attempts as `invalid_json`, and no Workspace plan was persisted.
+- The previous `at_network_payload_limit=true` diagnostic was not evidence of truncation: it compared character count against 64 KiB, not the actual 4 MiB capture bound. Replaced it with UTF-8 byte count and the actual capture-bound comparison.
+- Added escaped-quote normalization retry only when the original text contains no valid envelope. Required planning fields remain mandatory; multiple candidate envelopes still fail closed.
+- Added regression coverage. No tests, formatter, analyzer, or live Desktop E2E have been run by the assistant.
+- Implementation commits on `main`: `2c4da4163b1d2ab1629eccb7600c0fe0a568fc31`, `152f5c9749893b8fa677b2cf09d2f36b3cc83c0e`; test commit: `19e76cc0f18f01b0f4279c0c8ecf550da5e4b74b`.
+- Validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Planning response fallback false acceptance (FIX IMPLEMENTED; VALIDATION PENDING)
 
 - Latest user-run Desktop E2E falsely logged a 17-byte `body_delta` as accepted despite an incomplete stream, unacceptable network candidate, invalid JSON, and no planning envelope. Backend later rejected it as `invalid_json` / `response_not_object`; no persisted plan evidence was observed.
