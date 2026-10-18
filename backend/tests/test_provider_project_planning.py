@@ -79,7 +79,7 @@ def _payload(**overrides):
         "execution_constraints": ["bounded", "no direct workspace mutation"],
         "verification_intent": ["run task acceptance checks"],
         "documentation_intent": [{
-            "relative_path": "docs/domain.md", "purpose": "Describe domain model",
+            "relative_path": "python_backend/src/domain.py", "purpose": "Describe domain model",
             "phase_id": "phase-1", "batch_id": "batch-1", "task_id": "task-1",
             "content_responsibility": "Document domain entities and invariants",
             "verification_expectation": "Ensure names and paths match implementation"
