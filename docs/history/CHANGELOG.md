@@ -1,3 +1,11 @@
+## 2026-10-18 — Desktop planning transport source audit
+
+- Audited the existing ChatGPT planning stream reconstruction and its regression tests. Metadata-only SSE/event/candidate diagnostics already exist; current tests cover nested patch batches, replacement events, and split JSON fragments.
+- The real E2E summary does not prove whether the non-JSON candidate originates from provider output or transport reconstruction. No production behavior was changed without correlated Backend rejection evidence.
+- Validation Log entry: `71ca89912c408e996dd828f5f5c2011b03f6e632`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Privacy-safe provider-planning failure diagnostics
 
 - The supplied real Desktop trace reached provider planning but failed normalization twice; the original log did not include enough safe detail to identify the validator mismatch.
