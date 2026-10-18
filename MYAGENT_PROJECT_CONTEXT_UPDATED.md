@@ -2952,3 +2952,7 @@ User-local targeted Flutter tests passed all 37 tests in `task_service_test.dart
 ## 2026-10-18 — Desktop targeted re-validation
 
 User-local validation after commit `a27617f9fdb82b537173ac5ac54158530fcd3b77` passed all 37 tests across `task_service_test.dart` and `workspace_explorer_test.dart`. The subsequent `flutter analyze` output contains 52 info-level diagnostics and shows no errors or warnings; the analyzer is not clean. This is targeted validation only, not a full Desktop suite, build/format validation, or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+## Desktop validation update — 2026-10-18
+
+The user reran the targeted Flutter suite after the ChatGPT SSE capture limit was restored to 1 MiB in commit `c74b757f721a8a49f9c3916508c3200f2766c17a`. All tests passed across `task_service_test.dart`, `workspace_explorer_test.dart`, and `webview_bridge_service_semantic_extraction_test.dart` (80 tests reported). `flutter analyze` completed with 35 info-level diagnostics and no errors or warnings shown; analyzer is still not clean. This does not establish full Desktop acceptance or the required real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
