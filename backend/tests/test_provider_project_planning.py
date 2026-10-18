@@ -109,7 +109,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             output_contracts=[
                 {
                     "task_id": "task-1",
-                    "relative_path": "src/domain.py",
+                    "relative_path": "python_backend/src/domain.py",
                     "mode": "replace_file",
                     "expected_prior_sha256": expected_prior_sha256,
                 },
@@ -314,7 +314,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         ):
             ProviderProjectPlanningAdapter.normalize_response(
                 _payload(output_contracts=[
-                    {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "write_file"},
+                    {"task_id": "task-1", "relative_path": "python_backend/src/domain.py", "mode": "write_file"},
                     {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file"},
                 ])
             )
