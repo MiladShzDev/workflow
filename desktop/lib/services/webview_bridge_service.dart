@@ -1167,7 +1167,17 @@ class WebViewBridgeService {
 
     // Ambiguity is about occurrences, not just distinct payload values:
     // two copies of the same valid envelope are still two candidate plans.
-    return validObjects.length == 1 ? validObjects.single : null;
+    if (validObjects.length == 1) return validObjects.single;
+    // Some WebView/provider paths expose the assistant's JSON as an escaped
+    // string rather than decoded content. Retry only when no valid envelope
+    // was found in the original text; multiple valid envelopes remain
+    // ambiguous and fail closed.
+    if (validObjects.isNotEmpty) return null;
+    final unescapedCandidate = candidate.replaceAll(r'\\"', '"');
+    if (unescapedCandidate != candidate) {
+      return extractChatGPTPlanningJsonFromText(unescapedCandidate);
+    }
+    return null;
   }
 
   @visibleForTesting
@@ -3022,9 +3032,9 @@ JSON.stringify({
     final summary = <String, Object>{
       'interaction_kind': interactionKind,
       'capture_chars': sseText.length,
-      'at_network_payload_limit':
-          sseText.length >= chatGPTNetworkPayloadLimit,
-      'at_capture_limit': sseText.length >= chatGPTSseCaptureByteLimit,
+      'capture_bytes': utf8.encode(sseText).length,
+      'at_capture_limit':
+          utf8.encode(sseText).length >= chatGPTSseCaptureByteLimit,
       'capture_complete': captureComplete,
       'terminal_marker_seen': terminal,
       'done_marker_count': doneMarkerCount,
