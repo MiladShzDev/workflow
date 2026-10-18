@@ -104,6 +104,8 @@ void main() {
     expect(diagnostics, contains('"invalid_json_data_line_count":1'));
     expect(diagnostics, contains('"done_marker_count":1'));
     expect(diagnostics, contains('"at_capture_limit":false'));
+    expect(diagnostics, contains('"capture_bytes":'));
+    expect(diagnostics, isNot(contains('at_network_payload_limit')));
     expect(diagnostics, isNot(contains('SECRET_PLAN_TEXT')));
   });
 
