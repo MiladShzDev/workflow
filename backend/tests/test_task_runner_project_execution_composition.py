@@ -159,6 +159,79 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
         self.assertTrue(intent.async_called)
         self.assertFalse(intent.sync_called)
 
+    def test_generic_project_stops_after_durable_plan_review_admission(self):
+        plan = self.make_plan()
+        provider_plan = SimpleNamespace(
+            plan=plan,
+            routing_requirements=None,
+            execution_model=SimpleNamespace(phases=(), batches=()),
+        )
+
+        class Intent:
+            @staticmethod
+            async def evaluate_async(*, request_id, task):
+                return ApplicationIntentIntegrationResult(
+                    handled=True,
+                    decision=SimpleNamespace(kind=IntelligenceDecisionKind.PROPOSE),
+                    plan=plan,
+                    provider_plan=provider_plan,
+                )
+
+            @staticmethod
+            def summarize(result):
+                return {"handled": True, "decision": "propose", "project_plan": {"id": plan.plan_id}}
+
+        class Materializer:
+            def __init__(self):
+                self.statuses = []
+
+            def materialize(self, *, validated_plan):
+                if validated_plan is not provider_plan:
+                    raise AssertionError("the validated provider plan must be materialized")
+                return SimpleNamespace(materialized=provider_plan, created=True)
+
+            def set_lifecycle_status(self, project_id, status):
+                self.statuses.append((project_id, status))
+
+        class ExecutionMustNotStart:
+            async def run(self, **kwargs):
+                raise AssertionError("implementation execution started before Resume Build")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace_manager = WorkspaceManager(
+                project_workspaces_root=Path(temporary) / "projects",
+            )
+            request_manager = RequestStateManager()
+            materializer = Materializer()
+            runner = TaskRunner(
+                workspace_manager=workspace_manager,
+                orchestrator=None,
+                planner=None,
+                request_worker=None,
+                context=None,
+                request_manager=request_manager,
+                intent_integration=Intent(),
+                project_mission_initialization=_FakeInitialization(workspace_manager, plan),
+                project_execution_application=ExecutionMustNotStart(),
+                project_control_plane_materializer=materializer,
+            )
+
+            async def submit_and_drain():
+                submitted = await runner.run("Build a generic inventory application.")
+                await asyncio.gather(*tuple(runner._background_runs))
+                return submitted
+
+            submitted = asyncio.run(submit_and_drain())
+            state = request_manager.get(submitted["id"])
+            self.assertEqual(submitted["status"], "queued")
+            self.assertEqual(state["status"], "planning_review_required")
+            self.assertEqual(state["response"]["status"], "planning_review_required")
+            self.assertEqual(
+                materializer.statuses,
+                [("project-production-path", "planning_review_required"),
+                 ("project-production-path", "planning_review_required")],
+            )
+
     def test_task_runner_reaches_production_execution_boundary_and_persists_state(self):
         plan = self.make_plan()
 
