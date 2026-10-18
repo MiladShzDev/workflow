@@ -495,7 +495,7 @@ class ProviderProjectPlanningAdapter:
                     root = "flutter_app"
                 elif "fastapi" in normalized_name:
                     root = "fastapi_backend"
-                elif category in {"frontend", "web_frontend", "client", "mobile"} and name:
+                elif category in {"frontend", "web_frontend", "client", "mobile", "desktop", "cli", "application", "tool"} and name:
                     slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
                     root = f"{category}_{slug}"
                 elif category in {"backend", "server", "api"} and name:
@@ -522,7 +522,9 @@ class ProviderProjectPlanningAdapter:
             if suffix == ".dart":
                 required_roots = [root for _, root in implementation_roots if root == "flutter_app"]
             elif suffix == ".py":
-                required_roots = [root for category, root in implementation_roots if category in {"backend", "server", "api"} or root == "fastapi_backend"]
+                required_roots = [root for category, root in implementation_roots if category in {"backend", "server", "api", "service"} or root == "fastapi_backend"]
+                if not required_roots:
+                    required_roots = [root for category, root in implementation_roots if category in {"desktop", "cli", "application", "tool"}]
             else:
                 required_roots = [root for _, root in implementation_roots]
             if not required_roots or not any(path == root or path.startswith(root + "/") for root in required_roots):
