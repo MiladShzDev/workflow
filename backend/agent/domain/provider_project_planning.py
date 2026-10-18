@@ -496,8 +496,9 @@ class ProviderProjectPlanningAdapter:
                 elif "fastapi" in normalized_name:
                     root = "fastapi_backend"
                 elif category in {"frontend", "web_frontend", "client", "mobile", "desktop", "cli", "application", "tool"} and name:
-                    slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
-                    root = f"{category}_{slug}"
+                    category_slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in category).strip("_")
+                    technology_slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
+                    root = f"{category_slug}_{technology_slug}"
                 elif category in {"backend", "server", "api"} and name:
                     slug = "".join(ch.lower() if ch.isalnum() else "_" for ch in name).strip("_")
                     root = f"{slug}_backend"
