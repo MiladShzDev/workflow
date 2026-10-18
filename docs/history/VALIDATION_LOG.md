@@ -1,3 +1,12 @@
+## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; NOT VALIDATED)
+
+- User-provided `log.txt` records 76 valid JSON SSE data events, `capture_complete=true`, `terminal_marker_seen=true`, a reconstructed response of 13,827 bytes, `json_parseable=false`, `planning_envelope_extracted=false`, and backend `invalid_json` on both planning attempts. Workspace scan showed no persisted plan.
+- The diagnostic field `at_network_payload_limit=true` did not prove truncation: it compared captured character count to a 64 KiB constant that is not the actual SSE capture bound. The actual configured capture bound is 4 MiB; this trace's capture was about 675 KiB. Diagnostics now report UTF-8 `capture_bytes` and compare against the actual capture bound.
+- Added a fail-closed retry for escaped-quote normalization in `extractChatGPTPlanningJsonFromText`. It is attempted only if no valid planning envelope is found in the original candidate; the required schema fields remain mandatory and multiple envelopes remain rejected. Added a focused regression test.
+- Commands run by assistant: none. Flutter tests, formatter/analyzer, and real Desktop E2E are NOT RUN. No PASS is claimed.
+- Implementation commits on `main`: `2c4da4163b1d2ab1629eccb7600c0fe0a568fc31`, `152f5c9749893b8fa677b2cf09d2f36b3cc83c0e`; test commit: `19e76cc0f18f01b0f4279c0c8ecf550da5e4b74b`.
+- Status: implementation pending local validation and live reproduction. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Planning fallback false acceptance (USER-RUN E2E FAIL; FIX IMPLEMENTED; RETEST PENDING)
 
 - User-provided Desktop log showed `E2E RESPONSE_ACCEPTED` for a 17-byte `body_delta` even though `stream_complete=false`, `network_acceptable=false`, `json_parseable=false`, and no planning envelope was extracted. The planning observer subsequently timed out with an empty final bridge response; backend normalization rejected the payload as `invalid_json` and then `response_not_object`. Workspace API returned no persisted plan evidence.
