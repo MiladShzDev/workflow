@@ -96,7 +96,15 @@ class CanonicalApplicationIntentAdapter:
     @classmethod
     def _project_name(cls, intent: NaturalLanguageIntent) -> str | None:
         candidates: list[str] = []
-        for source in (intent.parameters, intent.entities or {}):
+        sources = [intent.parameters, intent.entities or {}]
+        sources.extend(
+            operation.get("parameters", {})
+            for operation in intent.operations
+            if isinstance(operation, dict)
+            and operation.get("kind") == IntentKind.CREATE_PROJECT
+            and isinstance(operation.get("parameters", {}), dict)
+        )
+        for source in sources:
             for key in cls._PROJECT_NAME_KEYS:
                 value = source.get(key)
                 if isinstance(value, str) and value.strip():
@@ -141,9 +149,17 @@ class CanonicalApplicationIntentAdapter:
 
     @classmethod
     def _has_explicit_project_name(cls, intent: NaturalLanguageIntent) -> bool:
+        sources = [intent.parameters, intent.entities or {}]
+        sources.extend(
+            operation.get("parameters", {})
+            for operation in intent.operations
+            if isinstance(operation, dict)
+            and operation.get("kind") == IntentKind.CREATE_PROJECT
+            and isinstance(operation.get("parameters", {}), dict)
+        )
         return any(
             isinstance(source.get(key), str) and source[key].strip()
-            for source in (intent.parameters, intent.entities or {})
+            for source in sources
             for key in cls._PROJECT_NAME_KEYS
         )
 
