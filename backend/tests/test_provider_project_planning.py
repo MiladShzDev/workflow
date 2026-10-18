@@ -225,7 +225,23 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             "required_capabilities": ["coding", "testing"],
             "verification_expectations": ["unit tests pass"],
         }
-        validated = self._validated(_payload(architecture_plan=architecture))
+        payload = _payload(
+            architecture_plan=architecture,
+            documentation_intent=[{
+                "relative_path": "fastapi_backend/src/domain.py",
+                "purpose": "Describe domain model",
+                "phase_id": "phase-1",
+                "batch_id": "batch-1",
+                "task_id": "task-1",
+                "content_responsibility": "Document domain entities and invariants",
+                "verification_expectation": "Ensure names and paths match implementation",
+            }],
+            output_contracts=[
+                {"task_id": "task-1", "relative_path": "fastapi_backend/src/domain.py", "mode": "create_file"},
+                {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file", "expected_prior_sha256": "a" * 64},
+            ],
+        )
+        validated = self._validated(payload)
         self.assertIsNotNone(validated.architecture_plan)
         self.assertEqual(validated.plan.architecture_plan, validated.architecture_plan)
         self.assertEqual(validated.architecture_plan.project_id, "project-1")
@@ -263,7 +279,9 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
             max_dependencies_per_task=request.max_dependencies_per_task,
             architecture_plan=architecture,
         )
-        response = ProviderProjectPlanningAdapter.normalize_response(_payload())
+        response = ProviderProjectPlanningAdapter.normalize_response(
+            _payload(architecture_plan=None)
+        )
         validated = ProviderProjectPlanningAdapter()._materialize(request_with_architecture, response)
         self.assertEqual(validated.plan.architecture_plan, architecture)
 
