@@ -16,6 +16,7 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
   ProjectPresentationModel? selectedProject;
   String? listError;
   String? detailError;
+  bool resuming = false;
 
   @override void initState() { super.initState(); _loadProjects(); }
 
@@ -40,6 +41,28 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
         loading = false;
         listError = error.toString();
       });
+    }
+  }
+
+  Future<void> _resumeBuild() async {
+    final projectId = selectedProjectId;
+    if (projectId == null || projectId.isEmpty || resuming) return;
+    setState(() => resuming = true);
+    try {
+      final result = await ProjectService.resumeProject(projectId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message']?.toString() ?? 'Resume Build queued')),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await _selectProject(projectId);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Resume Build failed: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => resuming = false);
     }
   }
 
@@ -89,7 +112,7 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
                     const VerticalDivider(width: 1),
                     Expanded(
                       child: selectedProject != null
-                          ? _ProjectDetail(project: selectedProject!)
+                          ? _ProjectDetail(project: selectedProject!, onResume: _resumeBuild, resuming: resuming)
                           : detailError != null
                               ? _ErrorState(message: detailError!, onRetry: () => _selectProject(selectedProjectId))
                               : const Center(child: Text('Loading project context…')),
@@ -100,13 +123,21 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
 
 class _ProjectDetail extends StatelessWidget {
   final ProjectPresentationModel project;
-  const _ProjectDetail({required this.project});
+  final VoidCallback onResume;
+  final bool resuming;
+  const _ProjectDetail({required this.project, required this.onResume, required this.resuming});
   @override Widget build(BuildContext context) {
     final name = project.project['name']?.toString();
     final objective = project.project['objective']?.toString();
+    final lifecycle = project.lifecycle is Map ? (project.lifecycle as Map)['status']?.toString() : null;
     return SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 24, 28, 32), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(name == null || name.isEmpty ? 'Project' : name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(child: Text(name == null || name.isEmpty ? 'Project' : name, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700))),
+        if (lifecycle == 'planning_review_required')
+          FilledButton.icon(onPressed: resuming ? null : onResume, icon: const Icon(Icons.play_arrow_rounded), label: Text(resuming ? 'Starting…' : 'Resume Build')),
+      ]),
       const SizedBox(height: 8), Text('Project ID: ${project.projectId.isEmpty ? 'unknown' : project.projectId}', style: const TextStyle(color: Colors.white54)),
+      if (lifecycle != null) ...[const SizedBox(height: 8), Text('Lifecycle: $lifecycle', style: const TextStyle(color: Colors.white70))],
       const SizedBox(height: 24),
       _Section(title: 'MISSION / INTENT', child: Text(objective == null || objective.isEmpty ? 'Unavailable from canonical project context.' : objective)),
       const SizedBox(height: 16),
