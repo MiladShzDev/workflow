@@ -1,3 +1,18 @@
+## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+- Bounded scope: canonical generic PROJECT admission plus durable Project metadata lookup/listing.
+- Fixed CanonicalApplicationIntentAdapter so a concrete, validated PROJECT intent with a goal and requirements can use its canonical goal as the display name when the user/provider supplied no separate name. Conflicting explicit names remain rejected; project-name absence is no longer treated as semantic ambiguity.
+- Fixed ProjectManager.get_project() to load from the manager's configured storage path, matching create/bootstrap/snapshot operations.
+- Made the Project list endpoint tolerate an individual unreadable or malformed record while keeping the failure observable in an errors array and server logs; valid Project entries remain available.
+- Added regressions for unnamed generic Project admission, explicit-name preservation/conflict rejection, configured ProjectManager storage, and a malformed record during Project listing.
+- Relevant files: backend/agent/domain/canonical_application_intent.py, backend/agent/project/project_manager.py, backend/api/project.py, and focused backend tests.
+- Local validation commands (NOT RUN in this environment):
+  - cd backend && python -m unittest tests.test_canonical_application_intent_adapter tests.test_project_manager_storage_path tests.test_project_api tests.test_application_intent_integration
+  - Real macOS Desktop E2E remains required to verify provider-backed plan materialization and the plan-review gate.
+- Result: IMPLEMENTED IN SOURCE / NOT VALIDATED. Do not treat this entry as a test PASS. Phase 25.7 remains OPEN / NOT ACCEPTED pending local tests and real Desktop evidence.
+
+---
+
 ## 2026-10-17 — Desktop progress display follows Task terminal-state contract (IMPLEMENTED; NOT VALIDATED)
 
 - Added a shared `TaskService.isTerminalStatus` predicate based on the existing canonical terminal-status set.
