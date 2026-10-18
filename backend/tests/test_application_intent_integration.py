@@ -511,7 +511,7 @@ class CanonicalNaturalLanguageApplicationAdmissionTests(unittest.IsolatedAsyncio
         )
         self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
         self.assertIsNotNone(result.plan)
-        self.assertEqual(result.plan.project.name, "Build an inventory application")
+        self.assertEqual(result.plan.project.name, "Create an inventory application")
 
     async def test_task_file_operations_are_forwarded_as_canonical_execution_intent(self):
         payload = {
