@@ -51,6 +51,43 @@ class ProjectApiTest(unittest.TestCase):
             self.assertEqual(resumed.json()["status"], "queued")
             self.assertEqual(resumed.json()["project_id"], "project-1")
 
+    def test_project_list_reports_unreadable_record_without_failing_entire_response(self):
+        from main import app
+
+        client = TestClient(app)
+        valid_project = {
+            "project": {
+                "name": "Readable",
+                "workspace_id": "workspace-1",
+                "mission_id": "mission-1",
+                "objective": "Build an example",
+                "workspace_path": "/tmp/example",
+            },
+            "tasks": [],
+            "updated_at": "2026-10-18T00:00:00+00:00",
+        }
+        with patch(
+            "api.project.project_manager.list_projects",
+            return_value=["valid-project", "corrupt-project"],
+        ), patch(
+            "api.project.project_manager.get_project",
+            side_effect=[valid_project, ValueError("invalid JSON")],
+        ):
+            response = client.get("/api/v1/project")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["projects"][0]["id"], "valid-project")
+        self.assertEqual(
+            payload["errors"],
+            [{
+                "project_id": "corrupt-project",
+                "code": "project_record_unreadable",
+                "reason": "ValueError",
+            }],
+        )
+
     def test_project_detail_rejects_invalid_id_without_raising_server_error(self):
         from main import app
 
