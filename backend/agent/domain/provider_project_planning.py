@@ -152,7 +152,7 @@ def _safe_correction_feedback(error: TypeError | ValueError) -> str:
             "Set schema_version to the string '1' and return the complete supported schema."
         ),
         "provider planning response is missing required fields": (
-            "Include every required top-level field listed in required_shape."
+            "Return one complete planning JSON object directly. Include every required top-level field listed in required_shape."
         ),
         "provider planning response is not valid JSON": (
             "Return one complete valid JSON planning object without Markdown or commentary."
