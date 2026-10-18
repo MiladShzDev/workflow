@@ -5,6 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('planning responses cannot be accepted from DOM or body-delta fallback', () {
+    expect(
+      WebViewBridgeService.shouldUseChatGPTResponseFallback('planning'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldUseChatGPTResponseFallback('semantic_admission'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldUseChatGPTResponseFallback('execution'),
+      isTrue,
+    );
+  });
+
   test('completed semantic fallback fails closed after three consecutive misses', () {
     expect(
       WebViewBridgeService.shouldFailCompletedSemanticFallback(
