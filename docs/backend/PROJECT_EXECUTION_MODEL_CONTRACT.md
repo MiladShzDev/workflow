@@ -66,6 +66,14 @@ The model is immutable and provider-independent.
 
 No alternate TaskGraph is created.
 
+## Durable plan and execution-model fidelity
+
+For provider-backed generic Project planning, the validated ProjectExecutionModel is part of the durable control-plane plan. Resume Build passes that model into ProjectExecutionApplicationBoundary rather than reconstructing Phase/Batch grouping from task order.
+
+The application boundary validates that a supplied model matches the requested plan identity, project identity, and canonical TaskGraph. For a durable revised-execution resume, the existing persisted active revision model remains authoritative and is not replaced by the base planning model.
+
+This preserves the reviewed Phase → Batch → Task hierarchy while leaving task dependencies and actual scheduling authority with the canonical TaskGraph and existing ProjectExecutionLoop.
+
 ## Explicit non-goals
 
 Batch 21.4 does not introduce:
