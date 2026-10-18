@@ -1881,7 +1881,12 @@ class WebViewBridgeService {
                             }
                             return false;
                           }
-                          if (value.status === 'finished_successfully' || value.end_turn === true) {
+                          // A message envelope can contain a terminal-looking status
+                          // for system/user messages. Only an assistant message's own
+                          // terminal metadata may complete this response stream.
+                          var authorRole = value.author && value.author.role;
+                          if (authorRole === 'assistant' &&
+                              (value.status === 'finished_successfully' || value.end_turn === true)) {
                             return true;
                           }
                           var path = value.p;
@@ -2854,10 +2859,15 @@ JSON.stringify({
       }
       if (value is! Map) return false;
 
-      // Some provider snapshots carry terminal metadata as ordinary message
-      // fields rather than JSON-patch path/value records.
-      if (value['status'] == 'finished_successfully' ||
-          value['end_turn'] == true) {
+      // Message envelopes can contain terminal-looking status for system
+      // or user messages. Only assistant message metadata can terminate this
+      // response stream; explicit /message/status and /message/end_turn patch
+      // records are handled below.
+      final author = value['author'];
+      final authorRole = author is Map ? author['role'] : null;
+      if (authorRole == 'assistant' &&
+          (value['status'] == 'finished_successfully' ||
+              value['end_turn'] == true)) {
         return true;
       }
 
