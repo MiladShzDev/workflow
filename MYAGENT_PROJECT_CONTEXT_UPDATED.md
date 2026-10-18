@@ -3080,3 +3080,11 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 - The latest log disproved the earlier 1 MiB capture-limit diagnosis as the active failure: semantic admission completed at 540,294 characters; planning then timed out with a 1,783,087-character latest SSE snapshot marked incomplete, below the 4 MiB cap. Backend received an empty response and emitted `response_not_object` twice after its bounded correction attempt.
 - Commit `75ec70b87ae36ea4b7bd3fc574e905d0a78e3adb` updates the WebView SSE reader to recognize structured terminal status/end-turn events, consistent with the existing Dart terminal parser, rather than waiting solely for `[DONE]`/EOF. This is a targeted hypothesis-driven fix, not yet validated.
 - Local Flutter and real Desktop E2E tests remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Typed provider transport boundary implementation (VALIDATION PENDING)
+
+- Runtime commit 317be5f8a55b17194d6aba676b4e92b04eeb9cc6 adds ProviderTransportOutcome, ProviderTransportResult and ProviderTransportError. ProviderProjectPlanningAdapter rejects typed stale request IDs, non-completed outcomes and completed responses without payload before normalization.
+- Test commit a9982e7ddd1a0303ec9e377445b01a938b6948b1 adds coverage for completed, incomplete and stale typed transport results.
+- Contract/docs commits: 09a039c3db8f1a9f66f65efa76d313f143c474db, e454aaeffb0fc64b25a4673ce773cf9c3ccf42eb, 193ac5850fb8e0a51b801af75b0d699e81d09027.
+- Legacy raw payloads remain accepted temporarily; this first slice does not yet enforce typed outcomes on all provider adapters. Tests have NOT been run by the assistant. Durable plan lifecycle, alternative API transport and Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
