@@ -1,3 +1,9 @@
+## 2026-10-18 — Provider planning regression triage (LATEST FIX RETEST PENDING)
+
+Developer validation still reported one error in `test_preserves_requested_architecture_plan_when_provider_omits_it` (47 focused tests; full suite 1,622 tests, 1 error, 4 skipped). Inspection showed the prior test fixture used technology category `language`, which the current implementation-root resolver does not map to a source root; the resolver does not derive roots from `structure_constraints`. The fixture now selects backend/Python so the established resolver maps it to `python_backend` (commit `d12606de760e279448c5e74003881b249052cb6e`). Retest is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Provider planning regression triage (IMPLEMENTED; RETEST PENDING)
 
 Developer reran tests after the previous corrections. The admission/lifecycle focused tests passed (30 tests); provider-planning tests had one remaining error, reproduced in the full suite (1,622 tests; 1 error; 4 skipped). The error was a fixture mismatch: the requested architecture selected Python but did not specify the implementation root required by its source-output contract. The fixture now declares `Implementation root: python_backend/` (commit `dd5350df3b08fb85b49af228f3619ab588eb5d7b`). This last correction has not yet been rerun locally. Compileall completed without syntax errors. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E is still outstanding.
