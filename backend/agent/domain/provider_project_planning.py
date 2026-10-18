@@ -142,6 +142,44 @@ class ValidatedProviderProjectPlan:
     output_contracts: TaskOutputContractBinding
 
 
+def _safe_correction_feedback(error: TypeError | ValueError) -> str:
+    """Map known validation failures to bounded feedback without echoing raw details."""
+    known_feedback = {
+        "provider planning response must be an object": (
+            "Return one complete planning JSON object directly, not a list, scalar, null, or envelope."
+        ),
+        "unsupported provider planning schema_version": (
+            "Set schema_version to the string '1' and return the complete supported schema."
+        ),
+        "provider planning response is missing required fields": (
+            "Include every required top-level field listed in required_shape."
+        ),
+        "provider planning response is not valid JSON": (
+            "Return one complete valid JSON planning object without Markdown or commentary."
+        ),
+        "provider planning response has unsupported type": (
+            "Return a JSON object or a string containing one complete JSON object."
+        ),
+        "phases and batches must be arrays": (
+            "Provide phases and batches as JSON arrays."
+        ),
+        "tasks and routing_requirements must be arrays": (
+            "Provide tasks and routing_requirements as JSON arrays."
+        ),
+        "tasks must not be empty": (
+            "Provide at least one valid task and matching routing requirement."
+        ),
+        "output_contracts must be a non-empty array": (
+            "Provide a non-empty output_contracts array covering every task."
+        ),
+    }
+    feedback = known_feedback.get(
+        str(error),
+        "Return one complete JSON planning object matching required_shape exactly, without commentary.",
+    )
+    return feedback[:120]
+
+
 class ProviderProjectPlanningAdapter:
     """Provider-backed semantic planning adapter with deterministic normalization."""
 
@@ -176,7 +214,7 @@ class ProviderProjectPlanningAdapter:
             try:
                 raw = await self._request_provider(
                     envelope,
-                    correction_feedback=type(first_error).__name__,
+                    correction_feedback=_safe_correction_feedback(first_error),
                 )
             except Exception as correction_error:
                 logger.error(
