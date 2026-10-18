@@ -1871,21 +1871,24 @@ class WebViewBridgeService {
                         // and bound recursion for provider-controlled JSON.
                         var hasTerminalMarker = false;
                         var dataLines = captured.split(/\\r?\\n/);
-                        var isTerminalPatch = function(value, depth) {
+                        var isTerminalPatch = function(value, depth, parentKey) {
                           if (depth > 24 || value == null || typeof value !== 'object') {
                             return false;
                           }
                           if (Array.isArray(value)) {
                             for (var itemIndex = 0; itemIndex < value.length; itemIndex++) {
-                              if (isTerminalPatch(value[itemIndex], depth + 1)) return true;
+                              if (isTerminalPatch(value[itemIndex], depth + 1, parentKey)) return true;
                             }
                             return false;
                           }
-                          // A message envelope can contain a terminal-looking status
-                          // for system/user messages. Only an assistant message's own
-                          // terminal metadata may complete this response stream.
+                          // Generic terminal metadata is valid only on the SSE event
+                          // or its direct message envelope, never historical messages
+                          // embedded in conversation/context snapshots.
+                          var isEventOrMessageEnvelope =
+                            depth === 0 || (depth === 1 && parentKey === 'message');
                           var authorRole = value.author && value.author.role;
-                          if ((authorRole === 'assistant' || authorRole == null) &&
+                          if (isEventOrMessageEnvelope &&
+                              (authorRole === 'assistant' || authorRole == null) &&
                               (value.status === 'finished_successfully' || value.end_turn === true)) {
                             return true;
                           }
@@ -1899,7 +1902,7 @@ class WebViewBridgeService {
                           }
                           var keys = Object.keys(value);
                           for (var keyIndex = 0; keyIndex < keys.length; keyIndex++) {
-                            if (isTerminalPatch(value[keys[keyIndex]], depth + 1)) return true;
+                            if (isTerminalPatch(value[keys[keyIndex]], depth + 1, keys[keyIndex])) return true;
                           }
                           return false;
                         };
@@ -2851,7 +2854,7 @@ JSON.stringify({
   /// remains open.
   @visibleForTesting
   static bool isChatGPTSseTerminal(String sseText) {
-    bool isTerminalPatch(dynamic value, [int depth = 0]) {
+    bool isTerminalPatch(dynamic value, [int depth = 0, String? parentKey]) {
       // Provider-controlled JSON must not trigger unbounded recursion.
       if (depth > 32) return false;
       if (value is List) {
@@ -2859,18 +2862,21 @@ JSON.stringify({
       }
       if (value is! Map) return false;
 
-      // Message envelopes can contain terminal-looking status for system
-      // or user messages. Only assistant message metadata can terminate this
-      // response stream; explicit /message/status and /message/end_turn patch
-      // records are handled below.
+      // Generic terminal metadata is valid only on the SSE event itself or
+      // its direct message envelope. Do not recursively interpret old messages
+      // embedded in conversation/context snapshots as the current response.
+      final isEventOrMessageEnvelope =
+          depth == 0 || (depth == 1 && parentKey == 'message');
       final author = value['author'];
       final authorRole = author is Map ? author['role'] : null;
-      if ((authorRole == 'assistant' || authorRole == null) &&
+      if (isEventOrMessageEnvelope &&
+          (authorRole == 'assistant' || authorRole == null) &&
           (value['status'] == 'finished_successfully' ||
               value['end_turn'] == true)) {
         return true;
       }
 
+      // Explicit terminal patch records may appear in nested patch batches.
       final path = value['p'];
       final operation = value['o'];
       final patchValue = value['v'];
@@ -2887,8 +2893,9 @@ JSON.stringify({
         return true;
       }
 
-      // Terminal metadata can be nested in message envelopes or patch values.
-      return value.values.any((nested) => isTerminalPatch(nested, depth + 1));
+      return value.entries.any(
+        (entry) => isTerminalPatch(entry.value, depth + 1, entry.key.toString()),
+      );
     }
 
     for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
