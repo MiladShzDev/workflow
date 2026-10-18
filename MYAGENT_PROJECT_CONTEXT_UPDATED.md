@@ -1,3 +1,12 @@
+## 2026-10-19 — Project admission verification/report operation allowlist (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Fixed `CanonicalApplicationIntentAdapter` rejecting otherwise valid PROJECT intents when plans included read/verification/report declarations (`read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, `report_operation_results`).
+- Added focused adapter regression tests, including continued rejection of `command` operations. This change only affects admission of planning declarations; it does not execute operations or bypass Resume Build.
+- Commits on `main`: `a6b1873ad60dc632a565321569d54b440ec7b190` and `988b36c0df167640c929bc107ed4024b9de40112`.
+- Local validation and real Desktop E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Project API execution-state diagnostics (IMPLEMENTED; NOT VALIDATED)
 
 Added safe `execution_state_error` reporting to the Project detail API and a regression test that checks stable error codes without leaking exception text. Changes and documentation are committed directly to `main` (implementation `537dab6d76ad786c94c54f9378e519e9f5cfe385`, test `50de7c50b47d5700c1a13a6f2e8cc16bfddc89ec`). Validation Log and Changelog updated. Local tests were not run in this session; do not treat this as validated. Next: run API and project lifecycle regression tests locally, then complete the real Desktop/provider plan-review-Resume Build E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
