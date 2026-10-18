@@ -1786,3 +1786,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Typed results are checked against the current request ID and explicit outcome before planner normalization; incomplete results do not trigger schema-correction retries.
 - Added focused regression tests for completed, incomplete and stale typed results.
 - Existing raw-payload adapters remain temporarily compatible. Tests have not been run by the assistant; no behavior is marked validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Scope SSE completion to current event (validation pending)
+
+- Prevent generic terminal metadata found deep inside historical conversation/context snapshots from prematurely completing the current ChatGPT SSE capture. Root event and direct message-envelope metadata remain supported; explicit terminal patch records remain supported inside nested patch batches.
+- Added regression coverage for a historical assistant message with `finished_successfully` inside context. Flutter test and live Desktop E2E validation are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
