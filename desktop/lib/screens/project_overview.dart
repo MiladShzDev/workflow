@@ -157,21 +157,132 @@ class _ProjectDetail extends StatelessWidget {
 class _PlanSection extends StatelessWidget {
   final ProjectPresentationModel project;
   const _PlanSection({required this.project});
-  @override Widget build(BuildContext context) {
-    if (!project.hasPlanEvidence) return const _Section(title: 'PLAN / TASK GRAPH', child: Text('Plan and TaskGraph evidence is unavailable from the canonical project payload.'));
-    return _Section(title: 'PLAN / TASK GRAPH', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (project.plan != null) Text(project.plan.toString()),
-      if (project.taskGraph != null) ...[if (project.plan != null) const SizedBox(height: 10), Text(project.taskGraph.toString())],
-    ]));
+
+  @override
+  Widget build(BuildContext context) {
+    if (!project.hasPlanEvidence) {
+      return const _Section(
+        title: 'PLAN / TASK GRAPH',
+        child: Text('Plan and TaskGraph evidence is unavailable from the canonical project payload.'),
+      );
+    }
+    final plan = project.plan is Map
+        ? Map<String, dynamic>.from(project.plan as Map)
+        : <String, dynamic>{};
+    final architecture = plan['architecture_plan'] is Map
+        ? Map<String, dynamic>.from(plan['architecture_plan'] as Map)
+        : <String, dynamic>{};
+    List<Map<String, dynamic>> maps(dynamic value) => value is List
+        ? value.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+        : const [];
+    final phases = maps(plan['phases']);
+    final batches = maps(plan['batches']);
+    final technologies = maps(architecture['technology_selections']);
+    final architectureIntent = plan['architecture_intent'] is List
+        ? (plan['architecture_intent'] as List).map((value) => value.toString()).toList()
+        : const <String>[];
+    return _Section(
+      title: 'PLAN / TASK GRAPH',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Plan ID: ${plan['plan_id'] ?? 'unavailable'}'),
+          if (plan['project_intent'] != null) ...[
+            const SizedBox(height: 8),
+            Text('Intent: ${plan['project_intent']}'),
+          ],
+          if (plan['mission_objective'] != null) ...[
+            const SizedBox(height: 8),
+            Text('Objective: ${plan['mission_objective']}'),
+          ],
+          const SizedBox(height: 14),
+          const Text('TECHNOLOGY DECISIONS', style: TextStyle(fontWeight: FontWeight.w700)),
+          if (technologies.isEmpty)
+            const Text('No structured technology selections were returned; review this before resuming.')
+          else
+            ...technologies.map((technology) => Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                '${technology['category'] ?? 'technology'}: ${technology['name'] ?? 'unspecified'}'
+                '${technology['version'] == null ? '' : ' (${technology['version']})'}',
+              ),
+            )),
+          if (architectureIntent.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Text('ARCHITECTURE', style: TextStyle(fontWeight: FontWeight.w700)),
+            ...architectureIntent.map((item) => Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text('• $item'),
+            )),
+          ],
+          const SizedBox(height: 14),
+          const Text('PHASES', style: TextStyle(fontWeight: FontWeight.w700)),
+          if (phases.isEmpty)
+            const Text('No phases recorded.')
+          else
+            ...phases.map((phase) => Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                'Phase ${phase['order'] ?? '?'} — ${phase['id'] ?? 'unknown'}'
+                ' | batches: ${(phase['batch_ids'] as List? ?? const []).join(', ')}',
+              ),
+            )),
+          const SizedBox(height: 14),
+          const Text('BATCHES', style: TextStyle(fontWeight: FontWeight.w700)),
+          if (batches.isEmpty)
+            const Text('No batches recorded.')
+          else
+            ...batches.map((batch) => Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                'Batch ${batch['order'] ?? '?'} — ${batch['id'] ?? 'unknown'}'
+                ' | phase: ${batch['phase_id'] ?? 'unknown'}'
+                ' | tasks: ${(batch['task_ids'] as List? ?? const []).join(', ')}',
+              ),
+            )),
+        ],
+      ),
+    );
   }
 }
 
 class _ExecutionSection extends StatelessWidget {
   final List<Map<String, dynamic>> tasks;
   const _ExecutionSection({required this.tasks});
-  @override Widget build(BuildContext context) => _Section(title: 'EXECUTION', child: tasks.isEmpty
-      ? const Text('No task execution evidence is stored in the project context.')
-      : Column(children: tasks.map((task) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.task_alt_rounded), title: Text(task['task']?.toString() ?? 'Untitled task'), subtitle: Text(task['message']?.toString() ?? ''), trailing: Text(task['status']?.toString() ?? 'unknown'))).toList()));
+
+  @override
+  Widget build(BuildContext context) => _Section(
+    title: 'TASKS / EXECUTION',
+    child: tasks.isEmpty
+        ? const Text('No tasks are stored in the canonical project plan.')
+        : Column(
+            children: tasks.map((task) {
+              final dependencies = task['depends_on'] is List
+                  ? (task['depends_on'] as List).join(', ')
+                  : 'none';
+              final description = task['description']?.toString() ?? '';
+              final error = task['last_error']?.toString();
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.task_alt_rounded),
+                title: Text(task['title']?.toString() ?? task['id']?.toString() ?? 'Untitled task'),
+                subtitle: Text(
+                  '$description\nDependencies: $dependencies'
+                  '${error == null || error.isEmpty ? '' : '\nLast error: $error'}',
+                ),
+                isThreeLine: true,
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(task['status']?.toString() ?? 'pending'),
+                    Text('Attempts: ${task['attempt_count'] ?? 0}', style: const TextStyle(fontSize: 10)),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+  );
 }
 
 class _VerificationSection extends StatelessWidget {
