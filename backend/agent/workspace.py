@@ -532,6 +532,17 @@ class WorkspaceManager:
         path = workspace.state_path / "project-lifecycle.json"
         if path.is_symlink():
             raise ValueError("Project lifecycle state cannot be a symlink")
+        if path.exists():
+            try:
+                existing = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise FileExistsError("Existing project lifecycle state is malformed") from exc
+            if (
+                not isinstance(existing, dict)
+                or existing.get("project_id") != project_id
+                or existing.get("workspace_id") != workspace_id
+            ):
+                raise FileExistsError("Existing project lifecycle state identity conflicts")
         payload = {
             "schema_version": 1,
             "project_id": project_id,
