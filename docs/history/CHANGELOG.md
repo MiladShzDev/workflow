@@ -1759,3 +1759,11 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Fixed a mismatch between Dart's terminal SSE recognition and the WebView-side stream reader: the reader previously waited only for `[DONE]` or stream EOF, even though terminal status/end-turn patches are also recognized by the Dart parser. A WebKit clone that stayed open caused planning to time out with an empty response.
 - The reader now recognizes structured terminal metadata in `data:` events with bounded recursive inspection, then cancels the cloned reader. Capture remains bounded and nonterminal/incomplete streams remain rejected.
 - Focused Flutter test and real Desktop E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Typed provider transport boundary (implementation started; validation pending)
+
+- Added transport-neutral ProviderTransportOutcome, ProviderTransportResult and ProviderTransportError to the generic Project planner boundary.
+- Typed results are checked against the current request ID and explicit outcome before planner normalization; incomplete results do not trigger schema-correction retries.
+- Added focused regression tests for completed, incomplete and stale typed results.
+- Existing raw-payload adapters remain temporarily compatible. Tests have not been run by the assistant; no behavior is marked validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
