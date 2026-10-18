@@ -509,6 +509,32 @@ class WorkspaceManager:
             written[path.name] = str(path)
         return written
 
+    def persist_project_lifecycle_state(
+        self,
+        project_id: str,
+        workspace_id: str,
+        status: str,
+    ) -> str:
+        """Write a project lifecycle mirror after the canonical state transition."""
+        if not isinstance(status, str) or not status.strip():
+            raise ValueError("project lifecycle status must not be empty")
+        workspace = self.get_project_workspace(project_id, workspace_id)
+        path = workspace.state_path / "project-lifecycle.json"
+        if path.is_symlink():
+            raise ValueError("Project lifecycle state cannot be a symlink")
+        payload = {
+            "schema_version": 1,
+            "project_id": project_id,
+            "workspace_id": workspace_id,
+            "status": status,
+        }
+        content = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        with path.open("w", encoding="utf-8") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        return str(path)
+
     def list_entries(self) -> list[dict]:
         workspace = self.get_workspace()
         entries = []
