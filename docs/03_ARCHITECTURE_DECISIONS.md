@@ -1501,3 +1501,32 @@ Project creation and Resume Build are separate lifecycle operations. Plan files 
 
 ### Validation
 Source changes and regression tests exist, but tests/format/analyze/Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## ADR-050 — Transport-neutral provider response and staged Planner migration (PROPOSED)
+
+### Decision
+Separate provider transport completion from planner acceptance. Provider adapters must return a typed, request-correlated result with an explicit outcome; the canonical planner independently validates the payload and the existing durable Project lifecycle remains the only path to plan review and execution. SSE, DOM text, HTTP 200, and provider terminal markers are transport evidence only, not proof of a valid plan.
+
+### Context
+Recent real Desktop traces include a completed SSE capture with no extractable semantic response and earlier completed captures whose candidate was not JSON. A separate trace can therefore fail at transport reconstruction, provider output shape, or planner normalization. Current evidence does not justify collapsing these into one root cause. Repeatedly changing capture limits or terminal heuristics is not an adequate long-term architecture.
+
+### Consequences
+- Introduce a transport-neutral typed response envelope and stable outcome taxonomy before adding another transport.
+- Correlate every result with the originating logical request; reject stale/duplicate completions.
+- Keep planner schema/domain validation, bounded correction, persistence and execution lifecycle as separate boundaries.
+- Incomplete or invalid results cannot create a reviewable plan or mutate Workspace.
+- Preserve Local Agent and ActionProtocol → ActionValidator → ActionExecutor boundaries; providers do not write Workspace directly.
+- A first-party model API may be evaluated as another adapter only after credential, privacy, deployment, model and cost constraints are verified. Its availability is not assumed.
+- Avoid multi-agent complexity and avoid a second execution engine in this migration.
+
+### Migration
+1. Record this contract and audit the current provider/planner/lifecycle call paths.
+2. Implement the typed envelope and deterministic adapter tests.
+3. Centralize canonical plan schema validation and separate it from transport terminal handling.
+4. Verify durable plan persistence, review stop and explicit Resume Build idempotency/recovery.
+5. Add an alternative transport only if deployment requirements permit it.
+6. Run focused/full relevant tests and real Desktop E2E.
+
+### Status
+PROPOSED / IMPLEMENTATION NOT ACCEPTED. The normative draft is docs/protocols/PROVIDER_RESPONSE_CONTRACT.md. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop acceptance evidence exists.
