@@ -103,6 +103,28 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         response = ProviderProjectPlanningAdapter.normalize_response(payload or _payload())
         return ProviderProjectPlanningAdapter()._materialize(_request(), response)
 
+    def test_source_outputs_must_stay_under_selected_technology_root(self):
+        payload = _payload(
+            output_contracts=[
+                {"task_id": "task-1", "relative_path": "src/domain.py", "mode": "create_file"},
+                {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file", "expected_prior_sha256": "a" * 64},
+            ],
+        )
+        response = ProviderProjectPlanningAdapter.normalize_response(payload)
+        with self.assertRaisesRegex(ValueError, "outside its selected technology root"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+    def test_implementation_outputs_cannot_target_myagent_control_plane(self):
+        payload = _payload(
+            output_contracts=[
+                {"task_id": "task-1", "relative_path": ".myagent/state.json", "mode": "create_file"},
+                {"task_id": "task-2", "relative_path": "README.md", "mode": "replace_file", "expected_prior_sha256": "a" * 64},
+            ],
+        )
+        response = ProviderProjectPlanningAdapter.normalize_response(payload)
+        with self.assertRaisesRegex(ValueError, "cannot target the MYAGENT control plane"):
+            ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
     def test_output_contract_preserves_expected_prior_sha256(self):
         expected_prior_sha256 = "b" * 64
         payload = _payload(
