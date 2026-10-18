@@ -1425,11 +1425,19 @@ class WebViewBridgeService {
         final capturedLength = decoded[transferLengthKey] is num
             ? (decoded[transferLengthKey] as num).toInt()
             : 0;
-        if (decoded[transferLimitKey] == true) {
+        // Treat the exact bounded-buffer size as a capture-limit failure
+        // even if the page-side boolean was lost or stale during bridge transfer.
+        // An incomplete stream at the configured cap cannot be parsed safely.
+        final captureLimitReached = decoded[transferLimitKey] == true ||
+            (decoded[transferCompleteKey] != true &&
+                capturedLength >= chatGPTSseCaptureByteLimit);
+        if (captureLimitReached) {
           debugPrint(
             'CHATGPT SSE CAPTURE LIMIT REACHED '
             'kind=$interactionKind chars=$capturedLength '
-            'limit=$chatGPTSseCaptureByteLimit',
+            'limit=$chatGPTSseCaptureByteLimit '
+            'flag=${decoded[transferLimitKey] == true} '
+            'stream_complete=${decoded[transferCompleteKey] == true}',
           );
           return const _ChatGPTSemanticObservation(
             captured: true,
