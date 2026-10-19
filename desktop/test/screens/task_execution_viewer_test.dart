@@ -75,6 +75,105 @@ void main() {
     TaskService.resetHttpClient();
   });
 
+  testWidgets(
+    'never displays malformed semantic admission payload as the final answer',
+    (tester) async {
+      MetricsService.setHttpClient(_FakeHttpClient([
+        _jsonResponse({
+          'success': true,
+          'metrics': {
+            'total_requests': 1,
+            'completed_requests': 1,
+            'failed_requests': 0,
+            'cancelled_requests': 0,
+            'queued_requests': 0,
+            'running_requests': 0,
+            'average_duration_seconds': 1.0,
+          },
+        }),
+      ]));
+
+      const semanticPayload = r'**Result**\\&#xA;** "schema_version": "1", '
+          r'"language": "fa", "confidence": 0.99, "intent_class": "CHAT", '
+          r'"evidence": ["recipe request"], "goal": "Provide a recipe"';
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: TaskExecutionViewer(
+              execution: {
+                'id': 'request-malformed-semantic',
+                'task': 'دستور پخت کیک شکلاتی',
+                'status': 'completed',
+                'data': {
+                  'execution': {'result': semanticPayload},
+                  'response': {
+                    'result': semanticPayload,
+                    'interaction_kind': 'chat',
+                  },
+                },
+                'actions': [],
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Result'), findsNothing);
+      expect(find.textContaining('schema_version'), findsNothing);
+      expect(find.textContaining('intent_class'), findsNothing);
+    },
+  );
+
+  testWidgets('normalizes transport-escaped whitespace in final CHAT text',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-escaped-chat',
+              'task': 'دستور پخت کیک شکلاتی',
+              'status': 'completed',
+              'data': {
+                'status': 'response_completed',
+                'response': {
+                  'result': r'مرحله اول\\&#xA;مواد خشک را مخلوط کنید.&#x20;',
+                  'interaction_kind': 'chat',
+                  'actions': [],
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.textContaining(r'\\&#xA;'), findsNothing);
+    expect(find.textContaining('مواد خشک را مخلوط کنید.'), findsOneWidget);
+  });
+
   testWidgets('renders selected execution details and actions', (tester) async {
     final client = _FakeHttpClient([
       _jsonResponse({
