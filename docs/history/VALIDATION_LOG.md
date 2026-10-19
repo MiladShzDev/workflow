@@ -1,3 +1,11 @@
+## 2026-10-19 — Prefer final CHAT answer over semantic-admission payload (IMPLEMENTED; RETEST PENDING)
+
+- User-provided macOS E2E logs show both stages succeeding: semantic admission returned a valid CHAT envelope, then the real kind=chat network response was extracted and accepted. The reported UI content was the semantic JSON rather than the requested one-sentence answer.
+- Root cause in TaskExecutionViewer: data.execution.result had precedence over the response-only data.response.result, so retained semantic-admission content could mask the final CHAT/QUESTION response.
+- Updated result selection to prefer the response-only result when the task envelope is response_completed or the response identifies interaction_kind as chat/question. Added a widget regression test with semantic JSON in execution.result and a final Persian answer in response.result.
+- Code commit: ceada292d20812013fee7d3bb67459d35a4dfbc8; regression test commit: 365a71d713b2029ec32029ef694c2ed0a60f553b.
+- The assistant did not run Flutter tests or macOS E2E. Run flutter test test/screens/task_execution_viewer_test.dart from desktop/, then repeat a real macOS CHAT test and confirm the final sentence is shown instead of semantic JSON. Phase 25.7 remains OPEN / NOT ACCEPTED pending local retest and remaining acceptance evidence.
+
 ## 2026-10-19 — ChatGPT CHAT submit transport confirmation (IMPLEMENTED; VALIDATION PENDING)
 
 - Latest macOS trace proves semantic admission itself succeeded (intent=CHAT, E2E SEMANTIC_ACCEPTED), but the subsequent chat stage produced no conversation SSE (latest_sse_length=0, latest_sse_complete=false) and waited the full 60 seconds. Send diagnostics showed form-request-submit, no usable send target, and only /conversation/prepare requests.
