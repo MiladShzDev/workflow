@@ -81,6 +81,33 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.worker.submit.assert_not_awaited()
         self.assertIn(result["request_id"], self.request_manager.responses)
 
+    async def test_chat_and_question_intents_are_forwarded_unchanged(self):
+        for kind in ("CHAT", "QUESTION"):
+            with self.subTest(kind=kind):
+                intent = SimpleNamespace(phase25_kind=kind)
+                self.integration.evaluate_async.return_value = SimpleNamespace(
+                    handled=False,
+                    decision=None,
+                    provider_plan=None,
+                    plan=None,
+                    resolved_intent=intent,
+                    execution_intent=None,
+                    kind=kind,
+                )
+                self.worker.submit.reset_mock()
+
+                result = await providers.send_prompt(
+                    "mock",
+                    providers.PromptRequest(prompt="Please respond in text"),
+                )
+
+                self.assertTrue(result["success"])
+                self.worker.submit.assert_awaited_once()
+                self.assertIs(
+                    self.worker.submit.await_args.kwargs["semantic_intent"],
+                    intent,
+                )
+
     async def test_admitted_intent_is_forwarded_to_worker(self):
         intent = object()
         self.integration.evaluate_async.return_value = SimpleNamespace(
