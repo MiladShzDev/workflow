@@ -449,13 +449,54 @@ class WebViewBridgeService {
             form.requestSubmit();
             window.__myagentSendDiagnostics = {
               attempts,
-              method: "form-request-submit",
+              method: "form-request-submit-pending-confirmation",
+              submitted_at: Date.now(),
               target: describeButton(findSemanticSendButton()),
               form_tag: form.tagName,
               input_tag: input.tagName,
               input_role: input.getAttribute("role") || "",
               send_snapshot: sendTargetSnapshot()
             };
+            // requestSubmit() can return normally without causing ChatGPT to
+            // create a conversation request. Confirm transport, then make one
+            // bounded keyboard fallback instead of waiting for response timeout.
+            const baselineConversationRequests = Number(
+              window.__myagentNetworkRequestProbe?.records?.filter((entry) =>
+                String(entry.url || "").includes("/backend-api/f/conversation") &&
+                !String(entry.url || "").includes("/prepare")
+              ).length || 0
+            );
+            setTimeout(() => {
+              const probe = window.__myagentNetworkRequestProbe;
+              const records = probe && Array.isArray(probe.records)
+                ? probe.records : [];
+              const conversationRequests = records.filter((entry) =>
+                String(entry.url || "").includes("/backend-api/f/conversation") &&
+                !String(entry.url || "").includes("/prepare")
+              );
+              if (conversationRequests.length > baselineConversationRequests) {
+                window.__myagentSendDiagnostics = {
+                  ...window.__myagentSendDiagnostics,
+                  method: "form-request-submit-confirmed",
+                  conversation_request_count: conversationRequests.length
+                };
+                return;
+              }
+              input.dispatchEvent(new KeyboardEvent("keydown", {
+                key: "Enter", code: "Enter", keyCode: 13, which: 13,
+                bubbles: true, cancelable: true, composed: true
+              }));
+              input.dispatchEvent(new KeyboardEvent("keyup", {
+                key: "Enter", code: "Enter", keyCode: 13, which: 13,
+                bubbles: true, cancelable: true, composed: true
+              }));
+              window.__myagentSendDiagnostics = {
+                ...window.__myagentSendDiagnostics,
+                method: "keyboard-enter-fallback",
+                conversation_request_count: conversationRequests.length,
+                send_snapshot: sendTargetSnapshot()
+              };
+            }, 1500);
             return;
           } catch (error) {
             window.__myagentSendDiagnostics = {
@@ -609,7 +650,12 @@ class WebViewBridgeService {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final initialSignature =
         initialResponse == null ? null : _normalize(initialResponse);
-    final deadline = DateTime.now().add(responseTimeout);
+    final observationStartedAt = DateTime.now();
+    final deadline = observationStartedAt.add(responseTimeout);
+    // For ChatGPT CHAT/QUESTION, no conversation request means the submit
+    // path never reached the provider; don't wait the full 60-second timeout.
+    final noConversationRequestDeadline =
+        observationStartedAt.add(const Duration(seconds: 12));
 
     String? lastSignature;
     String? lastResponse;
@@ -642,6 +688,44 @@ class WebViewBridgeService {
         String? networkSemanticResponse;
         var semanticCaptureAvailable = false;
         var semanticStreamComplete = false;
+        if (provider == 'chatgpt' &&
+            (interactionKind == 'chat' || interactionKind == 'question') &&
+            DateTime.now().isAfter(noConversationRequestDeadline)) {
+          try {
+            final transportResult = await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  const records = probe && Array.isArray(probe.records) ? probe.records : [];
+  const startedAt = \${observationStartedAt.millisecondsSinceEpoch};
+  const requests = records.filter((entry) =>
+    Number(entry.at || 0) >= startedAt &&
+    String(entry.url || '').includes('/backend-api/f/conversation') &&
+    !String(entry.url || '').includes('/prepare')
+  );
+  return JSON.stringify({
+    request_count: requests.length,
+    latest_sse_length: probe && typeof probe.latest_sse === 'string'
+      ? probe.latest_sse.length : 0,
+    send: window.__myagentSendDiagnostics || null
+  });
+})();
+''').timeout(javascriptTimeout);
+            final transport = _decodeJavaScriptResult(transportResult);
+            if (transport is Map &&
+                (transport['request_count'] as num? ?? 0) == 0) {
+              debugPrint(
+                'CHATGPT SEND NOT CONFIRMED provider=$provider request=$requestId '
+                'diagnostics=$transport',
+              );
+              return const _ObservationResult(reason: 'send_not_confirmed');
+            }
+          } catch (error) {
+            debugPrint(
+              'CHATGPT SEND CONFIRMATION CHECK FAILED '
+              'request=$requestId error=\${error.runtimeType}',
+            );
+          }
+        }
         if (usesChatGPTResponseExtractor(provider)) {
           final semanticObservation =
               await _readChatGPTNetworkSemanticResponse(
