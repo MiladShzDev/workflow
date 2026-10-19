@@ -11,7 +11,8 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// Provider text is untrusted. This widget converts Markdown to HTML, then
 /// rebuilds a small allowlist of HTML elements and attributes before rendering.
-/// It never executes scripts and deliberately drops CSS/style attributes.
+/// It never executes scripts or stylesheets and allows only a small, validated
+/// subset of inline CSS declarations.
 class RichResponseRenderer extends StatelessWidget {
   const RichResponseRenderer({
     super.key,
@@ -253,9 +254,32 @@ class RichResponseRenderer extends StatelessWidget {
 
   static bool _isHttpUrl(String value) {
     final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
-        uri.host.isNotEmpty;
+    if (uri == null ||
+        !{'http', 'https'}.contains(uri.scheme.toLowerCase()) ||
+        uri.host.isEmpty) {
+      return false;
+    }
+
+    final host = uri.host.toLowerCase();
+    if (host == 'localhost' ||
+        host == '::1' ||
+        host.endsWith('.local') ||
+        host == '0.0.0.0' ||
+        host.startsWith('127.') ||
+        host.startsWith('10.') ||
+        host.startsWith('192.168.') ||
+        host.startsWith('169.254.')) {
+      return false;
+    }
+    final octets = host.split('.');
+    if (octets.length == 4 &&
+        octets[0] == '172' &&
+        int.tryParse(octets[1]) case final second? &&
+        second >= 16 &&
+        second <= 31) {
+      return false;
+    }
+    return true;
   }
 
   static bool _isSafeLink(String value) {
