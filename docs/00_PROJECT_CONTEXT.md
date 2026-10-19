@@ -1,3 +1,11 @@
+## 2026-10-19 — Project-creation architecture conformance audit
+
+- Architecture clarification: `docs/02_SYSTEM_ARCHITECTURE.md` describes the outer request/security flow; the user-provided `architecture.png` is the canonical Project Creation subflow (durable Workspace → complete plan/control-plane persistence → pause for review → explicit Resume Build → dependency-aware Task/Batch execution with specialized Provider routing → canonical Workspace writes).
+- Current verified gap: `backend/api/providers.py::send_prompt` returns `awaiting_plan_persistence` for a provider plan without invoking Workspace bootstrap or `ProjectControlPlaneMaterializer`. Do not call this a successfully created/persisted Project.
+- Next bounded batch: safely connect validated provider planning to transactional/idempotent Project bootstrap and durable plan materialization; test partial-failure cleanup, persistence, review pause, and explicit Resume Build. Local tests and real macOS Desktop E2E remain required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider-first semantic routing (IMPLEMENTATION IN PROGRESS)
 
 Natural-language requests are classified by the configured Provider through non-executing semantic admission, then canonicalized and policy-validated before routing. The user-facing response contract is separate from Action JSON; CHAT/QUESTION can return ordinary text. Workspace mutation remains limited to ActionProtocol → ActionValidator → ActionExecutor. Project plans must persist and pause until explicit Resume Build. See `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and ADR-050. Focused tests are added but not run by the assistant; real macOS Desktop E2E remains pending. Phase 25.7 is OPEN / NOT ACCEPTED.
