@@ -1869,3 +1869,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - The test asserts that the engine calls `ProviderBridge.respond` with the matching interaction kind, does not call `ProviderBridge.execute`, records an empty action list, and publishes `response_result_ready`.
 - Test commits: `e6eb3e8536db9c6c659e1c3bb3c9357fe5bfc4c7`, `ff97de50bb076cd9654b504e55e360b789700e24`.
 - Tests were not executed in this environment. This is regression coverage added, not a passing test result. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Static review of response-only test and dependency environment (PARTIAL)
+
+- Reviewed `backend/tests/test_execution_engine_response_only.py`: it uses standard-library `unittest.IsolatedAsyncioTestCase`, `AsyncMock`, and `unittest.mock.patch`; pytest is not intrinsically required to run this test.
+- A syntax-only `py_compile` check of the retrieved test source succeeded. This is not an execution of the test or an import/integration validation.
+- Repository `backend/requirements.txt` pins FastAPI to `0.141.1`; the inspection environment reports FastAPI `0.128.2`. The current environment is therefore not dependency-equivalent to the repository's declared backend environment.
+- The repository is not checked out in this runtime, so the test could not be run against the full backend package here. Recommended command in a properly provisioned checkout: `cd backend && python -m unittest discover -s tests -p 'test_execution_engine_response_only.py' -v`.
+- No passing test result is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
