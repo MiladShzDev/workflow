@@ -163,6 +163,8 @@ class WebViewBridgeService {
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
 
+  const isChatGPT = location.hostname === "chatgpt.com" ||
+    location.hostname.endsWith(".chatgpt.com");
   const inputSelectors = isGrok
     ? [
         'div.ProseMirror[contenteditable="true"][role="textbox"]',
@@ -172,25 +174,77 @@ class WebViewBridgeService {
         'textarea[placeholder*="Grok"]',
         'textarea'
       ]
-    : [
-        "textarea",
-        '[contenteditable="true"]'
-      ];
+    : isChatGPT
+      ? [
+          '#prompt-textarea',
+          '[data-testid="prompt-textarea"]',
+          'div[contenteditable="true"][role="textbox"]',
+          '[role="textbox"][contenteditable="true"]',
+          'textarea[placeholder*="Message"]',
+          'textarea',
+          '[contenteditable="true"]'
+        ]
+      : [
+          "textarea",
+          '[contenteditable="true"]'
+        ];
 
   const inputs = [];
   for (const selector of inputSelectors) {
-    for (const element of document.querySelectorAll(selector)) {
-      if (!inputs.includes(element)) inputs.push(element);
-    }
+    try {
+      for (const element of document.querySelectorAll(selector)) {
+        if (!inputs.includes(element)) inputs.push(element);
+      }
+    } catch (_) {}
   }
+
+  const describeInput = (el) => {
+    const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    return {
+      tag: el.tagName,
+      id: String(el.id || "").slice(0, 100),
+      role: el.getAttribute("role") || "",
+      testid: el.getAttribute("data-testid") || "",
+      contenteditable: el.getAttribute("contenteditable") || "",
+      aria_label: String(el.getAttribute("aria-label") || "").slice(0, 120),
+      placeholder: String(el.getAttribute("placeholder") || "").slice(0, 120),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+      disabled: Boolean(el.disabled) ||
+        el.getAttribute("aria-disabled") === "true",
+      visible: rect.width > 0 && rect.height > 0 &&
+        (!style || (style.display !== "none" &&
+          style.visibility !== "hidden" && style.opacity !== "0"))
+    };
+  };
 
   const input = inputs.find((el) => {
     const r = el.getBoundingClientRect();
+    const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
     return r.width > 0 && r.height > 0 &&
+      (!style || (style.display !== "none" &&
+        style.visibility !== "hidden" && style.opacity !== "0")) &&
       !el.disabled && el.getAttribute("aria-disabled") !== "true";
   });
 
-  if (!input) return "NO_INPUT";
+  if (!input) {
+    return "NO_INPUT:" + JSON.stringify({
+      hostname: location.hostname,
+      pathname: location.pathname,
+      ready_state: document.readyState,
+      title: String(document.title || "").slice(0, 160),
+      selector_counts: inputSelectors.map((selector) => {
+        try {
+          return {selector, count: document.querySelectorAll(selector).length};
+        } catch (_) {
+          return {selector, count: -1};
+        }
+      }),
+      candidates: inputs.slice(0, 12).map(describeInput),
+      body_text_length: String(document.body && document.body.innerText || "").length
+    });
+  }
 
   input.focus();
 
@@ -459,7 +513,13 @@ class WebViewBridgeService {
 
       debugPrint('E2E REQUEST_SENT provider=$provider request=$requestId kind=$interactionKind');
 
-      if (result.toString() == 'NO_INPUT') {
+      if (result.toString() == 'NO_INPUT' ||
+          result.toString().startsWith('NO_INPUT:')) {
+        final diagnostic = result.toString();
+        debugPrint(
+          'PROVIDER INPUT NOT FOUND provider=$provider request=$requestId '
+          'diagnostics=${diagnostic.length > 2400 ? diagnostic.substring(0, 2400) : diagnostic}',
+        );
         return _failure(provider, requestId, 'input_not_found');
       }
 
