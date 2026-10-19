@@ -3210,3 +3210,10 @@ The observed `Invalid execution response` came from a lifecycle contract mismatc
 ## 2026-10-19 — Desktop CHAT result display fix (IMPLEMENTED; VALIDATION PENDING)
 
 The user-provided macOS trace confirms the CHAT response was captured (23 bytes) and accepted, while the UI reached `completed` without showing the answer. The response was stored in the backend request envelope at `data.response.result`; TaskExecutionViewer had only checked `data.execution.result` and `data.result`. The viewer now supports the response-only envelope and a widget regression test covers the `response_completed` shape with empty Actions. Commits: `77d5b91541b8d9d7a4a68740149c02d2a80b3428`, `e754d7e87bc77b3119d05bc87bab8134174a4c0d`. Local Flutter validation and a real macOS display retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT composer submit confirmation follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The latest user-provided Desktop trace shows semantic admission succeeds, but the separate CHAT submission is not confirmed. The bridge reports `CHATGPT SEND NOT CONFIRMED`, attempts keyboard Enter fallback, and receives an empty response (`response_length: 0`). This is a provider-send failure, not evidence of a viewer-rendering failure; the focused viewer widget test passing does not prove live WebView send behavior.
+
+On `main`, commit `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd` expands composer submit selectors, captures bounded composer-form button diagnostics without prompt/response content, and moves the conversation request baseline before `form.requestSubmit()` to avoid missing a synchronously created request. The new change has not been tested by the assistant. Re-run focused bridge tests and real macOS CHAT E2E; require a non-empty captured provider response and visible UI result. Phase 25.7 remains OPEN / NOT ACCEPTED.
