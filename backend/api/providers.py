@@ -216,10 +216,27 @@ async def send_prompt(
 
     # Stage A: generic natural-language requests must be admitted before
     # the worker can enter the provider execution path.
-    admission = await container.application_intent_integration.evaluate_async(
-        request_id=request_id,
-        task=request.prompt,
-    )
+    try:
+        admission = await container.application_intent_integration.evaluate_async(
+            request_id=request_id,
+            task=request.prompt,
+        )
+    except Exception:
+        _logger.exception(
+            "SEMANTIC_ADMISSION failed request_id=%s provider=%s",
+            request_id,
+            provider,
+        )
+        failure = {
+            "success": False,
+            "request_id": request_id,
+            "provider": provider,
+            "status": "rejected",
+            "reason": "Semantic admission failed; request was not queued",
+        }
+        request_manager.set_response(request_id, failure)
+        return failure
+
     if admission.handled:
         decision = admission.decision
         reason = getattr(decision, "reason", None) or "Request was not admitted"
