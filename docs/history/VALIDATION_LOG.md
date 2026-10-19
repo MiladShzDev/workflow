@@ -1924,3 +1924,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Inspected `ProjectMissionInitializationBoundary`, `ProjectBootstrapIntegrator`, and `ProjectControlPlaneMaterializer`: repository components exist for bootstrap and durable control-plane plan materialization, but the reviewed provider API route does not orchestrate them.
 - Validation performed: GitHub source review only. No local test command was executed by the assistant; no test PASS is claimed. No macOS Desktop E2E was executed or accepted.
 - Result: Project Creation end-to-end integration remains **OPEN / NOT ACCEPTED**. Required next batch: transactional/idempotent bootstrap + plan materialization from validated provider plan, route-level failure/retry tests, durable plan/Workspace assertions, approval pause and Resume Build tests, then developer-local validation and real Desktop E2E.
+
+
+## 2026-10-19 — Resume Build accepts interrupted lifecycle states (IMPLEMENTED; VALIDATION PENDING)
+
+- Resume Build now admits durable `building` and `verifying` states, which can remain after a backend process interruption. The worker re-checks the lifecycle state and delegates to the existing ProjectExecutionApplication, which owns durable task-level recovery and duplicate-execution protection.
+- The lifecycle transition table now permits `verifying → building` so an interrupted verification can re-enter the recovery path.
+- Commits: `adb2eceb0eec88b87a7b538711c3be0ec61ff845`, `3f40d2c8e872cd3edd5ca60e2ef7238baf69fd12`, `7ac77f06deb67671ae61bc47090a2d86bd3a0045`.
+- Validation: source inspection and post-commit re-fetch only. Tests were NOT run by the assistant. Required local checks: focused TaskRunner Resume Build/lifecycle tests and `backend/tests/test_project_execution_application.py`, followed by the relevant backend suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
