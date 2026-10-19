@@ -279,7 +279,9 @@ class AgentContainer:
         )
         self.request_worker = RequestWorker(self.execution_engine)
 
-        checkpoint_store = _InMemoryCheckpointStore()
+        checkpoint_store = ProjectLifecycleCheckpointStore(
+            Path(__file__).resolve().parent.parent / "data" / "project_lifecycle_checkpoints.json"
+        )
         bootstrap_lifecycle = ProjectLifecycleComposer(
             ProjectLifecycleExecutor(
                 self.action_executor,
