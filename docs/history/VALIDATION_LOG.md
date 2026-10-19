@@ -1,3 +1,12 @@
+## 2026-10-19 — Prevent implicit Actions on CHAT/QUESTION (IMPLEMENTED; VALIDATION PENDING)
+
+- Hardened `NaturalLanguageIntentResolver._canonicalize`: provider-suggested operations are discarded when the canonical intent is CHAT or QUESTION, preventing response-only requests from carrying implicit file/command actions into downstream routing.
+- Added a regression test where a QUESTION envelope attempts to create `DIL.useState`; the canonical intent must contain no operations.
+- Commits: `b899b2e47c0e73e7713ca3ae2b391d4feb194264` (guard), `d75a82a944481ee9a0b57fb925bc415616257e6e` (test).
+- Tests were not run in this environment. This guards one plausible route for the reported file creation but does not establish the exact historical writer path or fix the empty execution capture / timeout. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider semantic prompt hardening (IMPLEMENTED; VALIDATION PENDING)
 
 - Updated `NaturalLanguageIntentResolver`'s Provider prompt to request semantic envelope version 1 and explicitly distinguish CHAT, QUESTION, TASK, PROJECT, and AMBIGUOUS. Added rules forbidding inferred Workspace writes/artifacts from answer content and clarifying that `print ok` defaults to returning/displaying text unless a concrete target is specified.
