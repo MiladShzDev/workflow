@@ -1,3 +1,12 @@
+## 2026-10-19 — Separate response-only capture validation from Action validation (IMPLEMENTED; VALIDATION PENDING)
+
+- Added `isAcceptableResponseOnlyInteraction` for `chat` and `question` capture. It validates basic response quality (non-empty, not an internal prompt echo, not a transient provider state) without requiring an Action envelope.
+- Observer handling now rejects invalid response-only captures while keeping the stricter complete, non-empty canonical Action-envelope gate for execution interactions. Added regression coverage showing plain text is acceptable for response-only mode but not for execution.
+- Commits: `9185d8a95d81772d697d8336d5aa806c9eb5d0ca` (bridge), `1653a05bffee6a17b87f83b06013eb083bb563b3` (test).
+- Flutter tests/analyzer and real macOS Desktop E2E were not run. Repository-wide caller audit remains incomplete because GitHub code search returned no indexed matches. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Explicit response-only bridge interaction kinds (IMPLEMENTED; VALIDATION PENDING)
 
 - Extended the Flutter WebView bridge's declared interaction-kind allowlist with `chat` and `question`, so callers can request natural-language response capture without mislabeling the request as execution.
