@@ -3172,3 +3172,7 @@ Resume Build can re-enter execution from persisted `building` or `verifying` lif
 ## 2026-10-19 — Resume Build duplicate-request guard (implemented; validation pending)
 
 Duplicate Resume Build requests for the same project are rejected while an in-process worker is queued or running. The guard is not distributed across multiple backend processes. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-19 — ChatGPT WebView send fallback hardening (VALIDATION PENDING)
+
+The latest user-provided Desktop trace showed 10 send-button lookup attempts followed by synthetic Enter, no captured conversation SSE, and a response timeout. On `main`, the send fallback now tries the composer form's native `requestSubmit()` before synthetic Enter and records privacy-safe form/input/send-target diagnostics. Commit: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. Source was re-fetched after commit. Flutter tests and real macOS Desktop E2E have not been run by the assistant; the fix is provisional until the developer's local CHAT retest. Phase 25.7 remains OPEN / NOT ACCEPTED.
