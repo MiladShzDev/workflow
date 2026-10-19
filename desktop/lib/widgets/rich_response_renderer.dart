@@ -180,14 +180,17 @@ class RichResponseRenderer extends StatelessWidget {
         attributes[name] = value;
       } else if (name == 'title' && {'a', 'img', 'span', 'div'}.contains(tag)) {
         attributes[name] = value;
+      } else if (name == 'style' && _allowedTags.contains(tag)) {
+        final safeStyle = _sanitizeInlineStyle(value);
+        if (safeStyle.isNotEmpty) attributes[name] = safeStyle;
       } else if ((name == 'width' || name == 'height') &&
           tag == 'img' &&
           RegExp(r'^\d{1,4}$').hasMatch(value)) {
         final dimension = int.parse(value);
         if (dimension > 0 && dimension <= 2000) attributes[name] = value;
       }
-      // style, on* event handlers, class, id, and unknown attributes are
-      // intentionally dropped. Layout is owned by the native Flutter UI.
+      // Event handlers, class/id, and unknown attributes are intentionally
+      // dropped. Inline styles are restricted to a tiny value-checked subset.
     }
 
     final serializedAttributes = attributes.entries
@@ -198,6 +201,127 @@ class RichResponseRenderer extends StatelessWidget {
       return '<$tag$serializedAttributes>';
     }
     return '<$tag$serializedAttributes>$children</$tag>';
+  }
+
+  static String _sanitizeInlineStyle(String source) {
+    const colorNames = {
+      'black', 'white', 'red', 'green', 'blue', 'gray', 'grey', 'yellow',
+      'orange', 'purple', 'transparent', 'currentcolor',
+    };
+    final safe = <String, String>{};
+    for (final declaration in source.split(';')) {
+      final separator = declaration.indexOf(':');
+      if (separator <= 0) continue;
+      final property = declaration.substring(0, separator).trim().toLowerCase();
+      final value = declaration.substring(separator + 1).trim().toLowerCase();
+      if (value.isEmpty || value.contains('url(') || value.contains('expression')) {
+        continue;
+      }
+      if (property == 'color' || property == 'background-color') {
+        if (RegExp(r'^#[0-9a-f]{3,8}
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
+        uri.host.isNotEmpty;
+  }
+
+  static bool _isSafeLink(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
+  }
+
+  static String _escapeText(String value) =>
+      const HtmlEscape(HtmlEscapeMode.element).convert(value);
+
+  static String _escapeAttribute(String value) =>
+      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
+}
+).hasMatch(value) ||
+            colorNames.contains(value)) {
+          safe[property] = value;
+        }
+      } else if (property == 'font-weight' &&
+          RegExp(r'^(normal|bold|[1-9]00)
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
+        uri.host.isNotEmpty;
+  }
+
+  static bool _isSafeLink(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
+  }
+
+  static String _escapeText(String value) =>
+      const HtmlEscape(HtmlEscapeMode.element).convert(value);
+
+  static String _escapeAttribute(String value) =>
+      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
+}
+).hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'font-style' &&
+          {'normal', 'italic', 'oblique'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'text-decoration' &&
+          {'none', 'underline', 'line-through', 'overline'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'text-align' &&
+          {'left', 'right', 'center', 'justify', 'start', 'end'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'font-size' &&
+          RegExp(r'^\d{1,2}(\.\d{1,2})?(px|em|rem|%)
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
+        uri.host.isNotEmpty;
+  }
+
+  static bool _isSafeLink(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
+  }
+
+  static String _escapeText(String value) =>
+      const HtmlEscape(HtmlEscapeMode.element).convert(value);
+
+  static String _escapeAttribute(String value) =>
+      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
+}
+).hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'line-height' &&
+          RegExp(r'^[0-3](\.\d{1,2})?
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
+        uri.host.isNotEmpty;
+  }
+
+  static bool _isSafeLink(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
+  }
+
+  static String _escapeText(String value) =>
+      const HtmlEscape(HtmlEscapeMode.element).convert(value);
+
+  static String _escapeAttribute(String value) =>
+      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
+}
+).hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'white-space' &&
+          {'normal', 'pre', 'pre-wrap', 'nowrap'}.contains(value)) {
+        safe[property] = value;
+      }
+    }
+    return safe.entries.map((entry) => '${entry.key}: ${entry.value}').join('; ');
   }
 
   static bool _isHttpUrl(String value) {
