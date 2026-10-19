@@ -2034,3 +2034,10 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added regression tests for valid CHAT, valid QUESTION, and malformed/action-bearing response-only payloads. This path does not invoke ActionProtocol, ActionValidator, or ActionExecutor.
 - Implementation/test commits: `9fbad95601458b573409c4b7f11ac5fe19cbd0ec`, `5074ce7194d58559c0f9f531004b7f19b366e0a6`.
 - Local tests were not run by the assistant. Run `python -m unittest discover -s tests -p 'test_request_state_response_contract.py' -v` from `backend/`; then run the relevant backend regression suite and repeat the real Desktop CHAT request. Phase 25.7 remains OPEN / NOT ACCEPTED until local and macOS acceptance evidence is supplied.
+
+## 2026-10-19 — Response-only lifecycle unit validation (PASS; end-to-end pending)
+
+- User ran from `backend/`: `python -m unittest discover -s tests -p 'test_request_state_response_contract.py' -v`.
+- Result: 20 tests passed in 0.081 seconds; process reported `OK`.
+- This validates the RequestStateManager response contract tests, including valid CHAT/QUESTION `response_completed` responses and fail-closed malformed/action-bearing envelopes.
+- Desktop end-to-end retest and confirmation that the reported request reaches `completed` without `Invalid execution response` are still pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
