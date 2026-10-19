@@ -942,6 +942,8 @@ class WebViewBridgeService {
       'semantic_admission',
       'planning',
       'execution',
+      'chat',
+      'question',
     }.contains(interactionKind);
   }
 
