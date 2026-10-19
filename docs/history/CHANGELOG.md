@@ -1963,3 +1963,11 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Extend send-target snapshots with composer value-presence (boolean only), length, geometry, focus/connectivity, disabled-candidate count, form metadata and page visibility/focus.
 - This narrows the next macOS investigation without logging prompt content or bypassing send safeguards. Local retest pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Normalize raw DIL recipe responses in the Desktop renderer
+
+- Added a non-executing normalization path for the provider's raw DIL ingredient/checklist pattern so the ingredient array is presented as readable Markdown rather than implementation syntax.
+- Removed known residual DIL state/loop expressions and orphaned image layout metadata; normalized escaped newline sequences.
+- Added renderer regression tests for Persian ingredient extraction and image metadata cleanup.
+- Local Flutter tests, formatter/analyzer and real macOS E2E are pending. This change does not fetch real images for `AsyncImage query`; Phase 25.7 remains OPEN / NOT ACCEPTED.
