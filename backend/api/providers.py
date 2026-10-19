@@ -237,6 +237,48 @@ async def send_prompt(
         request_manager.set_response(request_id, failure)
         return failure
 
+    if admission.provider_plan is not None:
+        # A validated PROJECT plan enters the dedicated durable admission boundary.
+        # This creates the project Workspace and persists the complete control
+        # plane, but deliberately does not enqueue or execute any Task.
+        try:
+            project_result = container.project_creation_admission.admit(
+                admission.provider_plan,
+            )
+        except Exception as exc:
+            _logger.exception(
+                "PROJECT_CREATION_ADMISSION_FAILED request_id=%s provider=%s error_type=%s",
+                request_id,
+                provider,
+                type(exc).__name__,
+            )
+            failure = {
+                "success": False,
+                "request_id": request_id,
+                "provider": provider,
+                "status": "project_creation_failed",
+                "reason": "Validated project plan could not be durably admitted",
+                "admission_kind": admission.kind,
+            }
+            request_manager.set_response(request_id, failure)
+            return failure
+
+        accepted = {
+            "success": True,
+            "request_id": request_id,
+            "provider": provider,
+            "status": "planning_review_required",
+            "project_id": project_result.project_id,
+            "workspace_id": project_result.workspace_id,
+            "workspace_path": project_result.workspace_path,
+            "plan_id": project_result.plan_id,
+            "created": project_result.created,
+            "lifecycle_status": project_result.lifecycle_status,
+            "execution_queued": False,
+        }
+        request_manager.set_response(request_id, accepted)
+        return accepted
+
     if admission.handled:
         decision = admission.decision
         reason = getattr(decision, "reason", None) or "Request was not admitted"
