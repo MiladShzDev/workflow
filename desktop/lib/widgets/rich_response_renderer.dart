@@ -262,7 +262,7 @@ class RichResponseRenderer extends StatelessWidget {
 
     final host = uri.host.toLowerCase();
     if (host == 'localhost' ||
-        host == '::1' ||
+        host.contains(':') ||
         host.endsWith('.local') ||
         host == '0.0.0.0' ||
         host.startsWith('127.') ||
