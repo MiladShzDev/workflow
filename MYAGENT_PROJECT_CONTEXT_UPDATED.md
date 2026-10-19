@@ -1,3 +1,9 @@
+## 2026-10-19 — Provider-first semantic prompt hardening (IMPLEMENTED; VALIDATION PENDING)
+
+The provider NLU prompt now requests semantic schema version 1 and gives explicit CHAT/QUESTION/TASK/PROJECT/AMBIGUOUS guidance, including a no-inferred-Workspace-write rule. Focused provider-first routing tests were added. Validation and real Desktop E2E remain pending; the empty execution capture and unexpected `DIL.useState` file are not yet confirmed fixed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider-first semantic request architecture (IMPLEMENTATION IN PROGRESS)
 
 - Combined the supplied `architecture.png` flow with provider-first semantic admission. The original project lifecycle remains: durable Workspace/project structure, phases/tasks/dependencies, plan persistence, pause-before-implementation, explicit Resume Build, specialized Provider routing, and separation of source artifacts from project-control metadata.
