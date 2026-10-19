@@ -30,6 +30,17 @@ class RichResponseRenderer extends StatelessWidget {
     caseSensitive: false,
   );
   static final RegExp _attribute = RegExp(r'''([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))''');
+  // These are ChatGPT/DIL layout primitives, not standard HTML. Remove their
+  // wrappers before Markdown parsing so the contained text is still formatted.
+  static final RegExp _layoutComponent = RegExp(
+    r'</?(?:box|row|col|flow|flow-item|grid|grid-item|card|'
+    r'pressable|text|title|caption|label|blockquote)\\b[^>]*>',
+    caseSensitive: false,
+  );
+  static final RegExp _iconComponent = RegExp(
+    r'<icon\\b([^>]*)/\\s*>',
+    caseSensitive: false,
+  );
 
   static const _allowedTags = <String>{
     'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'figcaption',
@@ -107,7 +118,18 @@ class RichResponseRenderer extends StatelessWidget {
   }
 
   static String _normalizeProviderComponents(String input) {
-    var value = input.replaceAllMapped(_entityTag, (match) {
+    var value = input.replaceAllMapped(_iconComponent, (match) {
+      final attributes = _parseAttributes(match.group(1) ?? '');
+      final name = attributes['name'];
+      // Icon identifiers are implementation metadata, not user-facing prose.
+      return name == null || name.trim().isEmpty ? '' : ' ';
+    });
+
+    // DIL layout tags (for example <box flex="1" gap={1}>) are not HTML.
+    // Strip only known presentation wrappers; retain and Markdown-parse children.
+    value = value.replaceAll(_layoutComponent, '\\n\\n');
+
+    value = value.replaceAllMapped(_entityTag, (match) {
       final attributes = _parseAttributes(match.group(1) ?? '');
       // Entity components are presentation metadata; preserve their visible
       // label without exposing the component syntax.
