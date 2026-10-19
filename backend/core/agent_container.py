@@ -57,6 +57,7 @@ from agent.domain.software_factory_mission_completion_finalization import (
 from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
 from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
+from agent.project.project_creation_admission import ProjectCreationAdmissionBoundary
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
@@ -300,6 +301,12 @@ class AgentContainer:
         )
         self.project_mission_initialization = ProjectMissionInitializationBoundary(
             self.project_bootstrap_integrator,
+        )
+        self.project_creation_admission = ProjectCreationAdmissionBoundary(
+            project_manager=self.project_manager,
+            workspace_manager=self.workspace_manager,
+            mission_initialization=self.project_mission_initialization,
+            materializer=self.project_control_plane_materializer,
         )
         self.provider_bridge = ProviderBridge(
             provider_manager=self.provider_manager,
