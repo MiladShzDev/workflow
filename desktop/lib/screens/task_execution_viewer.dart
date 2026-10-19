@@ -188,15 +188,27 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final responseData = taskData is Map ? taskData['response'] : null;
     final nestedResponseData =
         responseData is Map ? responseData['response'] : null;
-    final rawResult = executionData is Map && executionData['result'] is String
-        ? executionData['result']
-        : taskData is Map && taskData['result'] is String
-            ? taskData['result']
-            : responseData is Map && responseData['result'] is String
-                ? responseData['result']
-                : nestedResponseData is Map
-                    ? nestedResponseData['result']
-                    : null;
+    final responseResult = responseData is Map && responseData['result'] is String
+        ? responseData['result']
+        : nestedResponseData is Map && nestedResponseData['result'] is String
+            ? nestedResponseData['result']
+            : null;
+    final responseInteractionKind =
+        responseData is Map ? responseData['interaction_kind'] : null;
+    final isResponseOnlyEnvelope =
+        (taskData is Map && taskData['status'] == 'response_completed') ||
+        responseInteractionKind == 'chat' ||
+        responseInteractionKind == 'question';
+    // A CHAT/QUESTION task can retain semantic-admission data in the legacy
+    // execution/result fields. Prefer the validated response-only envelope so
+    // the internal NLU JSON is never mistaken for the user's final answer.
+    final rawResult = isResponseOnlyEnvelope && responseResult is String
+        ? responseResult
+        : executionData is Map && executionData['result'] is String
+            ? executionData['result']
+            : taskData is Map && taskData['result'] is String
+                ? taskData['result']
+                : responseResult;
     final resultText = rawResult is String ? rawResult.trim() : '';
     final isInternalNluPrompt = resultText.startsWith(
       "You are MYAGENT's Natural Language Understanding layer.",
