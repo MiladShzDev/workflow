@@ -1862,3 +1862,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Permit explicit Resume Build from durable `building` and `verifying` states after interruption; permit lifecycle transition `verifying → building` to re-enter persisted execution recovery.
 - Tests have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Resume Build duplicate-request guard (validation pending)
+
+- Reject repeated Resume Build requests for a project while one is already queued or running using a synchronous in-process reservation. Reservation cleanup runs on queue failure and worker exit. Distributed/multi-process locking is not provided.
+- Tests have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
