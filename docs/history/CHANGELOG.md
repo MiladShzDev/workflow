@@ -1879,3 +1879,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Added ChatGPT-specific composer selectors and bounded, privacy-conscious diagnostics for the `input_not_found` failure. The developer's local focused Flutter tests passed on the preceding commit, but Desktop CHAT still failed immediately with `input_not_found`; this latest change awaits local test and E2E validation.
 - Commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — CHAT/QUESTION response-only lifecycle correction
+
+- Fixed RequestStateManager rejecting successful ExecutionEngine `response_completed` envelopes as invalid execution responses.
+- Added strict response-only validation and regression coverage; non-empty text is accepted only with no Actions and explicit CHAT/QUESTION interaction kind.
+- Commits: `9fbad95601458b573409c4b7f11ac5fe19cbd0ec`, `5074ce7194d58559c0f9f531004b7f19b366e0a6`.
+- Local validation pending; see `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
