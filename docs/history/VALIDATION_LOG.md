@@ -2081,3 +2081,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Corrected a race in transport confirmation: capture the baseline conversation-request count **before** calling `form.requestSubmit()`, because the request may begin synchronously.
 - Source commit on `main`: `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd`.
 - The assistant did not run Flutter tests, formatting/analyzer, or live macOS E2E. Re-run focused bridge tests and inspect the new `form_buttons` diagnostics if send is still unconfirmed. A real non-empty provider response and its rendering must both be observed before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT macOS CHAT end-to-end retest (USER-REPORTED PASS; PHASE ACCEPTANCE STILL OPEN)
+
+- The developer reports both focused Flutter suites passed on the tested local revision: `test/services/webview_bridge_service_test.dart` (17 tests) and `test/screens/task_execution_viewer_test.dart` (11 tests). The shell transcript shows both suites reporting `All tests passed!`; the displayed command continuation is visually joined, but each result is reported separately.
+- The real macOS Desktop retest for prompt `یک جمله در مورد هوش مصنوعی بگو` returned the expected Persian answer: «فناوری‌ای است که به ماشین‌ها توانایی یادگیری، تحلیل اطلاعات و حل مسائل را می‌دهد.»
+- Request `602ed98c-02d7-4b91-bc3a-f0617b475b5e`: semantic admission completed as CHAT (fa, confidence 0.99, ops=0); the subsequent CHAT network capture completed with `sseLength=6876`, `extracted=true`, accepted response bytes=81, and `BRIDGE RESPONSE BOUNDARY` reported `response_length: 81`. Backend `POST /send` returned HTTP 200. This confirms the provider-send/capture path and the user-reported correct answer on this run.
+- The repeated `E2E SEMANTIC_WAIT ... awaiting_stream_completion` entries precede the successful terminal capture; they are not a final failure for this request. The app also logged `Failed to foreground app; open returned 1`, but continued to launch, complete the request, and capture the response.
+- This is user-provided local evidence; the assistant did not run these tests or the macOS app. No claim is made about full test-suite, analyzer, formatter, or broader regression coverage. Phase 25.7 remains OPEN / NOT ACCEPTED until all phase acceptance criteria are met.
