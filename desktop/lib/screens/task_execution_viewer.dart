@@ -185,9 +185,18 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final requestId = source['id'];
     final taskData = source['data'];
     final executionData = taskData is Map ? taskData['execution'] : null;
-    final rawResult = executionData is Map
+    final responseData = taskData is Map ? taskData['response'] : null;
+    final nestedResponseData =
+        responseData is Map ? responseData['response'] : null;
+    final rawResult = executionData is Map && executionData['result'] is String
         ? executionData['result']
-        : (taskData is Map ? taskData['result'] : null);
+        : taskData is Map && taskData['result'] is String
+            ? taskData['result']
+            : responseData is Map && responseData['result'] is String
+                ? responseData['result']
+                : nestedResponseData is Map
+                    ? nestedResponseData['result']
+                    : null;
     final resultText = rawResult is String ? rawResult.trim() : '';
     final isInternalNluPrompt = resultText.startsWith(
       "You are MYAGENT's Natural Language Understanding layer.",
