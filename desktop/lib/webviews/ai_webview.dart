@@ -238,12 +238,12 @@ class _AIWebViewState extends State<AIWebView> {
     );
 
     if (widget.hidden) {
-      // Keep the native WebView mounted so startup restoration can actually
-      // load the provider page and establish its controller bridge.
+      // Keep the provider page visually hidden without constraining its native
+      // viewport to 1x1. WebKit uses the platform-view bounds to lay out the
+      // page; a 1x1 view can leave ChatGPT's composer with a zero-width rect.
       return IgnorePointer(
-        child: SizedBox(
-          width: 1,
-          height: 1,
+        child: Opacity(
+          opacity: 0,
           child: webView,
         ),
       );
