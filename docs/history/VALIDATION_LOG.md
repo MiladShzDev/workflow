@@ -1940,3 +1940,13 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - This is an in-process guard only; it does not claim cross-process/distributed locking.
 - Commit: `d1925a6daa63e14011d03f56e4d762bded9f8f06`.
 - Validation: source inspection and post-commit re-fetch only. Tests were NOT run by the assistant. Add/run a focused duplicate-request test and interrupted-state Resume Build tests locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Focused Resume Build reservation regression tests added (TESTS NOT RUN)
+
+- Added `backend/tests/test_task_runner_resume_guard.py` with two async unit tests:
+  - a second Resume Build request for the same project is rejected with `conflict` while the first worker is running, and execution is invoked only once;
+  - a worker failure releases the pending reservation so a subsequent Resume Build request can be queued.
+- Test commit: `b10d16451cb4df4320db8b866b363013448a5a80`.
+- The test file was re-fetched from `main` after commit. Tests have not been executed here; run from `backend/`: `python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v`.
+- These tests cover the in-process pending reservation only, not cross-process locking or durable restart recovery. Phase 25.7 remains OPEN / NOT ACCEPTED.
