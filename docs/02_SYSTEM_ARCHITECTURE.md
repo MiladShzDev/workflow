@@ -1,3 +1,25 @@
+## 2026-10-19 — Project-creation architecture conformance audit
+
+### Canonical Project Creation lifecycle (the supplied `architecture.png`)
+
+The system-level request flow above and the Project Creation lifecycle below are separate views. The former is the outer request/security architecture; the image is authoritative for the Project Creation subflow:
+
+1. Classify the request and identify PROJECT intent independently of ordinary task execution.
+2. Initialize a durable Workspace and stable Project identity/control structure.
+3. Persist a complete reviewable plan: architecture and technology choices, documentation responsibilities, phases, batches, Tasks, dependencies, routing requirements, output contracts, and verification intent.
+4. Stop in `planning_review_required`. No implementation Task may start at this stage.
+5. Only an explicit Resume Build request may transition the Project to execution.
+6. Resume selects eligible Tasks using dependency, phase, Batch, and execution-state information; each Task is routed to a Provider selected for its capabilities and complexity.
+7. Source artifacts are written to the intended Workspace paths through the canonical ActionProtocol → ActionValidator → ActionExecutor boundary. Project-control metadata and plan records remain separate from generated source files.
+
+### Repository conformance finding (2026-10-19)
+
+Source review found that `backend/api/providers.py::send_prompt` currently returns `awaiting_plan_persistence` for an admitted Project plan and deliberately does not queue it to the ordinary RequestWorker. That is fail-closed, but it is not completion of the image's lifecycle: this route does not yet call the canonical Project bootstrap and `ProjectControlPlaneMaterializer` to create the Workspace, persist the validated plan, and establish the review-required pause. Existing `backend/api/project.py` exposes Project inspection and Resume endpoints, but their presence alone does not prove the initial plan is durably materialized.
+
+Therefore the Project Creation integration remains **NOT COMPLETE / NOT ACCEPTED**. Do not describe a returned `awaiting_plan_persistence` response as a persisted plan or a successful Project creation. The next implementation batch must wire bootstrap + validated-plan materialization with atomic failure/recovery behavior, then add route-level integration tests proving: durable Workspace and plan files/control-plane state; phase/Batch/Task/dependency persistence; no build before explicit Resume Build; idempotent/retry-safe admission; and no orphaned partial Project on failure. Local backend tests and real macOS Desktop E2E are required before acceptance.
+
+---
+
 # Provider-First Semantic Request Architecture (2026-10-19)
 
 The detailed protocol is `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`; see ADR-050 in `docs/03_ARCHITECTURE_DECISIONS.md`.
