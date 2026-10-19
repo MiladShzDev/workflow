@@ -214,54 +214,19 @@ class RichResponseRenderer extends StatelessWidget {
       if (separator <= 0) continue;
       final property = declaration.substring(0, separator).trim().toLowerCase();
       final value = declaration.substring(separator + 1).trim().toLowerCase();
-      if (value.isEmpty || value.contains('url(') || value.contains('expression')) {
+      if (value.isEmpty ||
+          value.contains('url(') ||
+          value.contains('expression') ||
+          value.contains('javascript:')) {
         continue;
       }
       if (property == 'color' || property == 'background-color') {
-        if (RegExp(r'^#[0-9a-f]{3,8}
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
-        uri.host.isNotEmpty;
-  }
-
-  static bool _isSafeLink(String value) {
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
-  }
-
-  static String _escapeText(String value) =>
-      const HtmlEscape(HtmlEscapeMode.element).convert(value);
-
-  static String _escapeAttribute(String value) =>
-      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
-}
-).hasMatch(value) ||
+        if (RegExp(r'^#[0-9a-f]{3,8}$').hasMatch(value) ||
             colorNames.contains(value)) {
           safe[property] = value;
         }
       } else if (property == 'font-weight' &&
-          RegExp(r'^(normal|bold|[1-9]00)
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
-        uri.host.isNotEmpty;
-  }
-
-  static bool _isSafeLink(String value) {
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
-  }
-
-  static String _escapeText(String value) =>
-      const HtmlEscape(HtmlEscapeMode.element).convert(value);
-
-  static String _escapeAttribute(String value) =>
-      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
-}
-).hasMatch(value)) {
+          RegExp(r'^(normal|bold|[1-9]00)$').hasMatch(value)) {
         safe[property] = value;
       } else if (property == 'font-style' &&
           {'normal', 'italic', 'oblique'}.contains(value)) {
@@ -273,55 +238,17 @@ class RichResponseRenderer extends StatelessWidget {
           {'left', 'right', 'center', 'justify', 'start', 'end'}.contains(value)) {
         safe[property] = value;
       } else if (property == 'font-size' &&
-          RegExp(r'^\d{1,2}(\.\d{1,2})?(px|em|rem|%)
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
-        uri.host.isNotEmpty;
-  }
-
-  static bool _isSafeLink(String value) {
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
-  }
-
-  static String _escapeText(String value) =>
-      const HtmlEscape(HtmlEscapeMode.element).convert(value);
-
-  static String _escapeAttribute(String value) =>
-      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
-}
-).hasMatch(value)) {
+          RegExp(r'^\d{1,2}(\.\d{1,2})?(px|em|rem|%)$').hasMatch(value)) {
         safe[property] = value;
       } else if (property == 'line-height' &&
-          RegExp(r'^[0-3](\.\d{1,2})?
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https'}.contains(uri.scheme.toLowerCase()) &&
-        uri.host.isNotEmpty;
-  }
-
-  static bool _isSafeLink(String value) {
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
-  }
-
-  static String _escapeText(String value) =>
-      const HtmlEscape(HtmlEscapeMode.element).convert(value);
-
-  static String _escapeAttribute(String value) =>
-      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
-}
-).hasMatch(value)) {
+          RegExp(r'^[0-3](\.\d{1,2})?$').hasMatch(value)) {
         safe[property] = value;
       } else if (property == 'white-space' &&
           {'normal', 'pre', 'pre-wrap', 'nowrap'}.contains(value)) {
         safe[property] = value;
       }
     }
-    return safe.entries.map((entry) => '${entry.key}: ${entry.value}').join('; ');
+    return safe.entries.map((entry) => entry.key + ': ' + entry.value).join('; ');
   }
 
   static bool _isHttpUrl(String value) {
