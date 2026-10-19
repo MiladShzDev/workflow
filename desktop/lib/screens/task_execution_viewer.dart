@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/metrics_service.dart';
 import '../services/task_service.dart';
+import '../widgets/rich_response_renderer.dart';
 import 'task_history_viewer.dart';
 
 bool _isSemanticAdmissionPayload(String value) {
@@ -360,9 +361,9 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            SelectableText(
-              displayResult,
-              style: const TextStyle(color: Colors.white70, height: 1.4),
+            RichResponseRenderer(
+              content: displayResult,
+              textColor: Colors.white70,
             ),
           ],
           const SizedBox(height: 20),
