@@ -143,7 +143,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
                 )
             ),
         )
-        engine.bridge.execute = AsyncMock(
+        engine.bridge.respond = AsyncMock(
             return_value={
                 "success": True,
                 "provider": "openai",
@@ -182,13 +182,16 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
         )
 
         self.assertTrue(result["success"])
-        self.assertEqual(result["execution"]["result"], "hello")
-        engine.bridge.execute.assert_awaited_once_with(
+        self.assertEqual(result["status"], "response_completed")
+        self.assertEqual(result["response"]["result"], "hello")
+        engine.bridge.respond.assert_awaited_once_with(
             "openai",
             "say hello",
             "request-pre-resolved",
-            interaction_kind="execution",
+            interaction_kind="chat",
         )
+        engine.bridge.execute = AsyncMock()
+        engine.bridge.execute.assert_not_awaited()
 
     async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
         context = _Context()
