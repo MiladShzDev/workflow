@@ -1,3 +1,11 @@
+## 2026-10-19 — Project-creation architecture conformance audit
+
+- Clarified the distinction between the outer system request architecture and the Project Creation subflow defined by the supplied `architecture.png`.
+- Source review found the provider API currently stops at `awaiting_plan_persistence`; it does not connect admitted provider plans to Workspace bootstrap and durable control-plane materialization. This is intentionally recorded as an outstanding integration gap, not as a completed feature.
+- No production code changed in this audit. Local tests and real macOS Desktop E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider-first semantic request contract
 
 - Defined the combined provider-first semantic architecture and versioned semantic envelope in `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
