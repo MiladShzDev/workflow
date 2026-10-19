@@ -2098,3 +2098,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Intended coverage: Markdown/HTML formatting, provider `Entity`/citation/image-query component normalization, script suppression, unsafe URL rejection, and unchanged selectable rendering for plain text.
 - **Not run by assistant:** `flutter pub get`, `flutter test test/widgets/rich_response_renderer_test.dart`, `flutter test test/screens/task_execution_viewer_test.dart`, formatter, analyzer, or macOS E2E. `desktop/pubspec.lock` still needs regeneration via `flutter pub get` and should be committed with the resolved dependency graph.
 - User validation is required before treating the change as complete. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Rich renderer compile errors reported; compatibility fix applied (VALIDATION PENDING)
+
+- User-local validation ran `flutter pub get`, formatting, both focused widget tests, and `flutter analyze`. Formatting completed with 0 changed files, but both test suites failed to compile.
+- Confirmed errors in the supplied output: `entry.key.toLowerCase()` is invalid because the inferred key type is `Object`; `flutter_html-3.0.0/lib/src/tree/styled_element.dart` also reports missing method `matches`. Analyzer reports the first as an error and additional existing info/warning diagnostics.
+- Applied source fix on `main`: convert the DOM attribute key via `entry.key.toString().toLowerCase()` (commit `dc94dd1964a56f7d24d87b5d4b3287c67175da6d`).
+- Pinned direct `html` dependency to `0.15.6` rather than allowing recently published `0.15.7`, as a targeted compatibility mitigation for the `flutter_html` compile failure (commit `a059a34ebb31a98d6a26764c4e0d19cb0392b088`). This is a hypothesis pending local confirmation, not a verified resolution.
+- Next validation on macOS: run `flutter pub get` to regenerate and commit `desktop/pubspec.lock`; rerun both focused tests and `flutter analyze`. If `matches` persists, capture `flutter pub deps` and the resolved `html`, `csslib`, and `flutter_html` versions before further changes.
+- Validation status: FAIL on the reported revision; remediation source committed but NOT YET VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED.
