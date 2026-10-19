@@ -215,6 +215,54 @@ class ProviderBridge:
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
 
+    async def respond(
+        self,
+        provider_name: str,
+        prompt: str,
+        request_id: str,
+        *,
+        interaction_kind: str,
+    ) -> dict[str, Any]:
+        """Return plain text without passing provider output through action parsing.
+
+        Admission and intent routing remain the caller's responsibility.
+        """
+        if interaction_kind not in {"chat", "question"}:
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "ProviderBridge.respond only accepts chat or question", "result": "", "actions": []}
+        if not isinstance(provider_name, str) or not provider_name.strip():
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider name must be a non-empty string", "result": "", "actions": []}
+        if not isinstance(prompt, str) or not prompt.strip():
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Prompt must be a non-empty string", "result": "", "actions": []}
+        if not isinstance(request_id, str) or not request_id.strip():
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Request ID must be a non-empty string", "result": "", "actions": []}
+        try:
+            provider = self._resolve_provider(provider_name)
+        except LookupError as exc:
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": str(exc), "result": "", "actions": []}
+        if provider is None:
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider not found", "result": "", "actions": []}
+        try:
+            status = provider.status()
+            if not isinstance(status, dict) or status.get("connected") is not True:
+                return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider not connected", "result": "", "actions": []}
+            parameters = inspect.signature(provider.send).parameters.values()
+            accepts_kind = any(p.name == "interaction_kind" or p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters)
+            if accepts_kind:
+                raw = await provider.send(prompt, request_id, interaction_kind=interaction_kind)
+            else:
+                raw = await provider.send(prompt, request_id)
+            if not isinstance(raw, dict) or raw.get("success") is False:
+                reason = raw.get("reason") if isinstance(raw, dict) else None
+                return {"success": False, "provider": provider_name, "request_id": request_id, "reason": reason if isinstance(reason, str) and reason.strip() else "Provider returned an invalid response envelope", "result": "", "actions": []}
+            text = raw.get("response")
+            if text is None:
+                text = raw.get("result")
+            if not isinstance(text, str) or not text.strip():
+                return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider returned an empty response", "result": "", "actions": []}
+            return {"success": True, "provider": provider_name, "request_id": request_id, "result": text.strip(), "actions": [], "interaction_kind": interaction_kind}
+        except Exception:
+            return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider response failed", "result": "", "actions": []}
+
     async def probe_capability(
         self,
         provider_name: str,
