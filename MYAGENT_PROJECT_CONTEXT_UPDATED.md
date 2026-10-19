@@ -3240,3 +3240,8 @@ The user-provided macOS trace confirms the CHAT response was captured (23 bytes)
 The latest user-provided Desktop trace shows semantic admission succeeds, but the separate CHAT submission is not confirmed. The bridge reports `CHATGPT SEND NOT CONFIRMED`, attempts keyboard Enter fallback, and receives an empty response (`response_length: 0`). This is a provider-send failure, not evidence of a viewer-rendering failure; the focused viewer widget test passing does not prove live WebView send behavior.
 
 On `main`, commit `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd` expands composer submit selectors, captures bounded composer-form button diagnostics without prompt/response content, and moves the conversation request baseline before `form.requestSubmit()` to avoid missing a synchronously created request. The new change has not been tested by the assistant. Re-run focused bridge tests and real macOS CHAT E2E; require a non-empty captured provider response and visible UI result. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT macOS CHAT retest succeeds (USER-REPORTED; PHASE ACCEPTANCE OPEN)
+
+The developer reports 17 bridge tests and 11 TaskExecutionViewer tests passed, and the real macOS Desktop returned the expected Persian answer for «یک جمله در مورد هوش مصنوعی بگو». Request `602ed98c-02d7-4b91-bc3a-f0617b475b5e` shows successful CHAT semantic admission (fa, confidence 0.99, ops=0), completed network response capture (`sseLength=6876`, extracted=true, 81 response bytes), and HTTP 200 on `POST /send`. The assistant did not run the tests or app; this evidence is user-reported. Phase 25.7 remains OPEN / NOT ACCEPTED pending all acceptance criteria. Details: `docs/history/VALIDATION_LOG.md`.
