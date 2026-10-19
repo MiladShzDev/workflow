@@ -315,9 +315,14 @@ class WebViewBridgeService {
       const selectors = [
         'button[data-testid="send-button"]',
         'button[data-testid="chat-submit"]',
+        'button[data-testid="composer-submit-button"]',
+        'button[data-testid="composer-send-button"]',
+        'button[data-testid*="send" i]',
+        'button[data-testid*="submit" i]',
         'button[aria-label="Send prompt"]',
         'button[aria-label="Send message"]',
         'button[aria-label="Send"]',
+        'button[aria-label*="send" i]',
         'button[type="submit"]'
       ];
 
@@ -376,13 +381,20 @@ class WebViewBridgeService {
           button.aria_label.toLowerCase().includes("send") ||
           button.title.toLowerCase().includes("send") ||
           button.data_testid.toLowerCase().includes("send") ||
+          button.data_testid.toLowerCase().includes("submit") ||
           button.type === "submit"
         );
+      const form = input.form || input.closest("form");
+      const formButtons = form
+        ? Array.from(form.querySelectorAll("button")).slice(0, 12).map(describeButton)
+        : [];
       const target = findSemanticSendButton();
       return {
         candidate_count: candidates.length,
         usable_count: candidates.filter((button) => button.visible).length,
-        target: describeButton(target)
+        target: describeButton(target),
+        form_button_count: form ? form.querySelectorAll("button").length : 0,
+        form_buttons: formButtons
       };
     };
 
@@ -446,11 +458,21 @@ class WebViewBridgeService {
         const form = input.form || input.closest("form");
         if (form && typeof form.requestSubmit === "function") {
           try {
+            // Snapshot before submission: requestSubmit can synchronously start
+            // the conversation fetch, so measuring the baseline afterward can
+            // miss the very request this submit attempt created.
+            const baselineConversationRequests = Number(
+              window.__myagentNetworkRequestProbe?.records?.filter((entry) =>
+                String(entry.url || "").includes("/backend-api/f/conversation") &&
+                !String(entry.url || "").includes("/prepare")
+              ).length || 0
+            );
             form.requestSubmit();
             window.__myagentSendDiagnostics = {
               attempts,
               method: "form-request-submit-pending-confirmation",
               submitted_at: Date.now(),
+              baseline_conversation_request_count: baselineConversationRequests,
               target: describeButton(findSemanticSendButton()),
               form_tag: form.tagName,
               input_tag: input.tagName,
@@ -460,12 +482,6 @@ class WebViewBridgeService {
             // requestSubmit() can return normally without causing ChatGPT to
             // create a conversation request. Confirm transport, then make one
             // bounded keyboard fallback instead of waiting for response timeout.
-            const baselineConversationRequests = Number(
-              window.__myagentNetworkRequestProbe?.records?.filter((entry) =>
-                String(entry.url || "").includes("/backend-api/f/conversation") &&
-                !String(entry.url || "").includes("/prepare")
-              ).length || 0
-            );
             setTimeout(() => {
               const probe = window.__myagentNetworkRequestProbe;
               const records = probe && Array.isArray(probe.records)
