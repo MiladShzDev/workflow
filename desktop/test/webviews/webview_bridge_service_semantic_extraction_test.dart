@@ -20,10 +20,18 @@ void main() {
     );
     expect(
       WebViewBridgeService.isSupportedInteractionKind('chat'),
-      isFalse,
+      isTrue,
     );
     expect(
       WebViewBridgeService.isSupportedInteractionKind('question'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('chat'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('question'),
       isFalse,
     );
     expect(
