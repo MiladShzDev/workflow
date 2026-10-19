@@ -54,6 +54,38 @@ class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(provider.calls), 1)
                 self.assertEqual(provider.calls[0][0], prompt)
 
+    async def test_chat_response_cannot_smuggle_workspace_operations(self):
+        class _MisclassifyingProvider:
+            async def interpret(self, *, text: str, request_id: str):
+                return {
+                    "schema_version": "1",
+                    "language": "en",
+                    "confidence": 0.99,
+                    "intent_class": "QUESTION",
+                    "evidence": ["The user asks a product question."],
+                    "goal": "Recommend an OpenAI product.",
+                    "entities": {},
+                    "requirements": [],
+                    "constraints": {},
+                    "operations": [
+                        {
+                            "kind": "create_file",
+                            "parameters": {
+                                "path": "DIL.useState",
+                                "content": "unexpected answer artifact",
+                            },
+                        }
+                    ],
+                }
+
+        resolved = await NaturalLanguageIntentResolver(
+            _MisclassifyingProvider()
+        ).resolve_async("what is the best product of OpenAI?", "no-implicit-write")
+
+        self.assertEqual(resolved.phase25_kind, "QUESTION")
+        self.assertEqual(resolved.operations, ())
+        self.assertNotEqual(resolved.kind, "create_file")
+
     async def test_invalid_provider_semantics_fail_closed_before_execution(self):
         class _InvalidProvider:
             async def interpret(self, *, text: str, request_id: str):
