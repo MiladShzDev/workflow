@@ -1,3 +1,10 @@
+## 2026-10-19 — Handle nested CHAT response envelopes (IMPLEMENTED; RETEST PENDING)
+
+- User's latest macOS trace confirms semantic admission JSON and a separate successful plain-text CHAT capture (459 bytes), but the visible result remained the semantic JSON. The prior widget test covered a flat response envelope only and did not reproduce a nested response wrapper.
+- Updated TaskExecutionViewer to recognize response-only status/interaction kind at either supported response-envelope level and to prefer a nested final answer when the direct response result is the versioned semantic-admission JSON. Added a widget regression test for this nested shape.
+- Desktop code commit: e14e650e59a9491d9ebf46d852933ebdcc56bce9; regression test commit: addde1e9e2d0d045af735887f0b9c32e2b94d415.
+- The assistant did not run Flutter tests or macOS E2E. User's previously reported `flutter test test/screens/task_execution_viewer_test.dart` PASS predates this latest change and does not validate the new regression. Retest the focused test and a real macOS CHAT request; inspect the returned task `data.response` shape if JSON is still displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Prefer final CHAT answer over semantic-admission payload (IMPLEMENTED; RETEST PENDING)
 
 - User-provided macOS E2E logs show both stages succeeding: semantic admission returned a valid CHAT envelope, then the real kind=chat network response was extracted and accepted. The reported UI content was the semantic JSON rather than the requested one-sentence answer.
