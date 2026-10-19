@@ -2049,3 +2049,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Updated the viewer to read the response-only result envelope while retaining existing execution-result paths and internal NLU prompt suppression. Added a widget regression test for the actual `response_completed` envelope with `actions: []`.
 - Commits: viewer fix `77d5b91541b8d9d7a4a68740149c02d2a80b3428`; regression test `e754d7e87bc77b3119d05bc87bab8134174a4c0d`.
 - Flutter tests/analyzer/formatter have NOT been run by the assistant. User should run `flutter test test/screens/task_execution_viewer_test.dart` from `desktop/` and repeat the real macOS CHAT request. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT composer submit confirmation follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-run macOS trace shows semantic admission succeeds (CHAT, confidence 0.99), but the subsequent CHAT submission ends with `CHATGPT SEND NOT CONFIRMED`, falls back to synthetic Enter, and returns an empty response (`response_length: 0`). The passing `task_execution_viewer_test.dart` run does not validate real provider submission.
+- Updated ChatGPT send-target matching for current/variant composer submit test IDs and case-insensitive send/submit selectors. Diagnostics now include a bounded list of buttons inside the composer form to reveal UI selector drift without logging prompt or response text.
+- Corrected a race in transport confirmation: capture the baseline conversation-request count **before** calling `form.requestSubmit()`, because the request may begin synchronously.
+- Source commit on `main`: `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd`.
+- The assistant did not run Flutter tests, formatting/analyzer, or live macOS E2E. Re-run focused bridge tests and inspect the new `form_buttons` diagnostics if send is still unconfirmed. A real non-empty provider response and its rendering must both be observed before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
