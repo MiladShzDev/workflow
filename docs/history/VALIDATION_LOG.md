@@ -1846,3 +1846,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Test file commit: `7bebb7d9eb3d81344ee0acd5865063da9654d33d`.
 - These tests were added but not executed in this environment. The tests do not yet prove the full CHAT/QUESTION response-only execution path or durable Project plan persistence/approval.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Fail-closed handling for admission exceptions (IMPLEMENTED; TESTS NOT RUN)
+
+- The provider send API now catches unexpected exceptions from `application_intent_integration.evaluate_async`, records a rejected response, and returns without queueing the request. This avoids leaving an admission failure as an uncaught API error and prevents accidental execution fallback.
+- Added regression test `test_admission_exception_fails_closed` to `backend/tests/test_provider_api_admission.py`.
+- Commits: API guard `27158736b06d960256cec6e153ae3b7300d6e68e`; test `65462acb38b38f7e945f0cae6c021f20e45e5a8a`.
+- Tests were not executed in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
