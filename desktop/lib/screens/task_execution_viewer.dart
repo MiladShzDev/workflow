@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../services/metrics_service.dart';
+import '../services/task_service.dart';
+import 'task_history_viewer.dart';
+
 bool _isSemanticAdmissionPayload(String value) {
   try {
     final decoded = jsonDecode(value);
@@ -13,10 +17,6 @@ bool _isSemanticAdmissionPayload(String value) {
     return false;
   }
 }
-
-import '../services/metrics_service.dart';
-import '../services/task_service.dart';
-import 'task_history_viewer.dart';
 
 class TaskExecutionViewer extends StatefulWidget {
   final Map<String, dynamic>? task;
