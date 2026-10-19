@@ -47,6 +47,12 @@ class BridgeServer {
           return _badRequest('invalid_request');
         }
 
+        // Enforce the interaction contract at the HTTP boundary as well as
+        // inside WebViewBridgeService, before any provider/controller work.
+        if (!WebViewBridgeService.isSupportedInteractionKind(interactionKind)) {
+          return _badRequest('unsupported_interaction_kind');
+        }
+
         final result = await WebViewBridgeService.send(
           provider,
           prompt,
