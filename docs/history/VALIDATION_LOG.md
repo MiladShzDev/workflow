@@ -1996,3 +1996,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Implementation commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`; source was re-fetched from `main` and verified. The previous native form-submit fallback commit is `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`.
 - The focused tests passed before this latest change; they have not been rerun against this commit. Real Desktop E2E remains failed / pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Next local action: rebuild/run Desktop against this commit and repeat the same one-sentence CHAT request. If it fails, send the new `PROVIDER INPUT NOT FOUND` diagnostics; if it succeeds, confirm the Persian response is visible and no Task/file was created.
+
+
+## 2026-10-19 — ChatGPT WebView composer diagnostics expanded (IMPLEMENTED; LOCAL RETEST PENDING)
+
+- Latest macOS Desktop trace for request `ae292c38-a927-470d-b1f9-0c16def8029e` confirms the previous selector expansion still does not find a usable composer. The only contenteditable candidate is `aria-label="Ask ChatGPT"`, but its bounding rectangle is `width=0, height=80522` and it is reported invisible. `#prompt-textarea` and all textarea selectors have zero matches. Backend rejects before provider submission with `input_not_found`.
+- This is not a response timeout or SSE failure. Do not weaken visibility checks or inject into a zero-width element. Expanded bounded diagnostics to include WebView/document visibility, focus, viewport/document dimensions, and candidate position, computed styles, connectivity, editability, client rect count, and parent metadata. No prompt text or page body text is logged.
+- Source commit: `19dff21e5557356f6143cea12bf5628beea53078`; source blob was fetched before editing and is to be re-fetched for verification.
+- Validation: source edit only. Flutter tests, formatter/analyzer, and real macOS Desktop E2E have not been run by the assistant. Next step is a local retest to capture the expanded diagnostic and determine why the visible ChatGPT composer is absent from the DOM. Phase 25.7 remains OPEN / NOT ACCEPTED.
