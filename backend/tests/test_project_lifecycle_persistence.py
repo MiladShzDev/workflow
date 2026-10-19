@@ -36,6 +36,19 @@ class ProjectLifecyclePersistenceTests(unittest.TestCase):
             self.assertIsNone(store.load(ProjectLifecycleIdentity("project-1", "other")))
             self.assertTrue(store.exists(checkpoint.identity))
 
+    def test_checkpoint_survives_store_recreation_after_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoints.json"
+            checkpoint = self._checkpoint()
+            ProjectLifecycleCheckpointStore(path).save(checkpoint)
+
+            restarted_store = ProjectLifecycleCheckpointStore(path)
+            recovered = restarted_store.load(checkpoint.identity)
+
+            self.assertEqual(recovered, checkpoint)
+            self.assertEqual(recovered.stage, ProjectLifecycleStage.BUILDING)
+            self.assertEqual(recovered.step_index, 2)
+
     def test_replace_is_atomic_from_consumer_perspective(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ProjectLifecycleCheckpointStore(Path(directory) / "checkpoints.json")
