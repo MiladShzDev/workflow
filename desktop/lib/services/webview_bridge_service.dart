@@ -389,12 +389,44 @@ class WebViewBridgeService {
         ? Array.from(form.querySelectorAll("button")).slice(0, 12).map(describeButton)
         : [];
       const target = findSemanticSendButton();
+      const inputRect = input.getBoundingClientRect();
+      const activeElement = document.activeElement;
+      const inputValue = input.tagName === "TEXTAREA"
+        ? String(input.value || "")
+        : String(input.innerText || input.textContent || "");
       return {
         candidate_count: candidates.length,
         usable_count: candidates.filter((button) => button.visible).length,
+        disabled_candidate_count: candidates.filter((button) => button.disabled).length,
         target: describeButton(target),
         form_button_count: form ? form.querySelectorAll("button").length : 0,
-        form_buttons: formButtons
+        form_buttons: formButtons,
+        composer: {
+          tag: input.tagName,
+          role: input.getAttribute("role") || "",
+          aria_label: input.getAttribute("aria-label") || "",
+          connected: input.isConnected,
+          focused: activeElement === input,
+          value_length: inputValue.length,
+          value_matches_requested_text: inputValue === text,
+          rect: {
+            width: Math.round(inputRect.width),
+            height: Math.round(inputRect.height),
+            top: Math.round(inputRect.top),
+            left: Math.round(inputRect.left)
+          },
+          disabled: Boolean(input.disabled),
+          read_only: Boolean(input.readOnly),
+          form_available: Boolean(form),
+          form_method: form ? String(form.method || "") : "",
+          form_action_present: Boolean(form && form.getAttribute("action"))
+        },
+        page: {
+          visibility_state: document.visibilityState,
+          has_focus: typeof document.hasFocus === "function" ? document.hasFocus() : null,
+          viewport_width: window.innerWidth,
+          viewport_height: window.innerHeight
+        }
       };
     };
 
