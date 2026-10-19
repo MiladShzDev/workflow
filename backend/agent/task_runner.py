@@ -509,9 +509,12 @@ class TaskRunner:
             lifecycle_status = self.project_control_plane_materializer.lifecycle_status(project_id)
         except (TypeError, ValueError, OSError) as exc:
             return {"success": False, "status": "invalid_request", "message": str(exc)}
+        # A process restart can leave the durable lifecycle in an in-flight
+        # state. Resume Build must be able to re-enter the execution application,
+        # which owns durable task-level recovery and duplicate-execution checks.
         resumable_statuses = {
-            "planning_review_required", "failed", "partial",
-            "recovery_required", "blocked", "cancelled",
+            "planning_review_required", "building", "verifying", "failed",
+            "partial", "recovery_required", "blocked", "cancelled",
         }
         if lifecycle_status not in resumable_statuses:
             return {
