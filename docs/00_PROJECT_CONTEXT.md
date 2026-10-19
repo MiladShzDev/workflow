@@ -1330,3 +1330,8 @@ Tests were added for the plan-only gate, materialization, lifecycle state, Resum
 - Added regression assertions for the correction feedback and for suppressing private error details.
 - Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
 - Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
+
+
+## 2026-10-19 — Resume Build interrupted-state recovery (implemented; validation pending)
+
+Resume Build accepts persisted `building` and `verifying` lifecycle states so an interrupted backend run can re-enter the existing durable ProjectExecutionApplication recovery path. Lifecycle transition `verifying → building` is permitted. Source inspection only; tests have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
