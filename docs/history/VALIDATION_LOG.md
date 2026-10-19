@@ -1878,3 +1878,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Repository `backend/requirements.txt` pins FastAPI to `0.141.1`; the inspection environment reports FastAPI `0.128.2`. The current environment is therefore not dependency-equivalent to the repository's declared backend environment.
 - The repository is not checked out in this runtime, so the test could not be run against the full backend package here. Recommended command in a properly provisioned checkout: `cd backend && python -m unittest discover -s tests -p 'test_execution_engine_response_only.py' -v`.
 - No passing test result is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Local macOS unit tests executed successfully (USER-REPORTED)
+
+- User ran `python -m unittest discover -s tests -p 'test_execution_engine_response_only.py' -v` from the backend virtual environment on macOS: **1 test passed**.
+- User ran `python -m unittest discover -s tests -p 'test_provider_api_admission.py' -v`: **5 tests passed**.
+- Total reported: **6 tests passed, 0 failures**.
+- The `SEMANTIC_ADMISSION failed ... RuntimeError: resolver unavailable` traceback is expected output from the exception-path regression test: the mocked resolver intentionally raises, the API logs it, and the test passes after verifying fail-closed rejection and no queue submission.
+- These results validate the two focused unit-test files only. They do not establish full backend integration, durable project-plan persistence/approval, or macOS desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
