@@ -1,3 +1,12 @@
+## 2026-10-19 — Explicit response-only bridge interaction kinds (IMPLEMENTED; VALIDATION PENDING)
+
+- Extended the Flutter WebView bridge's declared interaction-kind allowlist with `chat` and `question`, so callers can request natural-language response capture without mislabeling the request as execution.
+- These modes do not emit execution-completion events; the Action JSON acceptance gate remains applied to execution interactions only. Added regression assertions for both modes.
+- Commits: `f12ac2072b27ef72ede92be99f35b5173f8d821f` (bridge), `9d2010f3fe014cc29055c80bc403bb4aa07f9043` (test).
+- Repository-wide caller audit remains incomplete because code search returned no indexed matches. Flutter tests/analyzer and real macOS Desktop E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Prevent implicit Actions on CHAT/QUESTION (IMPLEMENTED; VALIDATION PENDING)
 
 - Hardened `NaturalLanguageIntentResolver._canonicalize`: provider-suggested operations are discarded when the canonical intent is CHAT or QUESTION, preventing response-only requests from carrying implicit file/command actions into downstream routing.
