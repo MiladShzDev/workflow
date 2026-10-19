@@ -1,3 +1,12 @@
+## 2026-10-19 — Hidden ChatGPT WebView viewport correction (IMPLEMENTED; VALIDATION PENDING)
+
+- Root cause from real Desktop diagnostics: ProviderRuntime wrapped hidden provider WebViews in a 1x1 SizedBox; WebKit consequently reported a 1x1 viewport and ChatGPT's composer had zero width / extreme height. The task was rejected as `input_not_found` before provider submission.
+- Changed hidden provider WebViews to occupy the Stack viewport while remaining visually hidden and non-interactive, and removed the duplicate 1x1 constraint from AIWebView.
+- Runtime commits: `5ba3a3e8fe6f628679ec6a145ceb4e74d75475b3`, `2bea27aaf6ad90d2defdb573bd2c5d98c7d13e1e`, `d7bf1a1b7e026efa7bc195c9cd7d36d643b096e5`; Validation Log commit: `a65884baa4982f682bdeae56cd0d0cdc582e0db7`.
+- Validation is pending: run focused Flutter tests and real macOS CHAT E2E. Do not treat the fix as accepted until viewport/composer diagnostics and a real provider response confirm success. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Project Creation conformance clarification
 
 The user clarified that the overall system request architecture and the Project Creation architecture are separate views. The supplied `architecture.png` is authoritative for Project Creation: classify PROJECT request → create durable Workspace/project structure → persist full plan (architecture/technology, docs, phases, batches, Tasks/dependencies) → pause before implementation → explicit Resume Build → dependency-aware Task/Batch execution with specialized Provider routing → canonical Workspace output, with control-plane metadata separate from source artifacts.
