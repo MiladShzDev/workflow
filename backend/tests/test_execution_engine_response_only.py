@@ -38,6 +38,7 @@ class ExecutionEngineResponseOnlyTests(unittest.IsolatedAsyncioTestCase):
                 engine.context = context
                 engine.context_tracker = SimpleNamespace(task_started=Mock(), provider_used=Mock())
                 engine.coding_task_decomposer = SimpleNamespace(decompose=Mock(return_value=None))
+                engine._is_canonical_local_intent = Mock(return_value=False)
                 engine.bridge = bridge
                 intent = SimpleNamespace(phase25_kind=kind)
 
