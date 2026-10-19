@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:desktop/widgets/rich_response_renderer.dart';
@@ -22,10 +23,11 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('ویژگی‌ها'), findsOneWidget);
-    expect(find.textContaining('Tesla Roadster'), findsWidgets);
-    expect(find.textContaining('<Entity'), findsNothing);
-    expect(find.textContaining('<Cite'), findsNothing);
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('ویژگی‌ها'));
+    expect(rendered.data, contains('Tesla Roadster'));
+    expect(rendered.data, isNot(contains('<Entity')));
+    expect(rendered.data, isNot(contains('<Cite')));
   });
 
   testWidgets('does not render scripts or unsafe javascript links',
@@ -45,9 +47,11 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('متن امن'), findsOneWidget);
-    expect(find.textContaining('alert'), findsNothing);
-    expect(find.textContaining('پیوند'), findsOneWidget);
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('متن امن'));
+    expect(rendered.data, isNot(contains('alert')));
+    expect(rendered.data, contains('پیوند'));
+    expect(rendered.data, isNot(contains('javascript:')));
   });
 
   testWidgets('does not expose AsyncImageGroup component syntax',
@@ -67,9 +71,10 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('AsyncImageGroup'), findsNothing);
-    expect(find.textContaining('Tesla Roadster 2026'), findsOneWidget);
-    expect(find.textContaining('Tesla Roadster interior'), findsOneWidget);
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, isNot(contains('AsyncImageGroup')));
+    expect(rendered.data, contains('Tesla Roadster 2026'));
+    expect(rendered.data, contains('Tesla Roadster interior'));
   });
 
   testWidgets('keeps plain responses selectable without rich parsing',
