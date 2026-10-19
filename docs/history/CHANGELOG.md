@@ -1958,3 +1958,8 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Normalize known lowercase DIL layout wrappers before Markdown parsing, preserving their text children so headings/emphasis render instead of exposing tags such as `<box flex="1" gap={1}>`.
 - Added regression coverage based on the user-reported chocolate-cake response. Standard HTML blockquotes remain untouched.
 - The source change and test are committed, but local Flutter tests/analyzer and live macOS verification have not yet been run. Unresolved image-like text still needs a typed image source contract. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Add privacy-safe ChatGPT composer diagnostics
+
+- Extend send-target snapshots with composer value-presence (boolean only), length, geometry, focus/connectivity, disabled-candidate count, form metadata and page visibility/focus.
+- This narrows the next macOS investigation without logging prompt content or bypassing send safeguards. Local retest pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
