@@ -1,3 +1,27 @@
+**Date:** 2026-10-19  
+**Status:** IMPLEMENTED IN SOURCE; VALIDATION PENDING
+
+### Decision
+
+Provider response text remains the preserved source payload, but Desktop must not render it as an unformatted `SelectableText` when it contains rich content. The result surface uses a dedicated `RichResponseRenderer` that supports Markdown and sanitized static HTML, renders standard links and network images, and maps known provider component tags to readable fallbacks.
+
+### Security and compatibility boundaries
+
+- Provider output is untrusted display data; it does not become an execution instruction.
+- Convert Markdown to HTML, then rebuild only an explicit HTML element/attribute allowlist before rendering.
+- Drop scripts, stylesheets, embedded active content, SVG/MathML, event-handler attributes, arbitrary CSS, and unsupported attributes. Only HTTP(S) image URLs and HTTP(S)/mailto links are retained.
+- External links open through the operating system URL handler.
+- Plain-text responses retain the existing selectable-text path.
+- Internal component tags such as `Entity` should preserve their visible label. Citation refs without resolvable source metadata are omitted rather than fabricated. Image-search queries are not image URLs and must never be converted into invented URLs; show a readable fallback until a real image source is available.
+
+### Consequences
+
+The presentation layer can render headings, lists, emphasis, code, safe HTML, images and links without changing the provider response contract or Action execution path. Full support for provider-specific components still requires a typed component/source contract; this initial adapter uses safe fallbacks for unresolved citation and image-query components.
+
+### Validation
+
+Source and regression tests have been added. Flutter tests, dependency resolution, analyzer/formatter and real macOS E2E have not been run by the assistant. Do not treat this ADR as runtime-validated until the developer runs the focused tests and inspects the rich Tesla response in the Desktop app.
+
 ## ADR-050 — Provider-First Semantic Request Classification
 
 **Date:** 2026-10-19  
