@@ -1829,3 +1829,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - This branch is intentionally driven only by an explicit semantic object passed to the engine. The generic `/api/v1/providers/{provider}/send` route still does not call `ApplicationIntentIntegrationBoundary.evaluate_async` or pass the resolved CHAT/QUESTION intent, so this does not yet alter the generic endpoint's routing. PROJECT plan-review lifecycle remains unmodified.
 - Commit: `2b530e2d7bf198860d92864dfbd706e93904adbc`.
 - Static source inspection only; tests were not run. Add engine regression coverage and then wire the generic API through Stage A admission with separate safe handling for PROJECT plan materialization. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Generic provider API semantic-admission gate (IMPLEMENTED; TESTS PENDING)
+
+- Updated `POST /api/v1/providers/{provider}/send` to call `container.application_intent_integration.evaluate_async` before submitting work to `RequestWorker`, then pass the admitted execution/resolved intent into the worker.
+- If admission returns a handled/rejected decision, the API stores and returns a failed/rejected response rather than queueing the request.
+- If admission produces a Project plan, the API returns `awaiting_plan_persistence` and does not submit it to the ordinary execution worker. This is a fail-closed interim guard, not a completed Project plan-review workflow: the plan is not yet durably persisted through the required approval lifecycle.
+- Commits: API gate `c874d189c411bded2335ba45242b16e8daba4540`; unused import cleanup `f686d1961dc71008a1803c7c35a7a4e4c9f4a295`.
+- No tests executed. API regression tests are still required, including response-only CHAT/QUESTION, admitted TASK, ambiguous rejection, and PROJECT non-execution. Phase 25.7 remains OPEN / NOT ACCEPTED.
