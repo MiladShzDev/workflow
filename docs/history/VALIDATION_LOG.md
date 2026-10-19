@@ -2041,3 +2041,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Result: 20 tests passed in 0.081 seconds; process reported `OK`.
 - This validates the RequestStateManager response contract tests, including valid CHAT/QUESTION `response_completed` responses and fail-closed malformed/action-bearing envelopes.
 - Desktop end-to-end retest and confirmation that the reported request reaches `completed` without `Invalid execution response` are still pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Response-only result rendering diagnosis (implementation; Flutter validation pending)
+
+- User-provided macOS trace for request `e0845cd9-2f83-42c2-8841-38553272a95e` shows the CHAT network response was captured and extracted (`sseLength=6606`, `extracted=true`, `bytes=23`), the bridge accepted it, and the task UI reached `completed`; however, the answer was not rendered.
+- Source review identified a shape mismatch: `TaskRunner.get_status()` exposes the saved response under `request.data`, with response-only text nested at `data.response.result`, while the Desktop viewer previously looked only at `data.execution.result` or `data.result`.
+- Updated the viewer to read the response-only result envelope while retaining existing execution-result paths and internal NLU prompt suppression. Added a widget regression test for the actual `response_completed` envelope with `actions: []`.
+- Commits: viewer fix `77d5b91541b8d9d7a4a68740149c02d2a80b3428`; regression test `e754d7e87bc77b3119d05bc87bab8134174a4c0d`.
+- Flutter tests/analyzer/formatter have NOT been run by the assistant. User should run `flutter test test/screens/task_execution_viewer_test.dart` from `desktop/` and repeat the real macOS CHAT request. Phase 25.7 remains OPEN / NOT ACCEPTED.
