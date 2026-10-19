@@ -1971,3 +1971,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Removed known residual DIL state/loop expressions and orphaned image layout metadata; normalized escaped newline sequences.
 - Added renderer regression tests for Persian ingredient extraction and image metadata cleanup.
 - Local Flutter tests, formatter/analyzer and real macOS E2E are pending. This change does not fetch real images for `AsyncImage query`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Fail closed on invalid CHAT response-only payloads
+
+- When a CHAT/QUESTION response-only envelope is present, TaskExecutionViewer no longer falls back to legacy execution output if the response candidate is rejected as internal semantic data.
+- Added renderer regressions for raw DIL recipe/checklist normalization and orphaned image metadata.
+- Validation remains pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
