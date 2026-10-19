@@ -552,8 +552,8 @@ class TaskRunner:
                     raise RuntimeError("Project resume is not configured")
                 current_status = self.project_control_plane_materializer.lifecycle_status(project_id)
                 if current_status not in {
-                    "planning_review_required", "failed", "partial",
-                    "recovery_required", "blocked", "cancelled",
+                    "planning_review_required", "building", "verifying",
+                    "failed", "partial", "recovery_required", "blocked", "cancelled",
                 }:
                     raise ValueError("Project is not in a resumable lifecycle state")
                 # Reconcile review files against the stored canonical plan. User edits
