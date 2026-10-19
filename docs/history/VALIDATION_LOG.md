@@ -1783,3 +1783,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added regression coverage that declared modes are accepted, unknown `chat`/`question` aliases are rejected until they have explicit contracts, and only `execution` emits the execution-completion event.
 - Commits: bridge guard `e54ec9b932f8c9577f419d6c896b2ef22d8f89d0`; regression test `7e38b5e5aca798861f702d0311d7b7165320f9e4`.
 - Tests were not run in this environment. Run `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` from `desktop/`, then verify all callers pass an explicit supported interaction kind. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Verify interaction-kind routing across the HTTP bridge (IMPLEMENTED; VALIDATION PENDING)
+
+- Audited the Flutter HTTP bridge and backend provider transport: `interaction_kind` is forwarded from the backend provider sender to `BridgeServer.handle`, then into `WebViewBridgeService.send`, where the allowlist is enforced before controller lookup or submission.
+- Added bridge-server regression tests showing unsupported modes fail with `unsupported_interaction_kind`, while `chat` and `question` pass mode validation and fail only at the intentionally unregistered provider lookup in the test.
+- Commit: `eb2ae1159610a9bdc1312c3013f0c517620ecfdd`.
+- Static source inspection only; Flutter tests, backend tests, and macOS Desktop E2E have not been run here. Continue caller/lifecycle audit before declaring the interaction contract complete. Phase 25.7 remains OPEN / NOT ACCEPTED.
