@@ -238,6 +238,65 @@ void main() {
     expect(find.textContaining('intent_class'), findsNothing);
   });
 
+  testWidgets(
+      'prefers nested final CHAT text when the response wrapper contains NLU JSON',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    const semanticAdmissionJson =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","operations":[]}';
+    const finalChatAnswer =
+        'هوش مصنوعی به رایانه‌ها کمک می‌کند از داده‌ها یاد بگیرند.';
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-chat-nested-response',
+              'task': 'یک جمله در مورد هوش مصنوعی بگو',
+              'status': 'completed',
+              'data': {
+                'execution': {'result': semanticAdmissionJson},
+                'response': {
+                  'status': 'response_completed',
+                  'result': semanticAdmissionJson,
+                  'response': {
+                    'success': true,
+                    'result': finalChatAnswer,
+                    'actions': [],
+                    'interaction_kind': 'chat',
+                  },
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text(finalChatAnswer), findsOneWidget);
+    expect(find.textContaining('intent_class'), findsNothing);
+    expect(find.text(semanticAdmissionJson), findsNothing);
+  });
+
   testWidgets('does not expose the internal NLU prompt as a task result',
       (tester) async {
     MetricsService.setHttpClient(_FakeHttpClient([
