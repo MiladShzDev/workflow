@@ -8,15 +8,41 @@ import '../widgets/rich_response_renderer.dart';
 import 'task_history_viewer.dart';
 
 bool _isSemanticAdmissionPayload(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return false;
+
+  // The semantic envelope may be truncated or HTML-escaped by an upstream
+  // transport. Treat its distinctive schema keys as internal even when JSON
+  // decoding fails; malformed internal data must never become user-facing text.
+  final looksLikeSemanticEnvelope =
+      trimmed.contains('"schema_version"') &&
+      (trimmed.contains('"intent_class"') ||
+          trimmed.contains('"evidence"') ||
+          trimmed.contains('"goal"'));
+  if (looksLikeSemanticEnvelope) return true;
+
   try {
-    final decoded = jsonDecode(value);
+    final decoded = jsonDecode(trimmed);
     return decoded is Map &&
-        decoded['schema_version'] == '1' &&
-        decoded['intent_class'] is String &&
-        decoded.containsKey('operations');
+        (decoded['schema_version'] == '1' ||
+            (decoded['intent_class'] is String &&
+                decoded.containsKey('evidence')));
   } on FormatException {
     return false;
   }
+}
+
+String _normalizeDisplayedResponse(String value) {
+  return value
+      // These are transport-escaped newline/space entities seen in task
+      // history, not literal user content.
+      .replaceAll(r'\\&#xA;', '\n')
+      .replaceAll(r'&#xA;', '\n')
+      .replaceAll(r'&#10;', '\n')
+      .replaceAll(r'&#x20;', ' ')
+      .replaceAll(r'&amp;#xA;', '\n')
+      .replaceAll(r'&amp;#x20;', ' ')
+      .trim();
 }
 
 class TaskExecutionViewer extends StatefulWidget {
@@ -217,7 +243,10 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final responseResult = directResponseResult != null &&
             !_isSemanticAdmissionPayload(directResponseResult)
         ? directResponseResult
-        : nestedResponseResult ?? directResponseResult;
+        : nestedResponseResult != null &&
+                !_isSemanticAdmissionPayload(nestedResponseResult)
+            ? nestedResponseResult
+            : null;
     final responseInteractionKind =
         responseData is Map ? responseData['interaction_kind'] : null;
     final nestedResponseInteractionKind = nestedResponseData is Map
@@ -241,7 +270,9 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
             : taskData is Map && taskData['result'] is String
                 ? taskData['result']
                 : responseResult;
-    final resultText = rawResult is String ? rawResult.trim() : '';
+    final resultText = rawResult is String
+        ? _normalizeDisplayedResponse(rawResult)
+        : '';
     final isInternalNluPrompt = resultText.startsWith(
       "You are MYAGENT's Natural Language Understanding layer.",
     );
