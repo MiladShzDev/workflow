@@ -2136,3 +2136,8 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 ## 2026-10-19 — Rich DIL recipe response rendering (IMPLEMENTED IN SOURCE; LOCAL VALIDATION PENDING)
 
 The rich response renderer now attempts to convert the narrow raw-DIL ingredient-array/checklist pattern into readable Markdown without evaluating provider-generated code, removes residual DIL state/loop syntax, normalizes escaped newline sequences, and filters orphaned image aspect-ratio/size metadata. Regression tests were added for Persian recipe ingredients and image metadata. This is a source change only: Flutter tests, `dart format`, `flutter analyze`, and real macOS E2E have NOT been run in this session. The renderer cannot resolve `AsyncImage query` into an actual image without an image-search/resolution service; it retains a readable description fallback. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — CHAT envelope fail-closed regression fix (VALIDATION PENDING)
+
+TaskExecutionViewer now avoids falling back to legacy `execution.result` when a CHAT/QUESTION response-only envelope exists but its response candidate is rejected as malformed semantic-admission data. This addresses the reported widget-test scenario where the internal `Result` payload could still leak through the fallback branch. The renderer normalization and this selection fix have not been tested locally in this session; run focused renderer/viewer tests, `dart format`, and `flutter analyze`. Real macOS E2E is still required. Phase 25.7 remains OPEN / NOT ACCEPTED.
