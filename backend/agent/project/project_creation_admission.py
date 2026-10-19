@@ -66,13 +66,16 @@ class ProjectCreationAdmissionBoundary:
         workspace_existed = workspace_path.exists()
         existing_control_plane = self._project_manager.load_control_plane(project_id)
 
-        # An existing control-plane plan is allowed only through the materializer's
-        # strict idempotency/conflict check. Never replace it with a new plan.
-        bootstrap = self._mission_initialization.initialize(plan=validated_plan.plan)
-        if not bootstrap.succeeded:
-            raise RuntimeError("project bootstrap failed")
-
+        # Bootstrap and materialization form one admission transaction. Bootstrap
+        # failures must enter the same compensation path as persistence failures.
+        bootstrap = None
         try:
+            bootstrap = self._mission_initialization.initialize(plan=validated_plan.plan)
+            if not bootstrap.succeeded:
+                raise RuntimeError("project bootstrap failed")
+
+            # An existing control-plane plan is allowed only through the
+            # materializer's strict idempotency/conflict check.
             materialized: ProjectMaterializationResult = self._materializer.materialize(
                 validated_plan=validated_plan,
             )
@@ -94,6 +97,6 @@ class ProjectCreationAdmissionBoundary:
             # belong to an earlier successful attempt and must not be deleted.
             if existing_control_plane is None:
                 self._project_manager.restore_project(project_id, snapshot)
-                if not workspace_existed and bootstrap.workspace_created:
+                if not workspace_existed and workspace_path.exists():
                     self._workspace_manager.delete_project_workspace(project_id, workspace_id)
             raise
