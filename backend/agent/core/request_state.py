@@ -126,6 +126,25 @@ class RequestStateManager:
                     target_status = "failed"
                 else:
                     target_status = "failed"
+            elif execution_status == "response_completed":
+                response_payload = response.get("response")
+                valid_response_only = (
+                    success is True
+                    and isinstance(response_payload, dict)
+                    and response_payload.get("success") is True
+                    and isinstance(response_payload.get("result"), str)
+                    and bool(response_payload["result"].strip())
+                    and response_payload.get("actions") == []
+                    and response_payload.get("interaction_kind") in {"chat", "question"}
+                )
+                if valid_response_only:
+                    # CHAT/QUESTION returns ordinary text and must not enter the
+                    # Action execution contract. Normalize only the outer request
+                    # lifecycle status; preserve the provider response payload.
+                    target_status = "completed"
+                else:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
             elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
                 if execution_status in {"intelligence_proposed", "planning_review_required"} and success is not True:
                     response = self._invalid_execution_response(response)
