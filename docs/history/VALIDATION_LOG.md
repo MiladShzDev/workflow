@@ -1838,3 +1838,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - If admission produces a Project plan, the API returns `awaiting_plan_persistence` and does not submit it to the ordinary execution worker. This is a fail-closed interim guard, not a completed Project plan-review workflow: the plan is not yet durably persisted through the required approval lifecycle.
 - Commits: API gate `c874d189c411bded2335ba45242b16e8daba4540`; unused import cleanup `f686d1961dc71008a1803c7c35a7a4e4c9f4a295`.
 - No tests executed. API regression tests are still required, including response-only CHAT/QUESTION, admitted TASK, ambiguous rejection, and PROJECT non-execution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Provider API admission regression coverage added (TESTS NOT RUN)
+
+- Added `backend/tests/test_provider_api_admission.py` with regression checks that ambiguous admission is not queued, Project plans are not sent to the execution worker, and admitted intent is forwarded to `RequestWorker`.
+- Test file commit: `7bebb7d9eb3d81344ee0acd5865063da9654d33d`.
+- These tests were added but not executed in this environment. The tests do not yet prove the full CHAT/QUESTION response-only execution path or durable Project plan persistence/approval.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
