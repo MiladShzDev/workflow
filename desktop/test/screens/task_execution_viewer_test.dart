@@ -182,6 +182,62 @@ void main() {
     expect(find.text('No actions'), findsOneWidget);
   });
 
+  testWidgets(
+      'prefers final CHAT response over stored semantic admission JSON',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    const semanticAdmissionJson =
+        '{"intent_class":"CHAT","operations":[]}';
+    const finalChatAnswer =
+        'هوش مصنوعی به رایانه‌ها کمک می‌کند از داده‌ها یاد بگیرند.';
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-chat-semantic-precedence',
+              'task': 'یک جمله در مورد هوش مصنوعی بگو',
+              'status': 'completed',
+              'data': {
+                'status': 'response_completed',
+                'execution': {'result': semanticAdmissionJson},
+                'response': {
+                  'success': true,
+                  'result': finalChatAnswer,
+                  'actions': [],
+                  'interaction_kind': 'chat',
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text(finalChatAnswer), findsOneWidget);
+    expect(find.text(semanticAdmissionJson), findsNothing);
+    expect(find.textContaining('intent_class'), findsNothing);
+  });
+
   testWidgets('does not expose the internal NLU prompt as a task result',
       (tester) async {
     MetricsService.setHttpClient(_FakeHttpClient([
