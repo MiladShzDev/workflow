@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.domain.intelligence import IntelligenceDecisionKind
+from agent.runtime.application_intent_integration import (
+    ApplicationIntentIntegrationBoundary,
+)
+from agent.semantic.nlu import NaturalLanguageIntentResolver
+
+
+class _SemanticProvider:
+    def __init__(self, intent_class: str):
+        self.intent_class = intent_class
+        self.calls = []
+
+    async def interpret(self, *, text: str, request_id: str):
+        self.calls.append((text, request_id))
+        return {
+            "schema_version": "1",
+            "language": "en",
+            "confidence": 0.99,
+            "intent_class": self.intent_class,
+            "evidence": ["Intent is represented by the provider semantic envelope."],
+            "goal": text,
+            "entities": {},
+            "requirements": [],
+            "constraints": {},
+            "operations": [],
+        }
+
+
+class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
+    async def test_chat_and_question_are_provider_classified_without_workspace_actions(self):
+        for prompt, intent_class in (
+            ("say hello", "CHAT"),
+            ("what is the best product of OpenAI?", "QUESTION"),
+        ):
+            with self.subTest(prompt=prompt):
+                provider = _SemanticProvider(intent_class)
+                boundary = ApplicationIntentIntegrationBoundary(
+                    semantic_resolver=NaturalLanguageIntentResolver(provider)
+                )
+
+                result = await boundary.evaluate_async(
+                    request_id=f"provider-first-{intent_class.lower()}",
+                    task=prompt,
+                )
+
+                self.assertFalse(result.handled)
+                self.assertIsNone(result.decision)
+                self.assertIsNone(result.execution_intent)
+                self.assertEqual(result.resolved_intent.phase25_kind, intent_class)
+                self.assertEqual(len(provider.calls), 1)
+                self.assertEqual(provider.calls[0][0], prompt)
+
+    async def test_invalid_provider_semantics_fail_closed_before_execution(self):
+        class _InvalidProvider:
+            async def interpret(self, *, text: str, request_id: str):
+                return {"intent_class": "UNKNOWN", "confidence": 1.0}
+
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=NaturalLanguageIntentResolver(_InvalidProvider())
+        )
+        result = await boundary.evaluate_async(
+            request_id="provider-first-invalid",
+            task="say hello",
+        )
+
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIsNone(result.execution_intent)
+        self.assertIsNotNone(result.decision)
+        self.assertIn("admission failed", result.decision.reason.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
