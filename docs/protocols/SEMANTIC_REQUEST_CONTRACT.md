@@ -1,0 +1,135 @@
+# Provider-First Semantic Request Contract
+
+Status: ACCEPTED DESIGN / IMPLEMENTATION IN PROGRESS
+Owner: Agent Core
+Scope: semantic interpretation and routing of user requests before user-facing execution.
+
+## 1. Decision
+
+Every non-empty, non-explicit user request enters the provider-backed semantic admission boundary before application routing. The Provider interprets intent; deterministic application code validates and canonicalizes the result, enforces policy, and routes the request. Keyword/regex heuristics must not be the authority for classifying natural-language intent.
+
+Explicit machine-readable command prefixes such as `mission:` and `project:` remain a backward-compatible, explicit contract. They are not examples of inferred natural-language classification.
+
+## 2. Combined architecture
+
+```text
+User
+  ↓
+Flutter Desktop UI
+  ↓
+WebView Provider UI
+  ↓
+Flutter Bridge
+  ↓
+FastAPI Backend / RequestWorker
+  ↓
+Task Intake (identity, limits, cancellation, timeout)
+  ↓
+Provider Semantic Admission (non-executing NLU)
+  ↓
+Semantic Canonicalizer + Schema/Policy Validation
+  ↓
+Canonical Intent Router
+  ├─ CHAT / QUESTION → Provider Execution → Response Parser → User
+  ├─ TASK → Action mapping → ActionProtocol → ActionValidator
+  │                                  → ActionExecutor → Workspace
+  ├─ PROJECT → Provider Project Planner → durable project/plan materialization
+  │                                      → WAIT_FOR_USER_APPROVAL
+  │                                      → Resume Build → Task Scheduler/Executor
+  └─ AMBIGUOUS / invalid → clarify or fail closed; no side effects
+```
+
+Provider interpretation and user-facing response generation are separate interactions under one outer `request_id`. The original user request is preserved and passed to execution; the semantic intent is routing context, not a replacement for the request.
+
+## 3. Semantic envelope (schema version 1)
+
+Provider Stage A returns one JSON object and no prose wrapper:
+
+```json
+{
+  "schema_version": "1",
+  "language": "fa",
+  "confidence": 0.98,
+  "intent_class": "CHAT",
+  "evidence": ["Short factual reason for the classification"],
+  "goal": "Canonical description of the user's goal",
+  "entities": {},
+  "requirements": [],
+  "constraints": {},
+  "operations": []
+}
+```
+
+Required fields and constraints:
+- `schema_version`: string, currently `"1"`.
+- `language`: non-empty language tag or `"unknown"`.
+- `confidence`: finite number in [0, 1]. It is advisory; it never grants execution permission.
+- `intent_class`: one of `PROJECT`, `TASK`, `CHAT`, `QUESTION`, `AMBIGUOUS`.
+- `evidence`: array of short strings; do not include hidden chain-of-thought.
+- `goal`: concise user-goal paraphrase; may be empty only when the request is genuinely unclear.
+- `entities`, `constraints`: JSON objects.
+- `requirements`, `operations`: arrays. Every operation is a proposed semantic step, not an executable capability grant.
+- Unknown schema versions, malformed values, invalid operation kinds, and ambiguous conflicting envelopes fail closed.
+
+Compatibility note: the current canonicalizer may accept legacy provider payloads without `schema_version` during migration. New prompts and tests target version 1; strict rejection of legacy payloads requires a separate migration decision.
+
+## 4. Intent routing semantics
+
+- `CHAT`: conversational answer; no Workspace mutation.
+- `QUESTION`: answer/research; no Workspace mutation unless a separate, explicit action is authorized by policy.
+- `TASK`: bounded operation request; map only validated operations to canonical Actions.
+- `PROJECT`: project-planning workflow. Persist the project and plan, then pause for explicit user approval. No implementation task may start before Resume Build.
+- `AMBIGUOUS`: ask a focused clarification or return a safe semantic-resolution error. Never guess a destructive action.
+
+Intent class does not itself authorize an Action. Policy is deterministic and remains authoritative after the model decision.
+
+## 5. Trust and execution boundaries
+
+1. Provider output is untrusted data.
+2. Semantic admission never executes Actions and never emits the final user-facing completion.
+3. Natural-language response bodies may be plain text or supported rich content. They are not required to be JSON Action envelopes.
+4. Response parsing and Action parsing are separate contracts. A non-JSON answer is valid for CHAT/QUESTION if it meets the response contract.
+5. Any Workspace mutation must follow `Provider Output → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+6. Raw HTML, DIL fragments, Markdown, or provider response text must never be treated as filesystem instructions or written to Workspace unless the user explicitly requested that artifact and a validated Action authorizes it.
+7. Provider must never directly mutate Workspace, execute commands, or bypass Local Agent.
+8. Project creation must persist plan artifacts and remain in review-required state until explicit Resume Build.
+
+## 6. Lifecycle and reliability
+
+- `request_id` identifies the outer user request. `interaction_kind` is explicit and must be one of `semantic_admission` or `execution`; prompt-text inspection is not lifecycle authority.
+- Stage A must finish and validate before Stage B begins. No concurrent stages for the same outer request.
+- Each stage has a bounded timeout and cancellation propagation.
+- Late responses from cancelled, expired, or superseded interactions must not overwrite current request state.
+- At most one selected Action graph may be executed for an outer request. Multi-provider fan-out must not duplicate side effects.
+- Empty or missing execution output is an execution/capture failure, not a classification failure.
+- Invalid semantic output returns a typed `semantic_resolution_failed` outcome instead of waiting for a generic execution timeout.
+- Diagnostics may log request ID, stage, response length, parse category and schema failure codes; never log secrets or full provider content.
+
+## 7. Four baseline acceptance examples
+
+| User request | Stage A intent | Expected Stage B behavior | Workspace mutation |
+|---|---|---|---|
+| `say hello` | CHAT | Return a greeting as ordinary response text | None |
+| `print ok` | CHAT if it means reply text; TASK only when an execution target is clear | If ambiguous about a target, clarify; do not assume file output | None unless explicit, validated task |
+| `هوای شیراز امروز چطور است؟` | QUESTION | Return an answer/research result as ordinary response content | None |
+| `what is the best product of OpenAI?` | QUESTION | Return a comparison/recommendation in ordinary response content | None; never create `DIL.useState` or any other file implicitly |
+
+## 8. Acceptance tests
+
+- CHAT and QUESTION requests must invoke provider semantic admission and route to normal execution without local keyword classification.
+- Valid natural-language responses that are not JSON must not be rejected merely for not being Action JSON.
+- Missing/empty execution capture must produce a bounded, typed failure; it must not report success.
+- A response that contains HTML or a DIL snippet must not cause a Workspace write unless a separately validated create/write Action matches an explicit user request.
+- Invalid/ambiguous semantic envelopes must not reach execution or Workspace.
+- TASK Actions must be allowlisted and validated by ActionValidator/Executor.
+- PROJECT must create durable plan state and stop before implementation until Resume Build.
+- Cancellation, timeout, late-response and duplicate-execution regressions must remain covered.
+
+## 9. Rollout
+
+Phase A (this change): publish this contract, record ADR, and add focused regression tests for provider-first routing and non-mutating CHAT/QUESTION admission.
+Phase B: reconcile the request entrypoint so all natural-language routes use the same admission boundary; remove only duplicate classification heuristics proven unused.
+Phase C: separate response extraction from semantic/action-envelope extraction and fix the observed empty execution capture.
+Phase D: real macOS Desktop E2E for the four baseline requests, then the project plan/review/Resume Build scenario.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED until the required real Desktop project-flow evidence passes.
