@@ -263,7 +263,10 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     // A CHAT/QUESTION task can retain semantic-admission data in the legacy
     // execution/result fields. Prefer the response-only envelope so internal
     // NLU JSON is never mistaken for the user's final answer.
-    final rawResult = isResponseOnlyEnvelope && responseResult is String
+    // If a CHAT/QUESTION response-only envelope exists but its candidate
+    // is malformed internal semantic data, fail closed instead of falling back
+    // to the legacy execution.result field (which may contain the same payload).
+    final rawResult = isResponseOnlyEnvelope
         ? responseResult
         : executionData is Map && executionData['result'] is String
             ? executionData['result']
