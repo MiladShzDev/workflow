@@ -1,3 +1,9 @@
+## 2026-10-19 — Project admission rollback hardening (validation pending)
+
+- Bootstrap failures now enter the same admission compensation path as materialization failures; cleanup handles failures before a bootstrap result is available and preserves existing durable control-plane plans.
+- Commit: 2702369c45aca1fbc86a165e030fce159eb15021.
+- Source reviewed only; tests not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Backend regression test corrections (retest pending)
 
 - Isolated queue saturation tests from semantic-admission decisions so they specifically exercise worker submission failure and persisted terminal status.
