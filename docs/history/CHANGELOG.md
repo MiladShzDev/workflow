@@ -1886,3 +1886,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Added strict response-only validation and regression coverage; non-empty text is accepted only with no Actions and explicit CHAT/QUESTION interaction kind.
 - Commits: `9fbad95601458b573409c4b7f11ac5fe19cbd0ec`, `5074ce7194d58559c0f9f531004b7f19b366e0a6`.
 - Local validation pending; see `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Render response-only CHAT/QUESTION text in Desktop
+
+- TaskExecutionViewer now reads response-only text from `data.response.result` while retaining the existing execution-result fields and internal NLU prompt suppression.
+- Added a widget regression test for the `response_completed` envelope with empty Actions.
+- Commits: `77d5b91541b8d9d7a4a68740149c02d2a80b3428`, `e754d7e87bc77b3119d05bc87bab8134174a4c0d`.
+- Local Flutter test and macOS retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
