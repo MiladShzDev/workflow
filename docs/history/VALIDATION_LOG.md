@@ -1,3 +1,11 @@
+## 2026-10-19 — Provider semantic prompt hardening (IMPLEMENTED; VALIDATION PENDING)
+
+- Updated `NaturalLanguageIntentResolver`'s Provider prompt to request semantic envelope version 1 and explicitly distinguish CHAT, QUESTION, TASK, PROJECT, and AMBIGUOUS. Added rules forbidding inferred Workspace writes/artifacts from answer content and clarifying that `print ok` defaults to returning/displaying text unless a concrete target is specified.
+- Commit: `50ff382ad2c9480e6e9832342b823e0368bc6dd2`. Focused tests exist in `backend/tests/test_provider_first_semantic_routing.py` (commit `2d33e383b5dffd74b0e50d9842d692597cd22383`).
+- Tests/format/lint and real macOS Desktop E2E are NOT RUN by the assistant. The prompt hardening does not yet fix or prove the downstream empty execution capture or the exact path behind the unexpected `DIL.useState` file. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider-first semantic request architecture (IMPLEMENTED; VALIDATION PENDING)
 
 - Added `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`, defining provider-first semantic admission and integrating the existing Desktop → Provider → Bridge → FastAPI → Agent Core → Local Agent architecture with durable project planning, approval pause, and Resume Build.
