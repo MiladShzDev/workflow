@@ -1940,3 +1940,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Known provider `Entity` tags become their visible labels; unresolved `Cite` tags are omitted; `AsyncImageGroup` query-only output gets a readable fallback because a query is not an image URL.
 - Added focused widget tests for rich markup, script/link safety, provider-tag fallbacks and plain-text compatibility.
 - Added dependencies in `desktop/pubspec.yaml`. The lockfile has not been regenerated because Flutter/Dart are unavailable in the assistant runtime. Developer must run `flutter pub get`, then focused tests, formatter/analyzer, and macOS E2E. No tests were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Rich renderer compile-error follow-up (VALIDATION PENDING)
+
+- Fixed DOM attribute-key normalization using `toString().toLowerCase()` (commit `dc94dd1964a56f7d24d87b5d4b3287c67175da6d`).
+- Pinned `html` to `0.15.6` to avoid resolving `0.15.7` while investigating a `flutter_html 3.0.0` missing-`matches` compile error (commit `a059a34ebb31a98d6a26764c4e0d19cb0392b088`). The dependency pin is a mitigation hypothesis; tests must confirm it.
+- User-provided tests failed at compile time before the fix; rerun `flutter pub get`, focused tests and analyzer. Phase 25.7 remains OPEN / NOT ACCEPTED.
