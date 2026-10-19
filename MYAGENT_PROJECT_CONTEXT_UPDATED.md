@@ -3162,3 +3162,8 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 - The detector now recognizes that explicit event shape, while generic terminal metadata remains restricted to known current-event/message paths; recursive context traversal only recognizes explicit terminal patch paths. SSE line framing handles both LF and CRLF.
 - Source commits: `af5c396387926dda5cec8aab74109a09a2a8c6b2`, `dda347235590ad40a95775905231ba751b22d468`; validation record: `8b85085d26b790a93a24c82eddb12dd917b1b3e3`.
 - Focused Flutter test and real Desktop E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Resume Build interrupted-state recovery (implemented; validation pending)
+
+Resume Build can re-enter execution from persisted `building` or `verifying` lifecycle states after interruption, using the existing durable execution recovery path. The `verifying → building` lifecycle transition is now allowed. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
