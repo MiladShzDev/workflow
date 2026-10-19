@@ -207,6 +207,53 @@ class ProviderBridgeTests(unittest.TestCase):
         )
         self.assertIsNone(provider.last_interaction_kind)
 
+    def test_response_only_path_returns_text_without_actions(self):
+        provider = MockProvider()
+        init_registry(MockManager(provider))
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.respond("mock", "answer this question", "request-chat", interaction_kind="chat")
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["result"], "create file test.txt\n\ncontent:\nhello world")
+        self.assertEqual(result["actions"], [])
+        self.assertEqual(result["interaction_kind"], "chat")
+        self.assertEqual(provider.last_interaction_kind, "chat")
+
+    def test_response_only_path_rejects_execution_kind(self):
+        provider = MockProvider()
+        init_registry(MockManager(provider))
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.respond("mock", "answer this question", "request-invalid-kind", interaction_kind="execution")
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["actions"], [])
+        self.assertEqual(result["reason"], "ProviderBridge.respond only accepts chat or question")
+        self.assertIsNone(provider.last_interaction_kind)
+
+    def test_response_only_path_rejects_empty_text(self):
+        class EmptyProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                self.last_interaction_kind = interaction_kind
+                return {"success": True, "response": "  "}
+
+        provider = EmptyProvider()
+        init_registry(MockManager(provider))
+        bridge = ProviderBridge()
+
+        result = asyncio.run(
+            bridge.respond("mock", "answer this question", "request-empty-chat", interaction_kind="question")
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["actions"], [])
+        self.assertEqual(result["reason"], "Provider returned an empty response")
+
     def test_cancel_rejects_missing_request_id(self):
         bridge = ProviderBridge()
 
