@@ -34,11 +34,11 @@ class RichResponseRenderer extends StatelessWidget {
   // wrappers before Markdown parsing so the contained text is still formatted.
   static final RegExp _layoutComponent = RegExp(
     r'</?(?:box|row|col|flow|flow-item|grid|grid-item|card|'
-    r'pressable|text|title|caption|label|blockquote)\\b[^>]*>',
+    r'pressable|text|title|caption|label|blockquote)\b[^>]*>',
     caseSensitive: false,
   );
   static final RegExp _iconComponent = RegExp(
-    r'<icon\\b([^>]*)/\\s*>',
+    r'<icon\b([^>]*)/\s*>',
     caseSensitive: false,
   );
 
