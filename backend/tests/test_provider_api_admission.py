@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from api import providers
 
@@ -27,10 +27,21 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager = FakeRequestManager()
         self.worker = SimpleNamespace(submit=AsyncMock(return_value=True))
         self.integration = SimpleNamespace(evaluate_async=AsyncMock())
+        self.project_creation = SimpleNamespace(
+            admit=Mock(return_value=SimpleNamespace(
+                project_id="project-test",
+                workspace_id="workspace-test",
+                workspace_path="/tmp/project-test",
+                plan_id="plan-test",
+                created=True,
+                lifecycle_status="planning_review_required",
+            ))
+        )
         self.patches = [
             patch.object(providers, "request_manager", self.request_manager),
             patch.object(providers, "request_worker", self.worker),
             patch.object(providers.container, "application_intent_integration", self.integration),
+            patch.object(providers.container, "project_creation_admission", self.project_creation),
         ]
         for item in self.patches:
             item.start()
@@ -52,7 +63,26 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["reason"], "ambiguous")
         self.worker.submit.assert_not_awaited()
 
-    async def test_project_plan_is_not_sent_to_execution_worker(self):
+    async def test_validated_project_plan_is_persisted_and_paused_for_review(self):
+        validated_plan = object()
+        self.integration.evaluate_async.return_value = SimpleNamespace(
+            handled=True,
+            decision=None,
+            provider_plan=validated_plan,
+            plan=object(),
+            kind="PROPOSE",
+        )
+
+        result = await providers.send_prompt("mock", providers.PromptRequest(prompt="build a project"))
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "planning_review_required")
+        self.assertEqual(result["project_id"], "project-test")
+        self.assertFalse(result["execution_queued"])
+        self.project_creation.admit.assert_called_once_with(validated_plan)
+        self.worker.submit.assert_not_awaited()
+
+    async def test_project_admission_failure_is_fail_closed(self):
         self.integration.evaluate_async.return_value = SimpleNamespace(
             handled=True,
             decision=None,
@@ -60,11 +90,13 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
             plan=object(),
             kind="PROPOSE",
         )
+        self.project_creation.admit.side_effect = RuntimeError("persistence failure")
 
         result = await providers.send_prompt("mock", providers.PromptRequest(prompt="build a project"))
 
         self.assertFalse(result["success"])
-        self.assertEqual(result["status"], "awaiting_plan_persistence")
+        self.assertEqual(result["status"], "project_creation_failed")
+        self.assertFalse(result.get("execution_queued", False))
         self.worker.submit.assert_not_awaited()
 
     async def test_admission_exception_fails_closed(self):
