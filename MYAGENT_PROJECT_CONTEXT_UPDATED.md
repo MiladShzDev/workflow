@@ -1,3 +1,11 @@
+## 2026-10-19 — Project Creation conformance clarification
+
+The user clarified that the overall system request architecture and the Project Creation architecture are separate views. The supplied `architecture.png` is authoritative for Project Creation: classify PROJECT request → create durable Workspace/project structure → persist full plan (architecture/technology, docs, phases, batches, Tasks/dependencies) → pause before implementation → explicit Resume Build → dependency-aware Task/Batch execution with specialized Provider routing → canonical Workspace output, with control-plane metadata separate from source artifacts.
+
+Current source-review finding: `backend/api/providers.py::send_prompt` returns `awaiting_plan_persistence` for admitted plans and does not submit them to RequestWorker, but it also does not call Project bootstrap or `ProjectControlPlaneMaterializer`. Therefore the plan is not proven durable through this route. This is a fail-closed stop, not a completed Project creation flow. Next batch must wire validated-plan bootstrap/materialization with atomic/idempotent failure handling and route-level tests. Local tests and real macOS Desktop E2E remain unrun here; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Provider-first semantic prompt hardening (IMPLEMENTED; VALIDATION PENDING)
 
 The provider NLU prompt now requests semantic schema version 1 and gives explicit CHAT/QUESTION/TASK/PROJECT/AMBIGUOUS guidance, including a no-inferred-Workspace-write rule. Focused provider-first routing tests were added. Validation and real Desktop E2E remain pending; the empty execution capture and unexpected `DIL.useState` file are not yet confirmed fixed. Phase 25.7 remains OPEN / NOT ACCEPTED.
