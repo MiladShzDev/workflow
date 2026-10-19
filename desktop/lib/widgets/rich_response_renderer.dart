@@ -272,12 +272,9 @@ class RichResponseRenderer extends StatelessWidget {
       return false;
     }
     final octets = host.split('.');
-    if (octets.length == 4 &&
-        octets[0] == '172' &&
-        int.tryParse(octets[1]) case final second? &&
-        second >= 16 &&
-        second <= 31) {
-      return false;
+    if (octets.length == 4 && octets[0] == '172') {
+      final second = int.tryParse(octets[1]);
+      if (second != null && second >= 16 && second <= 31) return false;
     }
     return true;
   }
