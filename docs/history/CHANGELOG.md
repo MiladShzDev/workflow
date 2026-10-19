@@ -1,3 +1,12 @@
+## 2026-10-19 — Backend regression test corrections (retest pending)
+
+- Isolated queue saturation tests from semantic-admission decisions so they specifically exercise worker submission failure and persisted terminal status.
+- Updated the pre-resolved CHAT test to assert the response-only bridge/envelope rather than the execution-only result shape, and explicitly assert the execution bridge is not called.
+- Commits: 49c7df0ea5ed8aecef669295ebd63979e686953a, d95763e16bbe3e72ce0f5c3bfe38b6ac6cf72a99, 370925cb8ee58f1c7566d9c13ace007ca5e66004.
+- Tests have not yet been rerun; see docs/history/VALIDATION_LOG.md. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Project admission wiring
 
 - Connected validated provider-generated Project plans to controlled Workspace bootstrap and durable control-plane materialization.
