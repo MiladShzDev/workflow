@@ -162,9 +162,12 @@ class RichResponseRenderer extends StatelessWidget {
       return '\n\n*تصاویر مرتبط: ${label}*\n\n';
     });
 
-    // Remove orphaned image-layout metadata emitted after image components.
-    value = value.replaceAll(RegExp(r'(?m)^\s*\d{1,2}:\d{1,2}\s*,\s*\d{1,4}px\s*$'), '');
+    // Normalize transport-escaped line breaks before filtering orphaned metadata.
     value = value.replaceAll(r'\n', '\n');
+    value = value.replaceAll(
+      RegExp(r'(?m)^\s*\d{1,2}:\d{1,2}\s*,\s*\d{1,4}px\s*$'),
+      '',
+    );
     return value;
   }
 
