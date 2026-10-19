@@ -525,6 +525,18 @@ class TaskRunner:
                 "message": "Resume Build requires a review-ready or recoverable project state",
             }
 
+        # Reserve one in-process lock before queueing. A second Resume Build
+        # request must not create a competing worker for the same project.
+        lock = self._project_resume_locks.setdefault(project_id, asyncio.Lock())
+        if lock.locked():
+            return {
+                "success": False,
+                "status": "conflict",
+                "project_id": project_id,
+                "lifecycle_status": lifecycle_status,
+                "message": "Resume Build is already running for this project",
+            }
+
         request_id = str(uuid.uuid4())
         self.request_manager.create(request_id, "project_resume", f"Resume Build: {project_id}")
         if not self.request_manager.update_status(request_id, "queued"):
