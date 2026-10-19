@@ -104,6 +104,48 @@ void main() {
     expect(rendered.data, contains('آرد، پودر كاكائو'));
   });
 
+  testWidgets('converts raw DIL ingredient checklist into readable Markdown',
+      (tester) async {
+    const response = r'''مواد لازم
+{@body const ingredients = [{amount:"۲ پیمانه",name:"آرد سفید"},{amount:"۱ پیمانه",name:"شکر"},{amount:"۲ عدد",name:"تخم‌مرغ"}] }
+{@body const [checked,setChecked] = DIL.useState([])}
+{#each ingredients as item,i}
+<checkbox checked={checked.includes(i)} onChange={v => setChecked(v)} />
+{item.name} {item.amount}
+{/each}
+مواد آماده شده است.''';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(content: response),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('آرد سفید'));
+    expect(rendered.data, contains('۲ پیمانه'));
+    expect(rendered.data, contains('تخم‌مرغ'));
+    expect(rendered.data, isNot(contains('{@body')));
+    expect(rendered.data, isNot(contains('{#each')));
+    expect(rendered.data, isNot(contains('DIL.useState')));
+  });
+
+  testWidgets('removes orphaned image aspect-ratio metadata', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: '<AsyncImage query="round cake pan"/>\\n3:4, 112px',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('round cake pan'));
+    expect(rendered.data, isNot(contains('112px')));
+  });
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
