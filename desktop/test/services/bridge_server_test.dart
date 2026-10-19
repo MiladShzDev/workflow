@@ -110,11 +110,12 @@ void main() {
       }),
     );
 
-    expect(response.statusCode, 200);
+    expect(response.statusCode, 400);
     final body = await _jsonBody(response);
-    expect(body['success'], false);
-    expect(body['request_id'], 'request-unsupported-kind');
-    expect(body['reason'], 'unsupported_interaction_kind');
+    expect(body, {
+      'success': false,
+      'reason': 'unsupported_interaction_kind',
+    });
   });
 
   test('response-only interaction kinds reach the declared mode guard', () async {
