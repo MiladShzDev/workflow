@@ -1887,3 +1887,13 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Total reported: **6 tests passed, 0 failures**.
 - The `SEMANTIC_ADMISSION failed ... RuntimeError: resolver unavailable` traceback is expected output from the exception-path regression test: the mocked resolver intentionally raises, the API logs it, and the test passes after verifying fail-closed rejection and no queue submission.
 - These results validate the two focused unit-test files only. They do not establish full backend integration, durable project-plan persistence/approval, or macOS desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Project Creation architecture conformance audit (SOURCE REVIEW ONLY; NOT ACCEPTED)
+
+- Reference: user-provided `architecture.png` in the current conversation. It defines the Project Creation subflow: request classification → durable Workspace/project structure → complete plan persistence (architecture/technology, docs, phases, batches, Tasks/dependencies) → mandatory pause → explicit Resume Build → capability/complexity-based Provider routing → canonical Workspace output.
+- Inspected current `backend/api/providers.py`: when semantic admission returns `provider_plan` or `plan`, `send_prompt` responds with `awaiting_plan_persistence` and does not submit the request to `RequestWorker`. This correctly avoids accidental ordinary execution but does not persist the plan or initialize the Workspace in this route.
+- Inspected `backend/api/project.py`: project listing/detail and `/{project_id}/resume` exist. Their existence does not prove the admission-to-persistence path is connected.
+- Inspected `ProjectMissionInitializationBoundary`, `ProjectBootstrapIntegrator`, and `ProjectControlPlaneMaterializer`: repository components exist for bootstrap and durable control-plane plan materialization, but the reviewed provider API route does not orchestrate them.
+- Validation performed: GitHub source review only. No local test command was executed by the assistant; no test PASS is claimed. No macOS Desktop E2E was executed or accepted.
+- Result: Project Creation end-to-end integration remains **OPEN / NOT ACCEPTED**. Required next batch: transactional/idempotent bootstrap + plan materialization from validated provider plan, route-level failure/retry tests, durable plan/Workspace assertions, approval pause and Resume Build tests, then developer-local validation and real Desktop E2E.
