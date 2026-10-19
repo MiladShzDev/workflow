@@ -1868,3 +1868,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Reject repeated Resume Build requests for a project while one is already queued or running using a synchronous in-process reservation. Reservation cleanup runs on queue failure and worker exit. Distributed/multi-process locking is not provided.
 - Tests have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT WebView send fallback hardening
+
+- When no recognized send button is found after bounded retries, the bridge now tries the composer form's native `requestSubmit()` before synthetic Enter. This addresses a failure mode where untrusted keyboard events may not trigger the provider UI's submit handler.
+- Added privacy-safe timeout diagnostics for the selected fallback and form/input/send-target metadata.
+- Commit: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. Local Flutter validation and Desktop E2E remain pending; this is not yet accepted as a fix.
