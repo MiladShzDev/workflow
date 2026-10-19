@@ -1,3 +1,11 @@
+## 2026-10-19 — Hidden ChatGPT WebView viewport root cause and correction (IMPLEMENTED; VALIDATION PENDING)
+
+- The real macOS trace showed WebKit `innerWidth=1`, `innerHeight=1`, and a connected `contenteditable` composer with width 0 / height 80,522 px. Backend correctly rejected semantic admission with `input_not_found` in ~31 ms; this was not a response timeout.
+- Source audit found `ProviderRuntime` constrained every hidden provider WebView to `SizedBox(width: 1, height: 1)`, while `AIWebView` also returned a 1x1 box for hidden views. This directly explains the measured 1x1 viewport.
+- Updated the hidden provider runtime to use full Stack constraints and `Opacity(0)` + `IgnorePointer`, keeping the page visually hidden without forcing a 1x1 WebKit viewport. The AIWebView hidden branch also no longer applies 1x1 constraints.
+- Commits on `main`: `5ba3a3e8fe6f628679ec6a145ceb4e74d75475b3`, `2bea27aaf6ad90d2defdb573bd2c5d98c7d13e1e`, `d7bf1a1b7e026efa7bc195c9cd7d36d643b096e5`.
+- Flutter tests, formatter/analyzer, and real macOS Desktop E2E have NOT been run by the assistant. The code correction is not yet validated; rerun the two focused tests and reproduce CHAT. Confirm viewport dimensions are normal and a usable composer is found before considering the issue resolved. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Admission rollback covers bootstrap failures (IMPLEMENTED; VALIDATION PENDING)
 
 - Moved Project bootstrap into the same guarded admission transaction as control-plane materialization. A bootstrap exception or unsuccessful result now enters the compensation path rather than bypassing it.
