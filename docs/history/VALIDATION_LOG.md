@@ -2026,3 +2026,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - This is not a response timeout or SSE failure. Do not weaken visibility checks or inject into a zero-width element. Expanded bounded diagnostics to include WebView/document visibility, focus, viewport/document dimensions, and candidate position, computed styles, connectivity, editability, client rect count, and parent metadata. No prompt text or page body text is logged.
 - Source commit: `19dff21e5557356f6143cea12bf5628beea53078`; source blob was fetched before editing and is to be re-fetched for verification.
 - Validation: source edit only. Flutter tests, formatter/analyzer, and real macOS Desktop E2E have not been run by the assistant. Next step is a local retest to capture the expanded diagnostic and determine why the visible ChatGPT composer is absent from the DOM. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — CHAT/QUESTION response-only lifecycle contract (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Root cause from the reported request state: ExecutionEngine returns outer status `response_completed` for successful CHAT/QUESTION text, but RequestStateManager did not recognize that status and converted the valid provider response into `Invalid execution response`.
+- Updated RequestStateManager to accept `response_completed` only when the outer success flag is true and the nested provider response contains non-empty text, `actions: []`, and an explicit `chat` or `question` interaction kind. The outer request state is normalized to `completed`; the provider response payload remains unchanged.
+- Added regression tests for valid CHAT, valid QUESTION, and malformed/action-bearing response-only payloads. This path does not invoke ActionProtocol, ActionValidator, or ActionExecutor.
+- Implementation/test commits: `9fbad95601458b573409c4b7f11ac5fe19cbd0ec`, `5074ce7194d58559c0f9f531004b7f19b366e0a6`.
+- Local tests were not run by the assistant. Run `python -m pytest tests/test_request_state_response_contract.py` from `backend/`; then run the relevant backend regression suite and repeat the real Desktop CHAT request. Phase 25.7 remains OPEN / NOT ACCEPTED until local and macOS acceptance evidence is supplied.
