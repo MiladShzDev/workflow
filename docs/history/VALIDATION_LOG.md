@@ -1861,3 +1861,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Extended `backend/tests/test_provider_api_admission.py` to verify that both `CHAT` and `QUESTION` semantic intents are forwarded unchanged to `RequestWorker` by the provider API.
 - Test commit: `e8f01a501c0b7ce3a97c439f43469ca9aa8afa0b`.
 - This validates the API boundary by inspection/test definition only; it does not prove that the engine's response-only path passes end-to-end. Tests were not executed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ExecutionEngine response-only regression tests added (TESTS NOT RUN)
+
+- Added `backend/tests/test_execution_engine_response_only.py` covering both `CHAT` and `QUESTION` semantic intents.
+- The test asserts that the engine calls `ProviderBridge.respond` with the matching interaction kind, does not call `ProviderBridge.execute`, records an empty action list, and publishes `response_result_ready`.
+- Test commits: `e6eb3e8536db9c6c659e1c3bb3c9357fe5bfc4c7`, `ff97de50bb076cd9654b504e55e360b789700e24`.
+- Tests were not executed in this environment. This is regression coverage added, not a passing test result. Phase 25.7 remains OPEN / NOT ACCEPTED.
