@@ -3245,3 +3245,8 @@ On `main`, commit `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd` expands composer su
 ## 2026-10-19 — ChatGPT macOS CHAT retest succeeds (USER-REPORTED; PHASE ACCEPTANCE OPEN)
 
 The developer reports 17 bridge tests and 11 TaskExecutionViewer tests passed, and the real macOS Desktop returned the expected Persian answer for «یک جمله در مورد هوش مصنوعی بگو». Request `602ed98c-02d7-4b91-bc3a-f0617b475b5e` shows successful CHAT semantic admission (fa, confidence 0.99, ops=0), completed network response capture (`sseLength=6876`, extracted=true, 81 response bytes), and HTTP 200 on `POST /send`. The assistant did not run the tests or app; this evidence is user-reported. Phase 25.7 remains OPEN / NOT ACCEPTED pending all acceptance criteria. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — Rich provider response rendering (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+Desktop now uses `RichResponseRenderer` for Markdown/HTML-bearing results, with allowlisted HTML, blocked active content, safe URL handling, HTTP(S) images and readable fallbacks for unresolved provider-specific tags. Plain text remains selectable. Focused tests were added but not run by the assistant; `desktop/pubspec.lock` must be regenerated with `flutter pub get`, and focused tests plus macOS E2E remain pending. See ADR-051 and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
