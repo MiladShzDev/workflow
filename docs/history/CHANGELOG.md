@@ -1,3 +1,9 @@
+## 2026-10-19 — Provider-first semantic request contract
+
+- Defined the combined provider-first semantic architecture and versioned semantic envelope in `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
+- Added focused backend regression tests for CHAT/QUESTION provider routing and malformed semantic admission.
+- Recorded ADR-050 and updated the Provider Contract, Request Lifecycle Contract, System Architecture, and project context entrypoints.
+- Implementation/documentation is committed on `main`; local validation and macOS Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 ## 2026-10-18 — Planning envelope escaped-text normalization and SSE diagnostics (IMPLEMENTED; VALIDATION PENDING)
 
 - The latest real Desktop trace shows a complete captured stream and a reconstructed 13.8 KB response, but the planning envelope parser cannot extract a valid envelope. The prior `at_network_payload_limit` flag was misleading: it compared total capture characters with a separate 64 KiB constant, not the actual 4 MiB capture bound.
