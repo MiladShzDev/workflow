@@ -156,7 +156,10 @@ class ProjectControlPlaneMaterializer:
             None: {"planning_review_required"},
             "planning_review_required": {"building", "cancelled"},
             "building": {"verifying", "completed", "failed", "cancelled", "partial", "recovery_required", "blocked"},
-            "verifying": {"completed", "failed", "cancelled", "partial", "recovery_required", "blocked"},
+            # A restarted backend may resume a durable execution that was
+            # interrupted during verification; the execution application then
+            # replays/reconciles its persisted verification state.
+            "verifying": {"building", "completed", "failed", "cancelled", "partial", "recovery_required", "blocked"},
             "recovery_required": {"building", "blocked"},
             "blocked": {"building", "cancelled"},
             "partial": {"building", "cancelled"},
