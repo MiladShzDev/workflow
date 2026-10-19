@@ -3250,3 +3250,7 @@ The developer reports 17 bridge tests and 11 TaskExecutionViewer tests passed, a
 ## 2026-10-19 — Rich provider response rendering (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 Desktop now uses `RichResponseRenderer` for Markdown/HTML-bearing results, with allowlisted HTML, blocked active content, safe URL handling, HTTP(S) images and readable fallbacks for unresolved provider-specific tags. Plain text remains selectable. Focused tests were added but not run by the assistant; `desktop/pubspec.lock` must be regenerated with `flutter pub get`, and focused tests plus macOS E2E remain pending. See ADR-051 and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Rich renderer compile-error follow-up (IMPLEMENTED; RETEST REQUIRED)
+
+User-local test output found an Object-key typing error in `RichResponseRenderer` and a missing `matches` method inside `flutter_html 3.0.0`. The key conversion was corrected and `html` was pinned to `0.15.6` pending compatibility verification. Commits: `dc94dd1964a56f7d24d87b5d4b3287c67175da6d`, `a059a34ebb31a98d6a26764c4e0d19cb0392b088`. The reported focused tests failed to compile before these fixes; no post-fix test evidence exists. Run `flutter pub get`, focused tests, analyzer, and macOS rich-response E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
