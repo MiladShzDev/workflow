@@ -1,3 +1,9 @@
+## 2026-10-19 — Prevent semantic admission data leaking into CHAT result UI
+
+- Fail closed on malformed/truncated semantic-admission payloads based on their distinctive internal schema keys; do not render them as user-facing answers.
+- Prefer a non-semantic nested response candidate and normalize observed escaped newline/space entities in the final display text.
+- Added regression tests; Flutter tests and real macOS E2E remain pending.
+
 ## 2026-10-19 — Detect generic ChatGPT Stop control during sequential CHAT submission (IMPLEMENTED; E2E RETEST PENDING)
 
 - Latest local macOS trace: `flutter test test/screens/task_execution_viewer_test.dart` reported `+11: All tests passed` (so the focused widget test did not fail). The live E2E did fail: semantic admission succeeded, but the following CHAT request emitted no conversation request (`request_count: 0`, `latest_sse_length: 0`) and ended with `CHATGPT SEND NOT CONFIRMED`.
