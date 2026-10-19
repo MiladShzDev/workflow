@@ -1335,3 +1335,8 @@ Tests were added for the plan-only gate, materialization, lifecycle state, Resum
 ## 2026-10-19 — Resume Build interrupted-state recovery (implemented; validation pending)
 
 Resume Build accepts persisted `building` and `verifying` lifecycle states so an interrupted backend run can re-enter the existing durable ProjectExecutionApplication recovery path. Lifecycle transition `verifying → building` is permitted. Source inspection only; tests have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — Resume Build duplicate-request guard (implemented; validation pending)
+
+TaskRunner reserves a project synchronously before queueing Resume Build and rejects duplicate requests while the worker is queued/running. Reservation cleanup occurs on queue failure and worker exit. This guard is in-process only. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
