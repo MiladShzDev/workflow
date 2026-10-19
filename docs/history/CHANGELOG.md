@@ -1,3 +1,11 @@
+## 2026-10-19 — Detect generic ChatGPT Stop control during sequential CHAT submission (IMPLEMENTED; E2E RETEST PENDING)
+
+- Latest local macOS trace: `flutter test test/screens/task_execution_viewer_test.dart` reported `+11: All tests passed` (so the focused widget test did not fail). The live E2E did fail: semantic admission succeeded, but the following CHAT request emitted no conversation request (`request_count: 0`, `latest_sse_length: 0`) and ended with `CHATGPT SEND NOT CONFIRMED`.
+- The send snapshot showed the composer form's active button had `aria_label: Stop`, while `isProviderGenerating()` only recognized specific test IDs and labels such as “Stop generating” / “Stop streaming”. Thus the UI's active generation state was not recognized, allowing the bounded Enter fallback to run while a Stop control was visible.
+- Updated the busy-state detector to include stop-related test IDs and generic `aria-label` / `title` values (including plain “Stop”), so the CHAT submit routine waits for the prior provider turn to become idle rather than sending into an active generation.
+- Implementation commit: `3bf0f1cf3f8198b5a3d92a1c9580510d6a7baac1`.
+- The assistant did not run Flutter tests, formatter/analyzer, or live macOS E2E. Run `flutter test test/services/webview_bridge_service_test.dart` and `flutter test test/screens/task_execution_viewer_test.dart`, then repeat the real macOS CHAT request. Acceptance requires a new non-`/prepare` conversation request and a visible plain-text answer. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Handle nested CHAT response envelopes (IMPLEMENTED; RETEST PENDING)
 
 - User's latest macOS trace confirms semantic admission JSON and a separate successful plain-text CHAT capture (459 bytes), but the visible result remained the semantic JSON. The prior widget test covered a flat response envelope only and did not reproduce a nested response wrapper.
