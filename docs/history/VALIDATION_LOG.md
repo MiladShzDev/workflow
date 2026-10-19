@@ -1854,3 +1854,10 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added regression test `test_admission_exception_fails_closed` to `backend/tests/test_provider_api_admission.py`.
 - Commits: API guard `27158736b06d960256cec6e153ae3b7300d6e68e`; test `65462acb38b38f7e945f0cae6c021f20e45e5a8a`.
 - Tests were not executed in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — CHAT/QUESTION API intent-forwarding regression coverage added (TESTS NOT RUN)
+
+- Extended `backend/tests/test_provider_api_admission.py` to verify that both `CHAT` and `QUESTION` semantic intents are forwarded unchanged to `RequestWorker` by the provider API.
+- Test commit: `e8f01a501c0b7ce3a97c439f43469ca9aa8afa0b`.
+- This validates the API boundary by inspection/test definition only; it does not prove that the engine's response-only path passes end-to-end. Tests were not executed. Phase 25.7 remains OPEN / NOT ACCEPTED.
