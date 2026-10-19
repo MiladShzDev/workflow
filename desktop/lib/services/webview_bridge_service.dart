@@ -813,6 +813,17 @@ class WebViewBridgeService {
           );
         }
 
+        if ((interactionKind == 'chat' || interactionKind == 'question') &&
+            !isAcceptableResponseOnlyInteraction(finalResponse)) {
+          debugPrint(
+            'E2E RESPONSE_ONLY_REJECTED provider=$provider '
+            'request=$requestId kind=$interactionKind',
+          );
+          return const _ObservationResult(
+            reason: 'response_only_response_invalid',
+          );
+        }
+
         debugPrint(
           'E2E RESPONSE_ACCEPTED provider=$provider request=$requestId '
           'kind=$interactionKind bytes=${finalResponse.length}',
@@ -1080,6 +1091,14 @@ class WebViewBridgeService {
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
     return true;
+  }
+
+  @visibleForTesting
+  static bool isAcceptableResponseOnlyInteraction(String response) {
+    // Natural-language responses are not Action envelopes. Validate basic
+    // capture quality here, without requiring an "actions" array or granting
+    // the response any Workspace mutation capability.
+    return isAcceptableChatGPTNetworkResponse(response);
   }
 
   @visibleForTesting
