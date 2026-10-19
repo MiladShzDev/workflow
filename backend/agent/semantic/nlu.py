@@ -451,6 +451,16 @@ class NaturalLanguageIntentResolver:
 
             operations.append({"kind": kind, "parameters": canonical_parameters})
 
+        # CHAT/QUESTION are response-only intents. Provider-suggested operations
+        # must never turn answer content into implicit filesystem or command work.
+        # The user must explicitly request a concrete operation and classify it as
+        # TASK/PROJECT before any operation can reach the Action pipeline.
+        if phase25_kind in {
+            Phase25IntentKind.CHAT,
+            Phase25IntentKind.QUESTION,
+        }:
+            operations = []
+
         if not operations and not goal.strip() and not requirements:
             return None
 
