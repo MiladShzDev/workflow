@@ -17,3 +17,8 @@ WebView/Bridge باید request identity و lifecycle را حفظ کنند. UI �
 
 ## Compatibility
 تغییرات UI نباید API یا request lifecycle contract را بدون تصمیم معماری بشکنند.
+
+
+## Provider response presentation
+
+Task result text is passed to `RichResponseRenderer` instead of being unconditionally shown as a plain string. The renderer supports Markdown plus a sanitized static-HTML subset; it allowlists tags and safe URL schemes, drops scripts/active embedded content/style attributes, opens approved links externally, and loads HTTP(S) images. Plain text remains selectable. Provider-specific tags without source metadata must use readable fallbacks rather than leak raw component syntax or invent image/citation URLs. Implementation: `desktop/lib/widgets/rich_response_renderer.dart`; validation remains pending until focused Flutter tests and real macOS E2E pass.
