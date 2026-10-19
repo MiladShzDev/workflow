@@ -97,3 +97,15 @@ Desktop must scan the parent directory, render the expected row, scroll it into 
 
 The verifier has a 25-second bound. Timeout, unavailable verifier, invalid expected paths, or incomplete evidence makes execution fail closed with `workspace_ui_visibility.status = not_verified`. File-content read-back and UI visibility are independent checks. This contract is implementation-only until local tests and the real Desktop E2E are evidenced; it does not accept Phase 25.7.
 
+
+
+## Provider-First Semantic Admission Routing
+
+All non-empty natural-language requests use Provider `semantic_admission` before intent-based routing. Explicit `mission:` / `project:` prefixes remain a separate backward-compatible explicit contract. Stage A and Stage B are ordered interactions under the same outer `request_id`; the original request remains authoritative user context.
+
+- CHAT/QUESTION routes to user-facing response generation. Plain text is a valid response and is not required to satisfy an Action JSON schema.
+- TASK routes only canonicalized, allowlisted operations through ActionProtocol, ActionValidator, and ActionExecutor.
+- PROJECT creates and persists the project plan, pauses for explicit approval, and executes only after Resume Build.
+- AMBIGUOUS or invalid semantic data must clarify or fail closed before side effects.
+
+An HTML/DIL/Markdown response is content, not filesystem intent. It must not create Workspace files unless an explicit user request is converted to a validated Action. Missing execution output is a bounded execution/capture failure, not a semantic-classification failure.
