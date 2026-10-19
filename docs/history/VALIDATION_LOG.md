@@ -1791,3 +1791,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added bridge-server regression tests showing unsupported modes fail with `unsupported_interaction_kind`, while `chat` and `question` pass mode validation and fail only at the intentionally unregistered provider lookup in the test.
 - Commit: `eb2ae1159610a9bdc1312c3013f0c517620ecfdd`.
 - Static source inspection only; Flutter tests, backend tests, and macOS Desktop E2E have not been run here. Continue caller/lifecycle audit before declaring the interaction contract complete. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Enforce interaction allowlist at HTTP ingress (IMPLEMENTED; VALIDATION PENDING)
+
+- The caller/lifecycle audit confirmed that provider semantic admission explicitly sends `semantic_admission`, and provider-backed project planning explicitly sends `planning`. The bridge HTTP endpoint previously delegated unknown interaction-kind rejection to `WebViewBridgeService.send`; it now also rejects unsupported modes at ingress with HTTP 400 and stable reason `unsupported_interaction_kind`, before controller lookup or provider submission.
+- Updated the bridge-server regression test to assert the ingress rejection contract. Response-only `chat`/`question` modes remain declared and are tested through the existing mode guard.
+- Commits: ingress guard `3d4b3057b20bbcd24253f3f5974bbd8e7b7dbaaa`; regression assertion `1a7d02e66600c0c83cd5de2b6a7ba66cf3e55f3a`.
+- Source inspection only; Flutter/backend tests and real macOS Desktop E2E have not been run in this environment. The full request-worker lifecycle audit remains incomplete. Phase 25.7 remains OPEN / NOT ACCEPTED.
