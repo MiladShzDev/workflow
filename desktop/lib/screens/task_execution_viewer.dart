@@ -1,4 +1,18 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
+bool _isSemanticAdmissionPayload(String value) {
+  try {
+    final decoded = jsonDecode(value);
+    return decoded is Map &&
+        decoded['schema_version'] == '1' &&
+        decoded['intent_class'] is String &&
+        decoded.containsKey('operations');
+  } on FormatException {
+    return false;
+  }
+}
 
 import '../services/metrics_service.dart';
 import '../services/task_service.dart';
@@ -188,20 +202,37 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final responseData = taskData is Map ? taskData['response'] : null;
     final nestedResponseData =
         responseData is Map ? responseData['response'] : null;
-    final responseResult = responseData is Map && responseData['result'] is String
-        ? responseData['result']
-        : nestedResponseData is Map && nestedResponseData['result'] is String
-            ? nestedResponseData['result']
+    final directResponseResult =
+        responseData is Map && responseData['result'] is String
+            ? responseData['result'] as String
             : null;
+    final nestedResponseResult =
+        nestedResponseData is Map && nestedResponseData['result'] is String
+            ? nestedResponseData['result'] as String
+            : null;
+    // Some backend/task-history envelopes wrap the response-only status and
+    // final result one level deeper. Prefer a nested natural-language answer
+    // when the direct response field accidentally contains Stage-A NLU JSON.
+    final responseResult = directResponseResult != null &&
+            !_isSemanticAdmissionPayload(directResponseResult)
+        ? directResponseResult
+        : nestedResponseResult ?? directResponseResult;
     final responseInteractionKind =
         responseData is Map ? responseData['interaction_kind'] : null;
+    final nestedResponseInteractionKind = nestedResponseData is Map
+        ? nestedResponseData['interaction_kind']
+        : null;
     final isResponseOnlyEnvelope =
         (taskData is Map && taskData['status'] == 'response_completed') ||
+        (responseData is Map &&
+            responseData['status'] == 'response_completed') ||
         responseInteractionKind == 'chat' ||
-        responseInteractionKind == 'question';
+        responseInteractionKind == 'question' ||
+        nestedResponseInteractionKind == 'chat' ||
+        nestedResponseInteractionKind == 'question';
     // A CHAT/QUESTION task can retain semantic-admission data in the legacy
-    // execution/result fields. Prefer the validated response-only envelope so
-    // the internal NLU JSON is never mistaken for the user's final answer.
+    // execution/result fields. Prefer the response-only envelope so internal
+    // NLU JSON is never mistaken for the user's final answer.
     final rawResult = isResponseOnlyEnvelope && responseResult is String
         ? responseResult
         : executionData is Map && executionData['result'] is String
