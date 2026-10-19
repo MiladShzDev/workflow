@@ -1988,3 +1988,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Change committed directly to `main`: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. File was re-fetched from `main` and the new blob SHA verified.
 - Validation performed by assistant: source-level replacement guard and post-commit source re-fetch only. Flutter tests, formatter/analyzer, and real macOS Desktop E2E were NOT run here. The root cause remains a working hypothesis until local retest. Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Next local checks: run the focused WebView bridge tests, then repeat the one-sentence CHAT test in Desktop and inspect whether diagnostics report `form-request-submit` and a correlated `/backend-api/conversation` response. Do not proceed to QUESTION until CHAT is accepted.
+
+## 2026-10-19 — ChatGPT composer detection follow-up (IMPLEMENTED; LOCAL RETEST PENDING)
+
+- The developer's local retest confirms both focused Flutter test commands passed (17 bridge tests and 1 conversation endpoint test), but real Desktop CHAT still failed immediately. Backend recorded `provider_failure_reason=input_not_found`; Flutter reached the bridge boundary in about 0.05 seconds. This is a different, earlier failure than the prior timeout: no response-observation timeout was reached.
+- Added ChatGPT-specific composer selectors (`#prompt-textarea`, `[data-testid="prompt-textarea"]`, and role/contenteditable/placeholder fallbacks), visibility checks, and bounded failure diagnostics with hostname/path, selector counts, and candidate metadata. Diagnostic output intentionally excludes prompt contents and full page text.
+- Implementation commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`; source was re-fetched from `main` and verified. The previous native form-submit fallback commit is `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`.
+- The focused tests passed before this latest change; they have not been rerun against this commit. Real Desktop E2E remains failed / pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Next local action: rebuild/run Desktop against this commit and repeat the same one-sentence CHAT request. If it fails, send the new `PROVIDER INPUT NOT FOUND` diagnostics; if it succeeds, confirm the Persian response is visible and no Task/file was created.
