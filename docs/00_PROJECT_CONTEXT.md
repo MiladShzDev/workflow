@@ -1410,3 +1410,8 @@ A user-reported live answer exposed custom DIL wrappers such as `<box flex="1" g
 ## 2026-10-19 — ChatGPT composer diagnostics (IMPLEMENTED; LOCAL RETEST PENDING)
 
 The latest user-provided macOS trace shows provider submission failed before any conversation SSE was captured: no usable send target, no form, and empty response after timeout. The bridge now records privacy-safe composer state and geometry, input length and requested-text match as a boolean, disabled candidate count, form metadata, and page visibility/focus. This is diagnostic-only; no send-safety checks are bypassed. Source commit: 9a403347c3768d171c8c88bd4b9cf613bd38182d. User-local macOS retest is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Rich response DIL normalization (validation pending)
+
+The Desktop rich-response renderer has a source-level normalization path for the observed raw-DIL recipe/checklist response: extract ingredient objects into readable Markdown, suppress known DIL state/loop syntax, normalize escaped newlines, and remove orphaned image dimension metadata. Regression tests were added. Tests/analyzer/formatting and real macOS rendering have not been run here. `AsyncImage query` still requires an image resolver to display a real image. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
