@@ -3176,3 +3176,7 @@ Duplicate Resume Build requests for the same project are rejected while an in-pr
 ## 2026-10-19 — ChatGPT WebView send fallback hardening (VALIDATION PENDING)
 
 The latest user-provided Desktop trace showed 10 send-button lookup attempts followed by synthetic Enter, no captured conversation SSE, and a response timeout. On `main`, the send fallback now tries the composer form's native `requestSubmit()` before synthetic Enter and records privacy-safe form/input/send-target diagnostics. Commit: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. Source was re-fetched after commit. Flutter tests and real macOS Desktop E2E have not been run by the assistant; the fix is provisional until the developer's local CHAT retest. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT composer detection follow-up (VALIDATION PENDING)
+
+The developer reports the focused Flutter bridge and conversation endpoint tests passed (17 and 1 tests respectively), but Desktop CHAT failed immediately with backend `input_not_found`. The bridge now uses ChatGPT-specific composer selectors and emits bounded diagnostic metadata if no visible composer is found. Commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`, source re-fetched and verified. Tests were not rerun after this latest commit; real Desktop E2E remains unaccepted. Phase 25.7 remains OPEN / NOT ACCEPTED.
