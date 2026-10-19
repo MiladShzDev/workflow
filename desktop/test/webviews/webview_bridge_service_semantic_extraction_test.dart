@@ -843,6 +843,32 @@ void main() {
     );
   });
 
+  test('response-only validation accepts text without granting Action semantics', () {
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(
+        'Here is the explanation you requested.',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(''),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(
+        'Please enter your message',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTExecutionResponse(
+        'Here is the explanation you requested.',
+        true,
+      ),
+      isFalse,
+    );
+  });
+
   test('does not require semantic intent markers for execution responses', () {
     const response = '{"actions":[{"name":"create_file","parameters":{}}]}';
 
