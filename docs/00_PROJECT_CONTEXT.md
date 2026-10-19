@@ -1,3 +1,9 @@
+## 2026-10-19 — Project admission wiring (validation pending)
+
+Validated provider Project plans are now wired to a dedicated admission boundary that bootstraps the Project Workspace and materializes the durable control-plane plan before returning `planning_review_required`. The provider route does not queue Project planning to the ordinary execution worker. CHAT/QUESTION and ordinary Task routing remain on the upstream semantic admission path; provider output is not direct Action authority.
+
+This is source-reviewed implementation only. Backend tests and real macOS Desktop E2E were not run for this change. Resume Build gating and ActionProtocol → ActionValidator → ActionExecutor remain mandatory. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-19 — Project-creation architecture conformance audit
 
 - Architecture clarification: `docs/02_SYSTEM_ARCHITECTURE.md` describes the outer request/security flow; the user-provided `architecture.png` is the canonical Project Creation subflow (durable Workspace → complete plan/control-plane persistence → pause for review → explicit Resume Build → dependency-aware Task/Batch execution with specialized Provider routing → canonical Workspace writes).
