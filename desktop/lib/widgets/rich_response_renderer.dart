@@ -127,14 +127,15 @@ class RichResponseRenderer extends StatelessWidget {
 
       // A query is not an image URL. Do not invent one or show the internal
       // component tag; keep a concise, readable description as a fallback.
-      final query = attributes['query'];
-      if (query == null || query.trim().isEmpty) return '';
+      final querySource = match.group(1) ?? '';
       final terms = RegExp(r'''["']([^"']+)["']''')
-          .allMatches(query)
+          .allMatches(querySource)
           .map((match) => match.group(1)!)
           .toList();
-      final label = terms.isEmpty ? query : terms.join('، ');
-      return '\n\n*تصاویر مرتبط: ${_escapeText(label)}*\n\n';
+      final query = attributes['query'];
+      if (terms.isEmpty && (query == null || query.trim().isEmpty)) return '';
+      final label = terms.isNotEmpty ? terms.join('، ') : query!;
+      return '\n\n*تصاویر مرتبط: ${label}*\n\n';
     });
 
     return value;
