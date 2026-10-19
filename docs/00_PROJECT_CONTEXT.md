@@ -1415,3 +1415,8 @@ The latest user-provided macOS trace shows provider submission failed before any
 ## 2026-10-19 — Rich response DIL normalization (validation pending)
 
 The Desktop rich-response renderer has a source-level normalization path for the observed raw-DIL recipe/checklist response: extract ingredient objects into readable Markdown, suppress known DIL state/loop syntax, normalize escaped newlines, and remove orphaned image dimension metadata. Regression tests were added. Tests/analyzer/formatting and real macOS rendering have not been run here. `AsyncImage query` still requires an image resolver to display a real image. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — CHAT response envelope fallback guard (validation pending)
+
+TaskExecutionViewer now fails closed when a response-only CHAT/QUESTION envelope exists but its final candidate is rejected as semantic-admission payload, instead of displaying a legacy execution result. Focused Flutter tests and macOS E2E remain pending. See `docs/history/VALIDATION_LOG.md`.
