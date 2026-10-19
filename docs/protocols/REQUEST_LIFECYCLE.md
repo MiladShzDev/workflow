@@ -109,3 +109,7 @@ All non-empty natural-language requests use Provider `semantic_admission` before
 - AMBIGUOUS or invalid semantic data must clarify or fail closed before side effects.
 
 An HTML/DIL/Markdown response is content, not filesystem intent. It must not create Workspace files unless an explicit user request is converted to a validated Action. Missing execution output is a bounded execution/capture failure, not a semantic-classification failure.
+
+## Response-only CHAT/QUESTION completion
+
+The ExecutionEngine may return outer status `response_completed` for a successful CHAT or QUESTION response. This is a provider-response lifecycle status, not an Action execution status. RequestStateManager accepts it as terminal `completed` only when the outer response is successful and its nested response contains successful non-empty text, an empty `actions` list, and `interaction_kind` equal to `chat` or `question`. The provider response payload is preserved for status retrieval. Any malformed payload or any proposed Action in this response-only envelope fails closed as `Invalid execution response`; it must not be routed to Action execution.
