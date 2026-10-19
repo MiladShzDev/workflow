@@ -2107,3 +2107,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Pinned direct `html` dependency to `0.15.6` rather than allowing recently published `0.15.7`, as a targeted compatibility mitigation for the `flutter_html` compile failure (commit `a059a34ebb31a98d6a26764c4e0d19cb0392b088`). This is a hypothesis pending local confirmation, not a verified resolution.
 - Next validation on macOS: run `flutter pub get` to regenerate and commit `desktop/pubspec.lock`; rerun both focused tests and `flutter analyze`. If `matches` persists, capture `flutter pub deps` and the resolved `html`, `csslib`, and `flutter_html` versions before further changes.
 - Validation status: FAIL on the reported revision; remediation source committed but NOT YET VALIDATED. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — DIL layout markup observed in live response; normalizer added (VALIDATION PENDING)
+
+- User retested rich rendering and reported that a Tesla response did not contain HTML/CSS, while a chocolate-cake response visibly exposed DIL-style markup: `<box flex="1" gap={1}>...`, Markdown bold, and a leading image-like descriptor with `124px`.
+- Source inspection confirmed the renderer handled Markdown and a small set of provider tags, but did not normalize known lowercase DIL layout wrappers such as `box`, `row`, `col`, `card`, `text`, and `title`. Those wrappers are not standard HTML and could survive Markdown parsing or be discarded without interpreting their intended layout.
+- Added a narrow adapter that strips only known presentation wrappers before Markdown conversion, preserving and formatting their textual children; icon component tags are omitted as presentation metadata. Standard HTML `blockquote` is deliberately preserved.
+- Added a regression test using the reported shape, asserting the `box` syntax disappears and the Markdown heading/text are retained. Test is NOT RUN by the assistant.
+- Commits: `318077d638dec00c759e6957d2fc379efba97c48`, regex correction `57985930780573a024ec070e4a9a828740570136`, test `ea82644c4f7c1499cbcdff7afb19148f2b0e8c18`, standard blockquote compatibility `5f1735da7f0ab96dd657f6ae0332adf166f4209e`.
+- Important limitation: the leading image-like descriptor and `124px` are not yet tied to a structured image component or source URL, so this change does not fabricate an image or reliably remove those tokens. Actual images still require a valid source URL / typed image contract. Run focused tests, analyzer, and macOS E2E locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
