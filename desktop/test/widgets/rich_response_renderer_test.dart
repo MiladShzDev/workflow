@@ -84,10 +84,10 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: RichResponseRenderer(
-              content: 'hůe ælaï mixing flour cocoa sugar\\n'
-                  '<box flex="1" gap={1}>\\n'
-                  '**آماده كردن مواد خشك ١٠**\\n'
-                  '.آرد، پودر كاكائو، شكر، بيكينكيودر و نمك را در يك كاسه مخلوط و الك كنيد\\n'
+              content: 'hůe ælaï mixing flour cocoa sugar\n'
+                  '<box flex="1" gap={1}>\n'
+                  '**آماده كردن مواد خشك ١٠**\n'
+                  '.آرد، پودر كاكائو، شكر، بيكينكيودر و نمك را در يك كاسه مخلوط و الك كنيد\n'
                   '</box>',
             ),
           ),
