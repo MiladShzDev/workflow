@@ -1344,3 +1344,7 @@ TaskRunner reserves a project synchronously before queueing Resume Build and rej
 ## 2026-10-19 — Backend restart recovery follow-up (IMPLEMENTED; VALIDATION PENDING)
 
 Bootstrap lifecycle checkpoints now use a file-backed store at backend/data/project_lifecycle_checkpoints.json instead of the in-memory store. Focused regression tests were added for reading a BUILDING checkpoint after store recreation and for explicitly resuming projects left in building or verifying. Tests have not been run in this environment. The existing startup recovery marks interrupted queued/running request records failed instead of replaying them. Per-project Resume Build duplicate protection is still in-process only; cross-process locking and actual task-level crash/replay recovery remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+## 2026-10-19 — Backend restart recovery focused tests passed (USER-REPORTED)
+
+The user reports 7/7 tests passing in test_project_lifecycle_persistence.py and 3/3 passing in test_task_runner_resume_guard.py from the backend virtual environment. This covers checkpoint read-after-store-recreation and explicit resume from building/verifying in focused unit tests, along with the in-process duplicate-request guard. These are not proof of a real process crash/restart during an active build or cross-process locking. Phase 25.7 remains OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
