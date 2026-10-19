@@ -1406,3 +1406,7 @@ User-local test output found an Object-key typing error in `RichResponseRenderer
 ## 2026-10-19 — DIL layout response normalization (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 A user-reported live answer exposed custom DIL wrappers such as `<box flex="1" gap={1}>` despite the rich renderer. The renderer now removes a narrow allowlist of known presentation wrappers before Markdown conversion, preserving their children, and omits icon metadata tags. Regression coverage was added using the reported response shape. This does not resolve image-search query components into real images or identify orphan image-description/dimension text. Local tests, analyzer and macOS E2E are still required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT composer diagnostics (IMPLEMENTED; LOCAL RETEST PENDING)
+
+The latest user-provided macOS trace shows provider submission failed before any conversation SSE was captured: no usable send target, no form, and empty response after timeout. The bridge now records privacy-safe composer state and geometry, input length and requested-text match as a boolean, disabled candidate count, form metadata, and page visibility/focus. This is diagnostic-only; no send-safety checks are bypassed. Source commit: 9a403347c3768d171c8c88bd4b9cf613bd38182d. User-local macOS retest is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
