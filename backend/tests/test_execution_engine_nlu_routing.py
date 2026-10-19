@@ -158,6 +158,9 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
                 },
             }
         )
+        engine.bridge.execute = AsyncMock(
+            side_effect=AssertionError("response-only intent must not enter execution")
+        )
         resolved = NaturalLanguageIntent(
             kind="ambiguous",
             language="en",
@@ -190,7 +193,6 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             "request-pre-resolved",
             interaction_kind="chat",
         )
-        engine.bridge.execute = AsyncMock()
         engine.bridge.execute.assert_not_awaited()
 
     async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
