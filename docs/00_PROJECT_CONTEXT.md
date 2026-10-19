@@ -1,3 +1,7 @@
+## 2026-10-19 — Fail closed on malformed semantic payloads in CHAT result display (IMPLEMENTED; VALIDATION PENDING)
+
+The latest user retest showed partially escaped semantic admission fields leaking into the Result UI. TaskExecutionViewer now rejects malformed/truncated internal semantic payloads based on distinctive schema keys, avoids choosing a nested response if it is also semantic data, and normalizes observed transport-escaped newline/space entities. Regression tests were added for both cases. Assistant-run tests and live macOS E2E are not available in this change session; the source fix is provisional pending local validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Detect generic ChatGPT Stop control during sequential CHAT submission (IMPLEMENTED; E2E RETEST PENDING)
 
 - Latest local macOS trace: `flutter test test/screens/task_execution_viewer_test.dart` reported `+11: All tests passed` (so the focused widget test did not fail). The live E2E did fail: semantic admission succeeded, but the following CHAT request emitted no conversation request (`request_count: 0`, `latest_sse_length: 0`) and ended with `CHATGPT SEND NOT CONFIRMED`.
