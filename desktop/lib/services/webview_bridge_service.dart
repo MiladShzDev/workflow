@@ -2950,6 +2950,8 @@ JSON.stringify({
   }) {
     dynamic decoded;
     var jsonParseable = false;
+    int? jsonErrorOffset;
+    String? jsonErrorCategory;
     String? jsonType;
     List<String>? keys;
     try {
@@ -2971,13 +2973,24 @@ JSON.stringify({
       if (decoded is Map) {
         keys = decoded.keys.map((key) => key.toString()).toList()..sort();
       }
+    } on FormatException catch (error) {
+      // Keep diagnostics structural: never include source text or exception text.
+      jsonErrorOffset = error.offset;
+      jsonErrorCategory = 'format_exception';
     } catch (_) {
-      // Never include provider response contents in diagnostics.
+      jsonErrorCategory = 'non_format_exception';
     }
     final normalizedPlanningJson =
         extractChatGPTPlanningJsonFromText(response);
+    final trimmedResponse = response.trimLeft();
     return 'CHATGPT PLANNING CANDIDATE DIAGNOSTICS ${jsonEncode({
       'response_bytes': utf8.encode(response).length,
+      'json_error_category': jsonErrorCategory,
+      'json_error_offset': jsonErrorOffset,
+      'first_non_whitespace_code_unit':
+          trimmedResponse.isEmpty ? null : trimmedResponse.codeUnitAt(0),
+      'opening_brace_count': '{'.allMatches(response).length,
+      'closing_brace_count': '}'.allMatches(response).length,
       'stream_complete': streamComplete,
       'network_acceptable': networkAcceptable,
       'json_parseable': jsonParseable,
