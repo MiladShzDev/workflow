@@ -1,3 +1,10 @@
+## 2026-10-19 — Planning JSON failure diagnostics (IMPLEMENTED; TESTS NOT RUN)
+
+- Added privacy-safe structural fields to `inspectChatGPTPlanningCandidate`: JSON parse failure category and offset, first non-whitespace code unit, and opening/closing brace counts. Raw provider text and exception messages remain excluded.
+- Extended the incomplete-JSON regression test to assert the new diagnostics and preserve the no-secret-content assertion.
+- Commits on default branch `main`: implementation `734a44a85bde326b20128b3d24fc08ae9cdc320b`; test `7694fd4bf37d803b0bd76985518529740307e9ae`.
+- Validation status: Flutter tests were not run in this environment. This instrumentation is intended to identify the malformed response shape in the next macOS Desktop trace; it does not fix or prove the root cause of SSE reconstruction. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; NOT VALIDATED)
 
 - User-provided `log.txt` records 76 valid JSON SSE data events, `capture_complete=true`, `terminal_marker_seen=true`, a reconstructed response of 13,827 bytes, `json_parseable=false`, `planning_envelope_extracted=false`, and backend `invalid_json` on both planning attempts. Workspace scan showed no persisted plan.
