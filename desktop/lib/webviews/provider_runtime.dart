@@ -88,18 +88,15 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
           ..._providers.map((provider) {
             final id = provider['id'] as String;
             final endpoint = provider['endpoint'] as String;
-            return Positioned(
-              left: 0,
-              top: 0,
+            // Hidden provider pages still need the actual app viewport.
+            // A 1x1 platform-view constraint breaks WebKit layout and causes
+            // composer detection to fail before a request reaches the provider.
+            return Positioned.fill(
               child: IgnorePointer(
-                child: SizedBox(
-                  width: 1,
-                  height: 1,
-                  child: manager.buildView(
-                    id,
-                    endpoint,
-                    hidden: true,
-                  ),
+                child: manager.buildView(
+                  id,
+                  endpoint,
+                  hidden: true,
                 ),
               ),
             );
