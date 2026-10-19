@@ -1,3 +1,9 @@
+## 2026-10-19 — Project admission rollback hardening (IMPLEMENTED; VALIDATION PENDING)
+
+The project admission boundary now wraps bootstrap and control-plane materialization in one guarded flow, so unsuccessful bootstrap results and thrown bootstrap errors enter compensation rather than bypassing rollback. For a newly admitted project, compensation restores the prior Project metadata snapshot and removes a Workspace created during the failed attempt. Existing durable control-plane plans are not deleted by this compensation path. This is source-reviewed only; tests and real Desktop/provider E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Project admission wiring (validation pending)
 
 Validated provider Project plans are now wired to a dedicated admission boundary that bootstraps the Project Workspace and materializes the durable control-plane plan before returning `planning_review_required`. The provider route does not queue Project planning to the ordinary execution worker. CHAT/QUESTION and ordinary Task routing remain on the upstream semantic admission path; provider output is not direct Action authority.
