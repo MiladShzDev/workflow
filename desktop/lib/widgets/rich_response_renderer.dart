@@ -171,7 +171,7 @@ class RichResponseRenderer extends StatelessWidget {
 
     final attributes = <String, String>{};
     for (final entry in node.attributes.entries) {
-      final name = entry.key.toLowerCase();
+      final name = entry.key.toString().toLowerCase();
       final value = entry.value.trim();
       if (name == 'href' && tag == 'a' && _isSafeLink(value)) {
         attributes[name] = value;
