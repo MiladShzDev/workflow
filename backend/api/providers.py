@@ -9,7 +9,6 @@ from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
-from agent.domain.intelligence import IntelligenceDecisionKind
 
 
 _logger = logging.getLogger(__name__)
