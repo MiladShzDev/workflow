@@ -9,8 +9,8 @@ from agent.task_runner import TaskRunner
 
 
 class _Materializer:
-    def __init__(self):
-        self.status = "planning_review_required"
+    def __init__(self, status="planning_review_required"):
+        self.status = status
 
     def lifecycle_status(self, project_id):
         return self.status
@@ -86,6 +86,34 @@ class TaskRunnerResumeGuardTests(unittest.IsolatedAsyncioTestCase):
         execution.release.set()
         await asyncio.gather(*tuple(runner._background_runs))
         self.assertNotIn("project-test", runner._project_resume_pending)
+
+    async def test_interrupted_building_and_verifying_states_can_be_resumed(self):
+        for interrupted_status in ("building", "verifying"):
+            with self.subTest(status=interrupted_status):
+                execution = _ExecutionApplication()
+                runner = TaskRunner(
+                    workspace_manager=None,
+                    orchestrator=None,
+                    planner=None,
+                    request_worker=None,
+                    context=None,
+                    request_manager=RequestStateManager(),
+                    project_execution_application=execution,
+                    project_control_plane_materializer=_Materializer(
+                        status=interrupted_status
+                    ),
+                )
+
+                result = runner.resume_project("project-test")
+                self.assertTrue(result["success"])
+                self.assertEqual(result["status"], "queued")
+                await asyncio.gather(*tuple(runner._background_runs))
+
+                state = runner.request_manager.get(result["id"])
+                self.assertEqual(state["status"], "completed")
+                self.assertEqual(execution.calls, 1)
+                self.assertEqual(runner.project_control_plane_materializer.status, "completed")
+                self.assertNotIn("project-test", runner._project_resume_pending)
 
     async def test_reservation_is_released_after_worker_failure(self):
         execution = _ExecutionApplication(fail=True)
