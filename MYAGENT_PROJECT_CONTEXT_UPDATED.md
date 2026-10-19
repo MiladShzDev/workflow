@@ -1,3 +1,9 @@
+## 2026-10-19 — Planning response diagnostics follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- On `main`, added privacy-safe JSON failure diagnostics (parse offset/category, first non-whitespace code unit, brace counts) to planning candidate inspection and extended the incomplete-JSON regression test.
+- Commits: `734a44a85bde326b20128b3d24fc08ae9cdc320b` (diagnostics), `7694fd4bf37d803b0bd76985518529740307e9ae` (test).
+- Flutter tests and macOS E2E were not run here. The next Desktop trace should include these structural fields; no raw provider response is logged. Root cause remains unproven and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; VALIDATION PENDING)
 
 - Latest user-provided Desktop trace captured 76 valid JSON SSE events and a terminal marker, but the reconstructed 13,827-byte planning response was not parseable JSON; backend rejected both normalization attempts as `invalid_json`, and no Workspace plan was persisted.
