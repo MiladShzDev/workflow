@@ -835,6 +835,10 @@ void main() {
     expect(diagnostics, contains('"stream_complete":false'));
     expect(diagnostics, contains('"network_acceptable":false'));
     expect(diagnostics, contains('"json_parseable":false'));
+    expect(diagnostics, contains('"json_error_category":"format_exception"'));
+    expect(diagnostics, contains('"json_error_offset":'));
+    expect(diagnostics, contains('"opening_brace_count":1'));
+    expect(diagnostics, contains('"closing_brace_count":0'));
     expect(diagnostics, isNot(contains('secret-plan')));
   });
 
