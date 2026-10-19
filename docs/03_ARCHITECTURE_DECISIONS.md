@@ -9,7 +9,7 @@ Provider response text remains the preserved source payload, but Desktop must no
 
 - Provider output is untrusted display data; it does not become an execution instruction.
 - Convert Markdown to HTML, then rebuild only an explicit HTML element/attribute allowlist before rendering.
-- Drop scripts, stylesheets, embedded active content, SVG/MathML, event-handler attributes, arbitrary CSS, and unsupported attributes. Only HTTP(S) image URLs and HTTP(S)/mailto links are retained.
+- Drop scripts, stylesheets, embedded active content, SVG/MathML, event-handler attributes and unsupported attributes. Permit only a value-validated inline CSS subset (colors, font emphasis/size, alignment, line-height and whitespace); reject arbitrary CSS and URL-based styles. Only HTTP(S) image URLs and HTTP(S)/mailto links are retained.
 - External links open through the operating system URL handler.
 - Plain-text responses retain the existing selectable-text path.
 - Internal component tags such as `Entity` should preserve their visible label. Citation refs without resolvable source metadata are omitted rather than fabricated. Image-search queries are not image URLs and must never be converted into invented URLs; show a readable fallback until a real image source is available.
