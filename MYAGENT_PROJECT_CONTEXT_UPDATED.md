@@ -1,3 +1,7 @@
+## 2026-10-19 — macOS hidden WebView zero-viewport follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The user retested the prior full-size hidden-WebView change and supplied evidence that CHAT still failed at `input_not_found`: `innerWidth=0`, `innerHeight=0`, `document.visibilityState=hidden`, and a zero-width composer candidate 80,522 px tall. This disproves acceptance of the previous correction. A new hypothesis-driven change removes `Opacity(0)` and paints full-size, pointer-ignored provider views behind the app's visible child, which is painted last. `AIWebView` no longer applies opacity in its hidden branch either. Commits: `4a83589c69e931b81f9edeb60047ae62368848fe`, `4a21b421631cb1cc2d5313b8445815050e4f11c0`. No tests or live E2E were run by the assistant. Validate real WebKit viewport/composer and response before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Hidden ChatGPT WebView viewport correction (IMPLEMENTED; VALIDATION PENDING)
 
 - Root cause from real Desktop diagnostics: ProviderRuntime wrapped hidden provider WebViews in a 1x1 SizedBox; WebKit consequently reported a 1x1 viewport and ChatGPT's composer had zero width / extreme height. The task was rejected as `input_not_found` before provider submission.
