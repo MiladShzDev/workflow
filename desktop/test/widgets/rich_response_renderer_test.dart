@@ -77,6 +77,33 @@ void main() {
     expect(rendered.data, contains('Tesla Roadster interior'));
   });
 
+  testWidgets('normalizes DIL layout wrappers and renders their Markdown',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RichResponseRenderer(
+              content: 'hůe ælaï mixing flour cocoa sugar\\n'
+                  '<box flex="1" gap={1}>\\n'
+                  '**آماده كردن مواد خشك ١٠**\\n'
+                  '.آرد، پودر كاكائو، شكر، بيكينكيودر و نمك را در يك كاسه مخلوط و الك كنيد\\n'
+                  '</box>',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, isNot(contains('<box')));
+    expect(rendered.data, isNot(contains('</box>')));
+    expect(rendered.data, contains('<strong>آماده كردن مواد خشك ١٠</strong>'));
+    expect(rendered.data, contains('آرد، پودر كاكائو'));
+  });
+
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
