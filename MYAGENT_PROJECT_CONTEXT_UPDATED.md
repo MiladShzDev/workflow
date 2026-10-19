@@ -3167,3 +3167,8 @@ Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/
 ## 2026-10-19 — Resume Build interrupted-state recovery (implemented; validation pending)
 
 Resume Build can re-enter execution from persisted `building` or `verifying` lifecycle states after interruption, using the existing durable execution recovery path. The `verifying → building` lifecycle transition is now allowed. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — Resume Build duplicate-request guard (implemented; validation pending)
+
+Duplicate Resume Build requests for the same project are rejected while an in-process worker is queued or running. The guard is not distributed across multiple backend processes. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
