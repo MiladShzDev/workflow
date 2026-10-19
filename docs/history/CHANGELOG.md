@@ -1856,3 +1856,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Audited the generic provider request caller and recorded that `ApplicationIntentIntegrationBoundary.evaluate_async` is not invoked by the inspected `send_prompt → RequestWorker.submit → ExecutionEngine.execute` path. No runtime behavior was changed; the next implementation batch must explicitly integrate ordered semantic admission and response-only CHAT/QUESTION handling, with regressions for TASK and PROJECT invariants.
 - Validation evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`. Source inspection only; no tests were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Resume Build interrupted-state recovery (validation pending)
+
+- Permit explicit Resume Build from durable `building` and `verifying` states after interruption; permit lifecycle transition `verifying → building` to re-enter persisted execution recovery.
+- Tests have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
