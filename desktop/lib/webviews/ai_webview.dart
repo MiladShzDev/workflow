@@ -238,15 +238,10 @@ class _AIWebViewState extends State<AIWebView> {
     );
 
     if (widget.hidden) {
-      // Keep the provider page visually hidden without constraining its native
-      // viewport to 1x1. WebKit uses the platform-view bounds to lay out the
-      // page; a 1x1 view can leave ChatGPT's composer with a zero-width rect.
-      return IgnorePointer(
-        child: Opacity(
-          opacity: 0,
-          child: webView,
-        ),
-      );
+      // ProviderRuntime paints this full-size native view behind the actual
+      // app UI. Do not use Opacity(0): on macOS that can make WebKit report a
+      // zero-sized viewport and prevent composer layout.
+      return IgnorePointer(child: webView);
     }
 
     return webView;
