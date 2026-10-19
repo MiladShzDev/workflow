@@ -304,5 +304,94 @@ class RequestStateResponseContractTests(unittest.TestCase):
             )
 
 
+    def test_response_completed_chat_text_is_accepted_without_actions(self):
+        manager = RequestStateManager()
+        request_id = "request-state-chat-response-completed"
+        self._create_running_request(manager, request_id)
+        response = {
+            "success": True,
+            "status": "response_completed",
+            "provider": "chatgpt",
+            "response": {
+                "success": True,
+                "provider": "chatgpt",
+                "request_id": request_id,
+                "result": "سلام، پاسخ در یک جمله.",
+                "actions": [],
+                "interaction_kind": "chat",
+            },
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["response"], response)
+        self.assertEqual(state["response"]["response"]["actions"], [])
+
+    def test_response_completed_question_text_is_accepted_without_actions(self):
+        manager = RequestStateManager()
+        request_id = "request-state-question-response-completed"
+        self._create_running_request(manager, request_id)
+        response = {
+            "success": True,
+            "status": "response_completed",
+            "response": {
+                "success": True,
+                "result": "The answer is 42.",
+                "actions": [],
+                "interaction_kind": "question",
+            },
+        }
+
+        self.assertTrue(manager.set_response(request_id, response))
+        self.assertEqual(manager.get(request_id)["status"], "completed")
+
+    def test_response_completed_rejects_malformed_or_action_bearing_payload(self):
+        invalid_payloads = [
+            {
+                "success": True,
+                "status": "response_completed",
+                "response": {
+                    "success": True,
+                    "result": "Looks fine but has no action contract",
+                    "actions": [{"name": "write_file"}],
+                    "interaction_kind": "chat",
+                },
+            },
+            {
+                "success": True,
+                "status": "response_completed",
+                "response": {
+                    "success": True,
+                    "result": " ",
+                    "actions": [],
+                    "interaction_kind": "chat",
+                },
+            },
+            {
+                "success": False,
+                "status": "response_completed",
+                "response": {
+                    "success": True,
+                    "result": "Not accepted",
+                    "actions": [],
+                    "interaction_kind": "question",
+                },
+            },
+        ]
+        for index, response in enumerate(invalid_payloads):
+            with self.subTest(index=index):
+                manager = RequestStateManager()
+                request_id = f"request-state-invalid-response-completed-{index}"
+                self._create_running_request(manager, request_id)
+
+                self.assertTrue(manager.set_response(request_id, response))
+                state = manager.get(request_id)
+                self.assertEqual(state["status"], "failed")
+                self.assertEqual(
+                    state["response"]["reason"],
+                    "Invalid execution response",
+                )
+
 if __name__ == "__main__":
     unittest.main()
