@@ -54,3 +54,12 @@ For registered text formats, production execution verifies Workspace read-back a
 **Implementation status: PARTIAL / NOT VALIDATED.** This post-mutation read-back check does not make publication transactional: if read-back fails, the Workspace mutation may already exist. `ArtifactManager.register` is now the shared format-validation authority: direct `ProjectLifecycleComposer.register_artifact` calls inherit registered text-format validation and fail closed for unsupported binary registration. The production provider-task path is still not automatically connected to ArtifactManager registration after its verified read-back. The generic-composition `TaskOutputContractExecutor` now requires the same `FileSystemManager` instance as the canonical `ActionExecutor` for registered text formats, validates candidate content before mutation, and verifies exact content/byte-size/SHA-256/format after Action success. This generic path still has no transaction-safe rollback or ArtifactManager registration after read-back. Binary artifact production is not supported by this text-only production path. Do not treat registered format validation as a claim that arbitrary formats can be produced.
 
 Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+
+## Provider-First Semantic Request Admission (2026-10-19)
+
+The canonical contract is `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`. Natural-language requests must enter provider-backed `semantic_admission` before routing; local keyword/regex rules are not authoritative intent classifiers. The existing two-stage lifecycle remains: Stage A returns canonical internal intent; Stage B returns the user-facing answer or execution output. Stage A never answers the user or executes an Action.
+
+CHAT/QUESTION execution may return ordinary text or supported rich content and must not be rejected solely because it is not JSON Action data. Response extraction and Action extraction are separate contracts. Any Workspace mutation remains subject to `ActionProtocol → ActionValidator → ActionExecutor`; raw HTML/DIL/provider text is never an implicit write request. PROJECT must persist its plan and stop until explicit Resume Build.
+
+Implementation status: contract and focused regression tests added on `main`; local validation not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
