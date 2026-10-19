@@ -1,3 +1,13 @@
+## 2026-10-19 — Durable Project admission wiring (IMPLEMENTED; VALIDATION NOT RUN)
+
+- Added `ProjectCreationAdmissionBoundary` to connect a validated provider project plan to the existing project bootstrap and `ProjectControlPlaneMaterializer` boundaries.
+- `POST /api/v1/providers/{provider}/send` now returns `planning_review_required` only after the plan has been materialized; it does not submit the Project plan to `RequestWorker`. Admission/materialization errors fail closed and return `project_creation_failed`.
+- Added API regression tests for successful review-pause admission and fail-closed persistence errors.
+- Commits: service `00f0fd0fe00edba6002ce53e5a746ebae2e10980`; container wiring `408492eb28e10e56c7d0577db7acea53dabb9efe`; provider route `d7422595e6ddc6708e0cbfca32777b233852c412`; API tests `b5337b18e8fa7713eb842d061ec605b2157342ca`.
+- Validation performed by assistant: source inspection only. Backend tests, compile checks, format/lint, Flutter tests, and real macOS Desktop E2E were NOT RUN. Durable persistence, rollback behavior, and explicit Resume Build still require local integration validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Separate response-only capture validation from Action validation (IMPLEMENTED; VALIDATION PENDING)
 
 - Added `isAcceptableResponseOnlyInteraction` for `chat` and `question` capture. It validates basic response quality (non-empty, not an internal prompt echo, not a transient provider state) without requiring an Action envelope.
