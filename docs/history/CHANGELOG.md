@@ -1946,3 +1946,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Fixed DOM attribute-key normalization using `toString().toLowerCase()` (commit `dc94dd1964a56f7d24d87b5d4b3287c67175da6d`).
 - Pinned `html` to `0.15.6` to avoid resolving `0.15.7` while investigating a `flutter_html 3.0.0` missing-`matches` compile error (commit `a059a34ebb31a98d6a26764c4e0d19cb0392b088`). The dependency pin is a mitigation hypothesis; tests must confirm it.
 - User-provided tests failed at compile time before the fix; rerun `flutter pub get`, focused tests and analyzer. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Normalize DIL layout wrappers in provider responses (VALIDATION PENDING)
+
+- Normalize known lowercase DIL layout wrappers before Markdown parsing, preserving their text children so headings/emphasis render instead of exposing tags such as `<box flex="1" gap={1}>`.
+- Added regression coverage based on the user-reported chocolate-cake response. Standard HTML blockquotes remain untouched.
+- The source change and test are committed, but local Flutter tests/analyzer and live macOS verification have not yet been run. Unresolved image-like text still needs a typed image source contract. Phase 25.7 remains OPEN / NOT ACCEPTED.
