@@ -1,3 +1,26 @@
+# Provider-First Semantic Request Architecture (2026-10-19)
+
+The detailed protocol is `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`; see ADR-050 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+
+```text
+User → Flutter Desktop UI → WebView Provider UI → Flutter Bridge
+     → FastAPI / RequestWorker → Provider Semantic Admission
+     → Semantic Canonicalizer + Policy Validation → Intent Router
+        ├─ CHAT / QUESTION → Provider Execution → Response Parser → User
+        ├─ TASK → ActionProtocol → ActionValidator → ActionExecutor → Workspace
+        ├─ PROJECT → Provider Planner → durable plan → approval pause
+        │           → explicit Resume Build → task execution
+        └─ AMBIGUOUS / invalid → clarify or fail closed
+```
+
+Provider is the natural-language intent interpreter, not the authority to mutate Workspace. Deterministic code remains responsible for request identity/lifecycle, schema validation, allowlists, policy, authorization, Action validation, execution, persistence and recovery. Semantic response parsing and user-facing response parsing are distinct. CHAT/QUESTION answers can be ordinary text; they are not forced into the Action JSON contract. Raw rich content cannot implicitly become a filesystem operation.
+
+The provided architecture image's durable Workspace/project planning, phase/task/dependency structure, pause-before-build, Resume Build, specialized Provider routing, and separation of project source from control-plane metadata remain intact. Provider-first admission is inserted before routing, not in place of the existing Local Agent safety boundary.
+
+Implementation status: contract and focused tests committed; local tests and real macOS Desktop E2E have not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-17 — ADR-049 capability matrix baseline
 
 The current support target spans Linux, Windows, macOS and arbitrary filesystem/deployment configurations, while direct external Workspace editing remains permitted. Since the repository has no per-environment evidence proving atomic digest-conditioned replacement against competing writers, all OS/storage classes remain unverified and disabled for existing-target CAS by default. Unknown targets return `UNSUPPORTED_ATOMIC_CAS`; new-file no-replace is a separate capability. This table is a conservative enablement status, not a claim that every environment is inherently incapable. See ADR-049 and Issue #311.
