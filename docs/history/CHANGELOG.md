@@ -1924,3 +1924,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Added composer-form button metadata to privacy-safe diagnostics; prompt and response content are not logged.
 - Moved the conversation-request baseline snapshot before native form submission to avoid missing a synchronously initiated request.
 - Commit: `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd`. Local validation and real macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Confirmed ChatGPT macOS CHAT submission and response capture
+
+- User-reported focused Flutter bridge tests (17) and TaskExecutionViewer widget tests (11) passed on the tested local revision.
+- A real macOS CHAT retest returned the expected Persian one-sentence answer. The trace shows semantic admission accepted CHAT with zero operations, a completed network response capture (`sseLength=6876`, extracted=true, 81 response bytes), and backend `POST /send` HTTP 200.
+- The prior repeated stream-wait diagnostics were followed by successful capture; the app's foreground warning did not prevent the request from completing. Evidence is user-reported, not assistant-run. Phase 25.7 remains OPEN / NOT ACCEPTED pending full phase acceptance criteria.
