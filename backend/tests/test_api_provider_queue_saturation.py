@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -22,9 +24,28 @@ class ProviderApiQueueSaturationTest(unittest.TestCase):
         self.request_manager = RequestStateManager()
         providers_api.request_manager = self.request_manager
         providers_api.request_worker = RejectingRequestWorker()
+        self.admission_patch = patch.object(
+            providers_api.container,
+            "application_intent_integration",
+            SimpleNamespace(
+                evaluate_async=AsyncMock(
+                    return_value=SimpleNamespace(
+                        handled=False,
+                        decision=None,
+                        provider_plan=None,
+                        plan=None,
+                        execution_intent=None,
+                        resolved_intent=None,
+                        kind="TASK",
+                    )
+                )
+            ),
+        )
+        self.admission_patch.start()
         self.client = TestClient(app)
 
     def tearDown(self):
+        self.admission_patch.stop()
         providers_api.request_manager = self.original_request_manager
         providers_api.request_worker = self.original_request_worker
 
