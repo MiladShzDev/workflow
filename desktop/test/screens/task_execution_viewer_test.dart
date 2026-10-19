@@ -132,6 +132,56 @@ void main() {
   });
 
 
+  testWidgets('renders response-only CHAT text from the task response envelope',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-chat-response',
+              'task': 'سلام، با یک جمله پاسخ بده.',
+              'status': 'completed',
+              'data': {
+                'success': true,
+                'status': 'response_completed',
+                'response': {
+                  'success': true,
+                  'result': 'سلام! در یک جمله پاسخ می‌دهم.',
+                  'actions': [],
+                  'interaction_kind': 'chat',
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('completed'), findsOneWidget);
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text('سلام! در یک جمله پاسخ می‌دهم.'), findsOneWidget);
+    expect(find.text('No actions'), findsOneWidget);
+  });
+
   testWidgets('does not expose the internal NLU prompt as a task result',
       (tester) async {
     MetricsService.setHttpClient(_FakeHttpClient([
