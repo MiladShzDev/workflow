@@ -5,6 +5,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('only declared provider interaction kinds are accepted', () {
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('semantic_admission'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('planning'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('execution'),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('chat'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('question'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isSupportedInteractionKind('unknown'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('semantic_admission'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('planning'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('execution'),
+      isTrue,
+    );
+  });
+
   test('planning responses cannot be accepted from DOM or body-delta fallback', () {
     expect(
       WebViewBridgeService.shouldUseChatGPTResponseFallback('planning'),
