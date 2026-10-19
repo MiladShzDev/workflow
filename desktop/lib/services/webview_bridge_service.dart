@@ -696,7 +696,7 @@ class WebViewBridgeService {
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
   const records = probe && Array.isArray(probe.records) ? probe.records : [];
-  const startedAt = \${observationStartedAt.millisecondsSinceEpoch};
+  const startedAt = ${observationStartedAt.millisecondsSinceEpoch};
   const requests = records.filter((entry) =>
     Number(entry.at || 0) >= startedAt &&
     String(entry.url || '').includes('/backend-api/f/conversation') &&
@@ -722,7 +722,7 @@ class WebViewBridgeService {
           } catch (error) {
             debugPrint(
               'CHATGPT SEND CONFIRMATION CHECK FAILED '
-              'request=$requestId error=\${error.runtimeType}',
+              'request=$requestId error=${error.runtimeType}',
             );
           }
         }
