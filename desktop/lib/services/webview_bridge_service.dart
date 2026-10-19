@@ -399,11 +399,17 @@ class WebViewBridgeService {
     };
 
     const isProviderGenerating = () => {
+      // ChatGPT currently exposes the active generation control as a button
+      // labelled simply "Stop" in some UI variants (including the observed
+      // macOS WebKit trace). Recognize test IDs and generic accessible labels
+      // so the semantic-admission turn is never interrupted by the CHAT send.
       const selectors = [
-        'button[data-testid="stop-button"]',
-        'button[data-testid="stop-generating-button"]',
+        'button[data-testid*="stop" i]',
+        'button[aria-label="Stop" i]',
+        'button[title="Stop" i]',
         'button[aria-label*="Stop generating" i]',
-        'button[aria-label*="Stop streaming" i]'
+        'button[aria-label*="Stop streaming" i]',
+        'button[aria-label*="Stop" i]'
       ];
       return selectors.some((selector) =>
         Array.from(document.querySelectorAll(selector)).some(isUsable)
