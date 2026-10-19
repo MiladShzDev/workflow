@@ -1950,3 +1950,13 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Test commit: `b10d16451cb4df4320db8b866b363013448a5a80`.
 - The test file was re-fetched from `main` after commit. Tests have not been executed here; run from `backend/`: `python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v`.
 - These tests cover the in-process pending reservation only, not cross-process locking or durable restart recovery. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Focused Resume Build guard tests passed locally
+
+- User ran from `backend/`: `python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v`.
+- Reported result: 2 tests passed, 0 failures/errors, runtime 0.017s:
+  - `test_reservation_is_released_after_worker_failure`
+  - `test_second_resume_is_rejected_while_first_is_running`
+- Evidence is the test output provided by the user in conversation; the assistant did not execute these tests independently.
+- Scope remains limited to in-process duplicate reservation and reservation release on worker failure. Cross-process locking and durable restart recovery remain unvalidated. Phase 25.7 remains OPEN / NOT ACCEPTED.
