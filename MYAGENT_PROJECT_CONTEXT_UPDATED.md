@@ -3180,3 +3180,8 @@ The latest user-provided Desktop trace showed 10 send-button lookup attempts fol
 ## 2026-10-19 — ChatGPT composer detection follow-up (VALIDATION PENDING)
 
 The developer reports the focused Flutter bridge and conversation endpoint tests passed (17 and 1 tests respectively), but Desktop CHAT failed immediately with backend `input_not_found`. The bridge now uses ChatGPT-specific composer selectors and emits bounded diagnostic metadata if no visible composer is found. Commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`, source re-fetched and verified. Tests were not rerun after this latest commit; real Desktop E2E remains unaccepted. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT WebView composer still absent (DIAGNOSTICS PENDING)
+
+The latest user-provided Desktop trace shows that ChatGPT's expected composer selectors do not match an actual usable input. The sole contenteditable candidate has zero width and an implausible height (80,522 px), so it is correctly rejected as invisible. The request fails at `input_not_found` before provider submission. A diagnostic-only source update adds WebView visibility/focus/viewport and candidate computed-layout metadata while deliberately avoiding prompt or body-text logging. Source commit: `19dff21e5557356f6143cea12bf5628beea53078`. Local Flutter validation and Desktop retest remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
