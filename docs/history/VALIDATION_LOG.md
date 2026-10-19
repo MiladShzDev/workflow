@@ -1,3 +1,13 @@
+## 2026-10-19 — Correct three backend regression failures (FIX COMMITTED; RETEST PENDING)
+
+- Queue saturation tests now stub semantic admission as an admitted TASK so they isolate the queue-submission failure contract. Previously semantic admission could reject the test prompt before the rejecting worker was reached, making the test assert the wrong lifecycle path.
+- The pre-resolved CHAT routing regression now mocks and asserts the dedicated ProviderBridge.respond(..., interaction_kind="chat") path and checks the response-only envelope (status=response_completed, response.result). The previous assertion expected the execution-only envelope and did not match the response-only contract.
+- Commits: queue test isolation 49c7df0ea5ed8aecef669295ebd63979e686953a; response-only assertion update d95763e16bbe3e72ce0f5c3bfe38b6ac6cf72a99; stronger bridge non-execution assertion 370925cb8ee58f1c7566d9c13ace007ca5e66004.
+- These test-fixture/contract corrections are based on source inspection. The assistant has not run the Mac-local test suite. Required validation from backend/: python -m unittest discover -s tests -p 'test_api_provider_queue_saturation.py' -v; python -m unittest discover -s tests -p 'test_execution_engine_nlu_routing.py' -v; then python -m unittest discover -s tests -v, python -m compileall -q agent api core, and git diff --check.
+- Do not claim the three failures are resolved until the user-run commands pass. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Durable Project admission wiring (IMPLEMENTED; VALIDATION NOT RUN)
 
 - Added `ProjectCreationAdmissionBoundary` to connect a validated provider project plan to the existing project bootstrap and `ProjectControlPlaneMaterializer` boundaries.
