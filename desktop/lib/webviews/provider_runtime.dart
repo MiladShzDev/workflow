@@ -93,10 +93,13 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
             // composer detection to fail before a request reaches the provider.
             return Positioned.fill(
               child: IgnorePointer(
-                child: manager.buildView(
-                  id,
-                  endpoint,
-                  hidden: true,
+                child: Opacity(
+                  opacity: 0,
+                  child: manager.buildView(
+                    id,
+                    endpoint,
+                    hidden: true,
+                  ),
                 ),
               ),
             );
