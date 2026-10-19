@@ -1340,3 +1340,7 @@ Resume Build accepts persisted `building` and `verifying` lifecycle states so an
 ## 2026-10-19 — Resume Build duplicate-request guard (implemented; validation pending)
 
 TaskRunner reserves a project synchronously before queueing Resume Build and rejects duplicate requests while the worker is queued/running. Reservation cleanup occurs on queue failure and worker exit. This guard is in-process only. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-19 — Backend restart recovery follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+Bootstrap lifecycle checkpoints now use a file-backed store at backend/data/project_lifecycle_checkpoints.json instead of the in-memory store. Focused regression tests were added for reading a BUILDING checkpoint after store recreation and for explicitly resuming projects left in building or verifying. Tests have not been run in this environment. The existing startup recovery marks interrupted queued/running request records failed instead of replaying them. Per-project Resume Build duplicate protection is still in-process only; cross-process locking and actual task-level crash/replay recovery remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
