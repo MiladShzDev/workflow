@@ -227,6 +227,46 @@ class ExecutionEngine:
                 }
             provider = route["provider"]
 
+        intent_kind = getattr(semantic_intent, "phase25_kind", None)
+        intent_kind = getattr(intent_kind, "value", intent_kind)
+        if intent_kind in {"CHAT", "QUESTION"}:
+            self._logger.info(
+                "LIFECYCLE provider_response_only START request_id=%s provider=%s kind=%s",
+                request_id,
+                provider,
+                intent_kind,
+            )
+            response_result = await self.bridge.respond(
+                provider,
+                task,
+                request_id,
+                interaction_kind="chat" if intent_kind == "CHAT" else "question",
+            )
+            status = "response_completed" if response_result.get("success") is True else "failed"
+            context.update_task(
+                task_index,
+                "completed" if status == "response_completed" else "failed",
+                "provider response completed" if status == "response_completed" else "provider response failed",
+                response_result,
+                [],
+            )
+            await event_manager.publish({
+                "type": "response_result_ready",
+                "request_id": request_id,
+                "provider": provider,
+                "result": response_result,
+            })
+            return {
+                "success": response_result.get("success") is True,
+                "project": project_id,
+                "task": task,
+                "provider": provider,
+                "status": status,
+                "route": route,
+                "response": response_result,
+                "context": context.get_context(),
+            }
+
         self._logger.info(
             "LIFECYCLE provider_execution START request_id=%s provider=%s",
             request_id,
