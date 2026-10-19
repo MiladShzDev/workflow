@@ -67,6 +67,20 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["status"], "awaiting_plan_persistence")
         self.worker.submit.assert_not_awaited()
 
+    async def test_admission_exception_fails_closed(self):
+        self.integration.evaluate_async.side_effect = RuntimeError("resolver unavailable")
+
+        result = await providers.send_prompt("mock", providers.PromptRequest(prompt="hello"))
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(
+            result["reason"],
+            "Semantic admission failed; request was not queued",
+        )
+        self.worker.submit.assert_not_awaited()
+        self.assertIn(result["request_id"], self.request_manager.responses)
+
     async def test_admitted_intent_is_forwarded_to_worker(self):
         intent = object()
         self.integration.evaluate_async.return_value = SimpleNamespace(
