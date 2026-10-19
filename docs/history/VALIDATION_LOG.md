@@ -2123,3 +2123,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added a regression test using the reported shape, asserting the `box` syntax disappears and the Markdown heading/text are retained. Test is NOT RUN by the assistant.
 - Commits: `318077d638dec00c759e6957d2fc379efba97c48`, regex correction `57985930780573a024ec070e4a9a828740570136`, test `ea82644c4f7c1499cbcdff7afb19148f2b0e8c18`, standard blockquote compatibility `5f1735da7f0ab96dd657f6ae0332adf166f4209e`.
 - Important limitation: the leading image-like descriptor and `124px` are not yet tied to a structured image component or source URL, so this change does not fabricate an image or reliably remove those tokens. Actual images still require a valid source URL / typed image contract. Run focused tests, analyzer, and macOS E2E locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT composer submit diagnostics follow-up (IMPLEMENTED; LOCAL RETEST PENDING)
+
+- User-provided macOS E2E trace shows the follow-up CHAT interaction found no usable send target and no form, then timed out with no captured conversation SSE and an empty response. The two reported focused Flutter test suites passed; analyzer reported 40 lint/info issues and no error in the pasted output.
+- Added privacy-safe composer diagnostics to the existing send snapshot: whether requested text is present (boolean only), input length (not content), element geometry/focus/connectivity, disabled send-candidate count, form metadata, document visibility/focus, and viewport dimensions. No prompt or page body text is logged.
+- This is diagnostic instrumentation, not a claim that provider submission is fixed. It does not bypass disabled-state/visibility checks or mark an empty response successful.
+- Commit: 9a403347c3768d171c8c88bd4b9cf613bd38182d.
+- Validation: source change only; Flutter tests/analyzer and real macOS E2E have not been run by the assistant. Retest the same request and share the updated timeout diagnostics and send_snapshot fields. Phase 25.7 remains OPEN / NOT ACCEPTED.
