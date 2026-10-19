@@ -1757,3 +1757,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Corrected detection to explicitly recognize a top-level message event's `v.message`, while keeping generic metadata checks confined to known event/message envelope paths. Recursive traversal is now limited to explicit terminal patch paths, so historical context metadata cannot terminate the stream. Corrected SSE CRLF/LF line splitting as part of the same fix.
 - Commits: source `af5c396387926dda5cec8aab74109a09a2a8c6b2` (initial correction), `dda347235590ad40a95775905231ba751b22d468` (cleanup/framing correction).
 - The assistant has not run Flutter locally. The focused Flutter test and real Desktop E2E remain unvalidated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Reject unsupported Flutter Bridge interaction kinds (IMPLEMENTED; VALIDATION PENDING)
+
+- Added an explicit allowlist for the provider bridge interaction modes: `semantic_admission`, `planning`, and `execution`. Unknown modes now fail before controller lookup or provider submission with `unsupported_interaction_kind`, rather than silently flowing through generic response observation.
+- Added regression coverage that declared modes are accepted, unknown `chat`/`question` aliases are rejected until they have explicit contracts, and only `execution` emits the execution-completion event.
+- Commits: bridge guard `e54ec9b932f8c9577f419d6c896b2ef22d8f89d0`; regression test `7e38b5e5aca798861f702d0311d7b7165320f9e4`.
+- Tests were not run in this environment. Run `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` from `desktop/`, then verify all callers pass an explicit supported interaction kind. Phase 25.7 remains OPEN / NOT ACCEPTED.
