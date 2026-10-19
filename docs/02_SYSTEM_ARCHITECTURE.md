@@ -1,3 +1,11 @@
+## Durable Project admission path (implementation status: validation pending)
+
+The system-level request path remains unchanged: user request → provider-backed semantic classification → deterministic validation/routing → controlled execution boundary. Provider output is untrusted proposal data and cannot itself authorize an Action.
+
+For a validated PROJECT plan, `ProjectCreationAdmissionBoundary` now connects the planning result to the existing `ProjectMissionInitializationBoundary` / bootstrap integration and `ProjectControlPlaneMaterializer`. The provider send route returns `planning_review_required` only after this admission path completes. It does not queue the plan to the ordinary `RequestWorker`, and this boundary does not execute Tasks. Execution remains gated behind the explicit Project `Resume Build` flow and the canonical ActionProtocol → ActionValidator → ActionExecutor path.
+
+This implementation has source-level review only. Tests, rollback fault injection, full backend validation, and real macOS Desktop E2E have not yet run; therefore this describes the intended code path, not accepted end-to-end behavior.
+
 ## 2026-10-19 — Project-creation architecture conformance audit
 
 ### Canonical Project Creation lifecycle (the supplied `architecture.png`)
