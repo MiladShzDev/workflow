@@ -1821,3 +1821,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Added backend regression tests for text-only output, rejection of the execution interaction kind, and empty-response rejection.
 - Commits: implementation `59b806fd94783eccaa1ce266a53b60b2d62722a6`; tests `2edaa020ea86f8e196a2cd823c042d073633f30c`.
 - This is a bounded bridge primitive only: the generic request route is not yet wired through semantic admission or this method, and provider-adapter envelope compatibility still requires integration tests. Tests were authored but not executed in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ExecutionEngine response-only dispatch (IMPLEMENTED; CALLER WIRING PENDING)
+
+- Added an early dispatch in `ExecutionEngine.execute` for an admitted semantic object whose `phase25_kind` is `CHAT` or `QUESTION`. It calls the dedicated `ProviderBridge.respond` path, records a completed/failed task outcome, emits `response_result_ready`, and returns a response envelope without entering ActionProtocol/action execution.
+- This branch is intentionally driven only by an explicit semantic object passed to the engine. The generic `/api/v1/providers/{provider}/send` route still does not call `ApplicationIntentIntegrationBoundary.evaluate_async` or pass the resolved CHAT/QUESTION intent, so this does not yet alter the generic endpoint's routing. PROJECT plan-review lifecycle remains unmodified.
+- Commit: `2b530e2d7bf198860d92864dfbd706e93904adbc`.
+- Static source inspection only; tests were not run. Add engine regression coverage and then wire the generic API through Stage A admission with separate safe handling for PROJECT plan materialization. Phase 25.7 remains OPEN / NOT ACCEPTED.
