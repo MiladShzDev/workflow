@@ -1960,3 +1960,14 @@ Additional tests cover root selection, output-path rejection, conflict safety an
   - `test_second_resume_is_rejected_while_first_is_running`
 - Evidence is the test output provided by the user in conversation; the assistant did not execute these tests independently.
 - Scope remains limited to in-process duplicate reservation and reservation release on worker failure. Cross-process locking and durable restart recovery remain unvalidated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Backend restart recovery hardening (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Replaced the bootstrap lifecycle's in-memory checkpoint store with ProjectLifecycleCheckpointStore backed by backend/data/project_lifecycle_checkpoints.json, so bootstrap lifecycle checkpoints can survive AgentContainer recreation. The separate composition-only E2E factory continues to use its explicitly in-memory store.
+- Added test_checkpoint_survives_store_recreation_after_restart to verify that a BUILDING checkpoint is readable from a newly constructed store using the same file.
+- Added test_interrupted_building_and_verifying_states_can_be_resumed to the TaskRunner Resume Build guard tests. It checks that both durable lifecycle states can be explicitly resumed and that the execution application is invoked once in the unit-test scenario.
+- Repository evidence already present: AgentContainer calls RequestStateManager.recover_interrupted_requests() at startup, which marks persisted queued/running requests failed rather than replaying them. Resume Build remains explicit; the per-project pending set is process-local only.
+- Validation performed by assistant: source review and GitHub file re-fetch only. NO test command was executed; do not treat these new tests as passing. Required local commands from backend/:
+  - python -m unittest discover -s tests -p 'test_project_lifecycle_persistence.py' -v
+  - python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v
+- Remaining limitation: this change persists bootstrap lifecycle checkpoints but does not provide a cross-process/distributed lock for concurrent Backend instances. Verify actual task-level durable recovery and duplicate protection in ProjectExecutionApplication under a restart/replay scenario before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
