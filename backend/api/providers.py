@@ -9,6 +9,7 @@ from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
+from agent.domain.intelligence import IntelligenceDecisionKind
 
 
 _logger = logging.getLogger(__name__)
@@ -214,6 +215,34 @@ async def send_prompt(
         request.prompt,
     )
 
+    # Stage A: generic natural-language requests must be admitted before
+    # the worker can enter the provider execution path.
+    admission = await container.application_intent_integration.evaluate_async(
+        request_id=request_id,
+        task=request.prompt,
+    )
+    if admission.handled:
+        decision = admission.decision
+        reason = getattr(decision, "reason", None) or "Request was not admitted"
+        # Project plans require the durable plan-review/approval lifecycle.
+        # Never submit them to the ordinary execution worker as a fallback.
+        if admission.provider_plan is not None or admission.plan is not None:
+            reason = "Project plan requires durable plan-review lifecycle; execution was not queued"
+            status = "awaiting_plan_persistence"
+        else:
+            status = "rejected"
+        failure = {
+            "success": False,
+            "request_id": request_id,
+            "provider": provider,
+            "status": status,
+            "reason": reason,
+            "admission_kind": admission.kind,
+        }
+        request_manager.set_response(request_id, failure)
+        return failure
+
+    semantic_intent = admission.execution_intent or admission.resolved_intent
     submitted = await request_worker.submit(
         request_id=request_id,
         project_id="default",
@@ -221,6 +250,7 @@ async def send_prompt(
         task=request.prompt,
         request_manager=request_manager,
         provider_name=provider,
+        semantic_intent=semantic_intent,
     )
 
     if not submitted:
