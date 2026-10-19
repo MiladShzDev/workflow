@@ -1971,3 +1971,12 @@ Additional tests cover root selection, output-path rejection, conflict safety an
   - python -m unittest discover -s tests -p 'test_project_lifecycle_persistence.py' -v
   - python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v
 - Remaining limitation: this change persists bootstrap lifecycle checkpoints but does not provide a cross-process/distributed lock for concurrent Backend instances. Verify actual task-level durable recovery and duplicate protection in ProjectExecutionApplication under a restart/replay scenario before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Backend restart recovery focused tests passed locally (USER-REPORTED)
+
+- User ran from the backend virtual environment:
+  - `python -m unittest discover -s tests -p 'test_project_lifecycle_persistence.py' -v` — **7 tests passed, 0 failures/errors**.
+  - `python -m unittest discover -s tests -p 'test_task_runner_resume_guard.py' -v` — **3 tests passed, 0 failures/errors**.
+- The lifecycle persistence run includes `test_checkpoint_survives_store_recreation_after_restart`; the TaskRunner run includes `test_interrupted_building_and_verifying_states_can_be_resumed`, `test_reservation_is_released_after_worker_failure`, and `test_second_resume_is_rejected_while_first_is_running`.
+- Evidence is the terminal output supplied by the user. The assistant did not independently execute these commands.
+- This validates focused persistence and in-process resume-guard behavior. It does not prove an actual Backend process restart with a live interrupted build, durable task-level recovery, or cross-process duplicate-execution prevention. Phase 25.7 remains OPEN / NOT ACCEPTED.
