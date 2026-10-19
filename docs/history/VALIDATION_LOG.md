@@ -1932,3 +1932,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - The lifecycle transition table now permits `verifying → building` so an interrupted verification can re-enter the recovery path.
 - Commits: `adb2eceb0eec88b87a7b538711c3be0ec61ff845`, `3f40d2c8e872cd3edd5ca60e2ef7238baf69fd12`, `7ac77f06deb67671ae61bc47090a2d86bd3a0045`.
 - Validation: source inspection and post-commit re-fetch only. Tests were NOT run by the assistant. Required local checks: focused TaskRunner Resume Build/lifecycle tests and `backend/tests/test_project_execution_application.py`, followed by the relevant backend suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Reject duplicate queued Resume Build requests (IMPLEMENTED; VALIDATION PENDING)
+
+- Added a synchronous per-project pending reservation before the background worker is created. Concurrent/repeated requests for the same project now return a conflict while a Resume Build is queued or running; the reservation is released when the worker exits and when queueing fails.
+- This is an in-process guard only; it does not claim cross-process/distributed locking.
+- Commit: `d1925a6daa63e14011d03f56e4d762bded9f8f06`.
+- Validation: source inspection and post-commit re-fetch only. Tests were NOT run by the assistant. Add/run a focused duplicate-request test and interrupted-state Resume Build tests locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
