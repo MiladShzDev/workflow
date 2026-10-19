@@ -98,6 +98,47 @@ void main() {
     expect(body['reason'], 'controller_not_found');
   });
 
+  test('unsupported interaction kind fails closed at the HTTP bridge boundary', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: jsonEncode({
+        'provider': 'unknown-provider',
+        'prompt': 'hello',
+        'request_id': 'request-unsupported-kind',
+        'interaction_kind': 'future_mode',
+      }),
+    );
+
+    expect(response.statusCode, 200);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['request_id'], 'request-unsupported-kind');
+    expect(body['reason'], 'unsupported_interaction_kind');
+  });
+
+  test('response-only interaction kinds reach the declared mode guard', () async {
+    for (final kind in ['chat', 'question']) {
+      final response = await _request(
+        method: 'POST',
+        path: '/send',
+        body: jsonEncode({
+          'provider': 'unknown-provider',
+          'prompt': 'hello',
+          'request_id': 'request-$kind',
+          'interaction_kind': kind,
+        }),
+      );
+
+      final body = await _jsonBody(response);
+      expect(body['success'], false);
+      expect(body['request_id'], 'request-$kind');
+      // The request passes interaction-kind validation; only provider lookup
+      // fails, proving response-only modes are wired through this boundary.
+      expect(body['reason'], 'controller_not_found');
+    }
+  });
+
   test('response endpoint rejects missing provider explicitly', () async {
     final response = await _request(
       method: 'GET',
