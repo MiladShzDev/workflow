@@ -1,3 +1,10 @@
+## 2026-10-19 — Admission rollback covers bootstrap failures (IMPLEMENTED; VALIDATION PENDING)
+
+- Moved Project bootstrap into the same guarded admission transaction as control-plane materialization. A bootstrap exception or unsuccessful result now enters the compensation path rather than bypassing it.
+- Rollback cleanup no longer depends on a bootstrap result object being available; for newly admitted projects it restores the previous Project snapshot and removes a newly created Workspace when one exists. Existing durable control-plane plans remain protected from destructive rollback.
+- Commit: 2702369c45aca1fbc86a165e030fce159eb15021.
+- Validation: source review and post-commit re-fetch only. Tests were NOT run by the assistant. Required local validation should include focused project admission/bootstrap tests, the project execution/resume tests, then the backend suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Correct three backend regression failures (FIX COMMITTED; RETEST PENDING)
 
 - Queue saturation tests now stub semantic admission as an admitted TASK so they isolate the queue-submission failure contract. Previously semantic admission could reject the test prompt before the rejecting worker was reached, making the test assert the wrong lifecycle path.
