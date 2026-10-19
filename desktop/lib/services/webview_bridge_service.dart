@@ -359,6 +359,35 @@ class WebViewBridgeService {
       }
 
       if (attempts >= 10) {
+        // Prefer the form's native submit pathway over synthetic keyboard
+        // events. WebKit marks dispatched KeyboardEvents as untrusted, and
+        // modern provider composers may ignore them even though the input
+        // value was updated successfully.
+        const form = input.form || input.closest("form");
+        if (form && typeof form.requestSubmit === "function") {
+          try {
+            form.requestSubmit();
+            window.__myagentSendDiagnostics = {
+              attempts,
+              method: "form-request-submit",
+              target: describeButton(findSemanticSendButton()),
+              form_tag: form.tagName,
+              input_tag: input.tagName,
+              input_role: input.getAttribute("role") || "",
+              send_snapshot: sendTargetSnapshot()
+            };
+            return;
+          } catch (error) {
+            window.__myagentSendDiagnostics = {
+              attempts,
+              method: "form-request-submit-error",
+              error: String(error && error.name || "unknown"),
+              form_tag: form.tagName,
+              send_snapshot: sendTargetSnapshot()
+            };
+          }
+        }
+
         input.dispatchEvent(new KeyboardEvent("keydown", {
           key: "Enter",
           code: "Enter",
@@ -380,7 +409,11 @@ class WebViewBridgeService {
         window.__myagentSendDiagnostics = {
           attempts,
           method: "keyboard-enter",
-          target: null
+          target: null,
+          input_tag: input.tagName,
+          input_role: input.getAttribute("role") || "",
+          form_available: Boolean(form),
+          send_snapshot: sendTargetSnapshot()
         };
         return;
       }
