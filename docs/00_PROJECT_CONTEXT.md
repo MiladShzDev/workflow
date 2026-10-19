@@ -1352,3 +1352,7 @@ The user reports 7/7 tests passing in test_project_lifecycle_persistence.py and 
 ## 2026-10-19 — CHAT/QUESTION response-only lifecycle fix (IMPLEMENTED; VALIDATION PENDING)
 
 The RequestStateManager now recognizes the ExecutionEngine's `response_completed` status for valid CHAT/QUESTION text-only responses, validates the nested response envelope and empty Actions list, and stores the request as `completed` without entering Action execution. Regression tests were added for successful CHAT/QUESTION and fail-closed malformed payloads. Local backend validation and real macOS Desktop retest remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/protocols/REQUEST_LIFECYCLE.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-19 — Desktop response-only result rendering (IMPLEMENTED; VALIDATION PENDING)
+
+User-provided macOS evidence confirms a real CHAT response was captured and the task reached `completed`, but the UI omitted the text because it read legacy `data.execution.result` / `data.result` fields instead of the saved response-only envelope at `data.response.result`. The Desktop viewer now handles that envelope and has a regression widget test. Local Flutter validation and a second macOS E2E display check remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
