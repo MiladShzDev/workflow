@@ -1799,3 +1799,10 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Updated the bridge-server regression test to assert the ingress rejection contract. Response-only `chat`/`question` modes remain declared and are tested through the existing mode guard.
 - Commits: ingress guard `3d4b3057b20bbcd24253f3f5974bbd8e7b7dbaaa`; regression assertion `1a7d02e66600c0c83cd5de2b6a7ba66cf3e55f3a`.
 - Source inspection only; Flutter/backend tests and real macOS Desktop E2E have not been run in this environment. The full request-worker lifecycle audit remains incomplete. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — RequestWorker semantic-admission caller audit (GAP CONFIRMED; NO RUNTIME CHANGE)
+
+- Source inspection of `backend/core/agent_container.py`, `backend/api/providers.py`, `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`, and `backend/agent/runtime/application_intent_integration.py` found that the container constructs `ApplicationIntentIntegrationBoundary`, but the generic provider `send_prompt` route submits the raw prompt directly to `RequestWorker.submit`. The inspected generic submission path does not call `evaluate_async` or pass its `execution_intent` into the worker.
+- `RequestWorker` supports an optional `semantic_intent` parameter and forwards it to `ExecutionEngine.execute`, but that alone does not connect provider-first admission to the generic API route. The execution engine's ordinary provider path still invokes an `execution` interaction and normalizes the provider's actions; wiring response-only CHAT/QUESTION safely requires an explicit Stage A → Stage B caller contract, not a local worker-only patch.
+- No runtime change was made because the current route needs a bounded integration design and regression tests for CHAT/QUESTION response generation, TASK ActionProtocol execution, and PROJECT plan persistence/pause-before-approval. This is a source audit, not runtime validation. No tests were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
