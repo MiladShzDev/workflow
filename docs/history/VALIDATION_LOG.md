@@ -2131,3 +2131,8 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - This is diagnostic instrumentation, not a claim that provider submission is fixed. It does not bypass disabled-state/visibility checks or mark an empty response successful.
 - Commit: 9a403347c3768d171c8c88bd4b9cf613bd38182d.
 - Validation: source change only; Flutter tests/analyzer and real macOS E2E have not been run by the assistant. Retest the same request and share the updated timeout diagnostics and send_snapshot fields. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Rich DIL recipe response rendering (IMPLEMENTED IN SOURCE; LOCAL VALIDATION PENDING)
+
+The rich response renderer now attempts to convert the narrow raw-DIL ingredient-array/checklist pattern into readable Markdown without evaluating provider-generated code, removes residual DIL state/loop syntax, normalizes escaped newline sequences, and filters orphaned image aspect-ratio/size metadata. Regression tests were added for Persian recipe ingredients and image metadata. This is a source change only: Flutter tests, `dart format`, `flutter analyze`, and real macOS E2E have NOT been run in this session. The renderer cannot resolve `AsyncImage query` into an actual image without an image-search/resolution service; it retains a readable description fallback. Phase 25.7 remains OPEN / NOT ACCEPTED.
