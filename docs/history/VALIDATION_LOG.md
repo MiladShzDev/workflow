@@ -1,3 +1,10 @@
+## 2026-10-19 — ChatGPT CHAT submit transport confirmation (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest macOS trace proves semantic admission itself succeeded (intent=CHAT, E2E SEMANTIC_ACCEPTED), but the subsequent chat stage produced no conversation SSE (latest_sse_length=0, latest_sse_complete=false) and waited the full 60 seconds. Send diagnostics showed form-request-submit, no usable send target, and only /conversation/prepare requests.
+- Updated the fallback to treat form.requestSubmit() as unconfirmed, then check for a new /backend-api/f/conversation transport record and issue one bounded Enter fallback if none appears. Added a 12-second fail-fast check for ChatGPT CHAT/QUESTION when no conversation request is observed, returning send_not_confirmed instead of waiting 60 seconds.
+- Commits: implementation ee25219a568b4656d3170ee8ffd36536eb0421a1; Dart interpolation correction 5885fa9efb68c3088ebe55f5f88579066fa8aefe.
+- This is source-level remediation only. Flutter tests, formatter/analyzer, and live macOS E2E have NOT been run by the assistant. Retest must show a new conversation request and a real user-visible answer; if it fails, capture CHATGPT SEND NOT CONFIRMED or the updated timeout diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — macOS hidden WebView still reports zero viewport (FIX IMPLEMENTED; VALIDATION PENDING)
 
 - User-run CHAT trace after the prior full-size/opacity change still failed immediately with `input_not_found`; WebKit reported `inner_width=0`, `inner_height=0`, `document_visibility=hidden`, and a zero-width / 80,522 px-high composer candidate. The prior change is therefore not accepted as a fix.
