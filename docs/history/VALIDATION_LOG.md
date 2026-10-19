@@ -2090,3 +2090,11 @@ Additional tests cover root selection, output-path rejection, conflict safety an
 - Request `602ed98c-02d7-4b91-bc3a-f0617b475b5e`: semantic admission completed as CHAT (fa, confidence 0.99, ops=0); the subsequent CHAT network capture completed with `sseLength=6876`, `extracted=true`, accepted response bytes=81, and `BRIDGE RESPONSE BOUNDARY` reported `response_length: 81`. Backend `POST /send` returned HTTP 200. This confirms the provider-send/capture path and the user-reported correct answer on this run.
 - The repeated `E2E SEMANTIC_WAIT ... awaiting_stream_completion` entries precede the successful terminal capture; they are not a final failure for this request. The app also logged `Failed to foreground app; open returned 1`, but continued to launch, complete the request, and capture the response.
 - This is user-provided local evidence; the assistant did not run these tests or the macOS app. No claim is made about full test-suite, analyzer, formatter, or broader regression coverage. Phase 25.7 remains OPEN / NOT ACCEPTED until all phase acceptance criteria are met.
+
+
+## 2026-10-19 — Safe rich provider response renderer (IMPLEMENTED; VALIDATION NOT RUN)
+
+- Added `desktop/lib/widgets/rich_response_renderer.dart`, connected it to `TaskExecutionViewer`, added package dependencies, and added `desktop/test/widgets/rich_response_renderer_test.dart`.
+- Intended coverage: Markdown/HTML formatting, provider `Entity`/citation/image-query component normalization, script suppression, unsafe URL rejection, and unchanged selectable rendering for plain text.
+- **Not run by assistant:** `flutter pub get`, `flutter test test/widgets/rich_response_renderer_test.dart`, `flutter test test/screens/task_execution_viewer_test.dart`, formatter, analyzer, or macOS E2E. `desktop/pubspec.lock` still needs regeneration via `flutter pub get` and should be committed with the resolved dependency graph.
+- User validation is required before treating the change as complete. Phase 25.7 remains OPEN / NOT ACCEPTED.
