@@ -1356,3 +1356,8 @@ The RequestStateManager now recognizes the ExecutionEngine's `response_completed
 ## 2026-10-19 — Desktop response-only result rendering (IMPLEMENTED; VALIDATION PENDING)
 
 User-provided macOS evidence confirms a real CHAT response was captured and the task reached `completed`, but the UI omitted the text because it read legacy `data.execution.result` / `data.result` fields instead of the saved response-only envelope at `data.response.result`. The Desktop viewer now handles that envelope and has a regression widget test. Local Flutter validation and a second macOS E2E display check remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT composer submit confirmation follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The latest Desktop run shows successful semantic admission but no confirmed ChatGPT conversation submission: `CHATGPT SEND NOT CONFIRMED`, keyboard fallback, and an empty response. Updated composer submit selectors and form-button diagnostics, and moved the request-count baseline before `requestSubmit()` to close a synchronous-request race. Commit: `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd`. User-reported widget test success applies to the prior revision; the new bridge change and real macOS E2E are unvalidated. Phase 25.7 remains OPEN / NOT ACCEPTED.
