@@ -101,6 +101,14 @@ class WebViewBridgeService {
     String requestId, {
     String interactionKind = 'execution',
   }) async {
+    if (!isSupportedInteractionKind(interactionKind)) {
+      debugPrint(
+        'SEND FAILED: unsupported interaction kind '
+        'provider=$provider kind=$interactionKind',
+      );
+      return _failure(provider, requestId, 'unsupported_interaction_kind');
+    }
+
     // Consume a bounded cancellation accepted before /send reached this
     // service. This check is synchronous and precedes controller lookup,
     // activation, and all awaits, so cancelled work cannot be submitted.
@@ -923,6 +931,18 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isInternalPromptEcho(String response) {
     return _looksLikeInternalPromptEcho(response);
+  }
+
+  @visibleForTesting
+  static bool isSupportedInteractionKind(String interactionKind) {
+    // Keep provider transport modes explicit. An unknown mode must never fall
+    // through to generic response handling and accidentally acquire execution
+    // semantics in a future caller.
+    return const {
+      'semantic_admission',
+      'planning',
+      'execution',
+    }.contains(interactionKind);
   }
 
   @visibleForTesting
