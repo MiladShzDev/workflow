@@ -1821,3 +1821,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Recognize a current assistant message under `v.message` for a top-level ChatGPT `add`/message event.
 - Keep generic terminal metadata out of arbitrary nested historical context and preserve explicit terminal patch detection.
 - Correct LF/CRLF SSE framing. Flutter focused tests and Desktop E2E are pending; no validation PASS is claimed.
+
+
+## 2026-10-19 — Recorded RequestWorker semantic-admission integration gap
+
+- Audited the generic provider request caller and recorded that `ApplicationIntentIntegrationBoundary.evaluate_async` is not invoked by the inspected `send_prompt → RequestWorker.submit → ExecutionEngine.execute` path. No runtime behavior was changed; the next implementation batch must explicitly integrate ordered semantic admission and response-only CHAT/QUESTION handling, with regressions for TASK and PROJECT invariants.
+- Validation evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`. Source inspection only; no tests were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
