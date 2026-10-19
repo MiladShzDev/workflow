@@ -52,6 +52,7 @@ class TaskRunner:
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
         self._project_resume_locks: dict[str, asyncio.Lock] = {}
+        self._project_resume_pending: set[str] = set()
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)
@@ -525,21 +526,22 @@ class TaskRunner:
                 "message": "Resume Build requires a review-ready or recoverable project state",
             }
 
-        # Reserve one in-process lock before queueing. A second Resume Build
-        # request must not create a competing worker for the same project.
-        lock = self._project_resume_locks.setdefault(project_id, asyncio.Lock())
-        if lock.locked():
+        # Reserve synchronously before queueing; a lock acquired only inside
+        # the worker cannot reject duplicate requests queued in the same loop turn.
+        if project_id in self._project_resume_pending:
             return {
                 "success": False,
                 "status": "conflict",
                 "project_id": project_id,
                 "lifecycle_status": lifecycle_status,
-                "message": "Resume Build is already running for this project",
+                "message": "Resume Build is already queued or running for this project",
             }
+        self._project_resume_pending.add(project_id)
 
         request_id = str(uuid.uuid4())
         self.request_manager.create(request_id, "project_resume", f"Resume Build: {project_id}")
         if not self.request_manager.update_status(request_id, "queued"):
+            self._project_resume_pending.discard(project_id)
             return {"success": False, "status": "failed", "message": "Could not queue Resume Build"}
         background = asyncio.create_task(
             self._run_project_resume(project_id=project_id, request_id=request_id)
@@ -652,6 +654,8 @@ class TaskRunner:
                 request_id,
                 {"success": False, "status": "failed", "project_id": project_id, "reason": str(exc)},
             )
+        finally:
+            self._project_resume_pending.discard(project_id)
 
     def cancel(self, request_id: str) -> bool:
         return self._request_worker.cancel(request_id, self.request_manager)
