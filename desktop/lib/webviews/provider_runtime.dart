@@ -83,27 +83,25 @@ class _ProviderRuntimeState extends State<ProviderRuntime> {
 
     return Stack(
       children: [
-        widget.child,
+        // Keep native provider views behind the real application UI instead
+        // of wrapping them in Opacity(0). On macOS, opacity can cause a
+        // platform WebView to lose its usable WebKit viewport (innerWidth=0).
+        // The app child is painted last and remains interactive.
         if (!_loading)
           ..._providers.map((provider) {
             final id = provider['id'] as String;
             final endpoint = provider['endpoint'] as String;
-            // Hidden provider pages still need the actual app viewport.
-            // A 1x1 platform-view constraint breaks WebKit layout and causes
-            // composer detection to fail before a request reaches the provider.
             return Positioned.fill(
               child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0,
-                  child: manager.buildView(
-                    id,
-                    endpoint,
-                    hidden: true,
-                  ),
+                child: manager.buildView(
+                  id,
+                  endpoint,
+                  hidden: true,
                 ),
               ),
             );
           }),
+        widget.child,
       ],
     );
   }
