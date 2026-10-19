@@ -1,3 +1,9 @@
+## 2026-10-19 — Provider-first semantic routing (IMPLEMENTATION IN PROGRESS)
+
+Natural-language requests are classified by the configured Provider through non-executing semantic admission, then canonicalized and policy-validated before routing. The user-facing response contract is separate from Action JSON; CHAT/QUESTION can return ordinary text. Workspace mutation remains limited to ActionProtocol → ActionValidator → ActionExecutor. Project plans must persist and pause until explicit Resume Build. See `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and ADR-050. Focused tests are added but not run by the assistant; real macOS Desktop E2E remains pending. Phase 25.7 is OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; VALIDATION PENDING)
 
 The latest Desktop trace captures a complete stream but the extracted planning response is not parseable JSON and no planning envelope is found. Corrected misleading capture diagnostics (the previous 64 KiB comparison was not the actual capture bound) and added a fail-closed escaped-quote normalization retry for planning envelopes. Required schema fields and ambiguity rejection remain unchanged. Regression coverage was added but not run by the assistant. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
