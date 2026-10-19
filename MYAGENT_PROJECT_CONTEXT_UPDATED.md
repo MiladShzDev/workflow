@@ -1,3 +1,12 @@
+## 2026-10-19 — Provider-first semantic request architecture (IMPLEMENTATION IN PROGRESS)
+
+- Combined the supplied `architecture.png` flow with provider-first semantic admission. The original project lifecycle remains: durable Workspace/project structure, phases/tasks/dependencies, plan persistence, pause-before-implementation, explicit Resume Build, specialized Provider routing, and separation of source artifacts from project-control metadata.
+- Added canonical protocol `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`, ADR-050, focused tests in `backend/tests/test_provider_first_semantic_routing.py`, and updates to Provider Contract, Request Lifecycle, System Architecture, Project Context, Validation Log and Changelog.
+- Source review shows provider-backed semantic admission and CHAT/QUESTION routing already exist in `NaturalLanguageIntentResolver` / `ApplicationIntentIntegrationBoundary`. The reported failures point to the downstream response capture/contract boundary as well; this batch does not claim to have fixed the empty execution capture or the unexpected `DIL.useState` file write.
+- Assistant-run validation: none. Backend tests, formatter/linter, Flutter tests and real macOS Desktop E2E are NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-19 — Planning response diagnostics follow-up (IMPLEMENTED; VALIDATION PENDING)
 
 - On `main`, added privacy-safe JSON failure diagnostics (parse offset/category, first non-whitespace code unit, brace counts) to planning candidate inspection and extended the incomplete-JSON regression test.
