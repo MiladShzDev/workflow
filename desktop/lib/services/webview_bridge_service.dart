@@ -211,6 +211,21 @@ class WebViewBridgeService {
       placeholder: String(el.getAttribute("placeholder") || "").slice(0, 120),
       width: Math.round(rect.width),
       height: Math.round(rect.height),
+      x: Math.round(rect.x),
+      y: Math.round(rect.y),
+      connected: Boolean(el.isConnected),
+      is_content_editable: Boolean(el.isContentEditable),
+      client_rect_count: el.getClientRects().length,
+      display: style ? style.display : null,
+      visibility: style ? style.visibility : null,
+      opacity: style ? style.opacity : null,
+      position: style ? style.position : null,
+      parent: el.parentElement ? {
+        tag: el.parentElement.tagName,
+        id: String(el.parentElement.id || "").slice(0, 100),
+        role: el.parentElement.getAttribute("role") || "",
+        testid: el.parentElement.getAttribute("data-testid") || ""
+      } : null,
       disabled: Boolean(el.disabled) ||
         el.getAttribute("aria-disabled") === "true",
       visible: rect.width > 0 && rect.height > 0 &&
@@ -234,6 +249,17 @@ class WebViewBridgeService {
       pathname: location.pathname,
       ready_state: document.readyState,
       title: String(document.title || "").slice(0, 160),
+      document_visibility: document.visibilityState || "",
+      has_focus: Boolean(document.hasFocus && document.hasFocus()),
+      viewport: {
+        inner_width: window.innerWidth || 0,
+        inner_height: window.innerHeight || 0,
+        outer_width: window.outerWidth || 0,
+        outer_height: window.outerHeight || 0,
+        device_pixel_ratio: window.devicePixelRatio || 0,
+        document_width: document.documentElement ? document.documentElement.scrollWidth : 0,
+        document_height: document.documentElement ? document.documentElement.scrollHeight : 0
+      },
       selector_counts: inputSelectors.map((selector) => {
         try {
           return {selector, count: document.querySelectorAll(selector).length};
