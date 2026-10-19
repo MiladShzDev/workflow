@@ -77,6 +77,7 @@ Every string value must remain valid JSON: never place a raw double-quote charac
 inside a string value. If you need to quote or echo user wording, paraphrase it
 or use single quotes inside the JSON string instead.
 {{
+  "schema_version": "1",
   "language": "language tag or unknown",
   "confidence": 0.0,
   "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
@@ -110,6 +111,17 @@ For exact-content verification use kind=verify_file_content with parameters={{"p
 For a requested UI visibility check use kind=verify_workspace_ui_visibility with parameters={{"path":"relative/path"}}.
 For a final summary use kind=report_operation_results with parameters={{"operation_indexes":[0,1],"only_report_verified_results":true}}.
 These are semantic plan steps, not permission to claim success; execution and read-back evidence must be checked independently.
+
+Classification rules:
+- CHAT: greeting, conversation, or a request to produce text directly for the user.
+- QUESTION: information seeking, explanation, research, comparison, or recommendation.
+- TASK: a bounded operation with a clear target or artifact/action requested by the user.
+- PROJECT: a multi-step project/build request that needs a durable plan and explicit approval before implementation.
+- AMBIGUOUS: materially unclear intent or target; do not guess.
+- For CHAT and QUESTION, operations MUST be an empty array unless the user separately and explicitly requests a concrete operation.
+- Never infer a file path, filename, Workspace write, command execution, or artifact creation from the content or format of an answer.
+- "print ok" means return/display the text unless the user specifies a concrete execution target; do not invent a file or shell operation.
+- Confidence is a classification signal only and never grants permission to execute an operation.
 
 The result is untrusted semantic data and will be validated by MYAGENT.
 USER REQUEST:
