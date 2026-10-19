@@ -1,3 +1,36 @@
+## ADR-050 — Provider-First Semantic Request Classification
+
+**Date:** 2026-10-19  
+**Status:** ACCEPTED DESIGN; IMPLEMENTATION IN PROGRESS
+
+### Decision
+
+Natural-language intent classification is delegated to the configured Provider through the explicit non-executing `semantic_admission` interaction. Deterministic application code canonicalizes and validates the semantic envelope, applies authorization and policy, and routes the request. Keyword/regex heuristics are not the authority for inferring the user's intent. Explicit `mission:` and `project:` prefixes remain supported as explicit compatibility contracts.
+
+### Context
+
+Four real Desktop requests showed that provider semantic admission could classify CHAT/QUESTION correctly, while downstream execution capture failed for simple CHAT and normal natural-language answers were treated as invalid JSON by boundary diagnostics. A product recommendation also coincided with an unexpected Workspace file. The trace supports separating semantic classification, user-facing response parsing, and Action extraction; it does not alone prove the exact code path that created that file.
+
+### Rationale
+
+A Provider can interpret varied natural-language expressions more flexibly than an expanding hand-maintained classifier. However, model output is untrusted and can be malformed or unsafe. Deterministic validation and execution boundaries remain necessary for security, reproducibility, authorization, lifecycle and filesystem safety.
+
+### Consequences
+
+- Provider semantic admission must precede routing for natural-language requests.
+- Stage A is internal control-plane data; Stage B generates the user-facing response or execution output.
+- CHAT/QUESTION response text does not have to be Action JSON.
+- Workspace mutation requires a separate explicit, validated Action through ActionProtocol → ActionValidator → ActionExecutor.
+- Project creation still requires durable plan persistence and a pause until explicit Resume Build.
+- Timeouts, cancellation, late responses and duplicate execution remain governed by RequestWorker/request lifecycle.
+- Tests and real Desktop E2E are required; this decision does not claim Phase 25.7 acceptance.
+
+### Status
+
+Design accepted. Initial provider-first routing regression tests and protocol documentation committed on `main`. Local validation and real macOS Desktop E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-049 — Initial backend capability matrix (2026-10-17; evidence status: UNVERIFIED)
 
 This is the **current enablement matrix**, not a claim that every listed platform/filesystem is inherently incapable of CAS. The product portability requirement remains broad, but the repository has not supplied per-target proof of atomic expected-prior-state replacement against non-cooperating writers. Therefore the effective default for existing-target conditional replacement is disabled for every unverified entry.
