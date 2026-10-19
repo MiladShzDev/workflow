@@ -163,17 +163,17 @@ class RichResponseRenderer extends StatelessWidget {
     });
 
     // Remove orphaned image-layout metadata emitted after image components.
-    value = value.replaceAll(RegExp(r'(?m)^\\s*\\d{1,2}:\\d{1,2}\\s*,\\s*\\d{1,4}px\\s*$'), '');
-    value = value.replaceAll(r'\\n', '\\n');
+    value = value.replaceAll(RegExp(r'(?m)^\s*\d{1,2}:\d{1,2}\s*,\s*\d{1,4}px\s*$'), '');
+    value = value.replaceAll(r'\n', '\n');
     return value;
   }
 
   static String _normalizeRawDil(String input) {
     var value = input;
-    final match = RegExp(r'const\\s+ingredients\\s*=\\s*\\[(.*?)\\]', dotAll: true).firstMatch(value);
+    final match = RegExp(r'const\s+ingredients\s*=\s*\[(.*?)\]', dotAll: true).firstMatch(value);
     final items = <String>[];
     if (match != null) {
-      final pattern = RegExp(r'\\{\\s*amount\\s*:\\s*["\\x27]([^"\\x27]*)["\\x27]\\s*,\\s*name\\s*:\\s*["\\x27]([^"\\x27]*)["\\x27]\\s*\\}');
+      final pattern = RegExp(r'\{\s*amount\s*:\s*["\x27]([^"\x27]*)["\x27]\s*,\s*name\s*:\s*["\x27]([^"\x27]*)["\x27]\s*\}');
       for (final item in pattern.allMatches(match.group(1)!)) {
         final amount = item.group(1)!.trim();
         final name = item.group(2)!.trim();
@@ -181,13 +181,13 @@ class RichResponseRenderer extends StatelessWidget {
       }
     }
     if (items.isNotEmpty && value.contains('{/each}')) {
-      value = value.replaceFirst(RegExp(r'\\{@body\\s+const\\s+ingredients\\s*=.*?\\{/each\\}', dotAll: true),
-          '**مواد لازم**\\n\\n' + items.join('\\n') + '\\n\\n');
+      value = value.replaceFirst(RegExp(r'\{@body\s+const\s+ingredients\s*=.*?\{/each\}', dotAll: true),
+          '**مواد لازم**\n\n' + items.join('\n') + '\n\n');
     }
-    value = value.replaceAll(RegExp(r'\\{@body\\b.*?\\}', dotAll: true), '');
-    value = value.replaceAll(RegExp(r'\\{#each\\b.*?\\{/each\\}', dotAll: true), '');
-    value = value.replaceAll(RegExp(r'\\{\\s*(?:checked|ingredients|item\\.[a-zA-Z_]+|checked\\.length)[^}]*\\}'), '');
-    value = value.replaceAll(RegExp(r'\\b(?:DIL\\.useState|setChecked|checked\\.includes)\\b[^\\n]*'), '');
+    value = value.replaceAll(RegExp(r'\{@body\b.*?\}', dotAll: true), '');
+    value = value.replaceAll(RegExp(r'\{#each\b.*?\{/each\}', dotAll: true), '');
+    value = value.replaceAll(RegExp(r'\{\s*(?:checked|ingredients|item\.[a-zA-Z_]+|checked\.length)[^}]*\}'), '');
+    value = value.replaceAll(RegExp(r'\b(?:DIL\.useState|setChecked|checked\.includes)\b[^\n]*'), '');
     return value;
   }
 
