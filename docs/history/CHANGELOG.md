@@ -1874,3 +1874,8 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - When no recognized send button is found after bounded retries, the bridge now tries the composer form's native `requestSubmit()` before synthetic Enter. This addresses a failure mode where untrusted keyboard events may not trigger the provider UI's submit handler.
 - Added privacy-safe timeout diagnostics for the selected fallback and form/input/send-target metadata.
 - Commit: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. Local Flutter validation and Desktop E2E remain pending; this is not yet accepted as a fix.
+
+## 2026-10-19 — ChatGPT composer detection follow-up
+
+- Added ChatGPT-specific composer selectors and bounded, privacy-conscious diagnostics for the `input_not_found` failure. The developer's local focused Flutter tests passed on the preceding commit, but Desktop CHAT still failed immediately with `input_not_found`; this latest change awaits local test and E2E validation.
+- Commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`. Phase 25.7 remains OPEN / NOT ACCEPTED.
