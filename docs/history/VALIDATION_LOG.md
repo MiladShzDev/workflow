@@ -1,3 +1,10 @@
+## 2026-10-19 — Provider-first semantic request architecture (IMPLEMENTED; VALIDATION PENDING)
+
+- Added `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`, defining provider-first semantic admission and integrating the existing Desktop → Provider → Bridge → FastAPI → Agent Core → Local Agent architecture with durable project planning, approval pause, and Resume Build.
+- Added `backend/tests/test_provider_first_semantic_routing.py` for provider-backed CHAT/QUESTION routing and fail-closed malformed semantic output.
+- Recorded ADR-050 and updated Provider/Request Lifecycle contracts and architecture entrypoints.
+- Source review confirms `NaturalLanguageIntentResolver.resolve_async` already calls the configured Provider with explicit `interaction_kind="semantic_admission"`; `ApplicationIntentIntegrationBoundary.evaluate_async` routes CHAT/QUESTION using the canonical provider result. The implementation gap exposed by the user logs is downstream execution capture/response-contract separation, not simply absence of provider classification.
+- Validation commands run by assistant: none. Backend test, formatter/linter, Flutter test and real macOS Desktop E2E are NOT RUN. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
 ## 2026-10-19 — Planning JSON failure diagnostics (IMPLEMENTED; TESTS NOT RUN)
 
 - Added privacy-safe structural fields to `inspectChatGPTPlanningCandidate`: JSON parse failure category and offset, first non-whitespace code unit, and opening/closing brace counts. Raw provider text and exception messages remain excluded.
