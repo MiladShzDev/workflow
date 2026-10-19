@@ -1931,3 +1931,12 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - User-reported focused Flutter bridge tests (17) and TaskExecutionViewer widget tests (11) passed on the tested local revision.
 - A real macOS CHAT retest returned the expected Persian one-sentence answer. The trace shows semantic admission accepted CHAT with zero operations, a completed network response capture (`sseLength=6876`, extracted=true, 81 response bytes), and backend `POST /send` HTTP 200.
 - The prior repeated stream-wait diagnostics were followed by successful capture; the app's foreground warning did not prevent the request from completing. Evidence is user-reported, not assistant-run. Phase 25.7 remains OPEN / NOT ACCEPTED pending full phase acceptance criteria.
+
+
+## 2026-10-19 — Safe rich provider response rendering (IMPLEMENTED; VALIDATION PENDING)
+
+- Added `RichResponseRenderer` and routed TaskExecutionViewer results through it when the response contains Markdown/HTML markup.
+- Added Markdown-to-HTML conversion and a strict HTML sanitizer: scripts/active content, style attributes, event handlers and unsupported tags/attributes are dropped; HTTP(S) images and HTTP(S)/mailto links are allowed; external links open in the system handler.
+- Known provider `Entity` tags become their visible labels; unresolved `Cite` tags are omitted; `AsyncImageGroup` query-only output gets a readable fallback because a query is not an image URL.
+- Added focused widget tests for rich markup, script/link safety, provider-tag fallbacks and plain-text compatibility.
+- Added dependencies in `desktop/pubspec.yaml`. The lockfile has not been regenerated because Flutter/Dart are unavailable in the assistant runtime. Developer must run `flutter pub get`, then focused tests, formatter/analyzer, and macOS E2E. No tests were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
