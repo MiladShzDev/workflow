@@ -1893,3 +1893,11 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Added a widget regression test for the `response_completed` envelope with empty Actions.
 - Commits: `77d5b91541b8d9d7a4a68740149c02d2a80b3428`, `e754d7e87bc77b3119d05bc87bab8134174a4c0d`.
 - Local Flutter test and macOS retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT composer send confirmation follow-up
+
+- Expanded bounded send-button selectors for composer submit test IDs and case-insensitive send/submit attributes.
+- Added composer-form button metadata to privacy-safe diagnostics; prompt and response content are not logged.
+- Moved the conversation-request baseline snapshot before native form submission to avoid missing a synchronously initiated request.
+- Commit: `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd`. Local validation and real macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
