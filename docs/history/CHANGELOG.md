@@ -1,3 +1,9 @@
+## 2026-10-19 — Project admission wiring
+
+- Connected validated provider-generated Project plans to controlled Workspace bootstrap and durable control-plane materialization.
+- The provider send route reports `planning_review_required` after admission and never queues this planning request to the ordinary execution worker. Admission failures remain fail-closed.
+- Added API regression coverage for review pause and persistence failure handling. Tests have not been run by the assistant; see Validation Log. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Project-creation architecture conformance audit
 
 - Clarified the distinction between the outer system request architecture and the Project Creation subflow defined by the supplied `architecture.png`.
