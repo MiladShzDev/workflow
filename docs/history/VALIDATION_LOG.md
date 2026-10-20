@@ -1,3 +1,7 @@
+## 2026-10-20 — Fenced-code test newline assertion (FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The latest local run narrowed the remaining failures to exact text finders for fenced code. The renderer preserves the newline immediately before the closing fence in the `SelectableText` data, so exact `find.text` assertions did not match. Updated both assertions to inspect `SelectableText.data.trim()` instead. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. The user has not rerun tests after this change; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich renderer regression follow-up (FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 User-reported focused widget tests exposed that `containsRichMarkup` recognized Markdown but not raw HTML/DIL tags, causing inputs such as `<p>`, `<Entity>`, `<AsyncImage>`, and DIL layout wrappers to bypass sanitization/normalization and remain plain selectable text. Updated detection to route the supported HTML/DIL tag allowlist through the safe renderer. Updated the fenced-code/table test to reflect the intended split: Markdown tables render through `Html`/`DataTable`, while fenced code renders in the selectable code-block widget rather than an HTML `<pre>`. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`. No post-fix local validation is claimed. Run formatter, focused renderer tests and analyzer locally; Phase 25.7 remains OPEN / NOT ACCEPTED.
