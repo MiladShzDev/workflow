@@ -185,7 +185,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     return RegExp(
       r'(^\s{0,3}#{1,6}\s|\*\*|__|~~|^\s*[-*+]\s+|^\s*\d+\.\s+|'
       r'\[[^\]]+\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|'
-      r'^\s*\|?.+\|.+\n\s*\|?\s*:?-{3,}:?\s*\|',
+      r'^\s*\|?.+\|.+\n\s*\|?\s*:?-{3,}:?\s*\|)',
       caseSensitive: false,
       multiLine: true,
     ).hasMatch(value);
