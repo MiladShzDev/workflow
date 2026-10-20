@@ -2041,3 +2041,7 @@ Corrected the CHAT SSE diagnostics test fixture to use real newline delimiters i
 
 The WebView bridge now verifies that the live composer contains the exact requested prompt before submitting, dispatches input/change events after insertion, and retries bounded repair on mismatch. This targets the reported E2E failure where semantic admission succeeded but the follow-up CHAT returned a 25-character candidate that was rejected. The actual returned content was not logged, so its identity is not confirmed. Focused tests, formatting/analyzer, and live macOS E2E remain pending; Phase 25.7 stays OPEN / NOT ACCEPTED.
 
+## 2026-10-20 — Continue after successful composer repair (VALIDATION PENDING)
+
+Fixed the send retry branch: a verified successful composer repair no longer returns before the send path. The user-provided trace showed exact prompt length and a true match flag at timeout, while no conversation SSE was captured; this pointed to control flow incorrectly treating a successful repair as failure. Focused tests, formatting, analyzer, and live macOS E2E after the fix remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
