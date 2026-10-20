@@ -1133,6 +1133,33 @@ void main() {
     );
   });
 
+  test('prefers a completed generic SSE when semantic buffer is incomplete', () {
+    expect(
+      WebViewBridgeService.shouldUseLatestSseForSemanticAdmission(
+        semanticBufferAvailable: true,
+        semanticStreamComplete: false,
+        latestStreamComplete: true,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldUseLatestSseForSemanticAdmission(
+        semanticBufferAvailable: true,
+        semanticStreamComplete: true,
+        latestStreamComplete: true,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldUseLatestSseForSemanticAdmission(
+        semanticBufferAvailable: false,
+        semanticStreamComplete: false,
+        latestStreamComplete: false,
+      ),
+      isTrue,
+    );
+  });
+
   test('reads latest generic ChatGPT SSE from the network probe payload', () {
     final payload = {
       'semantic_sse': '',
