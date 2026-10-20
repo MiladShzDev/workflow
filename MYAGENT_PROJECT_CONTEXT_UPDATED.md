@@ -3438,3 +3438,7 @@ TaskExecutionViewer now avoids normalizing response-only CHAT/QUESTION strings, 
 
 User pulled the latest `main`, formatted the WebView manager test, bridge server test, and bridge server source, then ran both focused tests and the complete Flutter suite. Results: `ai_webview_manager_test.dart` passed 12 tests; `bridge_server_test.dart` passed 12 tests; full `flutter test` ended at `+339: All tests passed!`. Expected diagnostic logs from negative-path tests and some workspace HTTP 400 logs appeared without failing tests. This is local user-reported test evidence; it does not establish live provider/chat E2E correctness, and earlier analyzer findings have not been rechecked. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
+## 2026-10-20 — Live CHAT returned malformed image-prompt tail (GUARD ADDED; NOT VALIDATED)
+
+User-reported macOS E2E captured complete terminal SSE for semantic admission and CHAT, but the visible response was only `{", appetizing, elegant, uncluttered composition, no text, no letters, no watermark."}`. The bridge accepted this 86-character fragment. Added a targeted fail-closed validator and regression test in commits `683df81c09aea8655c5b3208e6ab2cf084bb23d8` and `e43d2dad67589b26a2575a8aac56f893884f9c2d`. The trace proves transport completion but not answer correctness; it does not establish why the extractor produced the fragment. Run focused Flutter suites and repeat live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
