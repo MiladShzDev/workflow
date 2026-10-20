@@ -1,3 +1,7 @@
+## 2026-10-20 — CHAT response route audit (DIAGNOSTICS ADDED; E2E PENDING)
+
+Source review confirms CHAT/QUESTION requests route through `ExecutionEngine → ProviderBridge.respond`, which returns plain response text without Action extraction. The original request text is passed unchanged from the API route to the response-only branch. The reported 123-byte meta-response remains unexplained: raw provider content versus SSE extraction has not yet been distinguished. Added privacy-safe backend prompt fingerprint/length and route diagnostics; no raw prompt is logged. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/PROVIDER_CONTRACT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response renderer follow-up
 
 The user-reported renderer test failure was traced to an unsupported inline `(?m)` modifier in a Dart RegExp. Source correction uses `multiLine: true`. Local renderer tests, formatting, and analyzer must be rerun; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
