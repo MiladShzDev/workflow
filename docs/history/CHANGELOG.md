@@ -2170,3 +2170,11 @@ A live macOS E2E reported that CHAT returned only an 86-character image-prompt t
 ## 2026-10-20 — Add metadata-only CHAT SSE diagnostics (VALIDATION PENDING)
 
 The latest user-reported macOS E2E now rejects the short 93-character CHAT candidate instead of returning it as a successful response, but still fails to deliver the requested answer. Extended the existing structural SSE event summarizer to CHAT/QUESTION and added a privacy regression test so the next run can expose patch paths/operations/lengths without logging response text. Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6. Local formatting/test validation is pending; root cause remains unproven. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Prefer completed generic SSE for semantic admission (IMPLEMENTED; VALIDATION REQUIRED)
+
+- User-provided macOS trace failed during `semantic_admission`: repeated `awaiting_stream_completion`, then `response_timeout`, `response_length: 0`; timeout diagnostics showed the generic SSE buffer was 2,143 characters and marked complete.
+- Updated ChatGPT semantic stream selection to fall back to the request-scoped generic SSE when the semantic-specific buffer is absent or has not completed while the generic stream is complete.
+- Added a focused test for the completed-generic/incomplete-semantic selection contract.
+- Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`.
+- Formatter, focused tests, broader tests and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
