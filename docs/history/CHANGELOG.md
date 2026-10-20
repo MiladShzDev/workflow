@@ -1,3 +1,7 @@
+## 2026-10-20 — Record local renderer validation results
+
+The user reports the focused `rich_response_renderer_test.dart` suite passes all 13 tests. `flutter analyze` completes with 50 warning/info findings (2 warnings, 48 infos) and no errors shown in the provided output. This is not full-project acceptance; broader tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Table scroll-view test robustness
 
 Relaxed the Markdown table horizontal-scroll finder from exactly one match to one-or-more matches, avoiding a brittle assumption about nested scroll views. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. Local validation pending.
