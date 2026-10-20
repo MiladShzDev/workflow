@@ -273,8 +273,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
             : taskData is Map && taskData['result'] is String
                 ? taskData['result']
                 : responseResult;
+    // CHAT/QUESTION response envelopes are display-only: retain the exact
+    // provider string, including whitespace and transport-looking text.
+    // Legacy execution/project payloads keep their existing normalization.
     final resultText = rawResult is String
-        ? _normalizeDisplayedResponse(rawResult)
+        ? (isResponseOnlyEnvelope ? rawResult : _normalizeDisplayedResponse(rawResult))
         : '';
     final isInternalNluPrompt = resultText.startsWith(
       "You are MYAGENT's Natural Language Understanding layer.",
@@ -398,6 +401,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
             RichResponseRenderer(
               content: displayResult,
               textColor: Colors.white70,
+              preserveProviderContent: isResponseOnlyEnvelope,
             ),
           ],
           const SizedBox(height: 20),
