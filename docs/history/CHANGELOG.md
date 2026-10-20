@@ -2065,3 +2065,8 @@ The user reports that `python -m unittest discover -s tests -p 'test_project_cre
 ## 2026-10-20 — Full backend test suite reported passing
 
 The user-provided terminal log shows `python -m unittest discover -s tests -v` executed from `backend/`, with 1,651 tests in 5.620 seconds and `OK (skipped=4)`. No failures or errors are shown; the log does not state why four tests were skipped. Desktop E2E and remaining Phase 25.7 acceptance evidence are still separate.
+
+
+## 2026-10-20 — Live CHAT E2E failure localized to submission (INVESTIGATION REQUIRED)
+
+A user-reported macOS run successfully completed semantic SSE capture and classified the request as CHAT, but the real CHAT turn never created a new conversation network request. The composer text matched the requested prompt, while the Send button was disabled/not visible after 10 attempts. The log also showed a semantic `goal` about a chocolate-cake recipe for a simple greeting test, suggesting a separate prompt/context mismatch to investigate. This evidence localizes the immediate failure before provider response generation; no fix or acceptance is claimed. See `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
