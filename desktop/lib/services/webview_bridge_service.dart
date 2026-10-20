@@ -1872,14 +1872,23 @@ class WebViewBridgeService {
       typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
   const latestBuffer = probe && typeof probe.latest_sse === "string"
       ? probe.latest_sse : "";
+  // A semantic candidate can be populated before the generic stream reaches
+  // its terminal event. If the generic request is now complete but the
+  // semantic-specific flag is not, prefer the completed request-scoped stream
+  // rather than polling forever on the stale/incomplete semantic buffer.
+  const semanticUsesLatest = semanticMode && (
+      semanticBuffer.length === 0 ||
+      (probe && probe.latest_sse_complete === true &&
+       probe.semantic_sse_complete !== true)
+  );
   const semanticText = semanticMode
-      ? (semanticBuffer.length > 0 ? semanticBuffer : latestBuffer)
+      ? (semanticUsesLatest ? latestBuffer : semanticBuffer)
       : "";
   const latestText = latestBuffer;
-  const semanticUsesLatest = semanticMode && semanticBuffer.length === 0;
   const semanticComplete = probe && (
-      probe.semantic_sse_complete === true ||
-      (semanticUsesLatest && probe.latest_sse_complete === true)
+      semanticUsesLatest
+        ? probe.latest_sse_complete === true
+        : probe.semantic_sse_complete === true
   );
   const latestComplete = probe && probe.latest_sse_complete === true;
   // Only transfer the full SSE buffer after the page-side reader confirms
@@ -1901,6 +1910,7 @@ class WebViewBridgeService {
         ? Number(probe.latest_sse_complete_at)
         : 0,
     semantic_sse_complete: probe && probe.semantic_sse_complete === true,
+    semantic_uses_latest: semanticUsesLatest,
     semantic_sse_complete_at: probe && probe.semantic_sse_complete_at
         ? Number(probe.semantic_sse_complete_at)
         : 0,
@@ -1961,10 +1971,14 @@ class WebViewBridgeService {
         // the original event framing intact by concatenating consecutive
         // slices from the page's captured buffer before running the parser.
         var streamTransferComplete = true;
-        final transferField = interactionKind == 'semantic_admission'
+        final useLatestForSemantic = interactionKind == 'semantic_admission' &&
+            decoded['semantic_uses_latest'] == true;
+        final transferField = interactionKind == 'semantic_admission' &&
+                !useLatestForSemantic
             ? 'semantic_sse'
             : 'latest_sse';
-        final transferLengthField = interactionKind == 'semantic_admission'
+        final transferLengthField = interactionKind == 'semantic_admission' &&
+                !useLatestForSemantic
             ? 'semantic_sse_length'
             : 'latest_sse_length';
         final firstChunk = decoded[transferField];
@@ -2013,13 +2027,13 @@ class WebViewBridgeService {
         final semanticBufferAvailable =
             sse is String && sse.trim().isNotEmpty;
         final diagnosticSse = interactionKind == 'semantic_admission'
-            ? (semanticBufferAvailable ? sse : latestSse)
+            ? (useLatestForSemantic || !semanticBufferAvailable ? latestSse : sse)
             : latestSse;
         final diagnosticCaptureComplete =
             interactionKind == 'semantic_admission'
-                ? (semanticBufferAvailable
-                    ? decoded['semantic_sse_complete'] == true
-                    : decoded['latest_sse_complete'] == true)
+                ? (useLatestForSemantic || !semanticBufferAvailable
+                    ? decoded['latest_sse_complete'] == true
+                    : decoded['semantic_sse_complete'] == true)
                 : decoded['latest_sse_complete'] == true;
         // Capture metadata-only SSE diagnostics for every supported
         // interaction. CHAT/QUESTION previously had no event-level summary,
@@ -2089,13 +2103,13 @@ class WebViewBridgeService {
           final semanticSseComplete =
               interactionKind == 'semantic_admission' &&
               streamTransferComplete &&
-              (semanticBufferAvailable
-                  ? decoded['semantic_sse_complete'] == true ||
-                      isChatGPTSseTerminal(sse as String)
-                  : latestSse is String &&
+              (useLatestForSemantic || !semanticBufferAvailable
+                  ? latestSse is String &&
                       latestSse.trim().isNotEmpty &&
                       (decoded['latest_sse_complete'] == true ||
-                          isChatGPTSseTerminal(latestSse)));
+                          isChatGPTSseTerminal(latestSse))
+                  : decoded['semantic_sse_complete'] == true ||
+                      isChatGPTSseTerminal(sse as String));
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
