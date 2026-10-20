@@ -2173,3 +2173,12 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 - Added a fail-closed guard in `WebViewBridgeService.isAcceptableChatGPTNetworkResponse` for the exact one-key JSON sentinel `{"skipped_mainline":true}` and a regression test covering network and response-only validation, while preserving ordinary prose and JSON with additional fields.
 - Code and test changes were committed to `main`; focused Flutter test, formatter, and analyzer results are pending a local run. This is a defensive mitigation, not proof that the upstream producer of the sentinel has been fixed. Real macOS E2E must confirm that the intended provider answer is captured and shown.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Isolate semantic admission from context-only ChatGPT streams (IMPLEMENTED; VALIDATION PENDING)
+
+- The user-provided E2E trace showed a completed /backend-api/f/conversation stream containing model_editable_context, a terminal status patch, and image_gen_inline_upsell metadata, but no semantic contract candidate. The observer was treating any terminal conversation stream as the semantic stream.
+- Updated the WebView probe to promote/update semantic_sse only when the captured stream contains both required semantic contract markers (intent_class and operations). Context-only streams may still populate generic diagnostics, but cannot overwrite an already captured semantic candidate or mark semantic capture complete.
+- Added a regression test asserting that a context-only SSE stream does not extract as semantic admission output.
+- This is a narrow capture-selection fix, not proof that the provider will produce a valid semantic envelope. Formatter and focused Flutter tests have NOT been run by the assistant; rerun locally and repeat the real macOS E2E.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
