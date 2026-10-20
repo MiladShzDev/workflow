@@ -3308,3 +3308,7 @@ The ChatGPT bridge now falls back to the completed generic `latest_sse` buffer w
 ## 2026-10-20 — Generic SSE test fixture correction (LOCAL VALIDATION PENDING)
 
 The generic-SSE semantic extraction regression now uses real newline separators and a trailing newline; its prior literal `\\n` separators did not represent valid SSE framing. This is a test-fixture correction only. Focused Flutter validation and live macOS E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE completion fallback (LOCAL VALIDATION PENDING)
+
+The semantic observer now derives semantic stream completion from `latest_sse` when the dedicated semantic buffer is empty, and emits diagnostics from the same fallback capture. This aligns completion tracking with extraction. No local Flutter test or live macOS E2E result is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
