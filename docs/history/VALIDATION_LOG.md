@@ -1,3 +1,9 @@
+## 2026-10-20 — TaskService log-redaction follow-up (USER-REPORTED PASS)
+
+- User reports `flutter test test/services/task_service_test.dart` completed with `+27: All tests passed!` after commit `1dfbab39984bb8dafdda83d18d6a9ade9cec9a95` and regression-test updates `622022bbe040b26e451f3bc57599183d60ace63c` / `3fa70a3a6210f8fd39694665466285afc8942a48`.
+- The output confirms prompt-length diagnostics and sanitized queue status logs; the new response-echo regression test is included in the passing suite.
+- This is user-reported focused test evidence only. Formatting, analyzer, broader tests, and live macOS E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — TaskService prompt-log privacy regression (USER-REPORTED PASS)
 
 - The user ran `cd desktop && flutter test test/services/task_service_test.dart`; the suite completed with `+26: All tests passed!`.
