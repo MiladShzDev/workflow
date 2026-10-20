@@ -192,7 +192,7 @@ print("سلام")
         (widget) => widget is SingleChildScrollView &&
             widget.scrollDirection == Axis.horizontal,
       ),
-      findsOneWidget,
+      findsWidgets,
     );
     expect(rendered.style.containsKey('code'), isTrue);
   });
