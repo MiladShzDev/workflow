@@ -124,6 +124,11 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
+    // Correlate the request at the WebView boundary without logging user text.
+    debugPrint(
+      'BRIDGE REQUEST SUBMIT provider=$provider request=$requestId '
+      'kind=$interactionKind prompt_chars=${prompt.length}',
+    );
 
     try {
       // Snapshot acquisition belongs to the request lifecycle. Keep it inside
