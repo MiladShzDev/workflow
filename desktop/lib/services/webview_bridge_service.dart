@@ -1873,9 +1873,11 @@ class WebViewBridgeService {
                     ? decoded['semantic_sse_complete'] == true
                     : decoded['latest_sse_complete'] == true)
                 : decoded['latest_sse_complete'] == true;
-        if ((interactionKind == 'planning' ||
-                interactionKind == 'semantic_admission') &&
-            diagnosticSse is String &&
+        // Capture metadata-only SSE diagnostics for every supported
+        // interaction. CHAT/QUESTION previously had no event-level summary,
+        // making it impossible to distinguish provider output from extraction
+        // loss using logs alone. The diagnostic never logs raw SSE content.
+        if (diagnosticSse is String &&
             diagnosticSse.trim().isNotEmpty) {
           debugPrint(
             inspectChatGPTSseCaptureDiagnostics(
