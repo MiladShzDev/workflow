@@ -1,3 +1,7 @@
+## Latest Desktop renderer follow-up — 2026-10-20
+
+Addressed user-reported renderer test failures by recognizing raw HTML and supported DIL tags as rich content, ensuring they go through sanitization/normalization rather than falling back to plain text. Updated the table/fenced-code test for the renderer's intended selectable code-block behavior. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`. Local post-fix tests and analysis are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Fix malformed Markdown detection regex (LOCAL RETEST REQUIRED)
 
 User's latest local run showed `containsRichMarkup` throws `FormatException: Unterminated group`; the focused renderer tests consequently fail, and `flutter analyze` reports 53 issues including the invalid regex. Closed the missing group in commit `0d235470be78a29941daa7fe6ba07430e14ebb60`. Re-run formatter, analyzer, and focused widget tests after pulling. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
