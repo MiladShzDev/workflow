@@ -601,6 +601,41 @@ void main() {
     );
   });
 
+  test('CHAT extraction keeps serialized deltas after a valid JSON prefix', () {
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/text',
+        'o': 'append',
+        'v': '{"',
+      }),
+      'data: ' + jsonEncode('answer":"Chocolate cake recipe"}'),
+      'data: ' + jsonEncode('More complete recipe text'),
+      'data: ' + jsonEncode({
+        'p': '/message/content/text',
+        'o': 'append',
+        'v': ' and preparation steps',
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    const expected =
+        '{"answer":"Chocolate cake recipe"}'
+        'More complete recipe text and preparation steps';
+
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        {'latest_sse': sse},
+        interactionKind: 'chat',
+      ),
+      expected,
+    );
+    // Planning/execution keep the stricter JSON-fragment policy by default.
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      isNot(contains('More complete recipe text')),
+    );
+  });
+
   test('reconstructs semantic JSON split across streamed string fragments', () {
     const fragments = [
       '{"intent_class":"PROJECT",',
