@@ -206,6 +206,45 @@ print("سلام")
   });
 
 
+  testWidgets('renders file entities as metadata cards', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: '<Entity value="report.pdf" category="file" '
+                'disambig="PDF · 240 KB" url="https://example.com/report.pdf"/>',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('<figure>'));
+    expect(rendered.data, contains('report.pdf'));
+    expect(rendered.data, contains('PDF · 240 KB'));
+    expect(rendered.data, contains('https://example.com/report.pdf'));
+    expect(rendered.style.containsKey('figure'), isTrue);
+    expect(rendered.style.containsKey('figcaption'), isTrue);
+  });
+
+  testWidgets('uses a readable fallback for rejected image URLs',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: '<img src="javascript:alert(1)" alt="تصویر آزمایشی">',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('تصویر آزمایشی'), findsOneWidget);
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+  });
+
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
