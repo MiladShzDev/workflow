@@ -2239,3 +2239,9 @@ User ran the focused macOS validation after the fixture and completion-fallback 
 - Added a focused regression test asserting that CHAT diagnostics include the interaction kind and capture state while excluding response text.
 - This narrows the next E2E investigation: compare extracted-response character counts and stream completion against a real macOS run. It does not yet establish whether the provider or extractor caused the reported meta-response.
 - Validation in this environment: source edit only; Flutter tests, formatter/analyzer, backend tests, and live macOS E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — CHAT SSE test fixture correction (IMPLEMENTED; RETEST REQUIRED)
+
+- Corrected the CHAT SSE diagnostics regression fixture to use actual `\n` delimiters between SSE records; the previous source contained literal `\\n`, causing the parser to count one invalid JSON data line and report `response_extractor_response_chars: 0`.
+- The user-local focused test run failed on the incorrect fixture. The fix was committed directly to `main` in `desktop/test/services/webview_bridge_service_test.dart` (commit `5dfedbc574182f0f84233391fbc339abdff819de`).
+- Flutter tests, formatter/analyzer after this correction, backend tests, and live macOS E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
