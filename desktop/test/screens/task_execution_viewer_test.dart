@@ -127,7 +127,7 @@ void main() {
     },
   );
 
-  testWidgets('normalizes transport-escaped whitespace in final CHAT text',
+  testWidgets('preserves exact CHAT response including transport-looking text and whitespace',
       (tester) async {
     MetricsService.setHttpClient(_FakeHttpClient([
       _jsonResponse({
@@ -144,18 +144,19 @@ void main() {
       }),
     ]));
 
+    const providerResponse = r'مرحله اول\\&#xA;مواد خشک را مخلوط کنید.&#x20; ';
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
           body: TaskExecutionViewer(
             execution: {
               'id': 'request-escaped-chat',
-              'task': 'دستور پخت کیک شکلاتی',
+              'task': 'پاسخ را عیناً نمایش بده.',
               'status': 'completed',
               'data': {
                 'status': 'response_completed',
                 'response': {
-                  'result': r'مرحله اول\\&#xA;مواد خشک را مخلوط کنید.&#x20;',
+                  'result': providerResponse,
                   'interaction_kind': 'chat',
                   'actions': [],
                 },
@@ -169,9 +170,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Result'), findsOneWidget);
-    expect(find.textContaining(r'\\&#xA;'), findsNothing);
-    expect(find.textContaining('مواد خشک را مخلوط کنید.'), findsOneWidget);
+    final displayed = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(displayed.data, providerResponse);
   });
 
   testWidgets('renders selected execution details and actions', (tester) async {
