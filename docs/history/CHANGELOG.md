@@ -2152,3 +2152,7 @@ The WebView bridge now marks ChatGPT sessions after semantic admission and attem
 
 The user reports that both focused suites passed after pulling the fixes: `ai_webview_manager_test.dart` passed 12 tests and `bridge_server_test.dart` passed 12 tests. The full `flutter test` run ended with `00:08 +339: All tests passed!`. Dart formatting was run on the two tests and `bridge_server.dart`. Diagnostic output from negative-path tests did not fail the suite. This resolves the previously reported unit-test failures in the current local run, but is not live provider E2E evidence; analyzer results and Phase 25.7 acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
 
+## 2026-10-20 — Reject orphaned image-prompt tails in CHAT/QUESTION (RETEST REQUIRED)
+
+A live macOS E2E reported that CHAT returned only an 86-character image-prompt tail ending in “no text, no letters, no watermark” and the bridge accepted it. Added a narrowly scoped fail-closed guard for this malformed fragment shape plus a regression test. Commits: `683df81c09aea8655c5b3208e6ab2cf084bb23d8` and `e43d2dad67589b26a2575a8aac56f893884f9c2d`. The root cause of the short extraction is not yet established; focused tests and another live macOS E2E are required. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
