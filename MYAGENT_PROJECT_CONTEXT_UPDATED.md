@@ -3433,3 +3433,8 @@ TaskExecutionViewer now avoids normalizing response-only CHAT/QUESTION strings, 
 ## 2026-10-20 — Semantic-admission session isolation (VALIDATION PENDING)
 
 `WebViewBridgeService` now requests a fresh ChatGPT conversation before the next user-facing CHAT/QUESTION after semantic admission. It fails closed if the New Chat control/composer cannot be confirmed. This is a UI-dependent mitigation pending Flutter validation and live macOS E2E; it is not yet accepted as the root-cause fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Full Flutter regression retest (USER-REPORTED PASS)
+
+User pulled the latest `main`, formatted the WebView manager test, bridge server test, and bridge server source, then ran both focused tests and the complete Flutter suite. Results: `ai_webview_manager_test.dart` passed 12 tests; `bridge_server_test.dart` passed 12 tests; full `flutter test` ended at `+339: All tests passed!`. Expected diagnostic logs from negative-path tests and some workspace HTTP 400 logs appeared without failing tests. This is local user-reported test evidence; it does not establish live provider/chat E2E correctness, and earlier analyzer findings have not been rechecked. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
