@@ -182,15 +182,25 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
   };
 
   static bool containsRichMarkup(String value) {
-    return RegExp(
+    final markdownMarkup = RegExp(
       r'(^\s{0,3}#{1,6}\s|\*\*|__|~~|^\s*[-*+]\s+|^\s*\d+\.\s+|'
       r'\[[^\]]+\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|'
       r'^\s*\|?.+\|.+\n\s*\|?\s*:?-{3,}:?\s*\|)',
       caseSensitive: false,
       multiLine: true,
     ).hasMatch(value);
-  }
+    if (markdownMarkup) return true;
 
+    // Raw HTML and supported DIL tags also require sanitization/normalization;
+    // otherwise they leak as source text instead of safe rendered content.
+    return RegExp(
+      r'<\s*/?\s*(?:a|p|div|span|h[1-6]|ul|ol|li|blockquote|pre|code|'
+      r'table|thead|tbody|tr|th|td|img|figure|figcaption|Entity|Cite|'
+      r'AsyncImage(?:Group)?|icon|box|row|col|flow|flow-item|grid|grid-item|'
+      r'card|pressable|text|title|caption|label|checkbox)\b',
+      caseSensitive: false,
+    ).hasMatch(value);
+  }
   @override
   Widget build(BuildContext context) {
     if (widget.preserveProviderContent || _extractImageQueries(widget.content).isEmpty) {
