@@ -1473,3 +1473,8 @@ User-reported macOS results: `webview_bridge_service_semantic_extraction_test.da
 ## 2026-10-20 — CHAT SSE diagnostics fixture correction (LOCAL RETEST REQUIRED)
 
 Fixed the CHAT SSE diagnostics regression fixture: it now uses actual newline delimiters between SSE records rather than literal `\\n` text. The user's local run showed the malformed fixture was parsed as one invalid JSON data line, leaving the extracted response count at zero. The test-only correction is committed directly to `main`; focused tests and real macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Composer submission guard (LOCAL RETEST REQUIRED)
+
+Following the user-reported live E2E failure (semantic admission accepted as CHAT, then the separate CHAT interaction yielded a 25-character rejected candidate), the WebView composer insertion now dispatches input/change events and verifies exact prompt equality before Send. Mismatch triggers bounded repair and prevents submission if the requested text cannot be confirmed. This is a source-level fix, not proof of live provider success; no local tests, formatting/analyzer, or macOS E2E were run here. Phase 25.7 remains OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
+
