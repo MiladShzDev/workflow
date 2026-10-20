@@ -1,3 +1,7 @@
+## 2026-10-20 — Full Flutter suite follow-up (LOCAL RETEST REQUIRED)
+
+The user-reported `flutter test` run ended with three failures. Two WebView lifecycle tests instantiated `WebViewController()` without a registered `WebViewPlatform`; they now use a platform-independent fake controller. The cancellation endpoint test conflicted with the existing pre-activation cancellation tombstone behavior; the endpoint now distinguishes active cancellation (`cancelled`) from accepted pre-activation cancellation (`cancellation_pending`). Changes are committed in `4a4f33f95206d0cd0f3a53f76da2b5f20419f598`, `db01be1730259cdee6b05d3b49a209a53fded3fa`, and `3b3c6b4808686471820a2a6575d3faa5ec84b7d3`. These changes require local retest; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response renderer focused tests PASS; analyzer reports warnings/infos (USER-REPORTED)
 
 - User ran from `desktop`: `flutter test test/widgets/rich_response_renderer_test.dart`; output: `+13: All tests passed!` after pulling commit `d2930d09104ce0667630ff95a24cb29d9572cd30` and formatting the renderer/test files.
