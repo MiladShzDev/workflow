@@ -21,11 +21,15 @@ class RichResponseRenderer extends StatefulWidget {
     required this.content,
     this.textColor = const Color(0xffD4D4D8),
     this.imageQueryResolver,
+    this.preserveProviderContent = false,
   });
 
   final String content;
   final Color textColor;
   final ImageQueryResolver? imageQueryResolver;
+  /// Keeps ordinary CHAT/QUESTION provider text intact; rendering may sanitize
+  /// active HTML, but does not reinterpret MYAGENT/DIL component syntax.
+  final bool preserveProviderContent;
 
   @override
   State<RichResponseRenderer> createState() => _RichResponseRendererState();
@@ -46,7 +50,9 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
   }
 
   void _startImageResolution() {
-    _imageUrlsFuture = _resolveImageUrls(_extractImageQueries(widget.content), widget.imageQueryResolver);
+    _imageUrlsFuture = widget.preserveProviderContent
+        ? Future.value(const <String, String>{})
+        : _resolveImageUrls(_extractImageQueries(widget.content), widget.imageQueryResolver);
   }
 
   Future<Map<String, String>> _resolveImageUrls(List<String> queries, ImageQueryResolver? resolver) async {
@@ -140,7 +146,9 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
 
   @override
   Widget build(BuildContext context) {
-    if (_extractImageQueries(widget.content).isEmpty) return _buildContent(context, const <String, String>{});
+    if (widget.preserveProviderContent || _extractImageQueries(widget.content).isEmpty) {
+      return _buildContent(context, const <String, String>{});
+    }
     return FutureBuilder<Map<String, String>>(future: _imageUrlsFuture, builder: (context, snapshot) => _buildContent(context, snapshot.data ?? const <String, String>{}));
   }
 
@@ -148,7 +156,12 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     final content = widget.content;
     final textColor = widget.textColor;
     if (!containsRichMarkup(content)) return SelectableText(content, style: TextStyle(color: textColor, height: 1.4));
-    final normalized = _normalizeProviderComponents(content, imageUrls);
+    // Ordinary CHAT/QUESTION responses are provider-owned content. Convert
+    // Markdown for presentation and sanitize HTML for safety, but do not strip
+    // DIL-like text, rewrite entities, resolve image queries, or reshape it.
+    final normalized = widget.preserveProviderContent
+        ? content
+        : _normalizeProviderComponents(content, imageUrls);
     final converted = markdown.markdownToHtml(
       normalized,
       extensionSet: markdown.ExtensionSet.gitHubWeb,
