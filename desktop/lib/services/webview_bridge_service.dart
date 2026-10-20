@@ -3369,7 +3369,11 @@ JSON.stringify({
     }
 
     if (latestSse is String && latestSse.trim().isNotEmpty) {
-      final extracted = extractChatGPTResponseFromSse(latestSse);
+      final extracted = extractChatGPTResponseFromSse(
+        latestSse,
+        allowNonJsonStringFragments:
+            interactionKind == 'chat' || interactionKind == 'question',
+      );
       if (extracted != null && extracted.trim().isNotEmpty) {
         return extracted;
       }
@@ -3546,7 +3550,11 @@ JSON.stringify({
         invalidJsonDataLineCount++;
       }
     }
-    final responseExtracted = extractChatGPTResponseFromSse(sseText);
+    final responseExtracted = extractChatGPTResponseFromSse(
+      sseText,
+      allowNonJsonStringFragments:
+          interactionKind == 'chat' || interactionKind == 'question',
+    );
     final semanticExtracted = extractChatGPTJsonFromSse(sseText);
     final extracted = interactionKind == 'semantic_admission'
         ? semanticExtracted
@@ -3670,10 +3678,14 @@ JSON.stringify({
     return 'min_context_capacity=${values.join(',')}';
   }
   @visibleForTesting
-  static String? extractChatGPTResponseFromSse(String sseText) {
+  static String? extractChatGPTResponseFromSse(
+    String sseText, {
+    bool allowNonJsonStringFragments = false,
+  }) {
     final raw = sseText.trim();
     if (raw.isEmpty) return null;
     final collectedText = StringBuffer();
+    var assistantContentPatchSeen = false;
     for (final rawLine in raw.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
@@ -3710,6 +3722,14 @@ JSON.stringify({
         } catch (_) {
           // Streaming JSON is expected to be incomplete between deltas.
         }
+      }
+      if (allowNonJsonStringFragments) {
+        // CHAT/QUESTION answers can stream as serialized string deltas after
+        // the first assistant content patch. Continue collecting those deltas
+        // even if the accumulated prefix happens to become valid JSON midway
+        // through the stream; otherwise the final answer is silently truncated.
+        if (assistantContentPatchSeen) output.write(value);
+        return;
       }
       if (accumulated.startsWith('{') && !accumulatedIsCompleteJson) {
         output.write(value);
@@ -3770,6 +3790,7 @@ JSON.stringify({
     }
     if (operation == 'append' || operation == 'replace') {
       if (path is String && path.startsWith('/message/content/')) {
+        assistantContentPatchSeen = true;
         // ChatGPT emits both incremental append deltas and replacement
         // snapshots. Treating a replacement as another delta corrupts the
         // payload (and can leave the planner with a truncated/non-JSON
