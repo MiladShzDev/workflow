@@ -2215,3 +2215,7 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 ## 2026-10-20 — Correct generic SSE regression fixture (LOCAL VALIDATION PENDING)
 
 User-run focused validation exposed the newly added generic-SSE regression failing with a null extraction result. Inspection found the test fixture joined SSE records with the literal two-character sequence `\\n` rather than actual newline separators, so the fixture did not represent a valid multi-event SSE stream. The test now joins with `\n` and includes a trailing newline. This is a test-fixture correction, not evidence that the live provider path is fixed. Rerun the semantic extraction suite and service suite; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Propagate generic SSE terminal state (LOCAL VALIDATION PENDING)
+
+Follow-up inspection found that the semantic extractor could read `latest_sse` when `semantic_sse` was empty, but the observer still computed semantic stream completion exclusively from the empty dedicated buffer. Updated diagnostics and terminal-state detection to use the generic capture only in that fallback case. This prevents a successfully extracted fallback response from being treated as perpetually incomplete. Focused Flutter tests and real macOS E2E have not been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
