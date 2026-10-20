@@ -160,7 +160,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
       var offset = 0;
       for (final match in _fencedCode.allMatches(widget.content)) {
         if (match.start > offset) {
-          final prose = widget.content.substring(offset, match.start);
+          final prose = widget.content.substring(offset, match.start).trim();
           if (prose.trim().isNotEmpty) {
             children.add(_buildSingleContent(context, prose, imageUrls));
           }
@@ -173,7 +173,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
         offset = match.end;
       }
       if (offset < widget.content.length) {
-        final prose = widget.content.substring(offset);
+        final prose = widget.content.substring(offset).trim();
         if (prose.trim().isNotEmpty) {
           children.add(_buildSingleContent(context, prose, imageUrls));
         }
