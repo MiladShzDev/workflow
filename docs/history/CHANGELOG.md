@@ -1,3 +1,7 @@
+## 2026-10-20 — Table scroll-view test robustness
+
+Relaxed the Markdown table horizontal-scroll finder from exactly one match to one-or-more matches, avoiding a brittle assumption about nested scroll views. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. Local validation pending.
+
 ## 2026-10-20 — Fenced-code test assertion fix
 
 Updated fenced-code widget tests to compare trimmed `SelectableText` content, accounting for the trailing newline retained from the Markdown fence. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. Local validation pending.
