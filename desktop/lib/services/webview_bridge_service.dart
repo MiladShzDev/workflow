@@ -1380,7 +1380,9 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isAcceptableChatGPTNetworkResponse(String response) {
     final candidate = response.trim();
-    if (candidate.isEmpty) return false;
+    if (candidate.isEmpty || !_containsUserVisibleAnswerText(candidate)) {
+      return false;
+    }
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
 
