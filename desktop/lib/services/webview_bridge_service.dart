@@ -1347,6 +1347,20 @@ class WebViewBridgeService {
     if (candidate.isEmpty) return false;
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
+
+    // Internal routing sentinels are control-plane data, not provider answers.
+    // Reject the exact known sentinel shape so a skipped mainline path cannot
+    // be published as a successful CHAT/QUESTION result.
+    try {
+      final decoded = jsonDecode(candidate);
+      if (decoded is Map &&
+          decoded.length == 1 &&
+          decoded['skipped_mainline'] == true) {
+        return false;
+      }
+    } on FormatException {
+      // Ordinary prose is not expected to be JSON.
+    }
     return true;
   }
 
