@@ -2340,3 +2340,11 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - Updated `ExistingProviderLanguageInterpreter._build_prompt` to JSON-encode the current request as data and explicitly instruct the provider to ignore prior conversation history, saved context, and earlier goals when classifying it.
 - Added `backend/tests/test_semantic_prompt_isolation.py` for the context-isolation contract and JSON-safe request encoding.
 - This targets the observed live E2E mismatch where a simple current request was classified as an unrelated chocolate-cake recipe. The fix reduces context carry-over risk but cannot guarantee provider compliance without runtime validation. No tests were run by the assistant; user must run the focused test and then repeat the live Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — CHAT/QUESTION response-content preservation (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+- Updated TaskExecutionViewer to pass response-only CHAT/QUESTION content through without trimming or transport-entity normalization.
+- Added `RichResponseRenderer.preserveProviderContent`; this mode avoids DIL-specific rewriting and image-query resolution, while Markdown presentation and safe HTML sanitization remain enabled.
+- Added renderer and viewer regression tests that assert the exact provider string is retained, including trailing whitespace and transport-looking sequences.
+- No tests, formatter, analyzer, or live macOS E2E were run by the assistant. Run `flutter test test/widgets/rich_response_renderer_test.dart` and `flutter test test/screens/task_execution_viewer_test.dart` from `desktop/`, followed by `dart format` and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED.
