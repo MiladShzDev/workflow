@@ -184,7 +184,8 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
   static bool containsRichMarkup(String value) {
     return RegExp(
       r'(^\s{0,3}#{1,6}\s|\*\*|__|~~|^\s*[-*+]\s+|^\s*\d+\.\s+|'
-      r'\[[^\]]+\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|</?[a-z][^>]*>)',
+      r'\[[^\]]+\]\([^)]+\)|!\[[^\]]*\]\([^)]+\)|'
+      r'^\s*\|?.+\|.+\n\s*\|?\s*:?-{3,}:?\s*\|',
       caseSensitive: false,
       multiLine: true,
     ).hasMatch(value);
