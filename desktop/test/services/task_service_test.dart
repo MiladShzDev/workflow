@@ -63,7 +63,7 @@ void main() {
       _jsonResponse({
         'success': false,
         'status': 'invalid_request',
-        'message': 'Invalid request',
+        'message': secretPrompt,
       }),
     ]));
 
@@ -72,6 +72,39 @@ void main() {
       expect(logs.join('\\n'), isNot(contains(secretPrompt)));
       expect(logs, contains('TASK SEND: prompt_length=${secretPrompt.length}'));
       expect(logs, contains('TASK QUEUE: prompt_length=${secretPrompt.length}'));
+    } finally {
+      debugPrint = previousDebugPrint;
+    }
+  });
+
+  test('task response payloads are not written to debug logs', () async {
+    const secretPrompt = 'sensitive echoed task content';
+    final logs = <String>[];
+    final previousDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) logs.add(message);
+    };
+    TaskService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-echo',
+        'status': 'queued',
+        'task': secretPrompt,
+      }),
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'request-echo',
+          'status': 'completed',
+          'task': secretPrompt,
+        },
+      }),
+    ]));
+
+    try {
+      await TaskService.createTask(secretPrompt);
+      expect(logs.join('\n'), isNot(contains(secretPrompt)));
+      expect(logs, contains('TASK QUEUED: success=true status=queued'));
     } finally {
       debugPrint = previousDebugPrint;
     }
