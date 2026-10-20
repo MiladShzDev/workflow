@@ -2433,3 +2433,13 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - The underlying reason the extractor/provider yielded only this fragment is not yet established from the metadata-only trace. Do not claim the response extraction root cause is fixed. User must format and run the focused semantic extraction suite, bridge-service suite, then repeat live macOS E2E. The expected safe behavior for this exact fragment is rejection rather than successful completion; a complete, request-relevant answer still must be demonstrated.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+
+## 2026-10-20 — CHAT E2E now rejects the short capture; extraction diagnosis pending
+
+- User reports the focused semantic extraction suite passed 60 tests and test/services/webview_bridge_service_test.dart passed 19 tests.
+- The next live macOS run captured a completed CHAT SSE stream (16,011 characters; 24 valid JSON data lines) but the response extractor returned only 93 characters. The candidate was rejected and the bridge returned an empty response rather than accepting the malformed fragment. This is safer than the prior run, but the requested Persian recipe was still not delivered.
+- The semantic-admission stream separately extracted a 1,141-character candidate and was accepted. That does not validate the subsequent user-facing CHAT response.
+- Added metadata-only CHAT/QUESTION SSE event summaries using the existing structural summarizer. Diagnostics include event/patch paths, operation kinds, content type/role and fragment lengths, but not provider text. A focused regression test checks that private fragments are not emitted in diagnostic output.
+- Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6.
+- The cause of the 93-character extraction is not yet proven. Formatting and the new diagnostics test have not yet been run locally; live E2E remains failed for user-visible correctness. Phase 25.7 remains OPEN / NOT ACCEPTED.
