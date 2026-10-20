@@ -165,7 +165,186 @@ class RichResponseRenderer extends StatelessWidget {
     // Normalize transport-escaped line breaks before filtering orphaned metadata.
     value = value.replaceAll(r'\n', '\n');
     value = value.replaceAll(
-      RegExp(r'(?m)^\s*\d{1,2}:\d{1,2}\s*,\s*\d{1,4}px\s*$'),
+      RegExp(\n        r'^\\s*\\d{1,2}:\\d{1,2}\\s*,\\s*\\d{1,4}px\\s*,
+      '',
+    );
+    return value;
+  }
+
+  static String _normalizeRawDil(String input) {
+    var value = input;
+    final match = RegExp(r'const\s+ingredients\s*=\s*\[(.*?)\]', dotAll: true).firstMatch(value);
+    final items = <String>[];
+    if (match != null) {
+      final pattern = RegExp(r'\{\s*amount\s*:\s*["\x27]([^"\x27]*)["\x27]\s*,\s*name\s*:\s*["\x27]([^"\x27]*)["\x27]\s*\}');
+      for (final item in pattern.allMatches(match.group(1)!)) {
+        final amount = item.group(1)!.trim();
+        final name = item.group(2)!.trim();
+        if (name.isNotEmpty) items.add('- $amount $name'.trim());
+      }
+    }
+    if (items.isNotEmpty && value.contains('{/each}')) {
+      value = value.replaceFirst(RegExp(r'\{@body\s+const\s+ingredients\s*=.*?\{/each\}', dotAll: true),
+          '**مواد لازم**\n\n' + items.join('\n') + '\n\n');
+    }
+    value = value.replaceAll(RegExp(r'\{@body\b.*?\}', dotAll: true), '');
+    value = value.replaceAll(RegExp(r'\{#each\b.*?\{/each\}', dotAll: true), '');
+    value = value.replaceAll(RegExp(r'\{\s*(?:checked|ingredients|item\.[a-zA-Z_]+|checked\.length)[^}]*\}'), '');
+    value = value.replaceAll(RegExp(r'\b(?:DIL\.useState|setChecked|checked\.includes)\b[^\n]*'), '');
+    return value;
+  }
+
+
+  static Map<String, String> _parseAttributes(String source) {
+    final result = <String, String>{};
+    for (final match in _attribute.allMatches(source)) {
+      final name = match.group(1)!.toLowerCase();
+      final value = match.group(2) ?? match.group(3) ?? match.group(4) ?? '';
+      result[name] = value;
+    }
+    return result;
+  }
+
+  static String _sanitizeHtml(String source) {
+    final fragment = html_parser.parseFragment(source);
+    return fragment.nodes.map(_sanitizeNode).join();
+  }
+
+  static String _sanitizeNode(dom.Node node) {
+    if (node is dom.Text) return _escapeText(node.data);
+    if (node is! dom.Element) {
+      return node.nodes.map(_sanitizeNode).join();
+    }
+
+    final tag = (node.localName ?? '').toLowerCase();
+    if (_discardTags.contains(tag)) return '';
+
+    final children = node.nodes.map(_sanitizeNode).join();
+    if (!_allowedTags.contains(tag)) return children;
+
+    final attributes = <String, String>{};
+    for (final entry in node.attributes.entries) {
+      final name = entry.key.toString().toLowerCase();
+      final value = entry.value.trim();
+      if (name == 'href' && tag == 'a' && _isSafeLink(value)) {
+        attributes[name] = value;
+      } else if (name == 'src' && tag == 'img' && _isHttpUrl(value)) {
+        attributes[name] = value;
+      } else if (name == 'alt' && tag == 'img') {
+        attributes[name] = value;
+      } else if (name == 'title' && {'a', 'img', 'span', 'div'}.contains(tag)) {
+        attributes[name] = value;
+      } else if (name == 'style' && _allowedTags.contains(tag)) {
+        final safeStyle = _sanitizeInlineStyle(value);
+        if (safeStyle.isNotEmpty) attributes[name] = safeStyle;
+      } else if ((name == 'width' || name == 'height') &&
+          tag == 'img' &&
+          RegExp(r'^\d{1,4}$').hasMatch(value)) {
+        final dimension = int.parse(value);
+        if (dimension > 0 && dimension <= 2000) attributes[name] = value;
+      }
+      // Event handlers, class/id, and unknown attributes are intentionally
+      // dropped. Inline styles are restricted to a tiny value-checked subset.
+    }
+
+    final serializedAttributes = attributes.entries
+        .map((entry) =>
+            ' ${entry.key}="${_escapeAttribute(entry.value)}"')
+        .join();
+    if (_voidTags.contains(tag)) {
+      return '<$tag$serializedAttributes>';
+    }
+    return '<$tag$serializedAttributes>$children</$tag>';
+  }
+
+  static String _sanitizeInlineStyle(String source) {
+    const colorNames = {
+      'black', 'white', 'red', 'green', 'blue', 'gray', 'grey', 'yellow',
+      'orange', 'purple', 'transparent', 'currentcolor',
+    };
+    final safe = <String, String>{};
+    for (final declaration in source.split(';')) {
+      final separator = declaration.indexOf(':');
+      if (separator <= 0) continue;
+      final property = declaration.substring(0, separator).trim().toLowerCase();
+      final value = declaration.substring(separator + 1).trim().toLowerCase();
+      if (value.isEmpty ||
+          value.contains('url(') ||
+          value.contains('expression') ||
+          value.contains('javascript:')) {
+        continue;
+      }
+      if (property == 'color' || property == 'background-color') {
+        if (RegExp(r'^#[0-9a-f]{3,8}$').hasMatch(value) ||
+            colorNames.contains(value)) {
+          safe[property] = value;
+        }
+      } else if (property == 'font-weight' &&
+          RegExp(r'^(normal|bold|[1-9]00)$').hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'font-style' &&
+          {'normal', 'italic', 'oblique'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'text-decoration' &&
+          {'none', 'underline', 'line-through', 'overline'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'text-align' &&
+          {'left', 'right', 'center', 'justify', 'start', 'end'}.contains(value)) {
+        safe[property] = value;
+      } else if (property == 'font-size' &&
+          RegExp(r'^\d{1,2}(\.\d{1,2})?(px|em|rem|%)$').hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'line-height' &&
+          RegExp(r'^[0-3](\.\d{1,2})?$').hasMatch(value)) {
+        safe[property] = value;
+      } else if (property == 'white-space' &&
+          {'normal', 'pre', 'pre-wrap', 'nowrap'}.contains(value)) {
+        safe[property] = value;
+      }
+    }
+    return safe.entries.map((entry) => entry.key + ': ' + entry.value).join('; ');
+  }
+
+  static bool _isHttpUrl(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        !{'http', 'https'}.contains(uri.scheme.toLowerCase()) ||
+        uri.host.isEmpty) {
+      return false;
+    }
+
+    final host = uri.host.toLowerCase();
+    if (host == 'localhost' ||
+        host.contains(':') ||
+        host.endsWith('.local') ||
+        host == '0.0.0.0' ||
+        host.startsWith('127.') ||
+        host.startsWith('10.') ||
+        host.startsWith('192.168.') ||
+        host.startsWith('169.254.')) {
+      return false;
+    }
+    final octets = host.split('.');
+    if (octets.length == 4 && octets[0] == '172') {
+      final second = int.tryParse(octets[1]);
+      if (second != null && second >= 16 && second <= 31) return false;
+    }
+    return true;
+  }
+
+  static bool _isSafeLink(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null &&
+        {'http', 'https', 'mailto'}.contains(uri.scheme.toLowerCase());
+  }
+
+  static String _escapeText(String value) =>
+      const HtmlEscape(HtmlEscapeMode.element).convert(value);
+
+  static String _escapeAttribute(String value) =>
+      const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
+}
+,\n        multiLine: true,\n      ),
       '',
     );
     return value;
