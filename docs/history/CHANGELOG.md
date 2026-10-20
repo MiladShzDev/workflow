@@ -2012,3 +2012,7 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 ## 2026-10-20 — Resolve rich response image queries (VALIDATION PENDING)
 
 Added best-effort Wikimedia Commons image lookup for query-only DIL `AsyncImage` / `AsyncImageGroup` output in the Desktop rich response renderer. Successful lookups render HTTPS thumbnails; bounded lookup failures preserve readable text fallback. Added an injectable resolver and widget regression. Local Flutter validation and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Diagnose completed generic SSE during semantic admission (VALIDATION PENDING)
+
+The ChatGPT bridge now falls back to its completed generic SSE buffer when the dedicated semantic buffer is empty, and supports bounded chunk transfer for that fallback. This lets the semantic extractor inspect a completed stream rather than waiting for a generic timeout. Semantic schema validation remains fail-closed; normal prose cannot authorize execution. Added a regression test. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
