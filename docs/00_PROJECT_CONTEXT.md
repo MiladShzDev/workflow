@@ -1429,3 +1429,8 @@ TaskExecutionViewer now fails closed when a response-only CHAT/QUESTION envelope
 ## 2026-10-20 — Rich renderer focused local validation (USER-REPORTED)
 
 The developer reports that the renderer widget suite passes (7 tests) and TaskExecutionViewer suite passes (13 tests) after formatting `lib/widgets/rich_response_renderer.dart`. `flutter analyze` completes with 41 diagnostics: one warning and 40 info items, so it is not clean. This is terminal output supplied by the developer, not a run performed by the assistant. The focused suites do not prove full macOS rendering of live rich ChatGPT responses or real image-query resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — CHAT skipped-mainline sentinel guard (validation pending)
+
+The Desktop response-only validator now rejects the exact one-key JSON sentinel `{"skipped_mainline":true}` so it cannot be treated as a successful CHAT/QUESTION answer. A regression test was added. The source that emits this sentinel has not yet been identified, and local Flutter validation plus a real macOS E2E rerun are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
