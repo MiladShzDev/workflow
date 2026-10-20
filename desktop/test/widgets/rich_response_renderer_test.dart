@@ -138,6 +138,7 @@ void main() {
         home: Scaffold(
           body: RichResponseRenderer(
             content: '<AsyncImage query="round cake pan"/>\\n3:4, 112px',
+            imageQueryResolver: (_) async => null,
           ),
         ),
       ),
