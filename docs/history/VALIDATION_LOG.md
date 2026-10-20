@@ -2333,3 +2333,10 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - User reports `dart format lib/services/webview_bridge_service.dart` formatted the file and both `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` and `flutter test test/services/webview_bridge_service_test.dart` passed (59 and 19 tests respectively).
 - The same live macOS run captured complete, terminal-marked SSE streams for both `semantic_admission` and `chat`. Transport completed, but semantic admission classified the 99-character user request as a Persian chocolate-cake recipe (`intent=CHAT`, confidence 1.0), which contradicts the user's intended simple acknowledgement request. The actual CHAT response extractor returned 1,476 characters, but the bridge boundary reported non-JSON plain text; that alone is valid for CHAT, however the output has not been verified as the requested answer and the run does not establish semantic correctness.
 - Therefore this is a focused unit-test PASS plus a live E2E correctness failure. The likely fault domain is conversation/context correlation or semantic prompt grounding, not the punctuation-only response guard. Do not accept the CHAT path based solely on HTTP 200, terminal SSE, or `SEMANTIC_DONE`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Semantic admission prompt isolation (IMPLEMENTED; VALIDATION PENDING)
+
+- Updated `ExistingProviderLanguageInterpreter._build_prompt` to JSON-encode the current request as data and explicitly instruct the provider to ignore prior conversation history, saved context, and earlier goals when classifying it.
+- Added `backend/tests/test_semantic_prompt_isolation.py` for the context-isolation contract and JSON-safe request encoding.
+- This targets the observed live E2E mismatch where a simple current request was classified as an unrelated chocolate-cake recipe. The fix reduces context carry-over risk but cannot guarantee provider compliance without runtime validation. No tests were run by the assistant; user must run the focused test and then repeat the live Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
