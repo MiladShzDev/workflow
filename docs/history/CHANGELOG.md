@@ -1,3 +1,9 @@
+## 2026-10-20 — Rich response images and file cards (VALIDATION PENDING)
+
+- Added bounded image presentation with a loading indicator and a readable error/unsafe-URL fallback.
+- File Entity components now render metadata cards; a link is shown only when an explicitly supplied URL passes the existing safe-link policy. No download endpoint is invented.
+- Added widget regression coverage for unsafe image fallback and file metadata cards. Flutter tests, dart format, analyzer and live macOS E2E have not run in this environment; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Dedicated fenced code blocks (VALIDATION PENDING)
 
 Fenced Markdown code blocks are now split from surrounding prose and rendered as dedicated Flutter widgets with language labels, selectable monospace content, horizontal scrolling, and a copy-to-clipboard action. Added a widget regression test for code block controls and surrounding text. No new framework or FastAPI contract change. Local formatter, Flutter tests, analyzer and macOS E2E have not run; no PASS is claimed.
