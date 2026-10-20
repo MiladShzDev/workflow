@@ -1,3 +1,7 @@
+## 2026-10-20 — Fenced-code test assertion fix
+
+Updated fenced-code widget tests to compare trimmed `SelectableText` content, accounting for the trailing newline retained from the Markdown fence. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. Local validation pending.
+
 ## 2026-10-20 — Rich renderer HTML/DIL detection and code-block test alignment
 
 Fixed rich-markup detection so raw HTML and supported DIL component tags pass through the renderer's normalization/sanitization path. Adjusted the table/fenced-code regression test to assert the custom selectable code block instead of expecting fenced code inside the HTML payload. Validation remains pending. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`.
