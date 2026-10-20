@@ -1457,3 +1457,7 @@ A user macOS trace showed a completed generic ChatGPT SSE stream but no semantic
 ## 2026-10-20 — Generic SSE regression fixture correction (LOCAL VALIDATION PENDING)
 
 The new generic-SSE extraction test was failing because its fixture used literal `\\n` text between SSE records rather than actual line breaks. The fixture now uses newline delimiters and a terminal newline. This is a test-fixture fix only; it does not establish that live semantic admission or rich response rendering works. Rerun focused Flutter tests and the real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Generic SSE completion fallback (LOCAL VALIDATION PENDING)
+
+Aligned semantic-admission diagnostics and terminal-state detection with the generic `latest_sse` extraction fallback: when `semantic_sse` is empty, the completed generic capture can now supply both the response candidate and its completion state. This is not yet validated by local Flutter tests or real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
