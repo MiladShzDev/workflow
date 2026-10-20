@@ -2061,3 +2061,7 @@ Fixed the send retry branch: a verified successful composer repair no longer ret
 ## 2026-10-20 — Project Creation admission tests (USER-REPORTED PASS)
 
 The user reports that `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v` passed all 3 focused backend tests: admission persists the plan and stops at review-required, identical retries are idempotent, and materialization failure compensates the newly created Project and Workspace. Runtime: 3 tests in 0.013s, OK. This is not full architecture acceptance; broader backend/runtime and Desktop/provider E2E evidence remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Full backend test suite reported passing
+
+The user-provided terminal log shows `python -m unittest discover -s tests -v` executed from `backend/`, with 1,651 tests in 5.620 seconds and `OK (skipped=4)`. No failures or errors are shown; the log does not state why four tests were skipped. Desktop E2E and remaining Phase 25.7 acceptance evidence are still separate.
