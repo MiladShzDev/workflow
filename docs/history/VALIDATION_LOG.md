@@ -1,3 +1,9 @@
+## 2026-10-20 — Rich response renderer focused tests PASS; analyzer reports warnings/infos (USER-REPORTED)
+
+- User ran from `desktop`: `flutter test test/widgets/rich_response_renderer_test.dart`; output: `+13: All tests passed!` after pulling commit `d2930d09104ce0667630ff95a24cb29d9572cd30` and formatting the renderer/test files.
+- User then ran `flutter analyze`; it completed in 1.0s with `50 issues found`: 2 warnings and 48 info-level lint findings, and no errors were shown in the supplied output. Warnings: `invalid_use_of_visible_for_testing_member` at `lib/services/bridge_server.dart:52:35`, and `unnecessary_cast` at `lib/services/webview_bridge_service.dart:2082:44`. Most infos are string interpolation/style suggestions across service/tests; renderer has three interpolation-style locations.
+- Evidence is user-reported local output; not executed by the assistant. Focused renderer suite is PASS. Full project acceptance, broader tests and macOS E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Markdown table nested-scroll assertion (FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The latest focused test run passed all prior cases up to the combined table/code test, where the horizontal `SingleChildScrollView` finder returned two matching widgets rather than one. The assertion was over-constrained: the table layout may contain nested horizontal scroll views. Relaxed it to assert that at least one matching scroll view exists (`findsWidgets`) while retaining the DataTable/table assertions. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. No post-fix test pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
