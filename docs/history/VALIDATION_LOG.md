@@ -2191,3 +2191,10 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 - Fix committed directly to `main` as `d65eda7eae1d107d855f72d7f5b5835c1c7c942f`.
 - User-reported local validation after syncing `main`: targeted test `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart --plain-name "response-only validation accepts text without granting Action semantics"` PASS; full `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` PASS (57 tests); `flutter test test/services/webview_bridge_service_test.dart` PASS (18 tests). The test output includes an expected-looking `SEND FAILED: controller not found for unregistered-provider` log, but the suite reports all tests passed.
 - These focused tests do not verify real macOS E2E, live rich-response rendering, or image resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Rich response image-query resolution (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- RichResponseRenderer now resolves provider `AsyncImage` / `AsyncImageGroup` query terms through the public Wikimedia Commons API, converts successful results to validated HTTPS image URLs, and renders actual `<img>` elements. Lookup is bounded to four distinct terms with request timeouts; failures retain readable query text rather than hiding the answer.
+- Added an injectable resolver seam and a widget regression for a resolved image URL; network-dependent fallback tests use a null resolver.
+- Source and regression test are committed to `main`; Flutter tests, `dart format`, analyzer, and live macOS E2E have NOT been run for this change. Real image resolution and Phase 25.7 acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
