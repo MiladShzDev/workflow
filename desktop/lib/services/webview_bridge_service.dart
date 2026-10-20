@@ -523,6 +523,28 @@ class WebViewBridgeService {
         return;
       }
 
+      // If ChatGPT has rendered a Send control but still marks it disabled,
+      // the composer text has not been accepted into its framework state (or
+      // the provider is not ready). Do not bypass that state with requestSubmit
+      // or synthetic Enter: those paths can report a submitted prompt without
+      // creating a conversation request. Give the UI a bounded opportunity to
+      // enable the real Send control, then fail closed.
+      const sendSnapshot = sendTargetSnapshot();
+      if (sendSnapshot.disabled_candidate_count > 0 &&
+          sendSnapshot.usable_count === 0) {
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: attempts < 50
+            ? "waiting-for-send-enabled"
+            : "send-remained-disabled",
+          send_snapshot: sendSnapshot
+        };
+        if (attempts < 50) {
+          setTimeout(submit, 200);
+        }
+        return;
+      }
+
       if (attempts >= 10) {
         // Prefer the form's native submit pathway over synthetic keyboard
         // events. WebKit marks dispatched KeyboardEvents as untrusted, and
