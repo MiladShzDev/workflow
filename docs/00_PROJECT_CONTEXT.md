@@ -1469,3 +1469,7 @@ Aligned semantic-admission diagnostics and terminal-state detection with the gen
 ## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
 
 User-reported macOS results: `webview_bridge_service_semantic_extraction_test.dart` passed all 58 tests; `webview_bridge_service_test.dart` passed all 18 tests; `dart format` completed for the bridge service and semantic extraction test. `flutter analyze` reported 52 warning/info diagnostics and is not clean. This confirms the focused regression suites only, not live ChatGPT response capture, real image-query resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — CHAT SSE diagnostics fixture correction (LOCAL RETEST REQUIRED)
+
+Fixed the CHAT SSE diagnostics regression fixture: it now uses actual newline delimiters between SSE records rather than literal `\\n` text. The user's local run showed the malformed fixture was parsed as one invalid JSON data line, leaving the extracted response count at zero. The test-only correction is committed directly to `main`; focused tests and real macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
