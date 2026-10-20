@@ -3320,3 +3320,7 @@ The semantic observer now derives semantic stream completion from `latest_sse` w
 ## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
 
 User-reported macOS validation: semantic extraction suite passed (58 tests), bridge service suite passed (18 tests), and `dart format` completed for the two targeted Dart files. `flutter analyze` still reports 52 warning/info diagnostics, so static analysis is not clean. These focused results do not establish live provider success, real image resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — CHAT SSE diagnostics fixture correction
+
+The CHAT SSE diagnostics test fixture was corrected to use actual newline delimiters instead of literal `\\n`. The user must rerun focused local Flutter tests and macOS E2E; no validation pass is claimed. See `docs/00_PROJECT_CONTEXT.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
