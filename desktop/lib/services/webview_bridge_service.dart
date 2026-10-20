@@ -1857,11 +1857,16 @@ class WebViewBridgeService {
         final sseAt = decoded['semantic_sse_at'];
         final latestSse = extractChatGPTLatestSseFromProbePayload(decoded);
         final latestSseAt = extractChatGPTLatestSseAtFromProbePayload(decoded);
-        final diagnosticSse =
-            interactionKind == 'semantic_admission' ? sse : latestSse;
+        final semanticBufferAvailable =
+            sse is String && sse.trim().isNotEmpty;
+        final diagnosticSse = interactionKind == 'semantic_admission'
+            ? (semanticBufferAvailable ? sse : latestSse)
+            : latestSse;
         final diagnosticCaptureComplete =
             interactionKind == 'semantic_admission'
-                ? decoded['semantic_sse_complete'] == true
+                ? (semanticBufferAvailable
+                    ? decoded['semantic_sse_complete'] == true
+                    : decoded['latest_sse_complete'] == true)
                 : decoded['latest_sse_complete'] == true;
         if ((interactionKind == 'planning' ||
                 interactionKind == 'semantic_admission') &&
@@ -1926,11 +1931,14 @@ class WebViewBridgeService {
           );
           final semanticSseComplete =
               interactionKind == 'semantic_admission' &&
-              sse is String &&
-              sse.trim().isNotEmpty &&
               streamTransferComplete &&
-              (decoded['semantic_sse_complete'] == true ||
-                  isChatGPTSseTerminal(sse));
+              (semanticBufferAvailable
+                  ? decoded['semantic_sse_complete'] == true ||
+                      isChatGPTSseTerminal(sse as String)
+                  : latestSse is String &&
+                      latestSse.trim().isNotEmpty &&
+                      (decoded['latest_sse_complete'] == true ||
+                          isChatGPTSseTerminal(latestSse)));
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
