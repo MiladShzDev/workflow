@@ -1,3 +1,9 @@
+## 2026-10-20 — Rich renderer Dart RegExp compatibility fix (IMPLEMENTED; LOCAL RETEST REQUIRED)
+
+- User-local `flutter test test/widgets/rich_response_renderer_test.dart` failed six tests with `FormatException: Invalid group` at `rich_response_renderer.dart:168`. The offending Dart RegExp used the unsupported inline modifier `(?m)`.
+- Replaced the inline multiline modifier with Dart's `multiLine: true` RegExp option while preserving the orphaned image-dimension metadata filter. Existing regression test `removes orphaned image aspect-ratio metadata` covers the affected path.
+- The user-reported `task_execution_viewer_test.dart` suite passed 13 tests before this correction; that result does not validate the renderer fix. The assistant cannot run the local macOS Flutter suite in this session. Run both focused test files, formatter, and analyzer locally. Phase 25.7 remains OPEN / NOT ACCEPTED; no CI run is requested or used as acceptance evidence.
+
 ## 2026-10-19 — Fail closed on malformed semantic payloads in CHAT result display (IMPLEMENTED; VALIDATION PENDING)
 
 - User retest showed a partially escaped semantic-admission object (`schema_version`, `intent_class`, `evidence`, `goal`) rendered as the answer instead of the chocolate-cake response.
