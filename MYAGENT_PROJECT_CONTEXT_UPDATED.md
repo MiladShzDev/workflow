@@ -3387,3 +3387,8 @@ The user reports Dart formatting completed and both focused Flutter suites passe
 ## 2026-10-20 — Semantic admission context-isolation follow-up (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
 
 The semantic NLU prompt now explicitly scopes classification to the current request only, tells the provider to ignore prior conversation/history/context, and encodes the request using `json.dumps(..., ensure_ascii=False)` rather than raw interpolation. Added `backend/tests/test_semantic_prompt_isolation.py` with regression checks for context isolation and safe data encoding. This targets the latest live mismatch (simple request classified as an unrelated cake recipe), but provider behavior is not proven until local tests and a fresh macOS E2E pass. No assistant-run tests are claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Preserve CHAT/QUESTION provider response content (LOCAL VALIDATION REQUIRED)
+
+TaskExecutionViewer now avoids normalizing response-only CHAT/QUESTION strings, and RichResponseRenderer has a `preserveProviderContent` mode that skips DIL-specific rewriting and image-query resolution. Markdown is rendered for presentation and HTML is sanitized for safety; active content is not executed. Added regression tests for exact response-string preservation. Local Flutter tests, formatter/analyzer, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
