@@ -288,6 +288,34 @@ void main() {
   );
 
 
+  test('response-only validation rejects internal skipped-mainline sentinel', () {
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(
+        '{"skipped_mainline":true}',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(
+        '{"skipped_mainline":true}',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(
+        'طرز تهیه کیک شکلاتی',
+      ),
+      isTrue,
+    );
+    // Do not over-reject a legitimate JSON answer that carries other fields.
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(
+        '{"title":"Recipe","skipped_mainline":true}',
+      ),
+      isTrue,
+    );
+  });
+
   test('execution responses require a complete canonical Action envelope', () {
     const valid =
         '{"actions":[{"name":"create_file","parameters":{"path":"README.md","content":"ok"}}]}';
