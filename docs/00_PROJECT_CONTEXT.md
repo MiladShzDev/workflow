@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich response images and file cards (VALIDATION PENDING)
+
+The Flutter rich response renderer now uses bounded network-image presentation with loading/error states and renders file entities as metadata cards. Links are exposed only when a safe URL is explicitly provided; no file endpoint is inferred. Regression tests were added, but local Flutter tests, formatting, analyzer and macOS E2E have not run. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/desktop/DESKTOP_ARCHITECTURE.md and docs/history/VALIDATION_LOG.md.
+
 ## 2026-10-20 — TaskService prompt logging privacy fix (USER-REPORTED FOCUSED TEST PASS)
 
 TaskService now logs prompt character counts rather than raw task text in the `TASK SEND` and `TASK QUEUE` diagnostics. A regression test captures `debugPrint` output and checks that a sample prompt is absent while the length diagnostics are present. The user reports `flutter test test/services/task_service_test.dart` passed all 26 tests. This validates only that focused test suite; queue response/error messages remain logged and broader privacy review, formatter/analyzer, and live macOS E2E are still outstanding. Commits: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46` (implementation), `711c81da1afe03f138e63764705415102e51d505` (regression test). Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
