@@ -1,3 +1,7 @@
+## Renderer follow-up — 2026-10-20
+
+The next user-reported test run passed the previously failing markup tests and narrowed the remaining two failures to exact fenced-code text finders. The code block keeps a trailing newline from the fence; test assertions now match `SelectableText.data.trim()`. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. Awaiting local rerun; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Latest Desktop renderer follow-up — 2026-10-20
 
 Addressed user-reported renderer test failures by recognizing raw HTML and supported DIL tags as rich content, ensuring they go through sanitization/normalization rather than falling back to plain text. Updated the table/fenced-code test for the renderer's intended selectable code-block behavior. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`. Local post-fix tests and analysis are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
