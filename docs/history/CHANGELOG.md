@@ -2016,3 +2016,7 @@ Added best-effort Wikimedia Commons image lookup for query-only DIL `AsyncImage`
 ## 2026-10-20 — Diagnose completed generic SSE during semantic admission (VALIDATION PENDING)
 
 The ChatGPT bridge now falls back to its completed generic SSE buffer when the dedicated semantic buffer is empty, and supports bounded chunk transfer for that fallback. This lets the semantic extractor inspect a completed stream rather than waiting for a generic timeout. Semantic schema validation remains fail-closed; normal prose cannot authorize execution. Added a regression test. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Correct malformed SSE test fixture (VALIDATION PENDING)
+
+Fixed the generic-SSE semantic extraction regression fixture to use actual newline delimiters and a trailing newline. The prior fixture used literal backslash-n text, so it did not model SSE framing correctly. This only repairs the test input; focused Flutter tests and real macOS E2E are still required. Phase 25.7 remains OPEN / NOT ACCEPTED.
