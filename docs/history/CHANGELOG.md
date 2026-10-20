@@ -2002,3 +2002,8 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Semantic WebView capture now only promotes streams containing both intent_class and operations; context-only assistant events and inline-image metadata no longer mark semantic admission complete.
 - Added a focused regression for context-only SSE extraction. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Reject ChatGPT composer placeholder as a response
+
+- Added the normalized `please enter your message` UI placeholder to transient provider states so it cannot be accepted as a CHAT/QUESTION response.
+- Existing regression assertion covers the placeholder. Local rerun is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
