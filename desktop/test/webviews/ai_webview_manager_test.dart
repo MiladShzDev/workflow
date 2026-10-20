@@ -10,6 +10,11 @@ import 'package:desktop/services/webview_bridge_service.dart';
 import 'package:desktop/webviews/ai_webview_manager.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+class _FakeWebViewController implements WebViewController {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   tearDown(ProviderService.resetHttpClient);
 
@@ -108,7 +113,7 @@ void main() {
 
     manager.handleWebContentProcessTerminated(
       'chatgpt_web',
-      WebViewController(),
+      _FakeWebViewController(),
       generation,
     );
 
@@ -142,7 +147,7 @@ void main() {
 
     manager.handleWebContentProcessTerminated(
       'chatgpt_web',
-      WebViewController(),
+      _FakeWebViewController(),
       staleGeneration,
     );
     manager.buildView(
@@ -155,7 +160,7 @@ void main() {
 
     manager.handleWebContentProcessTerminated(
       'chatgpt_web',
-      WebViewController(),
+      _FakeWebViewController(),
       staleGeneration,
     );
 
