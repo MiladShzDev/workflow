@@ -2075,3 +2075,8 @@ A user-reported macOS run successfully completed semantic SSE capture and classi
 ## 2026-10-20 — Reject punctuation-only CHAT/QUESTION captures (validation pending)
 
 A user-reported live run captured a completed ChatGPT SSE stream but extracted only `.`, then incorrectly marked the task completed. Added a response-quality guard rejecting punctuation-only content and a focused regression test while preserving short textual answers such as `42` and `دریافت شد.`. Validation is pending user execution; no test pass is claimed. See `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Fix missing punctuation guard in CHAT/QUESTION network validator (validation pending)
+
+The user-reported targeted Flutter test failed: `isAcceptableChatGPTNetworkResponse('.')` returned `true`. Fixed the missing guard in `desktop/lib/services/webview_bridge_service.dart` (commit `ff66902be39650fe4cfb247bbe0b541d6a9502f6`) so the main network validator rejects candidates without user-visible alphanumeric/letter content. Test rerun and live CHAT E2E remain pending; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
