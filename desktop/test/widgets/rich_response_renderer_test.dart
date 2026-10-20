@@ -8,7 +8,7 @@ void main() {
   testWidgets('renders Markdown and provider entity tags as rich content',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: RichResponseRenderer(
@@ -33,7 +33,7 @@ void main() {
   testWidgets('does not render scripts or unsafe javascript links',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: RichResponseRenderer(
@@ -57,7 +57,7 @@ void main() {
   testWidgets('does not expose AsyncImageGroup component syntax',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: RichResponseRenderer(
@@ -81,7 +81,7 @@ void main() {
   testWidgets('normalizes DIL layout wrappers and renders their Markdown',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: RichResponseRenderer(
@@ -116,7 +116,7 @@ void main() {
 {/each}
 مواد آماده شده است.''';
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: RichResponseRenderer(content: response),
         ),
@@ -134,7 +134,7 @@ void main() {
 
   testWidgets('removes orphaned image aspect-ratio metadata', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: RichResponseRenderer(
             content: '<AsyncImage query="round cake pan"/>\\n3:4, 112px',
@@ -151,7 +151,7 @@ void main() {
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: RichResponseRenderer(content: 'سلام، این یک پاسخ ساده است.'),
         ),
