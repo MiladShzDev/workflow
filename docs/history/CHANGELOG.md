@@ -2176,5 +2176,5 @@ The latest user-reported macOS E2E now rejects the short 93-character CHAT candi
 - User-provided macOS trace failed during `semantic_admission`: repeated `awaiting_stream_completion`, then `response_timeout`, `response_length: 0`; timeout diagnostics showed the generic SSE buffer was 2,143 characters and marked complete.
 - Updated ChatGPT semantic stream selection to fall back to the request-scoped generic SSE when the semantic-specific buffer is absent or has not completed while the generic stream is complete.
 - Added a focused test for the completed-generic/incomplete-semantic selection contract.
-- Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`.
+- Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`, `26b52bb8ef39e2c0af8df09cfb0ddb3afe5ff685`.
 - Formatter, focused tests, broader tests and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
