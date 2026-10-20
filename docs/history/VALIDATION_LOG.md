@@ -2198,3 +2198,9 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 - RichResponseRenderer now resolves provider `AsyncImage` / `AsyncImageGroup` query terms through the public Wikimedia Commons API, converts successful results to validated HTTPS image URLs, and renders actual `<img>` elements. Lookup is bounded to four distinct terms with request timeouts; failures retain readable query text rather than hiding the answer.
 - Added an injectable resolver seam and a widget regression for a resolved image URL; network-dependent fallback tests use a null resolver.
 - Source and regression test are committed to `main`; Flutter tests, `dart format`, analyzer, and live macOS E2E have NOT been run for this change. Real image resolution and Phase 25.7 acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Rich response image-query resolution (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- RichResponseRenderer now resolves provider `AsyncImage` / `AsyncImageGroup` query terms through the public Wikimedia Commons API, converts successful results to validated HTTPS image URLs, and renders actual `<img>` elements. Lookup is bounded to four distinct terms with request timeouts; failures retain readable query text rather than hiding the answer.
+- Added an injectable resolver seam and a widget regression for a resolved image URL; network-dependent fallback tests use a null resolver.
+- Source and regression test are committed to `main`; Flutter tests, `dart format`, analyzer, and live macOS E2E have NOT been run for this change. Real image resolution and Phase 25.7 acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
