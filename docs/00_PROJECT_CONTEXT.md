@@ -1434,3 +1434,8 @@ The developer reports that the renderer widget suite passes (7 tests) and TaskEx
 ## 2026-10-20 — CHAT skipped-mainline sentinel guard (validation pending)
 
 The Desktop response-only validator now rejects the exact one-key JSON sentinel `{"skipped_mainline":true}` so it cannot be treated as a successful CHAT/QUESTION answer. A regression test was added. The source that emits this sentinel has not yet been identified, and local Flutter validation plus a real macOS E2E rerun are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — Semantic admission capture isolation (IMPLEMENTED; VALIDATION PENDING)
+
+The ChatGPT WebView probe now separates generic conversation-stream diagnostics from semantic-admission capture: only a stream containing both intent_class and operations can update or complete the semantic candidate. A context-only stream with terminal metadata can no longer be mistaken for a completed semantic response. A focused regression test was added but has not been run by the assistant. Repeat focused Flutter validation and the real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
