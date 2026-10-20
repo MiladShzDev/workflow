@@ -213,6 +213,18 @@ async def send_prompt(
         provider,
         request.prompt,
     )
+    # Privacy-safe correlation: never log the raw user prompt. The fingerprint
+    # helps confirm that the original request crosses routing unchanged.
+    prompt_fingerprint = hashlib.sha256(
+        request.prompt.encode("utf-8")
+    ).hexdigest()[:12]
+    _logger.info(
+        "REQUEST INTAKE request_id=%s provider=%s prompt_chars=%s prompt_sha256=%s",
+        request_id,
+        provider,
+        len(request.prompt),
+        prompt_fingerprint,
+    )
 
     # Stage A: generic natural-language requests must be admitted before
     # the worker can enter the provider execution path.
@@ -301,6 +313,17 @@ async def send_prompt(
         return failure
 
     semantic_intent = admission.execution_intent or admission.resolved_intent
+    semantic_kind = getattr(semantic_intent, "phase25_kind", None)
+    semantic_kind = getattr(semantic_kind, "value", semantic_kind)
+    _logger.info(
+        "REQUEST ROUTE request_id=%s provider=%s intent=%s route=%s prompt_chars=%s prompt_sha256=%s",
+        request_id,
+        provider,
+        semantic_kind or "UNSPECIFIED",
+        "response_only" if semantic_kind in {"CHAT", "QUESTION"} else "execution",
+        len(request.prompt),
+        prompt_fingerprint,
+    )
     submitted = await request_worker.submit(
         request_id=request_id,
         project_id="default",
