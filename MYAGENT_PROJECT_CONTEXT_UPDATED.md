@@ -1,3 +1,7 @@
+## 2026-10-20 — Fix malformed Markdown detection regex (LOCAL RETEST REQUIRED)
+
+User's latest local run showed `containsRichMarkup` throws `FormatException: Unterminated group`; the focused renderer tests consequently fail, and `flutter analyze` reports 53 issues including the invalid regex. Closed the missing group in commit `0d235470be78a29941daa7fe6ba07430e14ebb60`. Re-run formatter, analyzer, and focused widget tests after pulling. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-20 — Rich renderer regression follow-up (LOCAL RETEST REQUIRED)
 
 Local focused tests found Markdown table content was not routed through HTML rendering and the fenced-code test fixture contained literal `\\n` text rather than line breaks. Fixed table detection and the fixture in commits `dbf6cd3f638cb7d0e1412ae5bdd569efb6baf96c` and `d1d1b8bcaeb6e8bf6bbcfd071211f0fb79e27a47`. Re-run formatter, analyzer, and focused widget tests locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
