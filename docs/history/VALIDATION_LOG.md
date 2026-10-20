@@ -2415,3 +2415,13 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - Before sending that visible prompt, the bridge clicks a visible New Chat control and verifies the composer exists. If the reset cannot be confirmed, it returns `fresh_conversation_unavailable` and does not submit the user prompt.
 - This addresses the leading hypothesis that the internal semantic classification turn contaminates the next user-facing response. It is a UI-dependent mitigation, not yet confirmed as the root-cause fix.
 - Validation not run by the assistant. From `desktop/`, run `dart format lib/services/webview_bridge_service.dart`, `flutter test test/services/webview_bridge_service_test.dart`, relevant CHAT renderer/viewer tests, and `flutter analyze`; then repeat live macOS E2E with the short Persian prompt and inspect `BRIDGE FRESH_CHAT_REQUIRED` / `BRIDGE REQUEST SUBMIT` diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — WebView and cancellation regression retest (USER-REPORTED PASS; LIVE E2E STILL OPEN)
+
+- User pulled commit range through `e8c05382`, ran Dart formatting on `test/webviews/ai_webview_manager_test.dart`, `test/services/bridge_server_test.dart`, and `lib/services/bridge_server.dart`, then reran both focused suites and the full Flutter suite from `desktop/`.
+- `flutter test test/webviews/ai_webview_manager_test.dart`: PASS, 12 tests.
+- `flutter test test/services/bridge_server_test.dart`: PASS, 12 tests. Expected diagnostic logs for unknown providers were emitted while the tests passed.
+- `flutter test`: PASS, final output `00:08 +339: All tests passed!`; no failing tests are shown.
+- The prior WebView platform-constructor failures and cancellation-endpoint expectation failure are no longer reproduced in this run. Workspace scan HTTP 400 diagnostics appeared in some tests but did not cause test failures.
+- This is user-provided local test evidence, not an assistant-run validation. Flutter analyzer findings from the earlier run are not revalidated here. Live macOS provider/chat E2E and remaining acceptance evidence are still outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
