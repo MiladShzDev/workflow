@@ -1,3 +1,7 @@
+## 2026-10-20 — Dedicated fenced code blocks (VALIDATION PENDING)
+
+Fenced Markdown code blocks are now split from surrounding prose and rendered as dedicated Flutter widgets with language labels, selectable monospace content, horizontal scrolling, and a copy-to-clipboard action. Added a widget regression test for code block controls and surrounding text. No new framework or FastAPI contract change. Local formatter, Flutter tests, analyzer and macOS E2E have not run; no PASS is claimed.
+
 ## 2026-10-20 — Rich response presentation polish (VALIDATION PENDING)
 
 Enhanced the existing Flutter `RichResponseRenderer` styles for readable typography, heading hierarchy, links, blockquotes, lists, inline/fenced code and Markdown tables without adding a framework or changing the FastAPI contract. Added a focused regression test for GFM tables and fenced code. No local Flutter formatter, test, analyzer or macOS E2E was run in this environment; do not treat this as validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
