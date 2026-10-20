@@ -2287,3 +2287,10 @@ User ran the focused macOS validation after the fixture and completion-fallback 
 - The user ran from `backend/`: `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v`.
 - Result: all 3 tests passed in 0.013s. Coverage: admission persistence and stop at `planning_review_required`, idempotency for identical retries, and compensation after injected materialization failure.
 - This is user-reported focused-test evidence; the assistant did not run the tests. It does not establish full backend-suite health, explicit Resume Build E2E, restart/recovery, provider routing, or macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Full backend unittest discovery (USER-REPORTED PASS)
+
+- Command, run locally by the user from `backend/`: `python -m unittest discover -s tests -v`
+- Result: `Ran 1651 tests in 5.620s`; `OK (skipped=4)`.
+- Evidence: the attached full terminal output shows all listed tests passing, zero failures/errors, and 4 skipped tests. Reasons for skips are not shown in the captured output.
+- This confirms the local Python backend unittest suite for this checkout at the time of execution. It does not by itself establish Flutter/Desktop E2E or close Phase 25.7 without the remaining explicit acceptance criteria.
