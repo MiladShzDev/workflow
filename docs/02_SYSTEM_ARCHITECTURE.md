@@ -286,3 +286,8 @@ The first implementation slice wires provider-backed Project plans into ProjectC
 ### Project Creation admission regression coverage (2026-10-20; TESTS AUTHORED, NOT RUN)
 
 Added `backend/tests/test_project_creation_admission.py` to exercise the canonical admission boundary with a validated provider plan. The intended assertions cover durable control-plane/task graph and review-file materialization, `planning_review_required` as the terminal admission state (rather than Build execution), idempotent identical retries, and compensation after injected materialization failure. These tests have been committed but have **not** been executed in the local backend environment, so they are not evidence that the scenarios pass. Run the focused test file and resolve any fixture or runtime failures before broader acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### Project Creation admission focused validation (2026-10-20; USER-REPORTED PASS)
+
+The user ran `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v` from `backend/`. All 3 tests passed: plan/control-plane persistence and stopping at `planning_review_required`, idempotent identical retry, and compensation after injected materialization failure. Runtime reported 3 tests in 0.013s, OK. This is focused backend test evidence only; it does not establish full lifecycle conformance, explicit Resume Build behavior end-to-end, provider routing, restart/recovery, Desktop E2E, or full-suite health. Phase 25.7 remains OPEN / NOT ACCEPTED.
