@@ -3372,3 +3372,8 @@ Latest user-reported macOS E2E: semantic admission correctly described the Persi
 ## 2026-10-20 — Follow-up fix for punctuation-only CHAT response test (VALIDATION PENDING)
 
 User-reported focused Flutter test failed because the main `isAcceptableChatGPTNetworkResponse` method still accepted `.`; the earlier guard was present only in other candidate-validation paths. Added the missing check to the main validator, committed as `ff66902be39650fe4cfb247bbe0b541d6a9502f6`. Rerun the targeted test, then repeat the live CHAT prompt and verify actual answer text rather than a punctuation fragment. No test pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Arabic question mark false positive fixed in response guard (VALIDATION PENDING)
+
+The targeted Flutter test still failed for `؟`; the broad Arabic block included U+061F, incorrectly treating punctuation as answer text. Refined `_containsUserVisibleAnswerText` to exclude Arabic punctuation before checking for letters/digits. Commit `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Rerun focused test and then live CHAT E2E. No pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
