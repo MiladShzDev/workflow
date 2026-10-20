@@ -1,3 +1,10 @@
+## 2026-10-20 — Rich response image and file-card rendering (NOT LOCALLY VALIDATED)
+
+- Source: desktop/lib/widgets/rich_response_renderer.dart; regression tests: desktop/test/widgets/rich_response_renderer_test.dart.
+- Added bounded network-image rendering, loading progress, error/unsafe-URL fallback, and file metadata cards with safe-link handling only when a URL is supplied by the provider.
+- Commits: 89d948460483cb58c003eb825faee13ab809b4c1 (renderer), c9b56bef1e2a0756da85473dd989d86f76da3c62 (tests).
+- dart format, focused Flutter tests, flutter analyze, dependency resolution and real macOS E2E: NOT RUN. No passing result is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Dedicated fenced code blocks (NOT LOCALLY VALIDATED)
 
 - Source: `desktop/lib/widgets/rich_response_renderer.dart`; regression test: `desktop/test/widgets/rich_response_renderer_test.dart`.
