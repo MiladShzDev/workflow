@@ -2020,3 +2020,7 @@ The ChatGPT bridge now falls back to its completed generic SSE buffer when the d
 ## 2026-10-20 — Correct malformed SSE test fixture (VALIDATION PENDING)
 
 Fixed the generic-SSE semantic extraction regression fixture to use actual newline delimiters and a trailing newline. The prior fixture used literal backslash-n text, so it did not model SSE framing correctly. This only repairs the test input; focused Flutter tests and real macOS E2E are still required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Generic SSE terminal-state propagation (VALIDATION PENDING)
+
+Semantic-admission diagnostics and stream-completion detection now use `latest_sse` only when the dedicated semantic SSE buffer is empty, matching the existing extraction fallback. This closes the mismatch where extraction could succeed but the observer would still consider the semantic stream incomplete. Local tests and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
