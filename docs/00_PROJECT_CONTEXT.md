@@ -1424,3 +1424,8 @@ The Desktop rich-response renderer has a source-level normalization path for the
 ## 2026-10-19 — CHAT response envelope fallback guard (validation pending)
 
 TaskExecutionViewer now fails closed when a response-only CHAT/QUESTION envelope exists but its final candidate is rejected as semantic-admission payload, instead of displaying a legacy execution result. Focused Flutter tests and macOS E2E remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — Rich renderer focused local validation (USER-REPORTED)
+
+The developer reports that the renderer widget suite passes (7 tests) and TaskExecutionViewer suite passes (13 tests) after formatting `lib/widgets/rich_response_renderer.dart`. `flutter analyze` completes with 41 diagnostics: one warning and 40 info items, so it is not clean. This is terminal output supplied by the developer, not a run performed by the assistant. The focused suites do not prove full macOS rendering of live rich ChatGPT responses or real image-query resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
