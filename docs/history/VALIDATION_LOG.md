@@ -2164,3 +2164,12 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 - Evidence is user-reported terminal output; commands were not run by the assistant. Existing analyzer diagnostics remain unresolved and should not be represented as a clean analysis.
 - Focused renderer/viewer tests are green, but real macOS end-to-end verification of rich ChatGPT responses (including actual layout and image/link behavior) is still outstanding. `AsyncImage query` does not yet establish that a real image can be resolved.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Reject internal skipped-mainline CHAT sentinel (VALIDATION PENDING)
+
+- User-reported macOS E2E showed a CHAT task marked `completed` while the visible result was `{"skipped_mainline":true}`. Logs showed the semantic-admission capture had a separate 1,122-character candidate, while a later `kind=chat` capture produced a 25-character response and was accepted.
+- Repository review found the response-only path in `backend/agent/execution/execution_engine.py` and `backend/agent/execution/provider_bridge.py`; the bridge marks any non-empty provider response as successful. The literal sentinel was not found in the reviewed source files, so its origin is not yet identified.
+- Added a fail-closed guard in `WebViewBridgeService.isAcceptableChatGPTNetworkResponse` for the exact one-key JSON sentinel `{"skipped_mainline":true}` and a regression test covering network and response-only validation, while preserving ordinary prose and JSON with additional fields.
+- Code and test changes were committed to `main`; focused Flutter test, formatter, and analyzer results are pending a local run. This is a defensive mitigation, not proof that the upstream producer of the sentinel has been fixed. Real macOS E2E must confirm that the intended provider answer is captured and shown.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
