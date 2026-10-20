@@ -1,3 +1,7 @@
+## 2026-10-20 — Fix renderer compatibility with flutter_html 3.0.0 (LOCAL RETEST REQUIRED)
+
+Replaced the unsupported `customRenders` / `CustomRender` API with `TagExtension` entries for Markdown tables and images, and removed the unsupported `Style.borderRadius` property from the figure style. The renderer remains on the existing `flutter_html: ^3.0.0` dependency. The user’s local analyzer/test output exposed the incompatibility; this source correction has not yet been validated locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response images and file cards (VALIDATION PENDING)
 
 - Added bounded image presentation with a loading indicator and a readable error/unsafe-URL fallback.
