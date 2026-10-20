@@ -1573,6 +1573,8 @@ class WebViewBridgeService {
       'waiting for the complete answer',
       'response interrupted',
       'response was interrupted',
+      // WebView composer placeholders are UI state, not provider answers.
+      'please enter your message',
     };
     if (transientExactValues.contains(normalized)) return true;
 
