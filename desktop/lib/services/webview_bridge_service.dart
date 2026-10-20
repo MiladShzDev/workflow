@@ -2036,7 +2036,9 @@ class WebViewBridgeService {
           );
         }
         if ((interactionKind == 'planning' ||
-                interactionKind == 'semantic_admission') &&
+                interactionKind == 'semantic_admission' ||
+                interactionKind == 'chat' ||
+                interactionKind == 'question') &&
             diagnosticSse is String &&
             diagnosticSse.trim().isNotEmpty) {
           debugPrint(
@@ -3590,9 +3592,12 @@ JSON.stringify({
       }
       events.add(_summarizeChatGPTPlanningEvent(decoded));
     }
-    final label = interactionKind == 'semantic_admission'
-        ? 'CHATGPT SEMANTIC SSE DIAGNOSTICS'
-        : 'CHATGPT PLANNING SSE DIAGNOSTICS';
+    final label = switch (interactionKind) {
+      'semantic_admission' => 'CHATGPT SEMANTIC SSE DIAGNOSTICS',
+      'chat' => 'CHATGPT CHAT SSE DIAGNOSTICS',
+      'question' => 'CHATGPT QUESTION SSE DIAGNOSTICS',
+      _ => 'CHATGPT PLANNING SSE DIAGNOSTICS',
+    };
     return '$label ${jsonEncode({
       'interaction_kind': interactionKind,
       'event_count': events.length,
