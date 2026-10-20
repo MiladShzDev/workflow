@@ -3442,3 +3442,8 @@ User pulled the latest `main`, formatted the WebView manager test, bridge server
 
 User-reported macOS E2E captured complete terminal SSE for semantic admission and CHAT, but the visible response was only `{", appetizing, elegant, uncluttered composition, no text, no letters, no watermark."}`. The bridge accepted this 86-character fragment. Added a targeted fail-closed validator and regression test in commits `683df81c09aea8655c5b3208e6ab2cf084bb23d8` and `e43d2dad67589b26a2575a8aac56f893884f9c2d`. The trace proves transport completion but not answer correctness; it does not establish why the extractor produced the fragment. Run focused Flutter suites and repeat live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-10-20 — CHAT SSE extraction remains incorrect; diagnostics added (VALIDATION PENDING)
+
+User reports the semantic extraction suite passed 60 tests and the bridge service suite passed 19 tests. In live macOS E2E, semantic admission extracted a 1,141-character candidate, but the subsequent completed CHAT stream (16,011 characters; 24 valid JSON data lines) yielded only a 93-character response. The bridge now rejects this candidate and returns an empty response; the recipe request remains unsatisfied. Added metadata-only event/patch diagnostics for CHAT/QUESTION and a test that ensures provider text is not leaked by those diagnostics. Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6. New local validation and another live E2E are pending. Root cause is not established. Phase 25.7 remains OPEN / NOT ACCEPTED.
