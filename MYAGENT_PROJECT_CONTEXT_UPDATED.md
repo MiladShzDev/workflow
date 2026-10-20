@@ -3287,6 +3287,11 @@ Added a fail-closed guard to prevent invalid semantic-admission payloads from re
 The developer reports successful local runs of `flutter test test/widgets/rich_response_renderer_test.dart` (7 tests) and `flutter test test/screens/task_execution_viewer_test.dart` (13 tests). The formatter changed the renderer file. `flutter analyze` reports 41 remaining issues (1 warning, 40 info diagnostics); this is not a clean analysis. Real macOS E2E for live rich responses and actual image resolution remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; details are in `docs/history/VALIDATION_LOG.md`.
 
 
+## 2026-10-20 — ChatGPT placeholder rejection and focused validation (USER-REPORTED PASS)
+
+The response-only validator now rejects the composer placeholder `Please enter your message` as transient UI state. The developer reports the targeted regression test passes, `webview_bridge_service_semantic_extraction_test.dart` passes (57 tests), and `webview_bridge_service_test.dart` passes (18 tests). These focused tests do not prove live macOS rich-response E2E or actual image-query resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: docs/history/VALIDATION_LOG.md.
+
+
 ## 2026-10-20 — Semantic admission capture isolation (VALIDATION PENDING)
 
 The Desktop WebView capture now promotes only ChatGPT streams containing both semantic contract markers (intent_class, operations), preventing context-only events and image metadata from overwriting/finishing semantic admission. Regression coverage was added for context-only SSE. Local focused tests and real macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: docs/history/VALIDATION_LOG.md.
