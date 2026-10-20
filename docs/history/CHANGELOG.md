@@ -1,6 +1,6 @@
 ## 2026-10-20 — Add privacy-safe CHAT routing correlation diagnostics (VALIDATION PENDING)
 
-Added backend intake/routing logs that correlate the original prompt across semantic admission and CHAT/QUESTION response routing using character count and a short SHA-256 fingerprint. Logs include resolved intent and selected response-only/execution route but never the raw prompt. This is diagnostic instrumentation, not a fix for the short meta-response; live macOS E2E is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+Added backend intake/routing logs that correlate the original prompt across semantic admission and CHAT/QUESTION response routing using character count and a short SHA-256 fingerprint, plus Desktop WebView-submit metadata (provider, request ID, interaction kind, prompt character count). Raw prompt content is never logged. This is diagnostic instrumentation, not a fix for the short meta-response; live macOS E2E is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## 2026-10-20 — Fix invalid multiline RegExp in rich response renderer (VALIDATION PENDING)
 
