@@ -2,6 +2,10 @@
 
 Changed TaskService's send/queue diagnostics to record prompt length rather than raw prompt text, and added a regression test that captures debug output and asserts the prompt is not emitted. The user reports `flutter test test/services/task_service_test.dart` passes all 26 tests. Other queue response/error logs remain in place and have not been comprehensively audited by this change. Formatter, analyzer, broader suites, and live macOS E2E remain unverified; Phase 25.7 stays OPEN / NOT ACCEPTED.
 
+## 2026-10-20 — Avoid logging raw TaskService prompts (USER-REPORTED FOCUSED TEST PASS)
+
+Changed TaskService's send/queue diagnostics to record prompt length rather than raw prompt text, and added a regression test that captures debug output and asserts the prompt is not emitted. The user reports `flutter test test/services/task_service_test.dart` passes all 26 tests. Other queue response/error logs remain in place and have not been comprehensively audited by this change. Formatter, analyzer, broader suites, and live macOS E2E remain unverified; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Add privacy-safe CHAT routing correlation diagnostics (VALIDATION PENDING)
 
 Added backend intake/routing logs that correlate the original prompt across semantic admission and CHAT/QUESTION response routing using character count and a short SHA-256 fingerprint, plus Desktop WebView-submit metadata (provider, request ID, interaction kind, prompt character count). Raw prompt content is never logged. This is diagnostic instrumentation, not a fix for the short meta-response; live macOS E2E is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
