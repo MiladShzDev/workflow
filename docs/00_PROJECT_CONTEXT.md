@@ -1453,3 +1453,7 @@ Desktop rich response rendering now attempts bounded Wikimedia Commons lookup fo
 ## 2026-10-20 — Semantic-admission capture fallback (LOCAL VALIDATION PENDING)
 
 A user macOS trace showed a completed generic ChatGPT SSE stream but no semantic contract extraction, followed by `response_timeout`. The bridge now inspects the generic completed SSE when the dedicated semantic buffer is empty, with bounded chunk fallback, and a regression test covers semantic JSON extraction from that stream. This does not prove the intended NLU prompt was received or that the request now succeeds. Run focused Flutter tests, formatter/analyzer and real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; details in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE regression fixture correction (LOCAL VALIDATION PENDING)
+
+The new generic-SSE extraction test was failing because its fixture used literal `\\n` text between SSE records rather than actual line breaks. The fixture now uses newline delimiters and a terminal newline. This is a test-fixture fix only; it does not establish that live semantic admission or rich response rendering works. Rerun focused Flutter tests and the real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
