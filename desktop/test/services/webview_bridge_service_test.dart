@@ -394,4 +394,22 @@ void main() {
     );
   });
 
+
+  test('CHAT SSE diagnostics report metadata without logging response content', () {
+    const sse = 'data: {"message":{"author":{"role":"assistant"},'
+        '"content":{"content_type":"text","parts":["private answer"]}}}\\n'
+        'data: [DONE]\\n';
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'chat',
+      captureComplete: true,
+    );
+
+    expect(diagnostics, contains('"interaction_kind":"chat"'));
+    expect(diagnostics, contains('"capture_complete":true'));
+    expect(diagnostics, contains('"response_extractor_response_chars":14'));
+    expect(diagnostics, isNot(contains('private answer')));
+  });
+
 }
