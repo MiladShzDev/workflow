@@ -457,7 +457,7 @@ void main() {
         'v': {'visible': true},
       }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n') + '\n';
 
     expect(
       WebViewBridgeService.extractChatGPTJsonFromSse(contextOnlySse),
