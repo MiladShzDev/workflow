@@ -9,6 +9,10 @@ from agent.domain.provider_project_planning import (
     SUPPORTED_PROVIDER_PLANNING_VERSION,
 )
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
+from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
 from agent.project.project_creation_admission import ProjectCreationAdmissionBoundary
 from agent.project.project_manager import ProjectManager
@@ -113,9 +117,18 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
         workspace_root.mkdir(parents=True)
         workspace_manager = WorkspaceManager(project_workspaces_root=workspace_root)
         project_manager = ProjectManager(base_path=str(root / "projects"))
+        checkpoint_store = ProjectLifecycleCheckpointStore(root / "checkpoints.json")
+        lifecycle_composer = ProjectLifecycleComposer(
+            ProjectLifecycleExecutor.__new__(ProjectLifecycleExecutor),
+            checkpoint_store,
+            ProjectVerificationIntegrator(),
+        )
+        # Admission initializes the workspace and durable plan; it does not execute
+        # planned Tasks, so the executor is not invoked by these regression tests.
         bootstrap = ProjectBootstrapIntegrator(
             workspace_manager,
             project_manager,
+            lifecycle_composer,
         )
         mission_initialization = ProjectMissionInitializationBoundary(bootstrap)
         materializer = ProjectControlPlaneMaterializer(project_manager, workspace_manager)
