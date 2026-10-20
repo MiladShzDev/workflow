@@ -1049,6 +1049,43 @@ void main() {
     );
   });
 
+  test('extracts semantic JSON from completed generic SSE when semantic buffer is empty', () {
+    final semantic = {
+      'schema_version': '1',
+      'language': 'fa',
+      'confidence': 0.99,
+      'intent_class': 'CHAT',
+      'evidence': ['User asks for a recipe response'],
+      'goal': 'Provide a chocolate cake recipe',
+      'entities': <String, dynamic>{},
+      'requirements': <dynamic>[],
+      'constraints': <String, dynamic>{},
+      'operations': <dynamic>[],
+    };
+    final latestSse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': jsonEncode(semantic),
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    final result = WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+      {
+        'semantic_sse': '',
+        'semantic_sse_at': 0,
+        'latest_sse': latestSse,
+        'latest_sse_at': 123,
+      },
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(result, isNotNull);
+    expect(jsonDecode(result!), containsPair('intent_class', 'CHAT'));
+    expect(jsonDecode(result), containsPair('operations', isEmpty));
+  });
+
   test('reconstructs planning JSON across incremental ChatGPT delta snapshots', () {
     const fragments = [
       '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",',
