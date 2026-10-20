@@ -1,3 +1,7 @@
+## 2026-10-20 — Dedicated fenced code blocks (LOCAL VALIDATION REQUIRED)
+
+Extended `RichResponseRenderer` to render fenced Markdown code as dedicated Flutter widgets with language label, selectable monospace source, horizontal scrolling and copy action. Added widget regression coverage for the code block and surrounding prose. Commits: `10595eeb04ea869553a2d6c082d44956492ea0bb`, `9cd1bdea2fbefb577c6fdf94a296f17f6740eeec`, `228bbf55675420c1cf82faae407ac61e720617ba`. Tests/format/analyzer/macOS E2E not run due unavailable local checkout; see validation log. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response renderer presentation polish (LOCAL VALIDATION REQUIRED)
 
 Improved the existing Flutter `RichResponseRenderer` styles for typography, headings, links, blockquotes, lists, code and tables, and added a focused regression test. No third framework was added and FastAPI/API contracts were unchanged. Remote commits: `401d2564b362a7bc8916a13b3c0d40861e3d3ff1` (renderer), `3a3bc179f0228fa69a305c92986e832c6807a283` (test). Local formatter, tests, analyzer and macOS E2E were not run because the environment could not resolve github.com for a checkout. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
