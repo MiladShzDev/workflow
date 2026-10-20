@@ -1,3 +1,7 @@
+## 2026-10-20 — CHAT response route audit (DIAGNOSTICS ADDED; E2E PENDING)
+
+Repository review confirms CHAT/QUESTION requests use the response-only provider path, not Action parsing. The user-reported 123-byte meta-response is not yet attributed to the provider or the SSE extractor. Backend intake/routing now logs prompt length, a short SHA-256 fingerprint, intent, and route without logging prompt content. See `docs/00_PROJECT_CONTEXT.md`, `docs/protocols/PROVIDER_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response renderer regex fix (LOCAL VALIDATION PENDING)
 
 A user-local renderer test run exposed `FormatException: Invalid group` from an inline `(?m)` modifier in Dart RegExp. The renderer now uses `multiLine: true`; rerun the focused Flutter tests and formatting/analyzer locally. This source change is not yet validated and Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
