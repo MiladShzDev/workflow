@@ -1989,3 +1989,10 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - Developer reports both focused suites pass: `rich_response_renderer_test.dart` (7 tests) and `task_execution_viewer_test.dart` (13 tests).
 - `dart format` completed and changed the renderer file. `flutter analyze` completed with 41 remaining issues (1 warning and 40 info diagnostics), so analysis is not clean.
 - These results validate focused widget behavior only; live macOS rich-response E2E and real image resolution remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Reject internal skipped-mainline CHAT sentinel
+
+- CHAT/QUESTION response validation now rejects the exact internal control payload `{"skipped_mainline":true}` instead of accepting it as a user-facing answer.
+- Added a regression test for the sentinel and positive checks for ordinary prose and unrelated JSON.
+- Validation pending; the upstream source of the sentinel remains unidentified and Phase 25.7 remains OPEN / NOT ACCEPTED.
