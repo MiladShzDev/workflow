@@ -1,3 +1,11 @@
+## 2026-10-20 — CHAT response pipeline audit and privacy-safe request correlation (IMPLEMENTED; E2E PENDING)
+
+- Source review confirms `backend/api/providers.py::send_prompt` preserves `request.prompt` as the task passed to `RequestWorker`; `ExecutionEngine` routes canonical CHAT/QUESTION intents to `ProviderBridge.respond` with response-only interaction kinds, bypassing Action parsing/execution. The source architecture therefore has a separate response-only route.
+- The latest macOS trace still shows a 123-byte response that describes the requested format instead of producing the recipe. Existing evidence does not establish whether the provider itself generated this meta-response or whether the WebView SSE extractor lost content; do not patch either path based only on total SSE byte count.
+- Added backend logs `REQUEST INTAKE` and `REQUEST ROUTE` with prompt character count and a 12-character SHA-256 fingerprint, plus intent and selected route. Raw prompt content is not logged. This will verify prompt identity and route selection in the next live run.
+- Validation performed here: source-level review only. Backend tests, Flutter tests, formatter/analyzer, and live macOS E2E were not run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Next diagnostic run: correlate `REQUEST INTAKE` and `REQUEST ROUTE` using request ID/fingerprint, then compare the new CHAT SSE capture diagnostics with the extracted response. If the raw content patches contain the full recipe, fix extraction; if the raw provider response itself is the meta-response, inspect the exact submitted prompt and provider composer state before changing renderer logic.
+
 ## 2026-10-20 — Follow-up repair after analyzer exposed malformed renderer file
 
 - User-provided `flutter analyze` output exposed syntax errors around line 350 in `rich_response_renderer.dart`. Review of the current main-branch source found an accidentally duplicated source fragment after the class closing brace from the previous remote edit.
