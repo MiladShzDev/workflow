@@ -1,3 +1,10 @@
+## 2026-10-20 — Rich response presentation polish (NOT LOCALLY VALIDATED)
+
+- Source changes: `desktop/lib/widgets/rich_response_renderer.dart`; regression test: `desktop/test/widgets/rich_response_renderer_test.dart`.
+- Change: improved Flutter HTML styles for headings, paragraphs, links, blockquotes, lists, inline/fenced code, horizontal rules and Markdown tables; added a test for GitHub-flavored Markdown table/code output and renderer style registration.
+- Environment check: attempted `git clone --depth 1 https://github.com/MiladShzDev/workflow.git /tmp/myagent-workflow`; failed before checkout with `Could not resolve host: github.com`.
+- `dart format`, focused `flutter test`, `flutter analyze`, dependency resolution and real macOS E2E: NOT RUN. No PASS is claimed. The remote source edits are committed to `main`, but must be locally validated before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — TaskService log-redaction follow-up (USER-REPORTED PASS)
 
 - User reports `flutter test test/services/task_service_test.dart` completed with `+27: All tests passed!` after commit `1dfbab39984bb8dafdda83d18d6a9ade9cec9a95` and regression-test updates `622022bbe040b26e451f3bc57599183d60ace63c` / `3fa70a3a6210f8fd39694665466285afc8942a48`.
