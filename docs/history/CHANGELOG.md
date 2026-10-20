@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich renderer HTML/DIL detection and code-block test alignment
+
+Fixed rich-markup detection so raw HTML and supported DIL component tags pass through the renderer's normalization/sanitization path. Adjusted the table/fenced-code regression test to assert the custom selectable code block instead of expecting fenced code inside the HTML payload. Validation remains pending. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`.
+
 ## 2026-10-20 — Close Markdown detection regex group (LOCAL RETEST REQUIRED)
 
 The user's local test run showed `containsRichMarkup` threw `FormatException: Unterminated group`, causing multiple renderer widget tests to fail. Closed the outer group in the Markdown table detection regex. Commit: `0d235470be78a29941daa7fe6ba07430e14ebb60`. This correction is not locally revalidated; Phase 25.7 remains OPEN / NOT ACCEPTED.
