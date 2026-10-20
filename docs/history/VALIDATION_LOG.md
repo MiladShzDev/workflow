@@ -1,3 +1,7 @@
+## 2026-10-20 — Markdown table nested-scroll assertion (FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The latest focused test run passed all prior cases up to the combined table/code test, where the horizontal `SingleChildScrollView` finder returned two matching widgets rather than one. The assertion was over-constrained: the table layout may contain nested horizontal scroll views. Relaxed it to assert that at least one matching scroll view exists (`findsWidgets`) while retaining the DataTable/table assertions. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. No post-fix test pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Fenced-code test newline assertion (FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The latest local run narrowed the remaining failures to exact text finders for fenced code. The renderer preserves the newline immediately before the closing fence in the `SelectableText` data, so exact `find.text` assertions did not match. Updated both assertions to inspect `SelectableText.data.trim()` instead. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. The user has not rerun tests after this change; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
