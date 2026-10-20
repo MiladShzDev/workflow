@@ -1,3 +1,7 @@
+## 2026-10-20 — Scrollable Markdown tables (NOT LOCALLY VALIDATED)
+
+Added horizontal Flutter DataTable rendering for sanitized Markdown tables and a regression assertion. Commits: 3fa4eafcf17dc42ba40e45ac320da0b206f2aee9, 68ed45d874d1f780a3d8a37096074c096b54469b. Local Flutter tests, formatting, analyzer and macOS E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response image and file-card rendering (NOT LOCALLY VALIDATED)
 
 - Source: desktop/lib/widgets/rich_response_renderer.dart; regression tests: desktop/test/widgets/rich_response_renderer_test.dart.
