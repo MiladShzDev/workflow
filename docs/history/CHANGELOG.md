@@ -1,3 +1,7 @@
+## 2026-10-20 — Add Project Creation admission integration regressions (NOT RUN)
+
+Added `backend/tests/test_project_creation_admission.py` for durable plan/workspace materialization, the review-required stop before execution, idempotent retries, and rollback after an injected materialization failure. Tests are committed but have not been run locally; no passing status is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Avoid logging raw TaskService prompts (USER-REPORTED FOCUSED TEST PASS)
 
 Changed TaskService's send/queue diagnostics to record prompt length rather than raw prompt text, and added a regression test that captures debug output and asserts the prompt is not emitted. The user reports `flutter test test/services/task_service_test.dart` passes all 26 tests. Other queue response/error logs remain in place and have not been comprehensively audited by this change. Formatter, analyzer, broader suites, and live macOS E2E remain unverified; Phase 25.7 stays OPEN / NOT ACCEPTED.
