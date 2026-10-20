@@ -292,3 +292,7 @@ Added `backend/tests/test_project_creation_admission.py` for the canonical admis
 
 The user ran `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v` from `backend/`. All 3 tests passed: plan/control-plane persistence and stopping at `planning_review_required`, idempotent identical retry, and compensation after injected materialization failure. Runtime reported 3 tests in 0.013s, OK. This is focused backend test evidence only; it does not establish full lifecycle conformance, explicit Resume Build behavior end-to-end, provider routing, restart/recovery, Desktop E2E, or full-suite health. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+### Full backend test suite (2026-10-20; USER-REPORTED PASS)
+
+The user-provided local output for `python -m unittest discover -s tests -v` from `backend/` reports 1,651 tests in 5.620 seconds and `OK (skipped=4)`, with no failures or errors shown. The four skip reasons are not present in the output. This validates the backend unittest discovery run for the user's checkout, but is not evidence of Flutter/macOS Desktop E2E; Phase 25.7 remains OPEN / NOT ACCEPTED pending its full acceptance criteria.
