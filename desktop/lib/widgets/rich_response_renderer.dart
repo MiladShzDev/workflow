@@ -165,7 +165,10 @@ class RichResponseRenderer extends StatelessWidget {
     // Normalize transport-escaped line breaks before filtering orphaned metadata.
     value = value.replaceAll(r'\n', '\n');
     value = value.replaceAll(
-      RegExp(\n        r'^\\s*\\d{1,2}:\\d{1,2}\\s*,\\s*\\d{1,4}px\\s*,
+      RegExp(
+        r'^\s*\d{1,2}:\d{1,2}\s*,\s*\d{1,4}px\s*$',
+        multiLine: true,
+      ),
       '',
     );
     return value;
