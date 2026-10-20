@@ -1406,11 +1406,22 @@ class WebViewBridgeService {
   // punctuation token (for example "." from an incomplete SSE delta). Such a
   // token is not a user-visible answer and must never complete CHAT/QUESTION.
   static bool _containsUserVisibleAnswerText(String value) {
+    // Exclude punctuation ranges before checking script ranges. The broad
+    // Arabic block includes U+061F (Arabic question mark), which is not text.
+    final withoutPunctuation = value.replaceAll(
+      RegExp(
+        r'[\u0600-\u060F\u061B-\u061F\u066A-\u066D\u06D4'
+        r'\u2000-\u206F\u2E00-\u2E7F\u3000-\u303F'
+        r'\uFE10-\uFE1F\uFE30-\uFE4F]',
+      ),
+      '',
+    );
     return RegExp(
-      r'[A-Za-z0-9\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u4E00-\u9FFF]',
-    ).hasMatch(value);
+      r'[A-Za-z0-9\u00C0-\u024F\u0400-\u04FF'
+      r'\u0620-\u0669\u066E-\u06D3\u06D5-\u06FF'
+      r'\u0750-\u077F\u08A0-\u08FF\u4E00-\u9FFF]',
+    ).hasMatch(withoutPunctuation);
   }
-
   @visibleForTesting
   static bool isAcceptableResponseOnlyInteraction(String response) {
     // Natural-language responses are not Action envelopes. Validate basic
