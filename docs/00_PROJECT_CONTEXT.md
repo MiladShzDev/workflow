@@ -1,3 +1,7 @@
+## 2026-10-20 — TaskService prompt logging privacy fix (USER-REPORTED FOCUSED TEST PASS)
+
+TaskService now logs prompt character counts rather than raw task text in the `TASK SEND` and `TASK QUEUE` diagnostics. A regression test captures `debugPrint` output and checks that a sample prompt is absent while the length diagnostics are present. The user reports `flutter test test/services/task_service_test.dart` passed all 26 tests. This validates only that focused test suite; queue response/error messages remain logged and broader privacy review, formatter/analyzer, and live macOS E2E are still outstanding. Commits: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46` (implementation), `711c81da1afe03f138e63764705415102e51d505` (regression test). Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-20 — CHAT response route audit (DIAGNOSTICS ADDED; E2E PENDING)
 
 Source review confirms CHAT/QUESTION requests route through `ExecutionEngine → ProviderBridge.respond`, which returns plain response text without Action extraction. The original request text is passed unchanged from the API route to the response-only branch. The reported 123-byte meta-response remains unexplained: raw provider content versus SSE extraction has not yet been distinguished. Added privacy-safe backend prompt fingerprint/length and route diagnostics plus Desktop WebView-submit metadata; no raw prompt is logged. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/PROVIDER_CONTRACT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
