@@ -152,14 +152,18 @@ class RichResponseRenderer extends StatelessWidget {
       // A query is not an image URL. Do not invent one or show the internal
       // component tag; keep a concise, readable description as a fallback.
       final querySource = match.group(1) ?? '';
-      final terms = RegExp(r'''["']([^"']+)["']''')
-          .allMatches(querySource)
-          .map((match) => match.group(1)!)
-          .toList();
-      final query = attributes['query'];
-      if (terms.isEmpty && (query == null || query.trim().isEmpty)) return '';
-      final label = terms.isNotEmpty ? terms.join('، ') : query!;
-      return '\n\n*تصاویر مرتبط: ${label}*\n\n';
+      final array = RegExp(r'query\s*=\s*\{?\s*\[(.*?)\]', dotAll: true).firstMatch(querySource);
+      final terms = array == null
+          ? <String>[(attributes['query'] ?? '').trim()].where((item) => item.isNotEmpty).toList()
+          : RegExp(r'''["\x27]([^"\x27]+)["\x27]''').allMatches(array.group(1)!).map((item) => item.group(1)!.trim()).toList();
+      if (terms.isEmpty) return '';
+      final images = terms.where(imageUrls.containsKey).map((term) {
+        final url = imageUrls[term]!;
+        return '<img src="${_escapeAttribute(url)}" alt="${_escapeAttribute(term)}">';
+      }).join('\n');
+      final unresolved = terms.where((term) => !imageUrls.containsKey(term)).toList();
+      final fallback = unresolved.isEmpty ? '' : '\n\n*تصاویر مرتبط: ${unresolved.join('، ')}*\n\n';
+      return images.isEmpty ? fallback : '${images}${fallback}';
     });
 
     // Normalize transport-escaped line breaks before filtering orphaned metadata.
