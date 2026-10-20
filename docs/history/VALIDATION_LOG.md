@@ -1,3 +1,7 @@
+## 2026-10-20 — flutter_html 3.0.0 renderer API compatibility correction (LOCAL RETEST REQUIRED)
+
+User-reported local validation: `flutter pub get` succeeded; `dart format` formatted both renderer and test files; `flutter analyze` reported compile errors because `Style.borderRadius`, `Html.customRenders`, `tagMatcher`, and `CustomRender` are not available in the installed `flutter_html 3.0.0`; the focused renderer test failed to compile for the same reason. Source correction committed as `d6dc1a9792cee81593fcc36855d6cafb44d45d22`: migrated table and image custom rendering to the package’s `TagExtension` API and removed unsupported figure `borderRadius`. Formatter, analyzer, and focused test must be rerun locally after pulling the commit. No PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Scrollable Markdown tables (NOT LOCALLY VALIDATED)
 
 Added horizontal Flutter DataTable rendering for sanitized Markdown tables and a regression assertion. Commits: 3fa4eafcf17dc42ba40e45ac320da0b206f2aee9, 68ed45d874d1f780a3d8a37096074c096b54469b. Local Flutter tests, formatting, analyzer and macOS E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
