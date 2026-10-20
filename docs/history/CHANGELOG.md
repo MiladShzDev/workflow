@@ -2100,3 +2100,8 @@ Changed the semantic NLU prompt to treat the current user request as a JSON-enco
 ## 2026-10-20 — Preserve provider-owned CHAT/QUESTION response content (VALIDATION PENDING)
 
 TaskExecutionViewer now bypasses legacy whitespace/entity normalization for response-only CHAT/QUESTION envelopes. RichResponseRenderer has an explicit `preserveProviderContent` mode that skips MYAGENT/DIL component rewriting and image-query resolution while still rendering Markdown and sanitizing HTML for safety. Added regression coverage for exact raw response string preservation, including whitespace and DIL-like text. Flutter tests, formatter/analyzer, and live macOS E2E have not yet been run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### Isolate user-facing CHAT from semantic admission (2026-10-20)
+
+The WebView bridge now marks ChatGPT sessions after semantic admission and attempts to start a fresh conversation before the next CHAT/QUESTION. It fails closed if it cannot find/click a visible New Chat control or confirm the composer. Local Flutter tests, formatter/analyzer, and live macOS E2E are pending.
