@@ -1,3 +1,7 @@
+## 2026-10-20 — Close Markdown detection regex group (LOCAL RETEST REQUIRED)
+
+The user's local test run showed `containsRichMarkup` threw `FormatException: Unterminated group`, causing multiple renderer widget tests to fail. Closed the outer group in the Markdown table detection regex. Commit: `0d235470be78a29941daa7fe6ba07430e14ebb60`. This correction is not locally revalidated; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Detect Markdown tables and repair fenced-code test fixture (LOCAL RETEST REQUIRED)
 
 The local widget run revealed that Markdown table-only content bypassed HTML rendering because `containsRichMarkup` did not recognize GFM table syntax. Added table syntax detection and corrected the fenced-code test fixture to contain real line breaks. Commits: `dbf6cd3f638cb7d0e1412ae5bdd569efb6baf96c`, `d1d1b8bcaeb6e8bf6bbcfd071211f0fb79e27a47`. These changes are not locally revalidated; Phase 25.7 remains OPEN / NOT ACCEPTED.
