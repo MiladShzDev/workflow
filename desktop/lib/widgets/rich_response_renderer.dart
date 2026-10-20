@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
@@ -104,6 +105,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     return queries.toList(growable: false);
   }
 
+  static final RegExp _fencedCode = RegExp(r'```([^\\n]*)\\n([\\s\\S]*?)```');
   static final RegExp _entityTag = RegExp(r'<Entity\b([^>]*)/\s*>', caseSensitive: false);
   static final RegExp _citeTag = RegExp(r'<Cite\b[^>]*/\s*>', caseSensitive: false);
   static final RegExp _asyncImageTag = RegExp(
@@ -153,7 +155,111 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
   }
 
   Widget _buildContent(BuildContext context, Map<String, String> imageUrls) {
-    final content = widget.content;
+    if (!widget.preserveProviderContent && _fencedCode.hasMatch(widget.content)) {
+      final children = <Widget>[];
+      var offset = 0;
+      for (final match in _fencedCode.allMatches(widget.content)) {
+        if (match.start > offset) {
+          final prose = widget.content.substring(offset, match.start);
+          if (prose.trim().isNotEmpty) {
+            children.add(_buildSingleContent(context, prose, imageUrls));
+          }
+        }
+        children.add(_buildCodeBlock(
+          context,
+          match.group(2) ?? '',
+          (match.group(1) ?? '').trim(),
+        ));
+        offset = match.end;
+      }
+      if (offset < widget.content.length) {
+        final prose = widget.content.substring(offset);
+        if (prose.trim().isNotEmpty) {
+          children.add(_buildSingleContent(context, prose, imageUrls));
+        }
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+    }
+    return _buildSingleContent(context, widget.content, imageUrls);
+  }
+
+  Widget _buildCodeBlock(BuildContext context, String code, String language) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xff18181b),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.55)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: const Color(0xff27272a),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    language.isEmpty ? 'CODE' : language.toUpperCase(),
+                    style: const TextStyle(
+                      color: Color(0xffA1A1AA),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: code));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      const SnackBar(
+                        content: Text('کد کپی شد'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 14),
+                  label: const Text('کپی'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xffD4D4D8),
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.all(14),
+            child: SelectableText(
+              code,
+              style: const TextStyle(
+                color: Color(0xffE4E4E7),
+                fontFamily: 'monospace',
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSingleContent(
+    BuildContext context,
+    String content,
+    Map<String, String> imageUrls,
+  ) {
     final textColor = widget.textColor;
     if (!containsRichMarkup(content)) return SelectableText(content, style: TextStyle(color: textColor, height: 1.4));
     // Ordinary CHAT/QUESTION responses are provider-owned content. Convert
