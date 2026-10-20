@@ -3324,3 +3324,8 @@ User-reported macOS validation: semantic extraction suite passed (58 tests), bri
 ## 2026-10-20 — CHAT SSE diagnostics fixture correction
 
 The CHAT SSE diagnostics test fixture was corrected to use actual newline delimiters instead of literal `\\n`. The user must rerun focused local Flutter tests and macOS E2E; no validation pass is claimed. See `docs/00_PROJECT_CONTEXT.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Provider composer verification guard (LOCAL RETEST REQUIRED)
+
+Implemented a fail-closed composer check in desktop/lib/services/webview_bridge_service.dart: set composer text through the native input setter where applicable, dispatch composed input/change events, verify the exact prompt before sending, and attempt bounded repair if state diverges. This responds to user-reported E2E evidence that semantic admission classified the recipe request as CHAT but the subsequent CHAT candidate was only 25 characters and rejected. The candidate text was not logged, so the placeholder explanation remains a hypothesis. No local validation was run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED; details are in docs/history/VALIDATION_LOG.md.
+
