@@ -1,3 +1,10 @@
+## 2026-10-20 — Dedicated fenced code blocks (NOT LOCALLY VALIDATED)
+
+- Source: `desktop/lib/widgets/rich_response_renderer.dart`; regression test: `desktop/test/widgets/rich_response_renderer_test.dart`.
+- Implemented separate fenced-code widgets with language label, selectable monospace text, horizontal scrolling and copy-to-clipboard control. The surrounding prose continues through the existing Markdown/HTML sanitizer path.
+- Remote commits: `10595eeb04ea869553a2d6c082d44956492ea0bb` (implementation), `9cd1bdea2fbefb577c6fdf94a296f17f6740eeec` (newline regex correction), `228bbf55675420c1cf82faae407ac61e720617ba` (test).
+- `dart format`, focused Flutter tests, `flutter analyze`, dependency resolution and real macOS E2E: NOT RUN. The previous local checkout attempt failed because `github.com` could not be resolved. No passing result is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich response presentation polish (NOT LOCALLY VALIDATED)
 
 - Source changes: `desktop/lib/widgets/rich_response_renderer.dart`; regression test: `desktop/test/widgets/rich_response_renderer_test.dart`.
