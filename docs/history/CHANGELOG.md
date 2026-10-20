@@ -2006,4 +2006,4 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 ## 2026-10-20 — Reject ChatGPT composer placeholder as a response
 
 - Added the normalized `please enter your message` UI placeholder to transient provider states so it cannot be accepted as a CHAT/QUESTION response.
-- Existing regression assertion covers the placeholder. Local rerun is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Existing regression assertion covers the placeholder. User-reported local validation passed: targeted regression, semantic extraction suite (57 tests), and bridge service suite (18 tests). Real macOS E2E and image resolution remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED.
