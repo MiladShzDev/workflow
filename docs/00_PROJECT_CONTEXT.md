@@ -1461,3 +1461,7 @@ The new generic-SSE extraction test was failing because its fixture used literal
 ## 2026-10-20 — Generic SSE completion fallback (LOCAL VALIDATION PENDING)
 
 Aligned semantic-admission diagnostics and terminal-state detection with the generic `latest_sse` extraction fallback: when `semantic_sse` is empty, the completed generic capture can now supply both the response candidate and its completion state. This is not yet validated by local Flutter tests or real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
+
+User-reported macOS results: `webview_bridge_service_semantic_extraction_test.dart` passed all 58 tests; `webview_bridge_service_test.dart` passed all 18 tests; `dart format` completed for the bridge service and semantic extraction test. `flutter analyze` reported 52 warning/info diagnostics and is not clean. This confirms the focused regression suites only, not live ChatGPT response capture, real image-query resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
