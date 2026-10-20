@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich response renderer follow-up
+
+The user-reported renderer test failure was traced to an unsupported inline `(?m)` modifier in a Dart RegExp. Source correction uses `multiLine: true`. Local renderer tests, formatting, and analyzer must be rerun; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-19 — Fail closed on malformed semantic payloads in CHAT result display (IMPLEMENTED; VALIDATION PENDING)
 
 The latest user retest showed partially escaped semantic admission fields leaking into the Result UI. TaskExecutionViewer now rejects malformed/truncated internal semantic payloads based on distinctive schema keys, avoids choosing a nested response if it is also semantic data, and normalizes observed transport-escaped newline/space entities. Regression tests were added for both cases. Assistant-run tests and live macOS E2E are not available in this change session; the source fix is provisional pending local validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
