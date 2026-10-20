@@ -2245,3 +2245,10 @@ User ran the focused macOS validation after the fixture and completion-fallback 
 - Corrected the CHAT SSE diagnostics regression fixture to use actual `\n` delimiters between SSE records; the previous source contained literal `\\n`, causing the parser to count one invalid JSON data line and report `response_extractor_response_chars: 0`.
 - The user-local focused test run failed on the incorrect fixture. The fix was committed directly to `main` in `desktop/test/services/webview_bridge_service_test.dart` (commit `5dfedbc574182f0f84233391fbc339abdff819de`).
 - Flutter tests, formatter/analyzer after this correction, backend tests, and live macOS E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Verified composer text before provider submission (IMPLEMENTED; LOCAL RETEST REQUIRED)
+
+- User-reported live macOS E2E reached successful semantic admission (intent=CHAT, ops=0) but the subsequent chat interaction extracted only 25 response characters and was rejected by the response-only validator. The response body was intentionally not logged, so the placeholder hypothesis remains unconfirmed.
+- Updated desktop/lib/services/webview_bridge_service.dart to read back composer text after insertion, use the native value setter for input/textarea elements, dispatch composed input/change events, and re-check exact prompt equality before clicking Send. On mismatch, the bridge attempts bounded repair and fails closed rather than sending stale/placeholder text. Diagnostics record only lengths, equality, and method.
+- Validation performed here: source edit committed to main; Flutter tests, Dart formatting/analyzer, and live macOS E2E were not run in this environment. User must run focused tests and repeat the exact live E2E request. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
