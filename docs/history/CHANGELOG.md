@@ -2090,3 +2090,8 @@ The second user-reported test run failed on the `؟` case because U+061F falls i
 ## 2026-10-20 — Rejecting punctuation-only CHAT captures and latest live retest
 
 User reports the focused semantic-extraction suite passed all 59 tests and the bridge-service suite passed all 19 tests after Dart formatting. The live macOS retest still failed correctness: complete SSE was captured, but semantic admission proposed an unrelated Persian chocolate-cake recipe for the user's simple acknowledgement request. The CHAT capture was 1,476 characters and was marked accepted; `json_parseable=false` is not itself a defect for a plain-text CHAT answer, but answer/request correspondence remains unproven. Follow-up should inspect fresh-conversation/context isolation and semantic request correlation before further UI polish. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Isolate semantic admission from prior conversation context (VALIDATION PENDING)
+
+Changed the semantic NLU prompt to treat the current user request as a JSON-encoded data string and explicitly ignore prior conversation history and stale goals. Added `backend/tests/test_semantic_prompt_isolation.py` covering the prompt contract and JSON encoding. Intended to address a live E2E mismatch in which the semantic goal was unrelated to the current simple request. Tests and live Desktop E2E have not yet been rerun; this is not a validation pass. Phase 25.7 remains OPEN / NOT ACCEPTED.
