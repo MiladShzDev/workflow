@@ -14,6 +14,8 @@ class WebViewBridgeService {
   // Bounded tombstones close the race where cancellation arrives before
   // /send activates the request. Request IDs are unique per outer request.
   static final Set<String> _pendingCancellationRequests = {};
+  // A semantic-admission turn is internal routing metadata, not user-facing context.
+  static final Set<String> _chatGPTNeedsFreshConversation = {};
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
@@ -95,6 +97,52 @@ class WebViewBridgeService {
     };
   }
 
+  static Future<bool> _startFreshChatGPTConversation(
+    WebViewController controller,
+  ) async {
+    try {
+      final result = await controller.runJavaScriptReturningResult(r''' 
+(() => {
+  const selectors = [
+    'button[data-testid="create-new-chat-button"]',
+    'a[data-testid="create-new-chat-button"]',
+    'button[aria-label="New chat"]',
+    'button[aria-label*="New chat" i]',
+    'a[aria-label="New chat"]',
+    'a[aria-label*="New chat" i]'
+  ];
+  for (const selector of selectors) {
+    const target = Array.from(document.querySelectorAll(selector)).find((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return rect.width > 0 && rect.height > 0 &&
+        style.visibility !== 'hidden' && style.display !== 'none' &&
+        el.getAttribute('aria-disabled') !== 'true';
+    });
+    if (target) {
+      target.click();
+      return JSON.stringify({clicked: true, selector});
+    }
+  }
+  return JSON.stringify({clicked: false});
+})();
+''');
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is! Map || decoded['clicked'] != true) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final state = await controller.runJavaScriptReturningResult(r''' 
+(() => JSON.stringify({
+  composer: Boolean(document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"][role="textbox"]'))
+}))();
+''');
+      final page = _decodeJavaScriptResult(state);
+      return page is Map && page['composer'] == true;
+    } catch (error) {
+      debugPrint('BRIDGE FRESH_CHAT_RESET_ERROR type=' + error.runtimeType.toString());
+      return false;
+    }
+  }
+
   static Future<Map<String, dynamic>> send(
     String provider,
     String prompt,
@@ -124,6 +172,9 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
+    if (provider == 'chatgpt' && interactionKind == 'semantic_admission') {
+      _chatGPTNeedsFreshConversation.add(provider);
+    }
     // Correlate the request at the WebView boundary without logging user text.
     debugPrint(
       'BRIDGE REQUEST SUBMIT provider=$provider request=$requestId '
@@ -131,6 +182,18 @@ class WebViewBridgeService {
     );
 
     try {
+      // Do not let the internal semantic turn contaminate the next visible answer.
+      if (provider == 'chatgpt' &&
+          (interactionKind == 'chat' || interactionKind == 'question') &&
+          _chatGPTNeedsFreshConversation.contains(provider)) {
+        final reset = await _startFreshChatGPTConversation(controller);
+        if (!reset) {
+          debugPrint('BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId');
+          return _failure(provider, requestId, 'fresh_conversation_unavailable');
+        }
+        _chatGPTNeedsFreshConversation.remove(provider);
+      }
+
       // Snapshot acquisition belongs to the request lifecycle. Keep it inside
       // try/finally so a WebView/JavaScript failure cannot leak active state.
       final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
