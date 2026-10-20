@@ -1468,6 +1468,16 @@ class WebViewBridgeService {
     if (candidate.isEmpty || !_containsUserVisibleAnswerText(candidate)) {
       return false;
     }
+    // A real macOS E2E captured only the tail of an image-generation prompt,
+    // e.g. {", appetizing, ... no text, no letters, no watermark."}. This is
+    // malformed prompt metadata rather than a user-facing answer. Fail closed
+    // instead of marking such a fragment as a successful CHAT/QUESTION result.
+    final looksLikeOrphanedImagePromptTail =
+        RegExp(r'''^\{\s*["']\s*,''').hasMatch(candidate) &&
+        RegExp(r'\b(no text|no letters|no watermark)\b',
+                caseSensitive: false)
+            .hasMatch(candidate);
+    if (looksLikeOrphanedImagePromptTail) return false;
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
 
