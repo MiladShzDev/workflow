@@ -347,4 +347,3 @@ class RichResponseRenderer extends StatelessWidget {
   static String _escapeAttribute(String value) =>
       const HtmlEscape(HtmlEscapeMode.attribute).convert(value);
 }
-,
