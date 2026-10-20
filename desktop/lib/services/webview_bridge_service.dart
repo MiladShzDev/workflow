@@ -3716,10 +3716,9 @@ JSON.stringify({
   }) {
     if (value is String) {
       // Some ChatGPT SSE snapshots serialize subsequent content deltas as
-      // JSON strings instead of patch objects. Accept those fragments only
-      // after an assistant content patch has already established a planning
-      // JSON envelope; otherwise arbitrary protocol strings could pollute
-      // the extracted response.
+      // JSON strings instead of patch objects. By default, accept those only
+      // while reconstructing an incomplete JSON envelope. CHAT/QUESTION can
+      // opt into collecting all such deltas after an assistant content patch.
       final accumulated = output.toString().trimLeft();
       var accumulatedIsCompleteJson = false;
       if (accumulated.startsWith('{')) {
@@ -3806,7 +3805,12 @@ JSON.stringify({
     }
     if (operation == 'patch' && patchValue is List) {
       for (final patch in patchValue) {
-        _appendChatGPTAssistantResponseStrings(patch, output);
+        _appendChatGPTAssistantResponseStrings(
+          patch,
+          output,
+          allowNonJsonStringFragments: allowNonJsonStringFragments,
+          assistantContentPatchSeen: assistantContentPatchSeen,
+        );
       }
       return;
     }
