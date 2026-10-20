@@ -191,7 +191,7 @@ void main() {
     expect(body['reason'], 'invalid_request');
   });
 
-  test('cancel endpoint does not claim success for inactive request', () async {
+  test('cancel endpoint reports pending cancellation for inactive request', () async {
     final response = await _request(
       method: 'POST',
       path: '/cancel',
@@ -200,8 +200,9 @@ void main() {
 
     expect(response.statusCode, 200);
     final body = await _jsonBody(response);
-    expect(body['success'], false);
+    expect(body['success'], true);
     expect(body['request_id'], 'inactive-request');
-    expect(body['reason'], 'request_not_active');
+    expect(body['status'], 'cancellation_pending');
+    expect(body.containsKey('reason'), false);
   });
 }
