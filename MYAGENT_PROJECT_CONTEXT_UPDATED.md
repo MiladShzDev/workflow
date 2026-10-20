@@ -1,3 +1,7 @@
+## 2026-10-20 — Project Creation admission regression tests (LOCAL VALIDATION REQUIRED)
+
+Added `backend/tests/test_project_creation_admission.py` for admission materialization, stopping at `planning_review_required`, identical retry behavior, and rollback after injected materialization failure. Updated `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/CHANGELOG.md`. These tests have not been executed locally; this is implementation/test authoring, not validation evidence. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — TaskService log-redaction follow-up (USER-REPORTED FOCUSED TEST PASS)
 
 After sanitizing TaskService response and exception logs and adding an echoed-prompt regression test, the user reports `flutter test test/services/task_service_test.dart` passed all 27 tests. This is focused user-reported evidence only; formatter, analyzer, broader tests, and live macOS E2E remain outstanding. Commits: `1dfbab39984bb8dafdda83d18d6a9ade9cec9a95`, `622022bbe040b26e451f3bc57599183d60ace63c`, `3fa70a3a6210f8fd39694665466285afc8942a48`. Phase 25.7 remains OPEN / NOT ACCEPTED.
