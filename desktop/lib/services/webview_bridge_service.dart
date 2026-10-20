@@ -2189,8 +2189,15 @@ class WebViewBridgeService {
                         // dropping it before publishing would leave the probe
                         // empty even though a valid response was received.
                         if (captureGeneration === Number(state.capture_generation || 0)) {
-                          state.semantic_sse = captured;
-                          state.semantic_sse_at = Date.now();
+                          // Context-only assistant events can share this endpoint.
+                          // Never let them overwrite a semantic admission envelope.
+                          var hasSemanticContractMarkers =
+                              captured.indexOf('intent_class') >= 0 &&
+                              captured.indexOf('operations') >= 0;
+                          if (hasSemanticContractMarkers) {
+                            state.semantic_sse = captured;
+                            state.semantic_sse_at = Date.now();
+                          }
                           state.latest_sse = captured;
                           state.latest_sse_at = Date.now();
                         }
@@ -2257,12 +2264,17 @@ class WebViewBridgeService {
                         if (hasTerminalMarker &&
                             captureGeneration === Number(state.capture_generation || 0)) {
                           completed = true;
-                          state.semantic_sse = captured;
-                          state.semantic_sse_at = Date.now();
+                          var hasSemanticContractMarkers =
+                              captured.indexOf('intent_class') >= 0 &&
+                              captured.indexOf('operations') >= 0;
+                          if (hasSemanticContractMarkers) {
+                            state.semantic_sse = captured;
+                            state.semantic_sse_at = Date.now();
+                            state.semantic_sse_complete = true;
+                            state.semantic_sse_complete_at = Date.now();
+                          }
                           state.latest_sse = captured;
                           state.latest_sse_at = Date.now();
-                          state.semantic_sse_complete = true;
-                          state.semantic_sse_complete_at = Date.now();
                           state.latest_sse_complete = true;
                           state.latest_sse_complete_at = Date.now();
                           try {
@@ -2288,12 +2300,18 @@ class WebViewBridgeService {
                             !completed && capturedBytes >= $chatGPTSseCaptureByteLimit;
                         state.latest_sse_capture_limit_reached =
                             !completed && capturedBytes >= $chatGPTSseCaptureByteLimit;
-                        state.semantic_sse = captured;
-                        state.semantic_sse_at = Date.now();
+                        var hasSemanticContractMarkers =
+                            captured.indexOf('intent_class') >= 0 &&
+                            captured.indexOf('operations') >= 0;
+                        if (hasSemanticContractMarkers) {
+                          state.semantic_sse = captured;
+                          state.semantic_sse_at = Date.now();
+                          state.semantic_sse_complete = completed;
+                          state.semantic_sse_complete_at =
+                              completed ? Date.now() : 0;
+                        }
                         state.latest_sse = captured;
                         state.latest_sse_at = Date.now();
-                        state.semantic_sse_complete = completed;
-                        state.semantic_sse_complete_at = completed ? Date.now() : 0;
                         state.latest_sse_complete_at = completed ? Date.now() : 0;
                         state.latest_sse_complete = completed;
                       }
