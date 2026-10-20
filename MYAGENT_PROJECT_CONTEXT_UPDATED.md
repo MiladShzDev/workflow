@@ -3280,3 +3280,8 @@ Updated the Desktop rich-response renderer to convert the observed DIL ingredien
 ## 2026-10-19 — CHAT response envelope fallback guard (validation pending)
 
 Added a fail-closed guard to prevent invalid semantic-admission payloads from reappearing through the legacy `execution.result` fallback in TaskExecutionViewer. Focused Flutter tests, formatting/analyzer, and real macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Rich renderer focused validation update (USER-REPORTED)
+
+The developer reports successful local runs of `flutter test test/widgets/rich_response_renderer_test.dart` (7 tests) and `flutter test test/screens/task_execution_viewer_test.dart` (13 tests). The formatter changed the renderer file. `flutter analyze` reports 41 remaining issues (1 warning, 40 info diagnostics); this is not a clean analysis. Real macOS E2E for live rich responses and actual image resolution remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; details are in `docs/history/VALIDATION_LOG.md`.
