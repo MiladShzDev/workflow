@@ -1069,7 +1069,7 @@ void main() {
         'v': jsonEncode(semantic),
       }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n') + '\n';
 
     final result = WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
       {
