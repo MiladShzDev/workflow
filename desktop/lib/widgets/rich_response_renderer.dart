@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:html/dom.dart' as dom;
@@ -13,15 +15,88 @@ import 'package:url_launcher/url_launcher.dart';
 /// rebuilds a small allowlist of HTML elements and attributes before rendering.
 /// It never executes scripts or stylesheets and allows only a small, validated
 /// subset of inline CSS declarations.
-class RichResponseRenderer extends StatelessWidget {
+class RichResponseRenderer extends StatefulWidget {
   const RichResponseRenderer({
     super.key,
     required this.content,
     this.textColor = const Color(0xffD4D4D8),
+    this.imageQueryResolver,
   });
 
   final String content;
   final Color textColor;
+  final ImageQueryResolver? imageQueryResolver;
+
+  @override
+  State<RichResponseRenderer> createState() => _RichResponseRendererState();
+}
+
+typedef ImageQueryResolver = Future<String?> Function(String query);
+
+class _RichResponseRendererState extends State<RichResponseRenderer> {
+  Future<Map<String, String>>? _imageUrlsFuture;
+
+  @override
+  void initState() { super.initState(); _startImageResolution(); }
+
+  @override
+  void didUpdateWidget(covariant RichResponseRenderer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.content != widget.content || oldWidget.imageQueryResolver != widget.imageQueryResolver) _startImageResolution();
+  }
+
+  void _startImageResolution() {
+    _imageUrlsFuture = _resolveImageUrls(_extractImageQueries(widget.content), widget.imageQueryResolver);
+  }
+
+  Future<Map<String, String>> _resolveImageUrls(List<String> queries, ImageQueryResolver? resolver) async {
+    final result = <String, String>{};
+    for (final query in queries.take(4)) {
+      try {
+        final url = await (resolver ?? _resolveCommonsImage)(query).timeout(const Duration(seconds: 6));
+        if (url != null && _isHttpUrl(url)) result[query] = url;
+      } catch (_) { /* Best effort; preserve the text response on lookup failure. */ }
+    }
+    return result;
+  }
+
+  static Future<String?> _resolveCommonsImage(String query) async {
+    final uri = Uri.https('commons.wikimedia.org', '/w/api.php', {'action':'query','generator':'search','gsrsearch':'filetype:bitmap $query','gsrnamespace':'6','gsrlimit':'1','prop':'imageinfo','iiprop':'url','iiurlwidth':'900','format':'json','origin':'*'});
+    final response = await http.get(uri, headers: const {'Accept':'application/json','User-Agent':'MYAGENT-Desktop/1.0'}).timeout(const Duration(seconds: 5));
+    if (response.statusCode != 200) return null;
+    final payload = jsonDecode(response.body);
+    if (payload is! Map || payload['query'] is! Map) return null;
+    final pages = (payload['query'] as Map)['pages'];
+    if (pages is! Map) return null;
+    for (final page in pages.values) {
+      if (page is! Map || page['imageinfo'] is! List) continue;
+      final infos = page['imageinfo'] as List;
+      if (infos.isEmpty || infos.first is! Map) continue;
+      final info = infos.first as Map;
+      final url = info['thumburl'] ?? info['url'];
+      if (url is String && _isCommonsImageUrl(url)) return url;
+    }
+    return null;
+  }
+
+  static bool _isCommonsImageUrl(String value) {
+    final uri = Uri.tryParse(value);
+    return uri != null && uri.scheme == 'https' && {'commons.wikimedia.org','upload.wikimedia.org'}.contains(uri.host);
+  }
+
+  static List<String> _extractImageQueries(String input) {
+    final queries = <String>{};
+    for (final match in _asyncImageTag.allMatches(input)) {
+      final source = match.group(1) ?? '';
+      final attrs = _parseAttributes(source);
+      final src = attrs['src'];
+      if (src != null && _isHttpUrl(src)) continue;
+      final array = RegExp(r'query\s*=\s*\{?\s*\[(.*?)\]', dotAll: true).firstMatch(source);
+      final values = array == null ? <String>[(attrs['query'] ?? '').trim()] : RegExp(r'''["\x27]([^"\x27]+)["\x27]''').allMatches(array.group(1)!).map((m) => m.group(1)!.trim()).toList();
+      for (final value in values) { if (value.isNotEmpty) queries.add(value); }
+    }
+    return queries.toList(growable: false);
+  }
 
   static final RegExp _entityTag = RegExp(r'<Entity\b([^>]*)/\s*>', caseSensitive: false);
   static final RegExp _citeTag = RegExp(r'<Cite\b[^>]*/\s*>', caseSensitive: false);
@@ -65,14 +140,15 @@ class RichResponseRenderer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!containsRichMarkup(content)) {
-      return SelectableText(
-        content,
-        style: TextStyle(color: textColor, height: 1.4),
-      );
-    }
+    if (_extractImageQueries(widget.content).isEmpty) return _buildContent(context, const <String, String>{});
+    return FutureBuilder<Map<String, String>>(future: _imageUrlsFuture, builder: (context, snapshot) => _buildContent(context, snapshot.data ?? const <String, String>{}));
+  }
 
-    final normalized = _normalizeProviderComponents(content);
+  Widget _buildContent(BuildContext context, Map<String, String> imageUrls) {
+    final content = widget.content;
+    final textColor = widget.textColor;
+    if (!RichResponseRenderer.containsRichMarkup(content)) return SelectableText(content, style: TextStyle(color: textColor, height: 1.4));
+    final normalized = _normalizeProviderComponents(content, imageUrls);
     final converted = markdown.markdownToHtml(
       normalized,
       extensionSet: markdown.ExtensionSet.gitHubWeb,
@@ -117,7 +193,7 @@ class RichResponseRenderer extends StatelessWidget {
     );
   }
 
-  static String _normalizeProviderComponents(String input) {
+  static String _normalizeProviderComponents(String input, Map<String, String> imageUrls) {
     var value = _normalizeRawDil(input);
     value = value.replaceAllMapped(_iconComponent, (match) {
       final attributes = _parseAttributes(match.group(1) ?? '');
