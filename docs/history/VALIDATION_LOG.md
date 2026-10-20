@@ -2318,3 +2318,11 @@ User ran `flutter test test/webviews/webview_bridge_service_semantic_extraction_
 ## 2026-10-20 — Follow-up punctuation test failure identified Arabic question mark range overlap (validation pending)
 
 User reran the focused Flutter test and it still failed at line 58. The failing case is the Arabic/Persian question mark `؟`: the previous broad `\u0600-\u06FF` range includes punctuation U+061F, so the validator incorrectly considered it visible answer text. Updated `_containsUserVisibleAnswerText` to exclude Arabic punctuation ranges before checking script letters/digits, while preserving Persian text and numeric answers. Commit: `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Rerun the targeted test; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Live CHAT submission blocked by disabled Send control (USER-REPORTED; GUARD COMMITTED, RETEST PENDING)
+
+- User-reported macOS E2E for the Persian chocolate-cake request: semantic admission completed with `intent=CHAT`, `lang=fa`, `confidence=1.0`, `ops=0`, and a goal matching the requested recipe.
+- Actual CHAT submission failed before provider generation: composer text matched the 99-character prompt, but Send was disabled; after 10 attempts the bridge used `keyboard-enter-fallback`, while `request_count=0` and `latest_sse_length=0`. Backend HTTP 200 only confirms bridge-task transport, not provider submission.
+- Updated `desktop/lib/services/webview_bridge_service.dart` to avoid bypassing a disabled Send control with form submission or synthetic Enter. It waits up to 50 attempts for the real control to become enabled, then records `send-remained-disabled`. Commit `ed13c13adb26b7456375ae1f2d49cfd1d9dcc8f1`.
+- User reports the focused semantic-extraction test passed (59 tests), but it does not cover this live submission path. Formatting/analyzer and live macOS E2E after the guard have not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
