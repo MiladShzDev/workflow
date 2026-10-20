@@ -2152,3 +2152,15 @@ The rich response renderer now attempts to convert the narrow raw-DIL ingredient
 ## 2026-10-19 — CHAT envelope fail-closed regression fix (VALIDATION PENDING)
 
 TaskExecutionViewer now avoids falling back to legacy `execution.result` when a CHAT/QUESTION response-only envelope exists but its response candidate is rejected as malformed semantic-admission data. This addresses the reported widget-test scenario where the internal `Result` payload could still leak through the fallback branch. The renderer normalization and this selection fix have not been tested locally in this session; run focused renderer/viewer tests, `dart format`, and `flutter analyze`. Real macOS E2E is still required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Rich response renderer focused local validation (USER-REPORTED)
+
+- Local commands reported by the developer from the `desktop` directory:
+  - `dart format lib/widgets/rich_response_renderer.dart test/widgets/rich_response_renderer_test.dart` — completed; formatter changed `lib/widgets/rich_response_renderer.dart` and reported 1 file changed.
+  - `flutter test test/widgets/rich_response_renderer_test.dart` — PASS, 7 tests.
+  - `flutter test test/screens/task_execution_viewer_test.dart` — PASS, 13 tests.
+  - `flutter analyze` — completed with 41 issues: 1 warning (`invalid_use_of_visible_for_testing_member` in `lib/services/bridge_server.dart:52`) and 40 info diagnostics; no analyzer errors appear in the supplied output.
+- Evidence is user-reported terminal output; commands were not run by the assistant. Existing analyzer diagnostics remain unresolved and should not be represented as a clean analysis.
+- Focused renderer/viewer tests are green, but real macOS end-to-end verification of rich ChatGPT responses (including actual layout and image/link behavior) is still outstanding. `AsyncImage query` does not yet establish that a real image can be resolved.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
