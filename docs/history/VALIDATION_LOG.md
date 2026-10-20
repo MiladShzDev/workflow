@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich renderer regression follow-up (FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+User-reported focused widget tests exposed that `containsRichMarkup` recognized Markdown but not raw HTML/DIL tags, causing inputs such as `<p>`, `<Entity>`, `<AsyncImage>`, and DIL layout wrappers to bypass sanitization/normalization and remain plain selectable text. Updated detection to route the supported HTML/DIL tag allowlist through the safe renderer. Updated the fenced-code/table test to reflect the intended split: Markdown tables render through `Html`/`DataTable`, while fenced code renders in the selectable code-block widget rather than an HTML `<pre>`. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`. No post-fix local validation is claimed. Run formatter, focused renderer tests and analyzer locally; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Markdown detection regex follow-up (LOCAL RETEST REQUIRED)
 
 User reran `dart format --set-exit-if-changed` and both files were reformatted (2 changed). `flutter analyze` completed with 53 issues: warnings/infos, including an invalid-regex diagnostic in `rich_response_renderer.dart`; focused widget tests failed because `containsRichMarkup` threw `FormatException: Unterminated group`. Corrected the Markdown table detection regex by closing its outer group in commit `0d235470be78a29941daa7fe6ba07430e14ebb60`. The focused tests and formatter/analyzer must be rerun locally after pulling. No PASS is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
