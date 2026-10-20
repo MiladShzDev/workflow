@@ -616,7 +616,7 @@ void main() {
         'v': ' and preparation steps',
       }),
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     const expected =
         '{"answer":"Chocolate cake recipe"}'
