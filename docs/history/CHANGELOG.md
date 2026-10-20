@@ -1,3 +1,7 @@
+## 2026-10-20 — Fix invalid multiline RegExp in rich response renderer (VALIDATION PENDING)
+
+Changed the orphaned image-dimension metadata filter to use Dart's supported `multiLine: true` option instead of inline `(?m)`, which caused `FormatException: Invalid group` and six user-reported renderer test failures. The existing regression test covers this path. Local rerun is required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-19 — Prevent semantic admission data leaking into CHAT result UI
 
 - Fail closed on malformed/truncated semantic-admission payloads based on their distinctive internal schema keys; do not render them as user-facing answers.
