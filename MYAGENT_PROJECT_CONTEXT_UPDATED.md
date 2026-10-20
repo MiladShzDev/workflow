@@ -1,3 +1,7 @@
+## 2026-10-20 — TaskService log-redaction follow-up (USER-REPORTED FOCUSED TEST PASS)
+
+After sanitizing TaskService response and exception logs and adding an echoed-prompt regression test, the user reports `flutter test test/services/task_service_test.dart` passed all 27 tests. This is focused user-reported evidence only; formatter, analyzer, broader tests, and live macOS E2E remain outstanding. Commits: `1dfbab39984bb8dafdda83d18d6a9ade9cec9a95`, `622022bbe040b26e451f3bc57599183d60ace63c`, `3fa70a3a6210f8fd39694665466285afc8942a48`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — TaskService prompt logging privacy fix (USER-REPORTED FOCUSED TEST PASS)
 
 TaskService now logs prompt character counts rather than raw task text in the `TASK SEND` and `TASK QUEUE` diagnostics. A regression test captures `debugPrint` output and checks that a sample prompt is absent while the length diagnostics are present. The user reports `flutter test test/services/task_service_test.dart` passed all 26 tests. This validates only that focused test suite; queue response/error messages remain logged and broader privacy review, formatter/analyzer, and live macOS E2E are still outstanding. Commits: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46` (implementation), `711c81da1afe03f138e63764705415102e51d505` (regression test). Phase 25.7 remains OPEN / NOT ACCEPTED.
