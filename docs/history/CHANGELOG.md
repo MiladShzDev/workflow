@@ -1996,3 +1996,9 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 - CHAT/QUESTION response validation now rejects the exact internal control payload `{"skipped_mainline":true}` instead of accepting it as a user-facing answer.
 - Added a regression test for the sentinel and positive checks for ordinary prose and unrelated JSON.
 - Validation pending; the upstream source of the sentinel remains unidentified and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Prevent context-only SSE from replacing semantic admission capture
+
+- Semantic WebView capture now only promotes streams containing both intent_class and operations; context-only assistant events and inline-image metadata no longer mark semantic admission complete.
+- Added a focused regression for context-only SSE extraction. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
