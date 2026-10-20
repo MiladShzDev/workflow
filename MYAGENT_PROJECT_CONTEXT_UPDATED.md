@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich renderer regression follow-up (LOCAL RETEST REQUIRED)
+
+Local focused tests found Markdown table content was not routed through HTML rendering and the fenced-code test fixture contained literal `\\n` text rather than line breaks. Fixed table detection and the fixture in commits `dbf6cd3f638cb7d0e1412ae5bdd569efb6baf96c` and `d1d1b8bcaeb6e8bf6bbcfd071211f0fb79e27a47`. Re-run formatter, analyzer, and focused widget tests locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-20 — Rich response images and file cards (LOCAL VALIDATION REQUIRED)
 
 Enhanced RichResponseRenderer with bounded image rendering, loading progress, readable failure fallback, and file metadata cards that expose links only when an explicit safe URL exists. Added widget regression tests. Commits: 89d948460483cb58c003eb825faee13ab809b4c1, c9b56bef1e2a0756da85473dd989d86f76da3c62. Flutter tests, formatter, analyzer and live macOS E2E have not run; Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
