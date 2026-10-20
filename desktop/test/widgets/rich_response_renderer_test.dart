@@ -148,6 +148,40 @@ void main() {
     expect(rendered.data, contains('round cake pan'));
     expect(rendered.data, isNot(contains('112px')));
   });
+
+  testWidgets('renders GitHub Markdown tables and fenced code safely',
+      (tester) async {
+    const response = '''
+| ویژگی | مقدار |
+| --- | --- |
+| زبان | فارسی |
+
+```python
+print("سلام")
+```
+''';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RichResponseRenderer(content: response),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('<table>'));
+    expect(rendered.data, contains('<th>ویژگی</th>'));
+    expect(rendered.data, contains('<pre>'));
+    expect(rendered.data, contains('print(&quot;سلام&quot;)'));
+    expect(rendered.style.containsKey('table'), isTrue);
+    expect(rendered.style.containsKey('pre'), isTrue);
+    expect(rendered.style.containsKey('code'), isTrue);
+  });
+
+
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
