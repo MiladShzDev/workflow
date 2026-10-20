@@ -179,7 +179,12 @@ print("سلام")
     expect(rendered.data, isNot(contains('<pre>')));
     expect(find.text('PYTHON'), findsOneWidget);
     expect(find.text('کپی'), findsOneWidget);
-    expect(find.text('print("سلام")'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data?.trim() == 'print("سلام")',
+      ),
+      findsOneWidget,
+    );
     expect(rendered.style.containsKey('table'), isTrue);
     expect(find.byType(DataTable), findsOneWidget);
     expect(
@@ -211,7 +216,12 @@ print("سلام")
     expect(find.text('PYTHON'), findsOneWidget);
     expect(find.text('کپی'), findsOneWidget);
     expect(find.byType(SelectableText), findsNWidgets(3));
-    expect(find.text('print("سلام")'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data?.trim() == 'print("سلام")',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('متن توضیحی'), findsOneWidget);
     expect(find.text('پایان پاسخ'), findsOneWidget);
   });
