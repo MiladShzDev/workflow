@@ -3392,3 +3392,8 @@ The semantic NLU prompt now explicitly scopes classification to the current requ
 ## 2026-10-20 — Preserve CHAT/QUESTION provider response content (LOCAL VALIDATION REQUIRED)
 
 TaskExecutionViewer now avoids normalizing response-only CHAT/QUESTION strings, and RichResponseRenderer has a `preserveProviderContent` mode that skips DIL-specific rewriting and image-query resolution. Markdown is rendered for presentation and HTML is sanitized for safety; active content is not executed. Added regression tests for exact response-string preservation. Local Flutter tests, formatter/analyzer, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Semantic-admission session isolation (VALIDATION PENDING)
+
+`WebViewBridgeService` now requests a fresh ChatGPT conversation before the next user-facing CHAT/QUESTION after semantic admission. It fails closed if the New Chat control/composer cannot be confirmed. This is a UI-dependent mitigation pending Flutter validation and live macOS E2E; it is not yet accepted as the root-cause fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
