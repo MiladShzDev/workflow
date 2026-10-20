@@ -63,6 +63,7 @@ void main() {
             child: RichResponseRenderer(
               content: '<AsyncImageGroup query={["Tesla Roadster 2026", '
                   '"Tesla Roadster interior"]} layout="bento"/>',
+              imageQueryResolver: (_) async => null,
             ),
           ),
         ),
@@ -159,4 +160,25 @@ void main() {
     expect(find.byType(SelectableText), findsOneWidget);
     expect(find.text('سلام، این یک پاسخ ساده است.'), findsOneWidget);
   });
+  testWidgets('resolves AsyncImage query into a real image URL', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: '<AsyncImage query="chocolate cake"/>',
+            imageQueryResolver: (query) async {
+              expect(query, 'chocolate cake');
+              return 'https://upload.wikimedia.org/example.jpg';
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(rendered.data, contains('<img'));
+    expect(rendered.data, contains('https://upload.wikimedia.org/example.jpg'));
+    expect(rendered.data, isNot(contains('تصاویر مرتبط')));
+  });
+
 }
