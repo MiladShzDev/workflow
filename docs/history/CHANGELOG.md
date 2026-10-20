@@ -1,3 +1,12 @@
+## 2026-10-20 — Preserve CHAT/QUESTION serialized SSE deltas (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+- The user's live macOS trace showed a completed 16,000-character capture but only a 59-character extracted response, followed by `E2E RESPONSE_ONLY_REJECTED`.
+- Identified the extraction defect: JSON-string fragments were ignored as soon as the accumulated prefix became parseable JSON, even though more CHAT answer fragments followed. The later content patch then yielded only the initial two characters plus its 57-character value.
+- Added an explicit CHAT/QUESTION extraction mode that continues collecting serialized string deltas only after an assistant content patch has established the response boundary. Planning/execution retain the strict prior behavior.
+- Added a regression test for a stream that becomes valid JSON before later serialized answer fragments arrive.
+- Commits: `70b3fb017bc4e7ec571d2611230ed84abbf3a71c`, `50ef04b2f1afd4328790342fad33ce7dc0962aeb`, `5180e31c78ef6da9f7ad46ef6acfd2b1f7c18157`, `a9f167623e82f449c574c4d57627ad935401b3c9`, `3df54a35cade917df2726e49c12e5cbc5270df42`.
+- Formatter, tests and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Record local renderer validation results
 
 The user reports the focused `rich_response_renderer_test.dart` suite passes all 13 tests. `flutter analyze` completes with 50 warning/info findings (2 warnings, 48 infos) and no errors shown in the provided output. This is not full-project acceptance; broader tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
