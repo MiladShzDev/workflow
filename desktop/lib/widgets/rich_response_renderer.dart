@@ -419,6 +419,64 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
         ),
       },
       customRenders: {
+        tagMatcher('table'): CustomRender.widget(
+          widget: (context, buildChildren) {
+            final table = context.tree.element;
+            if (table == null) return const SizedBox.shrink();
+            final rows = table.querySelectorAll('tr').map((row) {
+              return row.children
+                  .where((cell) => cell.localName == 'th' || cell.localName == 'td')
+                  .map((cell) => cell.text.trim())
+                  .toList(growable: false);
+            }).where((row) => row.isNotEmpty).toList(growable: false);
+            if (rows.isEmpty) return const SizedBox.shrink();
+            final columnCount = rows.fold<int>(0, (max, row) => row.length > max ? row.length : max);
+            if (columnCount == 0) return const SizedBox.shrink();
+            final normalizedRows = rows
+                .map((row) => List<String>.generate(
+                      columnCount,
+                      (index) => index < row.length ? row[index] : '',
+                    ))
+                .toList(growable: false);
+            final header = normalizedRows.first;
+            final body = normalizedRows.skip(1).toList(growable: false);
+            final colors = Theme.of(context.buildContext).colorScheme;
+            return Container(
+              margin: const EdgeInsets.only(top: 8, bottom: 14),
+              decoration: BoxDecoration(
+                border: Border.all(color: colors.outlineVariant),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  headingRowColor: WidgetStatePropertyAll(colors.surfaceContainerHighest),
+                  dataRowMinHeight: 42,
+                  dataRowMaxHeight: 88,
+                  columnSpacing: 24,
+                  horizontalMargin: 14,
+                  columns: header
+                      .map((value) => DataColumn(
+                            label: Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          ))
+                      .toList(growable: false),
+                  rows: body
+                      .map((row) => DataRow(
+                            cells: row
+                                .map((value) => DataCell(
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 320),
+                                        child: SelectableText(value),
+                                      ),
+                                    ))
+                                .toList(growable: false),
+                          ))
+                      .toList(growable: false),
+                ),
+              ),
+            );
+          },
+        ),
         tagMatcher('img'): CustomRender.widget(
           widget: (context, buildChildren) {
             final element = context.tree.element;
