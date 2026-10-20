@@ -6,6 +6,17 @@ Reasoning، planning، coding، research، analysis و response generation.
 ## Provider Non-Responsibilities
 Filesystem mutation، command execution و اجرای Action خارج از Local Agent.
 
+## 2026-10-20 — Distinguish response-only CHAT/QUESTION from Action execution
+
+The provider lifecycle has two semantic stages but three Stage-B interaction modes:
+- `semantic_admission`: internal classification only; never shown as the answer.
+- `chat` / `question`: response-only calls that return the provider's natural-language response directly and must not pass it through Action extraction or execution.
+- `execution`: task/action-oriented calls whose provider output is parsed through the ActionProtocol validation path.
+
+The original user prompt is preserved across semantic admission and Stage B. The canonical intent selects the route; the canonical goal is routing context and must not replace the original request. Prompt templates may add mode-specific instructions, but must retain the user’s actual request and must not turn a response request into a description of what the assistant could provide.
+
+This contract is source-reviewed against `backend/api/providers.py`, `backend/agent/execution/execution_engine.py`, and `backend/agent/execution/provider_bridge.py`. The reported macOS E2E still returns a 123-byte meta-response, so runtime compliance is not accepted yet.
+
 ## Two-Stage Provider Lifecycle — Canonical Contract
 
 A Provider-backed request that requires semantic admission has two ordered interactions under one outer request identity:
