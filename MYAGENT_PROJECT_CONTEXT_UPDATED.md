@@ -3312,3 +3312,7 @@ The generic-SSE semantic extraction regression now uses real newline separators 
 ## 2026-10-20 — Generic SSE completion fallback (LOCAL VALIDATION PENDING)
 
 The semantic observer now derives semantic stream completion from `latest_sse` when the dedicated semantic buffer is empty, and emits diagnostics from the same fallback capture. This aligns completion tracking with extraction. No local Flutter test or live macOS E2E result is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
+
+User-reported macOS validation: semantic extraction suite passed (58 tests), bridge service suite passed (18 tests), and `dart format` completed for the two targeted Dart files. `flutter analyze` still reports 52 warning/info diagnostics, so static analysis is not clean. These focused results do not establish live provider success, real image resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
