@@ -3377,3 +3377,8 @@ User-reported focused Flutter test failed because the main `isAcceptableChatGPTN
 ## 2026-10-20 — Arabic question mark false positive fixed in response guard (VALIDATION PENDING)
 
 The targeted Flutter test still failed for `؟`; the broad Arabic block included U+061F, incorrectly treating punctuation as answer text. Refined `_containsUserVisibleAnswerText` to exclude Arabic punctuation before checking for letters/digits. Commit `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Rerun focused test and then live CHAT E2E. No pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Latest user-reported Desktop validation and unresolved semantic mismatch
+
+The user reports Dart formatting completed and both focused Flutter suites passed: `webview_bridge_service_semantic_extraction_test.dart` (59 tests) and `webview_bridge_service_test.dart` (19 tests). The subsequent macOS run successfully captured complete terminal SSE for semantic admission and CHAT, but the semantic goal was a chocolate-cake recipe unrelated to the user's simple acknowledgement request. CHAT extraction returned 1,476 characters; because CHAT is plain text, `json_parseable=false` is not automatically a failure. The unresolved acceptance issue is whether the captured answer and semantic classification correspond to the current user request rather than stale provider conversation context. Investigate request/context isolation and correlation next; defer HTML/CSS rendering cleanup to UI/UX. This is user-reported evidence, not assistant-run validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
