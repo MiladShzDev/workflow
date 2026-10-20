@@ -1825,9 +1825,10 @@ class WebViewBridgeService {
             final chunkResult = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
-  const value = probe && typeof probe.$transferField === "string"
-      ? probe.$transferField
-      : "";
+  const preferred = probe && typeof probe.$transferField === "string"
+      ? probe.$transferField : "";
+  const value = preferred.length > 0 ? preferred :
+      (probe && typeof probe.latest_sse === "string" ? probe.latest_sse : "");
   return JSON.stringify(value.slice($offset, $chunkEnd));
 })();
 ''');
