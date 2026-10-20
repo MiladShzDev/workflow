@@ -431,6 +431,40 @@ void main() {
     expect(result, jsonEncode(semantic));
   });
 
+  test('does not treat context-only ChatGPT events as semantic admission output', () {
+    final contextOnlySse = [
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {
+              'content_type': 'model_editable_context',
+              'parts': ['context metadata only'],
+            },
+          },
+        },
+      }),
+      'data: ' + jsonEncode({
+        'p': '/message/status',
+        'o': 'replace',
+        'v': 'finished_successfully',
+      }),
+      'data: ' + jsonEncode({
+        'p': '/message/metadata/image_gen_inline_upsell',
+        'o': 'add',
+        'v': {'visible': true},
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTJsonFromSse(contextOnlySse),
+      isNull,
+    );
+  });
+
   test('extracts semantic JSON from a JSON-encoded response string', () {
     const semantic = {
       'intent_class': 'PROJECT',
