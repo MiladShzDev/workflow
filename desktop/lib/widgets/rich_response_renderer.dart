@@ -38,6 +38,50 @@ class RichResponseRenderer extends StatefulWidget {
 
 typedef ImageQueryResolver = Future<String?> Function(String query);
 
+class _ImageFallback extends StatelessWidget {
+  const _ImageFallback({
+    required this.label,
+    this.progress,
+    this.failed = false,
+  });
+
+  final String label;
+  final double? progress;
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 100, maxHeight: 220),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            failed ? Icons.broken_image_outlined : Icons.image_outlined,
+            color: colors.onSurfaceVariant,
+            size: 28,
+          ),
+          const SizedBox(height: 8),
+          Text(label, textAlign: TextAlign.center, style: TextStyle(color: colors.onSurfaceVariant)),
+          if (progress != null) ...[
+            const SizedBox(height: 10),
+            LinearProgressIndicator(value: progress),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _RichResponseRendererState extends State<RichResponseRenderer> {
   Future<Map<String, String>>? _imageUrlsFuture;
 
@@ -357,6 +401,57 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
           margin: Margins.only(top: 12, bottom: 12),
           border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
         ),
+        'img': Style(
+          margin: Margins.symmetric(vertical: 8),
+          alignment: Alignment.center,
+        ),
+        'figure': Style(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+          border: Border.all(color: Theme.of(context).dividerColor),
+          borderRadius: BorderRadius.circular(10),
+          padding: HtmlPaddings.all(12),
+          margin: Margins.only(top: 8, bottom: 12),
+        ),
+        'figcaption': Style(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: FontSize(12),
+          margin: Margins.only(top: 6),
+        ),
+      },
+      customRenders: {
+        tagMatcher('img'): CustomRender.widget(
+          widget: (context, buildChildren) {
+            final element = context.tree.element;
+            final source = element?.attributes['src'];
+            final alt = element?.attributes['alt']?.trim();
+            if (source == null || !_isHttpUrl(source)) {
+              return _ImageFallback(label: alt?.isNotEmpty == true ? alt! : 'تصویر در دسترس نیست');
+            }
+            return ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760, maxHeight: 440),
+              child: Image.network(
+                source,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  final expected = progress.expectedTotalBytes;
+                  final value = expected == null || expected == 0
+                      ? null
+                      : progress.cumulativeBytesLoaded / expected;
+                  return _ImageFallback(
+                    label: alt?.isNotEmpty == true ? alt! : 'در حال بارگذاری تصویر…',
+                    progress: value,
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) => _ImageFallback(
+                  label: alt?.isNotEmpty == true ? alt! : 'بارگذاری تصویر ناموفق بود',
+                  failed: true,
+                ),
+              ),
+            );
+          },
+        ),
       },
       onLinkTap: (url, attributes, element) async {
         if (url == null) return;
@@ -385,8 +480,21 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
 
     value = value.replaceAllMapped(_entityTag, (match) {
       final attributes = _parseAttributes(match.group(1) ?? '');
-      // Entity components are presentation metadata; preserve their visible
-      // label without exposing the component syntax.
+      // File entities have no guaranteed download endpoint. Render a metadata
+      // card and only expose a link when the provider supplied a safe URL.
+      if ((attributes['category'] ?? '').toLowerCase() == 'file') {
+        final name = (attributes['value'] ?? 'فایل پیوست').trim();
+        final metadata = (attributes['disambig'] ?? '').trim();
+        final href = attributes['url'] ?? attributes['href'];
+        final title = '<strong>${_escapeText(name)}</strong>';
+        final details = metadata.isEmpty ? '' : '<figcaption>${_escapeText(metadata)}</figcaption>';
+        final label = href != null && _isSafeLink(href)
+            ? '<a href="${_escapeAttribute(href)}">$title</a>'
+            : title;
+        return '<figure>$label$details</figure>';
+      }
+      // Other Entity components are presentation metadata; preserve their
+      // visible label without exposing the component syntax.
       return attributes['value'] ?? '';
     });
 
