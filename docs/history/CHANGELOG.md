@@ -2095,3 +2095,8 @@ User reports the focused semantic-extraction suite passed all 59 tests and the b
 ## 2026-10-20 — Isolate semantic admission from prior conversation context (VALIDATION PENDING)
 
 Changed the semantic NLU prompt to treat the current user request as a JSON-encoded data string and explicitly ignore prior conversation history and stale goals. Added `backend/tests/test_semantic_prompt_isolation.py` covering the prompt contract and JSON encoding. Intended to address a live E2E mismatch in which the semantic goal was unrelated to the current simple request. Tests and live Desktop E2E have not yet been rerun; this is not a validation pass. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Preserve provider-owned CHAT/QUESTION response content (VALIDATION PENDING)
+
+TaskExecutionViewer now bypasses legacy whitespace/entity normalization for response-only CHAT/QUESTION envelopes. RichResponseRenderer has an explicit `preserveProviderContent` mode that skips MYAGENT/DIL component rewriting and image-query resolution while still rendering Markdown and sanitizing HTML for safety. Added regression coverage for exact raw response string preservation, including whitespace and DIL-like text. Flutter tests, formatter/analyzer, and live macOS E2E have not yet been run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
