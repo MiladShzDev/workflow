@@ -82,7 +82,7 @@ class TaskService {
     String task, {
     List<String>? providerNames,
   }) async {
-    debugPrint('TASK SEND: $task');
+    debugPrint('TASK SEND: prompt_length=${task.length}');
 
     final queued = await queueTask(
       task,
@@ -127,7 +127,7 @@ class TaskService {
       return null;
     }
 
-    debugPrint('TASK QUEUE: $task');
+    debugPrint('TASK QUEUE: prompt_length=${task.length}');
 
     try {
       final payload = <String, dynamic>{'task': task};
