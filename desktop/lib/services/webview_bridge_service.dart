@@ -3685,7 +3685,7 @@ JSON.stringify({
     final raw = sseText.trim();
     if (raw.isEmpty) return null;
     final collectedText = StringBuffer();
-    var assistantContentPatchSeen = false;
+    final assistantContentPatchSeen = <bool>[false];
     for (final rawLine in raw.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
@@ -3697,7 +3697,12 @@ JSON.stringify({
       } catch (_) {
         continue;
       }
-      _appendChatGPTAssistantResponseStrings(decoded, collectedText);
+      _appendChatGPTAssistantResponseStrings(
+        decoded,
+        collectedText,
+        allowNonJsonStringFragments: allowNonJsonStringFragments,
+        assistantContentPatchSeen: assistantContentPatchSeen,
+      );
     }
     final value = collectedText.toString().trim();
     return value.isEmpty ? null : value;
@@ -3705,8 +3710,10 @@ JSON.stringify({
 
   static void _appendChatGPTAssistantResponseStrings(
     dynamic value,
-    StringBuffer output,
-  ) {
+    StringBuffer output, {
+    bool allowNonJsonStringFragments = false,
+    required List<bool> assistantContentPatchSeen,
+  }) {
     if (value is String) {
       // Some ChatGPT SSE snapshots serialize subsequent content deltas as
       // JSON strings instead of patch objects. Accept those fragments only
@@ -3728,7 +3735,7 @@ JSON.stringify({
         // the first assistant content patch. Continue collecting those deltas
         // even if the accumulated prefix happens to become valid JSON midway
         // through the stream; otherwise the final answer is silently truncated.
-        if (assistantContentPatchSeen) output.write(value);
+        if (assistantContentPatchSeen.first) output.write(value);
         return;
       }
       if (accumulated.startsWith('{') && !accumulatedIsCompleteJson) {
@@ -3741,7 +3748,12 @@ JSON.stringify({
     }
     if (value is List) {
       for (final nested in value) {
-        _appendChatGPTAssistantResponseStrings(nested, output);
+        _appendChatGPTAssistantResponseStrings(
+          nested,
+          output,
+          allowNonJsonStringFragments: allowNonJsonStringFragments,
+          assistantContentPatchSeen: assistantContentPatchSeen,
+        );
       }
       return;
     }
@@ -3774,12 +3786,22 @@ JSON.stringify({
             ));
     if (isNestedPatchBatch) {
       for (final patch in patchValue) {
-        _appendChatGPTAssistantResponseStrings(patch, output);
+        _appendChatGPTAssistantResponseStrings(
+          patch,
+          output,
+          allowNonJsonStringFragments: allowNonJsonStringFragments,
+          assistantContentPatchSeen: assistantContentPatchSeen,
+        );
       }
       return;
     }
     if (operation == 'add') {
-      _appendChatGPTAssistantResponseStrings(patchValue, output);
+      _appendChatGPTAssistantResponseStrings(
+        patchValue,
+        output,
+        allowNonJsonStringFragments: allowNonJsonStringFragments,
+        assistantContentPatchSeen: assistantContentPatchSeen,
+      );
       return;
     }
     if (operation == 'patch' && patchValue is List) {
@@ -3790,7 +3812,7 @@ JSON.stringify({
     }
     if (operation == 'append' || operation == 'replace') {
       if (path is String && path.startsWith('/message/content/')) {
-        assistantContentPatchSeen = true;
+        assistantContentPatchSeen.first = true;
         // ChatGPT emits both incremental append deltas and replacement
         // snapshots. Treating a replacement as another delta corrupts the
         // payload (and can leave the planner with a truncated/non-JSON
@@ -3799,7 +3821,12 @@ JSON.stringify({
         if (patchValue is String) {
           output.write(patchValue);
         } else {
-          _appendChatGPTAssistantResponseStrings(patchValue, output);
+          _appendChatGPTAssistantResponseStrings(
+            patchValue,
+            output,
+            allowNonJsonStringFragments: allowNonJsonStringFragments,
+            assistantContentPatchSeen: assistantContentPatchSeen,
+          );
         }
       }
       return;
@@ -3814,12 +3841,18 @@ JSON.stringify({
         if (content['content_type'] == 'model_editable_context') return;
         final parts = content['parts'];
         if (parts is List) {
+          if (parts.any((part) => part is String)) {
+            assistantContentPatchSeen.first = true;
+          }
           for (final part in parts) {
             if (part is String) output.write(part);
           }
           return;
         }
-        if (content['text'] is String) output.write(content['text']);
+        if (content['text'] is String) {
+          assistantContentPatchSeen.first = true;
+          output.write(content['text']);
+        }
       }
     }
   }
