@@ -259,11 +259,11 @@ void main() {
           'v': 'PRIVATE_FALLBACK_MARKDOWN',
         },
       ],
-    }) + '\\n' + 'data: ' + jsonEncode({
+    }) + '\n' + 'data: ' + jsonEncode({
       'p': '/message/status',
       'o': 'replace',
       'v': 'finished_successfully',
-    }) + '\\n';
+    }) + '\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
       sse,
