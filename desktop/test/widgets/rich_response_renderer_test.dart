@@ -193,7 +193,7 @@ print("سلام")
 
   testWidgets('renders fenced code as a selectable block with copy control',
       (tester) async {
-    const response = 'متن توضیحی\\n\\n```python\\nprint("سلام")\\n```\\n\\nپایان پاسخ';
+    const response = 'متن توضیحی\n\n```python\nprint("سلام")\n```\n\nپایان پاسخ';
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
