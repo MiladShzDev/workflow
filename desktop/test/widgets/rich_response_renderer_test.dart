@@ -174,8 +174,12 @@ print("سلام")
     final rendered = tester.widget<Html>(find.byType(Html));
     expect(rendered.data, contains('<table>'));
     expect(rendered.data, contains('<th>ویژگی</th>'));
-    expect(rendered.data, contains('<pre>'));
-    expect(rendered.data, contains('print(&quot;سلام&quot;)'));
+    // Fenced code is rendered by the selectable code-block widget, not Html's
+    // <pre> tree, so the HTML payload contains only the Markdown table.
+    expect(rendered.data, isNot(contains('<pre>')));
+    expect(find.text('PYTHON'), findsOneWidget);
+    expect(find.text('کپی'), findsOneWidget);
+    expect(find.text('print("سلام")'), findsOneWidget);
     expect(rendered.style.containsKey('table'), isTrue);
     expect(find.byType(DataTable), findsOneWidget);
     expect(
@@ -185,7 +189,6 @@ print("سلام")
       ),
       findsOneWidget,
     );
-    expect(rendered.style.containsKey('pre'), isTrue);
     expect(rendered.style.containsKey('code'), isTrue);
   });
 
