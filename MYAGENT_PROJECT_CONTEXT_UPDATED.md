@@ -1,3 +1,7 @@
+## Local renderer validation — 2026-10-20
+
+User reports `flutter test test/widgets/rich_response_renderer_test.dart` passed all 13 tests. The subsequent `flutter analyze` completed with 50 warning/info findings (2 warnings, 48 infos), with no errors shown in the supplied output. The remaining warnings are at `desktop/lib/services/bridge_server.dart:52` (testing-only API visibility) and `desktop/lib/services/webview_bridge_service.dart:2082` (unnecessary cast). Broader test suites and live macOS E2E are still pending; Phase 25.7 remains OPEN / NOT ACCEPTED. Validation details are recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## Renderer validation follow-up — 2026-10-20
 
 User's latest run now fails only because the Markdown table test expects exactly one horizontal `SingleChildScrollView`, while the widget tree contains two. Relaxed this structural assertion to `findsWidgets`; local rerun pending. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. Phase 25.7 remains OPEN / NOT ACCEPTED.
