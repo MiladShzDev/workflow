@@ -397,8 +397,8 @@ void main() {
 
   test('CHAT SSE diagnostics report metadata without logging response content', () {
     const sse = 'data: {"message":{"author":{"role":"assistant"},'
-        '"content":{"content_type":"text","parts":["private answer"]}}}\\n'
-        'data: [DONE]\\n';
+        '"content":{"content_type":"text","parts":["private answer"]}}}\n'
+        'data: [DONE]\n';
     final diagnostics =
         WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
       sse,
