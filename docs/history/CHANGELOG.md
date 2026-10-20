@@ -2080,3 +2080,8 @@ A user-reported live run captured a completed ChatGPT SSE stream but extracted o
 ## 2026-10-20 — Fix missing punctuation guard in CHAT/QUESTION network validator (validation pending)
 
 The user-reported targeted Flutter test failed: `isAcceptableChatGPTNetworkResponse('.')` returned `true`. Fixed the missing guard in `desktop/lib/services/webview_bridge_service.dart` (commit `ff66902be39650fe4cfb247bbe0b541d6a9502f6`) so the main network validator rejects candidates without user-visible alphanumeric/letter content. Test rerun and live CHAT E2E remain pending; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Correct Arabic punctuation classification in CHAT response guard (validation pending)
+
+The second user-reported test run failed on the `؟` case because U+061F falls inside the broad Arabic Unicode block. Updated the user-visible-text detector to exclude Arabic punctuation ranges before matching letters/digits. Commit `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Targeted test and live CHAT E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
