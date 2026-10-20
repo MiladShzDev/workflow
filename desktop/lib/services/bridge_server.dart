@@ -96,8 +96,9 @@ class BridgeServer {
           return _badRequest('invalid_request');
         }
 
-        final cancelled = WebViewBridgeService.cancel(requestId);
-        if (!cancelled) {
+        final wasActive = WebViewBridgeService.isActive(requestId);
+        final accepted = WebViewBridgeService.cancel(requestId);
+        if (!accepted) {
           return Response.ok(
             jsonEncode({
               'success': false,
@@ -112,7 +113,7 @@ class BridgeServer {
           jsonEncode({
             'success': true,
             'request_id': requestId,
-            'status': 'cancelled',
+            'status': wasActive ? 'cancelled' : 'cancellation_pending',
           }),
           headers: {'Content-Type': 'application/json'},
         );
