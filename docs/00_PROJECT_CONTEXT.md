@@ -1478,3 +1478,7 @@ Fixed the CHAT SSE diagnostics regression fixture: it now uses actual newline de
 
 Following the user-reported live E2E failure (semantic admission accepted as CHAT, then the separate CHAT interaction yielded a 25-character rejected candidate), the WebView composer insertion now dispatches input/change events and verifies exact prompt equality before Send. Mismatch triggers bounded repair and prevents submission if the requested text cannot be confirmed. This is a source-level fix, not proof of live provider success; no local tests, formatting/analyzer, or macOS E2E were run here. Phase 25.7 remains OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
 
+## 2026-10-20 — Composer repair control-flow correction (RETEST REQUIRED)
+
+The latest user trace showed composer text length matched the requested prompt and `composer_matches_requested_text=true`, yet the bridge reported `composer-text-mismatch-timeout` and no conversation request was observed. The previous implementation returned unconditionally after repair even when repair succeeded. Commit `3de8515ed05c1b982ad3e396b2a8575b30441588` now proceeds to the send path after verified repair and retries only when repair fails. Local validation after this correction is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
