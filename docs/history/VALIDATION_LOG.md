@@ -1,3 +1,8 @@
+## 2026-10-20 — Follow-up repair after analyzer exposed malformed renderer file
+
+- User-provided `flutter analyze` output exposed syntax errors around line 350 in `rich_response_renderer.dart`. Review of the current main-branch source found an accidentally duplicated source fragment after the class closing brace from the previous remote edit.
+- Removed the duplicated fragment and trailing comma. This is a source-level repair only; no claim is made that analyzer or tests now pass. Re-run renderer tests, viewer tests, formatter, and analyzer locally before further changes. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Rich renderer Dart RegExp compatibility fix (IMPLEMENTED; LOCAL RETEST REQUIRED)
 
 - User-local `flutter test test/widgets/rich_response_renderer_test.dart` failed six tests with `FormatException: Invalid group` at `rich_response_renderer.dart:168`. The offending Dart RegExp used the unsupported inline modifier `(?m)`.
