@@ -3362,3 +3362,8 @@ The user provided the complete terminal output for `python -m unittest discover 
 ## 2026-10-20 — Live CHAT E2E failure (USER-REPORTED; FIX PENDING)
 
 The macOS test reached semantic admission (`CHAT`, confidence 0.99) and completed SSE capture, but the subsequent CHAT submission did not create a new conversation request (`request_count=0`, no SSE response). The composer contained the exact requested prompt, but the Send button was disabled/not visible after 10 attempts. The semantic `goal` unexpectedly described a chocolate-cake recipe/image rather than the simple greeting test, so prompt/context isolation also needs investigation. This is a failure before provider response extraction, not evidence of an extractor bug. No fix or validation pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — CHAT one-character response regression guard (FIX ADDED; VALIDATION PENDING)
+
+Latest user-reported macOS E2E: semantic admission correctly described the Persian acknowledgment, and CHAT SSE capture completed, but response extraction yielded only one punctuation character. The UI nevertheless showed completed. Added a source guard in `desktop/lib/services/webview_bridge_service.dart` to reject punctuation-only answers and a regression test in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. The source/test changes have not yet been run locally. Next: run the targeted Flutter test and rerun the same live CHAT prompt; verify that punctuation-only fragments fail rather than complete and a real answer is displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
