@@ -105,7 +105,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     return queries.toList(growable: false);
   }
 
-  static final RegExp _fencedCode = RegExp(r'```([^\\n]*)\\n([\\s\\S]*?)```');
+  static final RegExp _fencedCode = RegExp(r'```([^\n]*)\n([\s\S]*?)```');
   static final RegExp _entityTag = RegExp(r'<Entity\b([^>]*)/\s*>', caseSensitive: false);
   static final RegExp _citeTag = RegExp(r'<Cite\b[^>]*/\s*>', caseSensitive: false);
   static final RegExp _asyncImageTag = RegExp(
