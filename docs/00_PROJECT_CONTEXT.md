@@ -1449,3 +1449,7 @@ The ChatGPT WebView probe now separates generic conversation-stream diagnostics 
 ## 2026-10-20 — Rich response image resolution implementation (LOCAL VALIDATION PENDING)
 
 Desktop rich response rendering now attempts bounded Wikimedia Commons lookup for query-only DIL image components and renders resolved HTTPS images; unresolved queries retain readable text. An injectable resolver and regression test were added. Run the focused renderer and TaskExecutionViewer tests, formatter, and analyzer locally. Live macOS image resolution is not yet verified; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Semantic-admission capture fallback (LOCAL VALIDATION PENDING)
+
+A user macOS trace showed a completed generic ChatGPT SSE stream but no semantic contract extraction, followed by `response_timeout`. The bridge now inspects the generic completed SSE when the dedicated semantic buffer is empty, with bounded chunk fallback, and a regression test covers semantic JSON extraction from that stream. This does not prove the intended NLU prompt was received or that the request now succeeds. Run focused Flutter tests, formatter/analyzer and real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; details in `docs/history/VALIDATION_LOG.md`.
