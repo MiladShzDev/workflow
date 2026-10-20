@@ -2281,3 +2281,9 @@ User ran the focused macOS validation after the fixture and completion-fallback 
 - Commit `3de8515ed05c1b982ad3e396b2a8575b30441588` changes the flow to continue toward the send path immediately when repair verifies exact text; retries remain only when repair fails. This is a targeted source-level correction based on the supplied trace.
 - The user ran the two focused test suites successfully (19 and 58 tests), but `dart format --output=none --set-exit-if-changed` reported all three targeted Dart files need formatting. Those commands were concatenated without `&&`, so the run continued to `flutter run` despite formatter exit status. Assistant has not run local tests, formatter, analyzer, or live E2E after this fix. Repeat focused tests and formatting, then rerun the same macOS scenario. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+## 2026-10-20 — Project Creation admission integration tests (USER-REPORTED PASS)
+
+- The user ran from `backend/`: `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v`.
+- Result: all 3 tests passed in 0.013s. Coverage: admission persistence and stop at `planning_review_required`, idempotency for identical retries, and compensation after injected materialization failure.
+- This is user-reported focused-test evidence; the assistant did not run the tests. It does not establish full backend-suite health, explicit Resume Build E2E, restart/recovery, provider routing, or macOS Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
