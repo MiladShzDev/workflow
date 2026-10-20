@@ -1,3 +1,7 @@
+## CHAT SSE extraction follow-up — 2026-10-20
+
+The latest user-provided macOS trace shows the semantic-admission step succeeds, but the real CHAT stream extracts only 59 characters and is correctly rejected by the response-only boundary. Code review found that the shared extractor stopped collecting serialized string deltas when an intermediate prefix became valid JSON, truncating later CHAT/QUESTION content. Added a CHAT/QUESTION-only opt-in to continue collecting those deltas after the first assistant content patch, with a focused regression test; planning/execution retain the stricter behavior. Implementation/test commits are listed in `docs/history/CHANGELOG.md`. Formatter, focused test, broader test suite and live macOS E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Local renderer validation — 2026-10-20
 
 User reports `flutter test test/widgets/rich_response_renderer_test.dart` passed all 13 tests. The subsequent `flutter analyze` completed with 50 warning/info findings (2 warnings, 48 infos), with no errors shown in the supplied output. The remaining warnings are at `desktop/lib/services/bridge_server.dart:52` (testing-only API visibility) and `desktop/lib/services/webview_bridge_service.dart:2082` (unnecessary cast). Broader test suites and live macOS E2E are still pending; Phase 25.7 remains OPEN / NOT ACCEPTED. Validation details are recorded in `docs/history/VALIDATION_LOG.md`.
