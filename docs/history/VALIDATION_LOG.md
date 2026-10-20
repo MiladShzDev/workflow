@@ -2313,3 +2313,8 @@ A later macOS run completed semantic admission with `intent=CHAT` and the matchi
 ## 2026-10-20 — Punctuation-only regression test exposed missing guard in network validator (FIX COMMITTED; VALIDATION PENDING)
 
 User ran `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; the focused test failed because `isAcceptableChatGPTNetworkResponse('.')` still returned `true`. Inspection confirmed the earlier guard existed in fallback/semantic-candidate paths but had not been added to the main network-response validator. Added the same user-visible alphanumeric/letter-content requirement to `isAcceptableChatGPTNetworkResponse`. Source commit: `ff66902be39650fe4cfb247bbe0b541d6a9502f6`. The targeted test must be rerun; no passing validation is claimed. Then rerun live CHAT E2E to confirm a real answer is displayed and punctuation-only output cannot mark the task completed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Follow-up punctuation test failure identified Arabic question mark range overlap (validation pending)
+
+User reran the focused Flutter test and it still failed at line 58. The failing case is the Arabic/Persian question mark `؟`: the previous broad `\u0600-\u06FF` range includes punctuation U+061F, so the validator incorrectly considered it visible answer text. Updated `_containsUserVisibleAnswerText` to exclude Arabic punctuation ranges before checking script letters/digits, while preserving Persian text and numeric answers. Commit: `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Rerun the targeted test; no pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
