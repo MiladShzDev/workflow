@@ -93,10 +93,12 @@ class TaskService {
       return null;
     }
 
-    debugPrint('TASK QUEUED: $queued');
+    debugPrint(
+      'TASK QUEUED: success=${queued['success']} status=${queued['status']}',
+    );
 
     if (queued['success'] != true) {
-      debugPrint('TASK REJECTED: ${queued['message'] ?? 'Unknown error'}');
+      debugPrint('TASK REJECTED: success=false');
       return queued;
     }
 
@@ -176,7 +178,7 @@ class TaskService {
 
       return decoded;
     } catch (error) {
-      debugPrint('TASK QUEUE REQUEST ERROR: $error');
+      debugPrint('TASK QUEUE REQUEST ERROR: ${error.runtimeType}');
       return null;
     }
   }
@@ -219,7 +221,7 @@ class TaskService {
 
       return true;
     } catch (error) {
-      debugPrint('TASK CANCEL REQUEST ERROR: $error');
+      debugPrint('TASK CANCEL REQUEST ERROR: ${error.runtimeType}');
       return false;
     }
   }
@@ -324,7 +326,7 @@ class TaskService {
 
       return request;
     } catch (error) {
-      debugPrint('TASK STATUS REQUEST ERROR: $error');
+      debugPrint('TASK STATUS REQUEST ERROR: ${error.runtimeType}');
       return null;
     }
   }
@@ -471,7 +473,7 @@ class TaskService {
         limit: rawLimit,
       );
     } catch (error) {
-      debugPrint('TASK HISTORY REQUEST ERROR: $error');
+      debugPrint('TASK HISTORY REQUEST ERROR: ${error.runtimeType}');
       return TaskHistoryResult(
         success: false,
         tasks: const <Map<String, dynamic>>[],
@@ -509,7 +511,7 @@ class TaskService {
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> && decoded['success'] == true;
     } catch (error) {
-      debugPrint('TASK HISTORY UPDATE ERROR: $error');
+      debugPrint('TASK HISTORY UPDATE ERROR: ${error.runtimeType}');
       return false;
     }
   }
@@ -527,7 +529,7 @@ class TaskService {
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> && decoded['success'] == true;
     } catch (error) {
-      debugPrint('TASK HISTORY DELETE ERROR: $error');
+      debugPrint('TASK HISTORY DELETE ERROR: ${error.runtimeType}');
       return false;
     }
   }
