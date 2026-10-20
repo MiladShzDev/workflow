@@ -1925,11 +1925,25 @@ class WebViewBridgeService {
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
         final transferIsSemantic = interactionKind == 'semantic_admission';
-        final transferLengthKey =
-            transferIsSemantic ? 'semantic_sse_length' : 'latest_sse_length';
-        final transferCompleteKey =
-            transferIsSemantic ? 'semantic_sse_complete' : 'latest_sse_complete';
-        final transferLimitKey = transferIsSemantic
+        final semanticBufferLength = decoded['semantic_buffer_length'] is num
+            ? (decoded['semantic_buffer_length'] as num).toInt()
+            : 0;
+        final useLatestForSemantic = transferIsSemantic &&
+            (decoded['semantic_uses_latest'] == true ||
+                shouldUseLatestSseForSemanticAdmission(
+                  semanticBufferAvailable: semanticBufferLength > 0,
+                  semanticStreamComplete:
+                      decoded['semantic_sse_complete'] == true,
+                  latestStreamComplete:
+                      decoded['latest_sse_complete'] == true,
+                ));
+        final transferLengthKey = transferIsSemantic && !useLatestForSemantic
+            ? 'semantic_sse_length'
+            : 'latest_sse_length';
+        final transferCompleteKey = transferIsSemantic && !useLatestForSemantic
+            ? 'semantic_sse_complete'
+            : 'latest_sse_complete';
+        final transferLimitKey = transferIsSemantic && !useLatestForSemantic
             ? 'semantic_sse_capture_limit_reached'
             : 'latest_sse_capture_limit_reached';
         final capturedLength = decoded[transferLengthKey] is num
@@ -1972,18 +1986,6 @@ class WebViewBridgeService {
         // the original event framing intact by concatenating consecutive
         // slices from the page's captured buffer before running the parser.
         var streamTransferComplete = true;
-        final semanticBufferLength = decoded['semantic_buffer_length'] is num
-            ? (decoded['semantic_buffer_length'] as num).toInt()
-            : 0;
-        final useLatestForSemantic = interactionKind == 'semantic_admission' &&
-            (decoded['semantic_uses_latest'] == true ||
-                shouldUseLatestSseForSemanticAdmission(
-                  semanticBufferAvailable: semanticBufferLength > 0,
-                  semanticStreamComplete:
-                      decoded['semantic_sse_complete'] == true,
-                  latestStreamComplete:
-                      decoded['latest_sse_complete'] == true,
-                ));
         final transferField = interactionKind == 'semantic_admission' &&
                 !useLatestForSemantic
             ? 'semantic_sse'
