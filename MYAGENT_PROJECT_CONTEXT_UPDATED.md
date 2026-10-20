@@ -3367,3 +3367,8 @@ The macOS test reached semantic admission (`CHAT`, confidence 0.99) and complete
 ## 2026-10-20 — CHAT one-character response regression guard (FIX ADDED; VALIDATION PENDING)
 
 Latest user-reported macOS E2E: semantic admission correctly described the Persian acknowledgment, and CHAT SSE capture completed, but response extraction yielded only one punctuation character. The UI nevertheless showed completed. Added a source guard in `desktop/lib/services/webview_bridge_service.dart` to reject punctuation-only answers and a regression test in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. The source/test changes have not yet been run locally. Next: run the targeted Flutter test and rerun the same live CHAT prompt; verify that punctuation-only fragments fail rather than complete and a real answer is displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Follow-up fix for punctuation-only CHAT response test (VALIDATION PENDING)
+
+User-reported focused Flutter test failed because the main `isAcceptableChatGPTNetworkResponse` method still accepted `.`; the earlier guard was present only in other candidate-validation paths. Added the missing check to the main validator, committed as `ff66902be39650fe4cfb247bbe0b541d6a9502f6`. Rerun the targeted test, then repeat the live CHAT prompt and verify actual answer text rather than a punctuation fragment. No test pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
