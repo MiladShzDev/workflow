@@ -2147,3 +2147,8 @@ TaskExecutionViewer now bypasses legacy whitespace/entity normalization for resp
 ### Isolate user-facing CHAT from semantic admission (2026-10-20)
 
 The WebView bridge now marks ChatGPT sessions after semantic admission and attempts to start a fresh conversation before the next CHAT/QUESTION. It fails closed if it cannot find/click a visible New Chat control or confirm the composer. Local Flutter tests, formatter/analyzer, and live macOS E2E are pending.
+
+## 2026-10-20 — Full Flutter regression suite passes after WebView/cancellation fixes (USER-REPORTED)
+
+The user reports that both focused suites passed after pulling the fixes: `ai_webview_manager_test.dart` passed 12 tests and `bridge_server_test.dart` passed 12 tests. The full `flutter test` run ended with `00:08 +339: All tests passed!`. Dart formatting was run on the two tests and `bridge_server.dart`. Diagnostic output from negative-path tests did not fail the suite. This resolves the previously reported unit-test failures in the current local run, but is not live provider E2E evidence; analyzer results and Phase 25.7 acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
