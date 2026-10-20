@@ -2348,3 +2348,11 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - Added `RichResponseRenderer.preserveProviderContent`; this mode avoids DIL-specific rewriting and image-query resolution, while Markdown presentation and safe HTML sanitization remain enabled.
 - Added renderer and viewer regression tests that assert the exact provider string is retained, including trailing whitespace and transport-looking sequences.
 - No tests, formatter, analyzer, or live macOS E2E were run by the assistant. Run `flutter test test/widgets/rich_response_renderer_test.dart` and `flutter test test/screens/task_execution_viewer_test.dart` from `desktop/`, followed by `dart format` and `flutter analyze`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — ChatGPT semantic-admission session isolation (VALIDATION PENDING)
+
+- Updated `desktop/lib/services/webview_bridge_service.dart` so a ChatGPT `semantic_admission` marks the next user-facing `chat`/`question` for a fresh conversation.
+- Before sending that visible prompt, the bridge clicks a visible New Chat control and verifies the composer exists. If the reset cannot be confirmed, it returns `fresh_conversation_unavailable` and does not submit the user prompt.
+- This addresses the leading hypothesis that the internal semantic classification turn contaminates the next user-facing response. It is a UI-dependent mitigation, not yet confirmed as the root-cause fix.
+- Validation not run by the assistant. From `desktop/`, run `dart format lib/services/webview_bridge_service.dart`, `flutter test test/services/webview_bridge_service_test.dart`, relevant CHAT renderer/viewer tests, and `flutter analyze`; then repeat live macOS E2E with the short Persian prompt and inspect `BRIDGE FRESH_CHAT_REQUIRED` / `BRIDGE REQUEST SUBMIT` diagnostics. Phase 25.7 remains OPEN / NOT ACCEPTED.
