@@ -2447,3 +2447,9 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - Added metadata-only CHAT/QUESTION SSE event summaries using the existing structural summarizer. Diagnostics include event/patch paths, operation kinds, content type/role and fragment lengths, but not provider text. A focused regression test checks that private fragments are not emitted in diagnostic output.
 - Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6.
 - The cause of the 93-character extraction is not yet proven. Formatting and the new diagnostics test have not yet been run locally; live E2E remains failed for user-visible correctness. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Semantic-admission timeout follow-up (LOCAL VALIDATION REQUIRED)
+
+The user-provided macOS trace shows repeated `E2E SEMANTIC_WAIT ... awaiting_stream_completion`, followed by timeout diagnostics with `latest_sse_length: 2143`, `latest_sse_complete: true`, and a bridge response of length zero. The trace does not include the semantic buffer's completion fields, so the precise runtime state is not fully proven. Code review identified a completion-selection gap: when a semantic-specific buffer is non-empty but incomplete, the reader could ignore a completed generic buffer. The selector now prefers the completed generic stream in that case; a focused decision-contract test was added. Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`.
+
+Not yet run: `dart format`, focused Flutter test, broader test suite, `flutter analyze`, and live macOS E2E. No local test execution is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
