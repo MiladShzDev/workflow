@@ -161,6 +161,25 @@ void main() {
     expect(find.byType(SelectableText), findsOneWidget);
     expect(find.text('سلام، این یک پاسخ ساده است.'), findsOneWidget);
   });
+
+  testWidgets('preserves provider-owned DIL-like text in CHAT display mode',
+      (tester) async {
+    const providerText = r'{"size":"1024x} {@body const x = 1}';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: providerText,
+            preserveProviderContent: true,
+          ),
+        ),
+      ),
+    );
+
+    final displayed = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(displayed.data, providerText);
+  });
+
   testWidgets('resolves AsyncImage query into a real image URL', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
