@@ -178,20 +178,78 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
           fontSize: FontSize(14),
           lineHeight: const LineHeight(1.4),
         ),
-        'p': Style(margin: Margins.only(bottom: 10)),
-        'h1': Style(fontSize: FontSize(22), fontWeight: FontWeight.bold),
-        'h2': Style(fontSize: FontSize(19), fontWeight: FontWeight.bold),
-        'h3': Style(fontSize: FontSize(16), fontWeight: FontWeight.bold),
-        'a': Style(color: Theme.of(context).colorScheme.primary),
+        'p': Style(
+          margin: Margins.only(bottom: 10),
+          lineHeight: const LineHeight(1.55),
+        ),
+        'h1': Style(
+          fontSize: FontSize(24),
+          fontWeight: FontWeight.bold,
+          margin: Margins.only(top: 20, bottom: 12),
+        ),
+        'h2': Style(
+          fontSize: FontSize(20),
+          fontWeight: FontWeight.bold,
+          margin: Margins.only(top: 18, bottom: 10),
+        ),
+        'h3': Style(
+          fontSize: FontSize(17),
+          fontWeight: FontWeight.bold,
+          margin: Margins.only(top: 14, bottom: 8),
+        ),
+        'h4, h5, h6': Style(
+          fontWeight: FontWeight.bold,
+          margin: Margins.only(top: 12, bottom: 6),
+        ),
+        'a': Style(
+          color: Theme.of(context).colorScheme.primary,
+          textDecoration: TextDecoration.underline,
+        ),
         'blockquote': Style(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
           border: Border(
             left: BorderSide(color: Theme.of(context).colorScheme.primary, width: 3),
           ),
-          padding: HtmlPaddings.only(left: 12),
+          margin: Margins.only(top: 8, bottom: 12),
+          padding: HtmlPaddings.only(left: 12, top: 8, bottom: 8),
         ),
         'pre': Style(
           backgroundColor: const Color(0xff202024),
-          padding: HtmlPaddings.all(10),
+          color: const Color(0xffE4E4E7),
+          padding: HtmlPaddings.all(12),
+          margin: Margins.only(top: 8, bottom: 12),
+          whiteSpace: WhiteSpace.pre,
+        ),
+        'code': Style(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          fontFamily: 'monospace',
+          fontSize: FontSize(13),
+        ),
+        'ul, ol': Style(
+          margin: Margins.only(top: 4, bottom: 12),
+          padding: HtmlPaddings.only(left: 22),
+        ),
+        'li': Style(margin: Margins.only(bottom: 5)),
+        'table': Style(
+          margin: Margins.only(top: 8, bottom: 14),
+          border: Border.all(
+            color: Theme.of(context).dividerColor,
+            width: 1,
+          ),
+        ),
+        'th': Style(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          fontWeight: FontWeight.bold,
+          padding: HtmlPaddings.symmetric(horizontal: 10, vertical: 8),
+          border: Border.all(color: Theme.of(context).dividerColor, width: 0.7),
+        ),
+        'td': Style(
+          padding: HtmlPaddings.symmetric(horizontal: 10, vertical: 8),
+          border: Border.all(color: Theme.of(context).dividerColor, width: 0.7),
+        ),
+        'hr': Style(
+          margin: Margins.only(top: 12, bottom: 12),
+          border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
         ),
       },
       onLinkTap: (url, attributes, element) async {
