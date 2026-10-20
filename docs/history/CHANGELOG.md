@@ -2057,3 +2057,7 @@ The WebView bridge now verifies that the live composer contains the exact reques
 
 Fixed the send retry branch: a verified successful composer repair no longer returns before the send path. The user-provided trace showed exact prompt length and a true match flag at timeout, while no conversation SSE was captured; this pointed to control flow incorrectly treating a successful repair as failure. Focused tests, formatting, analyzer, and live macOS E2E after the fix remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+## 2026-10-20 — Project Creation admission tests (USER-REPORTED PASS)
+
+The user reports that `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v` passed all 3 focused backend tests: admission persists the plan and stops at review-required, identical retries are idempotent, and materialization failure compensates the newly created Project and Workspace. Runtime: 3 tests in 0.013s, OK. This is not full architecture acceptance; broader backend/runtime and Desktop/provider E2E evidence remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
