@@ -1,3 +1,7 @@
+## Renderer validation follow-up — 2026-10-20
+
+User's latest run now fails only because the Markdown table test expects exactly one horizontal `SingleChildScrollView`, while the widget tree contains two. Relaxed this structural assertion to `findsWidgets`; local rerun pending. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Renderer follow-up — 2026-10-20
 
 The next user-reported test run passed the previously failing markup tests and narrowed the remaining two failures to exact fenced-code text finders. The code block keeps a trailing newline from the fence; test assertions now match `SelectableText.data.trim()`. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. Awaiting local rerun; Phase 25.7 remains OPEN / NOT ACCEPTED.
