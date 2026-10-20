@@ -2070,3 +2070,8 @@ The user-provided terminal log shows `python -m unittest discover -s tests -v` e
 ## 2026-10-20 — Live CHAT E2E failure localized to submission (INVESTIGATION REQUIRED)
 
 A user-reported macOS run successfully completed semantic SSE capture and classified the request as CHAT, but the real CHAT turn never created a new conversation network request. The composer text matched the requested prompt, while the Send button was disabled/not visible after 10 attempts. The log also showed a semantic `goal` about a chocolate-cake recipe for a simple greeting test, suggesting a separate prompt/context mismatch to investigate. This evidence localizes the immediate failure before provider response generation; no fix or acceptance is claimed. See `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Reject punctuation-only CHAT/QUESTION captures (validation pending)
+
+A user-reported live run captured a completed ChatGPT SSE stream but extracted only `.`, then incorrectly marked the task completed. Added a response-quality guard rejecting punctuation-only content and a focused regression test while preserving short textual answers such as `42` and `دریافت شد.`. Validation is pending user execution; no test pass is claimed. See `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
