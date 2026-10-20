@@ -177,6 +177,14 @@ print("سلام")
     expect(rendered.data, contains('<pre>'));
     expect(rendered.data, contains('print(&quot;سلام&quot;)'));
     expect(rendered.style.containsKey('table'), isTrue);
+    expect(find.byType(DataTable), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SingleChildScrollView &&
+            widget.scrollDirection == Axis.horizontal,
+      ),
+      findsOneWidget,
+    );
     expect(rendered.style.containsKey('pre'), isTrue);
     expect(rendered.style.containsKey('code'), isTrue);
   });
