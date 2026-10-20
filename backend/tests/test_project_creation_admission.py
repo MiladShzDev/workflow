@@ -11,14 +11,9 @@ from agent.domain.provider_project_planning import (
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
 from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
 from agent.project.project_creation_admission import ProjectCreationAdmissionBoundary
-from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_manager import ProjectManager
 from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
-from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
-from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
-from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
-from agent.project.project_lifecycle_composer import ProjectVerificationIntegrator
 from agent.workspace import WorkspaceManager
 
 
@@ -118,18 +113,9 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
         workspace_root.mkdir(parents=True)
         workspace_manager = WorkspaceManager(project_workspaces_root=workspace_root)
         project_manager = ProjectManager(base_path=str(root / "projects"))
-        checkpoint_store = ProjectLifecycleCheckpointStore(root / "checkpoints.json")
-        lifecycle_composer = ProjectLifecycleComposer(
-            ProjectLifecycleExecutor.__new__(ProjectLifecycleExecutor),
-            checkpoint_store,
-            ProjectVerificationIntegrator(),
-        )
-        # The admission path uses initialize_project, whose preparation transaction
-        # owns bootstrap; the executor is not used to run planned Tasks here.
         bootstrap = ProjectBootstrapIntegrator(
             workspace_manager,
             project_manager,
-            lifecycle_composer,
         )
         mission_initialization = ProjectMissionInitializationBoundary(bootstrap)
         materializer = ProjectControlPlaneMaterializer(project_manager, workspace_manager)
@@ -159,11 +145,11 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             self.assertIsNotNone(durable)
             self.assertEqual(durable["lifecycle_status"], "planning_review_required")
             self.assertEqual(
-                [task["id"] for task in durable["tasks"]],
+                [task["id"] for task in durable["task_graph"]["tasks"]],
                 ["task-1", "task-2"],
             )
             self.assertEqual(durable["batches"][1]["task_ids"], ["task-2"])
-            self.assertEqual(durable["tasks"][1]["depends_on"], ["task-1"])
+            self.assertEqual(durable["task_graph"]["tasks"][1]["depends_on"], ["task-1"])
             self.assertNotIn(durable["lifecycle_status"], {"building", "completed"})
 
     def test_identical_retry_is_idempotent(self):
