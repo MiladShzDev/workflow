@@ -147,7 +147,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
   Widget _buildContent(BuildContext context, Map<String, String> imageUrls) {
     final content = widget.content;
     final textColor = widget.textColor;
-    if (!RichResponseRenderer.containsRichMarkup(content)) return SelectableText(content, style: TextStyle(color: textColor, height: 1.4));
+    if (!containsRichMarkup(content)) return SelectableText(content, style: TextStyle(color: textColor, height: 1.4));
     final normalized = _normalizeProviderComponents(content, imageUrls);
     final converted = markdown.markdownToHtml(
       normalized,
