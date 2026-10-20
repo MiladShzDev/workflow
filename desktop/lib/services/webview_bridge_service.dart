@@ -277,36 +277,34 @@ class WebViewBridgeService {
     });
   }
 
-  input.focus();
+  const readComposerText = () => {
+    if (input.tagName === "TEXTAREA" || input.tagName === "INPUT") {
+      return String(input.value || "");
+    }
+    return String(input.innerText || input.textContent || "").replace(/\u00a0/g, " ");
+  };
 
-  if (input.tagName === "TEXTAREA") {
-    const descriptor = Object.getOwnPropertyDescriptor(
-      HTMLTextAreaElement.prototype,
-      "value"
-    );
-    if (descriptor && descriptor.set) {
-      descriptor.set.call(input, text);
-    } else {
-      input.value = text;
-    }
-    input.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertText",
-      data: text
-    }));
-  } else {
+  const writeComposerText = () => {
     input.focus();
-    document.execCommand("selectAll", false, null);
-    const inserted = document.execCommand("insertText", false, text);
-    if (!inserted) {
-      input.textContent = text;
+    if (input.tagName === "TEXTAREA" || input.tagName === "INPUT") {
+      const prototype = input.tagName === "TEXTAREA"
+        ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
+      if (descriptor && descriptor.set) descriptor.set.call(input, text);
+      else input.value = text;
+    } else {
+      document.execCommand("selectAll", false, null);
+      const inserted = document.execCommand("insertText", false, text);
+      if (!inserted || readComposerText() !== text) input.textContent = text;
     }
     input.dispatchEvent(new InputEvent("input", {
-      bubbles: true,
-      inputType: "insertText",
-      data: text
+      bubbles: true, composed: true, inputType: "insertText", data: text
     }));
-  }
+    input.dispatchEvent(new Event("change", {bubbles: true}));
+    return readComposerText() === text;
+  };
+
+  writeComposerText();
 
   if (!isGrok) {
     const isUsable = (element) => {
@@ -457,6 +455,22 @@ class WebViewBridgeService {
     const submit = () => {
       attempts += 1;
 
+      // Never send if WebKit/framework state does not contain the requested
+      // prompt. Repair the composer and verify it before trying again.
+      if (readComposerText() !== text) {
+        const repaired = writeComposerText();
+        window.__myagentSendDiagnostics = {
+          attempts,
+          method: repaired ? "composer-repaired-awaiting-confirmation" : "composer-text-mismatch",
+          composer_length: readComposerText().length,
+          requested_length: text.length,
+          composer_matches_requested_text: readComposerText() === text
+        };
+        if (attempts < 10) setTimeout(submit, 200);
+        else window.__myagentSendDiagnostics.method = "composer-text-mismatch-timeout";
+        return;
+      }
+
       // Network SSE reconstruction can finish just before the Provider UI
       // enables the next interaction. Do not press Enter or click a control
       // while the prior answer is still streaming; that can silently consume
@@ -481,6 +495,16 @@ class WebViewBridgeService {
       const send = findSemanticSendButton();
 
       if (send) {
+        if (readComposerText() !== text) {
+          window.__myagentSendDiagnostics = {
+            attempts,
+            method: "composer-text-mismatch-before-click",
+            composer_length: readComposerText().length,
+            requested_length: text.length
+          };
+          if (attempts < 10) setTimeout(submit, 200);
+          return;
+        }
         send.click();
         window.__myagentSendDiagnostics = {
           attempts,
