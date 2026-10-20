@@ -2036,3 +2036,8 @@ User reports the semantic extraction suite passes (58 tests), the bridge service
 ## 2026-10-20 — CHAT SSE diagnostics fixture correction (VALIDATION PENDING)
 
 Corrected the CHAT SSE diagnostics test fixture to use real newline delimiters instead of literal backslash-n text. The user-reported focused test failed because the malformed fixture produced one invalid JSON data line and zero extracted response characters. The fix is committed directly to `main`; focused tests and macOS E2E must be rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Guard provider submission with verified composer state (VALIDATION PENDING)
+
+The WebView bridge now verifies that the live composer contains the exact requested prompt before submitting, dispatches input/change events after insertion, and retries bounded repair on mismatch. This targets the reported E2E failure where semantic admission succeeded but the follow-up CHAT returned a 25-character candidate that was rejected. The actual returned content was not logged, so its identity is not confirmed. Focused tests, formatting/analyzer, and live macOS E2E remain pending; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
