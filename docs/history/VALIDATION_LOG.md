@@ -1,3 +1,7 @@
+## 2026-10-20 — Markdown detection regex follow-up (LOCAL RETEST REQUIRED)
+
+User reran `dart format --set-exit-if-changed` and both files were reformatted (2 changed). `flutter analyze` completed with 53 issues: warnings/infos, including an invalid-regex diagnostic in `rich_response_renderer.dart`; focused widget tests failed because `containsRichMarkup` threw `FormatException: Unterminated group`. Corrected the Markdown table detection regex by closing its outer group in commit `0d235470be78a29941daa7fe6ba07430e14ebb60`. The focused tests and formatter/analyzer must be rerun locally after pulling. No PASS is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Follow-up renderer regressions from local test run (LOCAL RETEST REQUIRED)
 
 User-reported focused widget test results after API compatibility fix: `flutter analyze` completed with 52 existing warning/info issues and no renderer API compile errors. The renderer test suite exposed two issues: Markdown table syntax was not included in `containsRichMarkup`, so table-only Markdown bypassed HTML conversion; the fenced-code test fixture used literal `\\n` sequences instead of actual line breaks. Fixed table detection in `desktop/lib/widgets/rich_response_renderer.dart` (commit `dbf6cd3f638cb7d0e1412ae5bdd569efb6baf96c`) and corrected the fenced-code fixture (commit `d1d1b8bcaeb6e8bf6bbcfd071211f0fb79e27a47`). Formatter, analyzer, and focused tests must be rerun locally after pulling. No PASS is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
