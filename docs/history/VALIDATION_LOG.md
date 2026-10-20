@@ -2182,3 +2182,11 @@ TaskExecutionViewer now avoids falling back to legacy `execution.result` when a 
 - Added a regression test asserting that a context-only SSE stream does not extract as semantic admission output.
 - This is a narrow capture-selection fix, not proof that the provider will produce a valid semantic envelope. Formatter and focused Flutter tests have NOT been run by the assistant; rerun locally and repeat the real macOS E2E.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Reject ChatGPT composer placeholder during response validation (IMPLEMENTED; VALIDATION PENDING)
+
+- User-provided focused test output showed `response-only validation accepts text without granting Action semantics` failing at line 891 with `Expected: false, Actual: true`.
+- Repository inspection identified the existing regression assertion for the UI placeholder `Please enter your message`; the transient-provider-state filter did not include this exact normalized value, so the response-only validator accepted it as provider prose.
+- Added `please enter your message` to `WebViewBridgeService.isTransientProviderState` exact transient values. This keeps ordinary natural-language answers acceptable while rejecting this known composer placeholder.
+- Fix committed directly to `main` as `d65eda7eae1d107d855f72d7f5b5835c1c7c942f`.
+- Focused Flutter test has NOT yet been rerun after the fix. Local validation remains pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
