@@ -1711,11 +1711,23 @@ class WebViewBridgeService {
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
   const semanticMode = "$interactionKind" === "semantic_admission";
-  const semanticText = semanticMode && probe &&
+  // The preferred semantic buffer is populated only when the capture
+  // contains both contract markers. If it is empty, transfer the completed
+  // generic capture too: a completed non-semantic response must be diagnosed
+  // promptly instead of being mistaken for a missing network stream.
+  const semanticBuffer = semanticMode && probe &&
       typeof probe.semantic_sse === "string" ? probe.semantic_sse : "";
-  const latestText = !semanticMode && probe &&
-      typeof probe.latest_sse === "string" ? probe.latest_sse : "";
-  const semanticComplete = probe && probe.semantic_sse_complete === true;
+  const latestBuffer = probe && typeof probe.latest_sse === "string"
+      ? probe.latest_sse : "";
+  const semanticText = semanticMode
+      ? (semanticBuffer.length > 0 ? semanticBuffer : latestBuffer)
+      : "";
+  const latestText = latestBuffer;
+  const semanticUsesLatest = semanticMode && semanticBuffer.length === 0;
+  const semanticComplete = probe && (
+      probe.semantic_sse_complete === true ||
+      (semanticUsesLatest && probe.latest_sse_complete === true)
+  );
   const latestComplete = probe && probe.latest_sse_complete === true;
   // Only transfer the full SSE buffer after the page-side reader confirms
   // completion. Reassembling an ever-growing stream on every poll caused
