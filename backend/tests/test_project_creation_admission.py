@@ -1,0 +1,206 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from agent.domain.models import Mission, Project
+from agent.domain.planner import ProjectPlanRequest
+from agent.domain.provider_project_planning import (
+    ProviderProjectPlanningAdapter,
+    SUPPORTED_PROVIDER_PLANNING_VERSION,
+)
+from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
+from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
+from agent.project.project_creation_admission import ProjectCreationAdmissionBoundary
+from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
+from agent.project.project_manager import ProjectManager
+from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
+from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
+from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
+from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
+from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
+from agent.project.project_lifecycle_composer import ProjectVerificationIntegrator
+from agent.workspace import WorkspaceManager
+
+
+def _request() -> ProjectPlanRequest:
+    project = Project(id="project-1", name="generic", workspace_id="workspace-1")
+    mission = Mission(
+        id="mission-1",
+        project_id=project.id,
+        title="Build product",
+        objective="Build a generic product",
+        acceptance_criteria=("product is verifiable",),
+    )
+    return ProjectPlanRequest(
+        mission=mission,
+        project=project,
+        max_tasks=4,
+        max_parallelism=2,
+    )
+
+
+def _payload(**overrides):
+    payload = {
+        "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
+        "plan_id": "plan-1",
+        "mission_id": "mission-1",
+        "project_id": "project-1",
+        "workspace_id": "workspace-1",
+        "project_intent": "Build a generic product with a verifiable workflow",
+        "mission_objective": "Build a generic product",
+        "architecture_intent": ["separate domain and infrastructure"],
+        "architecture_plan": {
+            "technology_selections": [{"category": "backend", "name": "Python", "version": None}],
+            "structure_constraints": ["Implementation root: python_backend/"],
+            "architecture_rules": [],
+            "required_phases": [],
+            "required_capabilities": [],
+            "verification_expectations": [],
+        },
+        "phases": [{"id": "phase-1", "order": 1, "batch_ids": ["batch-1", "batch-2"]}],
+        "batches": [
+            {"id": "batch-1", "phase_id": "phase-1", "order": 1, "task_ids": ["task-1"]},
+            {"id": "batch-2", "phase_id": "phase-1", "order": 2, "task_ids": ["task-2"]},
+        ],
+        "tasks": [
+            {
+                "id": "task-1",
+                "title": "Implement domain",
+                "description": "Implement the domain layer",
+                "acceptance_criteria": ["domain tests pass"],
+                "depends_on": [],
+            },
+            {
+                "id": "task-2",
+                "title": "Verify product",
+                "description": "Verify the product",
+                "acceptance_criteria": ["verification passes"],
+                "depends_on": ["task-1"],
+            },
+        ],
+        "routing_requirements": [
+            {"task_id": "task-1", "required_capabilities": ["coding"], "modality": "text"},
+            {"task_id": "task-2", "required_capabilities": ["reasoning"], "modality": "text"},
+        ],
+        "execution_constraints": ["bounded", "no direct workspace mutation"],
+        "verification_intent": ["run task acceptance checks"],
+        "documentation_intent": [{
+            "relative_path": "python_backend/src/domain.py",
+            "purpose": "Describe domain model",
+            "phase_id": "phase-1",
+            "batch_id": "batch-1",
+            "task_id": "task-1",
+            "content_responsibility": "Document domain entities and invariants",
+            "verification_expectation": "Ensure names and paths match implementation",
+        }],
+        "output_contracts": [
+            {"task_id": "task-1", "relative_path": "python_backend/src/domain.py", "mode": "create_file"},
+            {
+                "task_id": "task-2",
+                "relative_path": "README.md",
+                "mode": "replace_file",
+                "expected_prior_sha256": "a" * 64,
+            },
+        ],
+    }
+    payload.update(overrides)
+    return payload
+
+
+def _validated_plan():
+    response = ProviderProjectPlanningAdapter.normalize_response(_payload())
+    return ProviderProjectPlanningAdapter()._materialize(_request(), response)
+
+
+class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
+    def _build_boundary(self, root: Path):
+        workspace_root = root / "workspaces"
+        workspace_root.mkdir(parents=True)
+        workspace_manager = WorkspaceManager(project_workspaces_root=workspace_root)
+        project_manager = ProjectManager(base_path=str(root / "projects"))
+        checkpoint_store = ProjectLifecycleCheckpointStore(root / "checkpoints.json")
+        lifecycle_composer = ProjectLifecycleComposer(
+            ProjectLifecycleExecutor.__new__(ProjectLifecycleExecutor),
+            checkpoint_store,
+            ProjectVerificationIntegrator(),
+        )
+        # The admission path uses initialize_project, whose preparation transaction
+        # owns bootstrap; the executor is not used to run planned Tasks here.
+        bootstrap = ProjectBootstrapIntegrator(
+            workspace_manager,
+            project_manager,
+            lifecycle_composer,
+        )
+        mission_initialization = ProjectMissionInitializationBoundary(bootstrap)
+        materializer = ProjectControlPlaneMaterializer(project_manager, workspace_manager)
+        boundary = ProjectCreationAdmissionBoundary(
+            project_manager=project_manager,
+            workspace_manager=workspace_manager,
+            mission_initialization=mission_initialization,
+            materializer=materializer,
+        )
+        return boundary, project_manager, workspace_manager, materializer
+
+    def test_admission_persists_plan_and_stops_at_review_required(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, workspace_manager, _ = self._build_boundary(root)
+
+            result = boundary.admit(_validated_plan())
+
+            self.assertEqual(result.project_id, "project-1")
+            self.assertEqual(result.workspace_id, "workspace-1")
+            self.assertEqual(result.plan_id, "plan-1")
+            self.assertEqual(result.lifecycle_status, "planning_review_required")
+            self.assertTrue(Path(result.workspace_path).is_dir())
+            self.assertTrue((Path(result.workspace_path) / ".myagent" / "planning").exists())
+
+            durable = project_manager.load_control_plane("project-1")
+            self.assertIsNotNone(durable)
+            self.assertEqual(durable["lifecycle_status"], "planning_review_required")
+            self.assertEqual(
+                [task["id"] for task in durable["tasks"]],
+                ["task-1", "task-2"],
+            )
+            self.assertEqual(durable["batches"][1]["task_ids"], ["task-2"])
+            self.assertEqual(durable["tasks"][1]["depends_on"], ["task-1"])
+            self.assertFalse(any(
+                value in {"building", "completed"}
+                for value in [durable["lifecycle_status"]]
+            ))
+
+    def test_identical_retry_is_idempotent(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, _, _ = self._build_boundary(root)
+            first = boundary.admit(_validated_plan())
+            second = boundary.admit(_validated_plan())
+
+            self.assertTrue(first.created)
+            self.assertFalse(second.created)
+            self.assertEqual(first.plan_id, second.plan_id)
+            self.assertEqual(
+                project_manager.load_control_plane("project-1")["lifecycle_status"],
+                "planning_review_required",
+            )
+
+    def test_materialization_failure_compensates_new_project_and_workspace(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, workspace_manager, materializer = self._build_boundary(root)
+
+            def fail_materialization(*, validated_plan):
+                raise RuntimeError("injected materialization failure")
+
+            materializer.materialize = fail_materialization
+            boundary._materializer = materializer
+
+            with self.assertRaisesRegex(RuntimeError, "injected materialization failure"):
+                boundary.admit(_validated_plan())
+
+            self.assertIsNone(project_manager.snapshot_project("project-1"))
+            self.assertFalse(workspace_manager.project_workspace_path("project-1").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
