@@ -1,3 +1,11 @@
+## 2026-10-20 — TaskService prompt-log privacy regression (USER-REPORTED PASS)
+
+- The user ran `cd desktop && flutter test test/services/task_service_test.dart`; the suite completed with `+26: All tests passed!`.
+- The new regression test captures Flutter debug logs around a rejected task submission and verifies the submitted prompt string is absent while the safe `prompt_length` diagnostics are present.
+- Source changes: `TASK SEND` and `TASK QUEUE` now log only prompt length rather than the raw task text. The user-provided output also shows structured queue responses and rejection messages remain logged; this change does not claim that every possible log field has been privacy-audited.
+- Implementation commit: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46`; regression test commit: `711c81da1afe03f138e63764705415102e51d505`.
+- This is user-reported focused test evidence, not a test run by the assistant. Formatter, analyzer, broader regression suites, and live macOS E2E were not validated by this result. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — CHAT response pipeline audit and privacy-safe request correlation (IMPLEMENTED; E2E PENDING)
 
 - Source review confirms `backend/api/providers.py::send_prompt` preserves `request.prompt` as the task passed to `RequestWorker`; `ExecutionEngine` routes canonical CHAT/QUESTION intents to `ProviderBridge.respond` with response-only interaction kinds, bypassing Action parsing/execution. The source architecture therefore has a separate response-only route.
