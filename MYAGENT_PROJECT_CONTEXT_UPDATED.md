@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich response images and file cards (LOCAL VALIDATION REQUIRED)
+
+Enhanced RichResponseRenderer with bounded image rendering, loading progress, readable failure fallback, and file metadata cards that expose links only when an explicit safe URL exists. Added widget regression tests. Commits: 89d948460483cb58c003eb825faee13ab809b4c1, c9b56bef1e2a0756da85473dd989d86f76da3c62. Flutter tests, formatter, analyzer and live macOS E2E have not run; Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-10-20 — Dedicated fenced code blocks (LOCAL VALIDATION REQUIRED)
 
 Extended `RichResponseRenderer` to render fenced Markdown code as dedicated Flutter widgets with language label, selectable monospace source, horizontal scrolling and copy action. Added widget regression coverage for the code block and surrounding prose. Commits: `10595eeb04ea869553a2d6c082d44956492ea0bb`, `9cd1bdea2fbefb577c6fdf94a296f17f6740eeec`, `228bbf55675420c1cf82faae407ac61e720617ba`, `10e287d7483612a32bb3020dc14b8beaa1392619`. Tests/format/analyzer/macOS E2E not run due unavailable local checkout; see validation log. Phase 25.7 remains OPEN / NOT ACCEPTED.
