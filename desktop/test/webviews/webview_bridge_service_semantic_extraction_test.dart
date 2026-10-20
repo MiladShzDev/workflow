@@ -64,6 +64,27 @@ void main() {
     );
   });
 
+  test('rejects an orphaned image-prompt tail as a CHAT answer', () {
+    const capturedTail =
+        '{", appetizing, elegant, uncluttered composition, no text, '
+        'no letters, no watermark."}';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(capturedTail),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableResponseOnlyInteraction(capturedTail),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkResponse(
+        'Here is an appetizing cake recipe with clear instructions.',
+      ),
+      isTrue,
+    );
+  });
+
   test('planning responses cannot be accepted from DOM or body-delta fallback', () {
     expect(
       WebViewBridgeService.shouldUseChatGPTResponseFallback('planning'),
