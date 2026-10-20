@@ -3304,3 +3304,7 @@ The Desktop WebView capture now promotes only ChatGPT streams containing both se
 ## 2026-10-20 — Semantic-admission SSE fallback (LOCAL VALIDATION PENDING)
 
 The ChatGPT bridge now falls back to the completed generic `latest_sse` buffer when the dedicated semantic buffer is empty, including bounded chunk transfer, so completed streams can be inspected instead of ending in a generic timeout. Semantic schema validation remains fail-closed; ordinary prose cannot authorize execution. A regression test was added. Flutter tests, formatter/analyzer and real macOS E2E have not run for this change. It is not yet established that the intended NLU prompt was received or that the recipe request succeeds. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE test fixture correction (LOCAL VALIDATION PENDING)
+
+The generic-SSE semantic extraction regression now uses real newline separators and a trailing newline; its prior literal `\\n` separators did not represent valid SSE framing. This is a test-fixture correction only. Focused Flutter validation and live macOS E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
