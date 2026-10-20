@@ -3300,3 +3300,7 @@ The Desktop WebView capture now promotes only ChatGPT streams containing both se
 ## 2026-10-20 — Rich response image-query resolution (LOCAL VALIDATION PENDING)
 
 `RichResponseRenderer` now attempts bounded Wikimedia Commons image lookup for DIL `AsyncImage` and `AsyncImageGroup` query terms, renders resolved HTTPS image URLs, and preserves a readable fallback for lookup failures. An injectable resolver and regression test were added. Flutter tests, formatting/analyzer, and real macOS E2E have not been run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Semantic-admission SSE fallback (LOCAL VALIDATION PENDING)
+
+The ChatGPT bridge now falls back to the completed generic `latest_sse` buffer when the dedicated semantic buffer is empty, including bounded chunk transfer, so completed streams can be inspected instead of ending in a generic timeout. Semantic schema validation remains fail-closed; ordinary prose cannot authorize execution. A regression test was added. Flutter tests, formatter/analyzer and real macOS E2E have not run for this change. It is not yet established that the intended NLU prompt was received or that the recipe request succeeds. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
