@@ -2294,3 +2294,12 @@ User ran the focused macOS validation after the fixture and completion-fallback 
 - Result: `Ran 1651 tests in 5.620s`; `OK (skipped=4)`.
 - Evidence: the attached full terminal output shows all listed tests passing, zero failures/errors, and 4 skipped tests. Reasons for skips are not shown in the captured output.
 - This confirms the local Python backend unittest suite for this checkout at the time of execution. It does not by itself establish Flutter/Desktop E2E or close Phase 25.7 without the remaining explicit acceptance criteria.
+
+
+## 2026-10-20 — Live macOS CHAT test failed at provider submission (USER-REPORTED E2E)
+
+- User ran the macOS Desktop app against the local backend and supplied the Flutter and Uvicorn logs for request `4e573f18-b8ec-4c40-a106-e382f469cf78`.
+- Confirmed working stages: WebView/JavaScript bridge smoke check, WebKit preflight, network-probe installation, semantic SSE capture (29 valid JSON data lines; terminal marker seen), and semantic admission (`intent=CHAT`, `lang=fa`, `confidence=0.99`, `ops=0`). Backend `/send` and subsequent task polling returned HTTP 200.
+- Failure: the actual CHAT turn did not create a new `/backend-api/f/conversation` request. Diagnostics report `request_count=0`, `latest_sse_length=0`, 10 send attempts, and `method=keyboard-enter-fallback`. The composer held the requested 99-character prompt and matched it exactly, but the Send candidate was disabled and not visible (`usable_count=0`, `disabled_candidate_count=1`). Therefore this run failed before response generation/extraction; do not classify it as an SSE response-extraction failure.
+- Additional anomaly requiring investigation: the semantic admission summary's `goal` describes a chocolate-cake recipe and image, despite this test being intended as a simple greeting/question. The semantic schema still classified it as CHAT, but its goal does not match the test prompt. Investigate semantic prompt construction/context isolation separately; do not assume the classification summary is trustworthy for this run.
+- No source fix is claimed from this log alone. Next implementation should inspect provider-idle/send-button state and ensure the semantic-admission prompt is derived from the current user request rather than stale/foreign context, with regression tests. User-reported evidence only; no tests were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
