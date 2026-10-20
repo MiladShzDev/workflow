@@ -3353,3 +3353,7 @@ User-provided macOS diagnostics show `composer_matches_requested_text=true` with
 ## 2026-10-20 — Project Creation admission regressions (USER-REPORTED PASS)
 
 User ran the focused backend test file from `backend/` with `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v`. All 3 tests passed (0.013s): durable plan/control-plane and review-required gate, idempotent identical retry, and compensation after injected materialization failure. This is focused validation only; it does not close Phase 25.7. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Full local backend suite (USER-REPORTED PASS)
+
+The user provided the complete terminal output for `python -m unittest discover -s tests -v` from `backend/`: 1,651 tests ran in 5.620s, `OK (skipped=4)`, with no failures/errors in the output. The reasons for the four skips are not included. This is backend unit/integration test evidence only and does not independently prove Desktop E2E acceptance or close Phase 25.7.
