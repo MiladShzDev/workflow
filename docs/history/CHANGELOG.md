@@ -1,3 +1,7 @@
+## 2026-10-20 — Add privacy-safe CHAT routing correlation diagnostics (VALIDATION PENDING)
+
+Added backend intake/routing logs that correlate the original prompt across semantic admission and CHAT/QUESTION response routing using character count and a short SHA-256 fingerprint. Logs include resolved intent and selected response-only/execution route but never the raw prompt. This is diagnostic instrumentation, not a fix for the short meta-response; live macOS E2E is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-20 — Fix invalid multiline RegExp in rich response renderer (VALIDATION PENDING)
 
 Changed the orphaned image-dimension metadata filter to use Dart's supported `multiLine: true` option instead of inline `(?m)`, which caused `FormatException: Invalid group` and six user-reported renderer test failures. The existing regression test covers this path. Local rerun is required; Phase 25.7 remains OPEN / NOT ACCEPTED.
