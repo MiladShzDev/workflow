@@ -244,6 +244,40 @@ void main() {
     expect(diagnostics, isNot(contains('finished_successfully')));
   });
 
+  test('CHAT SSE diagnostics expose patch structure without response content', () {
+    const privateFragment = 'PRIVATE_CHAT_RESPONSE_FRAGMENT';
+    final sse = 'data: ' + jsonEncode({
+      'v': [
+        {
+          'p': '/message/content/parts/0',
+          'o': 'append',
+          'v': privateFragment,
+        },
+        {
+          'p': '/message/metadata/model_dil_v2/fallbackMarkdown',
+          'o': 'append',
+          'v': 'PRIVATE_FALLBACK_MARKDOWN',
+        },
+      ],
+    }) + '\\n' + 'data: ' + jsonEncode({
+      'p': '/message/status',
+      'o': 'replace',
+      'v': 'finished_successfully',
+    }) + '\\n';
+
+    final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
+      sse,
+      interactionKind: 'chat',
+    );
+
+    expect(diagnostics, contains('CHATGPT CHAT SSE DIAGNOSTICS'));
+    expect(diagnostics, contains('"interaction_kind":"chat"'));
+    expect(diagnostics, contains('"patch_count":2'));
+    expect(diagnostics, contains('"value_length":'));
+    expect(diagnostics, isNot(contains(privateFragment)));
+    expect(diagnostics, isNot(contains('PRIVATE_FALLBACK_MARKDOWN')));
+  });
+
   test('bounds ChatGPT payloads crossing the WebKit bridge', () {
     expect(WebViewBridgeService.chatGPTNetworkPayloadLimit, 64 * 1024);
     expect(WebViewBridgeService.chatGPTNetworkPayloadChunkSize, 12 * 1024);
