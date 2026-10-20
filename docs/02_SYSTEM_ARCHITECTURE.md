@@ -296,3 +296,8 @@ The user ran `python -m unittest discover -s tests -p 'test_project_creation_adm
 ### Full backend test suite (2026-10-20; USER-REPORTED PASS)
 
 The user-provided local output for `python -m unittest discover -s tests -v` from `backend/` reports 1,651 tests in 5.620 seconds and `OK (skipped=4)`, with no failures or errors shown. The four skip reasons are not present in the output. This validates the backend unittest discovery run for the user's checkout, but is not evidence of Flutter/macOS Desktop E2E; Phase 25.7 remains OPEN / NOT ACCEPTED pending its full acceptance criteria.
+
+
+### CHAT/QUESTION response-content preservation boundary (2026-10-20)
+
+Ordinary CHAT/QUESTION responses are provider-owned content and must be carried to the user-facing renderer without whitespace normalization or MYAGENT/DIL-specific rewriting. The renderer may convert Markdown for presentation and must sanitize active HTML, but the response string itself remains unchanged; unsafe active content is not executed. PROJECT responses remain on the dedicated project parsing/materialization contract. Desktop changes and regression tests have been authored for this boundary; local Flutter validation and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
