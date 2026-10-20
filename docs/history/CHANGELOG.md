@@ -2156,3 +2156,8 @@ The user reports that both focused suites passed after pulling the fixes: `ai_we
 
 A live macOS E2E reported that CHAT returned only an 86-character image-prompt tail ending in “no text, no letters, no watermark” and the bridge accepted it. Added a narrowly scoped fail-closed guard for this malformed fragment shape plus a regression test. Commits: `683df81c09aea8655c5b3208e6ab2cf084bb23d8` and `e43d2dad67589b26a2575a8aac56f893884f9c2d`. The root cause of the short extraction is not yet established; focused tests and another live macOS E2E are required. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-10-20 — Add metadata-only CHAT SSE diagnostics (VALIDATION PENDING)
+
+The latest user-reported macOS E2E now rejects the short 93-character CHAT candidate instead of returning it as a successful response, but still fails to deliver the requested answer. Extended the existing structural SSE event summarizer to CHAT/QUESTION and added a privacy regression test so the next run can expose patch paths/operations/lengths without logging response text. Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6. Local formatting/test validation is pending; root cause remains unproven. Phase 25.7 remains OPEN / NOT ACCEPTED.
