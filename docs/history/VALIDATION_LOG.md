@@ -2425,3 +2425,11 @@ User reran the focused Flutter test and it still failed at line 58. The failing 
 - The prior WebView platform-constructor failures and cancellation-endpoint expectation failure are no longer reproduced in this run. Workspace scan HTTP 400 diagnostics appeared in some tests but did not cause test failures.
 - This is user-provided local test evidence, not an assistant-run validation. Flutter analyzer findings from the earlier run are not revalidated here. Live macOS provider/chat E2E and remaining acceptance evidence are still outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+## 2026-10-20 — Live CHAT E2E returned an image-prompt tail (GUARD ADDED; RETEST REQUIRED)
+
+- User-reported macOS E2E completed semantic admission and captured a terminal CHAT SSE stream, but the visible response was only `{", appetizing, elegant, uncluttered composition, no text, no letters, no watermark."}` (86 characters). The bridge marked the candidate accepted.
+- Semantic admission classified the request as a Persian chocolate-cake recipe with an image. That classification alone does not establish that the user-facing CHAT answer was correct. SSE completion and HTTP 200 are transport evidence, not content-correctness evidence.
+- Added a fail-closed response validator for this specific malformed image-prompt-tail shape and a regression test. Commits: `683df81c09aea8655c5b3208e6ab2cf084bb23d8` (validator) and `e43d2dad67589b26a2575a8aac56f893884f9c2d` (test).
+- The underlying reason the extractor/provider yielded only this fragment is not yet established from the metadata-only trace. Do not claim the response extraction root cause is fixed. User must format and run the focused semantic extraction suite, bridge-service suite, then repeat live macOS E2E. The expected safe behavior for this exact fragment is rejection rather than successful completion; a complete, request-relevant answer still must be demonstrated.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
