@@ -2231,3 +2231,11 @@ Follow-up inspection found that the semantic extractor could read `latest_sse` w
 ## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
 
 User ran the focused macOS validation after the fixture and completion-fallback fixes: `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed (58 tests), and `flutter test test/services/webview_bridge_service_test.dart` passed (18 tests). `dart format lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart` completed and reported both files formatted. `flutter analyze` completed with 52 warning/info diagnostics, including the existing visible-for-testing-member warning in `lib/services/bridge_server.dart:52` and style diagnostics; analysis is not clean. These results validate the focused suites, not live ChatGPT provider behavior, actual rich-response image resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — CHAT SSE diagnostics (IMPLEMENTED; VALIDATION NOT RUN)
+
+- Extended metadata-only `CHATGPT SSE CAPTURE DIAGNOSTICS` logging to include `chat` and `question` interactions, not only `planning` and `semantic_admission`. The summary records lengths/counts/completion metadata and does not include raw provider content.
+- Added a focused regression test asserting that CHAT diagnostics include the interaction kind and capture state while excluding response text.
+- This narrows the next E2E investigation: compare extracted-response character counts and stream completion against a real macOS run. It does not yet establish whether the provider or extractor caused the reported meta-response.
+- Validation in this environment: source edit only; Flutter tests, formatter/analyzer, backend tests, and live macOS E2E were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
