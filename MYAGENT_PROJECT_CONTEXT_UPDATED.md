@@ -3357,3 +3357,8 @@ User ran the focused backend test file from `backend/` with `python -m unittest 
 ## 2026-10-20 — Full local backend suite (USER-REPORTED PASS)
 
 The user provided the complete terminal output for `python -m unittest discover -s tests -v` from `backend/`: 1,651 tests ran in 5.620s, `OK (skipped=4)`, with no failures/errors in the output. The reasons for the four skips are not included. This is backend unit/integration test evidence only and does not independently prove Desktop E2E acceptance or close Phase 25.7.
+
+
+## 2026-10-20 — Live CHAT E2E failure (USER-REPORTED; FIX PENDING)
+
+The macOS test reached semantic admission (`CHAT`, confidence 0.99) and completed SSE capture, but the subsequent CHAT submission did not create a new conversation request (`request_count=0`, no SSE response). The composer contained the exact requested prompt, but the Send button was disabled/not visible after 10 attempts. The semantic `goal` unexpectedly described a chocolate-cake recipe/image rather than the simple greeting test, so prompt/context isolation also needs investigation. This is a failure before provider response extraction, not evidence of an extractor bug. No fix or validation pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
