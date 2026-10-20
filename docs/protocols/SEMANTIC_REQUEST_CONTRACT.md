@@ -133,3 +133,8 @@ Phase C: separate response extraction from semantic/action-envelope extraction a
 Phase D: real macOS Desktop E2E for the four baseline requests, then the project plan/review/Resume Build scenario.
 
 Phase 25.7 remains OPEN / NOT ACCEPTED until the required real Desktop project-flow evidence passes.
+
+
+## 2026-10-20 — Semantic admission request-context isolation
+
+Stage A must classify only the current request, not inherited provider conversation context. The prompt now JSON-encodes the current request as untrusted data and explicitly instructs the provider to ignore prior messages, prior goals, and saved context. This is a mitigation, not a hard isolation boundary: the provider UI may still carry conversation history, so acceptance requires both the prompt-isolation regression test and a live E2E proving a simple current request does not inherit an unrelated prior goal. If the mismatch persists, the next architectural step is a dedicated fresh provider conversation/session for semantic admission. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
