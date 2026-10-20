@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -50,6 +51,31 @@ Map<String, dynamic> _requestJson(http.BaseRequest request) {
 
 void main() {
   tearDown(TaskService.resetHttpClient);
+
+  test('task prompt is not written to debug logs', () async {
+    const secretPrompt = 'private prompt must not appear in logs';
+    final logs = <String>[];
+    final previousDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) logs.add(message);
+    };
+    TaskService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': false,
+        'status': 'invalid_request',
+        'message': 'Invalid request',
+      }),
+    ]));
+
+    try {
+      await TaskService.createTask(secretPrompt);
+      expect(logs.join('\\n'), isNot(contains(secretPrompt)));
+      expect(logs, contains('TASK SEND: prompt_length=${secretPrompt.length}'));
+      expect(logs, contains('TASK QUEUE: prompt_length=${secretPrompt.length}'));
+    } finally {
+      debugPrint = previousDebugPrint;
+    }
+  });
 
   test('terminal status contract excludes created and running states', () {
     expect(TaskService.isTerminalStatus('created'), false);
