@@ -3349,3 +3349,7 @@ Implemented a fail-closed composer check in desktop/lib/services/webview_bridge_
 
 User-provided macOS diagnostics show `composer_matches_requested_text=true` with equal composer/requested lengths (3349), but the bridge timed out with `composer-text-mismatch-timeout` and captured no conversation SSE. The previous branch unconditionally returned even when `writeComposerText()` confirmed successful repair. Commit `3de8515ed05c1b982ad3e396b2a8575b30441588` now continues to provider-idle/send checks after successful repair. The user-reported focused tests passed before this latest change; formatting reported three files need formatting. No post-fix tests, formatter, analyzer, or live E2E have run. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+## 2026-10-20 — Project Creation admission regressions (USER-REPORTED PASS)
+
+User ran the focused backend test file from `backend/` with `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v`. All 3 tests passed (0.013s): durable plan/control-plane and review-required gate, idempotent identical retry, and compensation after injected materialization failure. This is focused validation only; it does not close Phase 25.7. See `docs/history/VALIDATION_LOG.md`.
