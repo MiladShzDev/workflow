@@ -1444,3 +1444,8 @@ The response-only validator now rejects the composer placeholder `Please enter y
 ## 2026-10-20 — Semantic admission capture isolation (IMPLEMENTED; VALIDATION PENDING)
 
 The ChatGPT WebView probe now separates generic conversation-stream diagnostics from semantic-admission capture: only a stream containing both intent_class and operations can update or complete the semantic candidate. A context-only stream with terminal metadata can no longer be mistaken for a completed semantic response. A focused regression test was added but has not been run by the assistant. Repeat focused Flutter validation and the real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-20 — Rich response image resolution implementation (LOCAL VALIDATION PENDING)
+
+Desktop rich response rendering now attempts bounded Wikimedia Commons lookup for query-only DIL image components and renders resolved HTTPS images; unresolved queries retain readable text. An injectable resolver and regression test were added. Run the focused renderer and TaskExecutionViewer tests, formatter, and analyzer locally. Live macOS image resolution is not yet verified; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
