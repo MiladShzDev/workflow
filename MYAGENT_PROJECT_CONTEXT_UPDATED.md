@@ -1,3 +1,7 @@
+## 2026-10-20 — Rich response renderer presentation polish (LOCAL VALIDATION REQUIRED)
+
+Improved the existing Flutter `RichResponseRenderer` styles for typography, headings, links, blockquotes, lists, code and tables, and added a focused regression test. No third framework was added and FastAPI/API contracts were unchanged. Remote commits: `401d2564b362a7bc8916a13b3c0d40861e3d3ff1` (renderer), `3a3bc179f0228fa69a305c92986e832c6807a283` (test). Local formatter, tests, analyzer and macOS E2E were not run because the environment could not resolve github.com for a checkout. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-20 — Project Creation admission regression tests (LOCAL VALIDATION REQUIRED)
 
 Added `backend/tests/test_project_creation_admission.py` for admission materialization, stopping at `planning_review_required`, identical retry behavior, and rollback after injected materialization failure. Updated `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/CHANGELOG.md`. These tests have not been executed locally; this is implementation/test authoring, not validation evidence. Phase 25.7 remains OPEN / NOT ACCEPTED.
