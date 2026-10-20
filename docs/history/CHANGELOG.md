@@ -2007,3 +2007,8 @@ Principal implementation commits: `18d82d9156b46d5c8a937f5f5d870cbcb7ec9418`, `b
 
 - Added the normalized `please enter your message` UI placeholder to transient provider states so it cannot be accepted as a CHAT/QUESTION response.
 - Existing regression assertion covers the placeholder. User-reported local validation passed: targeted regression, semantic extraction suite (57 tests), and bridge service suite (18 tests). Real macOS E2E and image resolution remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Resolve rich response image queries (VALIDATION PENDING)
+
+Added best-effort Wikimedia Commons image lookup for query-only DIL `AsyncImage` / `AsyncImageGroup` output in the Desktop rich response renderer. Successful lookups render HTTPS thumbnails; bounded lookup failures preserve readable text fallback. Added an injectable resolver and widget regression. Local Flutter validation and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
