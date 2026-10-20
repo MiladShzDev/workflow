@@ -164,10 +164,7 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             )
             self.assertEqual(durable["batches"][1]["task_ids"], ["task-2"])
             self.assertEqual(durable["tasks"][1]["depends_on"], ["task-1"])
-            self.assertFalse(any(
-                value in {"building", "completed"}
-                for value in [durable["lifecycle_status"]]
-            ))
+            self.assertNotIn(durable["lifecycle_status"], {"building", "completed"})
 
     def test_identical_retry_is_idempotent(self):
         with TemporaryDirectory() as temp:
