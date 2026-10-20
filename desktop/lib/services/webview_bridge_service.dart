@@ -1405,7 +1405,7 @@ class WebViewBridgeService {
   // token is not a user-visible answer and must never complete CHAT/QUESTION.
   static bool _containsUserVisibleAnswerText(String value) {
     return RegExp(
-      r'[A-Za-z0-9\\u00C0-\\u024F\\u0400-\\u04FF\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u4E00-\\u9FFF]',
+      r'[A-Za-z0-9\u00C0-\u024F\u0400-\u04FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u4E00-\u9FFF]',
     ).hasMatch(value);
   }
 
