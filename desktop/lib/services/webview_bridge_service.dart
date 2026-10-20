@@ -1222,6 +1222,7 @@ class WebViewBridgeService {
   ) {
     final signature = _normalize(response);
     if (signature.isEmpty) return true;
+    if (!_containsUserVisibleAnswerText(response)) return true;
     if (initialSignature != null && signature == initialSignature) {
       if (initialMessageCount == null || currentMessageCount == null) return true;
       if (currentMessageCount <= initialMessageCount) return true;
@@ -1357,7 +1358,7 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
     final candidate = response.trim();
-    if (candidate.isEmpty) return false;
+    if (candidate.isEmpty || !_containsUserVisibleAnswerText(candidate)) return false;
     if (_looksLikeInternalPromptEcho(candidate)) return false;
     if (_looksLikeTransientProviderState(candidate)) return false;
 
@@ -1397,6 +1398,15 @@ class WebViewBridgeService {
       // Ordinary prose is not expected to be JSON.
     }
     return true;
+  }
+
+  // A transport capture can be non-empty while containing only a stray
+  // punctuation token (for example "." from an incomplete SSE delta). Such a
+  // token is not a user-visible answer and must never complete CHAT/QUESTION.
+  static bool _containsUserVisibleAnswerText(String value) {
+    return RegExp(
+      r'[A-Za-z0-9\\u00C0-\\u024F\\u0400-\\u04FF\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u4E00-\\u9FFF]',
+    ).hasMatch(value);
   }
 
   @visibleForTesting
