@@ -182,6 +182,30 @@ print("سلام")
   });
 
 
+
+  testWidgets('renders fenced code as a selectable block with copy control',
+      (tester) async {
+    const response = 'متن توضیحی\\n\\n```python\\nprint("سلام")\\n```\\n\\nپایان پاسخ';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RichResponseRenderer(content: response),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('PYTHON'), findsOneWidget);
+    expect(find.text('کپی'), findsOneWidget);
+    expect(find.byType(SelectableText), findsNWidgets(3));
+    expect(find.text('print("سلام")'), findsOneWidget);
+    expect(find.text('متن توضیحی'), findsOneWidget);
+    expect(find.text('پایان پاسخ'), findsOneWidget);
+  });
+
+
   testWidgets('keeps plain responses selectable without rich parsing',
       (tester) async {
     await tester.pumpWidget(
