@@ -461,14 +461,20 @@ class WebViewBridgeService {
         const repaired = writeComposerText();
         window.__myagentSendDiagnostics = {
           attempts,
-          method: repaired ? "composer-repaired-awaiting-confirmation" : "composer-text-mismatch",
+          method: repaired ? "composer-repaired" : "composer-text-mismatch",
           composer_length: readComposerText().length,
           requested_length: text.length,
           composer_matches_requested_text: readComposerText() === text
         };
-        if (attempts < 10) setTimeout(submit, 200);
-        else window.__myagentSendDiagnostics.method = "composer-text-mismatch-timeout";
-        return;
+        if (!repaired) {
+          if (attempts < 10) setTimeout(submit, 200);
+          else window.__myagentSendDiagnostics.method = "composer-text-mismatch-timeout";
+          return;
+        }
+        // The previous implementation always returned here, even when the
+        // repair succeeded. A framework rerender could then restore stale
+        // composer state before the next attempt, producing a false mismatch
+        // timeout despite this attempt having verified the exact prompt.
       }
 
       // Network SSE reconstruction can finish just before the Provider UI
