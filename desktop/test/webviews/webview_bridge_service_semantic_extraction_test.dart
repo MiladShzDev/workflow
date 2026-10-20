@@ -52,6 +52,18 @@ void main() {
     );
   });
 
+  test('rejects punctuation-only captures as CHAT/QUESTION answers', () {
+    expect(WebViewBridgeService.isAcceptableChatGPTNetworkResponse('.'), isFalse);
+    expect(WebViewBridgeService.isAcceptableChatGPTNetworkResponse('...'), isFalse);
+    expect(WebViewBridgeService.isAcceptableChatGPTNetworkResponse('؟'), isFalse);
+    expect(WebViewBridgeService.isAcceptableChatGPTNetworkResponse('دریافت شد.'), isTrue);
+    expect(WebViewBridgeService.isAcceptableChatGPTNetworkResponse('42'), isTrue);
+    expect(
+      WebViewBridgeService.shouldRejectInvalidSemanticNetworkCandidate('.', false),
+      isTrue,
+    );
+  });
+
   test('planning responses cannot be accepted from DOM or body-delta fallback', () {
     expect(
       WebViewBridgeService.shouldUseChatGPTResponseFallback('planning'),
