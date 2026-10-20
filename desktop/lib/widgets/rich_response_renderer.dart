@@ -408,7 +408,6 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
         'figure': Style(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
           border: Border.all(color: Theme.of(context).dividerColor),
-          borderRadius: BorderRadius.circular(10),
           padding: HtmlPaddings.all(12),
           margin: Margins.only(top: 8, bottom: 12),
         ),
@@ -418,10 +417,11 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
           margin: Margins.only(top: 6),
         ),
       },
-      customRenders: {
-        tagMatcher('table'): CustomRender.widget(
-          widget: (context, buildChildren) {
-            final table = context.tree.element;
+      extensions: [
+        TagExtension(
+          tagsToExtend: {'table'},
+          builder: (extensionContext) {
+            final table = extensionContext.element;
             if (table == null) return const SizedBox.shrink();
             final rows = table.querySelectorAll('tr').map((row) {
               return row.children
@@ -430,7 +430,10 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
                   .toList(growable: false);
             }).where((row) => row.isNotEmpty).toList(growable: false);
             if (rows.isEmpty) return const SizedBox.shrink();
-            final columnCount = rows.fold<int>(0, (max, row) => row.length > max ? row.length : max);
+            final columnCount = rows.fold<int>(
+              0,
+              (max, row) => row.length > max ? row.length : max,
+            );
             if (columnCount == 0) return const SizedBox.shrink();
             final normalizedRows = rows
                 .map((row) => List<String>.generate(
@@ -440,7 +443,9 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
                 .toList(growable: false);
             final header = normalizedRows.first;
             final body = normalizedRows.skip(1).toList(growable: false);
-            final colors = Theme.of(context.buildContext).colorScheme;
+            final buildContext = extensionContext.buildContext;
+            if (buildContext == null) return const SizedBox.shrink();
+            final colors = Theme.of(buildContext).colorScheme;
             return Container(
               margin: const EdgeInsets.only(top: 8, bottom: 14),
               decoration: BoxDecoration(
@@ -450,14 +455,18 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
-                  headingRowColor: WidgetStatePropertyAll(colors.surfaceContainerHighest),
+                  headingRowColor:
+                      WidgetStatePropertyAll(colors.surfaceContainerHighest),
                   dataRowMinHeight: 42,
                   dataRowMaxHeight: 88,
                   columnSpacing: 24,
                   horizontalMargin: 14,
                   columns: header
                       .map((value) => DataColumn(
-                            label: Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            label: Text(
+                              value,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ))
                       .toList(growable: false),
                   rows: body
@@ -465,7 +474,8 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
                             cells: row
                                 .map((value) => DataCell(
                                       ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 320),
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 320),
                                         child: SelectableText(value),
                                       ),
                                     ))
@@ -477,13 +487,16 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
             );
           },
         ),
-        tagMatcher('img'): CustomRender.widget(
-          widget: (context, buildChildren) {
-            final element = context.tree.element;
+        TagExtension(
+          tagsToExtend: {'img'},
+          builder: (extensionContext) {
+            final element = extensionContext.element;
             final source = element?.attributes['src'];
             final alt = element?.attributes['alt']?.trim();
             if (source == null || !_isHttpUrl(source)) {
-              return _ImageFallback(label: alt?.isNotEmpty == true ? alt! : 'تصویر در دسترس نیست');
+              return _ImageFallback(
+                label: alt?.isNotEmpty == true ? alt! : 'تصویر در دسترس نیست',
+              );
             }
             return ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760, maxHeight: 440),
@@ -510,7 +523,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
             );
           },
         ),
-      },
+      ],
       onLinkTap: (url, attributes, element) async {
         if (url == null) return;
         final uri = Uri.tryParse(url);
