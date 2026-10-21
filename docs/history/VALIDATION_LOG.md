@@ -1,5 +1,7 @@
 ## 2026-10-22 — Generic re-resolution for ambiguous first-stage classification (IMPLEMENTED; VALIDATION PENDING)
 
+- Implementation commit: `bbb0487078713f184e4ad954c8c7d7601fb54d2f`.
+
 - Removed the Persian recipe/content-specific rescue condition from `ApplicationIntentIntegrationBoundary`.
 - A first-stage AMBIGUOUS or below-threshold classification now falls through to the existing structured semantic pass instead of immediately failing admission. The second pass remains subject to canonical confidence/evidence validation; if it is still AMBIGUOUS, the existing terminal rejection remains in effect.
 - Classification disagreement is still rejected when the first-stage classification is reliable. An AMBIGUOUS first stage is allowed to be refined by the second pass, which is the purpose of that pass.

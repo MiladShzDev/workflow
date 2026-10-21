@@ -1,5 +1,7 @@
 ## 2026-10-22 — Remove topic-specific semantic-admission fallback (validation pending)
 
+Commit: `bbb0487078713f184e4ad954c8c7d7601fb54d2f`.
+
 Removed the Persian recipe/content heuristic from generic admission and route AMBIGUOUS/low-confidence first-stage classifications through the existing structured semantic pass. Only a canonical second-pass classification may route the request; a still-ambiguous result remains rejected, and operations remain behind existing action validation. Added topic-neutral regression tests. Validation pending; no test pass or live E2E success is claimed. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-10-22 — Allow only identity-correlated unframed response-only answers (VALIDATION PENDING)
