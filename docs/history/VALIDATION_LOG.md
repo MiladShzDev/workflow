@@ -1,3 +1,10 @@
+## 2026-10-22 — Correlated unframed CHAT response fallback (VALIDATION PENDING)
+
+Latest user-run request `ca5292dd-9d52-4159-a00e-b370237c3894` captured a terminal 69,831-character CHAT SSE stream and extracted 4,326 response characters, but the task detail returned `status=failed` and an empty nested result. Source inspection found `ProviderBridge.respond()` requires request-specific in-band markers, which may be absent from an otherwise complete response returned by the request-correlated Desktop bridge.
+
+Implemented a narrow fallback: accept an unframed response only when the bridge envelope's `request_id` and `provider` both exactly match the active request and the text contains alphanumeric content. Unframed responses without those identity fields and mismatched request identities remain rejected. Added regressions for correlated acceptance and mismatched-identity rejection while preserving the existing uncorrelated rejection test.
+
+Commits: implementation `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; tests `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. No local backend tests were run by the assistant. Required local validation: `python -m unittest tests.test_provider_bridge tests.test_execution_engine_response_only -v` from `backend/`, then a real macOS E2E verifying `status=response_completed`, nonzero result chars at the Flutter boundary, and visible final answer. Phase 25.7 remains OPEN / NOT ACCEPTED.
 ## 2026-10-22 — Repeated macOS E2E still has no visible answer (DIAGNOSTICS ADDED; VALIDATION PENDING)
 
 User-run request `5d088d77-6a2a-4b5b-bea5-a64273dfe3b8` evidence:
