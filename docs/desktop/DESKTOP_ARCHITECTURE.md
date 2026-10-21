@@ -1,3 +1,9 @@
+## 2026-10-21 — Fresh ChatGPT conversation for semantic admission
+
+ChatGPT semantic admission now starts by requesting a fresh conversation, then Stage B still starts a separate fresh conversation. This mitigation targets a user-reported terminal stream containing `model_editable_context` and assistant `code` events without a semantic contract. If the New Chat control/composer cannot be confirmed, the request fails closed. Live macOS validation is pending; this does not prove root cause. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ChatGPT response lifecycle boundary (2026-10-21)
 
 For `CHAT` and `QUESTION`, Flutter Bridge must not publish a response from a merely stable DOM/body sample. It waits for a request-correlated ChatGPT SSE capture that is both available and terminal, then evaluates the extracted network response and only then permits the existing DOM fallback. This prevents thinking/tool deltas and intermediate media prompts from being accepted as final answers. Terminal gating and content reconstruction are separate concerns: the mixed-delta regression test covers patch/string-delta reconstruction, while local test execution and real macOS E2E remain required. See ADR-051 and `docs/history/VALIDATION_LOG.md`.
