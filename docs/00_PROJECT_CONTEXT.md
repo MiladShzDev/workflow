@@ -1,3 +1,9 @@
+## 2026-10-21 — SSE reconstruction diagnostics added (VALIDATION PENDING)
+
+Added privacy-safe metadata-only diagnostics for ChatGPT CHAT/QUESTION delta reconstruction so the next macOS run can distinguish missing/unrecognized content patches from string fragments that are seen but not incorporated. No raw response fragments are logged. The 78-character extraction discrepancy remains unresolved pending local test execution and new macOS evidence. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — ChatGPT response completion gate (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
 
 ChatGPT CHAT/QUESTION observation now waits for a request-correlated SSE capture and terminal signal before considering extracted network text or DOM/body fallback. This closes the lifecycle gap where a stable intermediate paragraph, tool delta, or media-generation prompt could be published before the provider finished. Added regression coverage for mixed string-delta and nested terminal-patch shapes plus lifecycle gating. The user's latest trace still identifies an independent extraction discrepancy (15,496 captured characters but only 78 extracted); the new test covers the reported event shape but cannot replace replay of the exact raw SSE payload. Local Flutter tests, formatting/analyzer, and live macOS E2E have not run here. Phase 25.7 remains OPEN / NOT ACCEPTED. See ADR-051, desktop architecture, provider contract, and validation log.
