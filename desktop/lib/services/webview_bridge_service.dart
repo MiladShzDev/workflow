@@ -1577,12 +1577,12 @@ class WebViewBridgeService {
 
     // Semantic admission is an internal JSON contract, not a user-visible
     // answer. Do not run it through the generic visible-text predicate,
-    // which correctly rejects JSON-only/internal envelopes. Preserve the
-    // original frame for the backend's request-token correlation check.
+    // which rejects JSON-only/internal envelopes. Preserve the original
+    // frame for the backend's request-token correlation check.
     final lines = candidate
-        .split('\\n')
+        .split('\n')
         .map(
-          (line) => line.endsWith('\\r')
+          (line) => line.endsWith('\r')
               ? line.substring(0, line.length - 1)
               : line,
         )
@@ -1603,7 +1603,7 @@ class WebViewBridgeService {
       } else if (begin.group(1) != end.group(1)) {
         rejectionReason = 'semantic_marker_token_mismatch';
       } else {
-        jsonCandidate = lines.sublist(1, lines.length - 1).join('\\n').trim();
+        jsonCandidate = lines.sublist(1, lines.length - 1).join('\n').trim();
         if (jsonCandidate.isEmpty) {
           rejectionReason = 'semantic_json_empty';
         }
