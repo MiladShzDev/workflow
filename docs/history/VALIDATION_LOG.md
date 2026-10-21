@@ -1,3 +1,13 @@
+## 2026-10-22 — Repeated macOS E2E still has no visible answer (DIAGNOSTICS ADDED; VALIDATION PENDING)
+
+User-run request `5d088d77-6a2a-4b5b-bea5-a64273dfe3b8` evidence:
+- The semantic admission capture was complete and the correlated CHAT interaction was submitted.
+- The Stage B CHAT SSE capture completed (54,405 characters; 45 valid JSON data lines); the bridge reconstructed and accepted a 3,286-character answer.
+- Backend logs show repeated `GET /api/v1/task/{id}` calls returning HTTP 200 and later history/workspace refresh calls, but the supplied log does not include the JSON body returned by the task-detail endpoint or any proof that Flutter selected/rendered the final answer.
+- The previous root-envelope viewer change did not resolve the user-visible failure. Source review confirms raw API `GET /api/v1/task/{id}` wraps task state in `request`, while `TaskRunner.get_status` stores the response under `request.data`; `TaskService.getTaskStatus` unwraps `request`. Therefore the current failure cannot be attributed to the source-root fallback from these logs alone.
+- Added metadata-only Flutter logs at the completion boundary and TaskExecutionViewer extraction boundary to expose status, envelope keys/types, result length, and display eligibility without logging provider content. Commits: `90599415b47c52bb9a260e89351fc3fb83e72c41`, `ae50b57d4e70a9c375277110fca3f414fe72a161`.
+- No local tests/analyzer/formatter or real macOS E2E were run by the assistant. The prior user-reported focused Flutter test passed, but it is not live integration evidence. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Root-level task response envelope correction (VALIDATION PENDING)
 
 Evidence from the user's latest `log.txt`: request `53a1dcc1-64ef-4886-96cd-d890df3a07c3` captured and accepted the Provider CHAT response (13,389 characters), and the provider content includes the requested cake recipe. MYAGENT still displayed no result. Inspection found the TaskExecutionViewer read only `source['data']`, while the live task-status API returns the stored request response at the root under `source['response']`. The prior regression fixture represented a wrapper that did not match the live API response shape.
