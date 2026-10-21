@@ -1,3 +1,9 @@
+## 2026-10-21 — Response-only classifier prompt correction (validation pending)
+
+The latest user-run E2E reached a valid semantic frame and JSON body but backend admission rejected the request as ambiguous/below confidence, so no Stage-B response-only Provider call was queued. Updated the provider classification prompt to explicitly classify recipes, formatted direct answers, and accompanying in-chat images as CHAT/QUESTION unless a concrete application operation is requested; added a regression test for the exact Persian chocolate-cake prompt. Source commit: a1cf5f809a727d29481262d81ae1b46bb6e57c8e; test commit: 266afab11b902b5c0930cd696e4cd5d2429a0e57. Contract, changelog, and validation log were updated. No local pytest or live macOS E2E has run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED until the focused tests pass and the actual Stage A → fresh Stage B → final response is displayed. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-10-21 — Guarded recovery for prefixed semantic extraction (validation pending)
 
 A live macOS run showed a complete SSE capture with a terminal END token, but the extracted semantic candidate had a non-JSON prefix before the first object opener. Desktop recovery now parses the first JSON object through the terminal END marker while rejecting prefixes containing semantic frame markers; backend request-token correlation remains required. Regression coverage added. Source commit: 936208595dbd823f33b92e036306f1b6143e544c; test commits: 54ec3828e2cfda4dc232c4b07801b3642569e021 and 7a257ab43d3eef0954a55e677aa5d5ff864d2f7e. Local formatting/tests/analyzer and live E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
