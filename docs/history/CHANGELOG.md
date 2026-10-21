@@ -1,3 +1,9 @@
+## 2026-10-21 — Correct semantic diagnostic implementation and regression fixture
+
+- Corrected the diagnostic validator implementation to parse framing lines explicitly and corrected the regression fixture to use actual newline separators. Local Flutter validation is pending; no fix is considered accepted until tests and real macOS/backend E2E pass.
+
+---
+
 ## 2026-10-21 — Diagnose live semantic-admission rejection
 
 - Added metadata-only rejection reasons to the ChatGPT semantic-envelope validator and a regression test for a request-correlated `CHAT` classification envelope. The live macOS trace had a complete captured stream and a candidate but rejected it before Stage B, so no response-only conversation was started.
