@@ -212,6 +212,30 @@ void main() {
     },
   );
 
+  test('semantic admission accepts a correlated CHAT classification envelope', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["درخواست ارائه مستقیم دستور تهیه کیک شکلاتی به فارسی"],'
+        '"goal":"classification only","entities":{},"requirements":[],"constraints":{},'
+        '"operations":[]}';
+    final framed =
+        'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+        'MYAGENT_SEMANTIC_END_$token';
+
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(framed),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
+        framed.replaceFirst('MYAGENT_SEMANTIC_END_$token',
+            'MYAGENT_SEMANTIC_END_0123456789abcdefabcd'),
+      ),
+      isFalse,
+    );
+  });
+
   test(
     'latest SSE completion is read from the probe payload',
     () {
