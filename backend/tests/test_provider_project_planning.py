@@ -374,7 +374,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertEqual(response.plan_id, "plan-1")
 
     def test_accepts_planning_json_surrounded_by_provider_text(self):
-        noisy = "Here is the plan:\\n" + json.dumps(_payload()) + "\\nEnd of plan."
+        noisy = "Here is the plan:\n" + json.dumps(_payload()) + "\nEnd of plan."
         response = ProviderProjectPlanningAdapter.normalize_response(noisy)
         self.assertEqual(response.plan_id, "plan-1")
     def test_rejects_malformed_and_missing_required_fields(self):
