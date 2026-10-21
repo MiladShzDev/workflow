@@ -2385,3 +2385,9 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Restored `desktop/lib/services/webview_bridge_service.dart` from parent revision `9f9f3202` after an incorrect update accidentally deleted 3,267 lines. The user's 24-test pass occurred against the truncated file and is not treated as validation of the restored implementation.
 - Restored source includes the existing guarded semantic BEGIN-marker recovery helper and the surrounding full service implementation.
 - Commit: `f5a0f0b661858bf3b3c1b3f1e718bb95fa95cb4c`. Tests/analyzer and live E2E have not yet been run against this restored revision. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Restore clean bridge source and reapply recovery narrowly
+
+- Replaced the duplicated/invalid service source with clean revision `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb` and re-added only the guarded semantic BEGIN-marker recovery helper plus the semantic-SSE and latest-SSE fallback call sites.
+- Structural pre-commit check: 4,817 lines; no duplicate `_ChatGPTSemanticObservation` class. Commit: `a4afe7d9610dbe8e8256324e3c690c82dedead12`.
+- No Dart formatting, Flutter tests, analyzer, or live E2E have been run against this commit. Phase 25.7 remains OPEN / NOT ACCEPTED.
