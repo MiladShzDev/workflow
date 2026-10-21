@@ -276,7 +276,11 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
     final requestId = source['id'];
-    final taskData = source['data'];
+    // The live GET /api/v1/task/{id} contract returns the lifecycle fields
+    // (including `response`) at the request root; history adapters may wrap
+    // them in `data`. Inspect the wrapper when present, otherwise inspect the
+    // actual request object so a valid CHAT/QUESTION answer is not dropped.
+    final taskData = source['data'] ?? source;
     final executionData = taskData is Map ? taskData['execution'] : null;
     final responseData = taskData is Map ? taskData['response'] : null;
     final nestedResponseData =
