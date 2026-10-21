@@ -134,12 +134,13 @@ Return exactly three parts on separate lines: the exact BEGIN marker, one valid 
 Do not add Markdown, commentary, or any other text.
 BEGIN MARKER: {begin_marker}
 END MARKER: {end_marker}
-Use this minimal JSON envelope required by the transport validator; all fields except intent_class, confidence, language, and evidence are fixed and must not contain request analysis:
+Use this minimal JSON envelope required by the transport validator; all fields except intent_class, confidence, language, and evidence are fixed and must not contain request analysis.
+The intent_class value MUST be exactly one of these five literal strings: "PROJECT", "TASK", "CHAT", "QUESTION", or "AMBIGUOUS". Never return the list of options as the value.
 {{
   "schema_version": "1",
   "language": "unknown or short language tag",
   "confidence": 0.0,
-  "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
+  "intent_class": "TASK",
   "evidence": ["one short observable reason; no chain-of-thought"],
   "goal": "classification only",
   "entities": {{}},
@@ -207,7 +208,7 @@ or use single quotes inside the JSON string instead.
   "schema_version": "1",
   "language": "language tag or unknown",
   "confidence": 0.0,
-  "intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS",
+  "intent_class": "TASK",
   "evidence": ["short factual evidence for the classification"],
   "goal": "canonical goal or empty",
   "entities": {{}},
@@ -340,10 +341,19 @@ class NaturalLanguageIntentResolver:
             raise ValueError("provider returned an invalid request classification")
         intent_class = data.get("intent_class")
         if not isinstance(intent_class, str) or intent_class.strip().upper() not in Phase25IntentKind.ALL:
+            # Log only a bounded enum-like label, never arbitrary provider output.
+            safe_label = (
+                intent_class.strip()[:40]
+                if isinstance(intent_class, str)
+                and len(intent_class.strip()) <= 40
+                and re.fullmatch(r"[A-Za-z_ |.-]+", intent_class.strip())
+                else "unavailable"
+            )
             _logger.warning(
-                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=intent_class_invalid value_type=%s",
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=intent_class_invalid value_type=%s safe_label=%s",
                 request_id,
                 type(intent_class).__name__,
+                safe_label,
             )
             raise ValueError("provider returned an invalid request classification")
         try:
