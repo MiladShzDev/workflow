@@ -1,3 +1,11 @@
+## 2026-10-21 — Semantic admission regression fixes (LOCAL RETEST REQUIRED)
+
+- User-reported baseline command: `python -m pytest tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py tests/test_provider_bridge.py tests/test_provider_project_planning.py`.
+- Baseline result before this fix: **101 passed, 11 failed** in 0.48 seconds. All 11 failures were in `test_application_intent_integration.py`; the other three suites passed.
+- Source changes route complete legacy/injected PROJECT graphs through `CanonicalApplicationIntentAdapter`, preserve the existing-workspace bypass, and reject contradictory identity or unsupported operations. Production's minimal classification-only result continues directly to the dedicated Project planner.
+- The runtime registry regression now invokes `classify` and returns a response framed with the request markers, matching the current classifier contract rather than expecting an unframed semantic graph from `interpret`.
+- **Post-fix test command not yet run.** No claim is made that these changes pass the local suite. Run the four-suite command again on the developer Mac and report the full output. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Preserve Project markers through Desktop extraction (validation pending)
 
 - Desktop planning extraction now preserves the full project response frame instead of extracting and forwarding only the JSON object.
