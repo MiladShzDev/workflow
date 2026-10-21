@@ -1,3 +1,9 @@
+## 2026-10-21 — Fresh-conversation reset must be verified (VALIDATION PENDING)
+
+For ChatGPT semantic_admission, clicking a New Chat control is not by itself a successful reset. Desktop must verify that the previous conversation ID is no longer active (and visible message turns are cleared) and that the composer remains available before submitting the internal classification prompt. If that state cannot be confirmed, the request fails closed rather than risking stale artifact/code context. The latest user E2E still has no semantic contract candidate, so this verification change is not claimed as a complete fix. Implementation: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic admission conversation isolation
 
 ChatGPT `semantic_admission` starts in a fresh conversation to reduce contamination from prior transcript or artifact/code state. The user-facing `chat`/`question` stage remains a separate fresh conversation so internal classifier output cannot become the answer. Failure to establish a fresh conversation must fail closed; arbitrary assistant content is not semantic admission. Live macOS validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
