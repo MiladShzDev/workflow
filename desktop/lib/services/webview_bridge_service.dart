@@ -3961,6 +3961,18 @@ JSON.stringify({
       );
       return;
     }
+    // Some ChatGPT CHAT/QUESTION streams emit subsequent text chunks as
+    // {"v":"..."} records without JSON-patch operation/path metadata.
+    // Accept that shape only after an assistant content patch has established
+    // the active response, and only on the response-only extraction path.
+    if (allowNonJsonStringFragments &&
+        assistantContentPatchSeen.first &&
+        operation == null &&
+        path == null &&
+        patchValue is String) {
+      output.write(patchValue);
+      return;
+    }
     if (operation == 'patch' && patchValue is List) {
       for (final patch in patchValue) {
         _appendChatGPTAssistantResponseStrings(
