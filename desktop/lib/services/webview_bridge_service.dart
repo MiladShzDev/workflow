@@ -172,8 +172,27 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
-    if (provider == 'chatgpt' && interactionKind == 'semantic_admission') {
+    if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+      provider,
+      interactionKind,
+    )) {
+      // Stage A must not inherit prior user conversation state, custom GPT
+      // mode, or a previous artifact/code response. Stage B is separately
+      // reset below so the internal semantic envelope is not user-visible.
+      final reset = await _startFreshChatGPTConversation(controller);
+      if (!reset) {
+        debugPrint(
+          'BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId '
+          'stage=semantic_admission',
+        );
+        _finishRequest(requestId);
+        return _failure(provider, requestId, 'fresh_conversation_unavailable');
+      }
       _chatGPTNeedsFreshConversation.add(provider);
+      debugPrint(
+        'BRIDGE FRESH_CHAT_RESET provider=$provider request=$requestId '
+        'stage=semantic_admission',
+      );
     }
     // Correlate the request at the WebView boundary without logging user text.
     debugPrint(
@@ -3348,6 +3367,14 @@ JSON.stringify({
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static bool shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+    String provider,
+    String interactionKind,
+  ) {
+    return provider == 'chatgpt' && interactionKind == 'semantic_admission';
   }
 
   @visibleForTesting
