@@ -4,7 +4,7 @@ The first Provider interaction is a classification-only conversation. It must re
 
 For CHAT and QUESTION, the classifier interaction is completed and closed before a second, fresh Provider interaction receives the original user request. The second interaction is response-only: it must return the actual answer framed by the request-correlated response markers, and the extractor removes only those markers while preserving answer content. It must not use the semantic JSON schema as the final answer format.
 
-Incremental status: this isolated classification branch is implemented in source, but TASK/PROJECT still pass through the legacy structured semantic-resolution interaction after classification. A direct PROJECT-to-project-planner route with strict project response framing remains unfinished. Local tests and live macOS E2E are required before acceptance.
+Implementation status: CHAT/QUESTION routes directly from classification to a fresh response-only interaction. PROJECT routes directly to the dedicated project-planning template in a separate interaction, and both textual answer and planning responses require request-correlated framing. TASK still uses a separate structured semantic-resolution interaction. Local tests and live macOS E2E are required before acceptance.
 
 ---
 
