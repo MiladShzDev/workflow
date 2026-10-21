@@ -1695,7 +1695,7 @@ class WebViewBridgeService {
   static String? extractChatGPTProjectPlanningFrameBody(String response) {
     final candidate = response.trim();
     final match = RegExp(
-      r'^MYAGENT_PROJECT_BEGIN_([a-f0-9]{20})\\r?\\n([\\s\\S]+?)\\r?\\nMYAGENT_PROJECT_END_([a-f0-9]{20})
+      r'^MYAGENT_PROJECT_BEGIN_([a-f0-9]{20})\r?\n([\s\S]+?)\r?\nMYAGENT_PROJECT_END_([a-f0-9]{20})
     final candidate = text.trim();
     final normalizedCandidate = candidate.toLowerCase();
     if (candidate.isEmpty ||
