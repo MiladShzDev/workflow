@@ -1,3 +1,12 @@
+## 2026-10-21 — Isolated request classification implemented; validation pending
+
+- Source changes add a first-stage classification-only Provider interaction and route CHAT/QUESTION directly to the response-only worker using the original user prompt.
+- The classification response uses request-specific semantic BEGIN/END markers and an internal minimal envelope; it does not produce operation details.
+- Regression tests were added for prompt scope and marker uniqueness.
+- Not run by the assistant: Python backend tests, formatter/linter, Flutter tests, or real macOS E2E. This is not evidence that the runtime conversation reset or response extraction works end to end.
+- Limitation in this incremental batch: TASK/PROJECT still use the existing structured semantic resolver after classification; direct PROJECT-to-project-template routing and strict project response framing remain to be implemented.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Framed semantic response rejected by Desktop validator; second fix pending validation
 
 - User reports the focused Flutter test file passed (70 tests), but live macOS E2E failed.
