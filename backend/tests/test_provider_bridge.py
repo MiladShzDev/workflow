@@ -252,6 +252,48 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertEqual(result["reason"], "provider_response_markers_missing")
         self.assertEqual(result["result"], "")
 
+    def test_response_only_path_accepts_unframed_answer_with_matching_bridge_identity(self):
+        class CorrelatedUnframedProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                self.last_interaction_kind = interaction_kind
+                return {
+                    "success": True,
+                    "provider": "mock",
+                    "request_id": request_id,
+                    "response": "This is the complete user-facing answer.",
+                }
+
+        init_registry(MockManager(CorrelatedUnframedProvider()))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                "mock", "answer this question", "request-correlated-unframed", interaction_kind="chat"
+            )
+        )
+        self.assertTrue(result["success"])
+        self.assertEqual(result["result"], "This is the complete user-facing answer.")
+        self.assertEqual(result["request_id"], "request-correlated-unframed")
+
+    def test_response_only_path_rejects_unframed_answer_with_mismatched_bridge_identity(self):
+        class MismatchedUnframedProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                self.last_interaction_kind = interaction_kind
+                return {
+                    "success": True,
+                    "provider": "mock",
+                    "request_id": "another-request",
+                    "response": "This answer belongs to another request.",
+                }
+
+        init_registry(MockManager(MismatchedUnframedProvider()))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                "mock", "answer this question", "request-correlation-mismatch", interaction_kind="chat"
+            )
+        )
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_response_markers_missing")
+        self.assertEqual(result["result"], "")
+
     def test_response_only_path_rejects_execution_kind(self):
         provider = MockProvider()
         init_registry(MockManager(provider))
