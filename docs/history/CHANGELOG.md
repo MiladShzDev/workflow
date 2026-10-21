@@ -1,3 +1,11 @@
+## 2026-10-21 — Record local SSE diagnostic test result (USER-REPORTED)
+
+- User reports `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed all 66 tests.
+- `flutter analyze` completed with 65 warning/info findings and no errors shown in the supplied output; notable warnings remain in `bridge_server.dart` (testing-only API visibility) and an unnecessary cast in `webview_bridge_service.dart`.
+- The live macOS E2E and new delta-reconstruction counters are still needed to establish whether the 78-character response extraction gap is resolved. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Add metadata-only ChatGPT SSE reconstruction diagnostics (VALIDATION PENDING)
 
 - Added privacy-safe CHAT/QUESTION diagnostics to distinguish captured string events from fragments actually eligible for reconstruction.
