@@ -164,7 +164,9 @@ class ApplicationIntentIntegrationBoundary:
             classification = None
             if callable(classifier):
                 classification = await classifier(normalized, request_id)
-                classified_kind = classification.phase25_kind
+                classified_kind = Phase25IntentResolutionBoundary.resolve(
+                    classification
+                ).kind
                 if classified_kind == Phase25IntentKind.AMBIGUOUS:
                     return ApplicationIntentIntegrationResult(
                         handled=True,
