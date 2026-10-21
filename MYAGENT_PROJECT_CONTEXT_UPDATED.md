@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic frame extraction recovery follow-up (VALIDATION REQUIRED)
+
+The semantic BEGIN-marker recovery now accepts a valid END token at the end of the extracted candidate even when SSE reconstruction has concatenated it directly to the JSON body. It validates the complete JSON object and required semantic fields before rebuilding the canonical frame; request-token correlation remains mandatory. Regression coverage uses the user-supplied token c796eb0f09252cc34448. Local Dart/Flutter validation and live macOS/backend Stage A → Stage B E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-10-21 — Semantic recovery extended to latest_sse fallback (validation pending)
 
 The latest user-run E2E still failed because the admitted candidate was extracted from `latest_sse`, not the `semantic_sse` field where the first guarded recovery had been installed. The same fail-closed recovery is now applied to the fallback, with a regression test. Source commit: `1e7f4fce76c80406947513161ecdecc19c6123d4`; test commit: `19ce751b2586eac080f481dbb93ebddd806b74fa`. Assistant has not run local validation. Phase 25.7 remains OPEN / NOT ACCEPTED until local tests and the full live macOS/backend Stage A → fresh Stage B E2E pass.
