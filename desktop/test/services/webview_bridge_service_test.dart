@@ -305,12 +305,12 @@ void main() {
     const preamble = 'provider extraction preamble: 123456789012345678';
     const staleTail = ' stale trailing fragment';
     final sse = [
-      'data: ${jsonEncode({
+      'data: \${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
-        'v': '$preamble$body$staleTail\\nMYAGENT_SEMANTIC_END_$token',
+        'v': '$preamble$body$staleTail\nMYAGENT_SEMANTIC_END_$token',
       })}',
-    ].join('\\n');
+    ].join('\n');
 
     final generic = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
     expect(generic, isNotNull);
@@ -326,7 +326,7 @@ void main() {
     );
     expect(
       recovered,
-      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
       'MYAGENT_SEMANTIC_END_$token',
     );
     expect(
