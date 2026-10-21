@@ -181,10 +181,27 @@ class ApplicationIntentIntegrationBoundary:
                         handled=False,
                         resolved_intent=classification,
                     )
+                if classified_kind == Phase25IntentKind.PROJECT:
+                    # PROJECT goes directly from classification to the dedicated
+                    # project-template interaction. Do not ask a generic semantic
+                    # graph prompt to reclassify or partially plan the same request.
+                    planning_request = self._canonical_project_plan_request_from_user_request(
+                        request_id=request_id,
+                        user_request=normalized,
+                    )
+                    provider_plan = await self._project_planner.plan(
+                        request=planning_request,
+                        user_request=normalized,
+                        request_id=request_id,
+                    )
+                    return ApplicationIntentIntegrationResult(
+                        handled=True,
+                        plan=provider_plan.plan,
+                        provider_plan=provider_plan,
+                    )
 
-            # TASK/PROJECT need their existing structured semantic details. This is
-            # a separate provider interaction; the classifier's result is never
-            # treated as an operation graph or a user-facing response.
+            # TASK needs its structured operation graph in a separate interaction.
+            # The classifier's result is never treated as executable operation data.
             resolved = await self._semantic_resolver.resolve_async(normalized, request_id)
             phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
             if classification is not None and phase25.kind != classification.phase25_kind:
@@ -372,6 +389,41 @@ class ApplicationIntentIntegrationBoundary:
                     return False
 
         return True
+
+    @staticmethod
+    def _canonical_project_plan_request_from_user_request(
+        *,
+        request_id: str,
+        user_request: str,
+    ) -> ProjectPlanRequest:
+        """Create stable planning identity from the original request without NLU graph generation."""
+        suffix = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
+        mission_id = f"mission-classified-{suffix}"
+        project_id = f"project-classified-{suffix}"
+        workspace_id = f"workspace-classified-{suffix}"
+        objective = user_request.strip()
+        if not objective:
+            raise ValueError("project request must not be empty")
+        project_name = f"Requested project {suffix[:8]}"
+        mission = Mission(
+            id=mission_id,
+            project_id=project_id,
+            title=project_name,
+            objective=objective,
+            acceptance_criteria=(objective,),
+            status=MissionStatus.ACTIVE,
+        )
+        project = Project(
+            id=project_id,
+            name=project_name,
+            workspace_id=workspace_id,
+        )
+        return ProjectPlanRequest(
+            mission=mission,
+            project=project,
+            max_parallelism=1,
+            max_tasks=64,
+        )
 
     @staticmethod
     def _canonical_project_plan_request(
