@@ -45,6 +45,58 @@ String _normalizeDisplayedResponse(String value) {
       .trim();
 }
 
+bool _containsResponseOnlyEnvelope(dynamic value) {
+  if (value is! Map) return false;
+  final kind = value['interaction_kind']?.toString();
+  if (value['status'] == 'response_completed' ||
+      kind == 'chat' ||
+      kind == 'question') {
+    return true;
+  }
+  return value.values.any(_containsResponseOnlyEnvelope);
+}
+
+String? _findResponseOnlyResult(dynamic value, {bool insideResponseOnly = false}) {
+  if (value is List) {
+    for (final item in value) {
+      final result = _findResponseOnlyResult(
+        item,
+        insideResponseOnly: insideResponseOnly,
+      );
+      if (result != null) return result;
+    }
+    return null;
+  }
+  if (value is! Map) return null;
+
+  final kind = value['interaction_kind']?.toString();
+  final isResponseOnly = insideResponseOnly ||
+      value['status'] == 'response_completed' ||
+      kind == 'chat' ||
+      kind == 'question';
+
+  if (isResponseOnly) {
+    final result = value['result'];
+    if (result is String && result.trim().isNotEmpty &&
+        !_isSemanticAdmissionPayload(result)) {
+      return result;
+    }
+  }
+
+  // API/task lifecycle versions have wrapped the same response at different
+  // depths. Traverse nested envelopes rather than silently dropping a valid
+  // provider answer when its wrapper changes.
+  for (final entry in value.entries) {
+    if (entry.key == 'result' && entry.value is String) continue;
+    final result = _findResponseOnlyResult(
+      entry.value,
+      insideResponseOnly: isResponseOnly,
+    );
+    if (result != null) return result;
+  }
+  return null;
+}
+
 class TaskExecutionViewer extends StatefulWidget {
   final Map<String, dynamic>? task;
   final Map<String, dynamic>? execution;
@@ -246,20 +298,8 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
         : nestedResponseResult != null &&
                 !_isSemanticAdmissionPayload(nestedResponseResult)
             ? nestedResponseResult
-            : null;
-    final responseInteractionKind =
-        responseData is Map ? responseData['interaction_kind'] : null;
-    final nestedResponseInteractionKind = nestedResponseData is Map
-        ? nestedResponseData['interaction_kind']
-        : null;
-    final isResponseOnlyEnvelope =
-        (taskData is Map && taskData['status'] == 'response_completed') ||
-        (responseData is Map &&
-            responseData['status'] == 'response_completed') ||
-        responseInteractionKind == 'chat' ||
-        responseInteractionKind == 'question' ||
-        nestedResponseInteractionKind == 'chat' ||
-        nestedResponseInteractionKind == 'question';
+            : _findResponseOnlyResult(taskData);
+    final isResponseOnlyEnvelope = _containsResponseOnlyEnvelope(taskData);
     // A CHAT/QUESTION task can retain semantic-admission data in the legacy
     // execution/result fields. Prefer the response-only envelope so internal
     // NLU JSON is never mistaken for the user's final answer.
