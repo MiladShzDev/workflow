@@ -1,3 +1,10 @@
+## 2026-10-22 — Allow only identity-correlated unframed response-only answers (VALIDATION PENDING)
+
+- The latest user E2E extracted 4,326 CHAT response characters from a complete terminal SSE stream, but the backend task ended `failed` with an empty result.
+- Updated `ProviderBridge.respond()` to accept a nonempty unframed answer only when the Desktop bridge envelope carries the exact active `request_id` and `provider`; uncorrelated or mismatched envelopes remain fail-closed.
+- Added regressions for matching identity acceptance and mismatched identity rejection. The existing uncorrelated unframed-response rejection remains.
+- Commits: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b` (implementation), `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64` (tests).
+- Local backend tests and live macOS E2E have not been run by the assistant; validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 ## 2026-10-22 — Add response-boundary diagnostics after repeated E2E failure (DIAGNOSTIC ONLY)
 
 - The latest macOS run confirms Stage B captured and accepted a 3,286-character CHAT answer, but the user still reports no visible answer in MYAGENT.
