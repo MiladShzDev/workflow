@@ -1,3 +1,9 @@
+## 2026-10-21 — Focused backend regression validation PASS
+
+The user reran the four focused backend suites after the project identity routing fix and reported **112 passed, 3 subtests passed, 0 failures in 0.37s**. This is user-reported local evidence for those suites only. Full backend suite, post-change Flutter/Dart validation as applicable, and real macOS E2E remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — File-backed Project routing correction (VALIDATION REQUIRED)
 
 The latest user-reported four-suite backend run reached 110 passed / 2 failed / 3 subtests passed. Both failures came from valid file-backed Project graphs being routed to existing-workspace execution before canonical project admission. The boundary now preserves Project planning when the graph has an explicit project label or consistent file-operation root, while rootless artifact tasks can still target an existing workspace. The source fix is committed on main; local retest is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
