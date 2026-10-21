@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic rejection diagnostics corrected; validation pending
+
+The metadata-only rejection diagnostics and correlated CHAT-envelope fixture were corrected in commits `453e52aa10ad020eb21ec9ff08b2f0f3c51798bb` and `2adb7e137babb804872592bb5ea2d4a0aa58c859`. No post-change Flutter tests or E2E have run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Live macOS E2E failure: semantic admission rejected
 
 The user-run E2E captured a complete ChatGPT SSE stream and found a semantic candidate, but the bridge rejected it (`network_acceptable=false`, `semantic_candidate_invalid`) and returned an empty response. No separate CHAT response interaction was observed. The bridge now emits metadata-only validator rejection reasons and has a regression test for the correlated CHAT envelope, but neither test validation nor a post-patch E2E has run. This is diagnostic work only; Phase 25.7 remains OPEN / NOT ACCEPTED.
