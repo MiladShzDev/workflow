@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic admission regression corrections (VALIDATION REQUIRED)
+
+The PROJECT route now distinguishes production's minimal classification result from compatibility interpreters that return a complete semantic graph. Complete graphs pass through canonical application-intent validation before planning; contradictory identities and unsupported operations fail closed, while bounded artifact/UI work targeting an existing workspace returns to the ordinary execution path. The provider-registry regression now tests the classification API with request-specific framing. User-reported pre-fix baseline was 101 passed / 11 failed across the four focused backend suites. Post-fix local tests are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Request-correlated fresh conversation and response framing (VALIDATION REQUIRED)
 
 The Desktop bridge now tracks pending post-classification fresh-chat resets per provider/request pair and applies them before response-only, task semantic-resolution, and project-planning stages. CHAT/QUESTION responses and PROJECT planning outputs use request-specific BEGIN/END framing, validated and stripped without rewriting the body. PROJECT routes directly from classification to the dedicated planner. Source and regression tests are committed on main, but no local tests, formatting/analyzer, or live macOS E2E were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
