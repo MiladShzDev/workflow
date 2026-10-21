@@ -1,3 +1,9 @@
+## 2026-10-21 — Reconstruct unpathed ChatGPT CHAT string deltas (VALIDATION PENDING)
+
+The latest user-reported macOS trace captured a complete terminal CHAT stream, but extraction returned only 23 characters. The SSE diagnostic counters showed string-valued event payloads with no operation/path metadata after an assistant content patch; the extractor ignored these records. CHAT/QUESTION extraction now accepts a string-valued v with absent o and p only after assistant content has started. Generic extraction remains strict. Added a regression test for ordered unpathed fragments and strict-mode isolation. Implementation commit: 6368b20a3065d6f05e6cad6f2587751084aa5c25; test commits: 76990a7c069b3fee926782cb7708a5284f903f9a, 917003dd4d519b56d6de1eff9b1a0a80c1f7e73a. Tests, formatter, analyzer, and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Fresh-conversation isolation for ChatGPT semantic admission
 
 The Desktop bridge now requests a fresh ChatGPT conversation before sending the internal semantic-admission prompt; it still resets again before the user-facing CHAT/QUESTION stage. Added focused decision coverage and updated Desktop architecture, provider contract, project context, and root project entrypoint. Triggering evidence: user-reported terminal SSE contained `model_editable_context` and assistant `code` events without a semantic contract, resulting in `semantic_payload_missing`. Source commits `faa48e3750c946834a64cbafbe0d4e1e997c82f2` and `f516bd565745bd8c972944255eaa5e6686a27c45`; test commit `0dca89c81e7b3cb83c63262d9c6beb2820cffad3`. Validation log update was blocked by the GitHub tool safety checks. Local retest remains required; Phase 25.7 remains OPEN / NOT ACCEPTED.
