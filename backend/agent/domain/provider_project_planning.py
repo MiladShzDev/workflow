@@ -9,6 +9,7 @@ here.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -272,6 +273,7 @@ class ProviderProjectPlanningAdapter:
         )
         raw = await self._request_provider(envelope)
         raw = self._unwrap_transport_result(raw, envelope.request_id)
+        raw = self._extract_marked_response(raw, envelope.request_id)
         try:
             response = self.normalize_response(raw)
         except (TypeError, ValueError) as first_error:
@@ -289,6 +291,7 @@ class ProviderProjectPlanningAdapter:
                     correction_feedback=_safe_correction_feedback(first_error),
                 )
                 raw = self._unwrap_transport_result(raw, envelope.request_id)
+                raw = self._extract_marked_response(raw, envelope.request_id)
             except Exception as correction_error:
                 logger.error(
                     "provider_planning_correction_request_failed error_type=%s",
@@ -375,6 +378,36 @@ class ProviderProjectPlanningAdapter:
         )
 
     @staticmethod
+    def _response_markers(request_id: str) -> tuple[str, str]:
+        token = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:20]
+        return (
+            f"MYAGENT_PROJECT_BEGIN_{token}",
+            f"MYAGENT_PROJECT_END_{token}",
+        )
+
+    @classmethod
+    def _extract_marked_response(cls, raw: Any, request_id: str) -> Any:
+        """Require request-correlated framing on textual Provider planning responses."""
+        if isinstance(raw, dict) and "response" in raw:
+            if raw.get("success") is not True:
+                raise ValueError("provider planning response envelope unsuccessful")
+            raw = raw.get("response")
+        # Structured test transports may return a pre-parsed object. Real Provider
+        # text responses must carry exact request-specific framing.
+        if isinstance(raw, dict):
+            return raw
+        if not isinstance(raw, str):
+            raise ValueError("provider planning response has unsupported type")
+        begin_marker, end_marker = cls._response_markers(request_id)
+        lines = raw.strip().splitlines()
+        if len(lines) < 3 or lines[0].strip() != begin_marker or lines[-1].strip() != end_marker:
+            raise ValueError("provider planning response markers missing or mismatched")
+        payload = "\n".join(lines[1:-1]).strip()
+        if not payload:
+            raise ValueError("provider planning response body is empty")
+        return payload
+
+    @staticmethod
     def _build_prompt(
         envelope: ProviderProjectPlanningRequest,
         *,
@@ -382,10 +415,14 @@ class ProviderProjectPlanningAdapter:
     ) -> str:
         request = envelope.request
         payload = {
-                "system": "MYAGENT generic Project planner. The entire prompt is delivered as a user message, so follow this instruction explicitly: return ONLY one valid RFC 8259 JSON object matching required_shape. Do not return Markdown, code fences, DIL, prose, explanations, headings, or any text outside the JSON object. Copy schema_version, request_id, mission_id, project_id, and workspace_id exactly from this request. Use concrete values instead of the descriptive placeholders in required_shape. Keep every phase, batch, task, documentation_intent, routing_requirement, and output_contract reference internally consistent. This is planning only: never claim to have executed actions or created/read files.",
-                "output_format": "JSON_OBJECT_ONLY: no markdown fences, no commentary, no DIL, no prefix or suffix text.",
+                "system": "MYAGENT generic Project planner. This is the second, dedicated Project-planning conversation after request classification. The entire prompt is delivered as a user message. Return exactly three parts on separate lines: the exact begin marker, one valid RFC 8259 JSON object matching required_shape, and the exact end marker. No Markdown fences, DIL, prose, explanations, headings, or other text. Copy schema_version, request_id, mission_id, project_id, and workspace_id exactly from this request. Use concrete values instead of descriptive placeholders. Keep every phase, batch, task, documentation_intent, routing_requirement, and output_contract reference internally consistent. This is planning only: never claim to have executed actions or created/read files.",
+                "output_format": "FRAMED_JSON_OBJECT_ONLY: begin marker line, one JSON object, end marker line; no other content.",
                 "schema_version": SUPPORTED_PROVIDER_PLANNING_VERSION,
                 "request_id": envelope.request_id,
+                "response_markers": {
+                    "begin": ProviderProjectPlanningAdapter._response_markers(envelope.request_id)[0],
+                    "end": ProviderProjectPlanningAdapter._response_markers(envelope.request_id)[1],
+                },
                 "user_request": envelope.user_request,
                 "mission_id": request.mission.id,
                 "project_id": request.project.id,
@@ -485,7 +522,8 @@ class ProviderProjectPlanningAdapter:
                 "instruction": (
                     "This is one bounded repair attempt. Return a fresh complete response: "
                     "JSON object matching required_shape, with schema_version as "
-                    "the string \"1\" and every required field. No Markdown, "
+                    "the string \"1\" and every required field, enclosed by the exact "
+                    "response begin/end marker lines supplied in the prompt. No Markdown, "
                     "commentary, or execution claims."
                 ),
             }
