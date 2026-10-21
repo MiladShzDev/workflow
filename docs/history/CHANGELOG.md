@@ -1,3 +1,14 @@
+## 2026-10-21 — Guarded recovery for missing semantic BEGIN frame (VALIDATION PENDING)
+
+- Added a narrow Desktop SSE recovery for the observed complete semantic JSON candidate that retained a valid request-framed END marker but lost its leading BEGIN marker.
+- Recovery only adds the missing framing line when the body is a parseable, non-template classification object with `intent_class` and `operations`; it preserves the END token and JSON body exactly. Missing/invalid END, malformed JSON, and already-framed candidates are not rewritten.
+- Added regression tests for the recovered frame, invalid END, malformed JSON, already-framed input, and end-to-end probe-payload extraction.
+- Backend request-ID correlation remains mandatory; this does not bypass admission or begin the Stage-B response-only Provider interaction by itself.
+- Implementation commits: `f9359aec5001f548438d318274f5a2664af035d8`, `f769ea10f69606e12b5cd4245aa3a64d598d4748`, `a5cb2ed7a584ed6a3f048e77ab6f9052d51c51c0`, `de0c9a7cb7711d9eee33d5e1c0b81406982d8d97`, `b35a66f28d8bababe7cbde2487728ab16de1e93e`.
+- Validation has not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Record second live semantic-admission E2E failure
 
 - Recorded the latest user-run macOS/backend trace: SSE capture is complete and a semantic candidate is extracted, but it lacks the request-specific BEGIN marker while retaining the END marker.
