@@ -1,3 +1,17 @@
+## 2026-10-21 — Add privacy-safe SSE reconstruction diagnostics (NOT LOCALLY VALIDATED)
+
+**Purpose:** The user-provided trace reports a terminal 15,496-character ChatGPT SSE stream but only 78 extracted characters. The exact raw payload was not provided, so exact replay is not currently possible.
+
+**Change:** Added metadata-only diagnostic `inspectChatGPTChatDeltaReconstruction`, emitted for CHAT/QUESTION captures. It reports data-line count, standalone string-event count, how many string fragments arrived after an assistant content patch, assistant content patch count, nested patch-batch count, terminal patch-batch count, whether a content patch was observed, and reconstructed character count. It does not log fragment contents. Added a focused test for these counters and corrected the diagnostic's SSE line splitting.
+
+**Expected next evidence from macOS:** Compare `string_event_count`, `string_fragments_eligible_after_content_patch`, `assistant_content_patch_seen`, and `reconstructed_chars` with the existing capture and response-boundary diagnostics. If eligible string fragments are present but reconstruction remains 78 characters, investigate the exact parser/stream mismatch next. If they are not eligible, investigate event order/path recognition. This is diagnostic instrumentation, not a claim that the 78-character bug is fixed.
+
+**Commands run by assistant:** None. Local Flutter test/format/analyze and macOS E2E have not been run. GitHub Actions, if any, is not a substitute for required local validation.
+
+**Status:** Instrumentation committed; awaiting local macOS evidence. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — ChatGPT response lifecycle gate (IMPLEMENTED; NOT LOCALLY VALIDATED)
 
 **Scope:** ChatGPT WebView CHAT/QUESTION completion lifecycle and mixed SSE delta regression coverage.
