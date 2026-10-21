@@ -1,3 +1,14 @@
+## 2026-10-21 — Guarded semantic BEGIN frame recovery (IMPLEMENTED; VALIDATION PENDING)
+
+- Source review of the user-provided E2E established that capture completed and the extracted semantic candidate retained an END marker while lacking the leading BEGIN marker; the backend therefore rejected admission before Stage B.
+- Desktop recovery now restores only the missing leading frame line when the body is complete valid classification JSON and the END marker has the expected syntax. It does not rewrite body text or the END token. The backend must still correlate that token against the outer request ID. Missing END, invalid JSON, template JSON, and already-framed responses fail closed in the recovery helper.
+- Added regression tests covering the recovery helper and the SSE probe-payload path. The test changes are committed but have not been executed locally by the assistant.
+- Commands run by assistant: none. Do not interpret source commits as a test pass.
+- Required local validation from `desktop/`: `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`; `flutter test test/services/webview_bridge_service_test.dart`; `flutter analyze`; then rerun the full Flutter suite and real macOS/backend E2E. Confirm the second fresh Provider conversation is created and only the response-only answer is rendered to the user.
+- Status: implementation committed; validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Repeated live macOS E2E fails at semantic frame admission (FAIL)
 
 - Evidence: user-run macOS app + local FastAPI backend trace for request `10269ea4-b927-458a-95b5-01df0a24ff36`.
