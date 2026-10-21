@@ -251,6 +251,30 @@ void main() {
     );
   });
 
+  test('semantic candidate shape diagnostics expose structure only', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body = '{"intent_class":"CHAT","operations":[]}';
+    final candidate = 'provider-wrapper:$body MYAGENT_SEMANTIC_END_$token';
+    final diagnostics = jsonDecode(
+      WebViewBridgeService.inspectChatGPTSemanticCandidateShape(candidate),
+    ) as Map<String, dynamic>;
+
+    expect(diagnostics['prefix_class'], 'other');
+    expect(diagnostics['first_object_offset'], greaterThan(0));
+    expect(diagnostics['chars_before_first_object'], greaterThan(0));
+    expect(diagnostics['end_marker_present'], isTrue);
+    expect(diagnostics['end_marker_terminal_valid'], isTrue);
+    expect(diagnostics['candidate_chars'], candidate.length);
+    expect(
+      WebViewBridgeService.inspectChatGPTSemanticCandidateShape(candidate),
+      isNot(contains(token)),
+    );
+    expect(
+      WebViewBridgeService.inspectChatGPTSemanticCandidateShape(candidate),
+      isNot(contains(body)),
+    );
+  });
+
   test('semantic admission restores only a missing leading frame marker', () {
     const token = '8b15fb6266197a4da6bc';
     const body =
