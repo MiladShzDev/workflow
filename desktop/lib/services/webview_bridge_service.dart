@@ -172,7 +172,8 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
-    if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+    try {
+      if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
       provider,
       interactionKind,
     )) {
@@ -185,7 +186,6 @@ class WebViewBridgeService {
           'BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId '
           'stage=semantic_admission',
         );
-        _finishRequest(requestId);
         return _failure(provider, requestId, 'fresh_conversation_unavailable');
       }
       _chatGPTNeedsFreshConversation.add(provider);
@@ -200,7 +200,6 @@ class WebViewBridgeService {
       'kind=$interactionKind prompt_chars=${prompt.length}',
     );
 
-    try {
       // Do not let the internal semantic turn contaminate the next visible answer.
       if (provider == 'chatgpt' &&
           (interactionKind == 'chat' || interactionKind == 'question') &&
