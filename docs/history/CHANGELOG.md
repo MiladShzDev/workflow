@@ -1,3 +1,10 @@
+## 2026-10-21 — Preserve semantic response markers through the Desktop bridge
+
+- Fixed the `semantic_admission` bridge path to preserve the complete provider response instead of returning only the extracted JSON object. This retains request-specific BEGIN/END markers for backend request-correlation validation.
+- Added a regression test for exact marker and payload preservation across the bridge boundary.
+- Commits: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`, `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`.
+- Local Flutter tests/formatting and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Semantic response framing
 
 Added request-specific begin/end markers to semantic-admission prompts. Backend validates and strips the matching markers before JSON canonicalization; missing or mismatched markers fail closed. Regression tests added. Local tests and live macOS E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED.
