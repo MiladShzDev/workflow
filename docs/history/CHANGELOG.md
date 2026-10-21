@@ -1,3 +1,9 @@
+## 2026-10-21 — Verify ChatGPT reset state before semantic admission (VALIDATION PENDING)
+
+The user's latest macOS E2E still fails at semantic_admission: six valid JSON SSE events are terminal, but no semantic contract candidate is extracted and the backend rejects semantic_payload_missing. The existing reset logged success after a New Chat click and composer detection only; it did not prove the old conversation had been left. The bridge now checks conversation identity and visible message count after clicking New Chat, polls briefly, logs metadata-only evidence, and fails closed if reset cannot be verified. Implementation: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This is a lifecycle verification correction, not proof that the semantic payload issue is resolved. Local rerun and live macOS E2E pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Reconstruct unpathed ChatGPT CHAT string deltas (VALIDATION PENDING)
 
 The latest user-reported macOS trace captured a complete terminal CHAT stream, but extraction returned only 23 characters. The SSE diagnostic counters showed string-valued event payloads with no operation/path metadata after an assistant content patch; the extractor ignored these records. CHAT/QUESTION extraction now accepts a string-valued v with absent o and p only after assistant content has started. Generic extraction remains strict. Added a regression test for ordered unpathed fragments and strict-mode isolation. Implementation commit: 6368b20a3065d6f05e6cad6f2587751084aa5c25; test commits: 76990a7c069b3fee926782cb7708a5284f903f9a, 917003dd4d519b56d6de1eff9b1a0a80c1f7e73a. Tests, formatter, analyzer, and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
