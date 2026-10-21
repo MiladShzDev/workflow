@@ -2835,3 +2835,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - This is a defensive admission-boundary check. It does **not** establish that the reported 429-byte response is now fixed: the existing `networkResponseAcceptable` flag is computed earlier by the same validator, so the observed runtime path may never enter recovery. The next diagnostic must compare the exact extractor output with the framed payload contract and backend boundary parser.
 - No Dart formatter, Flutter test/analyzer, or live macOS Stage A → Stage B E2E was run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+
+## 2026-10-21 — Semantic frame boundary diagnostics (IMPLEMENTED; VALIDATION REQUIRED)
+
+- Traced the 429-byte boundary payload through the desktop bridge and backend semantic interpreter. The semantic transport is intentionally framed as `MYAGENT_SEMANTIC_BEGIN_<token>`, JSON body, and `MYAGENT_SEMANTIC_END_<token>`; therefore parsing the *entire framed string* with `jsonDecode/json.loads` is expected to fail. That diagnostic alone was not evidence that the semantic JSON body was invalid.
+- Updated desktop and backend boundary diagnostics to report frame validity and inner-body JSON/required-field presence separately, without logging response content. The backend additionally correlates the markers to the request ID.
+- Added backend unit tests for a valid framed semantic response and a frame belonging to a different request ID.
+- This corrects the diagnostic ambiguity; it does **not** prove Stage A → Stage B succeeded or fix a demonstrated semantic execution failure. The new tests were not run in a local checkout by the assistant, and no live macOS E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED.
