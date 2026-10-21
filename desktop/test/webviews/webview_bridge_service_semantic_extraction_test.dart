@@ -735,6 +735,40 @@ void main() {
     expect(diagnostic, isNot(contains('second fragment')));
   });
 
+  test('CHAT extraction accepts unpathed v string deltas after content starts', () {
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/text',
+        'o': 'append',
+        'v': 'first ',
+      }),
+      'data: ' + jsonEncode({'v': 'second '}),
+      'data: ' + jsonEncode({'v': 'third'}),
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'replace',
+        'v': [
+          {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
+          {'p': '/message/end_turn', 'o': 'replace', 'v': true},
+        ],
+      }),
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        {'latest_sse': sse},
+        interactionKind: 'chat',
+      ),
+      'first second third',
+    );
+    // The generic extractor must not accept unpathed string values.
+    expect(
+      WebViewBridgeService.extractChatGPTResponseFromSse(sse),
+      'first',
+    );
+  });
+
   test('CHAT extraction keeps serialized deltas after a valid JSON prefix', () {
     final sse = [
       'data: ' + jsonEncode({
