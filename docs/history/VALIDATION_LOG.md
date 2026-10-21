@@ -1,3 +1,24 @@
+## 2026-10-21 — ChatGPT response lifecycle gate (IMPLEMENTED; NOT LOCALLY VALIDATED)
+
+**Scope:** ChatGPT WebView CHAT/QUESTION completion lifecycle and mixed SSE delta regression coverage.
+
+**Evidence used:** User-provided macOS diagnostics report `capture_chars=15496`, `capture_complete=true`, `terminal_marker_seen=true`, 27 valid JSON data lines, and `extractor_response_chars=78`. The same trace reports standalone serialized string events between content patch events. This evidence is user-provided; the assistant did not replay the raw SSE because the raw payload was not supplied.
+
+**Changes:** The bridge now defers CHAT/QUESTION candidate evaluation until the correlated capture is available and terminal. Added tests for this gate and a synthetic mixed-delta/nested-terminal-patch shape. Added ADR-051 and updated Desktop/provider contract docs.
+
+**Commands run by assistant:** None. The current environment does not provide a checked-out repository with the Flutter SDK for local execution. No test, formatter, analyzer, or E2E PASS is claimed.
+
+**Required local validation:**
+- From `desktop/`: `dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+- From `desktop/`: `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+- From `desktop/`: `flutter analyze`
+- Repeat real macOS E2E with the same prompt; verify the extracted final answer includes all expected content and no orphan image prompt is accepted.
+- If extraction still returns only 78 characters, capture a privacy-reviewed raw SSE fixture or a minimal event-value fixture preserving order and exact event envelopes, then reproduce before changing the parser again.
+
+**Status:** IMPLEMENTED IN SOURCE; VALIDATION REQUIRED. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-20 — CHAT SSE serialized-delta truncation fix (LOCAL VALIDATION REQUIRED)
 
 The latest user-provided macOS trace shows the CHAT SSE capture ends, but the extractor returns only 59 characters and the response-only bridge correctly rejects it. Repository inspection identified a concrete extraction defect: serialized string deltas were appended only while the accumulated buffer was an incomplete JSON object. Once an intermediate prefix became parseable JSON, later CHAT/QUESTION string deltas were ignored; the subsequent 57-character content patch left a 59-character result. CHAT/QUESTION extraction now has an explicit opt-in to continue collecting serialized deltas after the first assistant content patch. Planning/execution keep the prior strict JSON-fragment policy. Added a regression test for a stream whose prefix becomes valid JSON before later answer fragments arrive. Commits: `70b3fb017bc4e7ec571d2611230ed84abbf3a71c`, `50ef04b2f1afd4328790342fad33ce7dc0962aeb`, `5180e31c78ef6da9f7ad46ef6acfd2b1f7c18157`, `a9f167623e82f449c574c4d57627ad935401b3c9`, `3df54a35cade917df2726e49c12e5cbc5270df42`. The assistant cannot run Flutter locally here; formatter, focused tests, broader tests, and real macOS E2E remain REQUIRED. Phase 25.7 remains OPEN / NOT ACCEPTED.
