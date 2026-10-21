@@ -1,3 +1,9 @@
+## 2026-10-22 — Bounded generic classification retry for ambiguous requests
+
+- When the first classification and structured semantic pass both remain ambiguous, make one bounded provider-backed classification retry.
+- Admit only high-confidence, evidence-bearing CHAT/QUESTION results to the response-only path. No topic heuristics, confidence-threshold changes, or operation authorization are introduced. Continued ambiguity remains rejected.
+- Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Remove topic-specific semantic-admission fallback (validation pending)
 
 Commit: `bbb0487078713f184e4ad954c8c7d7601fb54d2f`.

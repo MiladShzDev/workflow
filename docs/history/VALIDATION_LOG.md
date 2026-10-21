@@ -1,3 +1,9 @@
+## 2026-10-22 — Bounded generic retry after persistent semantic ambiguity (IMPLEMENTED; VALIDATION PENDING)
+
+- Runtime change: after both initial classification and structured semantic resolution remain AMBIGUOUS, the admission boundary performs one additional provider-backed classification using the same request text.
+- Only a canonical, evidence-bearing CHAT or QUESTION classification meeting the existing confidence threshold may enter the response-only path. The retry cannot authorize TASK/PROJECT execution, produce operations, or lower the confidence threshold. If it remains ambiguous, admission still fails closed.
+- Added regressions for a successful generic retry and persistent ambiguity rejection. These are source changes; tests and live macOS E2E have not yet been run for this commit. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Generic re-resolution for ambiguous first-stage classification (IMPLEMENTED; VALIDATION PENDING)
 
 - Implementation commit: `bbb0487078713f184e4ad954c8c7d7601fb54d2f`.

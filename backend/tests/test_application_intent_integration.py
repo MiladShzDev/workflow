@@ -84,6 +84,88 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
                 self.assertEqual(result.resolved_intent.operations, ())
                 self.assertIsNone(result.execution_intent)
 
+    def test_persistently_ambiguous_semantics_get_one_generic_response_classification_retry(self) -> None:
+        class FakeResolver:
+            def __init__(self):
+                self.classification_calls = 0
+
+            async def classify_async(self, text, request_id):
+                self.classification_calls += 1
+                if self.classification_calls == 1:
+                    return NaturalLanguageIntent(
+                        kind="ambiguous",
+                        language="unknown",
+                        confidence=0.2,
+                        parameters={},
+                        phase25_kind="AMBIGUOUS",
+                        evidence=("Initial classifier abstained.",),
+                    )
+                return NaturalLanguageIntent(
+                    kind="question",
+                    language="en",
+                    confidence=0.95,
+                    parameters={},
+                    phase25_kind="QUESTION",
+                    evidence=("The request asks for information.",),
+                )
+
+            async def resolve_async(self, text, request_id):
+                return NaturalLanguageIntent(
+                    kind="ambiguous",
+                    language="unknown",
+                    confidence=0.1,
+                    parameters={},
+                    phase25_kind="AMBIGUOUS",
+                    evidence=("The structured semantic pass remained uncertain.",),
+                )
+
+        resolver = FakeResolver()
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=resolver)
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-generic-classification-retry",
+                task="What is an electric vehicle?",
+            )
+        )
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "QUESTION")
+        self.assertEqual(result.resolved_intent.operations, ())
+        self.assertEqual(resolver.classification_calls, 2)
+        self.assertIsNone(result.execution_intent)
+
+    def test_persistently_ambiguous_retry_fails_closed(self) -> None:
+        class FakeResolver:
+            async def classify_async(self, text, request_id):
+                return NaturalLanguageIntent(
+                    kind="ambiguous",
+                    language="unknown",
+                    confidence=0.2,
+                    parameters={},
+                    phase25_kind="AMBIGUOUS",
+                    evidence=("Classification remains uncertain.",),
+                )
+
+            async def resolve_async(self, text, request_id):
+                return NaturalLanguageIntent(
+                    kind="ambiguous",
+                    language="unknown",
+                    confidence=0.2,
+                    parameters={},
+                    phase25_kind="AMBIGUOUS",
+                    evidence=("Semantic resolution remains uncertain.",),
+                )
+
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-generic-retry-still-ambiguous",
+                task="Do the thing.",
+            )
+        )
+        self.assertTrue(result.handled)
+        self.assertEqual(result.kind, IntelligenceDecisionKind.REJECT.value)
+        self.assertIn("ambiguous", result.decision.reason.lower())
+
     def test_low_confidence_classification_is_rechecked_without_topic_heuristics(self) -> None:
         class FakeResolver:
             async def classify_async(self, text, request_id):

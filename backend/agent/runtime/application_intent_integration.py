@@ -294,6 +294,40 @@ class ApplicationIntentIntegrationBoundary:
             )
 
         if phase25.kind == Phase25IntentKind.AMBIGUOUS:
+            # One bounded, provider-backed classification retry handles transient
+            # classifier uncertainty without guessing from topic or wording. Only a
+            # high-confidence CHAT/QUESTION result may enter the response-only path;
+            # TASK/PROJECT still require their normal semantic contracts.
+            if callable(classifier):
+                try:
+                    retry_classification = await classifier(normalized, request_id)
+                    retry_resolution = Phase25IntentResolutionBoundary.resolve(
+                        retry_classification
+                    )
+                except (ValueError, RuntimeError, ProviderRequiredError) as exc:
+                    _logger.info(
+                        "SEMANTIC_ADMISSION_RETRY_UNAVAILABLE request_id=%s exception_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                else:
+                    _logger.info(
+                        "SEMANTIC_ADMISSION_RETRY_RESULT request_id=%s kind=%s confidence=%.3f evidence_count=%s",
+                        request_id,
+                        retry_resolution.kind,
+                        retry_resolution.confidence,
+                        len(retry_resolution.evidence),
+                    )
+                    if retry_resolution.kind in {
+                        Phase25IntentKind.CHAT,
+                        Phase25IntentKind.QUESTION,
+                    }:
+                        # Classification carries no operation graph, so it can only
+                        # authorize the isolated text-response path.
+                        return ApplicationIntentIntegrationResult(
+                            handled=False,
+                            resolved_intent=retry_classification,
+                        )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
