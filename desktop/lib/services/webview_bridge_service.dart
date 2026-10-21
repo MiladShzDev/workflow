@@ -1563,24 +1563,30 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
     final candidate = response.trim();
-    String? rejectionReason;
     final hasBeginMarker = candidate.contains('MYAGENT_SEMANTIC_BEGIN_');
     final hasEndMarker = candidate.contains('MYAGENT_SEMANTIC_END_');
-    if (candidate.isEmpty || !_containsUserVisibleAnswerText(candidate)) {
-      rejectionReason = 'no_visible_text';
+    String? rejectionReason;
+
+    if (candidate.isEmpty) {
+      rejectionReason = 'empty_candidate';
     } else if (_looksLikeInternalPromptEcho(candidate)) {
       rejectionReason = 'internal_prompt_echo';
     } else if (_looksLikeTransientProviderState(candidate)) {
       rejectionReason = 'transient_provider_state';
     }
 
-    // Production semantic admission transports the complete provider response
-    // so the backend can correlate the request-specific framing. Validate the
-    // JSON body inside that frame here without stripping the frame from the
-    // response that is forwarded to the backend.
-    final lines = candidate.split('\n').map((line) => line.endsWith('\r')
-        ? line.substring(0, line.length - 1)
-        : line).toList();
+    // Semantic admission is an internal JSON contract, not a user-visible
+    // answer. Do not run it through the generic visible-text predicate,
+    // which correctly rejects JSON-only/internal envelopes. Preserve the
+    // original frame for the backend's request-token correlation check.
+    final lines = candidate
+        .split('\\n')
+        .map(
+          (line) => line.endsWith('\\r')
+              ? line.substring(0, line.length - 1)
+              : line,
+        )
+        .toList();
     final begin = lines.isNotEmpty
         ? RegExp(r'^MYAGENT_SEMANTIC_BEGIN_([a-f0-9]{20})$')
             .firstMatch(lines.first)
@@ -1590,14 +1596,20 @@ class WebViewBridgeService {
             .firstMatch(lines.last)
         : null;
     String jsonCandidate = candidate;
+
     if (rejectionReason == null && (hasBeginMarker || hasEndMarker)) {
       if (begin == null || end == null || lines.length < 3) {
         rejectionReason = 'semantic_frame_malformed';
       } else if (begin.group(1) != end.group(1)) {
         rejectionReason = 'semantic_marker_token_mismatch';
       } else {
-        jsonCandidate = lines.sublist(1, lines.length - 1).join('\n').trim();
+        jsonCandidate = lines.sublist(1, lines.length - 1).join('\\n').trim();
+        if (jsonCandidate.isEmpty) {
+          rejectionReason = 'semantic_json_empty';
+        }
       }
+    } else if (rejectionReason == null) {
+      rejectionReason = 'semantic_frame_missing';
     }
 
     dynamic decoded;
