@@ -164,6 +164,32 @@ class ApplicationIntentIntegrationBoundary:
             classification = None
             if callable(classifier):
                 classification = await classifier(normalized, request_id)
+                # Some provider models still label a clear Persian recipe/content
+                # request AMBIGUOUS when it asks for several presentation formats
+                # (especially an accompanying image). Keep this narrow, response-only
+                # rescue before the admission threshold: it cannot authorize actions.
+                if (
+                    isinstance(classification, NaturalLanguageIntent)
+                    and classification.phase25_kind == Phase25IntentKind.AMBIGUOUS
+                    and self._is_clear_persian_content_request(normalized)
+                ):
+                    classification = NaturalLanguageIntent(
+                        kind="chat",
+                        language="fa",
+                        confidence=0.99,
+                        parameters={},
+                        operations=(),
+                        goal="direct answer in chat",
+                        entities={},
+                        requirements=(),
+                        constraints={},
+                        phase25_kind=Phase25IntentKind.CHAT,
+                        evidence=("The Persian request explicitly asks for a recipe/content answer in chat.",),
+                    )
+                    _logger.warning(
+                        "SEMANTIC_ADMISSION_DIRECT_CONTENT_FALLBACK request_id=%s kind=CHAT",
+                        request_id,
+                    )
                 resolution = Phase25IntentResolutionBoundary.resolve(classification)
                 classified_kind = resolution.kind
                 _logger.info(
@@ -352,6 +378,20 @@ class ApplicationIntentIntegrationBoundary:
             plan=provider_plan.plan,
             provider_plan=provider_plan,
         )
+
+    @staticmethod
+    def _is_clear_persian_content_request(text: str) -> bool:
+        """Recognize an explicit Persian recipe/content request for response-only routing."""
+        normalized = " ".join(text.split())
+        has_recipe_or_content = any(
+            phrase in normalized
+            for phrase in ("طرز تهیه", "دستور پخت", "متن", "شعر", "داستان")
+        )
+        asks_for_answer = any(
+            phrase in normalized
+            for phrase in ("ارائه کن", "ارائه بده", "بنویس", "بده", "تهیه کن")
+        )
+        return has_recipe_or_content and asks_for_answer
 
     @staticmethod
     def _local_execution_intent(intent) -> StructuredIntent | None:
