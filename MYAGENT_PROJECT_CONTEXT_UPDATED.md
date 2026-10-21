@@ -1,3 +1,7 @@
+## 2026-10-22 — Low-confidence CHAT fallback correction
+
+Follow-up inspection found the Persian response-only fallback was evaluated before confidence projection. A raw CHAT label with confidence below the threshold becomes AMBIGUOUS only inside `Phase25IntentResolutionBoundary.resolve`, too late for the old fallback condition. The fallback now checks the projected kind and has a regression test for low-confidence CHAT. This path is response-only with no operations. Commits: `56b4d39722ba6d9d18c6a8cd142cb1b4875c77d4`, `daf4c7656ab8bf94450c461cdf2b74f13b274921`, `79c2325890b5b5e371c091f08efef4776dfd63be`.
+
 ## 2026-10-22 — Persian recipe classification abstention fallback (validation pending)
 
 Latest user-provided API response for request `acdc175c-6394-4837-b1e8-5ba4d8d9b356` failed at admission with `Natural-language intent is ambiguous or below the admission confidence threshold.` The user had already shown Flutter receiving and accepting the semantic frame; this backend rejection is the next concrete blocker.
