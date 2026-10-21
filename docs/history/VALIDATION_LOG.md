@@ -1,3 +1,11 @@
+## 2026-10-21 — Full backend suite exposes visibility-evidence replay status bug (FIX COMMITTED; RETEST REQUIRED)
+
+- User-run local command: `python -m pytest -q` from `backend/`.
+- **User-reported result: 1 failed, 1694 passed, 4 skipped, 99 subtests passed in 7.21s.**
+- Failure: `tests/test_workspace_visibility_verifier.py::test_visibility_evidence_cannot_be_reused_after_verification_completes`. The first evidence submission verified successfully, but a duplicate submission after `verify()` cleaned up pending state returned `not_pending/no_pending_verification` rather than `already_complete/evidence_already_consumed`.
+- Source fix on `main`: commit `5e9ade92d02d9f225829e78431b3e6927e3ff174`. The verifier now retains bounded (maximum 1024 request IDs) completed-token tombstones and recognizes replay of the consumed token after pending state cleanup. A new verification reusing the same request ID clears its old tombstone.
+- **Post-fix local tests have not yet run.** Run the targeted test and then the full backend suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Semantic admission regression suite PASS
 
 - User-run local command: `python -m pytest tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py tests/test_provider_bridge.py tests/test_provider_project_planning.py -q`.
