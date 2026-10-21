@@ -1,3 +1,9 @@
+## 2026-10-22 — Preserve text answer when generated media is quota-limited
+
+- User E2E evidence confirms semantic admission now passes and Stage B starts, but the provider returns only an image-generation Free-plan limit message instead of the requested recipe.
+- Response-only provider prompt now prioritizes complete textual content and requires a concise media-unavailable note rather than allowing media quota errors to replace the answer.
+- Added prompt-contract assertions. Local tests and repeated live E2E have not yet run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Correct confidence-projection ordering in Persian content fallback
 
 - The response-only fallback now handles both raw AMBIGUOUS classifications and CHAT classifications that become AMBIGUOUS after the confidence threshold is applied.
