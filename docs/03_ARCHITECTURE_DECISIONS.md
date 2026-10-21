@@ -1,3 +1,29 @@
+## ADR-051 — Terminal-gated ChatGPT response publication
+
+**Date:** 2026-10-21  
+**Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
+
+### Decision
+For ChatGPT `CHAT` and `QUESTION` interactions, a non-empty DOM/body snapshot is not sufficient evidence that the answer is final. The bridge must wait until the correlated network capture is available and carries a provider terminal signal before evaluating network text or DOM fallback for publication.
+
+### Context
+A user-provided macOS trace reported a complete SSE capture and terminal marker but only a 78-character extracted response, while intermediate serialized string deltas were present in the event diagnostics. Separately, the observer could sample stable DOM text while the provider was still thinking or handling tools.
+
+### Rationale
+Provider UIs may render intermediate text, tool-related text, and media-generation prompts before the final answer. DOM stability is not equivalent to provider completion. The request-correlated terminal SSE signal is the available completion boundary for this ChatGPT integration.
+
+### Consequences
+- CHAT/QUESTION candidate selection is deferred until the correlated capture is available and terminal.
+- Stable DOM/body text cannot bypass that gate.
+- SSE reconstruction still requires its own regression coverage; terminal gating does not by itself prove the extracted content is complete.
+- Other providers and execution/planning paths retain their existing completion contracts.
+- No user prompt markers are injected: such markers are not a reliable provider terminal signal and could leak into visible output.
+
+### Validation
+Source/test changes were committed, but local Flutter tests, formatter/analyzer, and live macOS E2E have not been run by the assistant. ADR remains pending validation; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 **Date:** 2026-10-19  
 **Status:** IMPLEMENTED IN SOURCE; VALIDATION PENDING
 
