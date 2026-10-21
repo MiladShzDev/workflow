@@ -1,3 +1,12 @@
+## 2026-10-21 — User-supplied semantic frame reproduction (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+- Source review found restoreMissingChatGPTSemanticBeginMarker only accepted an END marker when it occupied the final line exactly. That was stricter than the extraction boundary requires and could fail when SSE reconstruction joins the END token directly to the JSON closing brace.
+- Updated recovery to match a valid 20-hex END token at the end of the candidate, validate the preceding JSON object and required semantic fields, and reconstruct the canonical BEGIN/body/END frame. It still rejects malformed JSON, missing END, existing BEGIN, templates, and invalid token syntax; backend request correlation remains required.
+- Added a regression using the user's exact token c796eb0f09252cc34448 and classification shape, plus the END-concatenated extraction case.
+- Code/test source edits were committed to main by the GitHub contents API. Validation commands have NOT been run in the assistant environment.
+- Required local validation from desktop/: dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart; flutter test test/services/webview_bridge_service_test.dart; then repeat live macOS/backend E2E and verify Stage B starts and the requested user-facing answer is displayed.
+- Status: implementation committed; local tests and live E2E pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Live macOS E2E still fails after latest_sse recovery (USER-REPORTED FAIL)
 
 - User-provided runtime trace for request `ccdd31e8-ccf6-4c51-8ec8-73f671377057`: capture completed (`capture_complete=true`, `terminal_marker_seen=true`, 24 valid JSON data lines, `semantic_contract_candidate_found=true`, not at capture limit).
