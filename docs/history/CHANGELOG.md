@@ -1,3 +1,10 @@
+## 2026-10-22 — Fix root-level live Task API response envelope (IMPLEMENTED; E2E PENDING)
+
+- New macOS log for request `53a1dcc1-64ef-4886-96cd-d890df3a07c3` showed a complete 13,389-character Provider CHAT answer accepted by the bridge, but no answer in MYAGENT. The viewer only inspected `source['data']`, while the live `GET /api/v1/task/{id}` contract returns request lifecycle fields and stored `response` at the root. This meant the viewer never examined the actual response object.
+- `TaskExecutionViewer` now uses `source['data']` when present, otherwise the root request object. The regression fixture now mirrors the live API's root-level request `response` containing the stored ExecutionEngine response envelope.
+- Implementation commit: `6520422923f57fb65d855cab5105df47fd2289cf`; regression test commit: `84754244673838a3368e3387c5ce8e4effce8e51`.
+- Assistant did not run Flutter tests, formatter, analyzer, or real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation.
+
 ## 2026-10-21 — Desktop response-only result envelope fallback (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Fixed `TaskExecutionViewer` to discover the final non-semantic `result` within nested task lifecycle envelopes when a `response_completed` or `chat`/`question` marker appears at an ancestor level. The existing fail-closed semantic-envelope guard remains in place.
