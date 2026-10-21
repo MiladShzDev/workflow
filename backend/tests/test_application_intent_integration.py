@@ -932,3 +932,21 @@ class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class SemanticClassificationPromptContractTests(unittest.TestCase):
+    def test_classifier_prompt_uses_one_literal_enum_value(self):
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            "Give me a short answer.", request_id="classification-prompt-contract"
+        )
+        self.assertIn('"intent_class": "TASK"', prompt)
+        self.assertIn('MUST be exactly one of these five literal strings', prompt)
+        self.assertNotIn('"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"', prompt)
+
+    def test_semantic_graph_prompt_uses_one_literal_enum_value(self):
+        prompt = ExistingProviderLanguageInterpreter._build_prompt(
+            "Create a file.", request_id="semantic-prompt-contract"
+        )
+        self.assertIn('"intent_class": "TASK"', prompt)
+        self.assertNotIn('"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"', prompt)
