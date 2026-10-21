@@ -2243,3 +2243,8 @@ The latest user-reported macOS E2E now rejects the short 93-character CHAT candi
 - Added a focused test for the completed-generic/incomplete-semantic selection contract.
 - Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`, `26b52bb8ef39e2c0af8df09cfb0ddb3afe5ff685`.
 - Formatter, focused tests, broader tests and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Correct framed semantic test delimiters (VALIDATION PENDING)
+
+Fixed the two request-framed semantic test fixtures to use actual newline delimiters instead of literal `\\n` text, matching the validator's framing contract. Commit: `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. Formatting and focused tests remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
