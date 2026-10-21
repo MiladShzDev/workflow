@@ -1,6 +1,6 @@
-## 2026-10-21 — Classification and answer interactions separated (implementation in progress)
+## 2026-10-21 — Classification, answer, and Project planning interactions separated (validation required)
 
-A dedicated first-stage request classifier now asks only for the request type. CHAT/QUESTION returns the minimal internal classification and proceeds to the response-only Provider interaction with the original prompt, allowing the Desktop bridge to reset to a fresh conversation between stages. Regression tests cover classification prompt scope and request-specific markers. TASK/PROJECT still use the legacy structured semantic resolver after classification; direct PROJECT-to-project-template routing and strict project framing are not complete. No local backend tests or macOS E2E were run for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED.
+A dedicated first-stage request classifier now asks only for the request type. CHAT/QUESTION returns the minimal internal classification and proceeds to the response-only Provider interaction with the original prompt, allowing the Desktop bridge to reset to a fresh conversation between stages. Regression tests cover classification prompt scope and request-specific markers. TASK still uses a separate structured semantic resolver after classification. PROJECT routes directly to the dedicated Project-planning template with request-specific framing; CHAT/QUESTION answers are also framed and extracted without semantic JSON conversion. No local backend tests or macOS E2E were run for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
