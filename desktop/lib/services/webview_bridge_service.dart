@@ -1610,7 +1610,14 @@ class WebViewBridgeService {
           ? 'end_marker_not_terminal_or_invalid_token'
           : 'end_marker_missing';
     }
-    final jsonCandidate = candidate.substring(0, end.start).trim();
+    final firstObject = candidate.indexOf('{');
+    if (firstObject < 0) return 'json_body_not_object';
+    final prefix = candidate.substring(0, firstObject);
+    if (prefix.contains('MYAGENT_SEMANTIC_BEGIN_') ||
+        prefix.contains('MYAGENT_SEMANTIC_END_')) {
+      return 'semantic_marker_in_prefix';
+    }
+    final jsonCandidate = candidate.substring(firstObject, end.start).trim();
     if (!jsonCandidate.startsWith('{')) return 'json_body_not_object';
     try {
       final decoded = jsonDecode(jsonCandidate);
@@ -1638,7 +1645,14 @@ class WebViewBridgeService {
     final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
         .firstMatch(candidate);
     if (end == null) return null;
-    final jsonCandidate = candidate.substring(0, end.start).trim();
+    final firstObject = candidate.indexOf('{');
+    if (firstObject < 0) return null;
+    final prefix = candidate.substring(0, firstObject);
+    if (prefix.contains('MYAGENT_SEMANTIC_BEGIN_') ||
+        prefix.contains('MYAGENT_SEMANTIC_END_')) {
+      return null;
+    }
+    final jsonCandidate = candidate.substring(firstObject, end.start).trim();
     if (!jsonCandidate.startsWith('{')) return null;
     try {
       final decoded = jsonDecode(jsonCandidate);
