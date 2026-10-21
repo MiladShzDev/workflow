@@ -275,6 +275,26 @@ void main() {
     );
   });
 
+  test('semantic admission recovers a valid JSON body after a harmless prefix', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["direct user request"],'
+        '"goal":"classification only","entities":{},"requirements":[],'
+        '"constraints":{},"operations":[]}';
+    const prefix = 'provider extraction preamble: 123456789012345678';
+    final candidate = '$prefix$body MYAGENT_SEMANTIC_END_$token';
+
+    expect(
+      WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(candidate),
+      'eligible',
+    );
+    expect(
+      WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(candidate),
+      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\nMYAGENT_SEMANTIC_END_$token',
+    );
+  });
+
   test('semantic admission restores only a missing leading frame marker', () {
     const token = '8b15fb6266197a4da6bc';
     const body =
