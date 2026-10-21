@@ -410,7 +410,7 @@ class ApplicationIntentIntegrationBoundary:
             path = parameters.get("path")
             if not isinstance(path, str):
                 return False
-            normalized = path.strip().replace("\\\\", "/")
+            normalized = path.strip().replace("\\", "/")
             if "/" not in normalized or normalized.startswith("/"):
                 return False
             root = normalized.split("/", 1)[0].strip()
