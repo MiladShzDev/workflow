@@ -1,3 +1,9 @@
+## 2026-10-21 — Desktop planning envelope regression test corrected (VALIDATION PENDING)
+
+The planning JSON extractor accepts a single versioned envelope from Markdown, but network acceptance requires matching request-specific Project BEGIN/END framing. The regression test previously passed unframed Markdown to the network validator, contradicting that contract. The test now checks extraction separately, accepts framed Markdown, and rejects unframed Markdown. Production code was not changed. Test commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`. Flutter local validation, analyzer, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Workspace visibility replay guard (IMPLEMENTED; VALIDATION PENDING)
 
 The user-reported full backend suite reached 1694 passed, 4 skipped, 99 subtests passed, and one failure: replaying evidence after successful visibility verification returned `not_pending` instead of `already_complete`. The verifier now retains bounded completed-token tombstones so consumed evidence remains distinguishable after pending-state cleanup. Source commits: `5e9ade92d02d9f225829e78431b3e6927e3ff174`, `e07883c2f6bc97c6eed939ed54092fc0269e1c87`; token validation precedes completed-state reporting while a challenge is still pending. Post-fix local validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
