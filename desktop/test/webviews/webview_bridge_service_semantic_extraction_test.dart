@@ -72,6 +72,44 @@ void main() {
     );
   });
 
+  test('starts a fresh ChatGPT conversation before every post-classification stage', () {
+    for (final kind in ['chat', 'question', 'planning', 'execution']) {
+      expect(
+        WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
+          'chatgpt',
+          kind,
+          true,
+        ),
+        isTrue,
+        reason: 'expected a reset before $kind',
+      );
+    }
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
+        'chatgpt',
+        'semantic_admission',
+        true,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
+        'chatgpt',
+        'planning',
+        false,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
+        'gemini',
+        'planning',
+        true,
+      ),
+      isFalse,
+    );
+  });
+
   test('only declared provider interaction kinds are accepted', () {
     expect(
       WebViewBridgeService.isSupportedInteractionKind('semantic_admission'),
