@@ -1,3 +1,14 @@
+## 2026-10-21 — User-reported Desktop Flutter validation after planning-envelope test fix
+
+- Evidence source: user-provided macOS terminal output in this conversation; these are user-run results, not assistant-run tests.
+- Focused regression test: PASS — `flutter test test/services/webview_bridge_service_test.dart --plain-name "planning response extracts a versioned JSON envelope from Markdown and requires request framing for network acceptance"` (1 test passed).
+- Complete service test file: PASS — `flutter test test/services/webview_bridge_service_test.dart` (19 tests passed).
+- Full Flutter suite: PASS — `flutter test` (354 tests passed; no failures shown).
+- Analyzer: 73 issues reported (info/warnings, including `unnecessary_cast`, `prefer_interpolation_to_compose_strings`, and related style lints); no analyzer errors are shown in the supplied output. Analyzer is not clean and the issues remain outstanding.
+- Real macOS application + backend E2E has not been evidenced by this report and remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Planning envelope framing regression test corrected (LOCAL VALIDATION PENDING)
 
 - Repository inspection confirmed that `extractChatGPTPlanningJsonFromText` extracts one versioned planning envelope from Markdown, while `isAcceptableChatGPTPlanningNetworkResponse` requires a matching `MYAGENT_PROJECT_BEGIN_<token>` / `MYAGENT_PROJECT_END_<token>` request frame before accepting the network response.
