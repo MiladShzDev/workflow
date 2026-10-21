@@ -1,3 +1,7 @@
+## 2026-10-21 — Workspace visibility replay guard (IMPLEMENTED; VALIDATION PENDING)
+
+The user-reported full backend suite reached 1694 passed, 4 skipped, 99 subtests passed, and one failure: replaying evidence after successful visibility verification returned `not_pending` instead of `already_complete`. The verifier now retains bounded completed-token tombstones so consumed evidence remains distinguishable after pending-state cleanup. Source commit: `5e9ade92d02d9f225829e78431b3e6927e3ff174`. Post-fix local validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Validation update — 2026-10-21
 
 The user reports a passing focused backend regression run: 112 passed, 3 subtests passed, 0 failures across semantic prompt isolation, application intent integration, provider bridge, and provider project planning. This is evidence for those four suites only; it is not a full-backend or real macOS E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED until the remaining validation gates are completed.
