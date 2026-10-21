@@ -245,6 +245,44 @@ void main() {
     );
   });
 
+  test('user-provided semantic frame is accepted and joined END marker is recovered', () {
+    const token = 'c796eb0f09252cc34448';
+    const body = '''
+{
+  "schema_version": "1",
+  "language": "fa",
+  "confidence": 0.99,
+  "intent_class": "CHAT",
+  "evidence": ["درخواست ارائه مستقیم دستور تهیه کیک شکلاتی به فارسی همراه با عنوان، مواد لازم، مراحل شماره‌گذاری‌شده و تصویر است."],
+  "goal": "classification only",
+  "entities": {},
+  "requirements": [],
+  "constraints": {},
+  "operations": []
+}''';
+    final framed = 'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+        'MYAGENT_SEMANTIC_END_$token';
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(framed),
+      isTrue,
+    );
+
+    // Reproduce the extraction defect: END is concatenated to the JSON body.
+    final endJoined = '$body'
+        'MYAGENT_SEMANTIC_END_$token';
+    final recovered =
+        WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endJoined);
+    expect(
+      recovered,
+      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+      'MYAGENT_SEMANTIC_END_$token',
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(recovered!),
+      isTrue,
+    );
+  });
+
   test('semantic probe extraction repairs lost BEGIN while preserving END token', () {
     const token = '8b15fb6266197a4da6bc';
     const body =
