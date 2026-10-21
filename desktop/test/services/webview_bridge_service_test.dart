@@ -222,13 +222,13 @@ void main() {
         '"constraints":{},"operations":[]}';
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '${body}\\nMYAGENT_SEMANTIC_END_${token}',
+        '${body}\nMYAGENT_SEMANTIC_END_${token}',
       ),
       'eligible',
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '${body}\\nMYAGENT_SEMANTIC_END_invalid',
+        '${body}\nMYAGENT_SEMANTIC_END_invalid',
       ),
       'end_marker_not_terminal_or_invalid_token',
     );
@@ -238,13 +238,13 @@ void main() {
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '{"intent_class":\\nMYAGENT_SEMANTIC_END_${token}',
+        '{"intent_class":\nMYAGENT_SEMANTIC_END_${token}',
       ),
       'invalid_json_body',
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        'MYAGENT_SEMANTIC_BEGIN_${token}\\n${body}\\n'
+        'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\n'
         'MYAGENT_SEMANTIC_END_${token}',
       ),
       'begin_marker_already_present',
