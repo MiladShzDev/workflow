@@ -101,8 +101,21 @@ class WebViewBridgeService {
     WebViewController controller,
   ) async {
     try {
+      // Clicking New Chat is not proof that ChatGPT left the previous
+      // conversation. Verify the active conversation and visible turns.
       final result = await controller.runJavaScriptReturningResult(r''' 
 (() => {
+  const conversationId = () => {
+    const parts = location.pathname.split('/c/');
+    return parts.length > 1 ? parts[1].split('/')[0] || null : null;
+  };
+  const messageCount = () => document.querySelectorAll(
+    'main [data-message-author-role="user"], main [data-message-author-role="assistant"]'
+  ).length;
+  const before = {
+    conversation_id: conversationId(),
+    message_count: messageCount()
+  };
   const selectors = [
     'button[data-testid="create-new-chat-button"]',
     'a[data-testid="create-new-chat-button"]',
@@ -121,26 +134,82 @@ class WebViewBridgeService {
     });
     if (target) {
       target.click();
-      return JSON.stringify({clicked: true, selector});
+      return JSON.stringify({...before, clicked: true, selector});
     }
   }
-  return JSON.stringify({clicked: false});
+  return JSON.stringify({...before, clicked: false});
 })();
 ''');
-      final decoded = _decodeJavaScriptResult(result);
-      if (decoded is! Map || decoded['clicked'] != true) return false;
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      final state = await controller.runJavaScriptReturningResult(r''' 
-(() => JSON.stringify({
-  composer: Boolean(document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"][role="textbox"]'))
-}))();
+      final before = _decodeJavaScriptResult(result);
+      if (before is! Map || before['clicked'] != true) {
+        debugPrint('BRIDGE FRESH_CHAT_RESET_NOT_CONFIRMED reason=new_chat_control_missing');
+        return false;
+      }
+
+      Map? after;
+      for (var attempt = 0; attempt < 5; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        final state = await controller.runJavaScriptReturningResult(r''' 
+(() => {
+  const parts = location.pathname.split('/c/');
+  const conversationId = parts.length > 1 ? parts[1].split('/')[0] || null : null;
+  return JSON.stringify({
+    conversation_id: conversationId,
+    message_count: document.querySelectorAll(
+      'main [data-message-author-role="user"], main [data-message-author-role="assistant"]'
+    ).length,
+    composer: Boolean(document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"][role="textbox"]'))
+  });
+})();
 ''');
-      final page = _decodeJavaScriptResult(state);
-      return page is Map && page['composer'] == true;
+        final decodedState = _decodeJavaScriptResult(state);
+        if (decodedState is Map) {
+          after = decodedState;
+          if (shouldAcceptChatGPTFreshConversationReset(
+            previousConversationId: before['conversation_id'] as String?,
+            currentConversationId: after['conversation_id'] as String?,
+            previousMessageCount: (before['message_count'] as num?)?.toInt() ?? 0,
+            currentMessageCount: (after['message_count'] as num?)?.toInt() ?? 0,
+            composerVisible: after['composer'] == true,
+          )) {
+            debugPrint(
+              'BRIDGE FRESH_CHAT_RESET_CONFIRMED '
+              'conversation_changed=${before['conversation_id'] != after['conversation_id']} '
+              'messages_before=${before['message_count']} '
+              'messages_after=${after['message_count']} attempt=${attempt + 1}',
+            );
+            return true;
+          }
+        }
+      }
+      debugPrint(
+        'BRIDGE FRESH_CHAT_RESET_NOT_CONFIRMED '
+        'conversation_changed=${before['conversation_id'] != after?['conversation_id']} '
+        'messages_before=${before['message_count']} '
+        'messages_after=${after?['message_count']} '
+        'composer_visible=${after?['composer'] == true}',
+      );
+      return false;
     } catch (error) {
       debugPrint('BRIDGE FRESH_CHAT_RESET_ERROR type=' + error.runtimeType.toString());
       return false;
     }
+  }
+
+  @visibleForTesting
+  static bool shouldAcceptChatGPTFreshConversationReset({
+    required String? previousConversationId,
+    required String? currentConversationId,
+    required int previousMessageCount,
+    required int currentMessageCount,
+    required bool composerVisible,
+  }) {
+    if (!composerVisible || currentMessageCount != 0) return false;
+    if (previousConversationId != null && previousConversationId.isNotEmpty) {
+      return currentConversationId != previousConversationId;
+    }
+    if (previousMessageCount > 0) return currentMessageCount < previousMessageCount;
+    return true;
   }
 
   static Future<Map<String, dynamic>> send(
