@@ -1,3 +1,9 @@
+## 2026-10-21 — Guarded semantic frame recovery implemented (validation pending)
+
+The Desktop bridge now restores a missing leading semantic BEGIN frame only for a complete, valid, non-template classification JSON body with a syntactically valid END marker. It preserves the JSON body and END token, and backend request-ID correlation remains mandatory. Regression tests were added but not executed by the assistant. Local formatting, Flutter tests, analyzer, and live macOS/backend E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — Semantic diagnostic follow-up commits (validation pending)
 
 The validator's metadata-only rejection diagnostics and the correlated CHAT-envelope regression fixture were corrected in commits `453e52aa10ad020eb21ec9ff08b2f0f3c51798bb` and `2adb7e137babb804872592bb5ea2d4a0aa58c859`. No local tests have run after these changes; real macOS/backend E2E remains pending and Phase 25.7 remains OPEN / NOT ACCEPTED.
