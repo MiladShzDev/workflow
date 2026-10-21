@@ -1233,7 +1233,34 @@ class WebViewBridgeService {
         if (networkSemanticResponse != null &&
             networkResponseAcceptable &&
             !candidateRejected) {
-          final networkFinalResponse = networkSemanticResponse.trim();
+          var networkFinalResponse = networkSemanticResponse.trim();
+
+          // Re-check the semantic contract at the final admission boundary.
+          // Never let a stale acceptability flag admit a malformed frame.
+          if (interactionKind == 'semantic_admission' &&
+              !isAcceptableChatGPTNetworkSemanticResponse(
+                networkFinalResponse,
+              )) {
+            final recovered =
+                restoreMissingChatGPTSemanticBeginMarker(networkFinalResponse);
+            if (recovered == null ||
+                !isAcceptableChatGPTNetworkSemanticResponse(recovered)) {
+              debugPrint(
+                'E2E SEMANTIC_REJECTED provider=$provider request=$requestId '
+                'reason=final_semantic_contract_validation_failed '
+                'bytes=${networkFinalResponse.length}',
+              );
+              return const _ObservationResult(
+                reason: 'semantic_candidate_invalid',
+              );
+            }
+            networkFinalResponse = recovered;
+            debugPrint(
+              'E2E SEMANTIC_FRAME_RECOVERED provider=$provider '
+              'request=$requestId bytes=${networkFinalResponse.length}',
+            );
+          }
+
           debugPrint(
             'E2E SEMANTIC_ACCEPTED provider=$provider request=$requestId '
             'kind=$interactionKind ${_compactSemanticSummary(networkFinalResponse)}',
