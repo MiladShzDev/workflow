@@ -164,19 +164,20 @@ class WebViewBridgeService {
 ''');
         final decodedState = _decodeJavaScriptResult(state);
         if (decodedState is Map) {
-          after = decodedState;
+          final current = decodedState;
+          after = current;
           if (shouldAcceptChatGPTFreshConversationReset(
             previousConversationId: before['conversation_id'] as String?,
-            currentConversationId: after['conversation_id'] as String?,
+            currentConversationId: current['conversation_id'] as String?,
             previousMessageCount: (before['message_count'] as num?)?.toInt() ?? 0,
-            currentMessageCount: (after['message_count'] as num?)?.toInt() ?? 0,
-            composerVisible: after['composer'] == true,
+            currentMessageCount: (current['message_count'] as num?)?.toInt() ?? 0,
+            composerVisible: current['composer'] == true,
           )) {
             debugPrint(
               'BRIDGE FRESH_CHAT_RESET_CONFIRMED '
-              'conversation_changed=${before['conversation_id'] != after['conversation_id']} '
+              'conversation_changed=${before['conversation_id'] != current['conversation_id']} '
               'messages_before=${before['message_count']} '
-              'messages_after=${after['message_count']} attempt=${attempt + 1}',
+              'messages_after=${current['message_count']} attempt=${attempt + 1}',
             );
             return true;
           }
