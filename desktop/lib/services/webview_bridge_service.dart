@@ -1578,8 +1578,63 @@ class WebViewBridgeService {
     // so the backend can correlate the request-specific framing. Validate the
     // JSON body inside that frame here without stripping the frame from the
     // response that is forwarded to the backend.
-    final framed = RegExp(
-      r'^MYAGENT_SEMANTIC_BEGIN_([a-f0-9]{20})\r?\n([\s\S]+?)\r?\nMYAGENT_SEMANTIC_END_([a-f0-9]{20})
+    final lines = candidate.split('\n').map((line) => line.endsWith('\r')
+        ? line.substring(0, line.length - 1)
+        : line).toList();
+    final begin = lines.isNotEmpty
+        ? RegExp(r'^MYAGENT_SEMANTIC_BEGIN_([a-f0-9]{20})$')
+            .firstMatch(lines.first)
+        : null;
+    final end = lines.length >= 3
+        ? RegExp(r'^MYAGENT_SEMANTIC_END_([a-f0-9]{20})$')
+            .firstMatch(lines.last)
+        : null;
+    String jsonCandidate = candidate;
+    if (rejectionReason == null && (hasBeginMarker || hasEndMarker)) {
+      if (begin == null || end == null || lines.length < 3) {
+        rejectionReason = 'semantic_frame_malformed';
+      } else if (begin.group(1) != end.group(1)) {
+        rejectionReason = 'semantic_marker_token_mismatch';
+      } else {
+        jsonCandidate = lines.sublist(1, lines.length - 1).join('\n').trim();
+      }
+    }
+
+    dynamic decoded;
+    if (rejectionReason == null) {
+      try {
+        decoded = jsonDecode(jsonCandidate);
+      } catch (_) {
+        rejectionReason = 'semantic_json_invalid';
+      }
+    }
+    if (rejectionReason == null && decoded is! Map) {
+      rejectionReason = 'semantic_json_not_object';
+    }
+    if (rejectionReason == null &&
+        (!decoded.containsKey('intent_class') ||
+            !decoded.containsKey('operations'))) {
+      rejectionReason = 'semantic_required_fields_missing';
+    }
+    if (rejectionReason == null && _isSemanticTemplateCandidate(decoded)) {
+      rejectionReason = 'semantic_template_candidate';
+    }
+
+    if (rejectionReason != null) {
+      // Metadata-only diagnostics: never log provider content or user prompts.
+      debugPrint(
+        'CHATGPT SEMANTIC VALIDATION REJECT '
+        'reason=' + rejectionReason +
+        ' chars=' + candidate.length.toString() +
+        ' begin_marker=' + hasBeginMarker.toString() +
+        ' end_marker=' + hasEndMarker.toString() +
+        ' frame_matched=' + (begin != null && end != null).toString() +
+        ' json_chars=' + jsonCandidate.length.toString(),
+      );
+      return false;
+    }
+    return true;
+  }
 
   @visibleForTesting
   static bool isAcceptableChatGPTNetworkResponse(String response) {
