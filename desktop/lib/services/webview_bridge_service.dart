@@ -3527,7 +3527,12 @@ JSON.stringify({
     if (interactionKind == 'semantic_admission' &&
         semanticSse is String &&
         semanticSse.trim().isNotEmpty) {
-      final extracted = extractChatGPTJsonFromSse(semanticSse);
+      // Preserve the provider's complete assistant text, including the
+      // request-specific BEGIN/END framing markers. The backend validates
+      // those markers against the outer request ID before parsing JSON.
+      // Returning extractChatGPTJsonFromSse here would strip the framing and
+      // make a valid correlated response fail closed at the backend boundary.
+      final extracted = extractChatGPTResponseFromSse(semanticSse);
       if (extracted != null && extracted.trim().isNotEmpty) {
         return extracted;
       }
