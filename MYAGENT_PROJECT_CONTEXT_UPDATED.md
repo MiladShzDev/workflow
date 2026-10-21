@@ -1,3 +1,9 @@
+## 2026-10-21 — Guarded recovery for prefixed semantic extraction (validation pending)
+
+A live macOS run showed a complete SSE capture with a terminal END token, but the extracted semantic candidate had a non-JSON prefix before the first object opener. Desktop recovery now parses the first JSON object through the terminal END marker while rejecting prefixes containing semantic frame markers; backend request-token correlation remains required. Regression coverage added. Source commit: 936208595dbd823f33b92e036306f1b6143e544c; test commits: 54ec3828e2cfda4dc232c4b07801b3642569e021 and 7a257ab43d3eef0954a55e677aa5d5ff864d2f7e. Local formatting/tests/analyzer and live E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-10-21 — Semantic frame extraction recovery follow-up (VALIDATION REQUIRED)
 
 The semantic BEGIN-marker recovery now accepts a valid END token at the end of the extracted candidate even when SSE reconstruction has concatenated it directly to the JSON body. It validates the complete JSON object and required semantic fields before rebuilding the canonical frame; request-token correlation remains mandatory. Regression coverage uses the user-supplied token c796eb0f09252cc34448. Local Dart/Flutter validation and live macOS/backend Stage A → Stage B E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
