@@ -2866,3 +2866,13 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - No prompt or provider response body was added to diagnostic logging.
 - Source commit: 658f9884755a241a7caf071d5c0e40ee11f403f3.
 - Tests and live E2E have NOT been run by the assistant. Verify locally, then reproduce the request and inspect the traceback before deciding on a functional fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Classifier enum prompt correction (LOCAL VALIDATION REQUIRED)
+
+- The latest live macOS/backend trace identifies `intent_class_invalid` during first-stage classification. Code review found both semantic prompt templates illustrated the enum field with the literal string `"PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"`, which could be copied as the field value by the provider.
+- Updated both prompt examples to use the valid literal `"TASK"` and explicitly require exactly one of the five allowed enum strings.
+- Rejection diagnostics now include a bounded, character-whitelisted enum-like label (maximum 40 characters); arbitrary provider text is not logged. Classification remains fail-closed.
+- Added two regression tests verifying both prompt templates use a single literal enum value rather than the pipe-separated options.
+- Commits: source `9b5589824e717e8a3157f270611243e1dd9e403d`; tests `54d60024e77c3486b2eb516d331102228c112034`.
+- Assistant has not run local pytest/formatting because no working repository checkout is available in this environment. Run the focused backend test module locally and repeat live macOS/backend Stage A → Stage B E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
