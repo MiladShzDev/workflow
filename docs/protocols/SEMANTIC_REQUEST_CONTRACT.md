@@ -1,3 +1,7 @@
+## 2026-10-21 — Preserve semantic framing across the Desktop bridge (LOCAL VALIDATION REQUIRED)
+
+Live macOS evidence showed the bridge extracted a 980-character semantic JSON candidate while the response-only extractor reconstructed 1,061 characters; the backend then rejected the response as `semantic_response_markers_missing`. The semantic network-response path had been returning `extractChatGPTJsonFromSse(...)`, which intentionally strips the provider's surrounding request-specific BEGIN/END markers before the backend can validate them. The Desktop bridge now returns the complete assistant text for `semantic_admission`, preserving the markers for backend correlation validation. Regression coverage added. Source commit: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`; test commit: `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`. Local Flutter tests and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 
 ## 2026-10-21 — Semantic response framing (VALIDATION PENDING)
 
