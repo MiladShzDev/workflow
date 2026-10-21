@@ -1,3 +1,13 @@
+## 2026-10-21 — ChatGPT SSE diagnostic test PASS; analyzer findings recorded (USER-REPORTED)
+
+- User ran from `desktop/`: `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`; output: `00:01 +66: All tests passed!` This is user-reported evidence for the focused suite only.
+- User ran `flutter analyze`; it completed in 1.2s with `65 issues found`, consisting of warnings and infos in the supplied output. No analyzer errors were shown. The warning at `lib/services/bridge_server.dart:52:35` is `invalid_use_of_visible_for_testing_member`; `lib/services/webview_bridge_service.dart:2158:44` reports `unnecessary_cast`. Remaining items are primarily style lints, including string concatenation/interpolation in service and test files.
+- The focused test PASS does not prove the real ChatGPT SSE extraction issue is fixed. The next required evidence remains a live macOS run with `CHATGPT CHAT DELTA RECONSTRUCTION`, `CHATGPT SSE CAPTURE DIAGNOSTICS`, and `BRIDGE RESPONSE BOUNDARY` lines.
+- The assistant did not run these commands; evidence is user-reported. Formatter output was not provided, so formatting status is unknown.
+- **Status:** Focused test suite PASS (user-reported); analyzer completed with 65 warning/info findings; live E2E pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Add privacy-safe SSE reconstruction diagnostics (NOT LOCALLY VALIDATED)
 
 **Purpose:** The user-provided trace reports a terminal 15,496-character ChatGPT SSE stream but only 78 extracted characters. The exact raw payload was not provided, so exact replay is not currently possible.
