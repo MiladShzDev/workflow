@@ -573,9 +573,9 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIn('"mission_acceptance_criteria": ["product is verifiable"]', transport.prompt)
         self.assertIn('"max_tasks": 4', transport.prompt)
         self.assertIn('"schema_version": "1"', transport.prompt)
-        self.assertIn("JSON_OBJECT_ONLY", transport.prompt)
-        self.assertIn("valid RFC 8259 JSON object matching required_shape", transport.prompt)
-        self.assertIn("no markdown fences, no commentary, no DIL", transport.prompt)
+        self.assertIn("FRAMED_JSON_OBJECT_ONLY", transport.prompt)
+        self.assertIn("one valid RFC 8259 JSON object matching required_shape", transport.prompt)
+        self.assertIn("No Markdown fences, DIL, prose, explanations, headings, or other text", transport.prompt)
         self.assertIn('"plan_id": "string"', transport.prompt)
         self.assertIn('"architecture_plan"', transport.prompt)
         self.assertIn('"technology_selections"', transport.prompt)
@@ -606,6 +606,39 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["symbol"])
         self.assertIsNone(prompt["required_shape"]["output_contracts"][0]["format_id"])
         self.assertEqual(transport.request_id, "request-1")
+
+    def test_project_response_markers_are_unique_and_require_exact_matching_frame(self):
+        first_begin, first_end = ProviderProjectPlanningAdapter._response_markers("request-one")
+        second_begin, second_end = ProviderProjectPlanningAdapter._response_markers("request-two")
+        self.assertNotEqual(first_begin, second_begin)
+        self.assertNotEqual(first_end, second_end)
+
+        payload = json.dumps(_payload())
+        framed = f"{first_begin}\\n{payload}\\n{first_end}"
+        self.assertEqual(
+            ProviderProjectPlanningAdapter._extract_marked_response(framed, "request-one"),
+            payload,
+        )
+        with self.assertRaisesRegex(ValueError, "markers missing or mismatched"):
+            ProviderProjectPlanningAdapter._extract_marked_response(framed, "request-two")
+
+    def test_project_prompt_includes_request_specific_response_markers(self):
+        class FakeTransport:
+            async def plan(self, *, prompt, request_id):
+                self.prompt = prompt
+                self.request_id = request_id
+                return _payload()
+
+        transport = FakeTransport()
+        ProviderProjectPlanningAdapter(transport=transport).plan(
+            request=_request(),
+            user_request="Build a generic product",
+            request_id="project-frame-test",
+        )
+        prompt = json.loads(transport.prompt)
+        begin, end = ProviderProjectPlanningAdapter._response_markers("project-frame-test")
+        self.assertEqual(prompt["response_markers"], {"begin": begin, "end": end})
+        self.assertIn("FRAMED_JSON_OBJECT_ONLY", prompt["output_format"])
 
     def test_typed_completed_transport_result_is_unwrapped_before_plan_validation(self):
         import asyncio
