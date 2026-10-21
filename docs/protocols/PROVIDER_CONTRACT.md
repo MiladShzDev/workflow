@@ -1,3 +1,9 @@
+## 2026-10-21 — Live semantic-admission rejection evidence (not accepted)
+
+The user's real macOS E2E reached a terminal ChatGPT SSE capture and extracted a semantic candidate, but the Desktop bridge rejected it before backend routing (`network_acceptable=false`, `semantic_candidate_invalid`). Therefore the required separate fresh-conversation CHAT/QUESTION response interaction did not occur in this run. Metadata-only validator rejection diagnostics and a correlated-envelope regression test were added, but the patch remains unvalidated. The two-stage contract remains required; do not treat the classifier JSON as the user-facing answer.
+
+---
+
 ## 2026-10-21 — Separate and correlate Provider interaction stages
 
 A non-empty natural-language request begins with a dedicated `semantic_admission` interaction that classifies only the request type. The classifier response uses the semantic BEGIN/END markers correlated to the outer request ID and must not answer the user or produce an operation graph.
