@@ -3664,7 +3664,7 @@ JSON.stringify({
     final output = StringBuffer();
     final assistantContentPatchSeen = <bool>[false];
 
-    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+    for (final rawLine in sseText.split(RegExp(r'\r?\n'))) {
       final line = rawLine.trim();
       if (!line.startsWith('data:')) continue;
       dataLineCount++;
