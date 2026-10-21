@@ -1,3 +1,16 @@
+## Isolated Provider classification and response generation (2026-10-21; local validation required)
+
+The first Provider conversation is now explicitly scoped to request-type classification. It returns a bounded classification envelope and is not allowed to answer the user or produce a plan/operation graph. After that conversation completes, CHAT/QUESTION is routed to a separate response-only Provider interaction with the original request. ChatGPT's Desktop bridge must confirm a fresh conversation before sending that second interaction.
+
+Current incremental boundary:
+- CHAT/QUESTION: isolated classification → new response-only interaction → correlated response extraction.
+- TASK/PROJECT: isolated classification → existing structured semantic resolution → existing task/project routing. The direct PROJECT-to-project-template path is not yet complete and must not be described as accepted.
+- AMBIGUOUS or classification/semantic disagreement: fail closed; no side effects.
+
+The classifier and response stages share the outer request ID but have distinct provider interactions. The classifier's JSON is internal routing metadata, never a user-visible answer. Local backend tests and real macOS E2E are still required.
+
+---
+
 ## Durable Project admission path (implementation status: validation pending)
 
 The system-level request path remains unchanged: user request → provider-backed semantic classification → deterministic validation/routing → controlled execution boundary. Provider output is untrusted proposal data and cannot itself authorize an Action.
