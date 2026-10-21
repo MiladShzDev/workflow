@@ -1,3 +1,9 @@
+## 2026-10-22 — Response-only E2E still unaccepted; boundary diagnostics added
+
+The latest macOS run captured and accepted the final CHAT response in the Bridge, but MYAGENT still did not visibly show it. The task-detail API wraps state in `request`; after `TaskService` unwraps it, the stored response is under `data`. The source-root fallback alone was not a confirmed fix. Metadata-only diagnostics now trace the completion payload and viewer extraction/display decision. This is diagnostic work only; no fix is confirmed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — Desktop response envelope fallback (validation pending)
 
 The TaskExecutionViewer now searches nested task lifecycle response-only envelopes for a non-semantic CHAT/QUESTION result, including when `response_completed` is declared at an ancestor level. A widget regression test and a validation record were added. Commits: implementation `a02ffd9208797da232e626f56038022acd321573`, test `ee39eed7facfa3267795d52d520b3290d915a2c3`, validation record `399db9adb5fdedef24d3ad00e226d19e3157ea0c`. Flutter tests, formatting, analyzer and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
