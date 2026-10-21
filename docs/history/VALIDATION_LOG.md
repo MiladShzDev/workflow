@@ -1,3 +1,11 @@
+## 2026-10-22 — Align classifier prompt assertion with current contract
+
+- User pulled commit `2a44ed3039781c242460dbd7ecb1cfa2f804efec` and ran the two focused test modules: 37 passed, 1 failed. The sole failure was a stale assertion expecting the old prompt example `"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"`; the actual prompt correctly lists the allowed class strings in its instruction and uses a single example value in the JSON envelope.
+- Updated that assertion to verify the current explicit allowed-class instruction. This is a test-only correction; it does not establish that provider classification or the live E2E works.
+- Next validation: pull `main` and rerun `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`. If green, rerun the exact Flutter/macOS recipe request and inspect whether Stage B is queued and its Provider answer is rendered. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Clarify classification for rich response-only requests (IMPLEMENTED; VALIDATION PENDING)
 
 - The latest user-run E2E reached a valid semantic JSON/frame but backend admission returned `Natural-language intent is ambiguous or below the admission confidence threshold`, so Stage B was never queued. This confirms the current stop is after frame extraction and before provider response generation.
