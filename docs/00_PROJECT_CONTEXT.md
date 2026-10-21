@@ -1,3 +1,9 @@
+## 2026-10-21 — Desktop response envelope fallback (validation pending)
+
+The TaskExecutionViewer now searches nested task lifecycle response-only envelopes for a non-semantic CHAT/QUESTION result, including when `response_completed` is declared at an ancestor level. A widget regression test and a validation record were added. Commits: implementation `a02ffd9208797da232e626f56038022acd321573`, test `ee39eed7facfa3267795d52d520b3290d915a2c3`, validation record `399db9adb5fdedef24d3ad00e226d19e3157ea0c`. Flutter tests, formatting, analyzer and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic recovery extended to latest_sse fallback (validation pending)
 
 The latest user-run E2E still failed because the admitted candidate was extracted from `latest_sse`, not the `semantic_sse` field where the first guarded recovery had been installed. The same fail-closed recovery is now applied to the fallback, with a regression test. Source commit: `1e7f4fce76c80406947513161ecdecc19c6123d4`; test commit: `19ce751b2586eac080f481dbb93ebddd806b74fa`. Assistant has not run local validation. Phase 25.7 remains OPEN / NOT ACCEPTED until local tests and the full live macOS/backend Stage A → fresh Stage B E2E pass.
