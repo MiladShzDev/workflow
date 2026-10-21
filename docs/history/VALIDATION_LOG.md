@@ -1,3 +1,15 @@
+## 2026-10-21 — User-provided local Flutter validation after semantic frame recovery (PASS / E2E PENDING)
+
+- User-provided output from `desktop/`: `flutter test test/services/webview_bridge_service_test.dart` completed with `All tests passed!` and progress `+22`.
+- The new probe extraction regression emitted `CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true end_marker_preserved=true`.
+- The `controller not found for unregistered-provider` line appeared during the cancellation-before-activation test; the test suite nevertheless reported all tests passed.
+- The `semantic_marker_token_mismatch` validation rejection appeared in the correlated-envelope test fixture; the test suite nevertheless reported all tests passed.
+- User-provided `flutter analyze` completed with `96 issues found`: predominantly infos, including one `unnecessary_cast` warning at `lib/services/webview_bridge_service.dart:2366:44`. Analyzer is not clean.
+- This is user-supplied evidence; the assistant did not run these commands. No formatter result or full Flutter suite result has been provided.
+- Next required gate: rerun live macOS + backend E2E and verify Stage A admission leads to a fresh Provider conversation, original user prompt is sent in Stage B, and only the final response is rendered. Phase 25.7 remains OPEN / NOT ACCEPTED until that gate passes.
+
+---
+
 ## 2026-10-21 — Guarded semantic BEGIN frame recovery (IMPLEMENTED; VALIDATION PENDING)
 
 - Source review of the user-provided E2E established that capture completed and the extracted semantic candidate retained an END marker while lacking the leading BEGIN marker; the backend therefore rejected admission before Stage B.
