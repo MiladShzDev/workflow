@@ -1,3 +1,9 @@
+## 2026-10-21 — Verify fresh ChatGPT conversation before semantic admission (RETEST REQUIRED)
+
+User-reported focused tests pass (semantic extraction 68; bridge service 19), but live macOS E2E still fails at semantic_admission with a terminal 2,143-character capture, six valid JSON events, zero semantic extraction, and backend reason semantic_payload_missing. The bridge now verifies conversation identity/visible-turn clearing after New Chat instead of trusting click plus composer presence. Source: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This guard is not a complete semantic extraction fix. Local retest and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — CHAT SSE reconstruction follow-up (VALIDATION PENDING)
 
 The latest live trace confirms transport completion but only 23 extracted characters from a 15,320-character CHAT SSE capture. Metadata showed string-valued v events without operation/path fields after assistant content began. The Desktop extractor now handles that event shape for CHAT/QUESTION only, while generic extraction remains strict. Implementation commit: 6368b20a3065d6f05e6cad6f2587751084aa5c25; regression test commits: 76990a7c069b3fee926782cb7708a5284f903f9a and 917003dd4d519b56d6de1eff9b1a0a80c1f7e73a. Local tests, formatting/analyzer and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
