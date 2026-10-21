@@ -295,6 +295,46 @@ void main() {
     );
   });
 
+  test('semantic admission recovers valid JSON from SSE when generic reconstruction has trailing text', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["direct user request"],'
+        '"goal":"classification only","entities":{},"requirements":[],'
+        '"constraints":{},"operations":[]}';
+    const preamble = 'provider extraction preamble: 123456789012345678';
+    const staleTail = ' stale trailing fragment';
+    final sse = [
+      'data: ${jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': '$preamble$body$staleTail\\nMYAGENT_SEMANTIC_END_$token',
+      })}',
+    ].join('\\n');
+
+    final generic = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
+    expect(generic, isNotNull);
+    expect(
+      WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(generic!),
+      'invalid_json_body',
+    );
+
+    final recovered =
+        WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarkerFromSse(
+      response: generic,
+      sseText: sse,
+    );
+    expect(
+      recovered,
+      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+      'MYAGENT_SEMANTIC_END_$token',
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(recovered!),
+      isTrue,
+    );
+  });
+
   test('semantic admission restores only a missing leading frame marker', () {
     const token = '8b15fb6266197a4da6bc';
     const body =
