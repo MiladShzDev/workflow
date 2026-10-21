@@ -272,9 +272,11 @@ class WebViewBridgeService {
 
       // Do not let the internal classification turn contaminate any second-stage
       // interaction (response-only, task semantic resolution, or project planning).
-      if (provider == 'chatgpt' &&
-          interactionKind != 'semantic_admission' &&
-          _chatGPTNeedsFreshConversation.contains(provider)) {
+      if (shouldStartFreshChatGPTConversationAfterClassification(
+        provider,
+        interactionKind,
+        _chatGPTNeedsFreshConversation.contains(provider),
+      )) {
         final reset = await _startFreshChatGPTConversation(controller);
         if (!reset) {
           debugPrint('BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId');
@@ -3456,6 +3458,17 @@ JSON.stringify({
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static bool shouldStartFreshChatGPTConversationAfterClassification(
+    String provider,
+    String interactionKind,
+    bool classificationConversationPendingReset,
+  ) {
+    return provider == 'chatgpt' &&
+        interactionKind != 'semantic_admission' &&
+        classificationConversationPendingReset;
   }
 
   @visibleForTesting
