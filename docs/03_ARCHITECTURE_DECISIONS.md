@@ -1,3 +1,27 @@
+## ADR-052 — Isolated request classification before response generation
+
+**Date:** 2026-10-21  
+**Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
+
+### Decision
+The first Provider interaction classifies only the current request as PROJECT, TASK, CHAT, QUESTION, or AMBIGUOUS. It uses a request-correlated marker envelope and must not generate the answer, project plan, requirements, or operations. Once classification completes, CHAT/QUESTION returns the minimal validated classification to the router; the normal response is requested in a distinct Provider interaction with the original user prompt. The Desktop bridge must verify a fresh ChatGPT conversation between these interactions.
+
+### Context
+A live macOS E2E returned a semantic JSON description of a chocolate-cake recipe instead of the recipe itself. The previous prompt asked the first interaction to classify and construct a full semantic graph, coupling classification with task analysis and creating a failure path before response generation.
+
+### Consequences
+- CHAT/QUESTION classification does not construct or validate an operation graph.
+- The original user prompt is passed unchanged to the response-only interaction.
+- TASK/PROJECT still use the existing structured semantic resolution after the new classifier in this incremental implementation; the Project-specific direct-planning branch and strict stage-specific marker contract remain follow-up work.
+- Classification and answer content are never interchangeable.
+- Any disagreement between the classification result and the subsequent structured semantic result fails closed.
+- The request-level ID is correlated across stages, while the Desktop bridge isolates the provider conversations.
+
+### Validation
+Regression tests were added for the classification-only prompt and request-specific markers. No backend test suite or local macOS E2E was run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-051 — Terminal-gated ChatGPT response publication
 
 **Date:** 2026-10-21  
