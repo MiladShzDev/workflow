@@ -1,3 +1,9 @@
+## 2026-10-21 — File-backed Project routing correction (VALIDATION REQUIRED)
+
+The latest user-reported four-suite backend run reached 110 passed / 2 failed / 3 subtests passed. Both failures came from valid file-backed Project graphs being routed to existing-workspace execution before canonical project admission. The boundary now preserves Project planning when the graph has an explicit project label or consistent file-operation root, while rootless artifact tasks can still target an existing workspace. The source fix is committed on main; local retest is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic admission regression corrections (VALIDATION REQUIRED)
 
 The PROJECT route now distinguishes production's minimal classification result from compatibility interpreters that return a complete semantic graph. Complete graphs pass through canonical application-intent validation before planning; contradictory identities and unsupported operations fail closed, while bounded artifact/UI work targeting an existing workspace returns to the ordinary execution path. The provider-registry regression now tests the classification API with request-specific framing. User-reported pre-fix baseline was 101 passed / 11 failed across the four focused backend suites. Post-fix local tests are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
