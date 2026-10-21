@@ -1560,43 +1560,19 @@ class WebViewBridgeService {
     return true;
   }
 
-  /// Restores a missing leading semantic BEGIN frame only when the captured
-  /// response is otherwise a complete JSON object followed by a versioned END
-  /// marker. The END token is preserved unchanged; the backend still checks it
-  /// against the outer request ID, so this does not grant request correlation.
-  /// No JSON/body text is rewritten, and missing END or malformed JSON fails
-  /// closed.
+  /// Recovers a missing BEGIN marker only when the payload is a complete,
+  /// valid semantic envelope followed by a terminal 20-hex END token.
+  /// The token is preserved and remains subject to backend request correlation.
   @visibleForTesting
   static String? restoreMissingChatGPTSemanticBeginMarker(String response) {
     final candidate = response.trim();
-    // Reconstructed provider content can join the END marker directly to the
-    // JSON closing brace. Match the request token at the end of the candidate
-    // instead of requiring the marker to occupy a separate line.
-    if (candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) return null;
-    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
-        .firstMatch(candidate);
-    if (end == null) return null;
-
-    final jsonCandidate = candidate.substring(0, end.start).trim();
-    if (!jsonCandidate.startsWith('{')) return null;
-    try {
-      final decoded = jsonDecode(jsonCandidate);
-      if (decoded is! Map ||
-          !decoded.containsKey('intent_class') ||
-          !decoded.containsKey('operations') ||
-          _isSemanticTemplateCandidate(decoded)) {
-        return null;
-      }
-    } catch (_) {
+    if (candidate.isEmpty ||
+        candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) {
       return null;
     }
 
-    final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_' + token + '\n' +
-        jsonCandidate + '\nMYAGENT_SEMANTIC_END_' + token;
-  }
-  @visibleForTesting
-  static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
+    final end = RegExp(
+      r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\\s*
     final candidate = response.trim();
     final hasBeginMarker = candidate.contains('MYAGENT_SEMANTIC_BEGIN_');
     final hasEndMarker = candidate.contains('MYAGENT_SEMANTIC_END_');
@@ -3657,14 +3633,7 @@ JSON.stringify({
       final extracted = extractChatGPTResponseFromSse(semanticSse);
       if (extracted != null && extracted.trim().isNotEmpty) {
         final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
-        if (restored != null) {
-          debugPrint(
-            'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
-            'end_marker_preserved=true',
-          );
-          return restored;
-        }
-        return extracted;
+        return restored ?? extracted;
       }
     }
 
@@ -3676,19 +3645,8 @@ JSON.stringify({
       );
       if (extracted != null && extracted.trim().isNotEmpty) {
         if (interactionKind == 'semantic_admission') {
-          // Some probe payloads omit semantic_sse but still provide the same
-          // completed stream as latest_sse. Apply the same guarded recovery
-          // here; otherwise an END-only candidate bypasses recovery simply
-          // because the probe selected its fallback capture field.
-          final restored =
-              restoreMissingChatGPTSemanticBeginMarker(extracted);
-          if (restored != null) {
-            debugPrint(
-              'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
-              'end_marker_preserved=true source=latest_sse',
-            );
-            return restored;
-          }
+          final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
+          return restored ?? extracted;
         }
         return extracted;
       }
@@ -4837,8 +4795,8 @@ class _ObservationResult {
 
   const _ObservationResult({this.response, this.reason});
 }
-)
-        .firstMatch(candidate);
+,
+    ).firstMatch(candidate);
     if (end == null) return null;
 
     final jsonCandidate = candidate.substring(0, end.start).trim();
@@ -4856,7 +4814,7 @@ class _ObservationResult {
     }
 
     final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_$token\\n$jsonCandidate\\n'
+    return 'MYAGENT_SEMANTIC_BEGIN_$token\n$jsonCandidate\n'
         'MYAGENT_SEMANTIC_END_$token';
   }
 
@@ -6921,14 +6879,6 @@ JSON.stringify({
       // make a valid correlated response fail closed at the backend boundary.
       final extracted = extractChatGPTResponseFromSse(semanticSse);
       if (extracted != null && extracted.trim().isNotEmpty) {
-        final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
-        if (restored != null) {
-          debugPrint(
-            'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
-            'end_marker_preserved=true',
-          );
-          return restored;
-        }
         return extracted;
       }
     }
@@ -6940,21 +6890,6 @@ JSON.stringify({
             interactionKind == 'chat' || interactionKind == 'question',
       );
       if (extracted != null && extracted.trim().isNotEmpty) {
-        if (interactionKind == 'semantic_admission') {
-          // Some probe payloads omit semantic_sse but still provide the same
-          // completed stream as latest_sse. Apply the same guarded recovery
-          // here; otherwise an END-only candidate bypasses recovery simply
-          // because the probe selected its fallback capture field.
-          final restored =
-              restoreMissingChatGPTSemanticBeginMarker(extracted);
-          if (restored != null) {
-            debugPrint(
-              'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
-              'end_marker_preserved=true source=latest_sse',
-            );
-            return restored;
-          }
-        }
         return extracted;
       }
     }
