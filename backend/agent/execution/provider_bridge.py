@@ -228,7 +228,7 @@ class ProviderBridge:
     def _build_response_prompt(cls, prompt: str, request_id: str, interaction_kind: str) -> str:
         begin_marker, end_marker = cls._response_markers(request_id)
         return f"""You are answering the user's original request in a fresh, separate {interaction_kind} conversation.
-Answer the request directly and naturally. Preserve all useful content and formatting, including Markdown, tables, links, and any supported media markup. Do not output a semantic JSON graph or a project plan unless the user explicitly asked for that content.
+Answer the request directly and naturally. Preserve all useful content and formatting, including Markdown, tables, links, and any supported media markup. For a request combining written content with an image, diagram, or other generated media, produce the complete written answer FIRST; do not let media generation replace, shorten, or block the written answer. If image/media generation is unavailable, fails, or is blocked by a plan/quota limit, still fulfill every textual part of the request completely and briefly note only that the image could not be generated. Do not respond with only a media-tool error. Do not output a semantic JSON graph or a project plan unless the user explicitly asked for that content.
 Return exactly three parts on separate lines: the exact BEGIN marker below, your complete answer, and the exact END marker below. Do not add commentary before or after the markers.
 BEGIN MARKER: {begin_marker}
 END MARKER: {end_marker}
