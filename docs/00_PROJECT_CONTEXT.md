@@ -1,3 +1,9 @@
+## 2026-10-21 — Live macOS E2E failure: semantic admission rejected
+
+The user-run E2E captured a complete ChatGPT SSE stream and found a semantic candidate, but the bridge rejected it (`network_acceptable=false`, `semantic_candidate_invalid`) and returned an empty response. No separate CHAT response interaction was observed. The bridge now emits metadata-only validator rejection reasons and has a regression test for the correlated CHAT envelope, but neither test validation nor a post-patch E2E has run. This is diagnostic work only; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — User-reported Flutter validation update
 
 The user reports that the named planning-envelope regression test passed (1 test), `webview_bridge_service_test.dart` passed (19 tests), and the full Flutter suite passed (354 tests, no failures shown). `flutter analyze` reported 73 info/warning issues; it is not clean. Evidence is from the user's macOS terminal, not assistant execution. Real application/backend E2E remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
