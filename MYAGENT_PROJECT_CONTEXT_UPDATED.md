@@ -1,3 +1,9 @@
+## 2026-10-21 — Classification and answer interactions separated (implementation in progress)
+
+A dedicated first-stage request classifier now asks only for the request type. CHAT/QUESTION returns the minimal internal classification and proceeds to the response-only Provider interaction with the original prompt, allowing the Desktop bridge to reset to a fresh conversation between stages. Regression tests cover classification prompt scope and request-specific markers. TASK/PROJECT still use the legacy structured semantic resolver after classification; direct PROJECT-to-project-template routing and strict project framing are not complete. No local backend tests or macOS E2E were run for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Second semantic framing defect found; retest required
 
 The second user-reported macOS E2E failed with `network_acceptable=false`, `semantic_candidate_invalid`, and an empty bridge response. The validator had attempted to JSON-decode the complete framed response after the previous change preserved BEGIN/END markers. It now validates the JSON body between matching request-specific markers while preserving the frame for backend correlation validation. Regression tests cover matching and mismatched tokens. Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`. The user reports 70 existing Flutter tests passed before this second fix; validation after this fix and live macOS E2E remain pending. NLU JSON describes intent and is not the actual user-facing recipe; CHAT/QUESTION response generation must be traced separately. Phase 25.7 remains OPEN / NOT ACCEPTED.
