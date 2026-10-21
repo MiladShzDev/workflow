@@ -1,3 +1,8 @@
+## 2026-10-21 — Semantic admission regression suite passes
+
+- User reports the four focused backend suites now pass: **112 passed, 3 subtests passed, 0 failures**.
+- This validates the targeted semantic prompt isolation, application intent integration, provider bridge, and provider project planning regression set. Full backend validation and real macOS E2E are still outstanding; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Preserve project identity when classifying file-backed projects
 
 - User-reported rerun after the prior admission fixes: 110 passed, 2 failed, 3 subtests passed. Both failures exposed a routing collision: a PROJECT graph containing only file operations was mistaken for an existing-workspace artifact task before canonical project validation.
