@@ -2667,3 +2667,13 @@ Not yet run: `dart format`, focused Flutter test, broader test suite, `flutter a
 ## 2026-10-21 — Framed semantic fixture newline correction (LOCAL RETEST REQUIRED)
 
 The user's focused Flutter run reported 70 passing tests and one failure in `accepts framed semantic JSON while preserving request markers` (`Expected true, Actual false`). Inspection found that the new framed-response fixture encoded delimiters as literal backslash-`n` text, while the validator correctly expects actual newline characters. Corrected the BEGIN/body and body/END delimiters in both framed-response tests. Commit: `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. This is a fixture correction only; no tests were run by the assistant after the edit. Re-run `dart format` and the focused Flutter test locally, then repeat live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Semantic validator structural repair (VALIDATION PENDING)
+
+- Source-level repair on `main`: the semantic network validator now handles the internal framed JSON contract separately from ordinary user-visible response validation. It validates matching request tokens and the JSON body while preserving the original frame for backend correlation.
+- The prior implementation applied `_containsUserVisibleAnswerText` before parsing the frame, which rejected classification-only JSON and prevented Stage B from starting. The repaired function no longer uses that predicate for this internal envelope.
+- Commits: `d8a87833cf626d7a6efc061b4c17964bc8f5fb77`, `2680cca5048accfbb8f8733283c4037a4be7bea6`.
+- Evidence available: repository content fetch confirms the function boundary and corrected newline escape in source. This is not a Dart compile/test result. 
+- Required local validation from `desktop/`: `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`; `flutter test test/services/webview_bridge_service_test.dart`; `flutter analyze`; then repeat live macOS/backend E2E and verify the second fresh provider conversation is created and the original prompt receives a response-only answer.
+- Status: source repair committed; validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
