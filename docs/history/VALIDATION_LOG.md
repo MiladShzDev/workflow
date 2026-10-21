@@ -2,7 +2,7 @@
 
 User-reported macOS trace: terminal SSE capture 2,255 chars; 6 valid JSON data lines; event metadata included assistant model_editable_context and code content; no semantic contract candidate; extracted response length 0; backend rejected semantic_payload_missing. This establishes a terminal stream without a usable semantic payload, not the cause of the provider response.
 
-Mitigation on main: start a fresh ChatGPT conversation before semantic_admission, then retain the separate reset before the user-facing CHAT/QUESTION stage. Source commit faa48e3750c946834a64cbafbe0d4e1e997c82f2; test commit 0dca89c81e7b3cb83c63262d9c6beb2820cffad3. Desktop architecture, provider contract, project context, and root entrypoint were updated. Local tests, formatter/analyzer, and macOS E2E after these changes have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+Mitigation on main: start a fresh ChatGPT conversation before semantic_admission, then retain the separate reset before the user-facing CHAT/QUESTION stage. Source commits faa48e3750c946834a64cbafbe0d4e1e997c82f2 and f516bd565745bd8c972944255eaa5e6686a27c45 (request cleanup remains in try/finally); test commit 0dca89c81e7b3cb83c63262d9c6beb2820cffad3. Desktop architecture, provider contract, project context, and root entrypoint were updated. Local tests, formatter/analyzer, and macOS E2E after these changes have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
