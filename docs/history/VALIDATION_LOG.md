@@ -1,3 +1,10 @@
+## 2026-10-21 — Project identity vs. workspace artifact routing (LOCAL RETEST REQUIRED)
+
+- User-reported post-fix suite result: **110 passed, 2 failed, 3 subtests passed** across the four focused backend suites.
+- Both failures were in `test_application_intent_integration.py`: valid file-backed Projects with an explicit project name or a consistent directory root were routed to existing-workspace execution before canonical project validation.
+- Updated `ApplicationIntentIntegrationBoundary` so the workspace bypass is used only when no stable project identity is present. Explicit project labels and consistent file-operation roots continue to canonical Project planning; rootless artifacts in an existing workspace retain the bypass.
+- The implementation change is committed, but **the new code has not been rerun locally**. Rerun the same four-suite pytest command and provide its complete output. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Semantic admission regression fixes (LOCAL RETEST REQUIRED)
 
 - User-reported baseline command: `python -m pytest tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py tests/test_provider_bridge.py tests/test_provider_project_planning.py`.
