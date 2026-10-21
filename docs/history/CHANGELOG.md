@@ -1,3 +1,9 @@
+## 2026-10-21 — Preserve Project planning frames through Desktop bridge
+
+- Changed the ChatGPT planning response path to preserve the complete request-framed response rather than stripping markers during JSON extraction.
+- Desktop now checks matching project marker tokens and validates the inner planning JSON; bare or mismatched planning output is rejected.
+- Added regression tests for valid and mismatched frames. Local Flutter/backend validation and macOS E2E remain pending.
+
 ## 2026-10-21 — Correlate ChatGPT conversation reset to each request
 
 - Changed the post-classification reset state from a provider-only flag to a provider/request-correlated key.
