@@ -2829,3 +2829,9 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Added a focused regression test for valid semantic JSON followed by stale trailing text in the generic reconstruction.
 - This is an implementation hypothesis based on the reported diagnostics, not verified behavior. Dart formatting, Flutter tests/analyzer, and live macOS Stage A → Stage B E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+## 2026-10-21 — Final semantic admission guard (IMPLEMENTED; VALIDATION REQUIRED)
+
+- Added a final semantic-contract validation immediately before `E2E SEMANTIC_ACCEPTED` for `semantic_admission`. If the candidate fails canonical frame/JSON validation, the code attempts the existing guarded missing-BEGIN recovery; if recovery fails, it returns `semantic_candidate_invalid` instead of accepting the response.
+- This is a defensive admission-boundary check. It does **not** establish that the reported 429-byte response is now fixed: the existing `networkResponseAcceptable` flag is computed earlier by the same validator, so the observed runtime path may never enter recovery. The next diagnostic must compare the exact extractor output with the framed payload contract and backend boundary parser.
+- No Dart formatter, Flutter test/analyzer, or live macOS Stage A → Stage B E2E was run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
