@@ -1,3 +1,9 @@
+## 2026-10-21 — Live semantic_admission still fails; reset verification strengthened
+
+The latest user run reports 68 semantic extraction tests and 19 bridge tests passing, but live macOS semantic_admission still captures six valid terminal SSE events without a semantic contract; backend returns semantic_payload_missing. The prior New Chat helper did not verify the old conversation had actually been left. The bridge now checks conversation identity and visible message count before treating reset as successful. Source commit: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This is a targeted lifecycle guard, not a confirmed end-to-end fix. Retest required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — ChatGPT CHAT SSE extraction follow-up (validation pending)
 
 The extractor now handles string-valued v events without operation/path metadata after an assistant content patch, limited to CHAT/QUESTION. Implementation commit 6368b20a3065d6f05e6cad6f2587751084aa5c25; tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
