@@ -1,3 +1,9 @@
+## Response completion boundary — ChatGPT CHAT/QUESTION
+
+A provider response is not complete merely because text or media is visible in the provider UI or because a DOM snapshot remains unchanged across samples. For ChatGPT `CHAT` and `QUESTION`, the Desktop bridge waits for the correlated SSE capture to be available and terminal before publishing either the network extraction or a DOM/body fallback. Provider terminal status is transport lifecycle evidence, not semantic validation: response-only validation still rejects internal prompts, transient state, and known orphaned image-prompt fragments. This rule is specific to the ChatGPT WebView integration and does not replace the completion contracts of other providers. See ADR-051.
+
+---
+
 # Provider Contract
 
 ## Provider Responsibility
