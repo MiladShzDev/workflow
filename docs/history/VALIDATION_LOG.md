@@ -2821,3 +2821,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Diagnostic output includes only the category and candidate character count; it does not include provider response content or the END token.
 - This is diagnostic instrumentation, not a fix for the observed E2E failure. The reported run still had no Stage B provider action; HTTP 200 from `/send` is transport-level only.
 - Tests and formatter have not been run against this patch. Live macOS/backend E2E remains required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Recover semantic JSON when generic SSE reconstruction is malformed
+
+- The latest macOS E2E still failed after the prefix-only recovery change. Its metadata showed the generic extractor returned 425 characters while the semantic JSON extractor found a 343-character JSON candidate; recovery rejected the generic candidate as `invalid_json_body`.
+- Added a narrowly gated fallback for semantic admission: only when the generic reconstruction has a terminal 20-hex END marker, has no BEGIN marker, and fails specifically with `invalid_json_body`, extract and validate the semantic JSON from the same captured SSE, then restore the BEGIN/END frame using the original END token.
+- Added a focused regression test for valid semantic JSON followed by stale trailing text in the generic reconstruction.
+- This is an implementation hypothesis based on the reported diagnostics, not verified behavior. Dart formatting, Flutter tests/analyzer, and live macOS Stage A → Stage B E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
