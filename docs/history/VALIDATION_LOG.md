@@ -3,7 +3,7 @@
 - User-run local command: `python -m pytest -q` from `backend/`.
 - **User-reported result: 1 failed, 1694 passed, 4 skipped, 99 subtests passed in 7.21s.**
 - Failure: `tests/test_workspace_visibility_verifier.py::test_visibility_evidence_cannot_be_reused_after_verification_completes`. The first evidence submission verified successfully, but a duplicate submission after `verify()` cleaned up pending state returned `not_pending/no_pending_verification` rather than `already_complete/evidence_already_consumed`.
-- Source fix on `main`: commit `5e9ade92d02d9f225829e78431b3e6927e3ff174`. The verifier now retains bounded (maximum 1024 request IDs) completed-token tombstones and recognizes replay of the consumed token after pending state cleanup. A new verification reusing the same request ID clears its old tombstone.
+- Source fixes on `main`: commits `5e9ade92d02d9f225829e78431b3e6927e3ff174` and `e07883c2f6bc97c6eed939ed54092fc0269e1c87`. The verifier now retains bounded (maximum 1024 request IDs) completed-token tombstones and recognizes replay of the consumed token after pending state cleanup. A new verification reusing the same request ID clears its old tombstone. For a still-pending challenge, token validation now occurs before returning the completed status, so an invalid token cannot use the completion branch.
 - **Post-fix local tests have not yet run.** Run the targeted test and then the full backend suite. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## 2026-10-21 — Semantic admission regression suite PASS
