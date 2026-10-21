@@ -1,3 +1,10 @@
+## 2026-10-21 — Preserve Project markers through Desktop extraction (validation pending)
+
+- Desktop planning extraction now preserves the full project response frame instead of extracting and forwarding only the JSON object.
+- The Desktop planning network validator requires matching request-specific project BEGIN/END markers and validates the JSON body without removing the frame before the backend receives it.
+- Added regression tests for valid/mismatched project markers and changed the unframed planning candidate expectation to fail closed.
+- Not run: Dart formatter, Flutter tests, backend tests, or live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Fresh-conversation reset now applies to every routed stage (validation pending)
 
 - ChatGPT's pending post-classification reset is now keyed by provider and request ID, not provider alone, preventing one request from consuming another request's reset state.
