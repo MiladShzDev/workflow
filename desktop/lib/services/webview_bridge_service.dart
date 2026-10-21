@@ -3685,6 +3685,21 @@ JSON.stringify({
             interactionKind == 'chat' || interactionKind == 'question',
       );
       if (extracted != null && extracted.trim().isNotEmpty) {
+        if (interactionKind == 'semantic_admission') {
+          // Some probe payloads omit semantic_sse but still provide the same
+          // completed stream as latest_sse. Apply the same guarded recovery
+          // here; otherwise an END-only candidate bypasses recovery simply
+          // because the probe selected its fallback capture field.
+          final restored =
+              restoreMissingChatGPTSemanticBeginMarker(extracted);
+          if (restored != null) {
+            debugPrint(
+              'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
+              'end_marker_preserved=true source=latest_sse',
+            );
+            return restored;
+          }
+        }
         return extracted;
       }
     }
