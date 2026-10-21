@@ -2391,3 +2391,9 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Replaced the duplicated/invalid service source with clean revision `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb` and re-added only the guarded semantic BEGIN-marker recovery helper plus the semantic-SSE and latest-SSE fallback call sites.
 - Structural pre-commit check: 4,817 lines; no duplicate `_ChatGPTSemanticObservation` class. Commit: `a4afe7d9610dbe8e8256324e3c690c82dedead12`.
 - No Dart formatting, Flutter tests, analyzer, or live E2E have been run against this commit. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Add semantic BEGIN recovery rejection diagnostics
+
+- Added bounded diagnostic categories for cases where guarded semantic BEGIN-marker recovery declines a candidate, without logging response content or marker tokens.
+- Added focused tests for the recovery eligibility categories.
+- Instrumentation only; it does not claim to resolve the missing Stage B action. Phase 25.7 remains OPEN / NOT ACCEPTED pending formatting, focused/broader tests, analyzer, and live macOS/backend E2E.
