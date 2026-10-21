@@ -329,6 +329,13 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final displayResult = resultText.isNotEmpty && !isInternalNluPrompt
         ? resultText
         : null;
+    debugPrint(
+      'TASK VIEWER RESULT request_id=${requestId is String ? requestId : "unknown"} '
+      'status=$status task_data_type=${taskData.runtimeType} '
+      'task_data_keys=${taskData is Map ? taskData.keys.toList() : const []} '
+      'response_only=$isResponseOnlyEnvelope raw_type=${rawResult.runtimeType} '
+      'result_chars=${resultText.length} displayed=${displayResult != null}',
+    );
     final canRefresh = !refreshingExecution &&
         !cancelling &&
         requestId is String &&
