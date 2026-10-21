@@ -8,7 +8,7 @@ from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.domain.provider_project_planning import ProviderProjectPlanningAdapter
 from agent.provider_manager import ProviderManager
 from agent.router.provider_registry import init_registry
-from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntentResolver
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntent, NaturalLanguageIntentResolver
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
@@ -23,7 +23,7 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
     def test_chat_classification_skips_structured_semantic_resolution(self) -> None:
         class FakeResolver:
             async def classify_async(self, text, request_id):
-                return SimpleNamespace(phase25_kind="CHAT", confidence=0.99, evidence=("direct text request",))
+                return NaturalLanguageIntent(kind="chat", language="fa", confidence=0.99, parameters={}, phase25_kind="CHAT", evidence=("direct text request",))
 
             async def resolve_async(self, text, request_id):
                 raise AssertionError("CHAT must not request a semantic operation graph")
@@ -43,7 +43,7 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
 
         class FakeResolver:
             async def classify_async(self, text, request_id):
-                return SimpleNamespace(phase25_kind="PROJECT", confidence=0.99, evidence=("multi-step project request",))
+                return NaturalLanguageIntent(kind="create_project", language="fa", confidence=0.99, parameters={}, phase25_kind="PROJECT", evidence=("multi-step project request",))
 
             async def resolve_async(self, text, request_id):
                 raise AssertionError("PROJECT must route directly to the project template")
