@@ -1197,9 +1197,9 @@ void main() {
 
   test('accepts framed semantic JSON while preserving request markers', () {
     const framed =
-        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\\n'
+        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\n'
         '{"intent_class":"CHAT","language":"fa","confidence":0.99,'
-        '"goal":"Present a recipe","operations":[]}\\n'
+        '"goal":"Present a recipe","operations":[]}\n'
         'MYAGENT_SEMANTIC_END_6549313844cc267cfecd';
 
     expect(
@@ -1210,9 +1210,9 @@ void main() {
 
   test('rejects semantic framing when begin and end request tokens differ', () {
     const framed =
-        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\\n'
+        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\n'
         '{"intent_class":"CHAT","language":"fa","confidence":0.99,'
-        '"goal":"Present a recipe","operations":[]}\\n'
+        '"goal":"Present a recipe","operations":[]}\n'
         'MYAGENT_SEMANTIC_END_00000000000000000000';
 
     expect(
