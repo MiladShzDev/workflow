@@ -1,3 +1,9 @@
+## 2026-10-22 — Correct confidence-projection ordering in Persian content fallback
+
+- The response-only fallback now handles both raw AMBIGUOUS classifications and CHAT classifications that become AMBIGUOUS after the confidence threshold is applied.
+- Added regression coverage for low-confidence CHAT; no operations are authorized by this fallback.
+- Validation and real Flutter E2E remain pending. Commits: `56b4d39722ba6d9d18c6a8cd142cb1b4875c77d4`, `daf4c7656ab8bf94450c461cdf2b74f13b274921`, `79c2325890b5b5e371c091f08efef4776dfd63be`.
+
 ## 2026-10-22 — Response-only fallback for clear Persian recipe requests
 
 - Added a narrow safety-preserving fallback for direct Persian recipe/content requests when the provider classifier abstains as AMBIGUOUS.
