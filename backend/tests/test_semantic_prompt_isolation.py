@@ -58,6 +58,44 @@ class SemanticPromptIsolationTests(unittest.TestCase):
             ExistingProviderLanguageInterpreter._extract_marked_response(response, "request-beta")
         )
 
+    def test_classification_prompt_only_requests_type_and_has_no_plan_operations(self):
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            'برایم دستور پخت کیک شکلاتی بده', request_id='classify-recipe'
+        )
+
+        begin, end = ExistingProviderLanguageInterpreter._response_markers(
+            'classify-recipe'
+        )
+        self.assertIn('first-stage request-type classifier', prompt)
+        self.assertIn(f'BEGIN MARKER: {begin}', prompt)
+        self.assertIn(f'END MARKER: {end}', prompt)
+        self.assertIn('"operations": []', prompt)
+        self.assertIn('Do not generate a project plan, requirements, entities, operations', prompt)
+        self.assertIn('"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"', prompt)
+        self.assertIn('"برایم دستور پخت کیک شکلاتی بده"', prompt)
+        self.assertNotIn('kind=create_file', prompt)
+        self.assertNotIn('CURRENT REQUEST JSON STRING (the only source of request intent)', prompt)
+
+    def test_classification_prompt_markers_are_request_specific(self):
+        first = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            'hello', request_id='classify-one'
+        )
+        second = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            'hello', request_id='classify-two'
+        )
+        first_begin, first_end = ExistingProviderLanguageInterpreter._response_markers(
+            'classify-one'
+        )
+        second_begin, second_end = ExistingProviderLanguageInterpreter._response_markers(
+            'classify-two'
+        )
+        self.assertIn(first_begin, first)
+        self.assertIn(first_end, first)
+        self.assertIn(second_begin, second)
+        self.assertIn(second_end, second)
+        self.assertNotEqual(first_begin, second_begin)
+        self.assertNotEqual(first_end, second_end)
+
     def test_marked_semantic_response_rejects_missing_or_non_terminal_markers(self):
         request_id = "request-alpha"
         begin, end = ExistingProviderLanguageInterpreter._response_markers(request_id)
