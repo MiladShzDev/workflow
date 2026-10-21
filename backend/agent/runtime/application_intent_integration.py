@@ -194,7 +194,10 @@ class ApplicationIntentIntegrationBoundary:
                         and classification.operations
                         and classification.goal.strip() != "classification only"
                     ):
-                        if self._is_existing_workspace_task(classification):
+                        if (
+                            self._is_existing_workspace_task(classification)
+                            and not self._has_project_identity(classification)
+                        ):
                             return ApplicationIntentIntegrationResult(
                                 handled=False,
                                 resolved_intent=classification,
@@ -375,6 +378,51 @@ class ApplicationIntentIntegrationBoundary:
             explanation=intent.goal,
             metadata={"intent_resolution": "provider_nlu"},
         )
+
+    @staticmethod
+    def _has_project_identity(intent) -> bool:
+        """Return whether the semantic graph carries a stable project identity.
+
+        An explicit project label or a consistent directory root across file
+        operations means the request describes a project layout, not merely
+        artifacts to place in the current workspace.
+        """
+        if not isinstance(intent, NaturalLanguageIntent):
+            return False
+
+        name_keys = ("project_name", "project", "name")
+        for source in (intent.parameters, intent.entities or {}):
+            if any(
+                isinstance(source.get(key), str) and source[key].strip()
+                for key in name_keys
+            ):
+                return True
+
+        roots: list[str] = []
+        for operation in intent.operations:
+            if not isinstance(operation, dict) or operation.get("kind") not in {
+                "create_file", "write_file"
+            }:
+                continue
+            parameters = operation.get("parameters", {})
+            if not isinstance(parameters, dict):
+                return False
+            path = parameters.get("path")
+            if not isinstance(path, str):
+                return False
+            normalized = path.strip().replace("\\\\", "/")
+            if "/" not in normalized or normalized.startswith("/"):
+                return False
+            root = normalized.split("/", 1)[0].strip()
+            if not root or root in {".", ".."}:
+                return False
+            roots.append(root.casefold())
+
+        return bool(roots) and len(roots) == sum(
+            1 for operation in intent.operations
+            if isinstance(operation, dict)
+            and operation.get("kind") in {"create_file", "write_file"}
+        ) and len(set(roots)) == 1
 
     @staticmethod
     def _is_existing_workspace_task(intent) -> bool:
