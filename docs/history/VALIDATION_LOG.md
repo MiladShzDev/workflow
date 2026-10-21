@@ -1,3 +1,11 @@
+## 2026-10-21 — Semantic admission E2E failure and isolation mitigation (VALIDATION PENDING)
+
+User-reported macOS trace: terminal SSE capture 2,255 chars; 6 valid JSON data lines; event metadata included assistant model_editable_context and code content; no semantic contract candidate; extracted response length 0; backend rejected semantic_payload_missing. This establishes a terminal stream without a usable semantic payload, not the cause of the provider response.
+
+Mitigation on main: start a fresh ChatGPT conversation before semantic_admission, then retain the separate reset before the user-facing CHAT/QUESTION stage. Source commit faa48e3750c946834a64cbafbe0d4e1e997c82f2; test commit 0dca89c81e7b3cb83c63262d9c6beb2820cffad3. Desktop architecture, provider contract, project context, and root entrypoint were updated. Local tests, formatter/analyzer, and macOS E2E after these changes have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Remove testing-only annotation from production interaction contract (LOCAL RETEST REQUIRED)
 
 The user's analyzer output identified `invalid_use_of_visible_for_testing_member` because `bridge_server.dart` calls `WebViewBridgeService.isSupportedInteractionKind` at the HTTP boundary. The method is part of the production request contract, not merely a test seam, so its `@visibleForTesting` annotation was removed without changing its behavior. Source commit: `adcd33251669c605e9292140600f13efe90628d5`. This is a narrow analyzer-warning correction; local `flutter analyze`, focused tests, and macOS E2E have not been rerun after the edit. The 78-character ChatGPT extraction issue remains unresolved pending the next live diagnostic trace. Phase 25.7 remains OPEN / NOT ACCEPTED.
