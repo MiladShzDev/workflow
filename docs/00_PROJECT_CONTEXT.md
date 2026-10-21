@@ -1538,3 +1538,8 @@ Following the user-reported live E2E failure (semantic admission accepted as CHA
 
 The latest user trace showed composer text length matched the requested prompt and `composer_matches_requested_text=true`, yet the bridge reported `composer-text-mismatch-timeout` and no conversation request was observed. The previous implementation returned unconditionally after repair even when repair succeeded. Commit `3de8515ed05c1b982ad3e396b2a8575b30441588` now proceeds to the send path after verified repair and retries only when repair fails. Local validation after this correction is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
 
+
+
+## 2026-10-21 — Framed semantic fixture correction (LOCAL RETEST REQUIRED)
+
+The user's focused test run failed only in `accepts framed semantic JSON while preserving request markers` (70 passed, 1 failed). Source inspection showed the test fixture used literal backslash-`n` delimiters, not actual line breaks. Corrected both framed semantic fixtures in commit `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. The fix changes the test fixture, not validator behavior; formatting, focused Flutter tests, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
