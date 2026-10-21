@@ -1,3 +1,10 @@
+## 2026-10-21 — Correlate ChatGPT conversation reset to each request
+
+- Changed the post-classification reset state from a provider-only flag to a provider/request-correlated key.
+- The reset now applies to all second-stage interaction types, including CHAT/QUESTION response-only, TASK semantic resolution, and PROJECT planning.
+- Added regression coverage for reset decisions across the routed interaction kinds.
+- Local Dart/Flutter validation and real macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Isolate request-type classification from CHAT/QUESTION answer generation
 
 - Added request-correlated BEGIN/END framing to response-only Provider prompts; the backend rejects missing/mismatched markers and removes only the outer marker lines before returning the answer.
