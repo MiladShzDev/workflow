@@ -200,7 +200,7 @@ class BridgeServer {
         // A semantic frame is not itself JSON; inspect its inner payload below.
       }
 
-      final lines = response.trim().split('\\n');
+      final lines = response.trim().split('\n');
       final begin = lines.isEmpty
           ? null
           : RegExp(r'^MYAGENT_SEMANTIC_BEGIN_([a-f0-9]{20})$')
@@ -214,7 +214,7 @@ class BridgeServer {
           end != null &&
           begin.group(1) == end.group(1)) {
         diagnostics['semantic_frame_valid'] = true;
-        final payload = lines.sublist(1, lines.length - 1).join('\\n').trim();
+        final payload = lines.sublist(1, lines.length - 1).join('\n').trim();
         try {
           final decoded = jsonDecode(payload);
           diagnostics['semantic_json_parseable'] = true;
