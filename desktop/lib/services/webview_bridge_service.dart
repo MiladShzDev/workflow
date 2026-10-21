@@ -1695,7 +1695,15 @@ class WebViewBridgeService {
   static String? extractChatGPTProjectPlanningFrameBody(String response) {
     final candidate = response.trim();
     final match = RegExp(
-      r'^MYAGENT_PROJECT_BEGIN_([a-f0-9]{20})\r?\n([\s\S]+?)\r?\nMYAGENT_PROJECT_END_([a-f0-9]{20})
+      r'^MYAGENT_PROJECT_BEGIN_([a-f0-9]{20})\r?\n([\s\S]+?)\r?\nMYAGENT_PROJECT_END_([a-f0-9]{20})$',
+    ).firstMatch(candidate);
+    if (match == null || match.group(1) != match.group(3)) return null;
+    final body = match.group(2)?.trim();
+    return body == null || body.isEmpty ? null : body;
+  }
+
+  @visibleForTesting
+  static String? extractChatGPTPlanningJsonFromText(String text) {
     final candidate = text.trim();
     final normalizedCandidate = candidate.toLowerCase();
     if (candidate.isEmpty ||
