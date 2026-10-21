@@ -1,3 +1,10 @@
+## 2026-10-21 — Recover semantic BEGIN when END marker is concatenated to JSON (LOCAL VALIDATION REQUIRED)
+
+- Live macOS diagnostics showed a complete SSE capture, but the final semantic candidate had an END token and no BEGIN token. The existing recovery required END to be an isolated final line; reconstructed provider content can instead concatenate the marker directly to the JSON body.
+- Updated the guarded recovery to locate a 20-hex END token at the end of the candidate, validate the entire preceding JSON object and required semantic fields, then restore the matching BEGIN while preserving the JSON and END token. Existing request-token correlation remains enforced downstream.
+- Added a regression using the user's exact token c796eb0f09252cc34448 and the concatenated-END failure shape.
+- Source and test committed remotely; no local Dart/Flutter test or formatter was run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Recover semantic frame on latest_sse fallback (VALIDATION PENDING)
 
 - Applied guarded missing-BEGIN recovery to the `latest_sse` fallback used by semantic admission, matching the existing `semantic_sse` branch.
