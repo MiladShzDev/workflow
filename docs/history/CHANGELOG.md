@@ -1,3 +1,10 @@
+## 2026-10-21 — Diagnose live semantic-admission rejection
+
+- Added metadata-only rejection reasons to the ChatGPT semantic-envelope validator and a regression test for a request-correlated `CHAT` classification envelope. The live macOS trace had a complete captured stream and a candidate but rejected it before Stage B, so no response-only conversation was started.
+- This commit improves diagnosis; it is not evidence that the live failure is fixed. Focused/full Flutter tests and real macOS/backend E2E are pending.
+
+---
+
 ## 2026-10-21 — Planning-envelope regression validation reported PASS by user
 
 - User-run macOS validation passed the named planning-envelope regression test, the complete `webview_bridge_service_test.dart` file (19 tests), and the full Flutter suite (354 tests, no failures shown).
