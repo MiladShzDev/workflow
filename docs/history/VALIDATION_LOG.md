@@ -1,3 +1,13 @@
+## 2026-10-21 — Recover semantic JSON after extraction preamble (IMPLEMENTED; VALIDATION REQUIRED)
+
+- The live E2E candidate had a valid terminal END token but a non-JSON prefix before its first object opener. Recovery now locates the first JSON object and validates the complete body through the END marker; prefixes containing semantic BEGIN/END markers are still rejected.
+- Added a regression test for a prefixed but otherwise valid CHAT classification envelope. The recovered frame retains the original END token, so backend request-token correlation remains authoritative.
+- Source commit: 936208595dbd823f33b92e036306f1b6143e544c. Test commits: 54ec3828e2cfda4dc232c4b07801b3642569e021 and 7a257ab43d3eef0954a55e677aa5d5ff864d2f7e.
+- Assistant has not run Dart formatting, Flutter tests, analyzer, or live E2E locally. Required validation on the developer Mac remains pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until local tests pass and a real Stage A → fresh Stage B → final-response E2E succeeds.
+
+---
+
 ## 2026-10-21 — Semantic candidate-shape diagnostics (IMPLEMENTED; VALIDATION REQUIRED)
 
 - Added metadata-only diagnostics for the exact candidate reaching guarded BEGIN-marker recovery: candidate length, prefix class, offset to the first JSON-object opener, presence of an END marker, whether the END marker is terminal and syntactically valid, and trailing character count after the marker label.
