@@ -2685,3 +2685,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Source commit: `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb`.
 - This structural inspection is not a compile or test result. Required from `desktop/`: run `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`, `flutter test test/services/webview_bridge_service_test.dart`, and `flutter analyze`; then repeat live macOS/backend E2E.
 - Status: source cleanup committed; validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — User-reported macOS focused validation (E2E pending)
+
+- User ran from `desktop/`: `flutter test test/services/webview_bridge_service_test.dart` — **passed** (`All tests passed!`). The output included the expected negative-case diagnostic `semantic_marker_token_mismatch` from the test that deliberately changes the END token; the correlated CHAT envelope test passed.
+- User ran `flutter analyze` — completed with **80 issues**, consisting of lint/info findings and one `unnecessary_cast` warning; no analyzer errors or syntax/duplicate-definition errors were shown in the supplied output.
+- Remaining: run formatter if not already run, resolve or explicitly accept the lone warning per project policy, run broader relevant tests, and perform live macOS/backend E2E to confirm a fresh second provider conversation is created and the user receives only the answer (never classification JSON).
+- Evidence source: user-provided terminal output in conversation. Assistant did not execute these local commands.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until live E2E passes.
