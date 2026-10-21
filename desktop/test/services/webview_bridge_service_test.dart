@@ -291,7 +291,7 @@ void main() {
     );
     expect(
       WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(candidate),
-      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\nMYAGENT_SEMANTIC_END_$token',
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\nMYAGENT_SEMANTIC_END_$token',
     );
   });
 
