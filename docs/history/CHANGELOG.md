@@ -1,3 +1,9 @@
+## 2026-10-21 — Preserve project identity when classifying file-backed projects
+
+- User-reported rerun after the prior admission fixes: 110 passed, 2 failed, 3 subtests passed. Both failures exposed a routing collision: a PROJECT graph containing only file operations was mistaken for an existing-workspace artifact task before canonical project validation.
+- The workspace bypass now applies only when the graph lacks a stable project identity. An explicit project label or consistent shared file-operation root remains on the Project planning path; rootless workspace artifacts retain the existing execution path.
+- Follow-up local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Restore fail-closed validation for compatibility project graphs
 
 - When an injected legacy interpreter supplies a complete semantic graph during classification, PROJECT admission now passes that graph through the canonical application-intent adapter instead of discarding it and planning from raw user text.
