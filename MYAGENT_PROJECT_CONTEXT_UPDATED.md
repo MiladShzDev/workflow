@@ -1,3 +1,9 @@
+## 2026-10-21 — ChatGPT CHAT SSE extraction follow-up (validation pending)
+
+The extractor now handles string-valued v events without operation/path metadata after an assistant content patch, limited to CHAT/QUESTION. Implementation commit 6368b20a3065d6f05e6cad6f2587751084aa5c25; tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic admission E2E failure; isolation mitigation committed (VALIDATION PENDING)
 
 Latest user-reported macOS run captured a terminal 2,255-character SSE stream with 6 valid JSON data lines, but no semantic contract candidate; event metadata included `model_editable_context` and assistant `code`. Backend rejected the empty semantic response as `semantic_payload_missing`. ChatGPT now attempts a fresh conversation before semantic admission and retains the separate fresh conversation before user-facing CHAT/QUESTION. This is a mitigation, not proof of root cause. Source commits `faa48e3750c946834a64cbafbe0d4e1e997c82f2`, `f516bd565745bd8c972944255eaa5e6686a27c45`; test `0dca89c81e7b3cb83c63262d9c6beb2820cffad3`; docs `a515b10c83e5043baadbbbbe2680ee4c62a7d997`, `1203517e9c4fc4b2ba9c316bd9645fd66db3b444`, `d03ff9f1488da4bffdb3b5a315fd5ab1e34e31a5`. Local tests/format/analyzer and new macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
