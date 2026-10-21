@@ -1,3 +1,9 @@
+## 2026-10-21 — Focused SSE extraction tests pass; live E2E still pending
+
+The user reports all 66 tests in `test/webviews/webview_bridge_service_semantic_extraction_test.dart` pass locally. `flutter analyze` completed with 65 warning/info findings and no errors shown in the provided output. This validates the focused suite only; the 78-character extraction discrepancy is not yet proven fixed until the next real macOS run provides the delta-reconstruction counters and the final answer is visibly complete. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — SSE reconstruction diagnostics added (VALIDATION PENDING)
 
 Added privacy-safe metadata-only diagnostics for ChatGPT CHAT/QUESTION delta reconstruction so the next macOS run can distinguish missing/unrecognized content patches from string fragments that are seen but not incorporated. No raw response fragments are logged. The 78-character extraction discrepancy remains unresolved pending local test execution and new macOS evidence. See `docs/history/VALIDATION_LOG.md`.
