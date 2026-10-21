@@ -1341,7 +1341,6 @@ class WebViewBridgeService {
     return _looksLikeInternalPromptEcho(response);
   }
 
-  @visibleForTesting
   static bool isSupportedInteractionKind(String interactionKind) {
     // Keep provider transport modes explicit. An unknown mode must never fall
     // through to generic response handling and accidentally acquire execution
