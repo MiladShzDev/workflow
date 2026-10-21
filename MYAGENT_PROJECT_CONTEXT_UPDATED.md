@@ -1,3 +1,8 @@
+## 2026-10-22 — Response-only task failure localized to bridge marker contract (VALIDATION PENDING)
+
+User E2E request `ca5292dd-9d52-4159-a00e-b370237c3894` extracted 4,326 characters from a completed ChatGPT SSE stream, while Flutter received task status `failed` and a zero-length result. The backend response-only bridge previously rejected any answer lacking in-band request markers. A guarded fallback now accepts unframed text only with exact bridge-envelope `request_id` and `provider` matches; uncorrelated/mismatched payloads remain rejected. Implementation commit: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; regression tests commit: `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. Local backend validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-22 — Low-confidence CHAT fallback correction
 
 Follow-up inspection found the Persian response-only fallback was evaluated before confidence projection. A raw CHAT label with confidence below the threshold becomes AMBIGUOUS only inside `Phase25IntentResolutionBoundary.resolve`, too late for the old fallback condition. The fallback now checks the projected kind and has a regression test for low-confidence CHAT. This path is response-only with no operations. Commits: `56b4d39722ba6d9d18c6a8cd142cb1b4875c77d4`, `daf4c7656ab8bf94450c461cdf2b74f13b274921`, `79c2325890b5b5e371c091f08efef4776dfd63be`.
