@@ -1,3 +1,9 @@
+## 2026-10-21 — Next-step instrumentation for 78-character ChatGPT extraction gap
+
+Added privacy-safe, metadata-only diagnostics around ChatGPT CHAT/QUESTION SSE reconstruction, plus a focused regression test. The next macOS run will show data-line count, string-event count, fragment eligibility after the first assistant content patch, content-patch count, nested/terminal patch-batch counts, and reconstructed length—without logging actual response text. This narrows the remaining extraction gap but does not claim to fix it. The exact raw SSE payload was not included in the user-provided logs; local Flutter validation and a repeat macOS E2E are still required. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ChatGPT response completion gate — 2026-10-21
 
 Implemented a ChatGPT-specific lifecycle gate for `CHAT`/`QUESTION`: the bridge waits until the request-correlated SSE capture is available and terminal before evaluating network extraction or DOM/body fallback. This prevents stable intermediate UI text, thinking/tool deltas, and media-generation prompt fragments from being treated as the final answer. Added focused regression tests for completion gating and mixed string-delta/nested terminal-patch shapes; added ADR-051 and synchronized Desktop/provider contract docs. No local formatter, Flutter test, analyzer, or live macOS E2E was run by the assistant. The latest user-provided trace's separate mismatch (15,496 captured characters versus 78 extracted characters) remains unproven fixed until the exact event payload can be replayed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
