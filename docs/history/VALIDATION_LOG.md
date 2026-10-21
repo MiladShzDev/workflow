@@ -2851,3 +2851,10 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - The supplied backend access log shows only one bridge `POST /send` for the request and does not show a subsequent planning, second semantic-resolution, or execution interaction. This points to the next boundary after transport: classification/admission routing or a terminal decision, not frame extraction itself. The log does not include the task's final status/body, so the precise reason cannot yet be concluded.
 - Added privacy-safe INFO/WARNING diagnostics to log the validated classifier kind/confidence/evidence count, whether the structured semantic second pass starts, accepted operation count/kinds, and semantic admission exception type. No provider response content or prompt is logged.
 - These changes improve the next reproduction's evidence; they do not claim to fix the task. No local backend tests or live Stage A → Stage B run were performed by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Identify first-stage semantic classification rejection (DIAGNOSTICS ADDED; ROOT CAUSE NOT YET PROVEN)
+
+- Latest macOS reproduction ends with `SEMANTIC_ADMISSION_FAILED` and `ValueError`, but does not emit `SEMANTIC_CLASSIFICATION_RESULT` or `SEMANTIC_ADMISSION_CLASSIFIED`; this places the observed failure before successful classifier admission.
+- Added privacy-safe rejection diagnostics in `NaturalLanguageIntentResolver.classify_async` to distinguish payload unwrap failure, invalid intent class, invalid confidence, and invalid language/evidence without logging provider response text or the user's prompt.
+- This is diagnostic instrumentation, not a confirmed functional fix. Local tests and a successful live Stage A → Stage B E2E run have not been performed. Phase 25.7 remains OPEN / NOT ACCEPTED.
