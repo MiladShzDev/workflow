@@ -2787,3 +2787,9 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - User reported focused Flutter tests passed (24 tests), but the preceding source commit had accidentally reduced `desktop/lib/services/webview_bridge_service.dart` from 8,105 lines to 4,845 lines, deleting 3,267 lines. Therefore that test pass is not valid evidence for the intended full implementation.
 - Restored the complete file from parent revision `9f9f3202` (8,105 lines; 316,761 characters) in commit `f5a0f0b661858bf3b3c1b3f1e718bb95fa95cb4c`.
 - No tests or analyzer were run by the assistant. Required next validation on the restored revision: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`, `flutter test test/services/webview_bridge_service_test.dart`, then broader relevant tests/analyzer and live macOS/backend E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Correct source restoration and semantic recovery patch
+
+- The user confirmed compilation still failed: the prior attempted restoration had retained a duplicated source tail, so the reported passing tests were not valid evidence. Apologies: the earlier restoration claim was premature.
+- Replaced the service file with the last clean source revision `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb` (4,782 lines), then inserted the guarded BEGIN-marker recovery helper and wired it into both semantic SSE extraction paths. Pre-commit structural check: 4,817 lines, exactly one `_ChatGPTSemanticObservation` declaration, and three helper references (declaration + two call sites).
+- Commit: `a4afe7d9610dbe8e8256324e3c690c82dedead12`. This is not yet validated by Dart/Flutter; user must pull and run formatter/focused tests. Phase 25.7 remains OPEN / NOT ACCEPTED.
