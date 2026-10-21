@@ -1,3 +1,13 @@
+## 2026-10-21 — Regression test fixture correction (validation pending)
+
+- User-run `flutter test test/services/webview_bridge_service_test.dart` failed only the newly added `latest_sse` fallback test. The fixture encoded the separator as a literal backslash-plus-`n` instead of an actual newline, so the helper correctly declined to recover a malformed frame. This was a test-fixture defect, not evidence that the production recovery branch failed.
+- Corrected the test fixture and expected output to use actual newline escapes in Dart string literals.
+- Commit: `643e868c417e6793b99ee0e156b792bdb9e6fa84`.
+- User-run analyzer reported 101 issues, including one warning (`unnecessary_cast`) and many infos. The assistant has not run tests/analyzer after the fixture correction.
+- Required next step: rerun the targeted test, then live macOS/backend E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Third live macOS E2E failure and fallback-path recovery (FAIL / VALIDATION PENDING)
 
 - User-provided trace confirms the capture completed (24 valid JSON SSE lines; terminal marker seen; capture was not at limit), but the chosen candidate still failed admission: the semantic JSON extractor returned 343 characters without either frame marker, while the response extractor returned 415 characters with END present and BEGIN absent.
