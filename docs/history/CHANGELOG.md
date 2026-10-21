@@ -1,5 +1,12 @@
 ## 2026-10-21 — Isolate request-type classification from CHAT/QUESTION answer generation
 
+- Added request-correlated BEGIN/END framing to response-only Provider prompts; the backend rejects missing/mismatched markers and removes only the outer marker lines before returning the answer.
+- PROJECT now routes from the classifier directly to the dedicated Project planner instead of generating a generic semantic operation graph first. The Project planner prompt carries request-specific project response markers, which are validated before plan normalization.
+- Added regression tests for direct CHAT/PROJECT routing and Project/response marker contracts.
+- Validation: not run here; backend tests and live macOS E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Isolate request-type classification from CHAT/QUESTION answer generation
+
 - Added a dedicated classification prompt and request-correlated response extraction in the semantic interpreter. The classifier asks only for the request type and fixes the envelope's requirements/entities/operations to empty values.
 - ApplicationIntentIntegrationBoundary now returns CHAT/QUESTION immediately from the classification result, so the original prompt proceeds to the existing response-only Provider interaction instead of requiring a full semantic operation graph first.
 - TASK/PROJECT retain the existing structured semantic-resolution interaction after classification in this incremental batch; the direct PROJECT planner route is not complete.
