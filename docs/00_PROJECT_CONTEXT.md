@@ -1,6 +1,6 @@
 ## 2026-10-21 — Workspace visibility replay guard (IMPLEMENTED; VALIDATION PENDING)
 
-The user-reported full backend suite reached 1694 passed, 4 skipped, 99 subtests passed, and one failure: replaying evidence after successful visibility verification returned `not_pending` instead of `already_complete`. The verifier now retains bounded completed-token tombstones so consumed evidence remains distinguishable after pending-state cleanup. Source commit: `5e9ade92d02d9f225829e78431b3e6927e3ff174`. Post-fix local validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+The user-reported full backend suite reached 1694 passed, 4 skipped, 99 subtests passed, and one failure: replaying evidence after successful visibility verification returned `not_pending` instead of `already_complete`. The verifier now retains bounded completed-token tombstones so consumed evidence remains distinguishable after pending-state cleanup. Source commits: `5e9ade92d02d9f225829e78431b3e6927e3ff174`, `e07883c2f6bc97c6eed939ed54092fc0269e1c87`; token validation precedes completed-state reporting while a challenge is still pending. Post-fix local validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## Validation update — 2026-10-21
 
