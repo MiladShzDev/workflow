@@ -264,7 +264,9 @@ class ApplicationIntentIntegrationBoundary:
             if classification is not None and phase25.kind != classification.phase25_kind:
                 raise ValueError("request classification disagreed with semantic resolution")
         except (ValueError, RuntimeError, ProviderRequiredError) as exc:
-            _logger.warning(
+            # Keep provider payloads/prompts out of logs; traceback pinpoints the
+            # exact admission boundary that raised the failure.
+            _logger.exception(
                 "SEMANTIC_ADMISSION_FAILED request_id=%s exception_type=%s",
                 request_id,
                 type(exc).__name__,
