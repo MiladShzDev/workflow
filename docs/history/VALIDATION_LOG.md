@@ -1,3 +1,14 @@
+## 2026-10-21 — Third live macOS E2E failure and fallback-path recovery (FAIL / VALIDATION PENDING)
+
+- User-provided trace confirms the capture completed (24 valid JSON SSE lines; terminal marker seen; capture was not at limit), but the chosen candidate still failed admission: the semantic JSON extractor returned 343 characters without either frame marker, while the response extractor returned 415 characters with END present and BEGIN absent.
+- The trace's `semantic_sse` path did not yield the candidate actually selected for admission; the candidate came through the probe's `latest_sse` fallback, which previously returned without invoking guarded BEGIN recovery. This explains why the earlier recovery fix did not change the live result.
+- Updated `extractChatGPTNetworkResponseFromProbePayload` so semantic-admission responses selected from `latest_sse` use the same guarded recovery as `semantic_sse`. Added a regression test for END-only classification JSON arriving via `latest_sse`.
+- Commits: source `1e7f4fce76c80406947513161ecdecc19c6123d4`; regression test `19ce751b2586eac080f481dbb93ebddd806b74fa`.
+- Validation: assistant has not run Flutter formatting, tests, analyzer, or live E2E. User's current trace is a confirmed E2E failure; the latest change is an unvalidated code fix, not a pass.
+- Next gates: run `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`, `flutter test test/services/webview_bridge_service_test.dart`, `flutter analyze`, then repeat live macOS/backend E2E. Require correlated semantic admission, a second fresh Provider conversation with the original prompt, and final response-only output. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — User-provided local Flutter validation after semantic frame recovery (PASS / E2E PENDING)
 
 - User-provided output from `desktop/`: `flutter test test/services/webview_bridge_service_test.dart` completed with `All tests passed!` and progress `+22`.
