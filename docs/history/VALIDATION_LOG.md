@@ -1,3 +1,13 @@
+## 2026-10-22 — Stage A accepted; Stage B response lost to image quota (FIX COMMITTED, VALIDATION PENDING)
+
+- User-run E2E request `15641978-4df8-43eb-a6f8-c5914c20814f` shows Stage A semantic admission was accepted and a fresh response-only `chat` interaction was submitted. This is progress past the earlier classifier/admission failure.
+- Stage B provider output only reported the Free-plan image-generation limit and did not provide the requested recipe text. This is a distinct response-quality failure, not evidence of semantic-frame rejection.
+- Updated `ProviderBridge._build_response_prompt` to require the complete written answer before optional media and to preserve the textual answer when media generation is unavailable or quota-limited. Added prompt-contract assertions in `backend/tests/test_provider_bridge.py`.
+- Assistant did not execute local tests. Required user validation: `python -m pytest -q tests/test_provider_bridge.py tests/test_execution_engine_response_only.py tests/test_application_intent_integration.py tests/test_semantic_prompt_isolation.py tests/test_provider_first_semantic_routing.py`, then repeat the same Flutter/macOS request.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until the final recipe text is actually displayed in Flutter and the required Phase 25 acceptance evidence is met.
+
+---
+
 ## 2026-10-22 — Follow-up correction: low-confidence CHAT is projected to AMBIGUOUS
 
 - New Flutter run still showed repeated semantic-frame extractor warnings; the captured semantic frame was ultimately accepted, but the task status remained under investigation.
