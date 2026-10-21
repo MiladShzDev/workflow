@@ -5,6 +5,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('fresh ChatGPT reset requires observable conversation state change', () {
+    expect(
+      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
+        previousConversationId: 'old-conversation',
+        currentConversationId: 'old-conversation',
+        previousMessageCount: 4,
+        currentMessageCount: 4,
+        composerVisible: true,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
+        previousConversationId: 'old-conversation',
+        currentConversationId: null,
+        previousMessageCount: 4,
+        currentMessageCount: 0,
+        composerVisible: true,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
+        previousConversationId: null,
+        currentConversationId: null,
+        previousMessageCount: 0,
+        currentMessageCount: 0,
+        composerVisible: false,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
+        previousConversationId: null,
+        currentConversationId: null,
+        previousMessageCount: 0,
+        currentMessageCount: 2,
+        composerVisible: true,
+      ),
+      isFalse,
+    );
+  });
+
   test('isolates ChatGPT semantic admission from prior conversation context', () {
     expect(
       WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
