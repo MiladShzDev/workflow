@@ -15,7 +15,7 @@ class WebViewBridgeService {
   // /send activates the request. Request IDs are unique per outer request.
   static final Set<String> _pendingCancellationRequests = {};
   // A semantic-admission turn is internal routing metadata, not user-facing context.
-  static final Set<String> _chatGPTNeedsFreshConversation = {};
+  static final Set<String> _chatGPTNeedsFreshConversationRequests = {};
 
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
@@ -258,7 +258,7 @@ class WebViewBridgeService {
         );
         return _failure(provider, requestId, 'fresh_conversation_unavailable');
       }
-      _chatGPTNeedsFreshConversation.add(provider);
+      _chatGPTNeedsFreshConversationRequests.add('$provider:$requestId');
       debugPrint(
         'BRIDGE FRESH_CHAT_RESET provider=$provider request=$requestId '
         'stage=semantic_admission',
@@ -275,14 +275,14 @@ class WebViewBridgeService {
       if (shouldStartFreshChatGPTConversationAfterClassification(
         provider,
         interactionKind,
-        _chatGPTNeedsFreshConversation.contains(provider),
+        _chatGPTNeedsFreshConversationRequests.contains('$provider:$requestId'),
       )) {
         final reset = await _startFreshChatGPTConversation(controller);
         if (!reset) {
           debugPrint('BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId');
           return _failure(provider, requestId, 'fresh_conversation_unavailable');
         }
-        _chatGPTNeedsFreshConversation.remove(provider);
+        _chatGPTNeedsFreshConversationRequests.remove('$provider:$requestId');
       }
 
       // Snapshot acquisition belongs to the request lifecycle. Keep it inside
