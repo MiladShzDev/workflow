@@ -1,3 +1,9 @@
+## 2026-10-21 — Guarded semantic frame recovery implemented (validation pending)
+
+The Desktop bridge now restores a missing leading semantic BEGIN frame only when a complete non-template classification JSON object and syntactically valid END marker are present. The JSON body and END token are preserved; backend request-ID correlation remains mandatory. Regression tests were added but have not been run by the assistant. Flutter formatting/tests/analyzer and live macOS/backend E2E remain required. Phase 25.7 is OPEN / NOT ACCEPTED. See `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — Semantic rejection diagnostics corrected; validation pending
 
 The metadata-only rejection diagnostics and correlated CHAT-envelope fixture were corrected in commits `453e52aa10ad020eb21ec9ff08b2f0f3c51798bb` and `2adb7e137babb804872592bb5ea2d4a0aa58c859`. No post-change Flutter tests or E2E have run. Phase 25.7 remains OPEN / NOT ACCEPTED.
