@@ -1602,7 +1602,7 @@ class WebViewBridgeService {
     }
 
     final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_$token\n$jsonCandidate\n\${lines.last}';
+    return 'MYAGENT_SEMANTIC_BEGIN_$token\n$jsonCandidate\n' + lines.last;
   }
 
   @visibleForTesting
