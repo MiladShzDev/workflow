@@ -1680,7 +1680,7 @@ class WebViewBridgeService {
     final candidate = response.trim();
     if (candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) return null;
 
-    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\\s*$')
+    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
         .firstMatch(candidate);
     if (end == null) return null;
 
@@ -1702,7 +1702,7 @@ class WebViewBridgeService {
     }
 
     final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_$token\\n${jsonCandidate.trim()}\\n'
+    return 'MYAGENT_SEMANTIC_BEGIN_$token\n\${jsonCandidate.trim()}\n'
         'MYAGENT_SEMANTIC_END_$token';
   }
 
