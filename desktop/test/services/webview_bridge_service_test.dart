@@ -344,22 +344,33 @@ void main() {
     }
   });
 
-  test('planning response extracts a single versioned JSON envelope from Markdown', () {
+  test('planning response extracts a versioned JSON envelope from Markdown and requires request framing for network acceptance', () {
     const planningJson =
         '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
         '"project_id":"project-1","workspace_id":"workspace-1",'
         '"project_intent":"Create a generic project","tasks":[]}';
-    final extracted = WebViewBridgeService.extractChatGPTPlanningJsonFromText(
-      'Here is the plan:\n\n```json\n$planningJson\n```',
-    );
+    const markdown = 'Here is the plan:\n\n```json\n$planningJson\n```';
+    const requestToken = '0123456789abcdefabcd';
+    final framedResponse =
+        'MYAGENT_PROJECT_BEGIN_$requestToken\n$markdown\n'
+        'MYAGENT_PROJECT_END_$requestToken';
+
+    final extracted =
+        WebViewBridgeService.extractChatGPTPlanningJsonFromText(markdown);
 
     expect(extracted, isNotNull);
     expect(jsonDecode(extracted!), jsonDecode(planningJson));
+
+    // Network planning responses must preserve request correlation framing.
     expect(
       WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
-        'Here is the plan:\n\n```json\n$planningJson\n```',
+        framedResponse,
       ),
       isTrue,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(markdown),
+      isFalse,
     );
   });
 
