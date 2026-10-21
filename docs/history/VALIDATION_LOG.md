@@ -2843,3 +2843,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Updated desktop and backend boundary diagnostics to report frame validity and inner-body JSON/required-field presence separately, without logging response content. The backend additionally correlates the markers to the request ID.
 - Added backend unit tests for a valid framed semantic response and a frame belonging to a different request ID.
 - This corrects the diagnostic ambiguity; it does **not** prove Stage A → Stage B succeeded or fix a demonstrated semantic execution failure. The new tests were not run in a local checkout by the assistant, and no live macOS E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Trace the post-bridge semantic admission stop (DIAGNOSTICS ADDED; ROOT CAUSE NOT YET PROVEN)
+
+- The latest macOS run confirms the bridge now returns a request-correlated semantic frame and valid inner JSON: `semantic_frame_valid=true`, `semantic_json_parseable=true`, and both required keys are present. The earlier whole-frame `json_parseable=false` is expected and is not the failure.
+- The supplied backend access log shows only one bridge `POST /send` for the request and does not show a subsequent planning, second semantic-resolution, or execution interaction. This points to the next boundary after transport: classification/admission routing or a terminal decision, not frame extraction itself. The log does not include the task's final status/body, so the precise reason cannot yet be concluded.
+- Added privacy-safe INFO/WARNING diagnostics to log the validated classifier kind/confidence/evidence count, whether the structured semantic second pass starts, accepted operation count/kinds, and semantic admission exception type. No provider response content or prompt is logged.
+- These changes improve the next reproduction's evidence; they do not claim to fix the task. No local backend tests or live Stage A → Stage B run were performed by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
