@@ -65,6 +65,34 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertEqual(result.resolved_intent.operations, ())
         self.assertIsNone(result.execution_intent)
 
+    def test_low_confidence_chat_persian_recipe_uses_response_only_fallback(self) -> None:
+        class FakeResolver:
+            async def classify_async(self, text, request_id):
+                return NaturalLanguageIntent(
+                    kind="chat",
+                    language="fa",
+                    confidence=0.2,
+                    parameters={},
+                    phase25_kind="CHAT",
+                    evidence=("Provider labeled the direct recipe request as chat but with low confidence.",),
+                )
+
+            async def resolve_async(self, text, request_id):
+                raise AssertionError("A response-only recipe request must not request an operation graph")
+
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-persian-recipe-low-confidence",
+                task="طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن.",
+            )
+        )
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
+        self.assertEqual(result.resolved_intent.confidence, 0.99)
+        self.assertEqual(result.resolved_intent.operations, ())
+        self.assertIsNone(result.execution_intent)
+
     def test_project_classification_routes_original_request_to_project_planner(self) -> None:
         user_request = "یک اپ مدیریت کتابخانه با ورود کاربران و جست‌وجوی کتاب بساز"
 
