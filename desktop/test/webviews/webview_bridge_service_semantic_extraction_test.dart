@@ -601,6 +601,85 @@ void main() {
     );
   });
 
+  test('CHAT waits for a terminal stream before accepting a candidate', () {
+    expect(
+      WebViewBridgeService.shouldWaitForCompletedChatGPTResponse(
+        'chat',
+        captureAvailable: false,
+        streamComplete: false,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldWaitForCompletedChatGPTResponse(
+        'question',
+        captureAvailable: true,
+        streamComplete: false,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldWaitForCompletedChatGPTResponse(
+        'chat',
+        captureAvailable: true,
+        streamComplete: true,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldWaitForCompletedChatGPTResponse(
+        'execution',
+        captureAvailable: false,
+        streamComplete: false,
+      ),
+      isFalse,
+    );
+  });
+
+  test('CHAT reconstructs mixed string deltas and nested terminal patch batches', () {
+    const first = 'Here is the ';
+    const second = 'complete answer with ';
+    const third = 'several streamed fragments';
+    const fourth = ' and a final sentence.';
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'content': {'content_type': 'code', 'parts': []},
+          },
+        },
+      }),
+      'data: ' + jsonEncode({
+        'p': '/message/content/text',
+        'o': 'append',
+        'v': first,
+      }),
+      'data: ' + jsonEncode(second),
+      'data: ' + jsonEncode(third),
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'replace',
+        'v': [
+          {'p': '/message/content/text', 'o': 'append', 'v': fourth},
+          {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
+          {'p': '/message/end_turn', 'o': 'replace', 'v': true},
+        ],
+      }),
+    ].join('\\n');
+
+    expect(
+      WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+        {'latest_sse': sse},
+        interactionKind: 'chat',
+      ),
+      '$first$second$third$fourth',
+    );
+    expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
+  });
+
   test('CHAT extraction keeps serialized deltas after a valid JSON prefix', () {
     final sse = [
       'data: ' + jsonEncode({
