@@ -20,6 +20,65 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.boundary = ApplicationIntentIntegrationBoundary()
 
+    def test_chat_classification_skips_structured_semantic_resolution(self) -> None:
+        class FakeResolver:
+            async def classify_async(self, text, request_id):
+                return SimpleNamespace(phase25_kind="CHAT")
+
+            async def resolve_async(self, text, request_id):
+                raise AssertionError("CHAT must not request a semantic operation graph")
+
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-classified-chat",
+                task="برایم دستور پخت کیک شکلاتی بده",
+            )
+        )
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
+
+    def test_project_classification_routes_original_request_to_project_planner(self) -> None:
+        user_request = "یک اپ مدیریت کتابخانه با ورود کاربران و جست‌وجوی کتاب بساز"
+
+        class FakeResolver:
+            async def classify_async(self, text, request_id):
+                return SimpleNamespace(phase25_kind="PROJECT")
+
+            async def resolve_async(self, text, request_id):
+                raise AssertionError("PROJECT must route directly to the project template")
+
+        class FakePlanner:
+            def __init__(self):
+                self.request = None
+                self.user_request = None
+                self.request_id = None
+
+            async def plan(self, *, request, user_request, request_id):
+                self.request = request
+                self.user_request = user_request
+                self.request_id = request_id
+                return SimpleNamespace(plan=SimpleNamespace(project_id=request.project.id))
+
+        planner = FakePlanner()
+        boundary = ApplicationIntentIntegrationBoundary(
+            semantic_resolver=FakeResolver(),
+            project_planner=planner,
+        )
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-classified-project",
+                task=user_request,
+            )
+        )
+
+        self.assertTrue(result.handled)
+        self.assertIsNotNone(result.provider_plan)
+        self.assertEqual(planner.user_request, user_request)
+        self.assertEqual(planner.request_id, "request-classified-project")
+        self.assertEqual(planner.request.mission.objective, user_request)
+        self.assertEqual(planner.request.mission.acceptance_criteria, (user_request,))
+
     def test_explicit_mission_reaches_intelligence_and_materializes_plan(self) -> None:
         result = self.boundary.evaluate(
             request_id="request-batch2-mission",
