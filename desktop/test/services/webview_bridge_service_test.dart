@@ -283,7 +283,7 @@ void main() {
         '"intent_class":"CHAT","evidence":["direct user request"],'
         '"goal":"classification only","entities":{},"requirements":[],'
         '"constraints":{},"operations":[]}';
-    final endOnly = '${body}\\nMYAGENT_SEMANTIC_END_${token}';
+    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
     final sse = 'data: ${jsonEncode({
       'p': '/message/content/parts/0',
       'o': 'replace',
@@ -297,7 +297,7 @@ void main() {
 
     expect(
       extracted,
-      'MYAGENT_SEMANTIC_BEGIN_${token}\\n${body}\\nMYAGENT_SEMANTIC_END_${token}',
+      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
     );
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
