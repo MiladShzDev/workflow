@@ -1,3 +1,18 @@
+## 2026-10-22 — Root-level task response envelope correction (VALIDATION PENDING)
+
+Evidence from the user's latest `log.txt`: request `53a1dcc1-64ef-4886-96cd-d890df3a07c3` captured and accepted the Provider CHAT response (13,389 characters), and the provider content includes the requested cake recipe. MYAGENT still displayed no result. Inspection found the TaskExecutionViewer read only `source['data']`, while the live task-status API returns the stored request response at the root under `source['response']`. The prior regression fixture represented a wrapper that did not match the live API response shape.
+
+Changes:
+- Viewer falls back to the root request object when `data` is absent.
+- Regression fixture models the root request envelope and the nested ExecutionEngine response.
+
+Commits:
+- Runtime fix: `6520422923f57fb65d855cab5105df47fd2289cf`
+- Regression test: `84754244673838a3368e3387c5ce8e4effce8e51`
+- Changelog: `467303c2c0e982a2fd4d8ce22ac9927659499c14`
+
+Validation performed by assistant: source inspection and GitHub commit verification only. Flutter test, formatter, analyzer, and real macOS E2E were not run here. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Stage A accepted; Stage B response lost to image quota (FIX COMMITTED, VALIDATION PENDING)
 
 - User-run E2E request `15641978-4df8-43eb-a6f8-c5914c20814f` shows Stage A semantic admission was accepted and a fresh response-only `chat` interaction was submitted. This is progress past the earlier classifier/admission failure.
