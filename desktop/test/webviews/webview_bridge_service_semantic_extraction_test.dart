@@ -668,7 +668,7 @@ void main() {
           {'p': '/message/end_turn', 'o': 'replace', 'v': true},
         ],
       }),
-    ].join('\\n');
+    ].join('\n');
 
     expect(
       WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
