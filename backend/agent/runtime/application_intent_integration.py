@@ -168,9 +168,14 @@ class ApplicationIntentIntegrationBoundary:
                 # request AMBIGUOUS when it asks for several presentation formats
                 # (especially an accompanying image). Keep this narrow, response-only
                 # rescue before the admission threshold: it cannot authorize actions.
+                # Resolve confidence first: a provider may label the request CHAT
+                # but return confidence below MIN_CONFIDENCE, which the boundary
+                # correctly projects to AMBIGUOUS. Rescue that same safe, explicit
+                # response-only request after projection, not only raw AMBIGUOUS labels.
+                projected = Phase25IntentResolutionBoundary.resolve(classification)
                 if (
                     isinstance(classification, NaturalLanguageIntent)
-                    and classification.phase25_kind == Phase25IntentKind.AMBIGUOUS
+                    and projected.kind == Phase25IntentKind.AMBIGUOUS
                     and self._is_clear_persian_content_request(normalized)
                 ):
                     classification = NaturalLanguageIntent(
