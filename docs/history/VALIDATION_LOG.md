@@ -2677,3 +2677,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Evidence available: repository content fetch confirms the function boundary and corrected newline escape in source. This is not a Dart compile/test result. 
 - Required local validation from `desktop/`: `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`; `flutter test test/services/webview_bridge_service_test.dart`; `flutter analyze`; then repeat live macOS/backend E2E and verify the second fresh provider conversation is created and the original prompt receives a response-only answer.
 - Status: source repair committed; validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Remove malformed duplicated Dart source tail (VALIDATION PENDING)
+
+- Repository inspection confirmed `webview_bridge_service.dart` contained a valid `_ObservationResult` class followed by a stray `, ).firstMatch(candidate);` and approximately 124,600 characters of duplicated validator/source definitions.
+- Removed the malformed duplicate tail; the file now ends immediately after the first complete `_ObservationResult` declaration (4,780 lines; 186,290 characters).
+- Source commit: `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb`.
+- This structural inspection is not a compile or test result. Required from `desktop/`: run `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`, `flutter test test/services/webview_bridge_service_test.dart`, and `flutter analyze`; then repeat live macOS/backend E2E.
+- Status: source cleanup committed; validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
