@@ -2,7 +2,7 @@
 
 - Fixed the race in which `verify()` removed a completed request from pending state before a duplicate evidence submission could observe the completed future.
 - The verifier now retains a bounded set of completed request/token pairs (maximum 1024) and returns `already_complete/evidence_already_consumed` only when the replay presents the consumed token. A new verification lifecycle with the same request ID supersedes the prior tombstone.
-- Source commit: `5e9ade92d02d9f225829e78431b3e6927e3ff174`.
+- Source commits: `5e9ade92d02d9f225829e78431b3e6927e3ff174`, `e07883c2f6bc97c6eed939ed54092fc0269e1c87`. The follow-up also validates the challenge token before reporting a completed state while the challenge remains in memory.
 - Targeted and full local backend tests must be rerun; no post-fix PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## 2026-10-21 — Semantic admission regression suite passes
