@@ -220,7 +220,7 @@ void main() {
         '"goal":"classification only","entities":{},"requirements":[],"constraints":{},'
         '"operations":[]}';
     final framed =
-        'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+        'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
         'MYAGENT_SEMANTIC_END_$token';
 
     expect(
@@ -229,8 +229,10 @@ void main() {
     );
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
-        framed.replaceFirst('MYAGENT_SEMANTIC_END_$token',
-            'MYAGENT_SEMANTIC_END_0123456789abcdefabcd'),
+        framed.replaceFirst(
+          'MYAGENT_SEMANTIC_END_$token',
+          'MYAGENT_SEMANTIC_END_0123456789abcdefabcd',
+        ),
       ),
       isFalse,
     );
