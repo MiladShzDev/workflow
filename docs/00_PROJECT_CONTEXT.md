@@ -1,6 +1,6 @@
 ## 2026-10-21 — Classification/answer separation started (VALIDATION REQUIRED)
 
-A dedicated request-type classification interaction has been added. CHAT/QUESTION now exits admission with the minimal classification result and sends the original prompt to the response-only Provider path in a separate interaction. The classifier is not intended to answer the user or produce an operation graph. TASK/PROJECT still use the existing structured semantic-resolution interaction after classification; the direct PROJECT planning route is not complete. Backend tests and real macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+A dedicated request-type classification interaction has been added. CHAT/QUESTION now exits admission with the minimal classification result and sends the original prompt to the response-only Provider path in a separate interaction. The classifier is not intended to answer the user or produce an operation graph. TASK still uses a separate structured semantic-resolution interaction. PROJECT now routes directly to the dedicated Project planner with request-specific plan framing. CHAT/QUESTION answers also use request-specific framing and preserve the response body after extraction. Backend tests and real macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
