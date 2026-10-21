@@ -2793,3 +2793,10 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - The user confirmed compilation still failed: the prior attempted restoration had retained a duplicated source tail, so the reported passing tests were not valid evidence. Apologies: the earlier restoration claim was premature.
 - Replaced the service file with the last clean source revision `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb` (4,782 lines), then inserted the guarded BEGIN-marker recovery helper and wired it into both semantic SSE extraction paths. Pre-commit structural check: 4,817 lines, exactly one `_ChatGPTSemanticObservation` declaration, and three helper references (declaration + two call sites).
 - Commit: `a4afe7d9610dbe8e8256324e3c690c82dedead12`. This is not yet validated by Dart/Flutter; user must pull and run formatter/focused tests. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Instrument semantic BEGIN recovery rejection
+
+- Added privacy-safe rejection categories for the guarded BEGIN-marker recovery path and focused unit coverage for eligible, malformed/missing END marker, invalid JSON, and an already-present BEGIN marker.
+- Diagnostic output includes only the category and candidate character count; it does not include provider response content or the END token.
+- This is diagnostic instrumentation, not a fix for the observed E2E failure. The reported run still had no Stage B provider action; HTTP 200 from `/send` is transport-level only.
+- Tests and formatter have not been run against this patch. Live macOS/backend E2E remains required. Phase 25.7 remains OPEN / NOT ACCEPTED.
