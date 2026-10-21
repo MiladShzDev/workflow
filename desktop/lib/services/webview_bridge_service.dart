@@ -2104,6 +2104,9 @@ class WebViewBridgeService {
               interactionKind: interactionKind,
             ),
           );
+          if (interactionKind == 'chat' || interactionKind == 'question') {
+            debugPrint(inspectChatGPTChatDeltaReconstruction(diagnosticSse));
+          }
           if (interactionKind == 'planning') {
             debugPrint(
               'CHATGPT PLANNING RAW ROUTING request_capture=${inspectChatGPTPlanningRoutingThresholds(latestSse!)}',
@@ -3650,6 +3653,69 @@ JSON.stringify({
     return 'CHATGPT SSE CAPTURE DIAGNOSTICS ${jsonEncode(summary)}';
   }
 
+  @visibleForTesting
+  static String inspectChatGPTChatDeltaReconstruction(String sseText) {
+    var dataLineCount = 0;
+    var stringEventCount = 0;
+    var stringFragmentsEligible = 0;
+    var assistantTextPatchCount = 0;
+    var nestedPatchBatchCount = 0;
+    var terminalPatchCount = 0;
+    final output = StringBuffer();
+    final assistantContentPatchSeen = <bool>[false];
+
+    for (final rawLine in sseText.split(RegExp(r'\\r?\\n'))) {
+      final line = rawLine.trim();
+      if (!line.startsWith('data:')) continue;
+      dataLineCount++;
+      final payload = line.substring(5).trim();
+      if (payload.isEmpty || payload == '[DONE]') continue;
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(payload);
+      } catch (_) {
+        continue;
+      }
+      if (decoded is String) {
+        stringEventCount++;
+        if (assistantContentPatchSeen.first) stringFragmentsEligible++;
+      } else if (decoded is Map) {
+        final value = decoded['v'];
+        final operation = decoded['o'];
+        final path = decoded['p'];
+        if (value is List && value.every((patch) =>
+            patch is Map && patch.containsKey('p') && patch.containsKey('o'))) {
+          nestedPatchBatchCount++;
+          if (value.any((patch) => patch is Map &&
+              (patch['p'] == '/message/status' || patch['p'] == '/message/end_turn') &&
+              patch['o'] == 'replace')) {
+            terminalPatchCount++;
+          }
+        }
+        if ((operation == 'append' || operation == 'replace') &&
+            path is String && path.startsWith('/message/content/')) {
+          assistantTextPatchCount++;
+        }
+      }
+      _appendChatGPTAssistantResponseStrings(
+        decoded,
+        output,
+        allowNonJsonStringFragments: true,
+        assistantContentPatchSeen: assistantContentPatchSeen,
+      );
+    }
+    return 'CHATGPT CHAT DELTA RECONSTRUCTION ${jsonEncode({
+      'capture_chars': sseText.length,
+      'data_line_count': dataLineCount,
+      'string_event_count': stringEventCount,
+      'string_fragments_eligible_after_content_patch': stringFragmentsEligible,
+      'assistant_content_patch_count': assistantTextPatchCount,
+      'nested_patch_batch_count': nestedPatchBatchCount,
+      'terminal_patch_batch_count': terminalPatchCount,
+      'assistant_content_patch_seen': assistantContentPatchSeen.first,
+      'reconstructed_chars': output.length,
+    })}';
+  }
   @visibleForTesting
   static String inspectChatGPTPlanningRawResponse(
     String sseText, {
