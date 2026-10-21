@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic admission isolation mitigation added; E2E retest pending
+
+The latest user-provided macOS trace reached a complete terminal SSE capture (2,255 chars; 6 valid JSON data lines) but extracted no semantic payload. Event metadata showed `model_editable_context` and assistant `code`, with no `intent_class`/`operations` contract; backend correctly rejected `semantic_payload_missing`. ChatGPT semantic admission now attempts a fresh conversation before submitting the internal classifier prompt, while the user-facing stage remains separately isolated. This is a mitigation, not a proven root-cause fix. Focused tests, formatting/analyzer and live macOS E2E after the change remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Focused SSE extraction tests pass; live E2E still pending
 
 The user reports all 66 tests in `test/webviews/webview_bridge_service_semantic_extraction_test.dart` pass locally. `flutter analyze` completed with 65 warning/info findings and no errors shown in the provided output. This validates the focused suite only; the 78-character extraction discrepancy is not yet proven fixed until the next real macOS run provides the delta-reconstruction counters and the final answer is visibly complete. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
