@@ -1,3 +1,9 @@
+## 2026-10-21 — Verify ChatGPT conversation reset before semantic admission (VALIDATION PENDING)
+
+A click on a New Chat control plus composer presence is insufficient proof that the active conversation changed. The bridge now snapshots the current conversation ID and visible turn count, clicks New Chat, then polls for an empty conversation state with a visible composer. It fails closed if the prior conversation remains active. Metadata-only reset diagnostics are emitted; no prompt or response text is logged. Implementation: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. User-reported focused suites pass, but live semantic_admission still fails with no semantic contract. This change addresses reset verification, not the confirmed absence of semantic payload. Local rerun and live macOS E2E are required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Reconstruct unpathed ChatGPT CHAT/QUESTION deltas (VALIDATION PENDING)
 
 A completed ChatGPT SSE stream can contain assistant response fragments as records with a string-valued v but no operation/path fields. For CHAT/QUESTION only, the extractor appends these fragments in stream order after an assistant content patch establishes the active response. The generic extraction path remains strict to avoid accepting unrelated protocol strings. Regression coverage is committed; local Flutter validation and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
