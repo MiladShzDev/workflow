@@ -212,6 +212,70 @@ void main() {
     },
   );
 
+  test('semantic admission restores only a missing leading frame marker', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["direct user request"],'
+        '"goal":"classification only","entities":{},"requirements":[],'
+        '"constraints":{},"operations":[]}';
+    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
+
+    expect(
+      WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endOnly),
+      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+    );
+    expect(
+      WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
+        '${body}\nMYAGENT_SEMANTIC_END_invalid',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
+        '{"intent_class":\nMYAGENT_SEMANTIC_END_${token}',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
+        'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+      ),
+      isNull,
+    );
+  });
+
+  test('semantic probe extraction repairs lost BEGIN while preserving END token', () {
+    const token = '8b15fb6266197a4da6bc';
+    const body =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["direct user request"],'
+        '"goal":"classification only","entities":{},"requirements":[],'
+        '"constraints":{},"operations":[]}';
+    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
+    final sse = 'data: ${jsonEncode({
+      'p': '/message/content/parts/0',
+      'o': 'replace',
+      'v': endOnly,
+    })}';
+    final extracted =
+        WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+      {'semantic_sse': sse},
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(
+      extracted,
+      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
+        extracted!,
+      ),
+      isTrue,
+    );
+  });
+
   test('semantic admission accepts a correlated CHAT classification envelope', () {
     const token = '8b15fb6266197a4da6bc';
     const body =
