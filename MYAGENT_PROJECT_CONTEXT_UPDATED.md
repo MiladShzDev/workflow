@@ -1,3 +1,9 @@
+## ChatGPT response completion gate — 2026-10-21
+
+Implemented a ChatGPT-specific lifecycle gate for `CHAT`/`QUESTION`: the bridge waits until the request-correlated SSE capture is available and terminal before evaluating network extraction or DOM/body fallback. This prevents stable intermediate UI text, thinking/tool deltas, and media-generation prompt fragments from being treated as the final answer. Added focused regression tests for completion gating and mixed string-delta/nested terminal-patch shapes; added ADR-051 and synchronized Desktop/provider contract docs. No local formatter, Flutter test, analyzer, or live macOS E2E was run by the assistant. The latest user-provided trace's separate mismatch (15,496 captured characters versus 78 extracted characters) remains unproven fixed until the exact event payload can be replayed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## CHAT SSE extraction follow-up — 2026-10-20
 
 The latest user-provided macOS trace shows the semantic-admission step succeeds, but the real CHAT stream extracts only 59 characters and is correctly rejected by the response-only boundary. Code review found that the shared extractor stopped collecting serialized string deltas when an intermediate prefix became valid JSON, truncating later CHAT/QUESTION content. Added a CHAT/QUESTION-only opt-in to continue collecting those deltas after the first assistant content patch, with a focused regression test; planning/execution retain the stricter behavior. Implementation/test commits are listed in `docs/history/CHANGELOG.md`. Formatter, focused test, broader test suite and live macOS E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
