@@ -5,6 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
+  test('isolates ChatGPT semantic admission from prior conversation context', () {
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+        'chatgpt',
+        'semantic_admission',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+        'chatgpt',
+        'chat',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
+        'gemini',
+        'semantic_admission',
+      ),
+      isFalse,
+    );
+  });
+
   test('only declared provider interaction kinds are accepted', () {
     expect(
       WebViewBridgeService.isSupportedInteractionKind('semantic_admission'),
