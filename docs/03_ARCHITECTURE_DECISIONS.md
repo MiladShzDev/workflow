@@ -12,13 +12,13 @@ A live macOS E2E returned a semantic JSON description of a chocolate-cake recipe
 ### Consequences
 - CHAT/QUESTION classification does not construct or validate an operation graph.
 - The original user prompt is passed unchanged to the response-only interaction.
-- TASK/PROJECT still use the existing structured semantic resolution after the new classifier in this incremental implementation; the Project-specific direct-planning branch and strict stage-specific marker contract remain follow-up work.
+- TASK retains a separate structured semantic-resolution interaction. PROJECT now routes directly from classification to the dedicated project-planning template, with request-specific response markers.
 - Classification and answer content are never interchangeable.
 - Any disagreement between the classification result and the subsequent structured semantic result fails closed.
 - The request-level ID is correlated across stages, while the Desktop bridge isolates the provider conversations.
 
 ### Validation
-Regression tests were added for the classification-only prompt and request-specific markers. No backend test suite or local macOS E2E was run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+Regression tests were added for classification scope, direct CHAT/PROJECT routing, and response-marker framing. No backend test suite or local macOS E2E was run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
