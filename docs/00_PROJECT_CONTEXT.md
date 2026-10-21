@@ -1,3 +1,7 @@
+## Validation update — 2026-10-21
+
+The user reports a passing focused backend regression run: 112 passed, 3 subtests passed, 0 failures across semantic prompt isolation, application intent integration, provider bridge, and provider project planning. This is evidence for those four suites only; it is not a full-backend or real macOS E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED until the remaining validation gates are completed.
+
 ## Current validation note — 2026-10-21
 
 The latest user-reported focused backend run is 110 passed, 2 failed, and 3 subtests passed. The two remaining failures identified a routing regression between project-shaped file operations and existing-workspace artifact tasks. A source fix now checks for stable project identity before taking the workspace bypass. This fix still requires local retest; do not treat the batch or Phase 25.7 as accepted until evidence is recorded in the validation log.
