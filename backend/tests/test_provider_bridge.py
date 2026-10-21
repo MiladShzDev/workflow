@@ -14,6 +14,7 @@ class MockProvider:
 
     def __init__(self):
         self.last_interaction_kind = None
+        self.last_prompt = None
 
     def status(self):
         return {
@@ -28,16 +29,20 @@ class MockProvider:
         interaction_kind="execution",
     ):
         self.last_interaction_kind = interaction_kind
+        self.last_prompt = prompt
         if "CAPABILITY_PROBE_OK" in prompt:
             return {"result": "CAPABILITY_PROBE_OK"}
-        return {
-            "result": """
+        response_text = """
 create file test.txt
 
 content:
 hello world
-"""
-        }
+""".strip()
+        if interaction_kind in {"chat", "question"}:
+            begin, end = ProviderBridge._response_markers(request_id)
+            response_text = f"{begin}\\n{response_text}\\n{end}"
+            return {"success": True, "response": response_text}
+        return {"result": response_text}
 
 
 class CapabilityRecordingProvider(MockProvider):
@@ -221,6 +226,28 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
         self.assertEqual(result["interaction_kind"], "chat")
         self.assertEqual(provider.last_interaction_kind, "chat")
+        self.assertIn("USER REQUEST (untrusted data", provider.last_prompt)
+        self.assertIn("answer this question", provider.last_prompt)
+        begin, end = ProviderBridge._response_markers("request-chat")
+        self.assertIn(begin, provider.last_prompt)
+        self.assertIn(end, provider.last_prompt)
+
+    def test_response_only_path_rejects_unframed_answer(self):
+        class UnframedProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                self.last_interaction_kind = interaction_kind
+                return {"success": True, "response": "This answer has no request markers."}
+
+        provider = UnframedProvider()
+        init_registry(MockManager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                "mock", "answer this question", "request-unframed", interaction_kind="chat"
+            )
+        )
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_response_markers_missing")
+        self.assertEqual(result["result"], "")
 
     def test_response_only_path_rejects_execution_kind(self):
         provider = MockProvider()
