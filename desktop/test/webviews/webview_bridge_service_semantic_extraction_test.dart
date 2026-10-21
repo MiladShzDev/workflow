@@ -680,6 +680,37 @@ void main() {
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
   });
 
+  test('CHAT delta diagnostics report eligible fragments without logging content', () {
+    final sse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/text',
+        'o': 'append',
+        'v': 'first',
+      }),
+      'data: ' + jsonEncode('second fragment'),
+      'data: ' + jsonEncode('third fragment'),
+      'data: ' + jsonEncode({
+        'p': '',
+        'o': 'replace',
+        'v': [
+          {'p': '/message/content/text', 'o': 'append', 'v': 'final'},
+          {'p': '/message/end_turn', 'o': 'replace', 'v': true},
+        ],
+      }),
+    ].join('\n');
+
+    final diagnostic =
+        WebViewBridgeService.inspectChatGPTChatDeltaReconstruction(sse);
+    expect(diagnostic, contains('"data_line_count":4'));
+    expect(diagnostic, contains('"string_event_count":2'));
+    expect(
+      diagnostic,
+      contains('"string_fragments_eligible_after_content_patch":2'),
+    );
+    expect(diagnostic, contains('"reconstructed_chars":'));
+    expect(diagnostic, isNot(contains('second fragment')));
+  });
+
   test('CHAT extraction keeps serialized deltas after a valid JSON prefix', () {
     final sse = [
       'data: ' + jsonEncode({
