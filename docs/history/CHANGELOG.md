@@ -1,3 +1,11 @@
+## 2026-10-21 — Restore fail-closed validation for compatibility project graphs
+
+- When an injected legacy interpreter supplies a complete semantic graph during classification, PROJECT admission now passes that graph through the canonical application-intent adapter instead of discarding it and planning from raw user text.
+- Existing-workspace artifact/UI tasks are routed back to the normal execution path before project creation; contradictory project identities and unsupported operations are rejected before planning.
+- Production's minimal classifier response still routes directly to the dedicated Project planner without requesting a second semantic graph.
+- Updated the runtime provider-registry regression to exercise the classification-only contract and request-correlated response markers.
+- User-reported pre-fix backend run: 101 passed, 11 failed. Post-fix local validation has not yet been run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Preserve Project planning frames through Desktop bridge
 
 - Changed the ChatGPT planning response path to preserve the complete request-framed response rather than stripping markers during JSON extraction.
