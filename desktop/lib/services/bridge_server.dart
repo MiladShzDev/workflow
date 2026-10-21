@@ -60,7 +60,7 @@ class BridgeServer {
           interactionKind: interactionKind,
         );
 
-        final boundary = _responseBoundaryDiagnostics(result);
+        final boundary = _responseBoundaryDiagnostics(result, requestId);
         // Boundary diagnostics intentionally record shape/parseability only;
         // provider response content and credentials must never be logged.
         stdout.writeln(
@@ -163,6 +163,7 @@ class BridgeServer {
 
   static Map<String, Object?> _responseBoundaryDiagnostics(
     dynamic result,
+    String requestId,
   ) {
     final response = result is Map ? result['response'] : null;
     final diagnostics = <String, Object?>{
@@ -173,6 +174,10 @@ class BridgeServer {
       'json_type': null,
       'has_intent_class': false,
       'has_operations': false,
+      'semantic_frame_valid': false,
+      'semantic_json_parseable': false,
+      'semantic_has_intent_class': false,
+      'semantic_has_operations': false,
       'response_hash': null,
     };
 
@@ -192,7 +197,36 @@ class BridgeServer {
           diagnostics['has_operations'] = decoded.containsKey('operations');
         }
       } catch (_) {
-        // Keep diagnostics non-sensitive when the boundary payload is invalid.
+        // A semantic frame is not itself JSON; inspect its inner payload below.
+      }
+
+      final lines = response.trim().split('\\n');
+      final begin = lines.isEmpty
+          ? null
+          : RegExp(r'^MYAGENT_SEMANTIC_BEGIN_([a-f0-9]{20})$')
+              .firstMatch(lines.first.trim());
+      final end = lines.isEmpty
+          ? null
+          : RegExp(r'^MYAGENT_SEMANTIC_END_([a-f0-9]{20})$')
+              .firstMatch(lines.last.trim());
+      if (lines.length >= 3 &&
+          begin != null &&
+          end != null &&
+          begin.group(1) == end.group(1)) {
+        diagnostics['semantic_frame_valid'] = true;
+        final payload = lines.sublist(1, lines.length - 1).join('\\n').trim();
+        try {
+          final decoded = jsonDecode(payload);
+          diagnostics['semantic_json_parseable'] = true;
+          if (decoded is Map) {
+            diagnostics['semantic_has_intent_class'] =
+                decoded.containsKey('intent_class');
+            diagnostics['semantic_has_operations'] =
+                decoded.containsKey('operations');
+          }
+        } catch (_) {
+          // Keep diagnostics shape-only and never log provider response content.
+        }
       }
     } else if (response is Map) {
       diagnostics['json_parseable'] = true;
