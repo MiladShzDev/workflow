@@ -855,8 +855,12 @@ void main() {
               'id': 'request-root-response-envelope',
               'task': 'دستور کیک',
               'status': 'completed',
-              'data': {
+              // Mirrors GET /api/v1/task/{id}: request status is at the
+              // root and its stored ExecutionEngine result is under response.
+              'response': {
+                'success': true,
                 'status': 'response_completed',
+                'provider': 'chatgpt',
                 'response': {
                   'success': true,
                   'provider': 'chatgpt',
