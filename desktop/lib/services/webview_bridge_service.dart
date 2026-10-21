@@ -4677,66 +4677,17 @@ JSON.stringify({
     return value.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
   }
 
-  static Future<String?> readLastResponse(String provider) async {
-    final controller = _controllers[provider];
-    if (controller == null) return null;
-    return _readProviderResponse(controller, provider);
-  }
-}
-
-class _ChatGPTSemanticObservation {
-  final String? response;
-  final bool captured;
-  final bool streamComplete;
-  final String? failureReason;
-
-  const _ChatGPTSemanticObservation({
-    this.response,
-    this.captured = false,
-    this.streamComplete = false,
-    this.failureReason,
-  });
-}
-
-class _ProviderResponseSnapshot {
-  final String? response;
-  final int? messageCount;
-  final String? extractionMode;
-  final String? bodyText;
-  final int? shadowRootCount;
-  final int? sameOriginIframeCount;
-  final int? searchedRootCount;
-  final int? searchedIframeCount;
-  final String? responseProbe;
-  final String? responseTopologyDiagnostics;
-  final String? responseRenderDiagnostics;
-
-  const _ProviderResponseSnapshot({
-    this.response,
-    this.messageCount,
-    this.extractionMode,
-    this.bodyText,
-    this.shadowRootCount,
-    this.sameOriginIframeCount,
-    this.searchedRootCount,
-    this.searchedIframeCount,
-    this.responseProbe,
-    this.responseTopologyDiagnostics,
-    this.responseRenderDiagnostics,
-  });
-}
-
-class _ObservationResult {
-  final String? response;
-  final String? reason;
-
-  const _ObservationResult({this.response, this.reason});
-},
+  @visibleForTesting
+  static String? extractChatGPTProjectPlanningFrameBody(String text) {
+    final candidate = text.trim();
+    final match = RegExp(
+      r'^MYAGENT_PROJECT_BEGIN_([A-Za-z0-9]+)\s*\r?\n([\s\S]*?)\r?\nMYAGENT_PROJECT_END_([A-Za-z0-9]+)$',
     ).firstMatch(candidate);
     if (match == null || match.group(1) != match.group(3)) return null;
     final body = match.group(2)?.trim();
     return body == null || body.isEmpty ? null : body;
   }
+
 
   @visibleForTesting
   static String? extractChatGPTPlanningJsonFromText(String text) {
@@ -7719,7 +7670,6 @@ JSON.stringify({
     return _readProviderResponse(controller, provider);
   }
 }
-
 class _ChatGPTSemanticObservation {
   final String? response;
   final bool captured;
