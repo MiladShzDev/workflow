@@ -1,3 +1,11 @@
+## 2026-10-21 — Isolate request-type classification from CHAT/QUESTION answer generation
+
+- Added a dedicated classification prompt and request-correlated response extraction in the semantic interpreter. The classifier asks only for the request type and fixes the envelope's requirements/entities/operations to empty values.
+- ApplicationIntentIntegrationBoundary now returns CHAT/QUESTION immediately from the classification result, so the original prompt proceeds to the existing response-only Provider interaction instead of requiring a full semantic operation graph first.
+- TASK/PROJECT retain the existing structured semantic-resolution interaction after classification in this incremental batch; the direct PROJECT planner route is not complete.
+- Added prompt regression tests for classification scope and per-request markers.
+- Validation: not run here; backend tests and live macOS E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Validate framed semantic responses at the Desktop boundary
 
 - Updated semantic network-response validation to parse the JSON body inside matching request-specific BEGIN/END markers without stripping the framing before backend validation.
