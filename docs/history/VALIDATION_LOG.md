@@ -1,3 +1,14 @@
+## 2026-10-21 — Semantic candidate-shape diagnostics (IMPLEMENTED; VALIDATION REQUIRED)
+
+- Added metadata-only diagnostics for the exact candidate reaching guarded BEGIN-marker recovery: candidate length, prefix class, offset to the first JSON-object opener, presence of an END marker, whether the END marker is terminal and syntactically valid, and trailing character count after the marker label.
+- Diagnostics do not emit response text, JSON fields, or marker tokens. Added a focused regression test for a prefixed candidate and assertions that the diagnostic output contains neither the semantic body nor its token.
+- This is instrumentation only: semantic acceptance rules and backend request-token correlation are unchanged.
+- Source commit: 4c09d856a3f5307a3f6a46219e7569d7fbccb14d; test commit: 2dd4b68cfce20de494ee682b44f8c4de1d3eef73.
+- Local Dart formatting and Flutter tests have NOT been run by the assistant. Required next validation: from desktop/, run `dart format lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart` and `flutter test test/services/webview_bridge_service_test.dart`; then repeat live macOS/backend E2E and share the metadata-only `CHATGPT SEMANTIC BEGIN RECOVERY REJECT` shape fields.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and a successful real Stage A → fresh Stage B → final-response E2E.
+
+---
+
 ## 2026-10-21 — User-supplied semantic frame reproduction (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
 
 - Source review found restoreMissingChatGPTSemanticBeginMarker only accepted an END marker when it occupied the final line exactly. That was stricter than the extraction boundary requires and could fail when SSE reconstruction joins the END token directly to the JSON closing brace.
