@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic recovery extended to latest_sse fallback (validation pending)
+
+The latest user-run E2E still failed because the admitted candidate was extracted from `latest_sse`, not the `semantic_sse` field where the first guarded recovery had been installed. The same fail-closed recovery is now applied to the fallback, with a regression test. Source commit: `1e7f4fce76c80406947513161ecdecc19c6123d4`; test commit: `19ce751b2586eac080f481dbb93ebddd806b74fa`. Assistant has not run local validation. Phase 25.7 remains OPEN / NOT ACCEPTED until local tests and the full live macOS/backend Stage A → fresh Stage B E2E pass.
+
+---
+
 ## 2026-10-21 — Guarded semantic frame recovery implemented (validation pending)
 
 The Desktop bridge now restores a missing leading semantic BEGIN frame only when a complete non-template classification JSON object and syntactically valid END marker are present. The JSON body and END token are preserved; backend request-ID correlation remains mandatory. Regression tests were added but have not been run by the assistant. Flutter formatting/tests/analyzer and live macOS/backend E2E remain required. Phase 25.7 is OPEN / NOT ACCEPTED. See `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
