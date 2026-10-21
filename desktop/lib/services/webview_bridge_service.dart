@@ -1560,16 +1560,47 @@ class WebViewBridgeService {
     return true;
   }
 
+  /// Reports only the failure category for guarded semantic frame recovery.
+  /// Never includes provider response content or the marker token in diagnostics.
+  @visibleForTesting
+  static String inspectChatGPTSemanticBeginRecovery(String response) {
+    final candidate = response.trim();
+    if (candidate.isEmpty) return 'empty_candidate';
+    if (candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) {
+      return 'begin_marker_already_present';
+    }
+    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
+        .firstMatch(candidate);
+    if (end == null) {
+      return candidate.contains('MYAGENT_SEMANTIC_END_')
+          ? 'end_marker_not_terminal_or_invalid_token'
+          : 'end_marker_missing';
+    }
+    final jsonCandidate = candidate.substring(0, end.start).trim();
+    if (!jsonCandidate.startsWith('{')) return 'json_body_not_object';
+    try {
+      final decoded = jsonDecode(jsonCandidate);
+      if (decoded is! Map) return 'json_body_not_object';
+      if (!decoded.containsKey('intent_class') ||
+          !decoded.containsKey('operations')) {
+        return 'required_semantic_fields_missing';
+      }
+      if (_isSemanticTemplateCandidate(decoded)) return 'template_rejected';
+    } catch (_) {
+      return 'invalid_json_body';
+    }
+    return 'eligible';
+  }
+
   /// Recovers a missing BEGIN marker only for a complete, valid semantic
   /// envelope with a terminal 20-hex END token. Backend correlation remains
   /// authoritative; this helper does not change the END token.
   @visibleForTesting
   static String? restoreMissingChatGPTSemanticBeginMarker(String response) {
-    final candidate = response.trim();
-    if (candidate.isEmpty ||
-        candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) {
+    if (inspectChatGPTSemanticBeginRecovery(response) != 'eligible') {
       return null;
     }
+    final candidate = response.trim();
     final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
         .firstMatch(candidate);
     if (end == null) return null;
@@ -3652,6 +3683,13 @@ JSON.stringify({
       final extracted = extractChatGPTResponseFromSse(semanticSse);
       if (extracted != null && extracted.trim().isNotEmpty) {
         final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
+        if (restored == null) {
+          debugPrint(
+            'CHATGPT SEMANTIC BEGIN RECOVERY REJECT '
+            'reason=${inspectChatGPTSemanticBeginRecovery(extracted)} '
+            'candidate_chars=${extracted.length}',
+          );
+        }
         return restored ?? extracted;
       }
     }
@@ -3665,6 +3703,14 @@ JSON.stringify({
       if (extracted != null && extracted.trim().isNotEmpty) {
         if (interactionKind == 'semantic_admission') {
           final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
+          if (restored == null) {
+            debugPrint(
+              'CHATGPT SEMANTIC BEGIN RECOVERY REJECT '
+              'source=latest_sse '
+              'reason=${inspectChatGPTSemanticBeginRecovery(extracted)} '
+              'candidate_chars=${extracted.length}',
+            );
+          }
           return restored ?? extracted;
         }
         return extracted;
