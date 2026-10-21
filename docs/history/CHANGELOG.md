@@ -1,3 +1,9 @@
+## 2026-10-21 — Fresh-conversation isolation for ChatGPT semantic admission
+
+The Desktop bridge now requests a fresh ChatGPT conversation before sending the internal semantic-admission prompt; it still resets again before the user-facing CHAT/QUESTION stage. Added focused decision coverage and updated Desktop architecture, provider contract, project context, and root project entrypoint. Triggering evidence: user-reported terminal SSE contained `model_editable_context` and assistant `code` events without a semantic contract, resulting in `semantic_payload_missing`. Source commit `faa48e3750c946834a64cbafbe0d4e1e997c82f2`; test commit `0dca89c81e7b3cb83c63262d9c6beb2820cffad3`. Validation log update was blocked by the GitHub tool safety checks. Local retest remains required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Record local SSE diagnostic test result (USER-REPORTED)
 
 - User reports `flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart` passed all 66 tests.
