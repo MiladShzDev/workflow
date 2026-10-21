@@ -129,7 +129,7 @@ def _response_boundary_diagnostics(data, request_id: str) -> dict[str, object]:
             and lines[-1].strip() == end_marker
         ):
             diagnostics["semantic_frame_valid"] = True
-            payload = "\\n".join(lines[1:-1]).strip()
+            payload = "\n".join(lines[1:-1]).strip()
             try:
                 semantic = json.loads(payload)
             except (TypeError, ValueError, json.JSONDecodeError):
