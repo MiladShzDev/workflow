@@ -3503,3 +3503,8 @@ User reports the semantic extraction suite passed 60 tests and the bridge servic
 ## Semantic-admission completion fallback — 2026-10-20
 
 The latest user-provided macOS run failed in `semantic_admission`: the observer waited for stream completion, extracted no response, and returned `response_timeout` with `response_length: 0`. The final timeout diagnostic showed `latest_sse_length: 2143` and `latest_sse_complete: true`, but did not expose semantic-buffer completion metadata. Code review found that semantic admission preferred a non-empty semantic-specific buffer even when only the generic request buffer had reached completion, which can leave the observer waiting on the wrong completion flag. Updated stream selection to prefer the completed generic SSE in that case and added a focused decision-contract test. Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`, `26b52bb8ef39e2c0af8df09cfb0ddb3afe5ff685`. Formatter, focused tests, broader tests, and a new live macOS E2E run remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## Framed semantic test fixture correction — 2026-10-21
+
+The user reported the focused bridge test suite had 70 passing tests and one failure: `accepts framed semantic JSON while preserving request markers`. Inspection showed the fixture used literal backslash-`n` text where the framing contract requires actual newline characters. Both framed fixtures were corrected in commit `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. No post-fix test run has been observed. Re-run formatting and the focused Flutter test, then validate with live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
