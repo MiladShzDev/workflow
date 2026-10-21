@@ -1,3 +1,9 @@
+## 2026-10-21 — Classification/answer separation started (VALIDATION REQUIRED)
+
+A dedicated request-type classification interaction has been added. CHAT/QUESTION now exits admission with the minimal classification result and sends the original prompt to the response-only Provider path in a separate interaction. The classifier is not intended to answer the user or produce an operation graph. TASK/PROJECT still use the existing structured semantic-resolution interaction after classification; the direct PROJECT planning route is not complete. Backend tests and real macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Second semantic framing defect found; retest required
 
 The second user-reported macOS E2E failed because the Desktop validator attempted to parse the full request-framed semantic response as bare JSON. The bridge now validates the JSON body between matching request-specific markers while preserving the frame for backend validation; regression tests cover matching and mismatched tokens. Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`. Flutter validation and live macOS E2E after the fix are pending. The semantic contract represents intent and is not the final user-facing answer; verify CHAT/QUESTION response generation separately. Phase 25.7 remains OPEN / NOT ACCEPTED.
