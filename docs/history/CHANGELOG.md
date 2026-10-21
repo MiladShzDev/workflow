@@ -1,3 +1,10 @@
+## 2026-10-21 — Desktop response-only result envelope fallback (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Fixed `TaskExecutionViewer` to discover the final non-semantic `result` within nested task lifecycle envelopes when a `response_completed` or `chat`/`question` marker appears at an ancestor level. The existing fail-closed semantic-envelope guard remains in place.
+- Added a widget regression test for the root lifecycle status wrapping a nested Provider response.
+- Implementation commit: `a02ffd9208797da232e626f56038022acd321573`; regression test commit: `ee39eed7facfa3267795d52d520b3290d915a2c3`.
+- Assistant could inspect source and update GitHub `main`, but cannot run the developer-machine Flutter tests/formatter/analyzer or verify the live macOS UI here. Phase 25.7 remains OPEN / NOT ACCEPTED until the focused tests and real E2E show the response in MYAGENT.
+
 ## 2026-10-22 — Preserve text answer when generated media is quota-limited
 
 - User E2E evidence confirms semantic admission now passes and Stage B starts, but the provider returns only an image-generation Free-plan limit message instead of the requested recipe.
