@@ -1,3 +1,11 @@
+## Semantic frame recovery at the Desktop Provider boundary (2026-10-21; validation pending)
+
+The Desktop SSE extractor has a narrowly scoped recovery for the observed case where the request-framed semantic JSON body and its valid 20-hex END marker are present but the leading BEGIN marker is absent. Recovery is allowed only when the captured prefix is a complete non-template JSON object with both required classification fields (`intent_class` and `operations`). It restores framing metadata only; it does not rewrite the JSON body or the END token. Missing/invalid END markers, malformed JSON, template payloads, and already-present BEGIN markers are not repaired.
+
+The backend remains responsible for correlating the preserved END token to the outer request ID before parsing/admitting the classification. This does not authorize a user-facing answer or any Workspace action. CHAT/QUESTION still follows isolated classification → fresh Provider conversation → original user prompt → response-only answer; classification JSON remains internal. Local Flutter tests and live macOS/backend E2E are pending, so the flow is not accepted.
+
+---
+
 ## Isolated Provider classification and response generation (2026-10-21; local validation required)
 
 The first Provider conversation is now explicitly scoped to request-type classification. It returns a bounded classification envelope and is not allowed to answer the user or produce a plan/operation graph. After that conversation completes, CHAT/QUESTION is routed to a separate response-only Provider interaction with the original request. ChatGPT's Desktop bridge must confirm a fresh conversation before sending that second interaction.
