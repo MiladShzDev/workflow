@@ -1,3 +1,8 @@
+## 2026-10-22 — Narrow response-only bridge fallback added; validation pending
+
+The latest user-run macOS trace extracted a 4,326-character CHAT response from a complete terminal SSE capture, but the task-detail boundary reported `status=failed` and `result_chars=0`. The response-only backend requires request-specific in-band markers; if the provider omits them, it now permits a plain-text fallback only when the Desktop bridge envelope's provider and request ID exactly match the active request. Uncorrelated/mismatched envelopes remain rejected. Implementation: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; regressions: `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. Tests and live E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-22 — Response-only E2E still unaccepted; boundary diagnostics added
 
 The latest macOS run captured and accepted the final CHAT response in the Bridge, but MYAGENT still did not visibly show it. The task-detail API wraps state in `request`; after `TaskService` unwraps it, the stored response is under `data`. The source-root fallback alone was not a confirmed fix. Metadata-only diagnostics now trace the completion payload and viewer extraction/display decision. This is diagnostic work only; no fix is confirmed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
