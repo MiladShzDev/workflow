@@ -260,7 +260,7 @@ void main() {
   "constraints": {},
   "operations": []
 }''';
-    final framed = 'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+    final framed = 'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
         'MYAGENT_SEMANTIC_END_$token';
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(framed),
@@ -274,7 +274,7 @@ void main() {
         WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endJoined);
     expect(
       recovered,
-      'MYAGENT_SEMANTIC_BEGIN_$token\\n$body\\n'
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
       'MYAGENT_SEMANTIC_END_$token',
     );
     expect(
