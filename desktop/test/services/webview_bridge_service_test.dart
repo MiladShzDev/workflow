@@ -305,11 +305,11 @@ void main() {
     const preamble = 'provider extraction preamble: 123456789012345678';
     const staleTail = ' stale trailing fragment';
     final sse = [
-      'data: \${jsonEncode({
+      'data: ' + jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': '$preamble$body$staleTail\nMYAGENT_SEMANTIC_END_$token',
-      })}',
+      }),
     ].join('\n');
 
     final generic = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
