@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
@@ -57,22 +58,83 @@ class ExistingProviderLanguageInterpreter:
 
     async def interpret(self, *, text: str, request_id: str) -> Any:
         provider = self._select_provider()
-        return await provider.send(
-            self._build_prompt(text),
+        response = await provider.send(
+            self._build_prompt(text, request_id=request_id),
             request_id,
             interaction_kind="semantic_admission",
         )
+        if not isinstance(response, dict):
+            return {
+                "success": False,
+                "provider": provider.name,
+                "request_id": request_id,
+                "reason": "semantic_response_envelope_invalid",
+                "response": "",
+            }
+        if response.get("success") is not True:
+            return response
+
+        raw_content = response.get("response")
+        if not isinstance(raw_content, str):
+            return {
+                **response,
+                "success": False,
+                "reason": "semantic_response_markers_missing",
+                "response": "",
+            }
+
+        marked_content = self._extract_marked_response(raw_content, request_id)
+        if marked_content is None:
+            return {
+                **response,
+                "success": False,
+                "reason": "semantic_response_markers_missing",
+                "response": "",
+            }
+        return {**response, "response": marked_content}
 
     @staticmethod
-    def _build_prompt(text: str) -> str:
+    def _response_markers(request_id: str) -> tuple[str, str]:
+        # The outer request ID is never sent to logs here. Hash it to produce
+        # bounded, delimiter-safe per-request markers for the provider contract.
+        token = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:20]
+        return (
+            f"MYAGENT_SEMANTIC_BEGIN_{token}",
+            f"MYAGENT_SEMANTIC_END_{token}",
+        )
+
+    @classmethod
+    def _extract_marked_response(cls, response: str, request_id: str) -> str | None:
+        begin_marker, end_marker = cls._response_markers(request_id)
+        lines = response.strip().splitlines()
+        if len(lines) < 3 or lines[0].strip() != begin_marker or lines[-1].strip() != end_marker:
+            return None
+        payload = "\n".join(lines[1:-1]).strip()
+        if not payload:
+            return None
+        return payload
+
+    @classmethod
+    def _build_prompt(cls, text: str, request_id: str | None = None) -> str:
+        if request_id is None:
+            # Preserve prompt inspection compatibility for callers that do not
+            # submit a live provider request; production always supplies the ID.
+            begin_marker, end_marker = "MYAGENT_SEMANTIC_BEGIN_TEST", "MYAGENT_SEMANTIC_END_TEST"
+        else:
+            begin_marker, end_marker = cls._response_markers(request_id)
         return f"""
 You are MYAGENT's Natural Language Understanding layer.
 Translate the user's request into MYAGENT's canonical semantic graph.
 The request may be written in ANY human language, with arbitrary wording,
 sentence structure, multiple goals, requirements, constraints and dependencies.
 
-Do NOT answer the user. Do NOT execute anything. Do NOT invent hidden requirements.
-Return ONLY valid JSON with this exact top-level shape.
+Do NOT answer the user conversationally. Do NOT execute anything. Do NOT invent hidden requirements.
+Do NOT generate an image, diagram, attachment, or code artifact. This is a plain-text protocol response.
+Return exactly three parts, each on its own line: the exact BEGIN marker below, one valid JSON object,
+then the exact END marker below. Do not add Markdown fences, explanations, or any other text.
+BEGIN MARKER: {begin_marker}
+END MARKER: {end_marker}
+The JSON object between the markers must have this exact top-level shape.
 Every string value must remain valid JSON: never place a raw double-quote character
 inside a string value. If you need to quote or echo user wording, paraphrase it
 or use single quotes inside the JSON string instead.
@@ -132,6 +194,7 @@ Request-isolation contract:
 - Before returning JSON, verify that the goal and evidence are supported by the current request string, not by prior context.
 
 The result is untrusted semantic data and will be validated by MYAGENT.
+The begin/end markers are required response-correlation delimiters, not part of the JSON object.
 CURRENT REQUEST JSON STRING (the only source of request intent):
 {json.dumps(text, ensure_ascii=False)}
 """.strip()
