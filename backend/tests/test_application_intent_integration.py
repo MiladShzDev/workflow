@@ -23,7 +23,7 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
     def test_chat_classification_skips_structured_semantic_resolution(self) -> None:
         class FakeResolver:
             async def classify_async(self, text, request_id):
-                return SimpleNamespace(phase25_kind="CHAT")
+                return SimpleNamespace(phase25_kind="CHAT", confidence=0.99, evidence=("direct text request",))
 
             async def resolve_async(self, text, request_id):
                 raise AssertionError("CHAT must not request a semantic operation graph")
@@ -43,7 +43,7 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
 
         class FakeResolver:
             async def classify_async(self, text, request_id):
-                return SimpleNamespace(phase25_kind="PROJECT")
+                return SimpleNamespace(phase25_kind="PROJECT", confidence=0.99, evidence=("multi-step project request",))
 
             async def resolve_async(self, text, request_id):
                 raise AssertionError("PROJECT must route directly to the project template")
