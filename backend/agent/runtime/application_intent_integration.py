@@ -160,11 +160,35 @@ class ApplicationIntentIntegrationBoundary:
             return self.evaluate(request_id=request_id, task=normalized)
 
         try:
-            resolved = await self._semantic_resolver.resolve_async(
-                normalized,
-                request_id,
-            )
+            classifier = getattr(self._semantic_resolver, "classify_async", None)
+            classification = None
+            if callable(classifier):
+                classification = await classifier(normalized, request_id)
+                classified_kind = classification.phase25_kind
+                if classified_kind == Phase25IntentKind.AMBIGUOUS:
+                    return ApplicationIntentIntegrationResult(
+                        handled=True,
+                        decision=IntelligenceDecision(
+                            kind=IntelligenceDecisionKind.REJECT,
+                            reason="Natural-language intent is ambiguous or below the admission confidence threshold.",
+                        ),
+                    )
+                if classified_kind in {Phase25IntentKind.CHAT, Phase25IntentKind.QUESTION}:
+                    # The first provider conversation is complete. Returning this
+                    # minimal classification causes ExecutionEngine to start a new
+                    # response-only provider conversation with the original prompt.
+                    return ApplicationIntentIntegrationResult(
+                        handled=False,
+                        resolved_intent=classification,
+                    )
+
+            # TASK/PROJECT need their existing structured semantic details. This is
+            # a separate provider interaction; the classifier's result is never
+            # treated as an operation graph or a user-facing response.
+            resolved = await self._semantic_resolver.resolve_async(normalized, request_id)
             phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
+            if classification is not None and phase25.kind != classification.phase25_kind:
+                raise ValueError("request classification disagreed with semantic resolution")
         except (ValueError, ProviderRequiredError) as exc:
             return ApplicationIntentIntegrationResult(
                 handled=True,
