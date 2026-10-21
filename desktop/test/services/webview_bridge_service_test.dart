@@ -260,7 +260,8 @@ void main() {
   "constraints": {},
   "operations": []
 }''';
-    final framed = 'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
+    final normalizedBody = body.trim();
+    final framed = 'MYAGENT_SEMANTIC_BEGIN_$token\n$normalizedBody\n'
         'MYAGENT_SEMANTIC_END_$token';
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(framed),
@@ -268,13 +269,12 @@ void main() {
     );
 
     // Reproduce the extraction defect: END is concatenated to the JSON body.
-    final endJoined = '$body'
-        'MYAGENT_SEMANTIC_END_$token';
+    final endJoined = normalizedBody + 'MYAGENT_SEMANTIC_END_$token';
     final recovered =
         WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endJoined);
     expect(
       recovered,
-      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$normalizedBody\n'
       'MYAGENT_SEMANTIC_END_$token',
     );
     expect(
