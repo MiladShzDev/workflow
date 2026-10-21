@@ -27,8 +27,8 @@ class ProviderApiPromptInputContractTests(unittest.TestCase):
             "operations": [{"kind": "create_file", "parameters": {"path": "x.txt"}}],
         }
         response = (
-            f"MYAGENT_SEMANTIC_BEGIN_{token}\\n"
-            f"{json.dumps(payload)}\\n"
+            f"MYAGENT_SEMANTIC_BEGIN_{token}\n"
+            f"{json.dumps(payload)}\n"
             f"MYAGENT_SEMANTIC_END_{token}"
         )
 
@@ -51,8 +51,8 @@ class ProviderApiPromptInputContractTests(unittest.TestCase):
 
         token = hashlib.sha256(b"another-request").hexdigest()[:20]
         response = (
-            f"MYAGENT_SEMANTIC_BEGIN_{token}\\n"
-            f"{json.dumps({'intent_class': 'TASK', 'operations': []})}\\n"
+            f"MYAGENT_SEMANTIC_BEGIN_{token}\n"
+            f"{json.dumps({'intent_class': 'TASK', 'operations': []})}\n"
             f"MYAGENT_SEMANTIC_END_{token}"
         )
 
