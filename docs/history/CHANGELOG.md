@@ -1,3 +1,9 @@
+## 2026-10-21 — Record second live semantic-admission E2E failure
+
+- Recorded the latest user-run macOS/backend trace: SSE capture is complete and a semantic candidate is extracted, but it lacks the request-specific BEGIN marker while retaining the END marker.
+- No Stage-B provider interaction was observed. This is evidence of a remaining framing/reconstruction defect, not a successful fix. No production code changed in this documentation-only step.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Correct semantic diagnostic implementation and regression fixture
 
 - Corrected the diagnostic validator implementation to parse framing lines explicitly and corrected the regression fixture to use actual newline separators. Local Flutter validation is pending; no fix is considered accepted until tests and real macOS/backend E2E pass.
