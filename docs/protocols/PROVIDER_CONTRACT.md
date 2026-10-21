@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic validator diagnostics follow-up
+
+The rejection diagnostic now reports a bounded reason code and marker/frame metadata without logging provider response content. A correlated CHAT-envelope fixture covers a matching 20-hex token and mismatched END token. These are unvalidated source changes; the contract is unchanged and live E2E remains NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Live semantic-admission rejection evidence (not accepted)
 
 The user's real macOS E2E reached a terminal ChatGPT SSE capture and extracted a semantic candidate, but the Desktop bridge rejected it before backend routing (`network_acceptable=false`, `semantic_candidate_invalid`). Therefore the required separate fresh-conversation CHAT/QUESTION response interaction did not occur in this run. Metadata-only validator rejection diagnostics and a correlated-envelope regression test were added, but the patch remains unvalidated. The two-stage contract remains required; do not treat the classifier JSON as the user-facing answer.
