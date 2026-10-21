@@ -1,3 +1,4 @@
+import asyncio
 import json
 import unittest
 
@@ -614,7 +615,7 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
         self.assertNotEqual(first_end, second_end)
 
         payload = json.dumps(_payload())
-        framed = f"{first_begin}\\n{payload}\\n{first_end}"
+        framed = f"{first_begin}\n{payload}\n{first_end}"
         self.assertEqual(
             ProviderProjectPlanningAdapter._extract_marked_response(framed, "request-one"),
             payload,
@@ -630,11 +631,11 @@ class ProviderProjectPlanningContractTests(unittest.TestCase):
                 return _payload()
 
         transport = FakeTransport()
-        ProviderProjectPlanningAdapter(transport=transport).plan(
+        asyncio.run(ProviderProjectPlanningAdapter(transport=transport).plan(
             request=_request(),
             user_request="Build a generic product",
             request_id="project-frame-test",
-        )
+        ))
         prompt = json.loads(transport.prompt)
         begin, end = ProviderProjectPlanningAdapter._response_markers("project-frame-test")
         self.assertEqual(prompt["response_markers"], {"begin": begin, "end": end})
