@@ -1,3 +1,10 @@
+## 2026-10-21 — Project and response-only stages now have correlated frames (validation pending)
+
+- CHAT/QUESTION response prompts now request the full answer between request-specific BEGIN/END markers. The ProviderBridge validates the matching markers and returns the answer body unchanged; missing/mismatched framing fails closed.
+- PROJECT routes directly from classification to the dedicated Project planning prompt. Project plan text must carry its own request-specific BEGIN/END markers before normalization; the existing approval gate remains in place.
+- Added regression coverage for response-only framing, direct project routing, and project plan marker validation.
+- Not run by the assistant: backend tests, format/lint, Flutter tests, or real macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Isolated request classification implemented; validation pending
 
 - Source changes add a first-stage classification-only Provider interaction and route CHAT/QUESTION directly to the response-only worker using the original user prompt.
