@@ -1,3 +1,18 @@
+## 2026-10-21 — Separate and correlate Provider interaction stages
+
+A non-empty natural-language request begins with a dedicated `semantic_admission` interaction that classifies only the request type. The classifier response uses the semantic BEGIN/END markers correlated to the outer request ID and must not answer the user or produce an operation graph.
+
+After classification, the next interaction must use a fresh ChatGPT conversation when the Provider is ChatGPT. This reset applies to all routed stages (CHAT, QUESTION, TASK semantic resolution, and PROJECT planning), and the pending reset state is correlated to the provider/request pair so one request cannot consume another request's reset marker.
+
+- CHAT/QUESTION: send the original user request in a response-only interaction. The provider answer must be wrapped in `MYAGENT_RESPONSE_BEGIN_<token>` and `MYAGENT_RESPONSE_END_<token>`; the backend validates the matching token and removes only those outer marker lines.
+- PROJECT: send the original user request to the dedicated Project-planning template in a separate `planning` interaction. The planning JSON must be wrapped in `MYAGENT_PROJECT_BEGIN_<token>` and `MYAGENT_PROJECT_END_<token>`; plan normalization happens only after marker validation.
+- TASK: request structured operation semantics in a separate interaction. The resulting operations remain proposals and still require the canonical ActionProtocol, ActionValidator, and ActionExecutor path.
+- Missing or mismatched response markers fail closed. Provider-generated content between markers is untrusted data and must be preserved as content, not treated as executable instructions.
+
+This is source-level implementation only. Backend tests, Flutter tests, and a real macOS end-to-end run remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Fresh-conversation reset must be verified (VALIDATION PENDING)
 
 For ChatGPT semantic_admission, clicking a New Chat control is not by itself a successful reset. Desktop must verify that the previous conversation ID is no longer active (and visible message turns are cleared) and that the composer remains available before submitting the internal classification prompt. If that state cannot be confirmed, the request fails closed rather than risking stale artifact/code context. The latest user E2E still has no semantic contract candidate, so this verification change is not claimed as a complete fix. Implementation: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
