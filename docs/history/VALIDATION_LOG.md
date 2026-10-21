@@ -1,3 +1,13 @@
+## 2026-10-21 — Clarify classification for rich response-only requests (IMPLEMENTED; VALIDATION PENDING)
+
+- The latest user-run E2E reached a valid semantic JSON/frame but backend admission returned `Natural-language intent is ambiguous or below the admission confidence threshold`, so Stage B was never queued. This confirms the current stop is after frame extraction and before provider response generation.
+- Updated the provider classification prompt to explicitly route recipes, instructions, formatted answers, and accompanying in-chat images to CHAT/QUESTION when no separate application operation is requested. TASK now requires a bounded operation against a concrete target; formatting detail or an accompanying image alone must not trigger AMBIGUOUS. Clear classifications are prompted to use confidence >= 0.80.
+- Added a regression test for the exact Persian chocolate-cake request with title, ingredients, numbered steps, and image.
+- Source and test commits were created on main through the repository API. Local pytest/formatting and real macOS Stage A → fresh Stage B → final-response E2E have NOT been run by the assistant. This is a targeted prompt-contract correction, not a claimed end-to-end fix.
+- Required validation: from backend/, run `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`; then rerun the exact Flutter/macOS request and verify a second response-only Provider interaction is submitted and its final answer is rendered. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Recover semantic JSON after extraction preamble (IMPLEMENTED; VALIDATION REQUIRED)
 
 - The live E2E candidate had a valid terminal END token but a non-JSON prefix before its first object opener. Recovery now locates the first JSON object and validates the complete body through the END marker; prefixes containing semantic BEGIN/END markers are still rejected.
