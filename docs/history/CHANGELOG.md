@@ -1,3 +1,11 @@
+## 2026-10-21 — Align planning envelope regression test with request framing
+
+- Corrected the Desktop planning response test to distinguish Markdown JSON extraction from network-response acceptance.
+- Network acceptance remains fail-closed unless the planning JSON is wrapped in matching request-specific BEGIN/END markers; added an explicit negative assertion for unframed Markdown.
+- Production code unchanged. Commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`. Local Flutter validation and macOS E2E are pending.
+
+---
+
 ## 2026-10-21 — Preserve consumed Workspace visibility evidence state (LOCAL RETEST REQUIRED)
 
 - Fixed the race in which `verify()` removed a completed request from pending state before a duplicate evidence submission could observe the completed future.
