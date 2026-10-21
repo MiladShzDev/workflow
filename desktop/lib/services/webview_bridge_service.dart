@@ -1573,8 +1573,28 @@ class WebViewBridgeService {
     // JSON closing brace. Match the request token at the end of the candidate
     // instead of requiring the marker to occupy a separate line.
     if (candidate.contains('MYAGENT_SEMANTIC_BEGIN_')) return null;
-    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\\s*
+    final end = RegExp(r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$')
+        .firstMatch(candidate);
+    if (end == null) return null;
 
+    final jsonCandidate = candidate.substring(0, end.start).trim();
+    if (!jsonCandidate.startsWith('{')) return null;
+    try {
+      final decoded = jsonDecode(jsonCandidate);
+      if (decoded is! Map ||
+          !decoded.containsKey('intent_class') ||
+          !decoded.containsKey('operations') ||
+          _isSemanticTemplateCandidate(decoded)) {
+        return null;
+      }
+    } catch (_) {
+      return null;
+    }
+
+    final token = end.group(1)!;
+    return 'MYAGENT_SEMANTIC_BEGIN_' + token + '\n' +
+        jsonCandidate + '\nMYAGENT_SEMANTIC_END_' + token;
+  }
   @visibleForTesting
   static bool isAcceptableChatGPTNetworkSemanticResponse(String response) {
     final candidate = response.trim();
