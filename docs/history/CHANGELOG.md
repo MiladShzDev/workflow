@@ -1,3 +1,12 @@
+## 2026-10-21 — Recover semantic frame on latest_sse fallback (VALIDATION PENDING)
+
+- Applied guarded missing-BEGIN recovery to the `latest_sse` fallback used by semantic admission, matching the existing `semantic_sse` branch.
+- Added a regression test proving that a valid classification body with a syntactically valid END token is recovered and remains acceptable when it arrives only through `latest_sse`.
+- Commits: `1e7f4fce76c80406947513161ecdecc19c6123d4`, `19ce751b2586eac080f481dbb93ebddd806b74fa`.
+- No local validation has been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Guarded recovery for missing semantic BEGIN frame (VALIDATION PENDING)
 
 - Added a narrow Desktop SSE recovery for the observed complete semantic JSON candidate that retained a valid request-framed END marker but lost its leading BEGIN marker.
