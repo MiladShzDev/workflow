@@ -1,3 +1,10 @@
+## 2026-10-22 — Response-only fallback for clear Persian recipe requests
+
+- Added a narrow safety-preserving fallback for direct Persian recipe/content requests when the provider classifier abstains as AMBIGUOUS.
+- The fallback routes to CHAT only; it supplies no operation graph and cannot trigger workspace/file/command execution.
+- Added a regression test for the exact chocolate-cake prompt. Runtime and test commits: `aa6b55b920e2fad4f3af71132bf3d5b477a2e2ca`, `2f3fa162e29707ad698f5e687ab2b54300e6a9b9`.
+- Tests and real Flutter E2E remain pending; do not mark Phase 25.7 accepted.
+
 ## 2026-10-21 — Clarify provider classification for formatted direct answers
 
 - Refined the first-stage provider classifier contract: recipes, instructions, formatted answers, and an accompanying in-chat image are response-only CHAT/QUESTION unless the user explicitly requests a bounded application operation against a concrete target.
