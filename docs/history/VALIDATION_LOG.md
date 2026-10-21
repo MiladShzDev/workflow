@@ -1,3 +1,10 @@
+## 2026-10-21 — Semantic admission regression suite PASS
+
+- User-run local command: `python -m pytest tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py tests/test_provider_bridge.py tests/test_provider_project_planning.py -q`.
+- **Evidence reported by user: 112 passed, 3 subtests passed, 0 failures in 0.37s.**
+- This confirms the focused four-suite backend regression set passes after the project identity/workspace artifact routing correction.
+- Not covered by this result: full backend suite, Flutter/Dart validation after these latest backend changes, and real macOS end-to-end validation. Phase 25.7 remains OPEN / NOT ACCEPTED pending remaining validation.
+
 ## 2026-10-21 — Project identity vs. workspace artifact routing (LOCAL RETEST REQUIRED)
 
 - User-reported post-fix suite result: **110 passed, 2 failed, 3 subtests passed** across the four focused backend suites.
