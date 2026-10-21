@@ -199,6 +199,17 @@ class _AgentShellState extends State<AgentShell> {
       });
     }
     final status = result['status'] ?? 'unknown';
+    final resultData = result['data'];
+    final responseEnvelope = resultData is Map ? resultData['response'] : null;
+    final responseResult = responseEnvelope is Map ? responseEnvelope['result'] : null;
+    debugPrint(
+      'TASK RESULT BOUNDARY request_id=$requestId status=$status '
+      'data_type=${resultData.runtimeType} '
+      'data_keys=${resultData is Map ? resultData.keys.toList() : const []} '
+      'response_type=${responseEnvelope.runtimeType} '
+      'result_type=${responseResult.runtimeType} '
+      'result_chars=${responseResult is String ? responseResult.length : 0}',
+    );
     final message = switch (status) {
       'completed' => 'Task completed',
       'cancelled' => 'Task cancelled',
