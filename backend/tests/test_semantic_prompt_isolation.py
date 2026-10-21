@@ -71,7 +71,7 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn(f'END MARKER: {end}', prompt)
         self.assertIn('"operations": []', prompt)
         self.assertIn('Do not generate a project plan, requirements, entities, operations', prompt)
-        self.assertIn('"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"', prompt)
+        self.assertIn('The intent_class value MUST be exactly one of these five literal strings: "PROJECT", "TASK", "CHAT", "QUESTION", or "AMBIGUOUS".', prompt)
         self.assertIn('"برایم دستور پخت کیک شکلاتی بده"', prompt)
         self.assertNotIn('kind=create_file', prompt)
         self.assertNotIn('CURRENT REQUEST JSON STRING (the only source of request intent)', prompt)
