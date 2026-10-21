@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic admission conversation isolation
+
+ChatGPT `semantic_admission` starts in a fresh conversation to reduce contamination from prior transcript or artifact/code state. The user-facing `chat`/`question` stage remains a separate fresh conversation so internal classifier output cannot become the answer. Failure to establish a fresh conversation must fail closed; arbitrary assistant content is not semantic admission. Live macOS validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Response completion boundary — ChatGPT CHAT/QUESTION
 
 A provider response is not complete merely because text or media is visible in the provider UI or because a DOM snapshot remains unchanged across samples. For ChatGPT `CHAT` and `QUESTION`, the Desktop bridge waits for the correlated SSE capture to be available and terminal before publishing either the network extraction or a DOM/body fallback. Provider terminal status is transport lifecycle evidence, not semantic validation: response-only validation still rejects internal prompts, transient state, and known orphaned image-prompt fragments. This rule is specific to the ChatGPT WebView integration and does not replace the completion contracts of other providers. See ADR-051.
