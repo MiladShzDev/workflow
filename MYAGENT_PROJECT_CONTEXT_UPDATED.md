@@ -1,3 +1,9 @@
+## 2026-10-21 — User-reported Flutter validation update
+
+User-provided macOS output confirms the named planning-envelope regression test passed, the full `webview_bridge_service_test.dart` file passed (19 tests), and the full Flutter suite passed (354 tests, no failures shown). `flutter analyze` reported 73 info/warning issues, so analyzer cleanup remains outstanding. These are user-run results. Real macOS application/backend E2E is not evidenced and remains pending; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Desktop planning envelope regression test corrected (VALIDATION PENDING)
 
 Repository review found the failing assertion conflated Markdown extraction with network admission: extraction accepts a single versioned JSON envelope, while network admission requires matching request-specific Project BEGIN/END markers. The regression test now asserts those behaviors separately and preserves rejection of unframed network responses. Production code unchanged. Test commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`. Local Flutter validation, analyzer, and real macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
