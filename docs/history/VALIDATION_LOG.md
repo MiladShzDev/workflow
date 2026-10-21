@@ -1,3 +1,14 @@
+## 2026-10-21 — Repeated live macOS E2E fails at semantic frame admission (FAIL)
+
+- Evidence: user-run macOS app + local FastAPI backend trace for request `10269ea4-b927-458a-95b5-01df0a24ff36`.
+- Capture itself completed: `capture_complete=true`, `terminal_marker_seen=true`, 24 valid JSON data lines, and `semantic_contract_candidate_found=true`.
+- Admission failed: `semantic_frame_malformed` with `begin_marker=false`, `end_marker=true`; extracted candidate length was 372 bytes. The bridge then reported `network_acceptable=false`, `semantic_candidate_invalid`, and `response_length=0`.
+- No Stage-B fresh-conversation response-only interaction was observed. Backend logs show only the initial task submission/polling; they do not show a second provider send.
+- Interpretation: this is not an SSE completion/capture failure. The extracted assistant text is missing the request-specific BEGIN marker while retaining the END marker. Do not weaken request correlation or accept unframed classification JSON. Next engineering step is to trace how the full assistant text is reconstructed from ChatGPT SSE deltas and compare it to the exact marker contract, then add a regression fixture for a split/missing leading marker before changing production admission behavior.
+- Validation status: E2E FAIL, based on user-provided local evidence. No new local tests were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic rejection diagnostics implementation corrected (LOCAL VALIDATION PENDING)
 
 - During source verification, the first diagnostic edit was found to have malformed source boundaries and the regression fixture used literal `\\n` sequences. Both were corrected on `main`; the validator now uses explicit line parsing for the BEGIN/END markers and emits bounded rejection-reason metadata only.
