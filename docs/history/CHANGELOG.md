@@ -2339,3 +2339,10 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Removed the generic user-visible-text predicate from this internal classification path. It incorrectly rejected a valid framed JSON envelope before JSON validation could run.
 - The complete framed response is preserved for backend request-token correlation; unframed, malformed, mismatched-token, invalid-JSON, and template candidates still fail closed.
 - Source commits: `d8a87833cf626d7a6efc061b4c17964bc8f5fb77`, `2680cca5048accfbb8f8733283c4037a4be7bea6`. Local Dart formatting, focused Flutter tests, analyzer, and live macOS/backend E2E have not been run after this repair. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Remove duplicated source tail
+
+- Removed the malformed duplicated 124,600-character tail appended after the first complete `_ObservationResult` declaration in `desktop/lib/services/webview_bridge_service.dart`. This tail caused Dart parse errors and duplicate declarations in analyzer output.
+- Kept the first complete source section, including the framed semantic JSON validator and request-token checks.
+- Commit: pending this documentation update's predecessor `3739f430c5d1e4af4eb809b9b519bc3dbc8812eb`.
+- Dart formatting, Flutter tests, analyzer, and live macOS/backend E2E are not yet verified. Phase 25.7 remains OPEN / NOT ACCEPTED.
