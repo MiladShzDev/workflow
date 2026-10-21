@@ -1,3 +1,11 @@
+## 2026-10-21 — Fresh-conversation reset now applies to every routed stage (validation pending)
+
+- ChatGPT's pending post-classification reset is now keyed by provider and request ID, not provider alone, preventing one request from consuming another request's reset state.
+- The reset gate now applies before response-only CHAT/QUESTION, TASK semantic resolution, and PROJECT planning interactions.
+- Added focused Flutter regression coverage for chat, question, planning, and execution interaction kinds.
+- Source and test commits are present on main. The assistant did not run Dart formatting, Flutter tests, Python tests, or a live macOS E2E; this remains source-level only.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Project and response-only stages now have correlated frames (validation pending)
 
 - CHAT/QUESTION response prompts now request the full answer between request-specific BEGIN/END markers. The ProviderBridge validates the matching markers and returns the answer body unchanged; missing/mismatched framing fails closed.
