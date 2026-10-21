@@ -1,3 +1,11 @@
+## 2026-10-21 — Semantic rejection diagnostics implementation corrected (LOCAL VALIDATION PENDING)
+
+- During source verification, the first diagnostic edit was found to have malformed source boundaries and the regression fixture used literal `\\n` sequences. Both were corrected on `main`; the validator now uses explicit line parsing for the BEGIN/END markers and emits bounded rejection-reason metadata only.
+- Follow-up commits: `453e52aa10ad020eb21ec9ff08b2f0f3c51798bb` (validator repair), `2adb7e137babb804872592bb5ea2d4a0aa58c859` (fixture newline correction).
+- No Flutter command has been run after these changes. Run the focused test, full service test file, and full Flutter suite before another real macOS/backend E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Real macOS E2E reproduced semantic-admission rejection (DIAGNOSTIC PATCH; RETEST REQUIRED)
 
 - User-run macOS E2E failed after ChatGPT returned a `CHAT` classification envelope. The bridge captured a complete terminal SSE stream and extracted a candidate, but logged `network_acceptable=false`, `semantic_candidate_invalid`, and an empty response at the bridge boundary. No Stage-B response-only interaction was observed; the user-facing answer was not generated.
