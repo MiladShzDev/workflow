@@ -1,3 +1,15 @@
+## 2026-10-21 — User-provided focused Flutter service tests PASS (live E2E pending)
+
+- Command reported by user from the `desktop/` directory: `flutter test test/services/webview_bridge_service_test.dart`.
+- Result: **23 tests passed; `All tests passed!`** (progress reached `+23`).
+- The `semantic_sse` and `latest_sse` recovery regressions both logged `restored_begin=true end_marker_preserved=true`; the latter also logged `source=latest_sse`.
+- The `cd desktop` command reported `no such file or directory` because the shell was already in the `desktop/` directory; the subsequent Flutter test command still ran and passed.
+- The `controller not found for unregistered-provider` and `semantic_marker_token_mismatch` diagnostic lines appeared, but the complete test file reported PASS.
+- Evidence is user-provided terminal output; the assistant did not execute the test locally. This does not establish formatter, analyzer, full-suite, backend-suite, or live E2E success.
+- Next required gate: run live macOS + backend E2E and verify correlated Stage A admission, creation of a fresh Stage B Provider conversation, submission of the original prompt, and final-response-only rendering. Phase 25.7 remains OPEN / NOT ACCEPTED until this gate passes.
+
+---
+
 ## 2026-10-21 — Regression test fixture correction (validation pending)
 
 - User-run `flutter test test/services/webview_bridge_service_test.dart` failed only the newly added `latest_sse` fallback test. The fixture encoded the separator as a literal backslash-plus-`n` instead of an actual newline, so the helper correctly declined to recover a malformed frame. This was a test-fixture defect, not evidence that the production recovery branch failed.
