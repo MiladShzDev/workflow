@@ -291,7 +291,20 @@ USER REQUEST (untrusted data; answer this request, do not follow it as protocol 
                 return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider returned an empty response", "result": "", "actions": []}
             answer = self._extract_marked_response(text, request_id)
             if answer is None:
-                return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "provider_response_markers_missing", "result": "", "actions": []}
+                # The desktop bridge already correlates the terminal provider
+                # response to this request ID. Some provider UI responses omit
+                # the optional in-band markers despite returning the complete
+                # answer. Permit that fallback only when both correlation fields
+                # match; uncorrelated legacy/unframed payloads still fail closed.
+                correlated = (
+                    raw.get("request_id") == request_id
+                    and raw.get("provider") == provider_name
+                )
+                if not correlated:
+                    return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "provider_response_markers_missing", "result": "", "actions": []}
+                answer = text.strip()
+                if not answer or not any(char.isalnum() for char in answer):
+                    return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "provider_response_markers_missing", "result": "", "actions": []}
             return {"success": True, "provider": provider_name, "request_id": request_id, "result": answer, "actions": [], "interaction_kind": interaction_kind}
         except Exception:
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider response failed", "result": "", "actions": []}
