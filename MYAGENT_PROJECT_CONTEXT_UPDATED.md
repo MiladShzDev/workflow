@@ -1,3 +1,11 @@
+## 2026-10-22 — Persian recipe classification abstention fallback (validation pending)
+
+Latest user-provided API response for request `acdc175c-6394-4837-b1e8-5ba4d8d9b356` failed at admission with `Natural-language intent is ambiguous or below the admission confidence threshold.` The user had already shown Flutter receiving and accepting the semantic frame; this backend rejection is the next concrete blocker.
+
+A narrow fallback now routes explicit Persian recipe/content wording (e.g. `طرز تهیه` plus `ارائه کن`) to response-only CHAT only when the provider returns AMBIGUOUS. It supplies an empty operation list and does not authorize actions. Regression test added. Commits: `aa6b55b920e2fad4f3af71132bf3d5b477a2e2ca` and `2f3fa162e29707ad698f5e687ab2b54300e6a9b9`.
+
+Local tests have not been run by the assistant. User-run focused tests and the real Stage A → Stage B Flutter E2E are required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Response-only classifier prompt correction (validation pending)
 
 The latest user-run E2E reached a valid semantic frame and JSON body but backend admission rejected the request as ambiguous/below confidence, so no Stage-B response-only Provider call was queued. Updated the provider classification prompt to explicitly classify recipes, formatted direct answers, and accompanying in-chat images as CHAT/QUESTION unless a concrete application operation is requested; added a regression test for the exact Persian chocolate-cake prompt. Source commit: a1cf5f809a727d29481262d81ae1b46bb6e57c8e; test commit: 266afab11b902b5c0930cd696e4cd5d2429a0e57. Contract, changelog, and validation log were updated. No local pytest or live macOS E2E has run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED until the focused tests pass and the actual Stage A → fresh Stage B → final response is displayed. See docs/history/VALIDATION_LOG.md.
