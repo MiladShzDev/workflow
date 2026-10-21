@@ -1,3 +1,14 @@
+## 2026-10-21 — Live semantic_admission failure; reset verification strengthened (USER-REPORTED; RETEST PENDING)
+
+- User reports both focused suites pass: semantic extraction 68 tests and bridge service 19 tests. `flutter analyze` completes with 68 info/warning findings; the supplied output shows no compile error.
+- Live macOS E2E still fails before user-facing CHAT: semantic_admission captures a terminal 2,143-character stream with 6 valid JSON data lines, but the event summary shows assistant `model_editable_context` and `code`, `semantic_extractor_response_chars=0`, and no semantic contract candidate. Backend rejects the response as `semantic_payload_missing`.
+- Review found that `_startFreshChatGPTConversation` previously treated a clicked New Chat control plus composer presence as success without verifying that the old conversation was left. It now checks conversation ID and visible message count after the click and fails closed if the reset is not observable. Added regression coverage for unchanged conversation, cleared conversation, missing composer, and non-empty post-reset state.
+- Source commit: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6. Test commit: 8baeea3008ad96af9ccb99f65180832b067267d1.
+- This is a targeted lifecycle guard; it does not establish why the provider emitted no semantic contract. Rerun formatter, focused suites, analyzer, then live macOS E2E and share the new reset-state diagnostic plus semantic event summary.
+- Status: RETEST REQUIRED. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — CHAT SSE string-delta follow-up (IMPLEMENTED; VALIDATION PENDING)
 
 - User-provided evidence: the actual CHAT SSE capture was complete and terminal, with 26 valid JSON data lines, but reconstruction yielded only 23 characters. Event summaries showed several string-valued v records with operation and path absent after an assistant content patch.
