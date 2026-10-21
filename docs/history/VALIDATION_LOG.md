@@ -2781,3 +2781,9 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Remaining: run formatter if not already run, resolve or explicitly accept the lone warning per project policy, run broader relevant tests, and perform live macOS/backend E2E to confirm a fresh second provider conversation is created and the user receives only the answer (never classification JSON).
 - Evidence source: user-provided terminal output in conversation. Assistant did not execute these local commands.
 - Phase 25.7 remains OPEN / NOT ACCEPTED until live E2E passes.
+
+## 2026-10-21 — Restore full bridge source after accidental truncation
+
+- User reported focused Flutter tests passed (24 tests), but the preceding source commit had accidentally reduced `desktop/lib/services/webview_bridge_service.dart` from 8,105 lines to 4,845 lines, deleting 3,267 lines. Therefore that test pass is not valid evidence for the intended full implementation.
+- Restored the complete file from parent revision `9f9f3202` (8,105 lines; 316,761 characters) in commit `f5a0f0b661858bf3b3c1b3f1e718bb95fa95cb4c`.
+- No tests or analyzer were run by the assistant. Required next validation on the restored revision: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart`, `flutter test test/services/webview_bridge_service_test.dart`, then broader relevant tests/analyzer and live macOS/backend E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
