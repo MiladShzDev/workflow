@@ -1,3 +1,8 @@
+
+## 2026-10-21 — Semantic response framing (VALIDATION PENDING)
+
+Stage A prompts now include request-specific begin/end markers. The backend validates the matching markers and strips them before JSON canonicalization; missing or mismatched markers fail closed. Tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 # Provider-First Semantic Request Contract
 
 Status: ACCEPTED DESIGN / IMPLEMENTATION IN PROGRESS
