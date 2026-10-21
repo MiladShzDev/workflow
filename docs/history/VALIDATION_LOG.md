@@ -2858,3 +2858,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Latest macOS reproduction ends with `SEMANTIC_ADMISSION_FAILED` and `ValueError`, but does not emit `SEMANTIC_CLASSIFICATION_RESULT` or `SEMANTIC_ADMISSION_CLASSIFIED`; this places the observed failure before successful classifier admission.
 - Added privacy-safe rejection diagnostics in `NaturalLanguageIntentResolver.classify_async` to distinguish payload unwrap failure, invalid intent class, invalid confidence, and invalid language/evidence without logging provider response text or the user's prompt.
 - This is diagnostic instrumentation, not a confirmed functional fix. Local tests and a successful live Stage A → Stage B E2E run have not been performed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-21 — Semantic admission traceback logging (IMPLEMENTED; VALIDATION REQUIRED)
+
+- Changed `ApplicationIntentIntegrationBoundary.evaluate_async` to use `_logger.exception` when semantic admission raises `ValueError`, `RuntimeError`, or `ProviderRequiredError`. The server log now includes the Python traceback and source line for the failure while retaining the request ID and exception type.
+- No prompt or provider response body was added to diagnostic logging.
+- Source commit: 658f9884755a241a7caf071d5c0e40ee11f403f3.
+- Tests and live E2E have NOT been run by the assistant. Verify locally, then reproduce the request and inspect the traceback before deciding on a functional fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
