@@ -841,11 +841,11 @@ class _RuntimeRegistryProvider:
             "success": True,
             "request_id": request_id,
             "response": (
-                f"{begin_marker}\\n"
+                f"{begin_marker}\n"
                 '{"language":"en","confidence":0.99,'
                 '"intent_class":"PROJECT","evidence":["runtime"],'
                 '"goal":"classification only","entities":{},'
-                '"requirements":[],"constraints":{},"operations":[]}\\n'
+                '"requirements":[],"constraints":{},"operations":[]}\n'
                 f"{end_marker}"
             ),
         }
