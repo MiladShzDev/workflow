@@ -1,3 +1,13 @@
+## 2026-10-21 — Separate request classification from answer generation
+
+The first Provider interaction is a classification-only conversation. It must return the request type (PROJECT, TASK, CHAT, QUESTION, or AMBIGUOUS) in the bounded internal envelope with request-specific BEGIN/END markers. It must not answer the user or generate requirements, operations, artifacts, or a Project plan.
+
+For CHAT and QUESTION, the classifier interaction is completed and closed before a second, fresh Provider interaction receives the original user request. The second interaction is response-only: it must return the actual answer framed by the request-correlated response markers, and the extractor removes only those markers while preserving answer content. It must not use the semantic JSON schema as the final answer format.
+
+Incremental status: this isolated classification branch is implemented in source, but TASK/PROJECT still pass through the legacy structured semantic-resolution interaction after classification. A direct PROJECT-to-project-planner route with strict project response framing remains unfinished. Local tests and live macOS E2E are required before acceptance.
+
+---
+
 ## 2026-10-21 — Validate the body without stripping request correlation framing
 
 The follow-up macOS E2E showed the Desktop bridge now retained the complete 1,111-character response, but `network_acceptable=false` caused `semantic_candidate_invalid` and an empty bridge response. Code inspection identified that the Desktop semantic validator tried to JSON-decode the whole framed response. It now checks that the BEGIN/END markers carry the same 20-hex request token and validates the JSON body between them, while leaving the original framed response intact for backend correlation validation. Tests were added for valid and mismatched marker tokens. Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`. Local Flutter validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
