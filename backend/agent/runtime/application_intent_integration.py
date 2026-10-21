@@ -184,18 +184,59 @@ class ApplicationIntentIntegrationBoundary:
                         resolved_intent=classification,
                     )
                 if classified_kind == Phase25IntentKind.PROJECT:
-                    # PROJECT goes directly from classification to the dedicated
-                    # project-template interaction. Do not ask a generic semantic
-                    # graph prompt to reclassify or partially plan the same request.
-                    planning_request = self._canonical_project_plan_request_from_user_request(
-                        request_id=request_id,
-                        user_request=normalized,
-                    )
-                    provider_plan = await self._project_planner.plan(
-                        request=planning_request,
-                        user_request=normalized,
-                        request_id=request_id,
-                    )
+                    # Legacy injected interpreters may return a complete semantic
+                    # graph from classify_async for compatibility. If so, validate
+                    # it through the canonical adapter before planning; never let
+                    # contradictory identities or mixed executable operations skip
+                    # the fail-closed admission boundary.
+                    if (
+                        isinstance(classification, NaturalLanguageIntent)
+                        and classification.operations
+                        and classification.goal.strip() != "classification only"
+                    ):
+                        if self._is_existing_workspace_task(classification):
+                            return ApplicationIntentIntegrationResult(
+                                handled=False,
+                                resolved_intent=classification,
+                                execution_intent=self._local_execution_intent(classification),
+                            )
+                        application_intent = CanonicalApplicationIntentAdapter.adapt(
+                            classification
+                        )
+                        if application_intent is None:
+                            return ApplicationIntentIntegrationResult(
+                                handled=True,
+                                decision=IntelligenceDecision(
+                                    kind=IntelligenceDecisionKind.REJECT,
+                                    reason="Natural-language project intent is insufficient, contradictory, or contains unsupported operations.",
+                                ),
+                            )
+                        planning_request = self._canonical_project_plan_request(
+                            request_id=request_id,
+                            intent=application_intent,
+                        )
+                    else:
+                        # Production classification is deliberately minimal. Route
+                        # it directly to the dedicated planner without generating
+                        # a second semantic operation graph.
+                        planning_request = self._canonical_project_plan_request_from_user_request(
+                            request_id=request_id,
+                            user_request=normalized,
+                        )
+                    try:
+                        provider_plan = await self._project_planner.plan(
+                            request=planning_request,
+                            user_request=normalized,
+                            request_id=request_id,
+                        )
+                    except (TypeError, ValueError, RuntimeError) as exc:
+                        return ApplicationIntentIntegrationResult(
+                            handled=True,
+                            decision=IntelligenceDecision(
+                                kind=IntelligenceDecisionKind.REJECT,
+                                reason=f"Provider-backed project planning failed: {exc}",
+                            ),
+                        )
                     return ApplicationIntentIntegrationResult(
                         handled=True,
                         plan=provider_plan.plan,
