@@ -1,3 +1,15 @@
+## 2026-10-21 — Live macOS E2E still fails after latest_sse recovery (USER-REPORTED FAIL)
+
+- User-provided runtime trace for request `ccdd31e8-ccf6-4c51-8ec8-73f671377057`: capture completed (`capture_complete=true`, `terminal_marker_seen=true`, 24 valid JSON data lines, `semantic_contract_candidate_found=true`, not at capture limit).
+- The selected semantic candidate is still unframed: `semantic_extractor_response_chars=343`, `response_extractor_response_chars=443`, and the bridge receives a 443-byte candidate with `begin_marker=false`, `end_marker=true`. Admission rejects it as `semantic_frame_malformed`; `network_acceptable=false`, boundary `response_length=0`.
+- Repeated earlier rejects show `semantic_frame_missing` for the 343-character semantic-extractor result. The `latest_sse` fallback recovery that passes its unit test did not repair the candidate selected by this live path. The length discrepancy is strong evidence that the runtime's candidate-selection/extraction path differs from the tested recovery branch; trace the exact branch and frame transformation before adding another broad fallback.
+- No Stage B provider conversation or original-prompt submission is evidenced. Backend logs only show the initial `POST /send` and polling. HTTP 200 is task transport, not E2E success.
+- The assistant has not run local tests or changed production source in response to this trace. The user reports the focused service test passed previously, but live E2E remains FAIL.
+- Next engineering step: inspect `extractChatGPTNetworkResponseFromProbePayload`, the semantic-specific extractor, and candidate precedence for `semantic_admission`; ensure guarded frame recovery runs on the exact final candidate immediately before semantic admission, while retaining strict JSON validation and request-token correlation. Add a regression test reproducing the 343-vs-443 candidate selection and test that path specifically.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+ 
+---
+
 ## 2026-10-21 — User-provided focused Flutter service tests PASS (live E2E pending)
 
 - Command reported by user from the `desktop/` directory: `flutter test test/services/webview_bridge_service_test.dart`.
