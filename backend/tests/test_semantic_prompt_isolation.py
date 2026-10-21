@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from agent.semantic.nlu import ExistingProviderLanguageInterpreter
+from agent.semantic.nlu import ExistingProviderLanguageInterpreter, NaturalLanguageIntentResolver
 
 
 class SemanticPromptIsolationTests(unittest.TestCase):
@@ -113,6 +113,37 @@ class SemanticPromptIsolationTests(unittest.TestCase):
                 f'{begin}\n\n{end}', request_id
             )
         )
+
+
+class _ClassificationOnlyInterpreter:
+    async def classify(self, *, text: str, request_id: str):
+        return {
+            "success": True,
+            "request_id": request_id,
+            "response": (
+                '{"schema_version":"1","language":"fa","confidence":0.99,'
+                '"intent_class":"CHAT","evidence":["direct text request"],'
+                '"goal":"classification only","entities":{},"requirements":[],'
+                '"constraints":{},"operations":[]}'
+            ),
+        }
+
+    async def interpret(self, *, text: str, request_id: str):
+        raise AssertionError("classification must not invoke semantic graph interpretation")
+
+
+class RequestClassificationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_classification_returns_minimal_chat_intent_without_operations(self):
+        resolver = NaturalLanguageIntentResolver(interpreter=_ClassificationOnlyInterpreter())
+
+        result = await resolver.classify_async("برایم دستور پخت کیک شکلاتی بده", "request-1")
+
+        self.assertEqual(result.phase25_kind, "CHAT")
+        self.assertEqual(result.operations, ())
+        self.assertEqual(result.requirements, ())
+        self.assertEqual(result.entities, {})
+        self.assertEqual(result.constraints, {})
+        self.assertEqual(result.goal, "classification only")
 
 
 if __name__ == "__main__":
