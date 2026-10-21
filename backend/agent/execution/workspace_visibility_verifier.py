@@ -15,6 +15,8 @@ class WorkspaceVisibilityVerifier:
             raise ValueError("timeout_seconds must be greater than zero")
         self.timeout_seconds = timeout_seconds
         self._pending: dict[str, dict[str, Any]] = {}
+        # Bounded replay tombstones distinguish consumed evidence from unknown requests.
+        self._completed: dict[str, str] = {}
 
     @staticmethod
     def _normalize_path(value: object) -> str | None:
@@ -40,6 +42,8 @@ class WorkspaceVisibilityVerifier:
         expected = set(expected_list)
         if request_id in self._pending:
             return {"success": False, "status": "failed", "reason": "verification_already_pending"}
+        # Reusing an ID starts a new lifecycle and supersedes its old tombstone.
+        self._completed.pop(request_id, None)
 
         future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         challenge = {
@@ -80,6 +84,9 @@ class WorkspaceVisibilityVerifier:
     def submit_evidence(self, request_id: str, token: str, rendered_paths: list[object]) -> dict[str, Any]:
         challenge = self._pending.get(request_id)
         if challenge is None:
+            consumed_token = self._completed.get(request_id)
+            if isinstance(token, str) and consumed_token is not None and secrets.compare_digest(token, consumed_token):
+                return {"success": False, "status": "already_complete", "reason": "evidence_already_consumed"}
             return {"success": False, "status": "not_pending", "reason": "no_pending_verification"}
         if challenge["future"].done():
             return {"success": False, "status": "already_complete", "reason": "evidence_already_consumed"}
@@ -104,5 +111,12 @@ class WorkspaceVisibilityVerifier:
             "rendered_paths": sorted(challenge["reported_paths"]),
             "observed_at": datetime.now(timezone.utc).isoformat(),
         }
+        self._remember_completed(request_id, challenge["token"])
         challenge["future"].set_result({"success": True, "status": "verified", "evidence": evidence})
         return {"success": True, "status": "verified", "accepted_paths": sorted(challenge["reported_paths"])}
+
+    def _remember_completed(self, request_id: str, token: str) -> None:
+        """Retain bounded replay metadata after pending state is cleaned up."""
+        self._completed[request_id] = token
+        while len(self._completed) > 1024:
+            self._completed.pop(next(iter(self._completed)))
