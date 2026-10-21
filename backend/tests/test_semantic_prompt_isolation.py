@@ -96,6 +96,18 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertNotEqual(first_begin, second_begin)
         self.assertNotEqual(first_end, second_end)
 
+    def test_classification_routes_formatted_recipe_with_image_as_response_only(self):
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            "طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن.",
+            request_id="recipe-with-image",
+        )
+
+        self.assertIn("recipes, instructions, formatted answers", prompt)
+        self.assertIn("an image/illustration accompanying that answer", prompt)
+        self.assertIn("not TASK", prompt)
+        self.assertIn("Do not use AMBIGUOUS merely because a direct answer has several formatting requirements", prompt)
+        self.assertIn("confidence of at least 0.80", prompt)
+
     def test_marked_semantic_response_rejects_missing_or_non_terminal_markers(self):
         request_id = "request-alpha"
         begin, end = ExistingProviderLanguageInterpreter._response_markers(request_id)
