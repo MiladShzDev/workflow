@@ -406,7 +406,7 @@ class ApplicationIntentIntegrationBoundary:
         objective = user_request.strip()
         if not objective:
             raise ValueError("project request must not be empty")
-        project_name = f"Requested project {suffix[:8]}"
+        project_name = " ".join(objective.split())[:80] or f"Requested project {suffix[:8]}"
         mission = Mission(
             id=mission_id,
             project_id=project_id,
