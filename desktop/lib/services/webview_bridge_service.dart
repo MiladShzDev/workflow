@@ -1577,7 +1577,7 @@ class WebViewBridgeService {
     // The extractor can join the END marker directly to the closing brace.
     // Locate a terminal marker and allow only whitespace between JSON and it.
     final end = RegExp(
-      r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\\s*$',
+      r'MYAGENT_SEMANTIC_END_([a-f0-9]{20})\s*$',
     ).firstMatch(candidate);
     if (end == null) return null;
 
@@ -1596,7 +1596,7 @@ class WebViewBridgeService {
     }
 
     final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_$token\\n$jsonCandidate\\n'
+    return 'MYAGENT_SEMANTIC_BEGIN_$token\n$jsonCandidate\n'
         'MYAGENT_SEMANTIC_END_$token';
   }
 
