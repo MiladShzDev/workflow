@@ -1,3 +1,9 @@
+## 2026-10-21 — Local focused extraction test PASS; analyzer findings remain
+
+User reports the focused `webview_bridge_service_semantic_extraction_test.dart` suite passed all 66 tests. `flutter analyze` completed with 65 warning/info findings and no errors shown in the supplied output. This does not establish live ChatGPT extraction correctness; the next macOS E2E must supply the SSE delta-reconstruction counters and confirm the full final answer is displayed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-21 — Next-step instrumentation for 78-character ChatGPT extraction gap
 
 Added privacy-safe, metadata-only diagnostics around ChatGPT CHAT/QUESTION SSE reconstruction, plus a focused regression test. The next macOS run will show data-line count, string-event count, fragment eligibility after the first assistant content patch, content-patch count, nested/terminal patch-batch counts, and reconstructed length—without logging actual response text. This narrows the remaining extraction gap but does not claim to fix it. The exact raw SSE payload was not included in the user-provided logs; local Flutter validation and a repeat macOS E2E are still required. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
