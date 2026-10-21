@@ -1,3 +1,9 @@
+## 2026-10-21 — Full backend suite follow-up: visibility evidence replay guard (VALIDATION PENDING)
+
+The user ran `python -m pytest -q` from `backend/`: **1694 passed, 4 skipped, 99 subtests passed, 1 failed**. The failure showed that a duplicate visibility-evidence submission after successful verification was reported as `not_pending` instead of `already_complete/evidence_already_consumed`. The fix on `main` retains bounded completed-token tombstones and clears a prior tombstone when a new verification lifecycle starts with the same request ID. Source commit: `5e9ade92d02d9f225829e78431b3e6927e3ff174`. Post-fix local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Focused backend regression validation PASS
 
 The user reran the four focused backend suites after the project identity routing fix and reported **112 passed, 3 subtests passed, 0 failures in 0.37s**. This is user-reported local evidence for those suites only. Full backend suite, post-change Flutter/Dart validation as applicable, and real macOS E2E remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
