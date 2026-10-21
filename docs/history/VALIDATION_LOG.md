@@ -1,3 +1,11 @@
+## 2026-10-22 — Follow-up correction: low-confidence CHAT is projected to AMBIGUOUS
+
+- New Flutter run still showed repeated semantic-frame extractor warnings; the captured semantic frame was ultimately accepted, but the task status remained under investigation.
+- Code review found the prior Persian response-only fallback checked only the raw `phase25_kind == AMBIGUOUS`. If the model labeled the prompt `CHAT` with confidence below `MIN_CONFIDENCE`, `Phase25IntentResolutionBoundary` projected it to AMBIGUOUS after the fallback check, so the fallback was skipped. This matches the rejection reason reported by the task API.
+- Updated the fallback to check the projected kind and added a regression test for low-confidence CHAT as well as the raw AMBIGUOUS case.
+- Commits: runtime correction `56b4d39722ba6d9d18c6a8cd142cb1b4875c77d4`, regression test `daf4c7656ab8bf94450c461cdf2b74f13b274921`, guard for missing classifier result `79c2325890b5b5e371c091f08efef4776dfd63be`.
+- Validation has NOT been run locally by the assistant. User-run tests and real Flutter E2E remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Narrow response-only fallback for explicit Persian recipe requests (validation pending)
 
 - User-provided task status for request `acdc175c-6394-4837-b1e8-5ba4d8d9b356` is `failed`: backend returned `Natural-language intent is ambiguous or below the admission confidence threshold.`
