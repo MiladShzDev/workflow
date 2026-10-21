@@ -1,3 +1,9 @@
+## 2026-10-21 — Second semantic framing defect found; retest required
+
+The second user-reported macOS E2E failed because the Desktop validator attempted to parse the full request-framed semantic response as bare JSON. The bridge now validates the JSON body between matching request-specific markers while preserving the frame for backend validation; regression tests cover matching and mismatched tokens. Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`. Flutter validation and live macOS E2E after the fix are pending. The semantic contract represents intent and is not the final user-facing answer; verify CHAT/QUESTION response generation separately. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic framing regression localized; bridge fix requires retest
 
 The latest user-reported macOS E2E captured a complete 35,844-character ChatGPT SSE stream and extracted a semantic JSON candidate, but the backend rejected it as `semantic_response_markers_missing`. Diagnostic lengths (980 characters from the semantic JSON extractor versus 1,061 from the response-text extractor) identified that the Desktop bridge stripped request-specific framing markers by returning only JSON. The bridge now preserves the full assistant response for semantic admission, and a regression test covers the boundary. Commits: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`, `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`. Focused Flutter validation and a new live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
