@@ -1,6 +1,6 @@
 ## 2026-10-21 — Full backend suite follow-up: visibility evidence replay guard (VALIDATION PENDING)
 
-The user ran `python -m pytest -q` from `backend/`: **1694 passed, 4 skipped, 99 subtests passed, 1 failed**. The failure showed that a duplicate visibility-evidence submission after successful verification was reported as `not_pending` instead of `already_complete/evidence_already_consumed`. The fix on `main` retains bounded completed-token tombstones and clears a prior tombstone when a new verification lifecycle starts with the same request ID. Source commit: `5e9ade92d02d9f225829e78431b3e6927e3ff174`. Post-fix local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+The user ran `python -m pytest -q` from `backend/`: **1694 passed, 4 skipped, 99 subtests passed, 1 failed**. The failure showed that a duplicate visibility-evidence submission after successful verification was reported as `not_pending` instead of `already_complete/evidence_already_consumed`. The fix on `main` retains bounded completed-token tombstones and clears a prior tombstone when a new verification lifecycle starts with the same request ID. Source commits: `5e9ade92d02d9f225829e78431b3e6927e3ff174`, `e07883c2f6bc97c6eed939ed54092fc0269e1c87`; token validation precedes completed-state reporting while a challenge remains in memory. Post-fix local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
