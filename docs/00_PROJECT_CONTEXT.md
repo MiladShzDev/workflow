@@ -1,3 +1,9 @@
+## 2026-10-21 — CHAT SSE reconstruction follow-up (VALIDATION PENDING)
+
+The latest live trace confirms transport completion but only 23 extracted characters from a 15,320-character CHAT SSE capture. Metadata showed string-valued v events without operation/path fields after assistant content began. The Desktop extractor now handles that event shape for CHAT/QUESTION only, while generic extraction remains strict. Implementation commit: 6368b20a3065d6f05e6cad6f2587751084aa5c25; regression test commits: 76990a7c069b3fee926782cb7708a5284f903f9a and 917003dd4d519b56d6de1eff9b1a0a80c1f7e73a. Local tests, formatting/analyzer and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic admission isolation mitigation added; E2E retest pending
 
 The latest user-provided macOS trace reached a complete terminal SSE capture (2,255 chars; 6 valid JSON data lines) but extracted no semantic payload. Event metadata showed `model_editable_context` and assistant `code`, with no `intent_class`/`operations` contract; backend correctly rejected `semantic_payload_missing`. ChatGPT semantic admission now attempts a fresh conversation before submitting the internal classifier prompt, while the user-facing stage remains separately isolated. This is a mitigation, not a proven root-cause fix. Source commits: `faa48e3750c946834a64cbafbe0d4e1e997c82f2` and `f516bd565745bd8c972944255eaa5e6686a27c45`; decision regression test commit: `0dca89c81e7b3cb83c63262d9c6beb2820cffad3`. Focused tests, formatting/analyzer and live macOS E2E after the change remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
