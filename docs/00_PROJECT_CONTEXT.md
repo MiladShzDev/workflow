@@ -1,3 +1,9 @@
+## 2026-10-22 — Remove topic-specific intent fallback; ambiguous requests get generic semantic re-resolution (VALIDATION PENDING)
+
+Removed the Persian recipe/content phrase matcher from generic request admission. A low-confidence or AMBIGUOUS first-stage classification now proceeds through the existing second semantic pass; that pass's canonical intent determines whether the request is response-only or a validated task. A second-pass AMBIGUOUS result remains rejected. The second pass is still not an execution authority: operations continue through the existing ActionProtocol/ActionValidator boundary. Regression coverage uses unrelated prompts (vehicle explanation, creative writing, and language-learning comparison) to verify the route is topic-neutral. Source/test changes are recorded in the current pending-validation entry in `docs/history/VALIDATION_LOG.md`. Local tests and live macOS E2E have not been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Narrow response-only bridge fallback added; validation pending
 
 The latest user-run macOS trace extracted a 4,326-character CHAT response from a complete terminal SSE capture, but the task-detail boundary reported `status=failed` and `result_chars=0`. The response-only backend requires request-specific in-band markers; if the provider omits them, it now permits a plain-text fallback only when the Desktop bridge envelope's provider and request ID exactly match the active request. Uncorrelated/mismatched envelopes remain rejected. Implementation: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; regressions: `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. Tests and live E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.

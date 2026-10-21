@@ -38,58 +38,88 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertFalse(result.handled)
         self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
 
-    def test_ambiguous_persian_recipe_request_uses_response_only_fallback(self) -> None:
-        class FakeResolver:
-            async def classify_async(self, text, request_id):
-                return NaturalLanguageIntent(
-                    kind="ambiguous",
-                    language="fa",
-                    confidence=0.2,
-                    parameters={},
-                    phase25_kind="AMBIGUOUS",
-                    evidence=("Provider abstained despite a direct recipe request.",),
-                )
-
-            async def resolve_async(self, text, request_id):
-                raise AssertionError("A response-only recipe request must not request an operation graph")
-
-        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
-        result = asyncio.run(
-            boundary.evaluate_async(
-                request_id="request-persian-recipe-fallback",
-                task="طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن.",
-            )
+    def test_ambiguous_classification_uses_generic_second_pass_before_rejection(self) -> None:
+        prompts = (
+            "Explain the latest Tesla car.",
+            "Write a short poem about the ocean.",
+            "Compare two approaches to learning a language.",
         )
-        self.assertFalse(result.handled)
-        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
-        self.assertEqual(result.resolved_intent.operations, ())
-        self.assertIsNone(result.execution_intent)
+        for index, prompt in enumerate(prompts):
+            with self.subTest(prompt=prompt):
+                class FakeResolver:
+                    async def classify_async(self, text, request_id):
+                        return NaturalLanguageIntent(
+                            kind="ambiguous",
+                            language="unknown",
+                            confidence=0.2,
+                            parameters={},
+                            phase25_kind="AMBIGUOUS",
+                            evidence=("The classifier could not confidently distinguish the request type.",),
+                        )
 
-    def test_low_confidence_chat_persian_recipe_uses_response_only_fallback(self) -> None:
+                    async def resolve_async(self, text, request_id):
+                        return NaturalLanguageIntent(
+                            kind="chat",
+                            language="en",
+                            confidence=0.99,
+                            parameters={},
+                            operations=(),
+                            goal="direct answer in chat",
+                            entities={},
+                            requirements=(),
+                            constraints={},
+                            phase25_kind="CHAT",
+                            evidence=("The semantic response pass resolved a response-only request.",),
+                        )
+
+                boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
+                result = asyncio.run(
+                    boundary.evaluate_async(
+                        request_id=f"request-generic-ambiguous-{index}",
+                        task=prompt,
+                    )
+                )
+                self.assertFalse(result.handled)
+                self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
+                self.assertEqual(result.resolved_intent.operations, ())
+                self.assertIsNone(result.execution_intent)
+
+    def test_low_confidence_classification_is_rechecked_without_topic_heuristics(self) -> None:
         class FakeResolver:
             async def classify_async(self, text, request_id):
                 return NaturalLanguageIntent(
                     kind="chat",
-                    language="fa",
+                    language="en",
                     confidence=0.2,
                     parameters={},
                     phase25_kind="CHAT",
-                    evidence=("Provider labeled the direct recipe request as chat but with low confidence.",),
+                    evidence=("The initial classification confidence is low.",),
                 )
 
             async def resolve_async(self, text, request_id):
-                raise AssertionError("A response-only recipe request must not request an operation graph")
+                return NaturalLanguageIntent(
+                    kind="question",
+                    language="en",
+                    confidence=0.99,
+                    parameters={},
+                    operations=(),
+                    goal="answer the question",
+                    entities={},
+                    requirements=(),
+                    constraints={},
+                    phase25_kind="QUESTION",
+                    evidence=("The second semantic pass resolved an informational request.",),
+                )
 
         boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=FakeResolver())
         result = asyncio.run(
             boundary.evaluate_async(
-                request_id="request-persian-recipe-low-confidence",
-                task="طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن.",
+                request_id="request-generic-low-confidence",
+                task="What changed in the latest electric vehicles?",
             )
         )
         self.assertFalse(result.handled)
-        self.assertEqual(result.resolved_intent.phase25_kind, "CHAT")
-        self.assertEqual(result.resolved_intent.confidence, 0.99)
+        self.assertEqual(result.resolved_intent.phase25_kind, "QUESTION")
         self.assertEqual(result.resolved_intent.operations, ())
         self.assertIsNone(result.execution_intent)
 

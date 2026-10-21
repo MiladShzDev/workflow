@@ -164,41 +164,7 @@ class ApplicationIntentIntegrationBoundary:
             classification = None
             if callable(classifier):
                 classification = await classifier(normalized, request_id)
-                # Some provider models still label a clear Persian recipe/content
-                # request AMBIGUOUS when it asks for several presentation formats
-                # (especially an accompanying image). Keep this narrow, response-only
-                # rescue before the admission threshold: it cannot authorize actions.
-                # Resolve confidence first: a provider may label the request CHAT
-                # but return confidence below MIN_CONFIDENCE, which the boundary
-                # correctly projects to AMBIGUOUS. Rescue that same safe, explicit
-                # response-only request after projection, not only raw AMBIGUOUS labels.
-                projected_kind = (
-                    Phase25IntentResolutionBoundary.resolve(classification).kind
-                    if isinstance(classification, NaturalLanguageIntent)
-                    else None
-                )
-                if (
-                    isinstance(classification, NaturalLanguageIntent)
-                    and projected_kind == Phase25IntentKind.AMBIGUOUS
-                    and self._is_clear_persian_content_request(normalized)
-                ):
-                    classification = NaturalLanguageIntent(
-                        kind="chat",
-                        language="fa",
-                        confidence=0.99,
-                        parameters={},
-                        operations=(),
-                        goal="direct answer in chat",
-                        entities={},
-                        requirements=(),
-                        constraints={},
-                        phase25_kind=Phase25IntentKind.CHAT,
-                        evidence=("The Persian request explicitly asks for a recipe/content answer in chat.",),
-                    )
-                    _logger.warning(
-                        "SEMANTIC_ADMISSION_DIRECT_CONTENT_FALLBACK request_id=%s kind=CHAT",
-                        request_id,
-                    )
+                # The canonical boundary decides whether classification is reliable.
                 resolution = Phase25IntentResolutionBoundary.resolve(classification)
                 classified_kind = resolution.kind
                 _logger.info(
@@ -208,14 +174,6 @@ class ApplicationIntentIntegrationBoundary:
                     resolution.confidence,
                     len(resolution.evidence),
                 )
-                if classified_kind == Phase25IntentKind.AMBIGUOUS:
-                    return ApplicationIntentIntegrationResult(
-                        handled=True,
-                        decision=IntelligenceDecision(
-                            kind=IntelligenceDecisionKind.REJECT,
-                            reason="Natural-language intent is ambiguous or below the admission confidence threshold.",
-                        ),
-                    )
                 if classified_kind in {Phase25IntentKind.CHAT, Phase25IntentKind.QUESTION}:
                     # The first provider conversation is complete. Returning this
                     # minimal classification causes ExecutionEngine to start a new
@@ -296,7 +254,11 @@ class ApplicationIntentIntegrationBoundary:
             )
             resolved = await self._semantic_resolver.resolve_async(normalized, request_id)
             phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
-            if classification is not None and phase25.kind != classification.phase25_kind:
+            if (
+                classification is not None
+                and resolution.kind != Phase25IntentKind.AMBIGUOUS
+                and phase25.kind != resolution.kind
+            ):
                 raise ValueError("request classification disagreed with semantic resolution")
         except (ValueError, RuntimeError, ProviderRequiredError) as exc:
             # Keep provider payloads/prompts out of logs; traceback pinpoints the
@@ -387,20 +349,6 @@ class ApplicationIntentIntegrationBoundary:
             plan=provider_plan.plan,
             provider_plan=provider_plan,
         )
-
-    @staticmethod
-    def _is_clear_persian_content_request(text: str) -> bool:
-        """Recognize an explicit Persian recipe/content request for response-only routing."""
-        normalized = " ".join(text.split())
-        has_recipe_or_content = any(
-            phrase in normalized
-            for phrase in ("طرز تهیه", "دستور پخت", "متن", "شعر", "داستان")
-        )
-        asks_for_answer = any(
-            phrase in normalized
-            for phrase in ("ارائه کن", "ارائه بده", "بنویس", "بده", "تهیه کن")
-        )
-        return has_recipe_or_content and asks_for_answer
 
     @staticmethod
     def _local_execution_intent(intent) -> StructuredIntent | None:

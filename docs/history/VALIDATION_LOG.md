@@ -1,3 +1,11 @@
+## 2026-10-22 — Generic re-resolution for ambiguous first-stage classification (IMPLEMENTED; VALIDATION PENDING)
+
+- Removed the Persian recipe/content-specific rescue condition from `ApplicationIntentIntegrationBoundary`.
+- A first-stage AMBIGUOUS or below-threshold classification now falls through to the existing structured semantic pass instead of immediately failing admission. The second pass remains subject to canonical confidence/evidence validation; if it is still AMBIGUOUS, the existing terminal rejection remains in effect.
+- Classification disagreement is still rejected when the first-stage classification is reliable. An AMBIGUOUS first stage is allowed to be refined by the second pass, which is the purpose of that pass.
+- Replaced topic-specific recipe tests with topic-neutral regression coverage for an electric-vehicle explanation, creative writing, and an informational comparison, plus a low-confidence classification refinement case.
+- This is a code-level correction supported by source inspection; it is **not** a claim that tests pass or that live response display is fixed. Local pytest, Flutter validation, and live macOS Stage A → Stage B E2E have not been run here. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Correlated unframed CHAT response fallback (VALIDATION PENDING)
 
 Latest user-run request `ca5292dd-9d52-4159-a00e-b370237c3894` captured a terminal 69,831-character CHAT SSE stream and extracted 4,326 response characters, but the task detail returned `status=failed` and an empty nested result. Source inspection found `ProviderBridge.respond()` requires request-specific in-band markers, which may be absent from an otherwise complete response returned by the request-correlated Desktop bridge.
