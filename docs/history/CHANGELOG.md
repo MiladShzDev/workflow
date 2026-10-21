@@ -1,3 +1,12 @@
+## 2026-10-21 — Add metadata-only ChatGPT SSE reconstruction diagnostics (VALIDATION PENDING)
+
+- Added privacy-safe CHAT/QUESTION diagnostics to distinguish captured string events from fragments actually eligible for reconstruction.
+- Added counters for content patches, nested patch batches, terminal patch batches, and final reconstructed length; fragment content is not logged.
+- Added a focused test for the diagnostic counters and fixed SSE line splitting in the diagnostic helper.
+- This does not claim to fix the reported 78-character extraction. The exact raw SSE payload is unavailable; local Flutter validation and a repeated macOS E2E are still required.
+
+---
+
 ## 2026-10-21 — Gate ChatGPT CHAT/QUESTION publication on terminal SSE (IMPLEMENTED; VALIDATION PENDING)
 
 - Added a ChatGPT-only observer gate: CHAT/QUESTION candidates are not evaluated for publication until a correlated network capture is available and terminal. This prevents DOM/body stability from acting as a false completion signal during thinking/tool use.
