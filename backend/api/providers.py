@@ -63,7 +63,7 @@ async def flutter_bridge_sender(
                 provider,
                 request_id,
                 interaction_kind,
-                _response_boundary_diagnostics(data),
+                _response_boundary_diagnostics(data, request_id),
             )
 
             if not data:
@@ -84,8 +84,8 @@ async def flutter_bridge_sender(
         }
 
 
-def _response_boundary_diagnostics(data) -> dict[str, object]:
-    """Log response shape only; never log provider response content."""
+def _response_boundary_diagnostics(data, request_id: str) -> dict[str, object]:
+    """Log JSON and framed-semantic shape without logging response content."""
     response = data.get("response") if isinstance(data, dict) else None
     diagnostics: dict[str, object] = {
         "payload_type": type(data).__name__,
@@ -95,6 +95,10 @@ def _response_boundary_diagnostics(data) -> dict[str, object]:
         "json_type": None,
         "has_intent_class": False,
         "has_operations": False,
+        "semantic_frame_valid": False,
+        "semantic_json_parseable": False,
+        "semantic_has_intent_class": False,
+        "semantic_has_operations": False,
         "response_hash": None,
     }
     if isinstance(response, str):
@@ -104,12 +108,37 @@ def _response_boundary_diagnostics(data) -> dict[str, object]:
         try:
             parsed = json.loads(response)
         except (TypeError, ValueError, json.JSONDecodeError):
-            return diagnostics
-        diagnostics["json_parseable"] = True
-        diagnostics["json_type"] = type(parsed).__name__
-        if isinstance(parsed, dict):
-            diagnostics["has_intent_class"] = "intent_class" in parsed
-            diagnostics["has_operations"] = "operations" in parsed
+            parsed = None
+        else:
+            diagnostics["json_parseable"] = True
+            diagnostics["json_type"] = type(parsed).__name__
+            if isinstance(parsed, dict):
+                diagnostics["has_intent_class"] = "intent_class" in parsed
+                diagnostics["has_operations"] = "operations" in parsed
+
+        # Semantic admission deliberately transports a framed payload, not a
+        # bare JSON document. Inspect the inner JSON separately so a valid
+        # frame is not mislabeled as a malformed JSON response.
+        token = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:20]
+        begin_marker = f"MYAGENT_SEMANTIC_BEGIN_{token}"
+        end_marker = f"MYAGENT_SEMANTIC_END_{token}"
+        lines = response.strip().splitlines()
+        if (
+            len(lines) >= 3
+            and lines[0].strip() == begin_marker
+            and lines[-1].strip() == end_marker
+        ):
+            diagnostics["semantic_frame_valid"] = True
+            payload = "\\n".join(lines[1:-1]).strip()
+            try:
+                semantic = json.loads(payload)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                semantic = None
+            else:
+                diagnostics["semantic_json_parseable"] = True
+                if isinstance(semantic, dict):
+                    diagnostics["semantic_has_intent_class"] = "intent_class" in semantic
+                    diagnostics["semantic_has_operations"] = "operations" in semantic
     elif isinstance(response, dict):
         diagnostics["json_parseable"] = True
         diagnostics["json_type"] = type(response).__name__
