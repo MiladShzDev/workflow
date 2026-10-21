@@ -2331,3 +2331,11 @@ The latest user-reported macOS E2E now rejects the short 93-character CHAT candi
 ## 2026-10-21 — Correct framed semantic test delimiters (VALIDATION PENDING)
 
 Fixed the two request-framed semantic test fixtures to use actual newline delimiters instead of literal `\\n` text, matching the validator's framing contract. Commit: `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. Formatting and focused tests remain unverified; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-21 — Repair semantic validator framing and scope
+
+- Reworked the `isAcceptableChatGPTNetworkSemanticResponse` function as a single bounded method: request-specific BEGIN/END parsing, token equality, JSON-object validation, required-field checks, and metadata-only rejection diagnostics remain inside the validator.
+- Removed the generic user-visible-text predicate from this internal classification path. It incorrectly rejected a valid framed JSON envelope before JSON validation could run.
+- The complete framed response is preserved for backend request-token correlation; unframed, malformed, mismatched-token, invalid-JSON, and template candidates still fail closed.
+- Source commits: `d8a87833cf626d7a6efc061b4c17964bc8f5fb77`, `2680cca5048accfbb8f8733283c4037a4be7bea6`. Local Dart formatting, focused Flutter tests, analyzer, and live macOS/backend E2E have not been run after this repair. Phase 25.7 remains OPEN / NOT ACCEPTED.
