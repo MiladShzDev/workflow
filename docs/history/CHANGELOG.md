@@ -1,3 +1,13 @@
+## 2026-10-21 — Gate ChatGPT CHAT/QUESTION publication on terminal SSE (IMPLEMENTED; VALIDATION PENDING)
+
+- Added a ChatGPT-only observer gate: CHAT/QUESTION candidates are not evaluated for publication until a correlated network capture is available and terminal. This prevents DOM/body stability from acting as a false completion signal during thinking/tool use.
+- Added regression coverage for the lifecycle gate and mixed serialized-string deltas with a nested terminal patch batch.
+- Added ADR-051 and synchronized Desktop/provider contract documentation.
+- Not run in this environment: `dart format`, focused Flutter test, broader tests, `flutter analyze`, or real macOS E2E. The user-provided trace's 78-character extraction from a 15,496-character terminal SSE capture remains a separate live-payload reproduction gap; the synthetic protocol-shape test is not claimed as proof that the exact stream is fixed.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-20 — Preserve CHAT/QUESTION serialized SSE deltas (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
 
 - The user's live macOS trace showed a completed 16,000-character capture but only a 59-character extracted response, followed by `E2E RESPONSE_ONLY_REJECTED`.
