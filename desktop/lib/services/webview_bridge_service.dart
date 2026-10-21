@@ -3666,6 +3666,14 @@ JSON.stringify({
       // make a valid correlated response fail closed at the backend boundary.
       final extracted = extractChatGPTResponseFromSse(semanticSse);
       if (extracted != null && extracted.trim().isNotEmpty) {
+        final restored = restoreMissingChatGPTSemanticBeginMarker(extracted);
+        if (restored != null) {
+          debugPrint(
+            'CHATGPT SEMANTIC FRAME RECOVERY restored_begin=true '
+            'end_marker_preserved=true',
+          );
+          return restored;
+        }
         return extracted;
       }
     }
