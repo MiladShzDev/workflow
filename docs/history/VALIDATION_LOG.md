@@ -1,3 +1,12 @@
+## 2026-10-21 — Planning envelope framing regression test corrected (LOCAL VALIDATION PENDING)
+
+- Repository inspection confirmed that `extractChatGPTPlanningJsonFromText` extracts one versioned planning envelope from Markdown, while `isAcceptableChatGPTPlanningNetworkResponse` requires a matching `MYAGENT_PROJECT_BEGIN_<token>` / `MYAGENT_PROJECT_END_<token>` request frame before accepting the network response.
+- The failing test passed unframed Markdown to both APIs, conflating extraction with network admission. Updated the regression test to keep the Markdown extraction assertion, accept the same Markdown inside matching request framing, and reject the unframed network response.
+- Test-only change; production validation rules were not relaxed. Commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`.
+- Local Flutter test, full suite, analyzer, and real macOS E2E have not been run by the assistant. Awaiting user local verification; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Full backend suite exposes visibility-evidence replay status bug (FIX COMMITTED; RETEST REQUIRED)
 
 - User-run local command: `python -m pytest -q` from `backend/`.
