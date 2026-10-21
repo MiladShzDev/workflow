@@ -172,10 +172,14 @@ class ApplicationIntentIntegrationBoundary:
                 # but return confidence below MIN_CONFIDENCE, which the boundary
                 # correctly projects to AMBIGUOUS. Rescue that same safe, explicit
                 # response-only request after projection, not only raw AMBIGUOUS labels.
-                projected = Phase25IntentResolutionBoundary.resolve(classification)
+                projected_kind = (
+                    Phase25IntentResolutionBoundary.resolve(classification).kind
+                    if isinstance(classification, NaturalLanguageIntent)
+                    else None
+                )
                 if (
                     isinstance(classification, NaturalLanguageIntent)
-                    and projected.kind == Phase25IntentKind.AMBIGUOUS
+                    and projected_kind == Phase25IntentKind.AMBIGUOUS
                     and self._is_clear_persian_content_request(normalized)
                 ):
                     classification = NaturalLanguageIntent(
