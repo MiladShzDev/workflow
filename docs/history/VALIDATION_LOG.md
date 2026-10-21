@@ -1,3 +1,14 @@
+## 2026-10-21 — Framed semantic response rejected by Desktop validator; second fix pending validation
+
+- User reports the focused Flutter test file passed (70 tests), but live macOS E2E failed.
+- The captured SSE was complete (34,756 characters, 28 valid JSON data lines). The semantic response candidate was 1,030 characters; full response extraction was 1,111 characters. Desktop logged `network_acceptable=false`, returned `semantic_candidate_invalid`, and emitted an empty bridge response (`response_length: 0`).
+- Root cause found in code: after preserving the request-specific BEGIN/END framing for backend correlation, `isAcceptableChatGPTNetworkSemanticResponse` still attempted to JSON-decode the entire framed response as if it were bare JSON. This rejects a correctly framed response before forwarding it.
+- Fixed the validator to validate the JSON body inside a matching BEGIN/END frame while preserving the complete framed response for backend validation. Added tests for a matching token and mismatched tokens.
+- Fix commit: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`; regex correction: `5fd691a62dec38e1268e77dee7618841e93491c3`; tests: `4c6bbc6f342c26daec1b5ae05656af69daff457b`.
+- Flutter tests/formatting and live macOS E2E after this fix remain pending. The semantic JSON is an NLU representation, not the user-facing recipe; response generation for CHAT/QUESTION is a separate pipeline concern to verify. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic marker loss localized at Desktop bridge (USER-REPORTED E2E FAILURE; FIX COMMITTED, RETEST PENDING)
 
 - User reports the four focused backend suites passed: 15 tests in 0.14 seconds. This is user-reported local evidence.
