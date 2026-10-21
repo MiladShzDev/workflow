@@ -40,7 +40,7 @@ hello world
 """.strip()
         if interaction_kind in {"chat", "question"}:
             begin, end = ProviderBridge._response_markers(request_id)
-            response_text = f"{begin}\\n{response_text}\\n{end}"
+            response_text = f"{begin}\n{response_text}\n{end}"
             return {"success": True, "response": response_text}
         return {"result": response_text}
 
