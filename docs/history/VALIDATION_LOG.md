@@ -1,3 +1,13 @@
+## 2026-10-21 — CHAT SSE string-delta follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- User-provided evidence: the actual CHAT SSE capture was complete and terminal, with 26 valid JSON data lines, but reconstruction yielded only 23 characters. Event summaries showed several string-valued v records with operation and path absent after an assistant content patch.
+- Implementation: CHAT/QUESTION-only extraction now appends a string-valued v when operation and path are absent, but only after an assistant content patch has established the active response. Generic extraction does not enable this fallback. A regression test covers ordered fragments and strict-mode isolation.
+- Implementation commit: 6368b20a3065d6f05e6cad6f2587751084aa5c25. Test commits: 76990a7c069b3fee926782cb7708a5284f903f9a and 917003dd4d519b56d6de1eff9b1a0a80c1f7e73a.
+- Validation has not been run by the assistant. Run formatter, the focused semantic extraction test, the bridge-service test, then a live macOS CHAT E2E. Confirm the full response is displayed and the BRIDGE RESPONSE BOUNDARY diagnostic reports a non-truncated answer.
+- Status: implementation committed; validation pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Semantic admission E2E failure and isolation mitigation (VALIDATION PENDING)
 
 User-reported macOS trace: terminal SSE capture 2,255 chars; 6 valid JSON data lines; event metadata included assistant model_editable_context and code content; no semantic contract candidate; extracted response length 0; backend rejected semantic_payload_missing. This establishes a terminal stream without a usable semantic payload, not the cause of the provider response.
