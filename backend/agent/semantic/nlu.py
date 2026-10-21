@@ -343,6 +343,13 @@ class NaturalLanguageIntentResolver:
         if not isinstance(language, str) or not language.strip() or not isinstance(evidence, list) or any(not isinstance(item, str) or not item.strip() for item in evidence):
             raise ValueError("provider returned an invalid request classification")
         kind = intent_class.strip().upper()
+        _logger.info(
+            "SEMANTIC_CLASSIFICATION_RESULT request_id=%s kind=%s confidence=%.3f evidence_count=%s",
+            request_id,
+            kind,
+            confidence,
+            len(evidence),
+        )
         return NaturalLanguageIntent(
             kind=IntentKind.AMBIGUOUS if kind == Phase25IntentKind.AMBIGUOUS else kind.lower(),
             language=language.strip(),
@@ -372,6 +379,17 @@ class NaturalLanguageIntentResolver:
                 diagnostic,
             )
             raise ValueError("provider returned an invalid semantic intent graph")
+        _logger.info(
+            "SEMANTIC_OPERATION_GRAPH_ACCEPTED request_id=%s kind=%s operation_count=%s operation_kinds=%s",
+            request_id,
+            resolved.phase25_kind,
+            len(resolved.operations),
+            sorted({
+                operation.get("kind", "unknown")
+                for operation in resolved.operations
+                if isinstance(operation, dict)
+            }),
+        )
         return resolved
 
     @staticmethod
