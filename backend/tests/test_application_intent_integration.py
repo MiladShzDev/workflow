@@ -827,14 +827,26 @@ class _RuntimeRegistryProvider:
 
     async def send(self, prompt, request_id, *, interaction_kind="execution"):
         self.interaction_kind = interaction_kind
+        begin_marker = next(
+            line.removeprefix("BEGIN MARKER: ").strip()
+            for line in prompt.splitlines()
+            if line.startswith("BEGIN MARKER: ")
+        )
+        end_marker = next(
+            line.removeprefix("END MARKER: ").strip()
+            for line in prompt.splitlines()
+            if line.startswith("END MARKER: ")
+        )
         return {
             "success": True,
             "request_id": request_id,
             "response": (
+                f"{begin_marker}\\n"
                 '{"language":"en","confidence":0.99,'
                 '"intent_class":"PROJECT","evidence":["runtime"],'
-                '"goal":"Create an application","entities":{},'
-                '"requirements":["application exists"],"constraints":{},"operations":[]}'
+                '"goal":"classification only","entities":{},'
+                '"requirements":[],"constraints":{},"operations":[]}\\n'
+                f"{end_marker}"
             ),
         }
 
@@ -847,7 +859,7 @@ class RuntimeProviderRegistryAdmissionTests(unittest.IsolatedAsyncioTestCase):
         init_registry(manager)
 
         try:
-            resolved = await ExistingProviderLanguageInterpreter().interpret(
+            resolved = await ExistingProviderLanguageInterpreter().classify(
                 text="Create an application",
                 request_id="request-runtime-provider",
             )
