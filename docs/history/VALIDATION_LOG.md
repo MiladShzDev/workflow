@@ -1,6 +1,17 @@
 ## 2026-10-21 — Semantic marker loss localized at Desktop bridge (USER-REPORTED E2E FAILURE; FIX COMMITTED, RETEST PENDING)
 
 - User reports the four focused backend suites passed: 15 tests in 0.14 seconds. This is user-reported local evidence.
+- The subsequent macOS trace captured a complete 35,844-character SSE stream with 28 valid JSON data lines. Desktop extracted a semantic candidate (980 characters) and parsed it, but the backend rejected it as `semantic_response_markers_missing`.
+- The same diagnostics show 1,061 characters from the response-text extractor, indicating the semantic JSON extractor removed the provider's surrounding request-specific BEGIN/END markers. The semantic bridge path was returning only the JSON object before backend validation.
+- Fixed the bridge to return the complete assistant response text for `semantic_admission`, preserving the provider-generated markers for backend correlation validation. Added a regression test asserting that the full framed response crosses the bridge unchanged.
+- Implementation commit: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`; regression test commit: `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`.
+- Flutter formatting/tests and live macOS E2E have not yet been rerun after this fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Semantic marker loss localized at Desktop bridge (USER-REPORTED E2E FAILURE; FIX COMMITTED, RETEST PENDING)
+
+- User reports the four focused backend suites passed: 15 tests in 0.14 seconds. This is user-reported local evidence.
 - The subsequent macOS trace captured a complete 35,844-character SSE stream with 28 valid JSON data lines. Desktop extracted a semantic candidate (`semantic_extractor_response_chars=980`) and parsed it, but the backend rejected it as `semantic_response_markers_missing`.
 - The same diagnostics show `response_extractor_response_chars=1061`, indicating the response-text extractor retained framing that the semantic JSON extractor removed. The semantic branch in `extractChatGPTNetworkResponseFromProbePayload` was returning only the JSON object, stripping the request-specific BEGIN/END markers before backend validation.
 - Fixed the bridge to return the complete assistant response text for `semantic_admission`, preserving the provider-generated markers for backend validation. Added a regression test asserting that the full framed response crosses the bridge unchanged.
