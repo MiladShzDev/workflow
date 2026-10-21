@@ -565,6 +565,40 @@ void main() {
     expect(result, jsonEncode(semantic));
   });
 
+  test('preserves semantic admission request markers across the bridge boundary', () {
+    const begin = 'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd';
+    const end = 'MYAGENT_SEMANTIC_END_6549313844cc267cfecd';
+    const semanticJson =
+        '{"schema_version":"1","language":"fa","confidence":0.99,'
+        '"intent_class":"CHAT","evidence":["recipe requested"],'
+        '"goal":"Present a chocolate cake recipe","entities":{},'
+        '"requirements":[],"constraints":{},"operations":[]}';
+    final framedResponse = '$begin\n$semanticJson\n$end';
+    final semanticSse = [
+      'data: ' + jsonEncode({
+        'p': '/message/content/parts/0',
+        'o': 'append',
+        'v': framedResponse,
+      }),
+      'data: ' + jsonEncode({
+        'p': '/message/status',
+        'o': 'replace',
+        'v': 'finished_successfully',
+      }),
+    ].join('\n') + '\n';
+
+    final result =
+        WebViewBridgeService.extractChatGPTNetworkResponseFromProbePayload(
+      {'semantic_sse': semanticSse},
+      interactionKind: 'semantic_admission',
+    );
+
+    expect(result, framedResponse);
+    expect(result, startsWith('$begin\n'));
+    expect(result, endsWith('\n$end'));
+    expect(result, isNot(semanticJson));
+  });
+
   test('does not treat context-only ChatGPT events as semantic admission output', () {
     final contextOnlySse = [
       'data: ' + jsonEncode({
