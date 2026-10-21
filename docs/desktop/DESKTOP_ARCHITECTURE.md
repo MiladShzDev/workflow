@@ -1,3 +1,9 @@
+## 2026-10-21 — Reconstruct unpathed ChatGPT CHAT/QUESTION deltas (VALIDATION PENDING)
+
+A completed ChatGPT SSE stream can contain assistant response fragments as records with a string-valued v but no operation/path fields. For CHAT/QUESTION only, the extractor appends these fragments in stream order after an assistant content patch establishes the active response. The generic extraction path remains strict to avoid accepting unrelated protocol strings. Regression coverage is committed; local Flutter validation and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Fresh ChatGPT conversation for semantic admission
 
 ChatGPT semantic admission now starts by requesting a fresh conversation, then Stage B still starts a separate fresh conversation. This mitigation targets a user-reported terminal stream containing `model_editable_context` and assistant `code` events without a semantic contract. If the New Chat control/composer cannot be confirmed, the request fails closed. Live macOS validation is pending; this does not prove root cause. Phase 25.7 remains OPEN / NOT ACCEPTED.
