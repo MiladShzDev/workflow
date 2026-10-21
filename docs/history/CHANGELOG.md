@@ -1,3 +1,10 @@
+## 2026-10-21 — Validate framed semantic responses at the Desktop boundary
+
+- Updated semantic network-response validation to parse the JSON body inside matching request-specific BEGIN/END markers without stripping the framing before backend validation.
+- Added regression tests for matching and mismatched marker tokens.
+- Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`.
+- Local Flutter validation and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-21 — Preserve semantic response markers through the Desktop bridge
 
 - Fixed the `semantic_admission` bridge path to preserve the complete provider response instead of returning only the extracted JSON object. This retains request-specific BEGIN/END markers for backend request-correlation validation.
