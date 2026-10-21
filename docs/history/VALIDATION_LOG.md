@@ -1,3 +1,12 @@
+## 2026-10-22 — Narrow response-only fallback for explicit Persian recipe requests (validation pending)
+
+- User-provided task status for request `acdc175c-6394-4837-b1e8-5ba4d8d9b356` is `failed`: backend returned `Natural-language intent is ambiguous or below the admission confidence threshold.`
+- User confirmed focused backend tests passed: `38 passed`; that result does not cover the live provider classification outcome.
+- Added a narrowly scoped fallback in `backend/agent/runtime/application_intent_integration.py`: when provider classification abstains as AMBIGUOUS, an explicit Persian recipe/content request with a direct answer verb routes to response-only CHAT. The fallback creates no operations and cannot authorize workspace actions.
+- Added regression test `test_ambiguous_persian_recipe_request_uses_response_only_fallback` in `backend/tests/test_application_intent_integration.py`.
+- Commits: `aa6b55b920e2fad4f3af71132bf3d5b477a2e2ca` (runtime) and `2f3fa162e29707ad698f5e687ab2b54300e6a9b9` (test).
+- Validation status: NOT RUN in this environment. User must pull `main`, run focused tests, then rerun the real Flutter request. Phase 25.7 remains OPEN / NOT ACCEPTED until the final provider answer is visible in Flutter.
+
 ## 2026-10-22 — Align classifier prompt assertion with current contract
 
 - User pulled commit `2a44ed3039781c242460dbd7ecb1cfa2f804efec` and ran the two focused test modules: 37 passed, 1 failed. The sole failure was a stale assertion expecting the old prompt example `"intent_class": "PROJECT | TASK | CHAT | QUESTION | AMBIGUOUS"`; the actual prompt correctly lists the allowed class strings in its instruction and uses a single example value in the JSON envelope.
