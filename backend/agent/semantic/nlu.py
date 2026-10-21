@@ -328,19 +328,49 @@ class NaturalLanguageIntentResolver:
         payload = await classifier(text=normalized, request_id=request_id)
         data = self._unwrap_provider_payload(payload)
         if not isinstance(data, dict):
+            envelope = payload if isinstance(payload, dict) else {}
+            reason = envelope.get("reason")
+            _logger.warning(
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=payload_unwrap_failed payload_type=%s envelope_success=%s provider_reason=%s",
+                request_id,
+                type(payload).__name__,
+                envelope.get("success") if "success" in envelope else "missing",
+                reason.strip()[:80] if isinstance(reason, str) and reason.strip() else "unavailable",
+            )
             raise ValueError("provider returned an invalid request classification")
         intent_class = data.get("intent_class")
         if not isinstance(intent_class, str) or intent_class.strip().upper() not in Phase25IntentKind.ALL:
+            _logger.warning(
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=intent_class_invalid value_type=%s",
+                request_id,
+                type(intent_class).__name__,
+            )
             raise ValueError("provider returned an invalid request classification")
         try:
             confidence = float(data.get("confidence", 0.0))
         except (TypeError, ValueError) as exc:
+            _logger.warning(
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=confidence_not_numeric value_type=%s",
+                request_id,
+                type(data.get("confidence")).__name__,
+            )
             raise ValueError("provider returned an invalid request classification") from exc
         if not 0.0 <= confidence <= 1.0:
+            _logger.warning(
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=confidence_out_of_range",
+                request_id,
+            )
             raise ValueError("provider returned an invalid request classification")
         language = data.get("language", "unknown")
         evidence = data.get("evidence", [])
         if not isinstance(language, str) or not language.strip() or not isinstance(evidence, list) or any(not isinstance(item, str) or not item.strip() for item in evidence):
+            _logger.warning(
+                "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=language_or_evidence_invalid language_type=%s evidence_type=%s evidence_count=%s",
+                request_id,
+                type(language).__name__,
+                type(evidence).__name__,
+                len(evidence) if isinstance(evidence, list) else "not_a_list",
+            )
             raise ValueError("provider returned an invalid request classification")
         kind = intent_class.strip().upper()
         _logger.info(
