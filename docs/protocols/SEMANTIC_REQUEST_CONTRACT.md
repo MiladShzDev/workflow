@@ -1,3 +1,7 @@
+## 2026-10-21 — Classify rich direct answers as response-only
+
+A request for a recipe, instructions, formatted text, or an accompanying image is CHAT/QUESTION when the deliverable is an answer in the current chat. TASK is reserved for a bounded application operation against a concrete target (for example, a file, command, workspace mutation, or explicitly requested coding operation). Formatting requirements or a requested accompanying image do not by themselves make intent ambiguous. The provider classifier still decides the route; deterministic code does not infer intent from keywords.
+
 ## 2026-10-21 — Separate request classification from answer generation
 
 The first Provider interaction is a classification-only conversation. It must return the request type (PROJECT, TASK, CHAT, QUESTION, or AMBIGUOUS) in the bounded internal envelope with request-specific BEGIN/END markers. It must not answer the user or generate requirements, operations, artifacts, or a Project plan.
