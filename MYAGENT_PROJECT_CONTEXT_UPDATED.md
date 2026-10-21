@@ -1,3 +1,9 @@
+## 2026-10-21 — Request-correlated fresh conversation and response framing (VALIDATION REQUIRED)
+
+The Desktop bridge now tracks pending post-classification fresh-chat resets per provider/request pair and applies them before response-only, task semantic-resolution, and project-planning stages. CHAT/QUESTION responses and PROJECT planning outputs use request-specific BEGIN/END framing, validated and stripped without rewriting the body. PROJECT routes directly from classification to the dedicated planner. Source and regression tests are committed on main, but no local tests, formatting/analyzer, or live macOS E2E were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Classification, answer, and Project planning interactions separated (validation required)
 
 A dedicated first-stage request classifier now asks only for the request type. CHAT/QUESTION returns the minimal internal classification and proceeds to the response-only Provider interaction with the original prompt, allowing the Desktop bridge to reset to a fresh conversation between stages. Regression tests cover classification prompt scope and request-specific markers. TASK still uses a separate structured semantic resolver after classification. PROJECT routes directly to the dedicated Project-planning template with request-specific framing; CHAT/QUESTION answers are also framed and extracted without semantic JSON conversion. No local backend tests or macOS E2E were run for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED.
