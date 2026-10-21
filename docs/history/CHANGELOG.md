@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic response framing
+
+Added request-specific begin/end markers to semantic-admission prompts. Backend validates and strips the matching markers before JSON canonicalization; missing or mismatched markers fail closed. Regression tests added. Local tests and live macOS E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Verify ChatGPT reset state before semantic admission (VALIDATION PENDING)
 
 The user's latest macOS E2E still fails at semantic_admission: six valid JSON SSE events are terminal, but no semantic contract candidate is extracted and the backend rejects semantic_payload_missing. The existing reset logged success after a New Chat click and composer detection only; it did not prove the old conversation had been left. The bridge now checks conversation identity and visible message count after clicking New Chat, polls briefly, logs metadata-only evidence, and fails closed if reset cannot be verified. Implementation: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This is a lifecycle verification correction, not proof that the semantic payload issue is resolved. Local rerun and live macOS E2E pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
