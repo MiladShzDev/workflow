@@ -208,7 +208,7 @@ class ApplicationIntentIntegrationBoundary:
             phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
             if classification is not None and phase25.kind != classification.phase25_kind:
                 raise ValueError("request classification disagreed with semantic resolution")
-        except (ValueError, ProviderRequiredError) as exc:
+        except (ValueError, RuntimeError, ProviderRequiredError) as exc:
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
