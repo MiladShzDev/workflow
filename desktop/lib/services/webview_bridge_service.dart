@@ -949,6 +949,25 @@ class WebViewBridgeService {
           }
         }
 
+        if (provider == 'chatgpt' &&
+            shouldWaitForCompletedChatGPTResponse(
+              interactionKind,
+              captureAvailable: semanticCaptureAvailable,
+              streamComplete: semanticStreamComplete,
+            )) {
+          // DOM/body text is a live rendering surface, not a completion signal.
+          // Do not publish thinking/tool deltas or intermediate media prompts
+          // as the final CHAT/QUESTION answer. ChatGPT's correlated SSE capture
+          // must be terminal before either network or DOM fallback is eligible.
+          debugPrint(
+            'E2E RESPONSE_WAIT provider=$provider request=$requestId '
+            'kind=$interactionKind reason=awaiting_terminal_stream '
+            'capture_available=$semanticCaptureAvailable '
+            'stream_complete=$semanticStreamComplete',
+          );
+          continue;
+        }
+
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
         final bodyDelta = snapshot.bodyText == null
             ? null
@@ -1347,6 +1366,17 @@ class WebViewBridgeService {
     bool networkResponseAcceptable,
   ) {
     return response.trim().isNotEmpty && !networkResponseAcceptable;
+  }
+
+  @visibleForTesting
+  static bool shouldWaitForCompletedChatGPTResponse(
+    String interactionKind, {
+    required bool captureAvailable,
+    required bool streamComplete,
+  }) {
+    final isResponseOnly =
+        interactionKind == 'chat' || interactionKind == 'question';
+    return isResponseOnly && (!captureAvailable || !streamComplete);
   }
 
   @visibleForTesting
