@@ -270,9 +270,10 @@ class WebViewBridgeService {
       'kind=$interactionKind prompt_chars=${prompt.length}',
     );
 
-      // Do not let the internal semantic turn contaminate the next visible answer.
+      // Do not let the internal classification turn contaminate any second-stage
+      // interaction (response-only, task semantic resolution, or project planning).
       if (provider == 'chatgpt' &&
-          (interactionKind == 'chat' || interactionKind == 'question') &&
+          interactionKind != 'semantic_admission' &&
           _chatGPTNeedsFreshConversation.contains(provider)) {
         final reset = await _startFreshChatGPTConversation(controller);
         if (!reset) {
