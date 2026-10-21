@@ -1038,11 +1038,12 @@ void main() {
       '"mission_id":"mission-1","project_id":"project-1",'
       '"workspace_id":"workspace-1","project_intent":"Create Batch25Acceptance"}',
     );
+    // Bare planning JSON is not accepted: request correlation markers must survive extraction.
     expect(
       WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(
         WebViewBridgeService.extractChatGPTResponseFromSse(sse)!,
       ),
-      isTrue,
+      isFalse,
     );
   });
 
@@ -1276,15 +1277,43 @@ void main() {
     );
   });
 
-  test('accepts a complete ChatGPT planning network payload', () {
+  test('accepts a complete ChatGPT planning payload with matching request markers', () {
     const planning =
         '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
         '"project_id":"project-1","workspace_id":"workspace-1",'
         '"project_intent":"Create Batch25Acceptance"}';
+    const framed =
+        'MYAGENT_PROJECT_BEGIN_6549313844cc267cfecd\n'
+        '${planning}\n'
+        'MYAGENT_PROJECT_END_6549313844cc267cfecd';
 
     expect(
-      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(planning),
+      WebViewBridgeService.extractChatGPTProjectPlanningFrameBody(framed),
+      planning,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(framed),
       isTrue,
+    );
+  });
+
+  test('rejects project planning frames with mismatched request markers', () {
+    const planning =
+        '{"schema_version":"1","plan_id":"plan-1","mission_id":"mission-1",'
+        '"project_id":"project-1","workspace_id":"workspace-1",'
+        '"project_intent":"Create Batch25Acceptance"}';
+    const framed =
+        'MYAGENT_PROJECT_BEGIN_6549313844cc267cfecd\n'
+        '${planning}\n'
+        'MYAGENT_PROJECT_END_00000000000000000000';
+
+    expect(
+      WebViewBridgeService.extractChatGPTProjectPlanningFrameBody(framed),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.isAcceptableChatGPTPlanningNetworkResponse(framed),
+      isFalse,
     );
   });
 
