@@ -164,9 +164,15 @@ class ApplicationIntentIntegrationBoundary:
             classification = None
             if callable(classifier):
                 classification = await classifier(normalized, request_id)
-                classified_kind = Phase25IntentResolutionBoundary.resolve(
-                    classification
-                ).kind
+                resolution = Phase25IntentResolutionBoundary.resolve(classification)
+                classified_kind = resolution.kind
+                _logger.info(
+                    "SEMANTIC_ADMISSION_CLASSIFIED request_id=%s kind=%s confidence=%.3f evidence_count=%s",
+                    request_id,
+                    classified_kind,
+                    resolution.confidence,
+                    len(resolution.evidence),
+                )
                 if classified_kind == Phase25IntentKind.AMBIGUOUS:
                     return ApplicationIntentIntegrationResult(
                         handled=True,
@@ -248,11 +254,21 @@ class ApplicationIntentIntegrationBoundary:
 
             # TASK needs its structured operation graph in a separate interaction.
             # The classifier's result is never treated as executable operation data.
+            _logger.info(
+                "SEMANTIC_ADMISSION_SECOND_PASS_START request_id=%s classified_kind=%s",
+                request_id,
+                getattr(classification, "phase25_kind", "legacy"),
+            )
             resolved = await self._semantic_resolver.resolve_async(normalized, request_id)
             phase25 = Phase25IntentResolutionBoundary.resolve(resolved)
             if classification is not None and phase25.kind != classification.phase25_kind:
                 raise ValueError("request classification disagreed with semantic resolution")
         except (ValueError, RuntimeError, ProviderRequiredError) as exc:
+            _logger.warning(
+                "SEMANTIC_ADMISSION_FAILED request_id=%s exception_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
