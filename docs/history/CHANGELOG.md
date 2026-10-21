@@ -1,3 +1,10 @@
+## 2026-10-21 — Clarify provider classification for formatted direct answers
+
+- Refined the first-stage provider classifier contract: recipes, instructions, formatted answers, and an accompanying in-chat image are response-only CHAT/QUESTION unless the user explicitly requests a bounded application operation against a concrete target.
+- Added regression coverage for the exact Persian chocolate-cake prompt. Validation and live E2E remain pending; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Recover semantic BEGIN when END marker is concatenated to JSON (LOCAL VALIDATION REQUIRED)
 
 - Live macOS diagnostics showed a complete SSE capture, but the final semantic candidate had an END token and no BEGIN token. The existing recovery required END to be an isolated final line; reconstructed provider content can instead concatenate the marker directly to the JSON body.
