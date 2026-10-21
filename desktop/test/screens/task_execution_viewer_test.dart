@@ -828,4 +828,54 @@ void main() {
       expect(metricsClient.requests.single.url.path, '/api/v1/metrics/requests');
     },
   );
+
+  testWidgets('renders response-only result nested under the task lifecycle envelope',
+      (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 1,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 0,
+          'average_duration_seconds': 1.0,
+        },
+      }),
+    ]));
+
+    const finalAnswer = 'دستور کیک از پاسخ Provider باید در MYAGENT نمایش داده شود.';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-root-response-envelope',
+              'task': 'دستور کیک',
+              'status': 'completed',
+              'data': {
+                'status': 'response_completed',
+                'response': {
+                  'success': true,
+                  'provider': 'chatgpt',
+                  'request_id': 'request-root-response-envelope',
+                  'interaction_kind': 'chat',
+                  'result': finalAnswer,
+                },
+              },
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text(finalAnswer), findsOneWidget);
+    expect(find.textContaining('schema_version'), findsNothing);
+  });
 }
