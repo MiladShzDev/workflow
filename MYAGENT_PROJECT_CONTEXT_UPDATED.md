@@ -1,3 +1,9 @@
+## 2026-10-21 — Semantic framing regression localized; Desktop bridge fix committed
+
+The latest user-reported macOS E2E captured a complete 35,844-character ChatGPT SSE stream and extracted a semantic JSON candidate, but the backend rejected it as `semantic_response_markers_missing`. The semantic extractor returned only the 980-character JSON object while the response-text extractor reconstructed 1,061 characters, indicating the Desktop bridge stripped the request-specific BEGIN/END markers before backend validation. The bridge now preserves the full assistant response for semantic admission; a regression test covers exact marker preservation. Commits: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`, `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`. The user reports the focused backend suites passed 15 tests before this bridge fix; Flutter validation and live macOS E2E after the fix are still pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Live semantic_admission still fails; reset verification strengthened
 
 The latest user run reports 68 semantic extraction tests and 19 bridge tests passing, but live macOS semantic_admission still captures six valid terminal SSE events without a semantic contract; backend returns semantic_payload_missing. The prior New Chat helper did not verify the old conversation had actually been left. The bridge now checks conversation identity and visible message count before treating reset as successful. Source commit: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This is a targeted lifecycle guard, not a confirmed end-to-end fix. Retest required; Phase 25.7 remains OPEN / NOT ACCEPTED.
