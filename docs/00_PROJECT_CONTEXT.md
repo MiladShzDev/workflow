@@ -1,3 +1,9 @@
+## 2026-10-21 — User-reported Flutter validation update
+
+The user reports that the named planning-envelope regression test passed (1 test), `webview_bridge_service_test.dart` passed (19 tests), and the full Flutter suite passed (354 tests, no failures shown). `flutter analyze` reported 73 info/warning issues; it is not clean. Evidence is from the user's macOS terminal, not assistant execution. Real application/backend E2E remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-21 — Desktop planning envelope regression test corrected (VALIDATION PENDING)
 
 The planning JSON extractor accepts a single versioned envelope from Markdown, but network acceptance requires matching request-specific Project BEGIN/END framing. The regression test previously passed unframed Markdown to the network validator, contradicting that contract. The test now checks extraction separately, accepts framed Markdown, and rejects unframed Markdown. Production code was not changed. Test commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`. Flutter local validation, analyzer, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
