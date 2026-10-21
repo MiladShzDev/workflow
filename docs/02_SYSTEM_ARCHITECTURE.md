@@ -4,10 +4,11 @@ The first Provider conversation is now explicitly scoped to request-type classif
 
 Current incremental boundary:
 - CHAT/QUESTION: isolated classification → new response-only interaction → correlated response extraction.
-- TASK/PROJECT: isolated classification → existing structured semantic resolution → existing task/project routing. The direct PROJECT-to-project-template path is not yet complete and must not be described as accepted.
+- TASK: isolated classification → separate structured semantic resolution → ActionProtocol/ActionValidator/ActionExecutor boundary.
+- PROJECT: isolated classification → dedicated project-planning template in a separate interaction → request-correlated plan validation → durable admission and approval gate. No implementation is queued before approval.
 - AMBIGUOUS or classification/semantic disagreement: fail closed; no side effects.
 
-The classifier and response stages share the outer request ID but have distinct provider interactions. The classifier's JSON is internal routing metadata, never a user-visible answer. Local backend tests and real macOS E2E are still required.
+The classifier, response-only, and project-planning stages share the outer request ID but have distinct provider interactions. Chat answers and project plans require matching request-specific BEGIN/END markers; extractors remove only the markers and preserve the body. The classifier's JSON is internal routing metadata, never a user-visible answer. Local backend tests and real macOS E2E are still required.
 
 ---
 
