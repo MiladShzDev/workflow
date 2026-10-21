@@ -1,3 +1,11 @@
+## 2026-10-22 — Add response-boundary diagnostics after repeated E2E failure (DIAGNOSTIC ONLY)
+
+- The latest macOS run confirms Stage B captured and accepted a 3,286-character CHAT answer, but the user still reports no visible answer in MYAGENT.
+- Reinspection corrected an assumption in the prior note: the raw task-detail API returns `{"success": true, "request": ...}`; `TaskRunner.get_status` places the stored response under the returned request's `data` field. `TaskService.getTaskStatus` unwraps `request` before the viewer receives it. The existing `source['data'] ?? source` behavior therefore remains compatible, and the previous root-level test fixture alone does not prove the live UI path.
+- Added metadata-only Flutter diagnostics at task completion and viewer extraction. They log response envelope keys/types and result length, never answer content.
+- Commits: completion-boundary diagnostics `90599415b47c52bb9a260e89351fc3fb83e72c41`; viewer diagnostics `ae50b57d4e70a9c375277110fca3f414fe72a161`.
+- This is diagnostic instrumentation, not a confirmed fix. Assistant did not run Flutter tests, analyzer, formatter, or live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Fix root-level live Task API response envelope (IMPLEMENTED; E2E PENDING)
 
 - New macOS log for request `53a1dcc1-64ef-4886-96cd-d890df3a07c3` showed a complete 13,389-character Provider CHAT answer accepted by the bridge, but no answer in MYAGENT. The viewer only inspected `source['data']`, while the live `GET /api/v1/task/{id}` contract returns request lifecycle fields and stored `response` at the root. This meant the viewer never examined the actual response object.
