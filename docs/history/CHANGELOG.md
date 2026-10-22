@@ -1,3 +1,10 @@
+## 2026-10-22 — Preserve early Provider lifecycle failure reasons
+
+- Kept the originating failure reason through `WebViewBridgeService.send` cleanup instead of replacing it with generic `request_aborted`.
+- Classified early JavaScript timeout and cancellation failures as `timeout` and `cancelled` terminal lifecycle states, respectively.
+- Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`.
+- Local formatter/tests/analyzer could not be run because GitHub repository cloning failed on DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Lifecycle follow-up: actual implementation SHAs
 
 Implementation commits: `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d` (lifecycle state machine and bridge wiring), `89f8a2370262b329a17da7c2caa31e249f1807ae` (explicit state event typing), `ebad947bf09d4b33673d95e199d6a344965da671` (identity validation and timeout-state propagation), and `ea6f05de8926423ae720cfc5f005a044621fed68` (architecture and validation documentation).
