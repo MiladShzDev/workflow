@@ -1,3 +1,12 @@
+## 2026-10-22 — Projects shared-token alignment (VALIDATION PENDING)
+
+- Change: `ProjectOverviewScreen` text contrast colors now use `MyAgentTokens.textSecondary`, `MyAgentTokens.textPrimary`, and `MyAgentTokens.textMuted` rather than hard-coded white opacity colors.
+- Scope is presentation-only; project API behavior, selection state, error handling, and Resume Build gate were not changed.
+- Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`.
+- Commands: none executed in this environment. Flutter format, `flutter analyze`, relevant widget tests, and visual desktop checks remain required; no PASS is claimed.
+
+---
+
 ## 2026-10-22 — Metadata-only completed SSE regression coverage added (VALIDATION PENDING)
 
 - Desktop test added to reproduce the reported shape of a terminal ChatGPT SSE stream containing only non-object fragments, assistant metadata/content-type patches, and a status patch without any semantic JSON envelope.
