@@ -133,6 +133,60 @@ class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
         self.assertEqual(resolver.classification_calls, 2)
         self.assertIsNone(result.execution_intent)
 
+    def test_explicit_persian_explanation_recovers_as_response_only_question(self) -> None:
+        class FakeResolver:
+            def __init__(self):
+                self.classification_calls = 0
+
+            async def classify_async(self, text, request_id):
+                self.classification_calls += 1
+                return NaturalLanguageIntent(
+                    kind="ambiguous",
+                    language="unknown",
+                    confidence=0.2,
+                    parameters={},
+                    phase25_kind="AMBIGUOUS",
+                    evidence=("Provider abstained.",),
+                )
+
+            async def resolve_async(self, text, request_id):
+                return NaturalLanguageIntent(
+                    kind="ambiguous",
+                    language="unknown",
+                    confidence=0.2,
+                    parameters={},
+                    phase25_kind="AMBIGUOUS",
+                    evidence=("Provider abstained.",),
+                )
+
+        resolver = FakeResolver()
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=resolver)
+        result = asyncio.run(
+            boundary.evaluate_async(
+                request_id="request-persian-explanation-recovery",
+                task="در مورد ماشین جدید تسلا به من توضیح بده",
+            )
+        )
+
+        self.assertFalse(result.handled)
+        self.assertEqual(result.resolved_intent.phase25_kind, "QUESTION")
+        self.assertEqual(result.resolved_intent.language, "fa")
+        self.assertEqual(result.resolved_intent.operations, ())
+        self.assertIsNone(result.execution_intent)
+        self.assertEqual(resolver.classification_calls, 2)
+
+    def test_persian_explanation_recovery_does_not_match_application_operation(self) -> None:
+        self.assertFalse(
+            ApplicationIntentIntegrationBoundary._is_explicit_persian_explanation_request(
+                "در مورد ماشین جدید تسلا توضیح بده و فایل ایجاد کن"
+            )
+        )
+        self.assertFalse(
+            ApplicationIntentIntegrationBoundary._is_explicit_persian_explanation_request(
+                "ماشین جدید تسلا را در Workspace پیاده‌سازی کن"
+            )
+        )
+
     def test_persistently_ambiguous_retry_fails_closed(self) -> None:
         class FakeResolver:
             async def classify_async(self, text, request_id):
