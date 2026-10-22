@@ -1,3 +1,9 @@
+## 2026-10-22 — Correlated Provider response lifecycle (VALIDATION PENDING)
+
+The Desktop bridge now has a typed per-request lifecycle contract with ordered events and terminal-once semantics. Existing ChatGPT Fetch/XHR/SSE remains preferred; MutationObserver remains a guarded fallback. No automatic retry is performed after uncertain provider submission. Local Flutter validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See ADR-053 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — MutationObserver response-only completion fallback (VALIDATION PENDING)
 
 The Desktop WebView Bridge installs a request-scoped MutationObserver for response-only turns. A DOM candidate is eligible only after 2 seconds of stable text/HTML, no visible Stop/generation control, and enabled Send; existing response validation still applies. Correlated network/SSE remains preferred, semantic-admission markers remain mandatory, and execution-action contracts are unchanged. See docs/history/VALIDATION_LOG.md. Flutter tests, analyzer, and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.

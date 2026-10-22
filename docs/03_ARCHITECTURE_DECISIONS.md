@@ -1,3 +1,33 @@
+## ADR-053 — Correlated Provider response lifecycle and terminal-once semantics
+
+**Date:** 2026-10-22  
+**Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
+
+### Decision
+
+Each Desktop Provider request follows a deterministic lifecycle (`idle`, `sending`, `streaming`, and one terminal state: `done`, `error`, `timeout`, or `cancelled`). Events are correlated by `request_id` and `provider`, include a monotonically increasing sequence number, and distinguish state transitions from content deltas. Terminal states cannot be replaced by late chunks or duplicate terminal notifications.
+
+### Context
+
+The existing WebView integration already captures ChatGPT Fetch/XHR and reconstructs request-scoped SSE, while the DOM completion probe is a fallback. A lifecycle contract is needed without replacing working network instrumentation or migrating WebView packages without evidence.
+
+### Rationale
+
+Correlation and terminal-once rules reduce stale-response acceptance and duplicate-completion races. Provider output remains untrusted: lifecycle state does not authorize execution or bypass semantic/action validation. Retry after uncertain submission is excluded because it could duplicate user-visible work.
+
+### Consequences
+
+- Lifecycle diagnostics contain metadata only; prompt and response bodies are not logged.
+- Existing 10-second JavaScript and 60-second response deadlines remain unchanged in this slice.
+- Fetch/XHR/SSE remains preferred; DOM remains a guarded fallback.
+- Remote configuration and JSChannel push delivery are deferred until a verified server-side contract and integration-test environment exist.
+
+### Validation
+
+Regression tests were added for event ordering, invalid transitions, identity validation, late chunks, and duplicate terminal states. Dart formatting, Flutter tests, analyzer, and live macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-052 — Isolated request classification before response generation
 
 **Date:** 2026-10-21  

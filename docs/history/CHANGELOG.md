@@ -1,3 +1,11 @@
+## 2026-10-22 — Add correlated Provider response lifecycle
+
+- Added a typed per-request state machine and serializable event contract with request ID, provider, sequence, state, source, content format, and terminal reason.
+- Wired send/observe/success/finally boundaries to emit metadata-only lifecycle diagnostics; terminal state is emitted at most once per lifecycle instance.
+- Preserved Fetch/XHR/SSE capture and guarded DOM fallback; no WebView migration or blind provider retry was introduced.
+- Added regression tests for event ordering, invalid transitions, identity validation, late chunks, and duplicate terminal notifications.
+- Local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — MutationObserver DOM completion fallback
 
 - Added a request-scoped MutationObserver completion probe for response-only turns, requiring 2 seconds of stable text/HTML, hidden Stop/generation control, and enabled Send before a DOM candidate can be considered.

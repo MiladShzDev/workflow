@@ -1,3 +1,9 @@
+## 2026-10-22 — Correlated Provider response lifecycle (VALIDATION PENDING)
+
+The Desktop bridge now has a typed per-request lifecycle contract with ordered events and terminal-once semantics. Existing ChatGPT Fetch/XHR/SSE remains preferred; MutationObserver remains a guarded fallback. No automatic retry is performed after uncertain provider submission. Local Flutter validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See ADR-053 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Response-only task failure localized to bridge marker contract (VALIDATION PENDING)
 
 User E2E request `ca5292dd-9d52-4159-a00e-b370237c3894` extracted 4,326 characters from a completed ChatGPT SSE stream, while Flutter received task status `failed` and a zero-length result. The backend response-only bridge previously rejected any answer lacking in-band request markers. A guarded fallback now accepts unframed text only with exact bridge-envelope `request_id` and `provider` matches; uncorrelated/mismatched payloads remain rejected. Implementation commit: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; regression tests commit: `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. Local backend validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.

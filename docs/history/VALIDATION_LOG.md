@@ -1,3 +1,9 @@
+## 2026-10-22 — Correlated Provider response lifecycle (IMPLEMENTED; VALIDATION PENDING)
+
+Added a typed per-request lifecycle contract (`idle → sending → streaming → done/error/timeout/cancelled`) with request/provider correlation, monotonically increasing sequence numbers, source/content-format metadata, and terminal-once semantics. The WebView bridge logs lifecycle transitions and response length only, not prompt/response content. Existing ChatGPT Fetch/XHR/SSE remains the preferred transport and MutationObserver remains a guarded fallback. No blind retry or WebView package migration was introduced. Existing 10-second JavaScript and 60-second observation deadlines remain unchanged. Focused Flutter tests, formatter, analyzer, and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — MutationObserver DOM completion fallback (IMPLEMENTED; VALIDATION PENDING)
 
 - Added a request-scoped DOM observer in the provider submit script. It tracks newly appearing assistant nodes, text/HTML stability for 2 seconds, Stop/generation visibility, and enabled Send state.

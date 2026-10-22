@@ -91,3 +91,12 @@ When a semantic response read fails with a `PlatformException`, the bridge logs 
 ## DOM completion fallback for response-only interactions
 
 For chat/question only, the bridge installs a request-scoped MutationObserver before submitting the prompt. It tracks newly appearing assistant nodes and snapshots text/HTML. A DOM candidate becomes eligible only after 2 seconds without a text/HTML signature change, no visible Stop/generation control, and an enabled Send control. Existing response-only acceptance checks still run. This is a fallback, not proof by itself: ChatGPT response-only still waits for terminal correlated SSE when capture is available, semantic-admission still requires its marker/semantic contract, and execution still requires its validated action contract. If selectors or controls are not detected, the existing extraction path remains in use and timeout/fail-closed behavior is preserved.
+
+
+## Correlated Provider response lifecycle
+
+Each request follows a deterministic lifecycle: `idle → sending → streaming → done/error/timeout/cancelled`. Events carry `request_id`, `provider`, monotonically increasing `sequence`, event `type`, current `state`, `source`, and `content_format`; optional deltas carry content and terminal events carry a reason. Exactly one terminal event is permitted. Late deltas and duplicate terminal notifications are ignored.
+
+The bridge currently logs lifecycle metadata and response length only; it does not log prompt or response text. Existing request-scoped Fetch/XHR instrumentation and terminal SSE reconstruction remain the preferred ChatGPT transport. MutationObserver remains a guarded fallback and cannot bypass semantic framing or executable Action validation.
+
+The existing JavaScript (10s) and response observation (60s) deadlines remain in force. Automatic retry is not performed after provider submission because a timeout does not prove the provider failed to receive the prompt. Remote configuration and event-driven JSChannel delivery require a separately verified server contract and replay/E2E coverage; this slice does not claim either capability.
