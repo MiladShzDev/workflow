@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from api.events import router as events_router
+from api.conversations import router as conversations_router
 from api.metrics import router as metrics_router
 from api.provider_definitions import router as provider_definitions_router
 from api.provider_capability_profiles import router as provider_capability_profiles_router
@@ -44,6 +45,7 @@ async def info():
 
 
 app.include_router(task_router)
+app.include_router(conversations_router)
 app.include_router(workspace_router)
 app.include_router(providers_router)
 app.include_router(project_router)
