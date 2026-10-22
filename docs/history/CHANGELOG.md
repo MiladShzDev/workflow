@@ -1,3 +1,9 @@
+## 2026-10-22 — Architecture alignment audit and UI/UX-first sequencing
+
+- Audited current context, Phase 25.7 status, Provider contract, project lifecycle architecture, Native Inference contract and validation log.
+- Recorded shared dependencies and the canonical security/project-execution boundaries in `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`.
+- Decision: align and validate Flutter UI/UX before implementing new runtime/backend architecture; keep WebView unchanged. No new numbered Phase is declared because the roadmap requires evidence-based bounded target selection first. Phase 25.7 remains OPEN / NOT ACCEPTED; no tests or implementation are claimed by this documentation audit.
+
 ## 2026-10-22 — Native Inference Engine architecture proposal
 
 - Added `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and proposed ADR-054.
