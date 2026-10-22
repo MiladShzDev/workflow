@@ -1,3 +1,7 @@
+Implementation evidence: lifecycle state machine and bridge wiring `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d`; explicit state event typing `89f8a2370262b329a17da7c2caa31e249f1807ae`; request identity and timeout propagation `ebad947bf09d4b33673d95e199d6a344965da671`; docs `ea6f05de8926423ae720cfc5f005a044621fed68`. Local formatting/tests/analyzer and live macOS E2E are not run. JSChannel push and remote config are not yet implemented. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Correlated Provider response lifecycle (VALIDATION PENDING)
 
 The Desktop bridge now has a typed per-request lifecycle contract with ordered events and terminal-once semantics. Existing ChatGPT Fetch/XHR/SSE remains preferred; MutationObserver remains a guarded fallback. No automatic retry is performed after uncertain provider submission. Local Flutter validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See ADR-053 and `docs/history/VALIDATION_LOG.md`.

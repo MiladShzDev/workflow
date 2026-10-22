@@ -1,3 +1,9 @@
+## 2026-10-22 — Lifecycle follow-up: actual implementation SHAs
+
+Implementation commits: `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d` (lifecycle state machine and bridge wiring), `89f8a2370262b329a17da7c2caa31e249f1807ae` (explicit state event typing), `ebad947bf09d4b33673d95e199d6a344965da671` (identity validation and timeout-state propagation), and `ea6f05de8926423ae720cfc5f005a044621fed68` (architecture and validation documentation).
+
+Validation is pending; this entry does not claim tests passed. JSChannel push delivery and remote configuration remain future work.
+
 ## 2026-10-22 — Add correlated Provider response lifecycle
 
 - Added a typed per-request state machine and serializable event contract with request ID, provider, sequence, state, source, content format, and terminal reason.

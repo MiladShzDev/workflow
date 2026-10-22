@@ -1,3 +1,11 @@
+## 2026-10-22 — Correlated Provider lifecycle implementation evidence (NOT VALIDATED)
+
+Implementation commits: `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d` (lifecycle state machine and bridge wiring), `89f8a2370262b329a17da7c2caa31e249f1807ae` (explicit state event typing), `ebad947bf09d4b33673d95e199d6a344965da671` (identity validation and timeout-state propagation), and `ea6f05de8926423ae720cfc5f005a044621fed68` (architecture and validation documentation).
+
+Repository changes are committed on `main`. No local `dart format`, focused Flutter test, `flutter analyze`, or live macOS Provider E2E was run by the assistant. The lifecycle contract is a foundation: it does not yet implement JSChannel push streaming or remote configuration. Existing Fetch/XHR/SSE capture and DOM fallback remain in place. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Correlated Provider response lifecycle (IMPLEMENTED; VALIDATION PENDING)
 
 Added a typed per-request lifecycle contract (`idle → sending → streaming → done/error/timeout/cancelled`) with request/provider correlation, monotonically increasing sequence numbers, source/content-format metadata, and terminal-once semantics. The WebView bridge logs lifecycle transitions and response length only, not prompt/response content. Existing ChatGPT Fetch/XHR/SSE remains the preferred transport and MutationObserver remains a guarded fallback. No blind retry or WebView package migration was introduced. Existing 10-second JavaScript and 60-second observation deadlines remain unchanged. Focused Flutter tests, formatter, analyzer, and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
