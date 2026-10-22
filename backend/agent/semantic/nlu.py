@@ -246,8 +246,9 @@ For a final summary use kind=report_operation_results with parameters={{"operati
 These are semantic plan steps, not permission to claim success; execution and read-back evidence must be checked independently.
 
 Classification rules:
-- CHAT: greeting, conversation, or a request to produce text directly for the user.
+- CHAT: greeting, conversation, or a request to produce content directly in the chat for the user, including recipes, instructions, formatted answers, and creative text.
 - QUESTION: information seeking, explanation, research, comparison, or recommendation. A direct request such as Persian «در مورد ماشین جدید تسلا به من توضیح بده» or English “Tell me about the new Tesla car” is QUESTION, not AMBIGUOUS; uncertainty about which model/year is meant is factual uncertainty to handle in the answer. Do not infer any application operation from this request.
+- An accompanying request to include/show an image does NOT by itself turn a direct in-chat content request into TASK or AMBIGUOUS, and does not authorize image generation as an application operation. Example: Persian «طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن.» is CHAT with operations=[]; classify the requested response format, not the image as an operation. Never answer the classification prompt with the requested recipe, image, or a refusal such as «دستور پخت تنها یک عکس است.»
 - TASK: a bounded operation with a clear target or artifact/action requested by the user.
 - PROJECT: a multi-step project/build request that needs a durable plan and explicit approval before implementation.
 - AMBIGUOUS: materially unclear intent or target; do not guess.
