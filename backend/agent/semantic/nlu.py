@@ -246,7 +246,7 @@ These are semantic plan steps, not permission to claim success; execution and re
 
 Classification rules:
 - CHAT: greeting, conversation, or a request to produce text directly for the user.
-- QUESTION: information seeking, explanation, research, comparison, or recommendation.
+- QUESTION: information seeking, explanation, research, comparison, or recommendation. A direct request such as Persian «در مورد ماشین جدید تسلا به من توضیح بده» or English “Tell me about the new Tesla car” is QUESTION, not AMBIGUOUS; uncertainty about which model/year is meant is factual uncertainty to handle in the answer. Do not infer any application operation from this request.
 - TASK: a bounded operation with a clear target or artifact/action requested by the user.
 - PROJECT: a multi-step project/build request that needs a durable plan and explicit approval before implementation.
 - AMBIGUOUS: materially unclear intent or target; do not guess.
