@@ -1,3 +1,12 @@
+## 2026-10-22 — Chat context and memory source audit (AUDIT ONLY)
+
+- Inspected `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, `backend/api/task.py`, `backend/agent/memory.py`, `backend/agent/context/project_context.py`, `backend/agent/storage/context_store.py`, and `backend/agent/providers/core/session_manager.py`.
+- Source finding: the Chat/task-entry UI submits to `POST /api/v1/task` without a conversation ID or explicit turn history. The bounded memory scopes are mission/task/provider and process-memory only; project context is stored as JSON project state; provider session storage records connection metadata. No persistent Chat transcript/context contract was found in this inspected path.
+- Report: `docs/history/CHAT_CONTEXT_MEMORY_AUDIT.md`; commit `7a6f2ee04c50bd77a090e3e638c5755d67029598`.
+- Validation: source audit only; no tests/analyzer/formatter/live E2E run. This is not a claim that no other uninspected code can ever hold context; it is a finding about the inspected Chat path and abstractions. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Projects shared-token alignment (VALIDATION PENDING)
 
 - Change: `ProjectOverviewScreen` text contrast colors now use `MyAgentTokens.textSecondary`, `MyAgentTokens.textPrimary`, and `MyAgentTokens.textMuted` rather than hard-coded white opacity colors.
