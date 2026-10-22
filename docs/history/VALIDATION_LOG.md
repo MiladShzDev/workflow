@@ -1,3 +1,13 @@
+## 2026-10-22 — Response-only terminal rejection diagnostics (LOCAL VALIDATION PENDING)
+
+Latest macOS E2E log proves that semantic-admission payloads are captured and accepted by the Desktop Bridge, but the final task boundary still reports `status=failed` and a null result. The supplied log does not include the backend's terminal reason, so it cannot establish whether failure is caused by response-envelope validation or an earlier semantic/execution branch.
+
+Added a safe, metadata-only rejection code to `RequestStateManager` for `response_completed` envelopes. When that contract rejects a response, the log records the reason code, outer/inner success flags, response/result/action types, result length, and interaction kind—never prompt or answer content. Added regression coverage for valid response-only envelopes and a missing result value. Commits: implementation `318472fb6e8660feda9e43f1076c163c9c8178dd`; tests `2ade6da2b55ca234e479bf6c907d135e542cd060`.
+
+No local backend test was executed in this environment. Re-run `python -m pytest tests/test_request_state_response_contract.py -q` from `backend/`, then repeat the live macOS E2E and capture the backend log for the same request ID. If no `REQUEST_RESPONSE_CONTRACT_REJECTED` event appears, the failure is earlier than response-only envelope validation and the next log must include the semantic-admission and RequestWorker terminal events. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Semantic framing regression follow-up (FIX APPLIED; RE-VALIDATION PENDING)
 
 User-provided local evidence from macOS: `flutter test test/services/webview_bridge_service_test.dart` passed; full `flutter test` failed in four assertions (lifecycle test line 137; semantic extraction test lines 1231, 1730, and 1794); `flutter analyze` reported 110 issues, predominantly infos plus one warning. The failures showed test fixtures using unframed semantic JSON while the current admission contract requires matching `MYAGENT_SEMANTIC_BEGIN_<20-hex-token>` and `MYAGENT_SEMANTIC_END_<same-token>` markers. Updated the raw-network test to explicitly assert rejection of unframed JSON and framed the lifecycle/DOM fallback fixtures with matching tokens. Test commits: `890744621168f89a517e9b9ea899fad4ee80c24d`, `e80e0c442d8a3a67c4c77f2e8969f92b94c82397`.
