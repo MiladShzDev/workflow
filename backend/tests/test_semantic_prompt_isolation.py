@@ -108,6 +108,16 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("Do not use AMBIGUOUS merely because a direct answer has several formatting requirements", prompt)
         self.assertIn("confidence of at least 0.80", prompt)
 
+    def test_classification_prompt_treats_clear_explanations_as_questions(self):
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            "در مورد یک موضوع جدید به من توضیح بده", request_id="clear-question"
+        )
+
+        self.assertIn("Classify the intent of the request, not whether you already know the answer", prompt)
+        self.assertIn("factual uncertainty belongs in the answer, not in intent classification", prompt)
+        self.assertIn("are QUESTION because they request information only", prompt)
+        self.assertIn("no application operation is implied", prompt)
+
     def test_marked_semantic_response_rejects_missing_or_non_terminal_markers(self):
         request_id = "request-alpha"
         begin, end = ExistingProviderLanguageInterpreter._response_markers(request_id)
