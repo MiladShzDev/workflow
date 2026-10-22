@@ -1,3 +1,9 @@
+## Latest engineering status — completed SSE without semantic payload (2026-10-22)
+
+A Desktop regression test now covers the reported terminal SSE shape where the capture contains assistant metadata/content-type/status patches but no framed semantic JSON. The extractor must reject this as missing semantic payload; terminal completion alone is insufficient. Commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`. This adds regression coverage only: Flutter tests/analyzer were not run here, the upstream reason for the missing semantic content is not confirmed, and Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest validation — Tesla informational request recovery (PASS, 2026-10-22)
 
 Developer-provided `log.txt` confirms focused backend tests passed (`47 passed, 3 subtests passed in 0.34s`) and the live macOS E2E completed for `در مورد ماشین جدید تسلا به من توضیح بده`. Request ID: `7a674d9f-a3f3-4ba5-a7a0-299a77901f67`. Backend recovery classified it as response-only `QUESTION` with zero operations; task status was `completed`, response length was 6584 characters, and the Desktop task viewer logged `displayed=true`. This closes the focused Tesla informational-request regression only; do not infer full Phase 25.7 closure without the remaining phase checklist. See `docs/history/VALIDATION_LOG.md`.
