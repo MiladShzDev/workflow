@@ -731,7 +731,9 @@ void main() {
     final streaming = lifecycle.startStreaming(source: 'network')!;
     final delta = lifecycle.addDelta('hello', source: 'network')!;
     final done = lifecycle.complete(source: 'network')!;
-    expect(sending.toJson()['type'], 'delta');
+    expect(sending.toJson()['type'], 'state');
+    expect(sending.toJson()['state'], 'sending');
+    expect(streaming.toJson()['state'], 'streaming');
     expect(streaming.sequence, lessThan(delta.sequence));
     expect(delta.toJson(), containsPair('request_id', 'req-1'));
     expect(delta.toJson(), containsPair('content', 'hello'));

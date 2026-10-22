@@ -1,6 +1,6 @@
 enum ProviderResponseState { idle, sending, streaming, done, error, timeout, cancelled }
 
-enum ProviderResponseEventType { delta, completed, error }
+enum ProviderResponseEventType { state, delta, completed, error }
 
 /// A request-correlated event. Avoid logging content; only explicit consumers
 /// should forward delta content to a UI or backend.
@@ -9,6 +9,7 @@ class ProviderResponseEvent {
   final String provider;
   final int sequence;
   final ProviderResponseEventType type;
+  final ProviderResponseState? state;
   final String? content;
   final String contentFormat;
   final String source;
@@ -19,6 +20,7 @@ class ProviderResponseEvent {
     required this.provider,
     required this.sequence,
     required this.type,
+    this.state,
     this.content,
     this.contentFormat = 'text',
     this.source = 'bridge',
@@ -30,10 +32,12 @@ class ProviderResponseEvent {
         'provider': provider,
         'sequence': sequence,
         'type': switch (type) {
+          ProviderResponseEventType.state => 'state',
           ProviderResponseEventType.delta => 'delta',
           ProviderResponseEventType.completed => 'completed',
           ProviderResponseEventType.error => 'error',
         },
+        if (state != null) 'state': state!.name,
         if (content != null) 'content': content,
         'content_format': contentFormat,
         'source': source,
@@ -65,13 +69,13 @@ class ProviderResponseLifecycle {
   ProviderResponseEvent? startSending() {
     if (_state != ProviderResponseState.idle) return null;
     _state = ProviderResponseState.sending;
-    return _event(ProviderResponseEventType.delta, source: 'lifecycle');
+    return _event(ProviderResponseEventType.state, source: 'lifecycle', state: _state);
   }
 
   ProviderResponseEvent? startStreaming({String source = 'network'}) {
     if (_state != ProviderResponseState.sending) return null;
     _state = ProviderResponseState.streaming;
-    return _event(ProviderResponseEventType.delta, source: source);
+    return _event(ProviderResponseEventType.state, source: source, state: _state);
   }
 
   ProviderResponseEvent? addDelta(
@@ -100,7 +104,7 @@ class ProviderResponseLifecycle {
     }
     _state = ProviderResponseState.done;
     _terminalEmitted = true;
-    return _event(ProviderResponseEventType.completed, source: source);
+    return _event(ProviderResponseEventType.completed, source: source, state: _state);
   }
 
   ProviderResponseEvent? fail(
@@ -120,6 +124,7 @@ class ProviderResponseLifecycle {
       ProviderResponseEventType.error,
       source: source,
       terminalReason: reason.trim().isEmpty ? 'unknown_error' : reason,
+      state: _state,
     );
   }
 
@@ -129,12 +134,14 @@ class ProviderResponseLifecycle {
     String source = 'bridge',
     String contentFormat = 'text',
     String? terminalReason,
+    ProviderResponseState? state,
   }) =>
       ProviderResponseEvent(
         requestId: requestId,
         provider: provider,
         sequence: _sequence++,
         type: type,
+        state: state,
         content: content,
         contentFormat: contentFormat,
         source: source,
