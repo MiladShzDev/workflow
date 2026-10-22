@@ -1,3 +1,9 @@
+## Latest Desktop UI work — shared Projects color tokens (2026-10-22)
+
+`ProjectOverviewScreen` now uses the shared `MyAgentTokens` semantic text colors instead of hard-coded white opacity colors. This is a bounded presentation-only consistency change; project API behavior and Resume Build authorization remain unchanged. Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`. Flutter formatting, analyzer, tests and visual desktop acceptance are pending. See `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest engineering status — completed SSE without semantic payload (2026-10-22)
 
 A Desktop regression test now covers the reported terminal SSE shape where the capture contains assistant metadata/content-type/status patches but no framed semantic JSON. The extractor must reject this as missing semantic payload; terminal completion alone is insufficient. Commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`. This adds regression coverage only: Flutter tests/analyzer were not run here, the upstream reason for the missing semantic content is not confirmed, and Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
