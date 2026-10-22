@@ -1,3 +1,9 @@
+## 2026-10-22 — Second-pass semantic prompt coverage for Tesla information request (VALIDATION PENDING)
+
+A code-path review found that an initial AMBIGUOUS classification can proceed to the full semantic-graph prompt before the bounded classifier retry. The earlier correction only guaranteed that the isolated first-stage classifier prompt named the exact Tesla request. Updated the full semantic-graph prompt too, explicitly classifying the request as QUESTION and treating model/year uncertainty as factual rather than intent uncertainty. Added a prompt regression for that second path, retaining the no-application-operation rule.
+
+Validation status: **PENDING**. No local pytest or live macOS E2E has been run by the assistant. Run `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` from `backend/`, then repeat the exact request through the real Desktop → Provider → Backend path and verify a completed task with a non-empty response. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Tesla information-request classification prompt correction (VALIDATION PENDING)
 
 The user-provided request `در مورد ماشین جدید تسلا به من توضیح بده` reached semantic-frame acceptance in Flutter but the backend task ended with `Natural-language intent is ambiguous or below the admission confidence threshold.` This proves the request was rejected after transport/frame acceptance, but the supplied client log does not show the backend's individual classifier labels/confidences and therefore does not identify which provider pass abstained.
