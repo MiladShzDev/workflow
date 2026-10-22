@@ -1,6 +1,6 @@
-## Desktop Conversation surface — 2026-10-22 (VALIDATION PENDING)
+## Desktop Conversation surface — 2026-10-22 (SOURCE CLEANUP COMMITTED / VALIDATION PENDING)
 
-The main Chat pane renders persisted user/assistant turns with empty/loading/error-retry states. Developer-local validation: ConversationTimeline widget tests PASS (3), shell navigation tests PASS (7), full Flutter suite PASS (376). `flutter analyze` completed with 111 lint/info findings including one warning; analyzer cleanup remains pending. Formatting output and visual desktop acceptance have not been supplied. Provider E2E remains deferred; Phase 25.7 remains OPEN / NOT ACCEPTED. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+The main Chat pane renders persisted user/assistant turns with empty/loading/error-retry states. Developer-local validation: ConversationTimeline widget tests PASS (3), shell navigation tests PASS (7), full Flutter suite PASS (376). `flutter analyze` previously completed with 111 lint/info findings including one warning. Source-level cleanup was committed afterward, but formatter/analyzer/tests have not been rerun on that revision. Formatting output and visual desktop acceptance have not been supplied. Provider E2E remains deferred; Phase 25.7 remains OPEN / NOT ACCEPTED. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
