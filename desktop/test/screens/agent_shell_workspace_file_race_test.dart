@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:desktop/main.dart' show AgentShell;
+import 'package:desktop/screens/workspace_explorer.dart';
 import 'package:desktop/services/task_service.dart';
 import 'package:desktop/services/workspace_service.dart';
 
@@ -34,7 +34,13 @@ class _ControlledWorkspaceClient extends http.BaseClient {
       return _streamed(
         request,
         http.Response(
-          jsonEncode(<String, dynamic>{'files': <dynamic>[]}),
+          jsonEncode(<String, dynamic>{
+            'files': <dynamic>[
+              {'type': 'file', 'path': 'alpha.txt'},
+              {'type': 'file', 'path': 'beta.txt'},
+            ],
+            'count': 2,
+          }),
           200,
         ),
       );
@@ -109,7 +115,7 @@ void main() {
   });
 
   testWidgets(
-    'stale sidebar workspace file response cannot replace newer selection',
+    'stale workspace file response cannot replace newer selection',
     (tester) async {
       final view = tester.view;
       final originalPhysicalSize = view.physicalSize;
@@ -123,11 +129,8 @@ void main() {
 
       await tester.pumpWidget(
         const MaterialApp(
-          home: AgentShell(
-            initialWorkspaceEntries: [
-              {'type': 'file', 'path': 'alpha.txt'},
-              {'type': 'file', 'path': 'beta.txt'},
-            ],
+          home: const Scaffold(
+            body: WorkspaceExplorer(),
           ),
         ),
       );
