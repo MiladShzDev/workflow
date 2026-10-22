@@ -1,3 +1,9 @@
+## 2026-10-22 — Conversation visual acceptance checklist + bridge lint follow-up (VALIDATION PENDING)
+
+Added `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` and changed two diagnostic string-concatenation expressions in `desktop/lib/services/webview_bridge_service.dart` to interpolation. These are unvalidated source edits: formatter, analyzer, focused/full tests and human visual acceptance still need a local run. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
 ## 2026-10-22 — First-class Desktop Conversation surface (AUTOMATED TESTS PASS / VISUAL ACCEPTANCE PENDING)
 
 Added `ConversationTimeline` to render persisted user/assistant turns and empty/loading/error-retry states in the main Chat pane. History selection now loads the transcript into Chat instead of a modal. Terminal refresh is scoped to the submitted conversation and only applied if it remains active; New Chat clears transcript state after successful server creation. Implementation commits: `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`, `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`, `992045b6b643f45752fa22bedb1fff7f2d1eaec3`; test commit `45dc529752ce71086319a32f4076521bc21afb36`.
