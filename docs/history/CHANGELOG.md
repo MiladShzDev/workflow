@@ -2512,3 +2512,10 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Added bounded diagnostic categories for cases where guarded semantic BEGIN-marker recovery declines a candidate, without logging response content or marker tokens.
 - Added focused tests for the recovery eligibility categories.
 - Instrumentation only; it does not claim to resolve the missing Stage B action. Phase 25.7 remains OPEN / NOT ACCEPTED pending formatting, focused/broader tests, analyzer, and live macOS/backend E2E.
+
+
+## 2026-10-22 — Clarify classification of current/new-subject information requests
+
+- The live Task API returned the semantic admission rejection `Natural-language intent is ambiguous or below the admission confidence threshold` for a clear Persian informational request. The failure is before the user-facing response-only Provider turn.
+- Updated the generic classifier prompt to classify request intent separately from factual freshness and added a topic-neutral regression test. No threshold was lowered and no topic-specific runtime fallback or action authorization was added.
+- Commits: `bd5ddc8651393ba39fa667b78d2059ec1533ee57` (prompt), `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3` (test). Local validation and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
