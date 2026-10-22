@@ -1,3 +1,9 @@
+## 2026-10-22 — Native Inference Engine architecture proposal
+
+- Added `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and proposed ADR-054.
+- Documented the architecture boundary, platform targets, staged runtime-format support, memory planning and implementation activation gate.
+- Workstream is proposed and not active; implementation and validation have not been performed. Existing WebView, Phase 25.7 and Manual Product Acceptance Gate statuses are unchanged.
+
 ## 2026-10-22 — Regression test for completed SSE without semantic payload
 
 - Added a Desktop bridge test for the incident's observed metadata-only SSE shape. It verifies that terminal status and assistant metadata do not become a semantic classification payload.
