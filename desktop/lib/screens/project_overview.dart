@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../design_system/myagent_tokens.dart';
 import '../models/project_presentation_model.dart';
 import '../services/project_service.dart';
+import 'task_history_viewer.dart';
 
 class ProjectOverviewScreen extends StatefulWidget {
   const ProjectOverviewScreen({super.key});
@@ -86,6 +87,14 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
   @override Widget build(BuildContext context) => Scaffold(
     backgroundColor: MyAgentTokens.background,
     appBar: AppBar(title: const Text('Projects'), actions: [
+      IconButton(
+        key: const ValueKey<String>('project-task-history-button'),
+        tooltip: 'Task history',
+        onPressed: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const TaskHistoryViewer()),
+        ),
+        icon: const Icon(Icons.history_rounded),
+      ),
       IconButton(tooltip: 'Refresh projects', onPressed: loading ? null : _loadProjects, icon: const Icon(Icons.refresh_rounded)),
     ]),
     body: loading && projects.isEmpty
