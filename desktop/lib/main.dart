@@ -434,38 +434,170 @@ class AgentHome extends StatelessWidget {
   final bool taskRunning;
   final List<Map<String, dynamic>> activeProgress;
   final VoidCallback onOpenWorkspace;
-  const AgentHome({super.key, required this.connected, required this.workspace, required this.selectedTask, required this.controller, required this.onSend, required this.onCancel, required this.taskRunning, required this.activeProgress, required this.onOpenWorkspace});
+
+  const AgentHome({
+    super.key,
+    required this.connected,
+    required this.workspace,
+    required this.selectedTask,
+    required this.controller,
+    required this.onSend,
+    required this.onCancel,
+    required this.taskRunning,
+    required this.activeProgress,
+    required this.onOpenWorkspace,
+  });
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
-    physics: const BouncingScrollPhysics(),
-    child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-      child: Center(child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.auto_awesome_rounded, size: 50, color: primary),
-          const SizedBox(height: 20),
-          Text(selectedTask ?? 'What are we building?', textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 30),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 800),
-            child: TextField(controller: controller, minLines: 3, maxLines: 7, decoration: InputDecoration(hintText: 'Describe a task...', filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFD4C4FF), MyAgentTokens.primary],
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: MyAgentTokens.primary.withValues(alpha: 0.18),
+                                blurRadius: 28,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 27,
+                            color: MyAgentTokens.onPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        selectedTask ?? 'What are we building?',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Describe a question, a task, or a project. MyAgent will route it through the configured workflow.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 28),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: MyAgentTokens.borderStrong),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 30,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: controller,
+                              minLines: 3,
+                              maxLines: 7,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask a question or describe what you want to accomplish…',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                              ),
+                              onSubmitted: (_) {
+                                if (!taskRunning) onSend();
+                              },
+                            ),
+                            const Divider(height: 1),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Icon(
+                                  connected ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+                                  size: 16,
+                                  color: connected
+                                      ? MyAgentTokens.success
+                                      : MyAgentTokens.warning,
+                                ),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: Text(
+                                    connected ? 'Backend connected' : 'Backend unavailable',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ),
+                                if (taskRunning)
+                                  OutlinedButton.icon(
+                                    onPressed: onCancel,
+                                    icon: const Icon(Icons.stop_rounded, size: 17),
+                                    label: const Text('Cancel'),
+                                  )
+                                else
+                                  FilledButton.icon(
+                                    onPressed: onSend,
+                                    icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                                    label: const Text('Run task'),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (taskRunning) ...[
+                        const SizedBox(height: 16),
+                        ActiveTaskProgressView(items: activeProgress),
+                      ],
+                      const SizedBox(height: 18),
+                      StatusCard(
+                        icon: connected ? Icons.check_circle_outline : Icons.link_off,
+                        title: connected ? 'Agent is ready' : 'Agent is offline',
+                        description: workspace,
+                        action: 'Open workspace',
+                        onPressed: onOpenWorkspace,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 15),
-          FilledButton.icon(onPressed: taskRunning ? null : onSend, icon: Icon(taskRunning ? Icons.hourglass_top_rounded : Icons.arrow_upward), label: Text(taskRunning ? 'Running...' : 'Run task')),
-          if (taskRunning) ...[
-            const SizedBox(height: 10),
-            ActiveTaskProgressView(items: activeProgress),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(onPressed: onCancel, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Cancel task')),
-          ],
-          const SizedBox(height: 20),
-          StatusCard(icon: connected ? Icons.check_circle : Icons.link_off, title: connected ? 'Agent online' : 'Agent offline', description: workspace, action: 'Open workspace', onPressed: onOpenWorkspace),
-        ]),
-      )),
-    ),
-  ));
+        ),
+      );
 }
 
 class ActiveTaskProgressView extends StatefulWidget {
