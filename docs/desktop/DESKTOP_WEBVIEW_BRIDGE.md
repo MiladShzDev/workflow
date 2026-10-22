@@ -1,3 +1,9 @@
+## Terminal failure diagnostics
+
+The `send` lifecycle preserves the first concrete failure reason through `finally` cleanup. An early `javascript_timeout` must terminate as `timeout`; cancellation must terminate as `cancelled`; empty or absent observations use their concrete reason rather than being mislabeled as `request_aborted`. This metadata does not change response acceptance, semantic framing, Action validation, retry policy, or the HTTP response contract.
+
+Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`. Validation remains pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 # Desktop WebView & Bridge
 
 ## Responsibility
