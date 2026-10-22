@@ -1,3 +1,9 @@
+## 2026-10-22 — Projects shared-token alignment (VALIDATION PENDING)
+
+Aligned `ProjectOverviewScreen` semantic text colors with the shared `MyAgentTokens` palette to reduce visual mismatch between the main Chat/task-entry surface and Projects. Project API/lifecycle behavior and Resume Build authorization are unchanged. Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`. Flutter formatter, analyzer, widget tests and visual desktop validation have not been run here. Details: `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Phase 25 / Project Creation / Native Inference alignment audit
 
 Recorded the cross-contract audit at `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Shared boundaries include Flutter presentation state, FastAPI schemas, Provider Router, isolated request classification, canonical Project Creation admission/approval and ProjectExecutionLoop, ActionProtocol → ActionValidator → ActionExecutor, lifecycle correlation, and platform/resource reporting. Sequencing decision: UI/UX architecture and a validated Flutter shell are a prerequisite before new backend/runtime implementation; WebView/bridge remains unchanged. Do not define or number a new Phase yet: the canonical roadmap says next Phase is NOT DEFINED and Phase 25.7 remains OPEN / NOT ACCEPTED. Native Inference remains PROPOSED; no implementation or validation is claimed.
