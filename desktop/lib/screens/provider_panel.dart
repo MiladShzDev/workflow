@@ -460,7 +460,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: const Text('Providers'),
+        title: const Text('Settings'),
         leading: IconButton(
           key: const ValueKey<String>('provider-panel-back-button'),
           tooltip: 'Back',
