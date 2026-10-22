@@ -1,3 +1,11 @@
+## 2026-10-22 — Align workspace race regression test with Chat-first UI
+
+- The workspace file race test now targets `WorkspaceExplorer` directly instead of relying on the removed Chat-shell workspace-entry injection API.
+- Mock scan responses include two files so the test can still exercise out-of-order reads and assert that stale content does not replace the latest selection.
+- Validation is pending: run formatter, `flutter analyze`, focused test and full suite locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Chat-first desktop shell redesign (validation pending)
 
 - Primary sidebar is now an icon rail for New chat, Chat history, Projects and Settings; workspace/files and recent tasks are removed from it.
