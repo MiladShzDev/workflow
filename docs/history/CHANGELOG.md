@@ -1,3 +1,11 @@
+## 2026-10-22 — Desktop Conversation revalidation
+
+- Developer-reported local macOS validation after source cleanup: focused ConversationTimeline tests **3 passed**, shell navigation tests **7 passed**, full Flutter suite **376 passed**.
+- `flutter analyze` now reports **109 issues**, all informational in the supplied output, with no warnings/errors shown. This is reduced from the earlier 111 issues including one warning, but analysis is not clean.
+- Formatter output and visual desktop acceptance were not supplied. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
 ## 2026-10-22 — Desktop Conversation lint/style source cleanup
 
 - Removed the previously reported redundant cast and updated the ignored callback parameter naming; formatted the ConversationTimeline widget test source.
