@@ -1,3 +1,7 @@
+## Completed SSE without a semantic payload
+
+A terminal marker only proves that a captured stream reached a terminal state; it does not prove that the stream contains the classifier's framed semantic JSON. If a completed stream contains only metadata/content-type/status patches, the semantic extractor must return no candidate and admission must fail closed. Do not convert those patches or unrelated visible text into a classification, and do not add keyword-based fallback that can silently bypass the provider contract. The regression fixture for this condition is in `desktop/test/services/webview_bridge_service_test.dart`. Runtime cause and local validation remain pending until the full request-scoped capture and Flutter tests are available.
+
 ## Request-scoped Network/SSE capture
 
 Before a Provider interaction is submitted, the bridge increments the page-side capture generation and stores the exact bridge `request_id` in the network probe. Fetch captures snapshot both values when the request starts and only publish stream data while both still match. XHR semantic capture applies the same identity/generation checks. The Dart observer rejects any probe snapshot whose `capture_request_id` does not exactly match the active bridge request, including chunked transfer reads.
