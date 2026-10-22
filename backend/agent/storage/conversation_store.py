@@ -121,16 +121,22 @@ class ConversationStore:
             path.unlink()
             return True
 
-    def append_message(self, conversation_id: str, role: str, content: str, *, status: str = "complete") -> dict[str, Any] | None:
+    def append_message(self, conversation_id: str, role: str, content: str, *, status: str = "complete", request_id: str | None = None) -> dict[str, Any] | None:
         if role not in _ROLES:
             raise ValueError("role must be user, assistant, or system")
         content = _clean_text(content, "content", _MAX_MESSAGE_CHARS)
         if status not in {"pending", "complete", "failed", "cancelled", "partial"}:
             raise ValueError("invalid message status")
+        if request_id is not None:
+            request_id = _clean_text(request_id, "request_id", 256)
         with self._lock:
             record = self._read(conversation_id)
             if record is None:
                 return None
+            if request_id is not None:
+                for existing in record["messages"]:
+                    if existing.get("request_id") == request_id and existing.get("role") == role:
+                        return {**self._public(record), "appended_message": existing, "duplicate": True}
             message = {
                 "message_id": uuid.uuid4().hex,
                 "role": role,
@@ -138,13 +144,14 @@ class ConversationStore:
                 "status": status,
                 "created_at": _now(),
             }
+            if request_id is not None:
+                message["request_id"] = request_id
             record["messages"].append(message)
             record["updated_at"] = message["created_at"]
             if record["title"] == "New Chat" and role == "user":
                 record["title"] = content[:_MAX_TITLE_CHARS]
             self._write(record)
             return {**self._public(record), "appended_message": message}
-
     def context(self, conversation_id: str, *, max_chars: int = _DEFAULT_CONTEXT_CHARS) -> dict[str, Any] | None:
         if not 1 <= max_chars <= _MAX_CONTEXT_CHARS:
             raise ValueError(f"max_chars must be 1..{_MAX_CONTEXT_CHARS}")
