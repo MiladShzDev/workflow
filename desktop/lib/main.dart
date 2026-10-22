@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import 'screens/workspace_explorer.dart';
 import 'screens/task_execution_viewer.dart';
+import 'screens/task_history_viewer.dart';
+import 'screens/project_overview.dart';
+import 'screens/provider_panel.dart';
 import 'widgets/conversation_timeline.dart';
 import 'screens/agent_shell_navigation.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
 import 'services/task_service.dart';
-import 'services/workspace_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
@@ -35,7 +36,7 @@ class MyAgentApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     title: 'MyAgent',
     theme: MyAgentTheme.dark,
-    home: const ProviderRuntime(child: AgentShellNavigation(child: AgentShell())),
+    home: const ProviderRuntime(child: AgentShell()),
   );
 }
 
@@ -53,9 +54,7 @@ class AgentShell extends StatefulWidget {
 class _AgentShellState extends State<AgentShell> {
   bool connected = false;
   bool sidebarCollapsed = false;
-  String workspace = 'No workspace selected';
   String? selectedTask;
-  List<Map<String, dynamic>> workspaceEntries = [];
   List<Map<String, dynamic>> tasks = [];
   List<Map<String, dynamic>> conversations = [];
   String? activeConversationId;
@@ -64,8 +63,6 @@ class _AgentShellState extends State<AgentShell> {
   String? conversationError;
   int _conversationLoadGeneration = 0;
   final TextEditingController controller = TextEditingController();
-  String? openedFilePath;
-  String? openedFileContent;
   Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
   TaskPollingCancellation? _activeTaskPollingCancellation;
@@ -73,16 +70,11 @@ class _AgentShellState extends State<AgentShell> {
   List<Map<String, dynamic>> activeProgress = const [];
   int _selectionGeneration = 0;
   int _tasksGeneration = 0;
-  int _fileOpenGeneration = 0;
-  int _workspaceRefreshToken = 0;
 
   @override
   void initState() {
     super.initState();
-    workspaceEntries = List<Map<String, dynamic>>.from(widget.initialWorkspaceEntries);
     checkBackend();
-    loadWorkspaceConfig();
-    loadTasks();
     loadConversations();
   }
 
@@ -90,21 +82,6 @@ class _AgentShellState extends State<AgentShell> {
   void dispose() {
     controller.dispose();
     super.dispose();
-  }
-
-  Future<void> loadWorkspaceConfig() async {
-    final config = await WorkspaceService.getWorkspaceConfig();
-    if (!mounted || config == null) return;
-    final active = config['active_workspace']?.toString();
-    final defaultWorkspace = config['default_workspace']?.toString();
-    final selected = active == null || active.isEmpty ? defaultWorkspace : active;
-    if (selected == null || selected.isEmpty) return;
-    final entries = await WorkspaceService.scanWorkspace();
-    if (!mounted) return;
-    setState(() {
-      workspace = selected;
-      workspaceEntries = entries;
-    });
   }
 
   Future<void> loadConversations() async {
@@ -324,15 +301,6 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> refreshWorkspaceEntries() async {
-    final entries = await WorkspaceService.scanWorkspace();
-    if (!mounted) return;
-    setState(() {
-      workspaceEntries = entries;
-      _workspaceRefreshToken++;
-    });
-  }
-
   void _applyTaskProgress(Map<String, dynamic> status) {
     if (!mounted) return;
     final raw = status['progress'];
@@ -375,159 +343,73 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
   }
 
-  Future<void> openWorkspace() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final path = await WorkspaceService.pickFolder();
-    if (!mounted || path == null) return;
-    final success = await WorkspaceService.sendWorkspace(path);
-    if (!mounted) return;
-    if (!success) {
-      messenger.showSnackBar(const SnackBar(content: Text('Failed to connect workspace')));
-      return;
-    }
-    final entries = await WorkspaceService.scanWorkspace();
-    if (!mounted) return;
-    setState(() { workspace = path; workspaceEntries = entries; });
-    messenger.showSnackBar(const SnackBar(content: Text('Workspace connected successfully')));
-  }
 
-  Future<void> manageWorkspace() async {
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Workspace'),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('select'),
-            child: const ListTile(
-              leading: Icon(Icons.folder_open_rounded),
-              title: Text('Select active workspace'),
-              subtitle: Text('Choose the workspace used for current work'),
-            ),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('default'),
-            child: const ListTile(
-              leading: Icon(Icons.settings_outlined),
-              title: Text('Change default workspace'),
-              subtitle: Text('Choose where new MyAgent workspaces are created'),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || choice == null) return;
-
-    if (choice == 'select') {
-      await openWorkspace();
-      return;
-    }
-
-    final path = await WorkspaceService.pickFolder();
-    if (!mounted || path == null) return;
-    final success = await WorkspaceService.setDefaultWorkspace(path);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          success
-              ? 'Default workspace updated'
-              : 'Failed to update default workspace',
-        ),
-      ),
+  Future<void> openProjects() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProjectOverviewScreen()),
     );
   }
 
-  Future<void> openWorkspaceFile(String path) async {
-    final generation = ++_fileOpenGeneration;
-    final content = await WorkspaceService.readFile(path);
-    if (!mounted || generation != _fileOpenGeneration || content == null) return;
-    setState(() { openedFilePath = path; openedFileContent = content; });
+  Future<void> openSettings() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProviderPanel()),
+    );
+  }
+
+  Future<void> openProjectTaskHistory() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const TaskHistoryViewer()),
+    );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: MyAgentTokens.background,
     body: SafeArea(
-      child: Row(children: [
-        if (!sidebarCollapsed)
-          SizedBox(
-            width: MediaQuery.sizeOf(context).width < 900 ? MyAgentTokens.sidebarWidthCompact : MyAgentTokens.sidebarWidth,
-            child: AgentSidebar(
-              workspace: workspace,
-              onNewChat: startNewChat,
-              onOpenConversations: openConversationPicker,
-              workspaceEntries: workspaceEntries,
-              tasks: tasks,
-              onSelectTask: openRecentTask,
-              onOpenWorkspace: openWorkspace,
-              onManageWorkspace: manageWorkspace,
-              onOpenFile: openWorkspaceFile,
+      child: Row(
+        children: [
+          AgentSidebar(
+            onNewChat: startNewChat,
+            onOpenConversations: openConversationPicker,
+            onOpenProjects: openProjects,
+            onOpenSettings: openSettings,
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                TopBar(
+                  connected: connected,
+                  onRefresh: checkBackend,
+                  onToggleSidebar: () {},
+                ),
+                Expanded(
+                  child: AgentHome(
+                    connected: connected,
+                    selectedTask: selectedTask,
+                    conversationMessages: conversationMessages,
+                    conversationLoading: conversationLoading,
+                    conversationError: conversationError,
+                    onRetryConversation: activeConversationId == null
+                        ? null
+                        : () => openConversation(activeConversationId!),
+                    controller: controller,
+                    onSend: sendMessage,
+                    onCancel: cancelActiveTask,
+                    taskRunning: taskRunning,
+                    activeProgress: activeProgress,
+                  ),
+                ),
+              ],
             ),
           ),
-        Expanded(child: Column(children: [
-          TopBar(
-            connected: connected,
-            onRefresh: checkBackend,
-            onToggleSidebar: () => setState(() => sidebarCollapsed = !sidebarCollapsed),
-          ),
-          Expanded(child: LayoutBuilder(
-            builder: (context, constraints) {
-              final execution = selectedExecution;
-              final showExecutionSideBySide = execution != null && constraints.maxWidth >= 1100;
-              final mainPanes = Row(children: [
-                Expanded(flex: 3, child: AgentHome(
-                  connected: connected,
-                  workspace: workspace,
-                  selectedTask: selectedTask,
-                  conversationMessages: conversationMessages,
-                  conversationLoading: conversationLoading,
-                  conversationError: conversationError,
-                  onRetryConversation: activeConversationId == null ? null : () => openConversation(activeConversationId!),
-                  controller: controller,
-                  onSend: sendMessage,
-                  onCancel: cancelActiveTask,
-                  taskRunning: taskRunning,
-                  activeProgress: activeProgress,
-                  onOpenWorkspace: openWorkspace,
-                )),
-                Expanded(flex: 2, child: WorkspaceExplorer(
-                  filePath: openedFilePath,
-                  content: openedFileContent,
-                  refreshToken: _workspaceRefreshToken,
-                  requestId: activeRequestId,
-                  onFileOpen: (path, content) => setState(() { openedFilePath = path; openedFileContent = content; }),
-                )),
-              ]);
-
-              if (showExecutionSideBySide) {
-                return Row(children: [
-                  Expanded(child: mainPanes),
-                  Expanded(flex: 2, child: TaskExecutionViewer(execution: execution)),
-                ]);
-              }
-
-              if (execution != null) {
-                const executionHeight = 260.0;
-                final mainHeight = (constraints.maxHeight - executionHeight).clamp(0.0, double.infinity);
-                return Column(children: [
-                  SizedBox(height: mainHeight, child: mainPanes),
-                  SizedBox(height: executionHeight, child: TaskExecutionViewer(execution: execution)),
-                ]);
-              }
-
-              return mainPanes;
-            },
-          )),
-          const StatusBar(),
-        ])),
-      ]),
+        ],
+      ),
     ),
   );
 }
 
 class AgentHome extends StatelessWidget {
   final bool connected;
-  final String workspace;
   final String? selectedTask;
   final List<Map<String, dynamic>> conversationMessages;
   final bool conversationLoading;
@@ -538,12 +420,10 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onCancel;
   final bool taskRunning;
   final List<Map<String, dynamic>> activeProgress;
-  final VoidCallback onOpenWorkspace;
 
   const AgentHome({
     super.key,
     required this.connected,
-    required this.workspace,
     required this.selectedTask,
     required this.conversationMessages,
     required this.conversationLoading,
@@ -554,7 +434,6 @@ class AgentHome extends StatelessWidget {
     required this.onCancel,
     required this.taskRunning,
     required this.activeProgress,
-    required this.onOpenWorkspace,
   });
 
   @override
@@ -696,7 +575,7 @@ class AgentHome extends StatelessWidget {
                                     : FilledButton.icon(
                                         onPressed: onSend,
                                         icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                                        label: const Text('Run task'),
+                                        label: const Text('Send'),
                                       );
                                 if (compact) {
                                   return Column(
@@ -728,13 +607,6 @@ class AgentHome extends StatelessWidget {
                         ActiveTaskProgressView(items: activeProgress),
                       ],
                       const SizedBox(height: 18),
-                      StatusCard(
-                        icon: connected ? Icons.check_circle_outline : Icons.link_off,
-                        title: connected ? 'Agent is ready' : 'Agent is offline',
-                        description: workspace,
-                        action: 'Open workspace',
-                        onPressed: onOpenWorkspace,
-                      ),
                     ],
                   ),
                 ),
@@ -993,83 +865,60 @@ class StatusCard extends StatelessWidget {
   );
 }
 class AgentSidebar extends StatelessWidget {
-  final String workspace;
   final VoidCallback onNewChat;
   final VoidCallback onOpenConversations;
-  final VoidCallback onOpenWorkspace;
-  final VoidCallback onManageWorkspace;
-  final List<Map<String, dynamic>> workspaceEntries;
-  final List<Map<String, dynamic>> tasks;
-  final ValueChanged<String> onSelectTask;
-  final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenConversations, required this.onOpenWorkspace, required this.onManageWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Tooltip(
+      message: tooltip,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 19),
+        style: IconButton.styleFrom(
+          fixedSize: const Size(42, 42),
+          backgroundColor: selected ? const Color(0xFF159ED0) : Colors.transparent,
+          foregroundColor: selected ? Colors.white : MyAgentTokens.textSecondary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
-    child: Column(children: [
-      const SizedBox(height: 18),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [Container(width: 36, height: 36, decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.code_rounded, color: Colors.black, size: 22)), const SizedBox(width: 11), const Expanded(child: Text('MyAgent', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))])),
-      const SizedBox(height: 25),
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
-      Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 0), child: SizedBox(width: double.infinity, height: 38, child: OutlinedButton.icon(onPressed: onOpenConversations, icon: const Icon(Icons.history_rounded, size: 17), label: const Text('Chat history')))),
-      const SizedBox(height: 16),
-      Expanded(child: ListView(children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 18, right: 10, top: 8, bottom: 4),
-          child: Row(
-            children: [
-              const Expanded(child: SidebarSectionTitle(title: 'WORKSPACE')),
-              IconButton(
-                tooltip: 'Workspace settings',
-                onPressed: onManageWorkspace,
-                icon: const Icon(Icons.settings_outlined, size: 17),
-              ),
-            ],
-          ),
-        ),
-        SidebarItem(icon: Icons.folder_open_rounded, title: workspace == 'No workspace selected' ? 'Open workspace' : workspace.split('/').last, selected: workspace != 'No workspace selected', onTap: onOpenWorkspace),
-        if (workspaceEntries.isNotEmpty) ...workspaceEntries.take(50).map((entry) { final isDirectory = entry['type'] == 'directory'; return SidebarItem(icon: isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined, title: entry['path'] as String? ?? '', onTap: () { if (!isDirectory) onOpenFile(entry['path'] as String); }); }),
-        const SizedBox(height: 20),
-        const SidebarSectionTitle(title: 'RECENT'),
-        if (tasks.isEmpty) const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10), child: Text('No tasks yet', style: TextStyle(color: Colors.white38, fontSize: 12))),
-        ...tasks.reversed.take(10).map((task) {
-          final title = task['task'] as String? ?? 'Untitled task';
-          final requestId = task['id']?.toString();
-          return SidebarItem(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: title,
-            onTap: requestId == null || requestId.isEmpty ? () {} : () => onSelectTask(requestId),
-          );
-        }),
-      ])),
-      Container(margin: const EdgeInsets.all(14), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)), child: const Row(children: [Icon(Icons.smart_toy_outlined, size: 20, color: Colors.white70), SizedBox(width: 10), Expanded(child: Text('Agent', style: TextStyle(fontWeight: FontWeight.w600))), SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.green)))])),
-    ]),
-  );
-}
-
-class SidebarSectionTitle extends StatelessWidget {
-  final String title;
-  const SidebarSectionTitle({super.key, required this.title});
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8), child: Text(title, style: const TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2)));
-}
-
-class SidebarItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final bool selected;
-  final VoidCallback onTap;
-  const SidebarItem({super.key, required this.icon, required this.title, this.selected = false, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: ListTile(
-      leading: Icon(icon, size: 18, color: selected ? primary : Colors.white54),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: selected ? Colors.white : Colors.white70)),
-      selected: selected,
-      onTap: onTap,
-      dense: true,
-      visualDensity: VisualDensity.compact,
+    width: 76,
+    decoration: const BoxDecoration(
+      color: MyAgentTokens.sidebar,
+      border: Border(right: BorderSide(color: MyAgentTokens.border)),
+    ),
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 22),
+        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
+        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
+        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        const Spacer(),
+        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        const SizedBox(height: 18),
+      ],
     ),
   );
 }
@@ -1079,12 +928,32 @@ class TopBar extends StatelessWidget {
   final VoidCallback onRefresh;
   final VoidCallback onToggleSidebar;
   const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
-  @override
-  Widget build(BuildContext context) => Container(height: MyAgentTokens.topBarHeight, padding: const EdgeInsets.symmetric(horizontal: 16), decoration: const BoxDecoration(color: surface, border: Border(bottom: BorderSide(color: border))), child: Row(children: [IconButton(onPressed: onToggleSidebar, icon: const Icon(Icons.menu_rounded)), const Spacer(), Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: Colors.white54, fontSize: 12)), const SizedBox(width: 8), IconButton(onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded))]));
-}
 
-class StatusBar extends StatelessWidget {
-  const StatusBar({super.key});
   @override
-  Widget build(BuildContext context) => Container(height: MyAgentTokens.statusBarHeight, padding: const EdgeInsets.symmetric(horizontal: 14), decoration: const BoxDecoration(color: surface, border: Border(top: BorderSide(color: border))), child: const Row(children: [Text('MyAgent', style: TextStyle(color: Colors.white38, fontSize: 10)), Spacer(), Text('Local agent', style: TextStyle(color: Colors.white38, fontSize: 10))]));
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    decoration: const BoxDecoration(
+      color: MyAgentTokens.background,
+      border: Border(bottom: BorderSide(color: MyAgentTokens.border)),
+    ),
+    child: Row(
+      children: [
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        const Spacer(),
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+        const SizedBox(width: 8),
+        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
+      ],
+    ),
+  );
 }
