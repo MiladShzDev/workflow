@@ -137,8 +137,8 @@ class _ProjectDetail extends StatelessWidget {
         if (canResume)
           FilledButton.icon(onPressed: resuming ? null : onResume, icon: const Icon(Icons.play_arrow_rounded), label: Text(resuming ? 'Starting…' : 'Resume Build')),
       ]),
-      const SizedBox(height: 8), Text('Project ID: ${project.projectId.isEmpty ? 'unknown' : project.projectId}', style: const TextStyle(color: Colors.white54)),
-      if (lifecycle != null) ...[const SizedBox(height: 8), Text('Lifecycle: $lifecycle', style: const TextStyle(color: Colors.white70))],
+      const SizedBox(height: 8), Text('Project ID: ${project.projectId.isEmpty ? 'unknown' : project.projectId}', style: const TextStyle(color: MyAgentTokens.textSecondary)),
+      if (lifecycle != null) ...[const SizedBox(height: 8), Text('Lifecycle: $lifecycle', style: const TextStyle(color: MyAgentTokens.textPrimary))],
       const SizedBox(height: 24),
       _Section(title: 'MISSION / INTENT', child: Text(objective == null || objective.isEmpty ? 'Unavailable from canonical project context.' : objective)),
       const SizedBox(height: 16),
@@ -359,7 +359,7 @@ class _EvidenceLine extends StatelessWidget {
 class _Section extends StatelessWidget {
   final String title; final Widget child;
   const _Section({required this.title, required this.child});
-  @override Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: MyAgentTokens.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: MyAgentTokens.border)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: Colors.white54)), const SizedBox(height: 12), child]));
+  @override Widget build(BuildContext context) => Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: MyAgentTokens.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: MyAgentTokens.border)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: MyAgentTokens.textSecondary)), const SizedBox(height: 12), child]));
 }
 
 class _MetadataChip extends StatelessWidget {
@@ -367,7 +367,7 @@ class _MetadataChip extends StatelessWidget {
   const _MetadataChip({required this.label, required this.value});
   @override Widget build(BuildContext context) {
     final text = value == null || value.toString().isEmpty ? 'Unavailable' : value.toString();
-    return Container(constraints: const BoxConstraints(maxWidth: 360), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: MyAgentTokens.surfaceRaised, borderRadius: BorderRadius.circular(10)), child: RichText(text: TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(color: Colors.white54, fontSize: 11)), TextSpan(text: text, style: const TextStyle(fontSize: 12))])));
+    return Container(constraints: const BoxConstraints(maxWidth: 360), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10), decoration: BoxDecoration(color: MyAgentTokens.surfaceRaised, borderRadius: BorderRadius.circular(10)), child: RichText(text: TextSpan(children: [TextSpan(text: '$label  ', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)), TextSpan(text: text, style: const TextStyle(fontSize: 12))])));
   }
 }
 
@@ -391,5 +391,5 @@ class _ErrorState extends StatelessWidget {
 
 class _EmptyProjects extends StatelessWidget {
   const _EmptyProjects();
-  @override Widget build(BuildContext context) => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.folder_open_rounded, size: 48, color: Colors.white38), SizedBox(height: 14), Text('No projects available'), SizedBox(height: 6), Text('Projects appear here when canonical project context has been initialized.', style: TextStyle(color: Colors.white54))]));
+  @override Widget build(BuildContext context) => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.folder_open_rounded, size: 48, color: MyAgentTokens.textMuted), SizedBox(height: 14), Text('No projects available'), SizedBox(height: 6), Text('Projects appear here when canonical project context has been initialized.', style: TextStyle(color: MyAgentTokens.textSecondary))]));
 }
