@@ -118,6 +118,17 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("are QUESTION because they request information only", prompt)
         self.assertIn("no application operation is implied", prompt)
 
+    def test_semantic_graph_prompt_treats_tesla_explanation_as_question_not_ambiguity(self):
+        prompt = ExistingProviderLanguageInterpreter._build_prompt(
+            "در مورد ماشین جدید تسلا به من توضیح بده",
+            request_id="tesla-semantic-resolution",
+        )
+
+        self.assertIn("در مورد ماشین جدید تسلا به من توضیح بده", prompt)
+        self.assertIn("uncertainty about which model/year is meant is factual uncertainty", prompt)
+        self.assertIn("Do not infer any application operation from this request", prompt)
+        self.assertIn('"operations": []', prompt)
+
     def test_classification_prompt_treats_tesla_explanation_as_question_not_ambiguity(self):
         prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
             "در مورد ماشین جدید تسلا به من توضیح بده",
