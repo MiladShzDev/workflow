@@ -1,3 +1,9 @@
+## 2026-10-22 — Completed SSE without semantic payload regression coverage (VALIDATION PENDING)
+
+Added a Desktop bridge regression test for the observed completed ChatGPT SSE shape containing only metadata/content-type/status patches and no framed semantic JSON. The expected behavior remains fail-closed: terminal completion is not a semantic payload. Test commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`. Documentation commits: validation `334f161d563b27d8d5c6cda6a103ac69fd373954`, changelog `7715816bccbdf684a0a1cdc49f6cb37ee4867026`, bridge contract `04c5e291dc53da10211da3ac4fb73ffa165273d2`, project context `d142e351583d1a1b01c647ea4876a04c1803b21b`. Tests/analyzer have not been run in this environment; the upstream cause of missing semantic content is unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Tesla informational request recovery validated (PASS)
 
 Developer-provided validation log confirms focused backend tests (`47 passed, 3 subtests passed in 0.34s`) and live macOS E2E success for `در مورد ماشین جدید تسلا به من توضیح بده`. Request `7a674d9f-a3f3-4ba5-a7a0-299a77901f67` was recovered as response-only QUESTION with zero operations; task completed with 6584 response characters and Desktop logged `displayed=true`. The focused regression is accepted; this does not by itself close the full Phase 25.7 checklist. See `docs/history/VALIDATION_LOG.md`.
