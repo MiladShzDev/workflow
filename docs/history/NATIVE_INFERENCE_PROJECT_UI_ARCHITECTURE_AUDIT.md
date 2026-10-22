@@ -67,3 +67,43 @@ If the code inventory confirms that UI/UX work is a bounded independent delivera
 - No claim that Safetensors/ONNX or all models are supported.
 - No Phase 25.7 closure based solely on this audit.
 - No acceptance without executable validation evidence.
+
+## Desktop source inventory — 2026-10-22
+
+**Scope:** read-only source inventory of the current Flutter desktop/lib screen files, app shell and task/conversation service. This is not visual acceptance; no local source checkout, formatter, analyzer, or screenshot capture was available through this repository inspection.
+
+### Existing routes/screens found in the current desktop/lib/screens directory
+
+| Source | Current responsibility evidenced in source | Architecture area |
+|---|---|---|
+| agent_shell_navigation.dart | Floating navigation entry points for Projects, Providers and Task History; shared guard prevents concurrent route pushes | Desktop shell/navigation |
+| project_overview.dart | Project detail, plan/task graph, execution, verification and observability sections; exposes existing project lifecycle evidence | Project & Task UI |
+| provider_panel.dart | Provider management/configuration UI | Provider selection/configuration |
+| task_history_viewer.dart | Recent task history and selection | Task status/history |
+| task_execution_viewer.dart | Selected execution/result detail | Task execution/result rendering |
+| workspace_explorer.dart | Workspace file listing and selected-file content | Workspace/context inspection |
+| capability_profile_screen.dart | Provider capability evidence, manual override and probe controls | Provider capability management |
+| metrics_panel.dart | Metrics panel | Monitoring (scope requires follow-up inspection) |
+
+The primary shell is composed in desktop/lib/main.dart: AgentSidebar, TopBar, AgentHome, WorkspaceExplorer, optional TaskExecutionViewer, and StatusBar. Conversation HTTP operations are wrapped in TaskService; the main screen owns conversation selection and task polling state.
+
+### Confirmed UI gaps and risks from source inspection
+
+1. **Chat is still primarily a request composer, not a conversation surface.** AgentHome renders a prompt composer, backend/workspace status and active-task progress; it does not render the active conversation's message list or the terminal answer as a normal chat turn.
+2. **Opening history does not restore the transcript into the main Chat surface.** openConversationPicker loads the selected transcript and displays it in a separate modal. It also changes activeConversationId, but AgentHome does not receive/render the transcript. The next prompt can therefore be correlated with a prior conversation while its prior turns are not visible in the active chat surface.
+3. **Result presentation is detached from the chat conversation.** Task completion updates selectedExecution and a status snackbar; response data is not appended to a first-class in-window conversation timeline. This makes response-only answers and task/project outcomes harder to distinguish and revisit in context.
+4. **Native Model Manager is not represented by a dedicated screen in the inspected screen directory.** A capability-profile screen exists, but source inventory does not establish local model discovery, download lifecycle, compatibility/resource estimates, activation or deactivation UI. Those capabilities must be checked against actual service/API implementations before adding controls.
+5. **Settings and system resource monitoring are not confirmed as dedicated routes in the inspected screen directory.** metrics_panel.dart exists, but this inspection does not prove the comprehensive architecture's full real-time CPU/GPU/RAM/storage and runtime reporting is implemented.
+6. **Responsive shell work remains only partially validated.** Recent compact navigation and composer overflow fixes have focused test evidence supplied by the developer, but formatter, analyzer cleanup, full-suite rerun and visual narrow/wide desktop acceptance remain outstanding. The reported analyzer output contains 110 lint/info findings, including one warning; it does not itself establish runtime failure.
+
+### Next bounded UI implementation slice
+
+Implement a first-class active Conversation surface before starting Native Inference Engine runtime work:
+
+- Maintain a typed/presentation-safe list of messages for the selected conversation_id; load it when a conversation is opened and clear it only when New Chat succeeds.
+- Render user and assistant turns in the main Chat pane with readable wrapping, selection/copy, empty/loading/error states and stable scrolling.
+- Append the submitted user turn and reconcile the assistant turn from the authoritative persisted transcript after terminal completion; do not infer a successful answer from task status alone.
+- Keep task/project lifecycle details in the existing execution/project views, linked to the originating conversation rather than duplicating execution authority in the UI.
+- Add focused widget tests for transcript loading, New Chat isolation, failed/missing transcript handling, long messages and narrow window constraints. Run formatter, focused tests, analyzer and full tests in the developer environment; perform visual acceptance before marking the slice complete.
+
+**Safety boundaries:** this slice is presentation and conversation-state integration only. It must not change Provider classification, TaskRunner/ProjectExecutionLoop authority, Workspace mutation, API contracts without a separate contract change, or WebView/Bridge behavior. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED.
