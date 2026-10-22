@@ -1,3 +1,10 @@
+## 2026-10-22 — Desktop Conversation lint/style source cleanup
+
+- Removed the previously reported redundant cast and updated the ignored callback parameter naming; formatted the ConversationTimeline widget test source.
+- Validation has not been rerun after these edits. Do not treat this as a clean analyzer or accepted desktop UX. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Validate first-class Desktop Conversation surface
 
 - Developer locally ran the ConversationTimeline widget tests (3 passed), shell navigation tests (7 passed), and full Flutter suite (376 passed, no failures).
