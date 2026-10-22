@@ -3737,3 +3737,8 @@ Task API evidence for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` confirms ba
 - On `main`, clarified that first-stage CHAT/QUESTION classifications require an empty operations array unless a concrete operation is explicitly requested; updated the related assertions to match the intended prompt contract.
 - Follow-up commits: `4960c5114b72614d6f7be4b702008ec58019c0ef` and `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
 - Validation is pending a fresh local run. Do not claim the Tesla E2E is fixed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Backend focused validation update
+
+User-reported local command `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` passed: 48 tests and 3 subtests in 0.33s. Flutter's full local test suite was also reported passing earlier in this conversation (372 tests). These results do not establish successful live macOS Desktop/Provider E2E or full Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the live Stage A → Stage B informational-request flow and remaining checklist.
