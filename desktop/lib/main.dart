@@ -56,6 +56,8 @@ class _AgentShellState extends State<AgentShell> {
   String? selectedTask;
   List<Map<String, dynamic>> workspaceEntries = [];
   List<Map<String, dynamic>> tasks = [];
+  List<Map<String, dynamic>> conversations = [];
+  String? activeConversationId;
   final TextEditingController controller = TextEditingController();
   String? openedFilePath;
   String? openedFileContent;
@@ -76,6 +78,7 @@ class _AgentShellState extends State<AgentShell> {
     checkBackend();
     loadWorkspaceConfig();
     loadTasks();
+    loadConversations();
   }
 
   @override
@@ -97,6 +100,73 @@ class _AgentShellState extends State<AgentShell> {
       workspace = selected;
       workspaceEntries = entries;
     });
+  }
+
+  Future<void> loadConversations() async {
+    final loaded = await TaskService.getConversations(limit: 50);
+    if (!mounted) return;
+    setState(() => conversations = loaded);
+    if (activeConversationId == null) await startNewChat(showError: false);
+  }
+
+  Future<void> startNewChat({bool showError = true}) async {
+    final conversation = await TaskService.createConversation();
+    if (!mounted) return;
+    if (conversation == null || conversation['conversation_id'] is! String) {
+      if (showError) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not create a new chat')));
+      return;
+    }
+    setState(() {
+      activeConversationId = conversation['conversation_id'] as String;
+      conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
+      controller.clear();
+      _selectionGeneration++;
+      selectedTask = null;
+      selectedExecution = null;
+    });
+  }
+
+  Future<void> openConversationPicker() async {
+    final loaded = await TaskService.getConversations(limit: 50);
+    if (!mounted) return;
+    setState(() => conversations = loaded);
+    final selected = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Chat history'),
+        content: SizedBox(width: 480, height: 420, child: loaded.isEmpty
+          ? const Center(child: Text('No saved chats'))
+          : ListView.builder(itemCount: loaded.length, itemBuilder: (context, index) {
+              final item = loaded[index];
+              final id = item['conversation_id']?.toString() ?? '';
+              final title = item['title']?.toString() ?? 'New Chat';
+              final preview = item['last_message'] is Map ? (item['last_message'] as Map)['content']?.toString() ?? '' : '';
+              return ListTile(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis), selected: id == activeConversationId, onTap: () => Navigator.of(dialogContext).pop(item));
+            })),
+        actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close'))],
+      ),
+    );
+    if (!mounted || selected == null) return;
+    final id = selected['conversation_id']?.toString();
+    if (id == null || id.isEmpty) return;
+    final transcript = await TaskService.getConversation(id);
+    if (!mounted || transcript == null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open chat')));
+      return;
+    }
+    final messages = transcript['messages'] is List ? (transcript['messages'] as List).whereType<Map<String, dynamic>>().toList() : <Map<String, dynamic>>[];
+    setState(() {
+      activeConversationId = id;
+      controller.clear();
+      _selectionGeneration++;
+      selectedTask = null;
+      selectedExecution = null;
+    });
+    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text(transcript['title']?.toString() ?? 'Chat'),
+      content: SizedBox(width: 560, height: 480, child: ListView(children: messages.map((message) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Align(alignment: message['role'] == 'user' ? Alignment.centerRight : Alignment.centerLeft, child: Container(constraints: const BoxConstraints(maxWidth: 480), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)), child: SelectableText('${message['role']}: ${message['content']}')))).toList())),
+      actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close'))],
+    ));
   }
 
   Future<void> loadTasks() async {
@@ -149,7 +219,7 @@ class _AgentShellState extends State<AgentShell> {
     final text = controller.text.trim();
     if (text.isEmpty || taskRunning) return;
     controller.clear();
-    final queued = await TaskService.queueTask(text);
+    final queued = await TaskService.queueTask(text, conversationId: activeConversationId);
     if (!mounted) return;
     if (queued == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
@@ -351,14 +421,8 @@ class _AgentShellState extends State<AgentShell> {
             width: MediaQuery.sizeOf(context).width < 900 ? MyAgentTokens.sidebarWidthCompact : MyAgentTokens.sidebarWidth,
             child: AgentSidebar(
               workspace: workspace,
-              onNewChat: () {
-                controller.clear();
-                setState(() {
-                  _selectionGeneration++;
-                  selectedTask = null;
-                  selectedExecution = null;
-                });
-              },
+              onNewChat: startNewChat,
+              onOpenConversations: openConversationPicker,
               workspaceEntries: workspaceEntries,
               tasks: tasks,
               onSelectTask: openRecentTask,
@@ -850,13 +914,14 @@ class StatusCard extends StatelessWidget {
 class AgentSidebar extends StatelessWidget {
   final String workspace;
   final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
   final VoidCallback onOpenWorkspace;
   final VoidCallback onManageWorkspace;
   final List<Map<String, dynamic>> workspaceEntries;
   final List<Map<String, dynamic>> tasks;
   final ValueChanged<String> onSelectTask;
   final Function(String path) onOpenFile;
-  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenWorkspace, required this.onManageWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
+  const AgentSidebar({super.key, required this.workspace, required this.onNewChat, required this.onOpenConversations, required this.onOpenWorkspace, required this.onManageWorkspace, required this.workspaceEntries, required this.tasks, required this.onSelectTask, required this.onOpenFile});
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(color: sidebar, border: Border(right: BorderSide(color: border))),
@@ -865,7 +930,8 @@ class AgentSidebar extends StatelessWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Row(children: [Container(width: 36, height: 36, decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.code_rounded, color: Colors.black, size: 22)), const SizedBox(width: 11), const Expanded(child: Text('MyAgent', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)))])),
       const SizedBox(height: 25),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: SizedBox(width: double.infinity, height: 44, child: FilledButton.icon(onPressed: onNewChat, style: FilledButton.styleFrom(backgroundColor: primary, foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))), icon: const Icon(Icons.add_rounded), label: const Text('New task', style: TextStyle(fontWeight: FontWeight.w700))))),
-      const SizedBox(height: 24),
+      Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 0), child: SizedBox(width: double.infinity, height: 38, child: OutlinedButton.icon(onPressed: onOpenConversations, icon: const Icon(Icons.history_rounded, size: 17), label: const Text('Chat history')))),
+      const SizedBox(height: 16),
       Expanded(child: ListView(children: [
         Padding(
           padding: const EdgeInsets.only(left: 18, right: 10, top: 8, bottom: 4),
