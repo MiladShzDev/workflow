@@ -1,3 +1,12 @@
+## 2026-10-22 — Bridge diagnostic lint cleanup + visual acceptance plan (VALIDATION PENDING)
+
+- Refactored two diagnostic string-concatenation sites in `desktop/lib/services/webview_bridge_service.dart` to Dart interpolation (bridge fresh-chat reset error and semantic-validation rejection metadata). No behavior change intended; provider prompt/content is still not logged.
+- Added `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` with a local wide/narrow-window checklist for empty/new chat, history selection, long turns, loading/error/retry, selection races, responsive layout, theme consistency, and regression smoke.
+- These edits were made through the GitHub repository interface; this environment did not run Dart formatting, `flutter analyze`, focused tests, full tests, or the desktop app. Re-run local validation before treating the cleanup as verified. Visual acceptance remains pending until the checklist is executed on a real desktop run.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
 ## 2026-10-22 — Desktop Conversation revalidation (TESTS PASS; ANALYZER INFO REMAINS)
 
 - Developer reran `flutter analyze` after source cleanup. Result: **109 issues**, all shown as informational lints in the supplied output; no warning or error severity was shown. This is an improvement from the earlier 111 issues (which included one warning and an unnecessary-underscores info).
