@@ -1,3 +1,10 @@
+## 2026-10-22 — Phase 19 Batch 3 UI implementation started
+
+- Expanded the shared Flutter Material 3 theme for semantic surfaces, typography, input/focus/error states, cards, dialogs, tooltips, snackbars, navigation rail, progress and scrollbar styling.
+- Redesigned the primary `AgentHome` task composer while retaining existing send/cancel/backend/workspace callbacks.
+- Recorded scope and required validation in `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md`.
+- Validation is pending: this change has not been run through Flutter formatter/analyzer/tests or visual desktop acceptance in this environment. WebView and Bridge were not intentionally modified.
+
 ## 2026-10-22 — Architecture alignment audit and UI/UX-first sequencing
 
 - Audited current context, Phase 25.7 status, Provider contract, project lifecycle architecture, Native Inference contract and validation log.
