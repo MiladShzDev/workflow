@@ -1,3 +1,13 @@
+## 2026-10-22 — Conversation memory integration (NOT VALIDATED)
+
+Scope: backend request/conversation correlation, response-only context injection, terminal transcript persistence, Desktop New Chat/history UI, and store idempotency regression test.
+
+Commands / evidence:
+- `git clone --depth 1 --branch main https://github.com/MiladShzDev/workflow.git /tmp/myagent-workflow` — FAIL: `Could not resolve host: github.com`.
+- Local `pytest`, Flutter formatter, `flutter analyze`, widget tests, and desktop E2E — NOT RUN; source checkout and toolchain validation were unavailable in this environment.
+
+Result: no test outcome is claimed. Manual source inspection only; possible integration regressions remain until local tests are run. Status: FAIL / VALIDATION BLOCKED. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 
 ## 2026-10-22 — Conversation memory backend foundation (VALIDATION PENDING)
 
