@@ -67,11 +67,13 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
 
   Widget _utilityButton({
     required String tooltip,
+    required String keyName,
     required IconData icon,
     required VoidCallback? onPressed,
   }) => Tooltip(
         message: tooltip,
         child: IconButton(
+          key: ValueKey<String>(keyName),
           onPressed: onPressed,
           icon: Icon(icon, size: 19),
           visualDensity: VisualDensity.compact,
@@ -146,11 +148,13 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
                   ),
                   _utilityButton(
                     tooltip: 'Providers',
+                    keyName: 'providers-button',
                     icon: Icons.tune_rounded,
                     onPressed: providersOpen ? null : openProviders,
                   ),
                   _utilityButton(
                     tooltip: 'Task history',
+                    keyName: 'task-history-button',
                     icon: Icons.history_rounded,
                     onPressed: historyOpen ? null : openTaskHistory,
                   ),
