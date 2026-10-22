@@ -1,3 +1,13 @@
+
+## 2026-10-22 — Durable conversation memory foundation (INTEGRATION PENDING)
+
+- Added JSON-backed ConversationStore with server-generated conversation IDs, atomic writes, transcript persistence, archive/rename/delete, message statuses, and bounded recent-turn context assembly.
+- Added /api/v1/conversations lifecycle, transcript, message, and context endpoints; registered router in FastAPI.
+- Added focused store tests for restart persistence, conversation isolation, context budget, failed-turn exclusion, and deletion.
+- Desktop/task submission and provider response loop are not wired to this API yet, so this is a durable backend foundation, not end-to-end Chat memory. See docs/backend/CONVERSATION_MEMORY_CONTRACT.md.
+- Commits: 878754f, 38ecc96, 92930b5, b4cb86a, 893c3a0, f6f7b8e. Tests not run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-22 — Chat context and memory audit
 
 - Audited Desktop submission, task-history API, project context storage, provider session manager, and the bounded memory abstraction.
