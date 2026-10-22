@@ -4,7 +4,7 @@
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
 
 ### Decision
-Each Provider WebView session permits at most one active bridge submission. Overlapping `/send` requests fail fast with `provider_session_busy`; they are not queued or retried automatically. Network capture snapshots the bridge `request_id` and a monotonically incremented capture generation. Fetch and XHR capture paths publish only while both still match current page-side state, and Dart rejects empty or mismatched request identities before parsing captured SSE.
+Each Provider WebView session permits at most one active bridge submission. Overlapping `/send` requests fail fast with `provider_session_busy`; they are not queued or retried automatically. Network capture snapshots the bridge `request_id` and a monotonically incremented capture generation. Fetch and XHR capture paths publish only while both still match current page-side state, and Dart rejects empty or mismatched request identities before parsing captured SSE. Chunked transfer re-checks both request ID and capture generation on every read, so an identity mismatch cannot fall through to a generic latest-buffer read.
 
 ### Context
 Fetch/XHR hooks share a page-level bounded capture buffer. Concurrent bridge turns could reset that buffer while an earlier stream was still being read, causing cross-request response attribution. The Provider UI also has one composer and cannot safely submit multiple turns concurrently.
