@@ -574,6 +574,49 @@ void main() {
     );
   });
 
+  test('semantic SSE containing only metadata patches is not a classification payload', () {
+    final events = <Object?>[
+      'provider metadata fragment',
+      null,
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'metadata': {'content_type': 'model_editable_context'},
+          },
+        },
+      },
+      null,
+      {
+        'p': '',
+        'o': 'add',
+        'v': {
+          'message': {
+            'author': {'role': 'assistant'},
+            'metadata': {'content_type': 'code'},
+          },
+        },
+      },
+      {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
+    ];
+    final sse = [
+      for (final event in events) 'data: ${jsonEncode(event)}',
+      'data: [DONE]',
+    ].join('\\n');
+
+    expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
+    final diagnostics =
+        WebViewBridgeService.inspectChatGPTSseCaptureDiagnostics(
+      sse,
+      interactionKind: 'semantic_admission',
+      captureComplete: true,
+    );
+    expect(diagnostics, contains('"semantic_contract_candidate_found":false'));
+    expect(diagnostics, contains('"terminal_marker_seen":true'));
+  });
+
   test(
     'latest SSE completion is read from the probe payload',
     () {
