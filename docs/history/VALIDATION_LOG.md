@@ -1,3 +1,11 @@
+## 2026-10-22 — Reject duplicate active Provider request IDs (NOT VALIDATED)
+
+Implementation commit: `d00fcaa2faa16b053325464220062d83b834d748` rejects a second `/send` using an already-active `request_id` before controller submission, preventing concurrent lifecycles from sharing the active-request registry entry. Regression test commit: `0d35165334fbc27ccf8fcc1aad320235a1c6f47b` covers the duplicate-ID predicate.
+
+Local Dart formatting, Flutter tests, and analyzer were not run: repository cloning failed because `github.com` could not be resolved. The regression test is added but unexecuted. Live macOS Flutter → Provider → Backend E2E remains pending. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-22 — Preserve terminal reason for early Provider bridge failures (NOT VALIDATED)
 
 Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8` records the originating failure reason through the request `finally` path; `83217e6b8980f2135f124b8db8f77aab9f9320e3` maps early timeout/cancellation failures to the corresponding terminal lifecycle state. Regression test commit: `4363ad5a58e79c1f587f5a9629b5533706e08aef` adds explicit terminal-cancellation coverage. This fixes the case where an empty observation or an early JavaScript/fresh-conversation failure was reported as generic `request_aborted` in lifecycle diagnostics.
