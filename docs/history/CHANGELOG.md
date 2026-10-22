@@ -1,3 +1,11 @@
+## 2026-10-22 — Bridge lint cleanup and visual acceptance checklist
+
+- Replaced two bridge diagnostic string-concatenation expressions with interpolation; behavior change is not intended and validation has not yet been rerun.
+- Added `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` for a real desktop visual check across wide/narrow layouts and conversation lifecycle states.
+- Dart formatting, analyzer, focused/full tests and human visual acceptance remain pending for this latest change. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Desktop Conversation revalidation
 
 - Developer-reported local macOS validation after source cleanup: focused ConversationTimeline tests **3 passed**, shell navigation tests **7 passed**, full Flutter suite **376 passed**.
