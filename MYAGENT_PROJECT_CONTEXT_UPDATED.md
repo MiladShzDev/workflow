@@ -2,6 +2,8 @@
 
 Connected the durable conversation store to the existing task lifecycle and Desktop Chat: optional conversation correlation on task submissions, request-ID idempotency, terminal assistant transcript persistence, bounded history injection only after CHAT/QUESTION classification, and Desktop New Chat/history/open flows. TASK/PROJECT execution remains on the canonical TaskRunner/Project boundaries; WebView and Bridge were not modified. A focused idempotency regression test was added but not run. Local validation was blocked because GitHub DNS resolution prevented a checkout; Flutter formatter/analyzer/widget tests and desktop E2E remain unrun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md`, and `docs/history/VALIDATION_LOG.md`.
 
+Implementation commits: `ed76c1813a8e018466a35d5bc706862ffbdcf263`, `6b75b13dee71d6302f0669974f7e8b4d55614e5c`, `2a920d3bcc984c7e28c8faea323385bdc00eb1cf`, `fbd14a9f297dbf1df1d1b1f2cfee90e925d78b32`, `aaff3e7989cf98f04dc106eb9e79670778bfef32`, `a958fd25982b784b1f18c5488d84c15c93479e7a`, `411ebc9fabd75a1ec33ff4da8880d24d0592e66b`, `f5352163b863241bb4ae149ad89b51b42585e2f1`, `5cb1d36567e6d97e02ef342a2d9ca6391f43a953`, `ec9674c235d5958d980887d1f6b55fcc44e1f1b9`, `7feeab120721087ca9aef9bba3e16ae6db1eca97`, `00c0ac7656aa2583e5309a41543d86c7dce44843`. Documentation sync commits: `9abb9fac561ca23d32cd45473e23ac9637af1568`, `0a109ce24c1b0716b2abd6306d317cfcee707249`, `8fd046fe9629f5cb5d9da25fe2be38e19a3fd79d`, `dd4a8eafd12a3b891733dacb36a0651a6d7cacf6`, `bf716be49da526030019d1ca0d73b8cb51374938`.
+
 ---
 
 
