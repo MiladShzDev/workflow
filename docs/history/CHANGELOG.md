@@ -1,3 +1,12 @@
+## 2026-10-22 — Validate Conversation ID before task dispatch (VALIDATION PENDING)
+
+- The task API now converts malformed Conversation IDs into `invalid_request`, returns `not_found` for absent Conversations, and checks the append result to avoid dispatch if the Conversation disappeared between lookup and transcript append.
+- Added regression tests for malformed and blank IDs. Tests have not been run locally.
+- Commits: implementation `60f8ae59238a0486586374fd9ce34ad6a044c20e`; tests `cfd7da490803e0c18a54c24834b2502bfb643c4d`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Preserve actual assistant response in Conversation transcript (VALIDATION PENDING)
 
 - Corrected terminal transcript extraction to read the TaskRunner status envelope's `data` field as well as the legacy `response` field. Previously, polling could persist a generic terminal-status sentence instead of the actual assistant output.
