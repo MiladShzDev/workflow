@@ -1223,14 +1223,14 @@ void main() {
     );
   });
 
-  test('accepts a request-scoped semantic network response as a complete admission payload', () {
+  test('rejects unframed semantic network JSON without request markers', () {
     const semantic =
         '{"intent_class":"PROJECT","language":"en","confidence":1.0,'
         '"goal":"Create Batch25Acceptance","operations":[]}';
 
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(semantic),
-      isTrue,
+      isFalse,
     );
   });
 
@@ -1724,8 +1724,10 @@ void main() {
 
   test('accepts fresh semantic DOM fallback only after a new assistant message', () {
     const candidate =
+        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\n'
         '{"intent_class":"TASK","language":"en","confidence":0.9,'
-        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}\n'
+        'MYAGENT_SEMANTIC_END_6549313844cc267cfecd';
 
     expect(
       WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
@@ -1761,8 +1763,10 @@ void main() {
 
   test('rejects semantic DOM fallback that replays prompt or baseline response', () {
     const candidate =
+        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\n'
         '{"intent_class":"TASK","language":"en","confidence":0.9,'
-        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}\n'
+        'MYAGENT_SEMANTIC_END_6549313844cc267cfecd';
 
     expect(
       WebViewBridgeService.isAcceptableFreshChatGPTSemanticFallback(
@@ -1788,8 +1792,10 @@ void main() {
 
   test('prefers a valid fresh DOM semantic candidate over invalid body delta', () {
     const candidate =
+        'MYAGENT_SEMANTIC_BEGIN_6549313844cc267cfecd\n'
         '{"intent_class":"TASK","language":"en","confidence":0.9,'
-        '"goal":"create a file","operations":[{"kind":"create_file"}]}';
+        '"goal":"create a file","operations":[{"kind":"create_file"}]}\n'
+        'MYAGENT_SEMANTIC_END_6549313844cc267cfecd';
 
     expect(
       WebViewBridgeService.selectFreshChatGPTSemanticFallbackCandidate(
