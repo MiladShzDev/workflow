@@ -1,3 +1,9 @@
+## 2026-10-22 — Provider lifecycle terminal-reason follow-up (VALIDATION PENDING)
+
+`WebViewBridgeService.send` now preserves concrete early failure reasons through cleanup and maps timeout/cancellation reasons to the matching terminal lifecycle state. Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`. Local Dart/Flutter validation and live macOS E2E were not run because repository cloning failed on DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 Implementation evidence: lifecycle state machine and bridge wiring `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d`; explicit state event typing `89f8a2370262b329a17da7c2caa31e249f1807ae`; request identity and timeout propagation `ebad947bf09d4b33673d95e199d6a344965da671`; docs `ea6f05de8926423ae720cfc5f005a044621fed68`. Local formatting/tests/analyzer and live macOS E2E are not run. JSChannel push and remote config are not yet implemented. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
