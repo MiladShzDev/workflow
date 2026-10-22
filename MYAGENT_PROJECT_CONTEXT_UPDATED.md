@@ -1,3 +1,9 @@
+## 2026-10-22 — Explicit Persian explanation recovery implemented (VALIDATION PENDING)
+
+Added a narrow backend recovery for explicit Persian explanation requests after both provider classification and the semantic pass abstain. For «در مورد ماشین جدید تسلا به من توضیح بده», the recovery can only create a response-only QUESTION with `operations=[]`; it does not authorize Workspace or application actions, and mixed requests containing an explicit operation do not match. Regression tests were added. Commits: `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, `edd5ee62193e760595bbde965596dbf77191d970`, `59c73627d991caefd66b072dba7d5044fa12359f`. Local backend tests and live macOS E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Tesla information-request classification correction (VALIDATION PENDING)
 
 The request `در مورد ماشین جدید تسلا به من توضیح بده` passed Desktop semantic-frame validation but backend admission rejected it as ambiguous/below confidence. The client log does not reveal which backend classifier pass abstained. Both the isolated first-stage classifier and full semantic-graph prompt now explicitly classify the request as QUESTION, treat model/year uncertainty as factual uncertainty, and state that no application operation is implied. Regression assertions cover both prompt paths. Local pytest and live macOS E2E remain pending; this is not a confirmed runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
