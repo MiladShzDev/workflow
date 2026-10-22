@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'event_client.dart';
+import 'provider_response_lifecycle.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
@@ -242,6 +243,12 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
+    final lifecycle = ProviderResponseLifecycle(
+      requestId: requestId,
+      provider: provider,
+    );
+    final sendingEvent = lifecycle.startSending();
+    debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=sending sequence=${sendingEvent?.sequence}');
     try {
       if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
       provider,
@@ -945,6 +952,8 @@ class WebViewBridgeService {
         return _failure(provider, requestId, 'prompt_injection_failed');
       }
 
+      final streamingEvent = lifecycle.startStreaming(source: 'provider');
+      debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=streaming sequence=${streamingEvent?.sequence}');
       final observation = await _observeResponse(
         provider,
         requestId,
@@ -963,6 +972,8 @@ class WebViewBridgeService {
         return _failure(provider, requestId, 'response_not_received');
       }
 
+      final completedEvent = lifecycle.complete(source: 'validated_response');
+      debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done sequence=${completedEvent?.sequence} response_chars=${response.length}');
       return {
         'success': true,
         'provider': provider,
@@ -970,6 +981,14 @@ class WebViewBridgeService {
         'response': response,
       };
     } finally {
+      if (!lifecycle.isTerminal) {
+        final cancelled = _isCancelled(requestId);
+        final terminalEvent = lifecycle.fail(
+          cancelled ? 'cancelled' : 'request_aborted',
+          cancelled: cancelled,
+        );
+        debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
+      }
       _finishRequest(requestId);
     }
   }

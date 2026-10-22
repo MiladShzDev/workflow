@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:desktop/services/webview_bridge_service.dart';
+import 'package:desktop/services/provider_response_lifecycle.dart';
 
 void main() {
   test('cancel before activation is consumed by send without submitting work', () async {
@@ -721,6 +722,41 @@ void main() {
     expect(diagnostics, contains('"capture_complete":true'));
     expect(diagnostics, contains('"response_extractor_response_chars":14'));
     expect(diagnostics, isNot(contains('private answer')));
+  });
+
+
+  test('provider response lifecycle emits ordered correlated events once', () {
+    final lifecycle = ProviderResponseLifecycle(requestId: 'req-1', provider: 'chatgpt');
+    final sending = lifecycle.startSending()!;
+    final streaming = lifecycle.startStreaming(source: 'network')!;
+    final delta = lifecycle.addDelta('hello', source: 'network')!;
+    final done = lifecycle.complete(source: 'network')!;
+    expect(sending.toJson()['type'], 'delta');
+    expect(streaming.sequence, lessThan(delta.sequence));
+    expect(delta.toJson(), containsPair('request_id', 'req-1'));
+    expect(delta.toJson(), containsPair('content', 'hello'));
+    expect(done.toJson()['type'], 'completed');
+    expect(lifecycle.state, ProviderResponseState.done);
+    expect(lifecycle.addDelta('late'), isNull);
+    expect(lifecycle.complete(), isNull);
+    expect(lifecycle.fail('late_error'), isNull);
+  });
+
+  test('provider response lifecycle rejects invalid transitions and duplicate terminal', () {
+    final lifecycle = ProviderResponseLifecycle(requestId: 'req-2', provider: 'chatgpt');
+    expect(lifecycle.startStreaming(), isNull);
+    lifecycle.startSending();
+    final terminal = lifecycle.fail('response_timeout', timedOut: true)!;
+    expect(terminal.toJson()['type'], 'error');
+    expect(terminal.toJson()['terminal_reason'], 'response_timeout');
+    expect(lifecycle.state, ProviderResponseState.timeout);
+    expect(lifecycle.complete(), isNull);
+    expect(lifecycle.fail('duplicate'), isNull);
+  });
+
+  test('provider response lifecycle rejects blank correlation identity', () {
+    expect(() => ProviderResponseLifecycle(requestId: ' ', provider: 'chatgpt'), throwsArgumentError);
+    expect(() => ProviderResponseLifecycle(requestId: 'req', provider: ''), throwsArgumentError);
   });
 
 }
