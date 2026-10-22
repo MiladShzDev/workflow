@@ -1,3 +1,15 @@
+## 2026-10-22 — Desktop Conversation surface local validation (PARTIAL PASS)
+
+- Developer-run command: `flutter test test/widgets/conversation_timeline_test.dart` — **PASS**, `00:01 +3: All tests passed!`.
+- Developer-run command: `flutter test test/screens/agent_shell_navigation_test.dart` — **PASS**, `00:02 +7: All tests passed!`.
+- Developer-run command: `flutter test` — **PASS**, `00:08 +376: All tests passed!`.
+- Developer-run command: `flutter analyze` — completed with **111 issues**: mostly informational lints and one `unnecessary_cast` warning in `lib/services/webview_bridge_service.dart:2721`; also reports `unnecessary_underscores` in `lib/widgets/conversation_timeline.dart:108`. No analyzer errors are shown in the supplied output. Analyzer is not clean.
+- The supplied output does not show `dart format` being run, nor a visual desktop acceptance check. Therefore formatting and visual acceptance remain unverified. The repeated `displayed=false` Task Viewer diagnostics are not treated as failures by themselves; the test suite passed, and tests explicitly include cases where malformed/internal results must not be displayed.
+- Scope validated: the ConversationTimeline widget tests, shell navigation regression suite, and complete Flutter test suite on the developer's local macOS environment. No Provider live E2E was run or required for this UI-only slice.
+- Status: **Flutter test validation PASS; analyzer/style cleanup and visual acceptance PENDING.** Phase 25.7 remains OPEN / NOT ACCEPTED. Provider E2E remains deferred until Provider is properly implemented.
+
+---
+
 ## 2026-10-22 — Desktop navigation retest: compile fixed, two widget regressions remain
 
 - User ran `git pull --ff-only`; it fast-forwarded local `main` from `3c54a6e9` to `af8c0bb5`. Numerous local backend data files plus Flutter/macOS configuration files remain modified/untracked; do not clean or reset them.
