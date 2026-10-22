@@ -1,3 +1,31 @@
+## 2026-10-22 — User-verified macOS E2E acceptance for Persian Tesla explanation (PASS)
+
+**Scope:** explicit Persian informational request recovery; Desktop → ChatGPT WebView/SSE capture → Backend admission → task result delivery → UI display.
+
+**Local validation evidence supplied by the developer in `log.txt`:**
+
+Command (run from `backend/`):
+```bash
+python -m pytest -q \
+  tests/test_semantic_prompt_isolation.py \
+  tests/test_application_intent_integration.py
+```
+Result: `47 passed, 3 subtests passed in 0.34s`.
+
+**Live macOS E2E evidence:**
+- Request: `در مورد ماشین جدید تسلا به من توضیح بده`
+- Request ID: `7a674d9f-a3f3-4ba5-a7a0-299a77901f67`
+- Backend emitted `SEMANTIC_ADMISSION_RESPONSE_ONLY_RECOVERY ... kind=QUESTION ... operations=0`.
+- Provider response capture completed with `capture_complete=true`, `terminal_marker_seen=true`, and `extractor_response_chars=6584`.
+- Bridge lifecycle reached `state=done` with `response_chars=6584`.
+- Task result boundary: `status=completed`, `result_chars=6584`.
+- Task viewer: `response_only=true`, `result_chars=6584`, `displayed=true`.
+- The local FastAPI log shows the corresponding task POST and task polling endpoints returning HTTP 200; acceptance is based on the completed task and visible non-empty result, not HTTP status alone.
+
+**Status: PASS for this focused regression.** The response-only recovery was exercised in the real Desktop → Provider → Backend path, and the response was displayed. This evidence supports marking the Tesla informational-request regression as accepted. Do not infer that the entire product E2E suite or unrelated Phase 25.7 requirements passed; phase-wide closure requires the remaining phase acceptance checklist to be satisfied.
+
+---
+
 ## 2026-10-22 — Explicit Persian explanation recovery (IMPLEMENTED; VALIDATION PENDING)
 
 The latest supplied Desktop log showed that semantic-frame capture was accepted but the task still failed with an empty displayed result. The backend rejected the request as ambiguous after provider classification and the semantic pass; the log does not expose those provider labels directly. Added a narrowly scoped recovery after both provider attempts abstain: only an explicit Persian explanation form is mapped to a response-only QUESTION with no operations. A request that also asks to create a file or implement something does not match this fallback. Regression tests cover the exact Tesla request and negative operation-bearing variants.
