@@ -3,7 +3,7 @@
 - Added request ID + capture generation guards to Fetch and XHR capture publication and Dart-side snapshot acceptance.
 - Serialized active submissions per Provider WebView; concurrent submission returns `provider_session_busy` without implicit retry.
 - Added tests for Provider session busy checks and exact non-empty capture identity.
-- Implementation: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`; tests: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`.
+- Implementation: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`, `f19a950b8473b4e135883aab3b06209822b82a94`; tests: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`.
 - Validation is pending; no tests are claimed as passing. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## 2026-10-22 — Reject duplicate active Provider request IDs
