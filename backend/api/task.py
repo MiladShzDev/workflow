@@ -168,6 +168,7 @@ def _persist_terminal_conversation_turn(request_id: str, request_state: dict) ->
             text = json.dumps(response, ensure_ascii=False, default=str)
     if not text:
         text = "درخواست با وضعیت نهایی " + str(status) + " خاتمه یافت."
+    text = text[:100000]
     message_status = "complete" if status in {"completed", "complete", "succeeded"} else ("cancelled" if status == "cancelled" else "failed")
     conversation_store.set_request_message_status(request_id, "user", message_status)
     conversation_store.append_message(conversation_id, "assistant", text, status=message_status, request_id=request_id)
