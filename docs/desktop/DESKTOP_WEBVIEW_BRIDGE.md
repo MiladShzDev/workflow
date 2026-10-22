@@ -87,3 +87,7 @@ The terminal detector accepts the explicit `data: [DONE]` marker and existing JS
 ### WebKit process termination diagnostics
 
 When a semantic response read fails with a `PlatformException`, the bridge logs bounded native error metadata (code/message/details) but never the prompt or response body. The backend rejection diagnostic retains the Provider's bounded `reason` field, allowing a failure such as `chatgpt_webview_javascript_unavailable` to remain distinguishable from an invalid semantic graph. These changes improve observability only; a WebKit content-process termination remains an E2E failure until a local macOS reproduction demonstrates recovery and acceptance artifacts are verified.
+
+## DOM completion fallback for response-only interactions
+
+For chat/question only, the bridge installs a request-scoped MutationObserver before submitting the prompt. It tracks newly appearing assistant nodes and snapshots text/HTML. A DOM candidate becomes eligible only after 2 seconds without a text/HTML signature change, no visible Stop/generation control, and an enabled Send control. Existing response-only acceptance checks still run. This is a fallback, not proof by itself: ChatGPT response-only still waits for terminal correlated SSE when capture is available, semantic-admission still requires its marker/semantic contract, and execution still requires its validated action contract. If selectors or controls are not detected, the existing extraction path remains in use and timeout/fail-closed behavior is preserved.

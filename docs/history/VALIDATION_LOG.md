@@ -1,3 +1,9 @@
+## 2026-10-22 — MutationObserver DOM completion fallback (IMPLEMENTED; VALIDATION PENDING)
+
+- Added a request-scoped DOM observer in the provider submit script. It tracks newly appearing assistant nodes, text/HTML stability for 2 seconds, Stop/generation visibility, and enabled Send state.
+- Response-only bridge interactions may use the observer candidate only when all completion signals agree; existing response acceptance validation still runs. Semantic-admission remains bound to its semantic marker/JSON contract and execution remains bound to the action contract. Existing network/SSE capture remains preferred.
+- Added predicate-level regression coverage. Flutter tests/analyzer and live macOS E2E have not been run for this commit. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Bounded generic retry after persistent semantic ambiguity (IMPLEMENTED; VALIDATION PENDING)
 
 - Runtime change: after both initial classification and structured semantic resolution remain AMBIGUOUS, the admission boundary performs one additional provider-backed classification using the same request text.

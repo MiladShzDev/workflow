@@ -1,3 +1,9 @@
+## 2026-10-22 — MutationObserver DOM completion fallback
+
+- Added a request-scoped MutationObserver completion probe for response-only turns, requiring 2 seconds of stable text/HTML, hidden Stop/generation control, and enabled Send before a DOM candidate can be considered.
+- Network/SSE and semantic/execution contracts remain authoritative; this is a guarded fallback, not a replacement for request identity or response validation.
+- Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Bounded generic classification retry for ambiguous requests
 
 - When the first classification and structured semantic pass both remain ambiguous, make one bounded provider-backed classification retry.
