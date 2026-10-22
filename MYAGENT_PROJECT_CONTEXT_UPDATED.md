@@ -1,3 +1,9 @@
+## 2026-10-22 — Conversation memory integration (IMPLEMENTED / VALIDATION PENDING)
+
+Connected the durable conversation store to the existing task lifecycle and Desktop Chat: optional conversation correlation on task submissions, request-ID idempotency, terminal assistant transcript persistence, bounded history injection only after CHAT/QUESTION classification, and Desktop New Chat/history/open flows. TASK/PROJECT execution remains on the canonical TaskRunner/Project boundaries; WebView and Bridge were not modified. A focused idempotency regression test was added but not run. Local validation was blocked because GitHub DNS resolution prevented a checkout; Flutter formatter/analyzer/widget tests and desktop E2E remain unrun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 
 ## 2026-10-22 — Conversation memory backend foundation (INTEGRATION PENDING)
 
