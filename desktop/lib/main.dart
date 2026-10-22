@@ -60,8 +60,6 @@ class _AgentShellState extends State<AgentShell> {
   TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
   List<Map<String, dynamic>> activeProgress = const [];
-  int _selectionGeneration = 0;
-  int _tasksGeneration = 0;
 
   @override
   void initState() {
@@ -156,8 +154,6 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
       controller.clear();
-      _selectionGeneration++;
-      selectedTask = null;
     });
   }
 
