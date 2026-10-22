@@ -724,3 +724,21 @@ Phase 23 must not be selected from assumption or from backend-only acceptance. F
 A fresh source audit established a concrete Phase 25.7 conformance gap: the generic provider-backed Project submission path initialized the Project and immediately invoked `ProjectExecutionApplicationBoundary.run()`, without a user review/Resume Build boundary. A first implementation slice is now on `main`: validated plan/control-plane files and lifecycle are persisted, the generic request stops at `planning_review_required`, the Project API/Desktop expose the plan and Resume Build, and resume delegates to the existing execution application after plan-file reconciliation.
 
 **Status: IMPLEMENTED IN SOURCE / NOT VALIDATED.** New regression tests have been added but have NOT RUN. Do not mark Phase 25.7 accepted. Next gate: run focused backend tests, the full relevant backend suite, Dart format/analyze and Desktop tests on the developer machine; fix all failures; then execute the real unprefixed PROJECT request through Desktop and collect artifact/read-back, task/dependency/routing, terminal-state, verification and refreshed UI evidence. Phase 28 remains RESERVED / NOT ACTIVE under its existing activation gate.
+
+
+## Proposed Workstream — Native Inference Engine (NOT ACTIVE)
+
+**Status: DESIGN BASELINE RECORDED — NOT ACTIVE; implementation gate not yet passed.**
+
+A separate workstream is recommended because native inference spans backend provider routing, model lifecycle, native dependencies, packaging, system resource planning, and Windows/macOS validation. It must not be folded into the unresolved Phase 25.7 remediation or treated as evidence that the Manual Product Acceptance Gate is complete.
+
+- Contract: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
+- Architecture decision: ADR-054 in `docs/03_ARCHITECTURE_DECISIONS.md`
+- First proposed vertical slice: in-process GGUF runtime through llama.cpp.
+- Follow-on formats: Safetensors and ONNX, each gated by compatibility and platform evidence.
+- Non-goal: any WebView or bridge changes.
+
+### Activation gate
+Before implementation, inspect current source and repository state, map the existing Provider Router/ProviderDefinition lifecycle and API contracts, confirm dependency licensing and packaging approach for Windows/macOS, define stable errors and lifecycle/cancellation semantics, and add focused test plans. Do not start by adding broad heavyweight dependencies or claiming all formats are supported.
+
+The workstream remains proposed until this gate is completed. Phase 25.7 remains OPEN / NOT ACCEPTED; the Manual Product Acceptance Gate remains in its recorded state.
