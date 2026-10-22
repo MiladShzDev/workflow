@@ -164,8 +164,13 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openConversation(String id) async {
     final generation = ++_conversationLoadGeneration;
     setState(() {
+      activeConversationId = id;
+      conversationMessages = const [];
       conversationLoading = true;
       conversationError = null;
+      controller.clear();
+      selectedTask = null;
+      selectedExecution = null;
     });
     final transcript = await TaskService.getConversation(id);
     if (!mounted || generation != _conversationLoadGeneration) return;
@@ -242,8 +247,9 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> sendMessage() async {
     final text = controller.text.trim();
     if (text.isEmpty || taskRunning) return;
+    final submittedConversationId = activeConversationId;
     controller.clear();
-    final queued = await TaskService.queueTask(text, conversationId: activeConversationId);
+    final queued = await TaskService.queueTask(text, conversationId: submittedConversationId);
     if (!mounted) return;
     if (queued == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
@@ -285,8 +291,9 @@ class _AgentShellState extends State<AgentShell> {
     });
     await loadTasks();
     await refreshWorkspaceEntries();
-    final conversationId = activeConversationId;
-    if (conversationId != null) await openConversation(conversationId);
+    if (submittedConversationId != null && activeConversationId == submittedConversationId) {
+      await openConversation(submittedConversationId);
+    }
     if (!mounted) return;
     if (result['data'] != null) {
       setState(() {
