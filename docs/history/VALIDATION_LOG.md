@@ -1,3 +1,15 @@
+## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+- Replaced the primary desktop sidebar content with a narrow icon rail: New chat, Chat history, Projects, Settings. Removed the Workspace root/tree and recent task list from the sidebar.
+- Removed the WorkspaceExplorer pane and workspace status/action card from the primary Chat surface. The composer action is now labelled **Send**, not **Run task**; the prompt is chat-oriented and the greeting/accent/background were adjusted toward the supplied dark/cyan reference.
+- Provider configuration is now entered through Settings and its page title is Settings. Task History is linked from Projects. Added the existing WorkspaceExplorer to project details under “MYAGENT WORKSPACE FILES”, so workspace browsing is no longer part of the Chat screen.
+- Replaced legacy recent-task sidebar widget tests with a test for the four core icon actions and absence of workspace/task sidebar content.
+- Source commits include `82b6bdee90b31b247195c1658878fc569c93ef5a`, `0e3a242c28fdda510352fb318d5e0f0b3c9bf140`, `470b0cf16f52a3ad92a67364e4bb419aa84b10d3`, `dcea439ac35853e3c5b4585c9c9793bd160e5dce`, `dcac6cc43c9818fcd8268714ee3b00313e52d895`, `92c9f551df7389a61882e91ece8c544820f41311`, `1cda10ca117b7d3b9732c5353fa293a631803066`, `980e67e0fd6bb00581b75678bf98c48f7a0e56e9`, `f026edfc781b81a05a60084a662c2a023fe7b433`, `7d3db5467a72f154b9a1ddb94f6e7954638482ae`, and `7da365f5d52c6546453d442e2392dbe6a5ce846b`.
+- Validation not yet run for this redesign. Run formatter, analyzer, focused navigation/conversation tests and full Flutter suite. Then visually verify wide/narrow layouts, project workspace contents, history and Settings. The WorkspaceExplorer currently uses the configured workspace root; project-specific scoping should be verified against actual project workspace paths before acceptance.
+- Status: implementation in repository, **NOT YET VALIDATED**. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
 ## 2026-10-22 — Bridge diagnostic lint cleanup + visual acceptance plan (VALIDATION PENDING)
 
 - Refactored two diagnostic string-concatenation sites in `desktop/lib/services/webview_bridge_service.dart` to Dart interpolation (bridge fresh-chat reset error and semantic-validation rejection metadata). No behavior change intended; provider prompt/content is still not logged.
