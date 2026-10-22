@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import logging
+import re
 
 from agent.domain.canonical_application_intent import CanonicalApplicationIntentAdapter
 from agent.domain.intake import MissionIntakeRequest
@@ -422,7 +423,7 @@ class ApplicationIntentIntegrationBoundary:
             return False
         normalized = " ".join(text.strip().casefold().split())
         return bool(
-            __import__("re").fullmatch(
+            re.fullmatch(
                 r"(?:در مورد|درباره|راجع به)\s+.+\s+(?:به من\s+)?(?:توضیح بده|توضیح بدهید|توضیح دهید|شرح بده|شرح بدهید|شرح دهید)[.!؟?،,؛;]*",
                 normalized,
             )
