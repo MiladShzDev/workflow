@@ -1,3 +1,9 @@
+## 2026-10-22 — Validate Conversation ID before task dispatch (IMPLEMENTED / VALIDATION PENDING)
+
+The Task API now returns controlled errors for malformed and missing Conversation IDs and refuses dispatch if the Conversation disappears before the user turn is appended. Added regression coverage; no tests were run locally. Implementation commit: `60f8ae59238a0486586374fd9ce34ad6a044c20e`; test commit: `cfd7da490803e0c18a54c24834b2502bfb643c4d`. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Conversation terminal response envelope correction (IMPLEMENTED / VALIDATION PENDING)
 
 Corrected terminal assistant transcript extraction to support the actual `TaskRunner.get_status()` envelope (`data`) as well as the legacy `response` shape. Added three focused regression tests. Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`; tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`. No local tests were run; the change is source-reviewed only. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`, and `docs/history/CHANGELOG.md`.
