@@ -60,6 +60,15 @@ class ConversationStoreTests(unittest.TestCase):
             self.assertEqual(store.get(conversation_id)["message_count"], 1)
             self.assertEqual(store.find_request_conversation("request-1"), conversation_id)
 
+    def test_correlated_user_message_status_can_be_finalized(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = ConversationStore(directory)
+            conversation_id = store.create()["conversation_id"]
+            store.append_message(conversation_id, "user", "question", status="pending", request_id="request-2")
+            self.assertTrue(store.set_request_message_status("request-2", "user", "complete"))
+            context = store.context(conversation_id)
+            self.assertEqual([message["content"] for message in context["messages"]], ["question"])
+
     def test_delete_removes_conversation(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ConversationStore(directory)
