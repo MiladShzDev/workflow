@@ -130,7 +130,7 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
                     child: TextButton.icon(
                       key: const ValueKey<String>('projects-button'),
                       onPressed: projectsOpen ? null : openProjects,
-                      icon: const Icon(Icons.folder-kanban_outlined, size: 18),
+                      icon: const Icon(Icons.folder_open_rounded, size: 18),
                       label: const Text('Projects'),
                       style: TextButton.styleFrom(
                         foregroundColor: colors.onSurface,
