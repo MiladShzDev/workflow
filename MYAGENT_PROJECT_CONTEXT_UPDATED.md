@@ -1,3 +1,9 @@
+## 2026-10-22 — Desktop UI source inventory and next bounded slice (AUDIT ONLY)
+
+Inspected the current Flutter screen directory, main app shell, conversation/task service, shared theme/tokens and architecture contracts. Confirmed the primary Chat surface is a request composer rather than an active transcript: selecting history changes the active conversation ID but shows the transcript in a modal, and terminal assistant responses are not rendered as turns in the main Chat pane. A dedicated Native Model Manager, Settings route and full system-resource monitor are not established by the inspected screen files. Recorded source evidence and a bounded conversation-surface implementation slice in `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md` (commit `ccad582a15a62e633cde4d6714259a6a7e8929d2`). No code or tests changed in this inventory step; formatter/analyzer/full Flutter suite and visual acceptance remain pending. Provider E2E stays deferred until Provider is properly implemented. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED and is not activated as a new Phase.
+
+---
+
 ## 2026-10-22 — Validate Conversation ID before task dispatch (IMPLEMENTED / VALIDATION PENDING)
 
 The Task API now returns controlled errors for malformed and missing Conversation IDs and refuses dispatch if the Conversation disappears before the user turn is appended. Added regression coverage; no tests were run locally. Implementation commit: `60f8ae59238a0486586374fd9ce34ad6a044c20e`; test commit: `cfd7da490803e0c18a54c24834b2502bfb643c4d`. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
