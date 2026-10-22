@@ -1692,3 +1692,28 @@ Recent real Desktop traces include a completed SSE capture with no extractable s
 
 ### Status
 PROPOSED / IMPLEMENTATION NOT ACCEPTED. The normative draft is docs/protocols/PROVIDER_RESPONSE_CONTRACT.md. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop acceptance evidence exists.
+
+
+## ADR-054 — Native in-process multi-format inference engine (PROPOSED)
+
+### Decision
+Introduce a native, in-process local inference service behind the existing Backend / Agent Core / Provider Router boundary. Target Windows and macOS from the initial design, isolate model formats behind runtime adapters, and optimize for running the largest compatible models within available RAM and accelerator memory. Start with GGUF via llama.cpp; consider Safetensors and ONNX as separately validated follow-on adapters.
+
+### Context
+The requested product direction is local model inference without a mandatory Ollama server, support for Windows and macOS, multiple model formats, and resource-aware execution on constrained memory. The current project architecture and source must be audited before selecting exact integration points, dependency versions, API changes, and packaging strategy. A diagram or proposal is not implementation evidence.
+
+### Rationale
+A runtime-adapter boundary avoids coupling agent routing to a single inference library. Preflight inspection and resource planning make compatibility and memory assumptions explicit before loading expensive model artifacts. A staged format rollout reduces the risk of promising support that has not been validated on both operating systems.
+
+### Consequences
+- The engine is a provider/runtime capability, not a second Agent Core, planner, scheduler or executor.
+- Provider output remains untrusted; Workspace mutation continues only through ActionProtocol → ActionValidator → ActionExecutor.
+- Model inspection, system profiling, runtime resolution, resource planning, activation, generation, cancellation and deactivation have explicit typed contracts and outcomes.
+- Runtime/model compatibility is declared, not inferred from file extension alone. GGUF is the first implementation target; Safetensors and ONNX remain planned until their dependency, license, packaging and platform requirements are validated.
+- Resource estimates must include model weights and runtime/context/KV-cache overhead, reserve application/OS headroom, and reject unsupported plans safely.
+- Windows and macOS need separate platform capability tests, including relevant CPU/GPU/Metal paths. A successful test on one platform does not establish cross-platform acceptance.
+- Existing WebView and its bridge are explicitly out of scope and must not be changed by this workstream.
+- The normative contract is `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
+
+### Status
+**PROPOSED — design baseline only. Implementation and acceptance have not started.** This decision does not close or supersede Phase 25.7 or the Manual Product Acceptance Gate.
