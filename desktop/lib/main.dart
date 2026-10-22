@@ -162,11 +162,44 @@ class _AgentShellState extends State<AgentShell> {
       selectedTask = null;
       selectedExecution = null;
     });
-    await showDialog<void>(context: context, builder: (dialogContext) => AlertDialog(
-      title: Text(transcript['title']?.toString() ?? 'Chat'),
-      content: SizedBox(width: 560, height: 480, child: ListView(children: messages.map((message) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Align(alignment: message['role'] == 'user' ? Alignment.centerRight : Alignment.centerLeft, child: Container(constraints: const BoxConstraints(maxWidth: 480), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)), child: SelectableText('${message['role']}: ${message['content']}')))).toList())),
-      actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close'))],
-    ));
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(transcript['title']?.toString() ?? 'Chat'),
+        content: SizedBox(
+          width: 560,
+          height: 480,
+          child: ListView(
+            children: messages.map((message) {
+              final isUser = message['role'] == 'user';
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Align(
+                  alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: SelectableText(
+                      '${message['role']}: ${message['content']}',
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> loadTasks() async {
