@@ -6,7 +6,7 @@ Because each Provider WebView has a single composer and a single active capture 
 
 The network stream still must pass the existing completion and response/semantic validation checks. DOM MutationObserver remains a fallback and does not bypass semantic framing or Action validation. Remote JavaScript configuration is not introduced.
 
-Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`, `f19a950b8473b4e135883aab3b06209822b82a94` (chunk transfer identity + generation guard). Regression test commit: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`, `f19a950b8473b4e135883aab3b06209822b82a94` (chunk transfer identity + generation guard), `d62a5de9ab4b3ef045a442350e9e9335f9a6c431` (fail closed on incomplete transfer). Regression test commit: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## Duplicate request identity
 
