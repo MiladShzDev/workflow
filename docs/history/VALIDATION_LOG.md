@@ -1,3 +1,13 @@
+## 2026-10-22 — Explicit Persian explanation recovery (IMPLEMENTED; VALIDATION PENDING)
+
+The latest supplied Desktop log showed that semantic-frame capture was accepted but the task still failed with an empty displayed result. The backend rejected the request as ambiguous after provider classification and the semantic pass; the log does not expose those provider labels directly. Added a narrowly scoped recovery after both provider attempts abstain: only an explicit Persian explanation form is mapped to a response-only QUESTION with no operations. A request that also asks to create a file or implement something does not match this fallback. Regression tests cover the exact Tesla request and negative operation-bearing variants.
+
+Commits: implementation `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, import cleanup `edd5ee62193e760595bbde965596dbf77191d970`, tests `59c73627d991caefd66b072dba7d5044fa12359f`.
+
+Validation status: **PENDING — no tests executed by the assistant in this environment**. From `backend/`, run `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`; then repeat the exact request through the live Desktop → Provider → Backend path and verify a completed task with non-empty response text displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Second-pass semantic prompt coverage for Tesla information request (VALIDATION PENDING)
 
 A code-path review found that an initial AMBIGUOUS classification can proceed to the full semantic-graph prompt before the bounded classifier retry. The earlier correction only guaranteed that the isolated first-stage classifier prompt named the exact Tesla request. Updated the full semantic-graph prompt too, explicitly classifying the request as QUESTION and treating model/year uncertainty as factual rather than intent uncertainty. Added a prompt regression for that second path, retaining the no-application-operation rule.
