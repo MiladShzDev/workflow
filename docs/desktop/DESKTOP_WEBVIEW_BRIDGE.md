@@ -1,3 +1,9 @@
+## Duplicate request identity
+
+An active `request_id` cannot be reused for a second `/send`. The bridge returns `request_already_active` before looking up or submitting to the Provider. This prevents concurrent invocations with the same ID from sharing `_activeRequests` and makes the first request's cancellation/cleanup lifecycle deterministic. A cancellation already registered for that ID is still consumed/handled before the duplicate guard.
+
+Implementation: `d00fcaa2faa16b053325464220062d83b834d748`. Regression test: `0d35165334fbc27ccf8fcc1aad320235a1c6f47b`. Validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Terminal failure diagnostics
 
 The `send` lifecycle preserves the first concrete failure reason through `finally` cleanup. An early `javascript_timeout` must terminate as `timeout`; cancellation must terminate as `cancelled`; empty or absent observations use their concrete reason rather than being mislabeled as `request_aborted`. This metadata does not change response acceptance, semantic framing, Action validation, retry policy, or the HTTP response contract.
