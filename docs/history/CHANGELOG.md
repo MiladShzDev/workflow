@@ -1,3 +1,13 @@
+## 2026-10-22 — Chat-first desktop shell redesign (validation pending)
+
+- Primary sidebar is now an icon rail for New chat, Chat history, Projects and Settings; workspace/files and recent tasks are removed from it.
+- Chat no longer shows the WorkspaceExplorer pane or “Run task” action; composer uses “Send”. Dark teal/cyan styling and chat-first greeting are closer to the provided reference.
+- Provider configuration is routed through Settings; Task History is available from Projects. WorkspaceExplorer is placed in project details under “MYAGENT WORKSPACE FILES”.
+- Updated sidebar tests for the new core navigation. No formatter/analyzer/test run or visual desktop acceptance has been performed after these edits. The project explorer currently starts from the configured workspace root, so project-specific path scoping still needs verification.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Bridge lint cleanup and visual acceptance checklist
 
 - Replaced two bridge diagnostic string-concatenation expressions with interpolation; behavior change is not intended and validation has not yet been rerun.
