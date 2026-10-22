@@ -1,3 +1,10 @@
+## 2026-10-22 — Align semantic regression fixtures with mandatory framing
+
+- Recorded user-run validation: focused service test passed; full Flutter suite had four semantic framing assertion failures; analyzer reported 110 issues (mostly infos and one warning).
+- Changed the unframed-network fixture to assert rejection and added matching 20-hex begin/end markers to lifecycle and fresh-DOM semantic fixtures.
+- Test commits: `890744621168f89a517e9b9ea899fad4ee80c24d`, `e80e0c442d8a3a67c4c77f2e8969f92b94c82397`.
+- Re-validation is pending; no green full-suite or analyzer result is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Request-correlated Provider Network/SSE capture
 
 - Added request ID + capture generation guards to Fetch and XHR capture publication and Dart-side snapshot acceptance.
