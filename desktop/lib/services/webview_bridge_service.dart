@@ -2506,13 +2506,17 @@ class WebViewBridgeService {
         // An empty identity means the page-side network probe is unavailable;
         // the existing guarded DOM fallback may still complete the request.
         if (!shouldAcceptNetworkCaptureForRequest(
-          requestId,
-          decoded['capture_request_id'] is String
-              ? decoded['capture_request_id'] as String
-              : '',
-        )) {
+              requestId,
+              decoded['capture_request_id'] is String
+                  ? decoded['capture_request_id'] as String
+                  : '',
+            ) ||
+            decoded['capture_generation'] is! num ||
+            (decoded['capture_generation'] as num) <= 0) {
           return const _ChatGPTSemanticObservation(captured: false);
         }
+        final expectedCaptureGeneration =
+            (decoded['capture_generation'] as num).toInt();
         final transferIsSemantic = interactionKind == 'semantic_admission';
         final semanticBufferLength = decoded['semantic_buffer_length'] is num
             ? (decoded['semantic_buffer_length'] as num).toInt()
@@ -2594,10 +2598,14 @@ class WebViewBridgeService {
             final chunkResult = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
-  const preferred = probe && probe.capture_request_id === ${jsonEncode(requestId)} && typeof probe.$transferField === "string"
+  if (!probe || probe.capture_request_id !== ${jsonEncode(requestId)} ||
+      Number(probe.capture_generation || 0) !== $expectedCaptureGeneration) {
+    return JSON.stringify("");
+  }
+  const preferred = typeof probe.$transferField === "string"
       ? probe.$transferField : "";
   const value = preferred.length > 0 ? preferred :
-      (probe && typeof probe.latest_sse === "string" ? probe.latest_sse : "");
+      (typeof probe.latest_sse === "string" ? probe.latest_sse : "");
   return JSON.stringify(value.slice($offset, $chunkEnd));
 })();
 ''');
