@@ -1,3 +1,12 @@
+## 2026-10-22 — Desktop Conversation lint/style follow-up (VALIDATION PENDING)
+
+- Removed the reported redundant `as String` cast from `desktop/lib/services/webview_bridge_service.dart` and replaced the unused `__` separator parameter with `_` in `desktop/lib/widgets/conversation_timeline.dart`.
+- Reformatted `desktop/test/widgets/conversation_timeline_test.dart` for standard Dart layout.
+- These are source-level edits only. No formatter, analyzer, focused tests, full test suite, or visual desktop check was run after these edits in this environment. Re-run `dart format`, `flutter analyze`, focused widget tests, and the full suite locally before claiming validation.
+- Earlier user-supplied evidence remains valid for the pre-cleanup revision: focused tests 3/7 and full suite 376 passed; analyzer had 111 issues. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
 ## 2026-10-22 — Desktop Conversation surface local validation (PARTIAL PASS)
 
 - Developer-run command: `flutter test test/widgets/conversation_timeline_test.dart` — **PASS**, `00:01 +3: All tests passed!`.
