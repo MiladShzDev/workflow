@@ -121,6 +121,7 @@ data: {"language":"en","confidence":0.99,"intent_class":"PROJECT","evidence":["c
 
   test('ChatGPT network semantic response is terminal when concrete', () {
     const response = '''
+MYAGENT_SEMANTIC_BEGIN_aabbccddeeff00112233
 {
   "language": "en",
   "confidence": 1.0,
@@ -132,6 +133,7 @@ data: {"language":"en","confidence":0.99,"intent_class":"PROJECT","evidence":["c
   "constraints": {},
   "operations": [{"kind": "create_project"}]
 }
+MYAGENT_SEMANTIC_END_aabbccddeeff00112233
 ''';
 
     expect(
