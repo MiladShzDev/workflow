@@ -1,3 +1,9 @@
+## 2026-10-22 — Native Inference Engine architecture proposed (NOT ACTIVE)
+
+Recorded a proposed Windows/macOS native in-process inference architecture focused on multi-format runtime adapters and memory-aware execution. Normative contract: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`; ADR-054: `docs/03_ARCHITECTURE_DECISIONS.md`; architecture overview: `docs/02_SYSTEM_ARCHITECTURE.md`; activation gate: `docs/roadmap/CURRENT_PHASE.md`. First proposed runtime is GGUF via llama.cpp; Safetensors and ONNX remain follow-on candidates pending compatibility, licensing, packaging and cross-platform validation. No implementation or tests are claimed. WebView remains out of scope and unchanged. This proposal does not alter Phase 25.7 or the Manual Product Acceptance Gate status.
+
+---
+
 ## 2026-10-22 — Completed SSE without semantic payload regression coverage (VALIDATION PENDING)
 
 Added a Desktop bridge regression test for the observed completed ChatGPT SSE shape containing only metadata/content-type/status patches and no framed semantic JSON. The expected behavior remains fail-closed: terminal completion is not a semantic payload. Test commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`. Documentation commits: validation `334f161d563b27d8d5c6cda6a103ac69fd373954`, changelog `7715816bccbdf684a0a1cdc49f6cb37ee4867026`, bridge contract `04c5e291dc53da10211da3ac4fb73ffa165273d2`, project context `d142e351583d1a1b01c647ea4876a04c1803b21b`. Tests/analyzer have not been run in this environment; the upstream cause of missing semantic content is unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED.
