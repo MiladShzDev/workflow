@@ -371,7 +371,7 @@ class WebViewBridgeService {
     baseline_count: baselineCount, stable: false, stop_visible: stopVisible(),
     send_enabled: sendEnabled(), text: "", html: "", mutation_count: 0
   };
-  let stableTimer = null, lastSignature = "";
+  let stableTimer = null, lastSignature = "", lastControlState = "";
   const observeAssistant = () => {
     const nodes = assistantNodes();
     if (nodes.length <= baselineCount) return;
@@ -380,11 +380,14 @@ class WebViewBridgeService {
     const html = String(last.innerHTML || "");
     if (!text) return;
     const signature = text + "\u0000" + html;
+    const stopNow = stopVisible(), sendNow = sendEnabled();
+    const controlState = String(stopNow) + ":" + String(sendNow);
     domProbe.text = text; domProbe.html = html; domProbe.mutation_count++;
-    domProbe.stop_visible = stopVisible(); domProbe.send_enabled = sendEnabled();
+    domProbe.stop_visible = stopNow; domProbe.send_enabled = sendNow;
     domProbe.stable = false;
-    if (signature === lastSignature) return;
+    if (signature === lastSignature && controlState === lastControlState) return;
     lastSignature = signature;
+    lastControlState = controlState;
     if (stableTimer !== null) clearTimeout(stableTimer);
     stableTimer = setTimeout(() => {
       const current = assistantNodes();
