@@ -1,8 +1,9 @@
-## 2026-10-22 — Tesla information-request classification prompt correction (VALIDATION PENDING)
+## 2026-10-22 — Tesla information-request classification correction (VALIDATION PENDING)
 
-The user-reported request `در مورد ماشین جدید تسلا به من توضیح بده` was accepted by the Desktop semantic-frame validator but rejected by backend semantic admission as ambiguous/below confidence. The client log proves rejection after frame acceptance but does not expose which backend classifier pass returned AMBIGUOUS or its confidence. Updated the first-stage classifier prompt with the exact Persian request and English equivalent, clarifying that uncertainty about the specific current model/year is factual uncertainty, not intent ambiguity. Added a focused prompt regression test. Local pytest and live macOS E2E are pending; this is not a confirmed runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+The request `در مورد ماشین جدید تسلا به من توضیح بده` passed Desktop semantic-frame validation but backend admission rejected it as ambiguous/below confidence. The client log does not reveal which backend classifier pass abstained. Both the isolated first-stage classifier and full semantic-graph prompt now explicitly classify the request as QUESTION, treat model/year uncertainty as factual uncertainty, and state that no application operation is implied. Regression assertions cover both prompt paths. Local pytest and live macOS E2E remain pending; this is not a confirmed runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 
 ## 2026-10-22 — Semantic framing regression follow-up (RE-VALIDATION PENDING)
 
