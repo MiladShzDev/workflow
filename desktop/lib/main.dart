@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'screens/workspace_explorer.dart';
 import 'screens/task_execution_viewer.dart';
+import 'widgets/conversation_timeline.dart';
 import 'screens/agent_shell_navigation.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
@@ -58,6 +59,10 @@ class _AgentShellState extends State<AgentShell> {
   List<Map<String, dynamic>> tasks = [];
   List<Map<String, dynamic>> conversations = [];
   String? activeConversationId;
+  List<Map<String, dynamic>> conversationMessages = const [];
+  bool conversationLoading = false;
+  String? conversationError;
+  int _conversationLoadGeneration = 0;
   final TextEditingController controller = TextEditingController();
   String? openedFilePath;
   String? openedFileContent;
@@ -119,6 +124,10 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       activeConversationId = conversation['conversation_id'] as String;
       conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
+      conversationMessages = const [];
+      conversationLoading = false;
+      conversationError = null;
+      _conversationLoadGeneration++;
       controller.clear();
       _selectionGeneration++;
       selectedTask = null;
@@ -149,57 +158,39 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted || selected == null) return;
     final id = selected['conversation_id']?.toString();
     if (id == null || id.isEmpty) return;
+    await openConversation(id);
+  }
+
+  Future<void> openConversation(String id) async {
+    final generation = ++_conversationLoadGeneration;
+    setState(() {
+      conversationLoading = true;
+      conversationError = null;
+    });
     final transcript = await TaskService.getConversation(id);
-    if (!mounted || transcript == null) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open chat')));
+    if (!mounted || generation != _conversationLoadGeneration) return;
+    if (transcript == null) {
+      setState(() {
+        conversationLoading = false;
+        conversationError = 'Could not load this conversation. Try again.';
+      });
       return;
     }
-    final messages = transcript['messages'] is List ? (transcript['messages'] as List).whereType<Map<String, dynamic>>().toList() : <Map<String, dynamic>>[];
+    final rawMessages = transcript['messages'];
+    final messages = rawMessages is List
+        ? rawMessages.whereType<Map<String, dynamic>>().where((message) => message['content'] is String && (message['role'] == 'user' || message['role'] == 'assistant')).toList(growable: false)
+        : <Map<String, dynamic>>[];
     setState(() {
       activeConversationId = id;
+      conversationMessages = messages;
+      conversationLoading = false;
+      conversationError = null;
+      conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
       controller.clear();
       _selectionGeneration++;
       selectedTask = null;
       selectedExecution = null;
     });
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(transcript['title']?.toString() ?? 'Chat'),
-        content: SizedBox(
-          width: 560,
-          height: 480,
-          child: ListView(
-            children: messages.map((message) {
-              final isUser = message['role'] == 'user';
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Align(
-                  alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(dialogContext).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: SelectableText(
-                      '${message['role']}: ${message['content']}',
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> loadTasks() async {
@@ -294,6 +285,8 @@ class _AgentShellState extends State<AgentShell> {
     });
     await loadTasks();
     await refreshWorkspaceEntries();
+    final conversationId = activeConversationId;
+    if (conversationId != null) await openConversation(conversationId);
     if (!mounted) return;
     if (result['data'] != null) {
       setState(() {
@@ -479,6 +472,10 @@ class _AgentShellState extends State<AgentShell> {
                   connected: connected,
                   workspace: workspace,
                   selectedTask: selectedTask,
+                  conversationMessages: conversationMessages,
+                  conversationLoading: conversationLoading,
+                  conversationError: conversationError,
+                  onRetryConversation: activeConversationId == null ? null : () => openConversation(activeConversationId!),
                   controller: controller,
                   onSend: sendMessage,
                   onCancel: cancelActiveTask,
@@ -525,6 +522,10 @@ class AgentHome extends StatelessWidget {
   final bool connected;
   final String workspace;
   final String? selectedTask;
+  final List<Map<String, dynamic>> conversationMessages;
+  final bool conversationLoading;
+  final String? conversationError;
+  final VoidCallback? onRetryConversation;
   final TextEditingController controller;
   final VoidCallback onSend;
   final VoidCallback onCancel;
@@ -537,6 +538,10 @@ class AgentHome extends StatelessWidget {
     required this.connected,
     required this.workspace,
     required this.selectedTask,
+    required this.conversationMessages,
+    required this.conversationLoading,
+    required this.conversationError,
+    required this.onRetryConversation,
     required this.controller,
     required this.onSend,
     required this.onCancel,
@@ -603,6 +608,13 @@ class AgentHome extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 28),
+                      ConversationTimeline(
+                        messages: conversationMessages,
+                        isLoading: conversationLoading,
+                        error: conversationError,
+                        onRetry: onRetryConversation,
+                      ),
+                      const SizedBox(height: 20),
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
