@@ -1,3 +1,12 @@
+
+## 2026-10-22 — Conversation memory backend foundation (VALIDATION PENDING)
+
+- Added durable JSON transcript store, FastAPI conversation routes, and focused unit tests.
+- backend/tests/test_conversation_store.py covers persistence across store recreation, per-conversation isolation, bounded context assembly, excluding failed turns from context while retaining transcript, and deletion.
+- Commands executed: none. Tests, lint/type checks, API-level tests, and provider/Desktop E2E are NOT RUN; no PASS is claimed.
+- Desktop still posts to POST /api/v1/task without a conversation ID, and provider response completion does not yet append assistant turns. See docs/backend/CONVERSATION_MEMORY_CONTRACT.md. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-22 — Chat context and memory source audit (AUDIT ONLY)
 
 - Inspected `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, `backend/api/task.py`, `backend/agent/memory.py`, `backend/agent/context/project_context.py`, `backend/agent/storage/context_store.py`, and `backend/agent/providers/core/session_manager.py`.
