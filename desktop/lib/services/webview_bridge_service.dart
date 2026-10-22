@@ -1152,6 +1152,7 @@ class WebViewBridgeService {
           final semanticObservation =
               await _readChatGPTNetworkSemanticResponse(
             controller,
+            requestId: requestId,
             interactionKind: interactionKind,
           );
           if (semanticObservation.failureReason != null) {
@@ -2422,6 +2423,7 @@ class WebViewBridgeService {
   static Future<_ChatGPTSemanticObservation>
       _readChatGPTNetworkSemanticResponse(
     WebViewController controller, {
+    required String requestId,
     String interactionKind = 'execution',
   }) async {
     try {
@@ -2491,6 +2493,12 @@ class WebViewBridgeService {
 ''');
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
+        // Never parse or publish a buffer belonging to another bridge turn.
+        // An empty identity means the page-side network probe is unavailable;
+        // the existing guarded DOM fallback may still complete the request.
+        if (decoded['capture_request_id'] != requestId) {
+          return const _ChatGPTSemanticObservation(captured: false);
+        }
         final transferIsSemantic = interactionKind == 'semantic_admission';
         final semanticBufferLength = decoded['semantic_buffer_length'] is num
             ? (decoded['semantic_buffer_length'] as num).toInt()
@@ -2572,7 +2580,7 @@ class WebViewBridgeService {
             final chunkResult = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
-  const preferred = probe && typeof probe.$transferField === "string"
+  const preferred = probe && probe.capture_request_id === ${jsonEncode(requestId)} && typeof probe.$transferField === "string"
       ? probe.$transferField : "";
   const value = preferred.length > 0 ? preferred :
       (probe && typeof probe.latest_sse === "string" ? probe.latest_sse : "");
