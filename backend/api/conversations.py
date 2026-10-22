@@ -24,6 +24,7 @@ class AppendMessageRequest(BaseModel):
     role: str
     content: str = Field(min_length=1, max_length=100_000)
     status: str = "complete"
+    request_id: str | None = Field(default=None, max_length=256)
 
 
 class ContextRequest(BaseModel):
@@ -96,7 +97,7 @@ async def delete_conversation(conversation_id: str):
 @router.post("/{conversation_id}/messages")
 async def append_message(conversation_id: str, payload: AppendMessageRequest):
     try:
-        result = store.append_message(conversation_id, payload.role, payload.content, status=payload.status)
+        result = store.append_message(conversation_id, payload.role, payload.content, status=payload.status, request_id=payload.request_id)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     if result is None:
