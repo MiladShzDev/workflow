@@ -328,6 +328,33 @@ class ApplicationIntentIntegrationBoundary:
                             handled=False,
                             resolved_intent=retry_classification,
                         )
+            # A narrow deterministic recovery is permitted only for an explicit
+            # Persian explanation request. It produces a response-only QUESTION
+            # with no operations; it cannot authorize workspace or application actions.
+            if self._is_explicit_persian_explanation_request(normalized):
+                recovered = NaturalLanguageIntent(
+                    kind="question",
+                    language="fa",
+                    confidence=0.90,
+                    parameters={},
+                    operations=(),
+                    goal="Answer the user's explicit informational question in chat.",
+                    entities={},
+                    requirements=(),
+                    constraints={},
+                    phase25_kind=Phase25IntentKind.QUESTION,
+                    evidence=(
+                        "The request explicitly asks in Persian for an explanation and contains no application-operation instruction.",
+                    ),
+                )
+                _logger.warning(
+                    "SEMANTIC_ADMISSION_RESPONSE_ONLY_RECOVERY request_id=%s kind=QUESTION reason=explicit_persian_explanation operations=0",
+                    request_id,
+                )
+                return ApplicationIntentIntegrationResult(
+                    handled=False,
+                    resolved_intent=recovered,
+                )
             return ApplicationIntentIntegrationResult(
                 handled=True,
                 decision=IntelligenceDecision(
@@ -382,6 +409,23 @@ class ApplicationIntentIntegrationBoundary:
             handled=True,
             plan=provider_plan.plan,
             provider_plan=provider_plan,
+        )
+
+    @staticmethod
+    def _is_explicit_persian_explanation_request(text: str) -> bool:
+        """Recognize a narrow, response-only Persian explanation form.
+
+        This is intentionally not a topic classifier: it requires an explicit
+        explanation verb at the end of the request and does not infer operations.
+        """
+        if not isinstance(text, str):
+            return False
+        normalized = " ".join(text.strip().casefold().split())
+        return bool(
+            __import__("re").fullmatch(
+                r"(?:در مورد|درباره|راجع به)\s+.+\s+(?:به من\s+)?(?:توضیح بده|توضیح بدهید|توضیح دهید|شرح بده|شرح بدهید|شرح دهید)[.!؟?،,؛;]*",
+                normalized,
+            )
         )
 
     @staticmethod
