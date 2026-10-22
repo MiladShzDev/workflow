@@ -3649,3 +3649,8 @@ The latest user-provided macOS run failed in `semantic_admission`: the observer 
 ## Framed semantic test fixture correction — 2026-10-21
 
 The user reported the focused bridge test suite had 70 passing tests and one failure: `accepts framed semantic JSON while preserving request markers`. Inspection showed the fixture used literal backslash-`n` text where the framing contract requires actual newline characters. Both framed fixtures were corrected in commit `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. No post-fix test run has been observed. Re-run formatting and the focused Flutter test, then validate with live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Informational-request classification rejection (PROMPT FIX; VALIDATION PENDING)
+
+Task API evidence for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` confirms backend semantic admission rejected a clear Persian information request as `Natural-language intent is ambiguous or below the admission confidence threshold`. The Desktop semantic frame was accepted, but the user-facing response-only interaction was not reached. The generic classifier prompt now distinguishes intent certainty from factual freshness and has a topic-neutral regression test. Commits: `bd5ddc8651393ba39fa667b78d2059ec1533ee57` and `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3`. Focused backend test, broader validation, and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
