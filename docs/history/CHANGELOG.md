@@ -1,3 +1,10 @@
+## 2026-10-22 — Clarify direct Persian Tesla information-request classification
+
+- Strengthened the first-stage classifier prompt with the exact user-reported request «در مورد ماشین جدید تسلا به من توضیح بده» and its English equivalent.
+- Explicitly separates intent classification from uncertainty about which current model/year is meant: a direct request for an explanation remains QUESTION, with clarification handled in the answer rather than by rejecting admission.
+- Added a regression assertion for the exact Persian request and the response-only/no-operation contract.
+- Local backend tests and live macOS Stage A → Stage B E2E have not yet been run. This prompt-level correction is not yet a confirmed end-to-end fix; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Align semantic regression fixtures with mandatory framing
 
 - Recorded user-run validation: focused service test passed; full Flutter suite had four semantic framing assertion failures; analyzer reported 110 issues (mostly infos and one warning).
