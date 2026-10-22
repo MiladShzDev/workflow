@@ -33,7 +33,7 @@ void main() {
   testWidgets('desktop shell exposes project navigation entry point', (tester) async {
     await tester.pumpWidget(MaterialApp(home: AgentShellNavigation(child: const Scaffold(body: Text('Agent shell')))));
     expect(find.byKey(const ValueKey<String>('projects-button')), findsOneWidget);
-    expect(find.byIcon(Icons.folder_special_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.folder_open_rounded), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('projects-button')));
     await tester.pumpAndSettle();
