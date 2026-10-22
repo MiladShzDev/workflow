@@ -3031,3 +3031,13 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Added two regression tests verifying both prompt templates use a single literal enum value rather than the pipe-separated options.
 - Commits: source `9b5589824e717e8a3157f270611243e1dd9e403d`; tests `54d60024e77c3486b2eb516d331102228c112034`.
 - Assistant has not run local pytest/formatting because no working repository checkout is available in this environment. Run the focused backend test module locally and repeat live macOS/backend Stage A → Stage B E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Live semantic admission rejects a clear informational question (PROMPT FIX COMMITTED; VALIDATION PENDING)
+
+- User-provided Task API output for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` identifies the concrete failure: `data.response.reason` is `Natural-language intent is ambiguous or below the admission confidence threshold.` The outer `Invalid execution response` is a wrapper; semantic admission is the actionable rejection.
+- The request is a straightforward Persian information request about a new car. The bridge accepted a valid request-correlated semantic frame, but the backend classification/structured pass did not admit it, so no user-facing response was scheduled. This is not a response-only result-envelope failure.
+- Updated the generic classifier prompt to separate intent certainty from factual freshness: a clear request to explain a new/current subject is QUESTION even if exact facts need checking. Added a topic-neutral regression asserting this prompt contract; no confidence threshold was lowered, no topic-specific runtime fallback was added, and no operations are authorized by QUESTION.
+- Commits: prompt `bd5ddc8651393ba39fa667b78d2059ec1533ee57`; regression test `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3`.
+- Validation evidence: user reports `python -m pytest tests/test_request_state_response_contract.py -q` passed (22 tests and 3 subtests). That suite predates this prompt change and does not validate the new regression. Not yet run after the new commit: `python -m pytest tests/test_semantic_prompt_isolation.py -q`, broader backend tests, or live macOS E2E.
+- Status: diagnosis is supported by the Task API response; the prompt change is not yet proven effective. Phase 25.7 remains OPEN / NOT ACCEPTED until local tests pass and the real request proceeds through classification to a separate response-only Provider turn and visible UI answer.
