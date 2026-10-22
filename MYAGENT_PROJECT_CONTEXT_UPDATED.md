@@ -1,3 +1,9 @@
+## 2026-10-22 — Phase 25 / Project Creation / Native Inference alignment audit
+
+Recorded the cross-contract audit at `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Shared boundaries include Flutter presentation state, FastAPI schemas, Provider Router, isolated request classification, canonical Project Creation admission/approval and ProjectExecutionLoop, ActionProtocol → ActionValidator → ActionExecutor, lifecycle correlation, and platform/resource reporting. Sequencing decision: UI/UX architecture and a validated Flutter shell are a prerequisite before new backend/runtime implementation; WebView/bridge remains unchanged. Do not define or number a new Phase yet: the canonical roadmap says next Phase is NOT DEFINED and Phase 25.7 remains OPEN / NOT ACCEPTED. Native Inference remains PROPOSED; no implementation or validation is claimed.
+
+---
+
 ## 2026-10-22 — Native Inference Engine architecture proposed (NOT ACTIVE)
 
 Recorded a proposed Windows/macOS native in-process inference architecture focused on multi-format runtime adapters and memory-aware execution. Normative contract: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`; ADR-054: `docs/03_ARCHITECTURE_DECISIONS.md`; architecture overview: `docs/02_SYSTEM_ARCHITECTURE.md`; activation gate: `docs/roadmap/CURRENT_PHASE.md`. First proposed runtime is GGUF via llama.cpp; Safetensors and ONNX remain follow-on candidates pending compatibility, licensing, packaging and cross-platform validation. No implementation or tests are claimed. WebView remains out of scope and unchanged. This proposal does not alter Phase 25.7 or the Manual Product Acceptance Gate status.
