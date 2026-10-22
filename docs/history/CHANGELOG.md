@@ -1,3 +1,10 @@
+## 2026-10-22 — Projects visual tokens aligned with shared desktop theme
+
+- Replaced hard-coded text contrast colors in `ProjectOverviewScreen` with semantic `MyAgentTokens` values, reducing the visual mismatch between Chat/task entry and Projects.
+- Project information architecture, API calls, selection behavior and the canonical Resume Build gate remain unchanged.
+- Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`.
+- Validation pending; Flutter formatter/analyzer/tests and desktop visual acceptance were not run in this environment.
+
 ## 2026-10-22 — Phase 19 Batch 3 UI implementation started
 
 - Expanded the shared Flutter Material 3 theme for semantic surfaces, typography, input/focus/error states, cards, dialogs, tooltips, snackbars, navigation rail, progress and scrollbar styling.
