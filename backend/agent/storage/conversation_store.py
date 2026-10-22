@@ -152,6 +152,22 @@ class ConversationStore:
                 record["title"] = content[:_MAX_TITLE_CHARS]
             self._write(record)
             return {**self._public(record), "appended_message": message}
+    def find_request_conversation(self, request_id: str) -> str | None:
+        """Find the conversation owning a correlated user turn."""
+        request_id = _clean_text(request_id, "request_id", 256)
+        with self._lock:
+            for path in self.base_path.glob("*.json"):
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_record(record, path.stem)
+                except (OSError, json.JSONDecodeError, ValueError, TypeError):
+                    continue
+                if any(
+                    message.get("request_id") == request_id and message.get("role") == "user"
+                    for message in record["messages"]
+                ):
+                    return record["conversation_id"]
+        return None
     def context(self, conversation_id: str, *, max_chars: int = _DEFAULT_CONTEXT_CHARS) -> dict[str, Any] | None:
         if not 1 <= max_chars <= _MAX_CONTEXT_CHARS:
             raise ValueError(f"max_chars must be 1..{_MAX_CONTEXT_CHARS}")
