@@ -604,7 +604,7 @@ void main() {
     final sse = [
       for (final event in events) 'data: ${jsonEncode(event)}',
       'data: [DONE]',
-    ].join('\\n');
+    ].join('\n');
 
     expect(WebViewBridgeService.extractChatGPTJsonFromSse(sse), isNull);
     final diagnostics =
