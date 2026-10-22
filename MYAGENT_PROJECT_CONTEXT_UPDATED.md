@@ -1,6 +1,6 @@
 ## 2026-10-22 — Provider lifecycle terminal-reason follow-up (VALIDATION PENDING)
 
-The bridge now preserves concrete early failure reasons through cleanup and maps early timeout/cancellation to the corresponding terminal lifecycle state. Commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`. Local Dart/Flutter validation and live macOS E2E remain pending; repository cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
+The bridge now preserves concrete early failure reasons through cleanup and maps early timeout/cancellation to the corresponding terminal lifecycle state. Commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`; regression test: `4363ad5a58e79c1f587f5a9629b5533706e08aef`. Local Dart/Flutter validation and live macOS E2E remain pending; repository cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
 
 ---
 
