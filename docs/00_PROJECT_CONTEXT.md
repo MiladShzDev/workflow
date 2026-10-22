@@ -1,3 +1,9 @@
+## Latest Conversation Memory correction — terminal response envelope (2026-10-22, VALIDATION PENDING)
+
+Source review found the TaskRunner status response exposes the stored terminal result as `data`, while transcript persistence previously read only `response`. The persistence extractor now supports both shapes, with three focused regression tests added. Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`, tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`. Local tests are not run; Conversation Memory is implemented in source but not validated end-to-end. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Desktop UI work — shared Projects color tokens (2026-10-22)
 
 `ProjectOverviewScreen` now uses the shared `MyAgentTokens` semantic text colors instead of hard-coded white opacity colors. This is a bounded presentation-only consistency change; project API behavior and Resume Build authorization remain unchanged. Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`. Flutter formatting, analyzer, tests and visual desktop acceptance are pending. See `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md` and `docs/history/VALIDATION_LOG.md`.
