@@ -9,8 +9,8 @@ abstract final class MyAgentTheme {
     final scheme = const ColorScheme.dark(
       primary: MyAgentTokens.primary,
       onPrimary: MyAgentTokens.onPrimary,
-      primaryContainer: Color(0xFF33264F),
-      onPrimaryContainer: Color(0xFFE9DFFF),
+      primaryContainer: Color(0xFF123A49),
+      onPrimaryContainer: Color(0xFFD4F6FF),
       secondary: MyAgentTokens.info,
       onSecondary: Color(0xFF081A2B),
       secondaryContainer: Color(0xFF18324B),
