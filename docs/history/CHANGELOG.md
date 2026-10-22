@@ -1,3 +1,10 @@
+## 2026-10-22 — Tesla explanation regression validated end-to-end
+
+- Developer ran focused backend tests: `47 passed, 3 subtests passed in 0.34s`.
+- Live macOS request `در مورد ماشین جدید تسلا به من توضیح بده` reached the bounded response-only recovery (`QUESTION`, `operations=0`) and completed successfully.
+- Evidence: request `7a674d9f-a3f3-4ba5-a7a0-299a77901f67`; task result `completed`; non-empty response `6584` characters; UI log confirms `displayed=true`.
+- Validation details are recorded in `docs/history/VALIDATION_LOG.md`. This confirms the focused regression, not automatically the entire Phase 25.7 checklist.
+
 ## 2026-10-22 — Bounded response-only recovery for explicit Persian explanations
 
 - Added a deterministic fallback after provider classification and semantic resolution both abstain, restricted to a strong Persian explanation form such as «در مورد ماشین جدید تسلا به من توضیح بده».
