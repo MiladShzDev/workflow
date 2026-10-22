@@ -34,3 +34,8 @@ Run formatter, Flutter analyzer, existing Flutter tests and focused task-compose
 ## Next
 
 Audit the existing request/chat UI and backend contracts before implementing a dedicated conversation experience. Continue to preserve existing routes and backend lifecycle semantics.
+
+
+## Conversation history integration (2026-10-22)
+
+The Desktop Chat now uses the conversation API for New Chat, loads a bounded recent-conversation list, opens a saved transcript for review, and sends the active `conversation_id` with task submissions. This is transcript/history integration; it does not modify WebView or Bridge. Flutter format, analyzer, widget tests, and live desktop E2E remain unrun, so UI validation is pending.
