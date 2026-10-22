@@ -49,6 +49,17 @@ class ConversationStoreTests(unittest.TestCase):
             self.assertEqual(store.context(conversation_id)["messages"], [])
             self.assertEqual(store.get(conversation_id)["message_count"], 1)
 
+    def test_request_id_makes_message_append_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = ConversationStore(directory)
+            conversation_id = store.create()["conversation_id"]
+            first = store.append_message(conversation_id, "user", "hello", request_id="request-1")
+            duplicate = store.append_message(conversation_id, "user", "hello again", request_id="request-1")
+            self.assertNotEqual(first["appended_message"]["message_id"], "")
+            self.assertTrue(duplicate["duplicate"])
+            self.assertEqual(store.get(conversation_id)["message_count"], 1)
+            self.assertEqual(store.find_request_conversation("request-1"), conversation_id)
+
     def test_delete_removes_conversation(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ConversationStore(directory)
