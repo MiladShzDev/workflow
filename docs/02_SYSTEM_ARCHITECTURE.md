@@ -328,3 +328,12 @@ Ordinary CHAT/QUESTION responses are provider-owned content and must be carried 
 ### Semantic-admission conversation isolation (2026-10-20)
 
 For ChatGPT-backed flows, a `semantic_admission` interaction marks the provider session as requiring a clean conversation before the next user-facing `chat` or `question`. The bridge clicks a visible New Chat control and verifies a composer is available before sending the user prompt. If it cannot establish the new conversation, it fails closed with `fresh_conversation_unavailable` rather than risking an answer contaminated by the internal classification turn. This is a UI-dependent safeguard; live macOS E2E validation is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### Proposed Native Inference Engine architecture (2026-10-22)
+
+The proposed native local-inference capability is documented in `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and ADR-054. It sits behind the existing Backend / Agent Core / Provider Router boundary and is composed from ModelCatalog, ModelInspector, SystemProfile/ResourceProfiler, ResourcePlanner, RuntimeRegistry/RuntimeAdapter, InferenceEngine, MemoryManager and InferenceTelemetry. Runtime-specific support is explicit: GGUF/llama.cpp is the first proposed vertical slice; Safetensors and ONNX are follow-on adapters only after platform, dependency, licensing and packaging validation.
+
+The target OSes are Windows and macOS. Resource planning must account for model weights, runtime/context/KV-cache overhead and available RAM/device memory, reserve system/application headroom, and fail safely when no supported execution plan fits. Provider output remains untrusted and Workspace mutation continues through ActionProtocol → ActionValidator → ActionExecutor. The existing WebView and bridge are out of scope and must remain unchanged.
+
+**Status: PROPOSED / NOT IMPLEMENTED / NOT VALIDATED.** This proposal does not change the status of Phase 25.7 or the Manual Product Acceptance Gate.
