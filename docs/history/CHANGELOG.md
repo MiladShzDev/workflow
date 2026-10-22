@@ -1,3 +1,9 @@
+## 2026-10-22 — Reject duplicate active Provider request IDs
+
+- Reject a duplicate active `request_id` before any second Provider submission, preserving the original request's active/cancellation registry entry.
+- Added predicate-level regression coverage; test commit `0d35165334fbc27ccf8fcc1aad320235a1c6f47b`.
+- Implementation commit: `d00fcaa2faa16b053325464220062d83b834d748`. Validation is pending because local repository cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Preserve early Provider lifecycle failure reasons
 
 - Kept the originating failure reason through `WebViewBridgeService.send` cleanup instead of replacing it with generic `request_aborted`.
