@@ -1,5 +1,9 @@
 ## Latest backend semantic-admission follow-up — 2026-10-22 (VALIDATION PENDING)
 
+The real request `در مورد ماشین جدید تسلا به من توضیح بده` passed Desktop semantic-frame validation but backend admission rejected it as ambiguous/below confidence. The client log does not identify which backend classifier pass abstained. Both the isolated first-stage classifier and full semantic-graph prompt now explicitly classify this direct informational request as QUESTION, clarify that model/year uncertainty is factual rather than intent ambiguity, and prohibit inferring an application operation. Regression assertions cover both prompt paths. Local pytest and real macOS Stage A → Stage B E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## Latest backend semantic-admission follow-up — 2026-10-22 (VALIDATION PENDING)
+
 A real Desktop request for an explanation of the new Tesla car passed semantic-frame acceptance but was rejected by backend admission as ambiguous/below confidence. The supplied client log does not reveal the backend classifier result per pass. The first-stage prompt now names the exact Persian request and explains that uncertainty about the specific current model/year belongs in the answer and does not make the request type ambiguous; a focused prompt regression was added. Local pytest and real macOS Stage A → Stage B E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-10-22 — Provider Network/SSE correlation hardening (VALIDATION PENDING)
