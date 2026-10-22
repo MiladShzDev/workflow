@@ -1,3 +1,11 @@
+## 2026-10-22 — Tesla information-request classification prompt correction (VALIDATION PENDING)
+
+The user-provided request `در مورد ماشین جدید تسلا به من توضیح بده` reached semantic-frame acceptance in Flutter but the backend task ended with `Natural-language intent is ambiguous or below the admission confidence threshold.` This proves the request was rejected after transport/frame acceptance, but the supplied client log does not show the backend's individual classifier labels/confidences and therefore does not identify which provider pass abstained.
+
+Updated the first-stage classification prompt with the exact Persian request and an English equivalent. The prompt now states that uncertainty about which model/year is current is factual uncertainty, not request-type ambiguity. Added a prompt regression test asserting QUESTION classification guidance and the no-operation boundary.
+
+Validation status: **PENDING**. No local pytest command or live macOS E2E was run by the assistant. Run `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` from `backend/`, then repeat the exact request through the real Desktop → Provider → Backend path and verify the task reaches completed with a non-empty response. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Response-only terminal rejection diagnostics (LOCAL VALIDATION PENDING)
 
 Latest macOS E2E log proves that semantic-admission payloads are captured and accepted by the Desktop Bridge, but the final task boundary still reports `status=failed` and a null result. The supplied log does not include the backend's terminal reason, so it cannot establish whether failure is caused by response-envelope validation or an earlier semantic/execution branch.
