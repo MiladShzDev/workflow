@@ -1,3 +1,11 @@
+## 2026-10-22 — Regression test for completed SSE without semantic payload
+
+- Added a Desktop bridge test for the incident's observed metadata-only SSE shape. It verifies that terminal status and assistant metadata do not become a semantic classification payload.
+- Commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`.
+- This is regression coverage and diagnostic hardening, not a verified runtime fix. Flutter tests and analyzer remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Tesla explanation regression validated end-to-end
 
 - Developer ran focused backend tests: `47 passed, 3 subtests passed in 0.34s`.
