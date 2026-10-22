@@ -59,13 +59,6 @@ async def create_task(
         if conversation_store.get(conversation_id) is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
-    request_id = str(uuid.uuid4())
-    if conversation_id is not None:
-        try:
-            conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
-        except ValueError as exc:
-            return {"success": False, "status": "invalid_request", "message": str(exc)}
-
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
 
@@ -101,6 +94,13 @@ async def create_task(
             "status": "invalid_request",
             "message": "provider_name and provider_names cannot be used together",
         }
+
+    request_id = str(uuid.uuid4())
+    if conversation_id is not None:
+        try:
+            conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
+        except ValueError as exc:
+            return {"success": False, "status": "invalid_request", "message": str(exc)}
 
     return await runner.run(
         task,
