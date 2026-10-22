@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/myagent_tokens.dart';
 import 'provider_panel.dart';
 import 'task_execution_viewer.dart';
 import 'task_history_viewer.dart';
@@ -64,8 +65,22 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
     setState(() => providersOpen = false);
   }
 
+  Widget _utilityButton({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) => Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          visualDensity: VisualDensity.compact,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Stack(
       children: [
         widget.child,
@@ -74,34 +89,74 @@ class _AgentShellNavigationState extends State<AgentShellNavigation> {
           top: 12,
           child: Material(
             color: Colors.transparent,
-            child: Row(children: [
-              Tooltip(
-                message: 'Projects',
-                child: IconButton.filledTonal(
-                  key: const ValueKey<String>('projects-button'),
-                  onPressed: projectsOpen ? null : openProjects,
-                  icon: const Icon(Icons.folder_special_outlined),
-                ),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: MyAgentTokens.surface.withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: MyAgentTokens.borderStrong),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Tooltip(
-                message: 'Providers',
-                child: IconButton.filledTonal(
-                  key: const ValueKey<String>('providers-button'),
-                  onPressed: providersOpen ? null : openProviders,
-                  icon: const Icon(Icons.smart_toy_outlined),
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.chat_bubble_outline_rounded, size: 17, color: colors.primary),
+                        const SizedBox(width: 7),
+                        Text(
+                          'Chat',
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: colors.onSurface),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Tooltip(
+                    message: 'Projects',
+                    child: TextButton.icon(
+                      key: const ValueKey<String>('projects-button'),
+                      onPressed: projectsOpen ? null : openProjects,
+                      icon: const Icon(Icons.folder-kanban_outlined, size: 18),
+                      label: const Text('Projects'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.onSurface,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 24,
+                    margin: const EdgeInsets.symmetric(horizontal: 5),
+                    color: MyAgentTokens.border,
+                  ),
+                  _utilityButton(
+                    tooltip: 'Providers',
+                    icon: Icons.tune_rounded,
+                    onPressed: providersOpen ? null : openProviders,
+                  ),
+                  _utilityButton(
+                    tooltip: 'Task history',
+                    icon: Icons.history_rounded,
+                    onPressed: historyOpen ? null : openTaskHistory,
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Tooltip(
-                message: 'Task history',
-                child: IconButton.filledTonal(
-                  key: const ValueKey<String>('task-history-button'),
-                  onPressed: historyOpen ? null : openTaskHistory,
-                  icon: const Icon(Icons.history_rounded),
-                ),
-              ),
-            ]),
+            ),
           ),
         ),
       ],
