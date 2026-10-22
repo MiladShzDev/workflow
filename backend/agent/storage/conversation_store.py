@@ -168,6 +168,27 @@ class ConversationStore:
                 ):
                     return record["conversation_id"]
         return None
+    def set_request_message_status(self, request_id: str, role: str, status: str) -> bool:
+        """Update status of a correlated message without creating another turn."""
+        request_id = _clean_text(request_id, "request_id", 256)
+        if role not in _ROLES:
+            raise ValueError("role must be user, assistant, or system")
+        if status not in {"pending", "complete", "failed", "cancelled", "partial"}:
+            raise ValueError("invalid message status")
+        with self._lock:
+            for path in self.base_path.glob("*.json"):
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_record(record, path.stem)
+                except (OSError, json.JSONDecodeError, ValueError, TypeError):
+                    continue
+                for message in record["messages"]:
+                    if message.get("request_id") == request_id and message.get("role") == role:
+                        message["status"] = status
+                        record["updated_at"] = _now()
+                        self._write(record)
+                        return True
+        return False
     def context(self, conversation_id: str, *, max_chars: int = _DEFAULT_CONTEXT_CHARS) -> dict[str, Any] | None:
         if not 1 <= max_chars <= _MAX_CONTEXT_CHARS:
             raise ValueError(f"max_chars must be 1..{_MAX_CONTEXT_CHARS}")
