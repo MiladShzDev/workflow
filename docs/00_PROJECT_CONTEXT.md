@@ -1,3 +1,7 @@
+## Latest backend semantic-admission correction — 2026-10-22 (VALIDATION PENDING)
+
+Added a bounded recovery for explicit Persian explanation wording after provider classification and the full semantic pass both remain ambiguous. The recovery is response-only (`QUESTION`, empty operations), and does not apply to requests that also contain an explicit application operation. The exact Tesla request and negative mixed-operation cases have regression tests. Implementation commits: `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, `edd5ee62193e760595bbde965596dbf77191d970`; test commit: `59c73627d991caefd66b072dba7d5044fa12359f`. No post-change local test or live macOS E2E result is available. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
 ## Latest backend semantic-admission follow-up — 2026-10-22 (VALIDATION PENDING)
 
 The real request `در مورد ماشین جدید تسلا به من توضیح بده` passed Desktop semantic-frame validation but backend admission rejected it as ambiguous/below confidence. The client log does not identify which backend classifier pass abstained. Both the isolated first-stage classifier and full semantic-graph prompt now explicitly classify this direct informational request as QUESTION, clarify that model/year uncertainty is factual rather than intent ambiguity, and prohibit inferring an application operation. Regression assertions cover both prompt paths. Local pytest and real macOS Stage A → Stage B E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
