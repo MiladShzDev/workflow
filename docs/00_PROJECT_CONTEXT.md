@@ -1,3 +1,9 @@
+## Desktop Conversation surface — 2026-10-22 (VALIDATION PENDING)
+
+The main Chat pane now renders persisted user/assistant turns with empty/loading/error-retry states. History selection loads into Chat; task completion refreshes only the originating conversation when still selected. Focused widget tests are added but not run locally. Formatting, analyzer, full Flutter tests and visual acceptance remain pending. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Latest Desktop UI inventory — 2026-10-22 (AUDIT ONLY)
 
 A source-based inventory of `desktop/lib/screens`, `main.dart`, `TaskService`, theme/tokens and architecture contracts identified a concrete gap: Chat history loads in a modal and updates `activeConversationId`, but the main Chat surface does not render the selected transcript or terminal assistant responses as message turns. The inventory also does not establish a dedicated Native Model Manager, Settings route, or full real-time system resource monitor. The next bounded UI slice is a first-class active Conversation surface with loading/error/empty states and focused widget tests; this must preserve Provider/Task/Project execution authority and leave WebView/Bridge unchanged. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`, commit `ccad582a15a62e633cde4d6714259a6a7e8929d2`. No implementation or validation is claimed by this audit. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED.
