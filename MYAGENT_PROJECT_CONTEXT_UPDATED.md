@@ -1,3 +1,9 @@
+## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED / VALIDATION PENDING)
+
+Primary Chat now uses a narrow icon rail for New chat, Chat history, Projects and Settings. Workspace browsing and recent tasks were removed from the Chat sidebar; the WorkspaceExplorer pane and “Run task” label are gone from Chat. Provider configuration is routed through Settings, Task History is linked from Projects, and WorkspaceExplorer is placed in project details. Dark teal/cyan styling and chat-first greeting were updated toward the supplied reference. Automated validation and visual acceptance have not yet been run after this change. Project-specific workspace path scoping must be checked because the explorer currently opens the configured workspace root. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Conversation visual acceptance checklist + bridge lint follow-up (VALIDATION PENDING)
 
 Added `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` and changed two diagnostic string-concatenation expressions in `desktop/lib/services/webview_bridge_service.dart` to interpolation. These are unvalidated source edits: formatter, analyzer, focused/full tests and human visual acceptance still need a local run. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
