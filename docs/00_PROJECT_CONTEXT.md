@@ -1662,3 +1662,11 @@ The latest user trace showed composer text length matched the requested prompt a
 ## 2026-10-21 — Framed semantic fixture correction (LOCAL RETEST REQUIRED)
 
 The user's focused test run failed only in `accepts framed semantic JSON while preserving request markers` (70 passed, 1 failed). Source inspection showed the test fixture used literal backslash-`n` delimiters, not actual line breaks. Corrected both framed semantic fixtures in commit `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. The fix changes the test fixture, not validator behavior; formatting, focused Flutter tests, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+### Latest update — 2026-10-22
+
+- User-reported focused backend tests on commit `894273c8b35c5a9c019430bbc0f28e6c42cf1323`: 42 passed, 3 failed, and 3 subtests passed. Failures exposed prompt/test contract mismatches.
+- On `main`, clarified that first-stage CHAT/QUESTION classifications require an empty operations array unless a concrete operation is explicitly requested; updated the related assertions to match the intended prompt contract.
+- Follow-up commits: `4960c5114b72614d6f7be4b702008ec58019c0ef` and `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
+- Validation is pending a fresh local run. Do not claim the Tesla E2E is fixed; Phase 25.7 remains OPEN / NOT ACCEPTED.
