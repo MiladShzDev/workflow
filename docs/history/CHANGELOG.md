@@ -2651,3 +2651,12 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Updated the first-stage classifier prompt to explicitly require an empty `operations` array for CHAT/QUESTION unless a concrete operation is separately requested. Adjusted the case-insensitive assertion and changed the semantic-graph test to assert the explicit classification rule rather than the illustrative JSON schema.
 - Commits: prompt `4960c5114b72614d6f7be4b702008ec58019c0ef`; tests `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
 - These edits have **not** been locally tested by the assistant. Re-run the same focused pytest command on latest `main`; only proceed to live Tesla-question E2E if it passes. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Responsive app-shell navigation UX (VALIDATION PENDING)
+
+- Compact windows use icon-only navigation controls with tooltips; full-width windows retain labeled controls.
+- Shared route-open guard prevents overlapping Projects, Providers and Task History navigation.
+- Added a widget regression for narrow-window presentation.
+- Commits: implementation `ef85794bfa880803de80b80e6f7666feda238369`; test `03ee822f750683c0ed8224058f4737697e37e309`.
+- Local Flutter format/test/analyzer and visual validation remain pending. No runtime Provider or backend behavior changed.
