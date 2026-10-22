@@ -2718,7 +2718,7 @@ class WebViewBridgeService {
                       (decoded['latest_sse_complete'] == true ||
                           isChatGPTSseTerminal(latestSse))
                   : decoded['semantic_sse_complete'] == true ||
-                      isChatGPTSseTerminal(sse as String));
+                      isChatGPTSseTerminal(sse));
           final latestSseComplete =
               latestSse is String &&
               latestSse.trim().isNotEmpty &&
