@@ -1,6 +1,8 @@
-## 2026-10-22 — First-class Desktop Conversation surface (IMPLEMENTED / VALIDATION PENDING)
+## 2026-10-22 — First-class Desktop Conversation surface (TESTS PASS / VISUAL ACCEPTANCE PENDING)
 
-Added `ConversationTimeline` to render persisted user/assistant turns and empty/loading/error-retry states in the main Chat pane. History selection now loads the transcript into Chat instead of a modal. Terminal refresh is scoped to the submitted conversation and only applied if it remains active; New Chat clears transcript state after successful server creation. Widget tests added for core timeline states. Implementation commits: `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`, `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`, `992045b6b643f45752fa22bedb1fff7f2d1eaec3`; test commit `45dc529752ce71086319a32f4076521bc21afb36`. Flutter formatting, tests, analyzer and visual acceptance have not been run locally. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+Added `ConversationTimeline` to render persisted user/assistant turns and empty/loading/error-retry states in the main Chat pane. History selection now loads the transcript into Chat instead of a modal. Terminal refresh is scoped to the submitted conversation and only applied if it remains active; New Chat clears transcript state after successful server creation. Implementation commits: `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`, `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`, `992045b6b643f45752fa22bedb1fff7f2d1eaec3`; test commit `45dc529752ce71086319a32f4076521bc21afb36`.
+
+Developer-supplied local macOS evidence: `flutter test test/widgets/conversation_timeline_test.dart` PASS (3 tests); `flutter test test/screens/agent_shell_navigation_test.dart` PASS (7 tests); `flutter test` PASS (376 tests). `flutter analyze` completed with 111 lint/info findings including one warning, so analyzer/style cleanup remains pending. No `dart format` output or visual desktop acceptance was supplied. Provider E2E remains deferred until Provider is properly implemented. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
