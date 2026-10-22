@@ -141,6 +141,20 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("No application operation is implied", prompt)
         self.assertIn("confidence of at least 0.80", prompt)
 
+    def test_classification_prompt_treats_formatted_recipe_with_image_as_chat_only(self):
+        request = "طرز تهیه کیک شکلاتی را به فارسی، با عنوان، فهرست مواد لازم، مراحل شماره‌گذاری‌شده و تصویر ارائه کن."
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            request,
+            request_id="recipe-image-chat",
+        )
+
+        self.assertIn(request, prompt)
+        self.assertIn("recipes, instructions, formatted answers, creative text, and an image/illustration", prompt)
+        self.assertIn("Merely asking for content, a recipe, formatting, or an image in the chat is not TASK", prompt)
+        self.assertIn('"operations": []', prompt)
+        self.assertIn("The classifier must not perform the requested work", prompt)
+        self.assertIn("Do not answer the user", prompt)
+
     def test_marked_semantic_response_rejects_missing_or_non_terminal_markers(self):
         request_id = "request-alpha"
         begin, end = ExistingProviderLanguageInterpreter._response_markers(request_id)
