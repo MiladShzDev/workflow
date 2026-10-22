@@ -1,3 +1,12 @@
+## 2026-10-22 — Conversation memory integration batch (VALIDATION PENDING)
+
+- Added request-ID lookup and message-status finalization to the JSON conversation store.
+- Task submission now correlates a conversation ID and request ID, records the user turn, and persists one terminal assistant turn from terminal status/cancellation handling.
+- Bounded transcript context is injected only after definitive CHAT/QUESTION classification; TASK/PROJECT remain isolated.
+- Desktop New Chat, recent conversation listing, transcript opening, and active conversation submission are wired to `/api/v1/conversations`.
+- Added a store regression test for request-ID idempotency.
+- Validation not run: local repository clone failed because `github.com` DNS resolution was unavailable; no Python/Flutter test pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 
 ## 2026-10-22 — Durable conversation memory foundation (INTEGRATION PENDING)
 
