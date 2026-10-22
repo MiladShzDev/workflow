@@ -78,6 +78,46 @@ class TaskService {
     _client = http.Client();
   }
 
+  static Future<List<Map<String, dynamic>>> getConversations({int limit = 50}) async {
+    try {
+      final response = await _client.get(Uri.parse('$baseUrl/api/v1/conversations?limit=$limit')).timeout(requestTimeout);
+      if (response.statusCode != 200) return const <Map<String, dynamic>>[];
+      final decoded = jsonDecode(response.body);
+      final raw = decoded is Map<String, dynamic> ? decoded['conversations'] : null;
+      if (decoded is! Map<String, dynamic> || decoded['success'] != true || raw is! List) return const <Map<String, dynamic>>[];
+      return raw.whereType<Map<String, dynamic>>().toList(growable: false);
+    } catch (error) {
+      debugPrint('CONVERSATION LIST ERROR: ${error.runtimeType}');
+      return const <Map<String, dynamic>>[];
+    }
+  }
+
+  static Future<Map<String, dynamic>?> createConversation() async {
+    try {
+      final response = await _client.post(Uri.parse('$baseUrl/api/v1/conversations'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'title': 'New Chat'})).timeout(requestTimeout);
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> || decoded['success'] != true || decoded['conversation'] is! Map<String, dynamic>) return null;
+      return decoded['conversation'] as Map<String, dynamic>;
+    } catch (error) {
+      debugPrint('CONVERSATION CREATE ERROR: ${error.runtimeType}');
+      return null;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> getConversation(String conversationId) async {
+    if (conversationId.trim().isEmpty) return null;
+    try {
+      final response = await _client.get(Uri.parse('$baseUrl/api/v1/conversations/$conversationId')).timeout(requestTimeout);
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> || decoded['success'] != true || decoded['conversation'] is! Map<String, dynamic>) return null;
+      return decoded['conversation'] as Map<String, dynamic>;
+    } catch (error) {
+      debugPrint('CONVERSATION OPEN ERROR: ${error.runtimeType}');
+      return null;
+    }
+  }
   static Future<Map<String, dynamic>?> createTask(
     String task, {
     List<String>? providerNames,
@@ -114,6 +154,7 @@ class TaskService {
   static Future<Map<String, dynamic>?> queueTask(
     String task, {
     List<String>? providerNames,
+    String? conversationId,
   }) async {
     if (task.trim().isEmpty) {
       debugPrint('TASK QUEUE ERROR: task must be a non-empty string');
@@ -133,6 +174,7 @@ class TaskService {
 
     try {
       final payload = <String, dynamic>{'task': task};
+      if (conversationId != null && conversationId.trim().isNotEmpty) payload['conversation_id'] = conversationId;
       if (providerNames != null) {
         payload['provider_names'] = providerNames;
       }
