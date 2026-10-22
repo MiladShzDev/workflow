@@ -222,7 +222,7 @@ class WebViewBridgeService {
       );
       return false;
     } catch (error) {
-      debugPrint('BRIDGE FRESH_CHAT_RESET_ERROR type=' + error.runtimeType.toString());
+      debugPrint('BRIDGE FRESH_CHAT_RESET_ERROR type=${error.runtimeType}');
       return false;
     }
   }
@@ -2012,12 +2012,12 @@ class WebViewBridgeService {
       // Metadata-only diagnostics: never log provider content or user prompts.
       debugPrint(
         'CHATGPT SEMANTIC VALIDATION REJECT '
-        'reason=' + rejectionReason +
-        ' chars=' + candidate.length.toString() +
-        ' begin_marker=' + hasBeginMarker.toString() +
-        ' end_marker=' + hasEndMarker.toString() +
-        ' frame_matched=' + (begin != null && end != null).toString() +
-        ' json_chars=' + jsonCandidate.length.toString(),
+        'reason=$rejectionReason '
+        'chars=${candidate.length} '
+        'begin_marker=$hasBeginMarker '
+        'end_marker=$hasEndMarker '
+        'frame_matched=${begin != null && end != null} '
+        'json_chars=${jsonCandidate.length}',
       );
       return false;
     }
