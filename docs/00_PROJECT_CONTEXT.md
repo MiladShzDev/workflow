@@ -1,3 +1,9 @@
+## Latest Desktop UI inventory — 2026-10-22 (AUDIT ONLY)
+
+A source-based inventory of `desktop/lib/screens`, `main.dart`, `TaskService`, theme/tokens and architecture contracts identified a concrete gap: Chat history loads in a modal and updates `activeConversationId`, but the main Chat surface does not render the selected transcript or terminal assistant responses as message turns. The inventory also does not establish a dedicated Native Model Manager, Settings route, or full real-time system resource monitor. The next bounded UI slice is a first-class active Conversation surface with loading/error/empty states and focused widget tests; this must preserve Provider/Task/Project execution authority and leave WebView/Bridge unchanged. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`, commit `ccad582a15a62e633cde4d6714259a6a7e8929d2`. No implementation or validation is claimed by this audit. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED.
+
+---
+
 ## Latest Conversation Memory correction — terminal response envelope (2026-10-22, VALIDATION PENDING)
 
 Source review found the TaskRunner status response exposes the stored terminal result as `data`, while transcript persistence previously read only `response`. The persistence extractor now supports both shapes, and the task API rejects malformed/missing Conversation IDs before dispatch. Five focused regression tests cover these boundaries. Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`, tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`, `cfd7da490803e0c18a54c24834b2502bfb643c4d`; Conversation ID guard `60f8ae59238a0486586374fd9ce34ad6a044c20e`. Local tests are not run; Conversation Memory is implemented in source but not validated end-to-end. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
