@@ -56,6 +56,14 @@ class WebViewBridgeService {
     return _activeRequests.contains(requestId);
   }
 
+  @visibleForTesting
+  static bool shouldRejectDuplicateActiveRequest(
+    String requestId,
+    Iterable<String> activeRequestIds,
+  ) {
+    return requestId.trim().isNotEmpty && activeRequestIds.contains(requestId);
+  }
+
   static bool cancel(String requestId) {
     if (requestId.trim().isEmpty) return false;
     if (_activeRequests.contains(requestId)) {
@@ -237,6 +245,10 @@ class WebViewBridgeService {
     // activation, and all awaits, so cancelled work cannot be submitted.
     if (_pendingCancellationRequests.remove(requestId) || _isCancelled(requestId)) {
       return _failure(provider, requestId, 'cancelled');
+    }
+
+    if (shouldRejectDuplicateActiveRequest(requestId, _activeRequests)) {
+      return _failure(provider, requestId, 'request_already_active');
     }
 
     final controller = _controllers[provider];
