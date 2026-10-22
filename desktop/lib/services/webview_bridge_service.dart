@@ -1001,9 +1001,11 @@ class WebViewBridgeService {
     } finally {
       if (!lifecycle.isTerminal) {
         final cancelled = _isCancelled(requestId);
+        final reason = failureReason ?? (cancelled ? 'cancelled' : 'request_aborted');
         final terminalEvent = lifecycle.fail(
-          failureReason ?? (cancelled ? 'cancelled' : 'request_aborted'),
-          cancelled: cancelled,
+          reason,
+          timedOut: reason.contains('timeout'),
+          cancelled: cancelled || reason == 'cancelled',
         );
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
       }
