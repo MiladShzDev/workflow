@@ -11,8 +11,8 @@ abstract final class MyAgentTokens {
   static const surfaceRaised = Color(0xFF202023);
   static const border = Color(0xFF2A2A2E);
   static const borderStrong = Color(0xFF3A3A40);
-  static const primary = Color(0xFFB9A0FF);
-  static const onPrimary = Color(0xFF17121F);
+  static const primary = Color(0xFF159ED0);
+  static const onPrimary = Color(0xFF06151B);
 
   static const textPrimary = Color(0xFFF4F1F7);
   static const textSecondary = Color(0xFFB8B3BF);
