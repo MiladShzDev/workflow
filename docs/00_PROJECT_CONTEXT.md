@@ -1696,3 +1696,8 @@ The user's focused test run failed only in `accepts framed semantic JSON while p
 - On `main`, clarified that first-stage CHAT/QUESTION classifications require an empty operations array unless a concrete operation is explicitly requested; updated the related assertions to match the intended prompt contract.
 - Follow-up commits: `4960c5114b72614d6f7be4b702008ec58019c0ef` and `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
 - Validation is pending a fresh local run. Do not claim the Tesla E2E is fixed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## Latest Desktop UI/UX change — responsive shell navigation (2026-10-22, VALIDATION PENDING)
+
+The app-shell navigation now reduces to icon-only controls on narrow windows and prevents overlapping navigation pushes among Projects, Providers, and Task History. A focused narrow-window widget regression was added. Implementation: `ef85794bfa880803de80b80e6f7666feda238369`; test: `03ee822f750683c0ed8224058f4737697e37e309`. Flutter formatting, focused tests, analyzer and visual desktop validation have not yet been run. This is presentation/navigation-only and does not change provider integration or backend contracts.
