@@ -23,7 +23,9 @@ Records are stored in data/conversations/{conversation_id}.json. Writes use a te
 
 ## Terminal persistence and validation gate
 
-The task endpoint accepts an optional `conversation_id`, allocates one `request_id` for the user turn and Runner request, and stores the user message as `pending`. `TaskRunner` only assembles bounded transcript context after the resolved intent is explicitly `CHAT` or `QUESTION`; TASK/PROJECT retain their original execution path. Desktop creates a new Conversation, passes its ID with submissions, and can list/open saved transcripts.
+The task endpoint accepts an optional `conversation_id`, allocates one `request_id` for the user turn and Runner request, and stores the user message as `pending`.
+Task submissions with a supplied Conversation ID validate the ID format and existence before dispatch. A malformed ID returns `invalid_request`; a missing Conversation returns `not_found`. The user-message append result is also checked so a Conversation deleted between lookup and append is not dispatched as if transcript correlation succeeded.
+ `TaskRunner` only assembles bounded transcript context after the resolved intent is explicitly `CHAT` or `QUESTION`; TASK/PROJECT retain their original execution path. Desktop creates a new Conversation, passes its ID with submissions, and can list/open saved transcripts.
 
 Terminal transcript persistence is currently triggered by task status polling and cancellation handling. It uses request-ID/role idempotency in `ConversationStore`. Source review identified and corrected an envelope mismatch: `TaskRunner.get_status()` exposes the stored response under `data`, while the persistence helper previously read only `response`; it now accepts both shapes. This correction has a focused regression test, but the test has not been run locally. Exactly-once behavior under concurrent processes, process restart, storage errors, and all terminal lifecycle branches still requires validation.
 
