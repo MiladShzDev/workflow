@@ -1,5 +1,6 @@
 from copy import deepcopy
 from datetime import datetime, timezone
+import logging
 from typing import Any
 
 from agent.core.request_metrics import request_metrics
@@ -7,6 +8,8 @@ from agent.storage.request_store import RequestStore
 
 
 class RequestStateManager:
+
+    _logger = logging.getLogger(__name__)
 
     TERMINAL_STATUSES = frozenset({
         "completed",
@@ -128,21 +131,45 @@ class RequestStateManager:
                     target_status = "failed"
             elif execution_status == "response_completed":
                 response_payload = response.get("response")
-                valid_response_only = (
-                    success is True
-                    and isinstance(response_payload, dict)
-                    and response_payload.get("success") is True
-                    and isinstance(response_payload.get("result"), str)
-                    and bool(response_payload["result"].strip())
-                    and response_payload.get("actions") == []
-                    and response_payload.get("interaction_kind") in {"chat", "question"}
-                )
-                if valid_response_only:
+                rejection_code = self._response_completed_rejection_code(response)
+                if rejection_code is None:
                     # CHAT/QUESTION returns ordinary text and must not enter the
                     # Action execution contract. Normalize only the outer request
                     # lifecycle status; preserve the provider response payload.
                     target_status = "completed"
                 else:
+                    result_value = (
+                        response_payload.get("result")
+                        if isinstance(response_payload, dict)
+                        else None
+                    )
+                    self._logger.error(
+                        "REQUEST_RESPONSE_CONTRACT_REJECTED request_id=%s code=%s "
+                        "outer_success=%s response_type=%s inner_success=%s "
+                        "result_type=%s result_chars=%s actions_type=%s "
+                        "interaction_kind=%s",
+                        request_id,
+                        rejection_code,
+                        success is True,
+                        type(response_payload).__name__,
+                        (
+                            response_payload.get("success") is True
+                            if isinstance(response_payload, dict)
+                            else False
+                        ),
+                        type(result_value).__name__,
+                        len(result_value) if isinstance(result_value, str) else 0,
+                        (
+                            type(response_payload.get("actions")).__name__
+                            if isinstance(response_payload, dict)
+                            else "missing"
+                        ),
+                        (
+                            response_payload.get("interaction_kind")
+                            if isinstance(response_payload, dict)
+                            else None
+                        ),
+                    )
                     response = self._invalid_execution_response(response)
                     target_status = "failed"
             elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
@@ -184,6 +211,27 @@ class RequestStateManager:
             target_status,
         )
         return True
+
+    @staticmethod
+    def _response_completed_rejection_code(response: dict[str, Any]) -> str | None:
+        """Return a non-sensitive reason code for invalid CHAT/QUESTION envelopes."""
+        if response.get("success") is not True:
+            return "outer_success_not_true"
+        payload = response.get("response")
+        if not isinstance(payload, dict):
+            return "response_payload_not_object"
+        if payload.get("success") is not True:
+            return "inner_success_not_true"
+        result = payload.get("result")
+        if not isinstance(result, str):
+            return "result_not_string"
+        if not result.strip():
+            return "result_empty"
+        if payload.get("actions") != []:
+            return "actions_not_empty_list"
+        if payload.get("interaction_kind") not in {"chat", "question"}:
+            return "interaction_kind_invalid"
+        return None
 
     @staticmethod
     def _invalid_execution_response(response):
