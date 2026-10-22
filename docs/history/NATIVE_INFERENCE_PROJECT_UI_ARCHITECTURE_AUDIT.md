@@ -107,3 +107,13 @@ Implement a first-class active Conversation surface before starting Native Infer
 - Add focused widget tests for transcript loading, New Chat isolation, failed/missing transcript handling, long messages and narrow window constraints. Run formatter, focused tests, analyzer and full tests in the developer environment; perform visual acceptance before marking the slice complete.
 
 **Safety boundaries:** this slice is presentation and conversation-state integration only. It must not change Provider classification, TaskRunner/ProjectExecutionLoop authority, Workspace mutation, API contracts without a separate contract change, or WebView/Bridge behavior. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED.
+
+## Conversation surface implementation — 2026-10-22 (VALIDATION PENDING)
+
+- Added `ConversationTimeline` for persisted user/assistant turns, plus empty, loading, error/retry states and selectable message text.
+- History selection now loads the transcript into the main Chat pane instead of a modal.
+- After task completion, refreshes the persisted transcript for the submitted conversation only when that conversation remains active, avoiding cross-chat result display.
+- New Chat clears visible transcript state only after the server successfully creates the new conversation.
+- Added focused widget tests for empty state, user/assistant turns, and loading/error retry states.
+- Commits: main integration `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`; selection isolation `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`; widget `992045b6b643f45752fa22bedb1fff7f2d1eaec3`; tests `45dc529752ce71086319a32f4076521bc21afb36`.
+- Validation pending: Flutter format, focused widget tests, full Flutter tests, analyzer, and visual acceptance have not been run in the developer environment. Provider E2E remains deferred; Phase 25.7 remains OPEN / NOT ACCEPTED.
