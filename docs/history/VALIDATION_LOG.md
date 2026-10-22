@@ -1,3 +1,13 @@
+## 2026-10-22 — Scope Provider Network/SSE capture to the active bridge request (NOT VALIDATED)
+
+Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4` adds per-provider session serialization and request identity to Fetch capture; `978f9b347ddaa1cc8c99e970cb856806fef8cf16` rejects mismatched request identities before parsing SSE; `7be9606613d1e1b21fe943eda74102486f687ea9` extracts a directly testable correlation predicate; `5330fd63ff4c73a7e1dd03c5230460367bef2a5c` scopes XHR semantic capture to the active request/generation. Test commit `8ab5bd841682a1a4d26abdb5163b00cb25e08a49` covers busy-provider serialization and exact/non-empty capture identity.
+
+The bridge now fails fast with `provider_session_busy` instead of allowing overlapping turns to overwrite a shared WebView capture buffer. Fetch and XHR capture snapshots carry request identity and generation guards; Dart refuses a network snapshot with an empty or mismatched `capture_request_id`. Existing stream-terminal and semantic/action validation remain unchanged. No automatic retry or arbitrary remote JavaScript was added.
+
+Validation evidence: GitHub API writes confirmed the commits, but no local Dart formatter, Flutter test, analyzer, SSE replay suite, or live macOS Flutter → Provider → Backend E2E was executed in this environment. Do not treat the added unit tests as passing. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-22 — Reject duplicate active Provider request IDs (NOT VALIDATED)
 
 Implementation commit: `d00fcaa2faa16b053325464220062d83b834d748` rejects a second `/send` using an already-active `request_id` before controller submission, preventing concurrent lifecycles from sharing the active-request registry entry. Regression test commit: `0d35165334fbc27ccf8fcc1aad320235a1c6f47b` covers the duplicate-ID predicate.
