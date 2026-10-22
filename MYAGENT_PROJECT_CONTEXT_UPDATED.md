@@ -1,3 +1,9 @@
+## 2026-10-22 — Provider Network/SSE correlation hardening (VALIDATION PENDING)
+
+Fetch and XHR capture now carry bridge request ID/capture-generation guards; mismatched snapshots are rejected and overlapping turns in one Provider WebView fail fast as `provider_session_busy`. This preserves the existing terminal and semantic/action validation boundaries without retries or remote JS. Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`; tests: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Duplicate active Provider request identity (VALIDATION PENDING)
 
 A duplicate active `/send` using the same `request_id` is rejected before Provider submission to preserve cancellation and cleanup lifecycle semantics. Commits: implementation `d00fcaa2faa16b053325464220062d83b834d748`, regression test `0d35165334fbc27ccf8fcc1aad320235a1c6f47b`. Local formatter/tests/analyzer and live macOS E2E are pending; cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
