@@ -1,3 +1,28 @@
+## ADR-054 — Request-scoped WebView Network/SSE capture
+
+**Date:** 2026-10-22  
+**Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
+
+### Decision
+Each Provider WebView session permits at most one active bridge submission. Overlapping `/send` requests fail fast with `provider_session_busy`; they are not queued or retried automatically. Network capture snapshots the bridge `request_id` and a monotonically incremented capture generation. Fetch and XHR capture paths publish only while both still match current page-side state, and Dart rejects empty or mismatched request identities before parsing captured SSE.
+
+### Context
+Fetch/XHR hooks share a page-level bounded capture buffer. Concurrent bridge turns could reset that buffer while an earlier stream was still being read, causing cross-request response attribution. The Provider UI also has one composer and cannot safely submit multiple turns concurrently.
+
+### Rationale
+Fail-fast serialization is simpler and safer than introducing an implicit queue whose cancellation/deadline semantics would need another lifecycle layer. Request ID + generation guards prevent stale asynchronous readers from publishing into a later turn. The bridge ID is not represented as a Provider-internal request ID; where Provider-internal IDs are unavailable, correlation is bounded to the controlled bridge interaction.
+
+### Consequences
+- Existing terminal detection, response extraction, semantic framing, and Action validation remain authoritative.
+- DOM remains a guarded fallback and cannot bypass semantic or execution contracts.
+- No retry occurs after uncertain submission.
+- Remote JavaScript configuration and WebView package migration remain deferred.
+
+### Validation
+Unit tests were added for provider-session serialization predicates and exact capture identity, but local formatting/tests/analyzer and live macOS E2E have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-053 — Correlated Provider response lifecycle and terminal-once semantics
 
 **Date:** 2026-10-22  
