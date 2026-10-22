@@ -430,4 +430,31 @@ void main() {
       expect(selectionCount, 0);
     },
   );
+
+  testWidgets('shell navigation uses compact labels on narrow windows', (tester) async {
+    final view = tester.view;
+    final originalPhysicalSize = view.physicalSize;
+    final originalDevicePixelRatio = view.devicePixelRatio;
+    addTearDown(() {
+      view.physicalSize = originalPhysicalSize;
+      view.devicePixelRatio = originalDevicePixelRatio;
+    });
+    view.physicalSize = const Size(360, 800);
+    view.devicePixelRatio = 1.0;
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AgentShellNavigation(
+          child: Scaffold(body: Text('Agent shell')),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey<String>('projects-button')), findsOneWidget);
+    expect(find.byIcon(Icons.folder_open_rounded), findsOneWidget);
+    expect(find.text('Projects'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
