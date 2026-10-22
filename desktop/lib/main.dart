@@ -267,7 +267,6 @@ class _AgentShellState extends State<AgentShell> {
       activeProgress = const [];
     });
     await loadTasks();
-    await refreshWorkspaceEntries();
     if (submittedConversationId != null && activeConversationId == submittedConversationId) {
       await openConversation(submittedConversationId);
     }
@@ -353,12 +352,6 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openSettings() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const ProviderPanel()),
-    );
-  }
-
-  Future<void> openProjectTaskHistory() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const TaskHistoryViewer()),
     );
   }
 
@@ -457,15 +450,15 @@ class AgentHome extends StatelessWidget {
                     children: [
                       Center(
                         child: Container(
-                          width: 56,
-                          height: 56,
+                          width: 96,
+                          height: 96,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [Color(0xFFD4C4FF), MyAgentTokens.primary],
                             ),
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(48),
                             boxShadow: [
                               BoxShadow(
                                 color: MyAgentTokens.primary.withValues(alpha: 0.18),
@@ -476,20 +469,20 @@ class AgentHome extends StatelessWidget {
                           ),
                           child: const Icon(
                             Icons.auto_awesome_rounded,
-                            size: 27,
+                            size: 46,
                             color: MyAgentTokens.onPrimary,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 28),
                       Text(
-                        selectedTask ?? 'What are we building?',
+                        selectedTask ?? 'Hi there',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Describe a question, a task, or a project. MyAgent will route it through the configured workflow.',
+                        'How can I help today?',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
