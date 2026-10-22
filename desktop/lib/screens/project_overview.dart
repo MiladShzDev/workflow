@@ -4,6 +4,7 @@ import '../design_system/myagent_tokens.dart';
 import '../models/project_presentation_model.dart';
 import '../services/project_service.dart';
 import 'task_history_viewer.dart';
+import 'workspace_explorer.dart';
 
 class ProjectOverviewScreen extends StatefulWidget {
   const ProjectOverviewScreen({super.key});
@@ -160,6 +161,14 @@ class _ProjectDetail extends StatelessWidget {
       const SizedBox(height: 16), _ExecutionSection(tasks: project.tasks, execution: project.execution),
       const SizedBox(height: 16), _VerificationSection(project: project),
       const SizedBox(height: 16), _ObservabilitySection(project: project),
+      const SizedBox(height: 16),
+      const _Section(
+        title: 'MYAGENT WORKSPACE FILES',
+        child: SizedBox(
+          height: 460,
+          child: WorkspaceExplorer(),
+        ),
+      ),
     ]));
   }
 }
