@@ -1,3 +1,12 @@
+## 2026-10-22 — Preserve actual assistant response in Conversation transcript (VALIDATION PENDING)
+
+- Corrected terminal transcript extraction to read the TaskRunner status envelope's `data` field as well as the legacy `response` field. Previously, polling could persist a generic terminal-status sentence instead of the actual assistant output.
+- Added three focused regression tests for current and legacy envelopes and absent output.
+- Commits: `16d011c111a2a77551500f6ba75b1ba9ccb475a2`, `09045ce00aa22664c1046a5e1c5032de47f2f09b`.
+- Tests not run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Conversation memory integration batch (VALIDATION PENDING)
 
 - Added request-ID lookup and message-status finalization to the JSON conversation store.
