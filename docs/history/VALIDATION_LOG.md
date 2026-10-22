@@ -1,3 +1,12 @@
+## 2026-10-22 — Workspace file race test follows Chat-first UI boundary (VALIDATION PENDING)
+
+- Reworked `test/screens/agent_shell_workspace_file_race_test.dart` to mount `WorkspaceExplorer` directly rather than injecting the removed `initialWorkspaceEntries` argument into `AgentShell`.
+- The controlled HTTP client now supplies `alpha.txt` and `beta.txt` through the workspace scan endpoint, preserving the regression assertion that a late response for the earlier selection cannot replace the newer file content.
+- This is a source/test adjustment only. `flutter analyze`, the focused test, formatting, and the full suite have **not** been run in this environment. Developer must run them locally before this change is considered validated.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; visual acceptance remains pending.
+
+---
+
 ## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 - Replaced the primary desktop sidebar content with a narrow icon rail: New chat, Chat history, Projects, Settings. Removed the Workspace root/tree and recent task list from the sidebar.

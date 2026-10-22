@@ -4,8 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:desktop/main.dart' show AgentShell;
-import 'package:desktop/services/task_service.dart';
+import 'package:desktop/screens/workspace_explorer.dart';
 import 'package:desktop/services/workspace_service.dart';
 
 class _ControlledWorkspaceClient extends http.BaseClient {
@@ -13,28 +12,18 @@ class _ControlledWorkspaceClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    if (request.method == 'GET' && request.url.path == '/api/v1/task') {
-      return _streamed(
-        request,
-        http.Response(
-          jsonEncode(<String, dynamic>{
-            'success': true,
-            'tasks': <dynamic>[],
-            'count': 0,
-            'offset': 0,
-            'limit': 10,
-          }),
-          200,
-        ),
-      );
-    }
-
     if (request.method == 'GET' &&
         request.url.path == '/api/v1/workspace/scan') {
       return _streamed(
         request,
         http.Response(
-          jsonEncode(<String, dynamic>{'files': <dynamic>[]}),
+          jsonEncode(<String, dynamic>{
+            'files': <dynamic>[
+              {'type': 'file', 'path': 'alpha.txt'},
+              {'type': 'file', 'path': 'beta.txt'},
+            ],
+            'count': 2,
+          }),
           200,
         ),
       );
@@ -42,7 +31,8 @@ class _ControlledWorkspaceClient extends http.BaseClient {
 
     if (request.method == 'POST' &&
         request.url.path == '/api/v1/workspace/file/read') {
-      final body = jsonDecode((request as http.Request).body) as Map<String, dynamic>;
+      final body =
+          jsonDecode((request as http.Request).body) as Map<String, dynamic>;
       final path = body['path'] as String;
       final completer = Completer<http.Response>();
       readRequests[path] = completer;
@@ -98,18 +88,16 @@ void main() {
 
   setUp(() {
     client = _ControlledWorkspaceClient();
-    TaskService.setHttpClient(client);
     WorkspaceService.setHttpClient(client);
   });
 
   tearDown(() async {
     await client.closePendingReads();
-    TaskService.resetHttpClient();
     WorkspaceService.resetHttpClient();
   });
 
   testWidgets(
-    'stale sidebar workspace file response cannot replace newer selection',
+    'stale workspace file response cannot replace newer selection',
     (tester) async {
       final view = tester.view;
       final originalPhysicalSize = view.physicalSize;
@@ -123,11 +111,8 @@ void main() {
 
       await tester.pumpWidget(
         const MaterialApp(
-          home: AgentShell(
-            initialWorkspaceEntries: [
-              {'type': 'file', 'path': 'alpha.txt'},
-              {'type': 'file', 'path': 'beta.txt'},
-            ],
+          home: Scaffold(
+            body: WorkspaceExplorer(),
           ),
         ),
       );
