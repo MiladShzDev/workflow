@@ -642,35 +642,64 @@ class AgentHome extends StatelessWidget {
                             ),
                             const Divider(height: 1),
                             const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Icon(
-                                  connected ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
-                                  size: 16,
-                                  color: connected
-                                      ? MyAgentTokens.success
-                                      : MyAgentTokens.warning,
-                                ),
-                                const SizedBox(width: 7),
-                                Expanded(
-                                  child: Text(
-                                    connected ? 'Backend connected' : 'Backend unavailable',
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                ),
-                                if (taskRunning)
-                                  OutlinedButton.icon(
-                                    onPressed: onCancel,
-                                    icon: const Icon(Icons.stop_rounded, size: 17),
-                                    label: const Text('Cancel'),
-                                  )
-                                else
-                                  FilledButton.icon(
-                                    onPressed: onSend,
-                                    icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                                    label: const Text('Run task'),
-                                  ),
-                              ],
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 420;
+                                final status = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      connected
+                                          ? Icons.cloud_done_outlined
+                                          : Icons.cloud_off_outlined,
+                                      size: 16,
+                                      color: connected
+                                          ? MyAgentTokens.success
+                                          : MyAgentTokens.warning,
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Flexible(
+                                      child: Text(
+                                        connected
+                                            ? 'Backend connected'
+                                            : 'Backend unavailable',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                final action = taskRunning
+                                    ? OutlinedButton.icon(
+                                        onPressed: onCancel,
+                                        icon: const Icon(Icons.stop_rounded, size: 17),
+                                        label: const Text('Cancel'),
+                                      )
+                                    : FilledButton.icon(
+                                        onPressed: onSend,
+                                        icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                                        label: const Text('Run task'),
+                                      );
+                                if (compact) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      status,
+                                      const SizedBox(height: 8),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: action,
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(child: status),
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),
