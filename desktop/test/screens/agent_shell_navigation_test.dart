@@ -371,6 +371,7 @@ void main() {
             body: AgentSidebar(
               workspace: 'No workspace selected',
               onNewChat: () {},
+              onOpenConversations: () {},
               onOpenWorkspace: () {},
               onManageWorkspace: () {},
               workspaceEntries: const [],
@@ -406,6 +407,7 @@ void main() {
             body: AgentSidebar(
               workspace: 'No workspace selected',
               onNewChat: () {},
+              onOpenConversations: () {},
               onOpenWorkspace: () {},
               onManageWorkspace: () {},
               workspaceEntries: const [],
