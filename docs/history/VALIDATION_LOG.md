@@ -1,3 +1,13 @@
+## 2026-10-22 — Desktop navigation retest: compile fixed, two widget regressions remain
+
+- User ran `git pull --ff-only`; it fast-forwarded local `main` from `3c54a6e9` to `af8c0bb5`. Numerous local backend data files plus Flutter/macOS configuration files remain modified/untracked; do not clean or reset them.
+- `flutter test test/screens/agent_shell_navigation_test.dart`: compilation succeeded, but `stale recent-task detail cannot replace a newer selection` failed because a Row in the chat composer overflowed by 34 px at `desktop/lib/main.dart:645` under the narrow widget-test constraints. The run showed 5 passed and 1 failed.
+- Full `flutter test`: progressed to 370 tests, with two failures: the same 34 px RenderFlex overflow and `project_overview_test.dart` expecting the old `Icons.folder_special_outlined` while the navigation now uses `Icons.folder_open_rounded`. Final output: `00:08 +370 -2: Some tests failed.`
+- Follow-up fixes committed: responsive status/action layout in the chat composer (`4c05770a5b5d870611a0337c0bc20867b66aee22`) and updated project icon assertion (`69df7dbe63430c299990d1649197a4d80f1556d0`). These changes have not yet been rerun locally; formatter/analyzer and live Desktop E2E are also pending.
+- Status: FIXES APPLIED / RE-VALIDATION REQUIRED. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Conversation terminal response envelope correction (VALIDATION PENDING)
 
 - Source review found `TaskRunner.get_status()` returns the stored terminal payload under `data`, but `backend/api/task.py` read only `response` when persisting the assistant transcript. That could replace the actual assistant answer with a generic terminal-status sentence.
