@@ -1,3 +1,11 @@
+## 2026-10-22 — Fix narrow chat composer overflow and project icon regression
+
+- Made the chat composer status/action area responsive: on narrow widths the backend status and Run/Cancel action stack vertically rather than overflowing a horizontal Row.
+- Updated the project navigation widget test to expect the current `folder_open_rounded` icon.
+- Local evidence before these follow-up fixes: focused navigation tests had 5 passes and 1 failure; full Flutter suite reached 370 passes and 2 failures, both traced to the narrow-layout overflow and stale icon assertion. Re-run focused tests, the full suite, and formatting/analyzer before treating this as validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Validate Conversation ID before task dispatch (VALIDATION PENDING)
 
 - The task API now converts malformed Conversation IDs into `invalid_request`, returns `not_found` for absent Conversations, and checks the append result to avoid dispatch if the Conversation disappeared between lookup and transcript append.
