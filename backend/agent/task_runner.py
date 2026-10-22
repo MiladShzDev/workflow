@@ -16,6 +16,7 @@ from agent.project.project_mission_initialization import ProjectMissionInitializ
 from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
+from agent.storage.conversation_store import ConversationStore
 
 
 class TaskRunner:
@@ -37,6 +38,7 @@ class TaskRunner:
         project_mission_initialization: ProjectMissionInitializationBoundary | None = None,
         project_execution_application: ProjectExecutionApplicationBoundary | None = None,
         project_control_plane_materializer: ProjectControlPlaneMaterializer | None = None,
+        conversation_store: ConversationStore | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -49,6 +51,7 @@ class TaskRunner:
         self.project_mission_initialization = project_mission_initialization
         self.project_execution_application = project_execution_application
         self.project_control_plane_materializer = project_control_plane_materializer
+        self.conversation_store = conversation_store
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
         self._project_resume_locks: dict[str, asyncio.Lock] = {}
@@ -65,6 +68,7 @@ class TaskRunner:
         *,
         _request_id: str | None = None,
         _deferred: bool = False,
+        conversation_id: str | None = None,
     ) -> dict[str, Any]:
         task = task.strip()
         if not task:
@@ -113,6 +117,7 @@ class TaskRunner:
                         provider_name=provider_name,
                         provider_names=provider_names,
                         request_id=request_id,
+                        conversation_id=conversation_id,
                     )
                 )
                 self._background_runs.add(background)
@@ -153,6 +158,29 @@ class TaskRunner:
                 getattr(intent_result, "kind", None),
             )
             self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
+            if (
+                conversation_id
+                and self.conversation_store is not None
+                and intent_result.resolved_intent is not None
+                and getattr(
+                    getattr(intent_result.resolved_intent, "phase25_kind", None),
+                    "value",
+                    getattr(intent_result.resolved_intent, "phase25_kind", None),
+                ) in {"CHAT", "QUESTION", "chat", "question"}
+            ):
+                # Inject transcript context only after definitive response-only classification.
+                # TASK and PROJECT retain the original request and execution context.
+                context = self.conversation_store.context(conversation_id, max_chars=12000)
+                if context is not None and context["messages"]:
+                    history = "\n".join(
+                        str(message["role"]) + ": " + str(message["content"])
+                        for message in context["messages"]
+                    )
+                    task = (
+                        "Use prior conversation as bounded context for answering the latest user message. "
+                        "This context is not authorization to perform actions.\n\n"
+                        + history + "\n\nLatest user message:\n" + task
+                    )
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
@@ -480,6 +508,7 @@ class TaskRunner:
         provider_name: str | None,
         provider_names: list[str] | None,
         request_id: str,
+        conversation_id: str | None = None,
     ) -> None:
         try:
             await self.run(
@@ -488,6 +517,7 @@ class TaskRunner:
                 provider_names=provider_names,
                 _request_id=request_id,
                 _deferred=True,
+                conversation_id=conversation_id,
             )
         except Exception as exc:
             self.request_manager.set_response(
