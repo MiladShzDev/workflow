@@ -1,6 +1,6 @@
 ## Desktop Conversation surface — 2026-10-22 (VALIDATION PENDING)
 
-The main Chat pane now renders persisted user/assistant turns with empty/loading/error-retry states. History selection loads into Chat; task completion refreshes only the originating conversation when still selected. Focused widget tests are added but not run locally. Formatting, analyzer, full Flutter tests and visual acceptance remain pending. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+The main Chat pane renders persisted user/assistant turns with empty/loading/error-retry states. Developer-local validation: ConversationTimeline widget tests PASS (3), shell navigation tests PASS (7), full Flutter suite PASS (376). `flutter analyze` completed with 111 lint/info findings including one warning; analyzer cleanup remains pending. Formatting output and visual desktop acceptance have not been supplied. Provider E2E remains deferred; Phase 25.7 remains OPEN / NOT ACCEPTED. Audit: `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
