@@ -756,6 +756,21 @@ void main() {
     expect(lifecycle.fail('duplicate'), isNull);
   });
 
+  test('provider response lifecycle preserves cancellation as terminal outcome', () {
+    final lifecycle = ProviderResponseLifecycle(
+      requestId: 'req-cancelled',
+      provider: 'chatgpt',
+    );
+    lifecycle.startSending();
+
+    final terminal = lifecycle.fail('cancelled', cancelled: true)!;
+
+    expect(terminal.toJson()['terminal_reason'], 'cancelled');
+    expect(lifecycle.state, ProviderResponseState.cancelled);
+    expect(lifecycle.isTerminal, isTrue);
+    expect(lifecycle.fail('late_failure'), isNull);
+  });
+
   test('provider response lifecycle rejects blank correlation identity', () {
     expect(() => ProviderResponseLifecycle(requestId: ' ', provider: 'chatgpt'), throwsArgumentError);
     expect(() => ProviderResponseLifecycle(requestId: 'req', provider: ''), throwsArgumentError);
