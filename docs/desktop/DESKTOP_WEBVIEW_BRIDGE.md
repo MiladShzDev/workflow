@@ -1,3 +1,13 @@
+## Request-scoped Network/SSE capture
+
+Before a Provider interaction is submitted, the bridge increments the page-side capture generation and stores the exact bridge `request_id` in the network probe. Fetch captures snapshot both values when the request starts and only publish stream data while both still match. XHR semantic capture applies the same identity/generation checks. The Dart observer rejects any probe snapshot whose `capture_request_id` does not exactly match the active bridge request, including chunked transfer reads.
+
+Because each Provider WebView has a single composer and a single active capture buffer, `/send` is fail-fast serialized per Provider session. A second request for the same Provider while the first remains active returns `provider_session_busy`; it is not automatically retried because submission state may be uncertain. This is deliberately a bridge request identity, not a claim that Provider-internal request IDs are available from every transport.
+
+The network stream still must pass the existing completion and response/semantic validation checks. DOM MutationObserver remains a fallback and does not bypass semantic framing or Action validation. Remote JavaScript configuration is not introduced.
+
+Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`. Regression test commit: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## Duplicate request identity
 
 An active `request_id` cannot be reused for a second `/send`. The bridge returns `request_already_active` before looking up or submitting to the Provider. This prevents concurrent invocations with the same ID from sharing `_activeRequests` and makes the first request's cancellation/cleanup lifecycle deterministic. A cancellation already registered for that ID is still consumed/handled before the duplicate guard.
