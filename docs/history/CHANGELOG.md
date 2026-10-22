@@ -1,3 +1,11 @@
+## 2026-10-22 — Bounded response-only recovery for explicit Persian explanations
+
+- Added a deterministic fallback after provider classification and semantic resolution both abstain, restricted to a strong Persian explanation form such as «در مورد ماشین جدید تسلا به من توضیح بده».
+- The fallback creates only a QUESTION intent with an empty operation list; requests that append an application operation do not match the recovery pattern.
+- Added regression tests for the exact user request and negative operation-bearing variants.
+- Code commits: `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, `edd5ee62193e760595bbde965596dbf77191d970`; test commit: `59c73627d991caefd66b072dba7d5044fa12359f`.
+- Local backend tests and live macOS E2E are NOT RUN after this change. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Align both semantic admission prompts for Tesla information requests
 
 - Added the exact Persian Tesla explanation request and English equivalent to the full semantic-graph prompt as well as the isolated first-stage classifier.
