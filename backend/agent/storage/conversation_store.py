@@ -85,6 +85,11 @@ class ConversationStore:
             record = self._read(conversation_id)
             return self._public(record) if record else None
 
+    def get_transcript(self, conversation_id: str) -> dict[str, Any] | None:
+        """Return the full transcript only for explicit conversation-open requests."""
+        with self._lock:
+            return self._read(conversation_id)
+
     def rename(self, conversation_id: str, title: str) -> dict[str, Any] | None:
         title = _clean_text(title, "title", _MAX_TITLE_CHARS)
         with self._lock:
