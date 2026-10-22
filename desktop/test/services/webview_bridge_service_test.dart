@@ -47,6 +47,27 @@ void main() {
     ), isFalse);
   });
 
+  test('duplicate active request IDs are rejected without affecting other IDs', () {
+    expect(
+      WebViewBridgeService.shouldRejectDuplicateActiveRequest(
+        'request-1',
+        const {'request-1', 'request-2'},
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldRejectDuplicateActiveRequest(
+        'request-3',
+        const {'request-1', 'request-2'},
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldRejectDuplicateActiveRequest(' ', const {' '}),
+      isFalse,
+    );
+  });
+
   test('inactive cancellation rejects blank IDs and exposes a bounded capacity', () {
     expect(WebViewBridgeService.cancel('   '), isFalse);
     expect(WebViewBridgeService.maxPendingCancellationRequests, 256);
