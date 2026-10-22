@@ -1,3 +1,12 @@
+## 2026-10-22 — Desktop UI source inventory and bounded Chat UX target
+
+- Audited the actual Flutter screen directory, `main.dart`, `TaskService`, theme/tokens and the architecture contracts.
+- Confirmed that Chat history is opened in a modal and the selected transcript is not rendered as turns in the active Chat surface; terminal assistant responses are not first-class Chat turns in the main pane.
+- Recorded a bounded next slice: render the active conversation transcript, reconcile terminal messages from the persisted API transcript, and add widget coverage for loading/error/empty/New Chat isolation and narrow layouts.
+- Audit commit: `ccad582a15a62e633cde4d6714259a6a7e8929d2`. This was documentation/source inventory only; no code changed and no tests are claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED.
+
+---
+
 ## 2026-10-22 — Backend semantic prompt focused validation
 
 - User-reported local validation passed for `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`: 48 passed, 3 subtests passed in 0.33s.
