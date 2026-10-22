@@ -1,3 +1,14 @@
+## 2026-10-22 — Desktop Conversation revalidation (TESTS PASS; ANALYZER INFO REMAINS)
+
+- Developer reran `flutter analyze` after source cleanup. Result: **109 issues**, all shown as informational lints in the supplied output; no warning or error severity was shown. This is an improvement from the earlier 111 issues (which included one warning and an unnecessary-underscores info).
+- `flutter test test/widgets/conversation_timeline_test.dart`: **PASS**, 3 tests.
+- `flutter test test/screens/agent_shell_navigation_test.dart`: **PASS**, 7 tests.
+- `flutter test`: **PASS**, 376 tests.
+- The output does not include `dart format` or visual desktop acceptance. Those remain unverified. Test logs include negative-path diagnostics (e.g. mocked StateError/HTTP 400 and intentionally undisplayed malformed/internal task results); the complete test run passed, so these log lines alone are not treated as test failures.
+- Status: automated Flutter validation PASS; analyzer has 109 informational lint findings; formatter/visual acceptance pending. Phase 25.7 remains OPEN / NOT ACCEPTED. Provider E2E remains deferred until Provider is properly implemented.
+
+---
+
 ## 2026-10-22 — Desktop Conversation lint/style follow-up (VALIDATION PENDING)
 
 - Removed the reported redundant `as String` cast from `desktop/lib/services/webview_bridge_service.dart` and replaced the unused `__` separator parameter with `_` in `desktop/lib/widgets/conversation_timeline.dart`.
