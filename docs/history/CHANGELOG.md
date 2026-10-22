@@ -1,3 +1,12 @@
+## 2026-10-22 — Chat context and memory audit
+
+- Audited Desktop submission, task-history API, project context storage, provider session manager, and the bounded memory abstraction.
+- Finding: no persistent conversation-level Chat context is wired in the inspected path. Existing memory scopes are mission/task/provider; project context is durable project work state; provider session persistence is connection metadata; task history is not a turn transcript.
+- Added `docs/history/CHAT_CONTEXT_MEMORY_AUDIT.md` with source-based findings, recommended architecture boundary, and validation status.
+- Audit commit: `7a6f2ee04c50bd77a090e3e638c5755d67029598`. No tests or live E2E were run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Projects visual tokens aligned with shared desktop theme
 
 - Replaced hard-coded text contrast colors in `ProjectOverviewScreen` with semantic `MyAgentTokens` values, reducing the visual mismatch between Chat/task entry and Projects.
