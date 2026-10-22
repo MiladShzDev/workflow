@@ -1,3 +1,9 @@
+## 2026-10-22 — Conversation terminal response envelope correction (IMPLEMENTED / VALIDATION PENDING)
+
+Corrected terminal assistant transcript extraction to support the actual `TaskRunner.get_status()` envelope (`data`) as well as the legacy `response` shape. Added three focused regression tests. Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`; tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`. No local tests were run; the change is source-reviewed only. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`, and `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-10-22 — Conversation memory integration (IMPLEMENTED / VALIDATION PENDING)
 
 Connected the durable conversation store to the existing task lifecycle and Desktop Chat: optional conversation correlation on task submissions, request-ID idempotency, terminal assistant transcript persistence, bounded history injection only after CHAT/QUESTION classification, and Desktop New Chat/history/open flows. TASK/PROJECT execution remains on the canonical TaskRunner/Project boundaries; WebView and Bridge were not modified. A focused idempotency regression test was added but not run. Local validation was blocked because GitHub DNS resolution prevented a checkout; Flutter formatter/analyzer/widget tests and desktop E2E remain unrun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md`, and `docs/history/VALIDATION_LOG.md`.
