@@ -3176,3 +3176,12 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Updated the first-stage classifier prompt to explicitly require an empty `operations` array for CHAT/QUESTION unless a concrete operation is separately requested. Adjusted the case-insensitive assertion and changed the semantic-graph test to assert the explicit classification rule rather than the illustrative JSON schema.
 - Commits: prompt `4960c5114b72614d6f7be4b702008ec58019c0ef`; tests `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
 - These edits have **not** been locally tested by the assistant. Re-run the same focused pytest command on latest `main`; only proceed to live Tesla-question E2E if it passes. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Backend semantic prompt focused validation (USER-REPORTED PASS)
+
+- User ran from `backend/`: `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`.
+- Result reported: **48 passed, 3 subtests passed in 0.33s**.
+- This validates the focused semantic prompt isolation and application intent integration suites on the user's current checkout. It does not establish full backend-suite status or successful live Desktop/Provider E2E behavior.
+- Next validation: repeat the real macOS Stage A → Stage B informational-request flow and confirm response-only `QUESTION`, zero operations, terminal completion, and visible final answer.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending live E2E and remaining phase checklist.
