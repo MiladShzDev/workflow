@@ -360,76 +360,43 @@ void main() {
     },
   );
 
-  testWidgets(
-    'recent task sidebar preserves the exact request id for selection',
-    (tester) async {
-      String? selectedRequestId;
+  testWidgets('chat sidebar only exposes core icon navigation', (tester) async {
+    var newChatCount = 0;
+    var historyCount = 0;
+    var projectsCount = 0;
+    var settingsCount = 0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AgentSidebar(
-              workspace: 'No workspace selected',
-              onNewChat: () {},
-              onOpenConversations: () {},
-              onOpenWorkspace: () {},
-              onManageWorkspace: () {},
-              workspaceEntries: const [],
-              tasks: const [
-                {
-                  'id': 'request-recent-1',
-                  'task': 'Recent historical task',
-                  'status': 'completed',
-                },
-              ],
-              onSelectTask: (requestId) => selectedRequestId = requestId,
-              onOpenFile: (_) {},
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AgentSidebar(
+            onNewChat: () => newChatCount++,
+            onOpenConversations: () => historyCount++,
+            onOpenProjects: () => projectsCount++,
+            onOpenSettings: () => settingsCount++,
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.tap(find.text('Recent historical task'));
-      await tester.pump();
+    expect(find.byTooltip('New chat'), findsOneWidget);
+    expect(find.byTooltip('Chat history'), findsOneWidget);
+    expect(find.byTooltip('Projects'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.text('WORKSPACE'), findsNothing);
+    expect(find.text('Files'), findsNothing);
+    expect(find.text('Recent historical task'), findsNothing);
 
-      expect(selectedRequestId, 'request-recent-1');
-    },
-  );
+    await tester.tap(find.byTooltip('New chat'));
+    await tester.tap(find.byTooltip('Chat history'));
+    await tester.tap(find.byTooltip('Projects'));
+    await tester.tap(find.byTooltip('Settings'));
 
-  testWidgets(
-    'recent task sidebar does not invent a request id when missing',
-    (tester) async {
-      var selectionCount = 0;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AgentSidebar(
-              workspace: 'No workspace selected',
-              onNewChat: () {},
-              onOpenConversations: () {},
-              onOpenWorkspace: () {},
-              onManageWorkspace: () {},
-              workspaceEntries: const [],
-              tasks: const [
-                {
-                  'task': 'Recent task without identity',
-                  'status': 'completed',
-                },
-              ],
-              onSelectTask: (_) => selectionCount++,
-              onOpenFile: (_) {},
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Recent task without identity'));
-      await tester.pump();
-
-      expect(selectionCount, 0);
-    },
-  );
+    expect(newChatCount, 1);
+    expect(historyCount, 1);
+    expect(projectsCount, 1);
+    expect(settingsCount, 1);
+  });
 
   testWidgets('shell navigation uses compact labels on narrow windows', (tester) async {
     final view = tester.view;
