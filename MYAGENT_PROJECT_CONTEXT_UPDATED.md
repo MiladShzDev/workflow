@@ -1,3 +1,9 @@
+
+## 2026-10-22 — Conversation memory backend foundation (INTEGRATION PENDING)
+
+Added JSON-backed ConversationStore and registered FastAPI /api/v1/conversations endpoints for lifecycle, transcript messages, and bounded context assembly. Focused unit tests were authored but not run. This is not yet end-to-end Chat memory: Desktop task submission and provider response lifecycle still need conversation ID correlation, exactly-once assistant turn persistence, context injection into the response-only provider interaction, and UI history/New Chat integration. Details: docs/backend/CONVERSATION_MEMORY_CONTRACT.md. Commits include 878754f, 38ecc96, 92930b5, b4cb86a, 893c3a0, f6f7b8e. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-22 — Chat context and memory audit
 
 Repository source audit found no persistent conversation-level context wired into the inspected Desktop Chat/task-entry path. The UI posts prompts through `POST /api/v1/task` without a conversation ID or explicit turn history. Existing memory abstractions are scoped to mission/task/provider and the provided store is in-process; ProjectContext persists project work state, ProviderSessionStore persists connection metadata, and task history is not a conversational transcript. See `docs/history/CHAT_CONTEXT_MEMORY_AUDIT.md` (audit commit `7a6f2ee04c50bd77a090e3e638c5755d67029598`). No tests or live E2E were run for this source audit; Phase 25.7 remains OPEN / NOT ACCEPTED.
