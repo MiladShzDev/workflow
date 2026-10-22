@@ -1,3 +1,9 @@
+## 2026-10-22 — Duplicate Provider request identity guard (VALIDATION PENDING)
+
+The Desktop bridge now rejects a second active `/send` with the same `request_id` before Provider submission (`request_already_active`). This protects active-request cancellation/cleanup semantics. Implementation: `d00fcaa2faa16b053325464220062d83b834d748`; regression test: `0d35165334fbc27ccf8fcc1aad320235a1c6f47b`. Local Flutter validation and macOS E2E remain pending because repository cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Provider lifecycle terminal-reason follow-up (VALIDATION PENDING)
 
 `WebViewBridgeService.send` now preserves concrete early failure reasons through cleanup and maps timeout/cancellation reasons to the matching terminal lifecycle state. Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`; regression test commit: `4363ad5a58e79c1f587f5a9629b5533706e08aef`. Local Dart/Flutter validation and live macOS E2E were not run because repository cloning failed on DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED.
