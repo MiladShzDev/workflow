@@ -1,3 +1,13 @@
+## 2026-10-22 — First-class Desktop Conversation surface (VALIDATION PENDING)
+
+- Added a transcript timeline for persisted user/assistant turns with empty, loading and retryable error states.
+- History selection now loads the selected transcript into the main Chat pane rather than a modal.
+- Terminal refresh is scoped to the submitted conversation and is not applied to another conversation if selection changes while work is running.
+- Added widget tests for timeline states; tests, formatting, analyzer and visual acceptance are pending locally.
+- Commits: `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`, `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`, `992045b6b643f45752fa22bedb1fff7f2d1eaec3`, `45dc529752ce71086319a32f4076521bc21afb36`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Desktop UI source inventory and bounded Chat UX target
 
 - Audited the actual Flutter screen directory, `main.dart`, `TaskService`, theme/tokens and the architecture contracts.
