@@ -24,6 +24,13 @@ This first implementation slice improves the shared Material 3 theme and the pri
 
 Run formatter, Flutter analyzer, existing Flutter tests and focused task-composer/widget regressions in the project environment. Verify the shell at minimum and wide desktop window sizes, keyboard submission/focus behavior, connected/offline state, task-running/cancel behavior, and the existing WebView route/bridge. Record exact commands and outcomes in `docs/history/VALIDATION_LOG.md` after execution.
 
+## Follow-up slice — shared visual language on Projects
+
+- Replaced hard-coded text contrast colors in `ProjectOverviewScreen` with the canonical `MyAgentTokens` semantic text colors. This keeps project metadata, lifecycle labels, section headings and empty states aligned with the shared desktop palette while preserving the Projects information architecture.
+- Project API calls, selection, error handling, and the explicit `Resume Build` gate are unchanged.
+- Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`.
+- Validation remains pending: no Flutter formatter, analyzer, widget test or visual desktop run was executed in this environment.
+
 ## Next
 
-Continue the same bounded Phase 19 UI workstream by inventorying and modernizing navigation/sidebar and the project/provider/workspace surfaces. Preserve existing routes and backend lifecycle semantics.
+Audit the existing request/chat UI and backend contracts before implementing a dedicated conversation experience. Continue to preserve existing routes and backend lifecycle semantics.
