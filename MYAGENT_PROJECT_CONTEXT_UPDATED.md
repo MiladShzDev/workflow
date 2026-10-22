@@ -1,3 +1,9 @@
+## 2026-10-22 — Chat context and memory audit
+
+Repository source audit found no persistent conversation-level context wired into the inspected Desktop Chat/task-entry path. The UI posts prompts through `POST /api/v1/task` without a conversation ID or explicit turn history. Existing memory abstractions are scoped to mission/task/provider and the provided store is in-process; ProjectContext persists project work state, ProviderSessionStore persists connection metadata, and task history is not a conversational transcript. See `docs/history/CHAT_CONTEXT_MEMORY_AUDIT.md` (audit commit `7a6f2ee04c50bd77a090e3e638c5755d67029598`). No tests or live E2E were run for this source audit; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Projects shared-token alignment (VALIDATION PENDING)
 
 Aligned `ProjectOverviewScreen` semantic text colors with the shared `MyAgentTokens` palette to reduce visual mismatch between the main Chat/task-entry surface and Projects. Project API/lifecycle behavior and Resume Build authorization are unchanged. Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`. Flutter formatter, analyzer, widget tests and visual desktop validation have not been run here. Details: `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md` and `docs/history/VALIDATION_LOG.md`.
