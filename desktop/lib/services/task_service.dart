@@ -121,12 +121,14 @@ class TaskService {
   static Future<Map<String, dynamic>?> createTask(
     String task, {
     List<String>? providerNames,
+    String? conversationId,
   }) async {
     debugPrint('TASK SEND: prompt_length=${task.length}');
 
     final queued = await queueTask(
       task,
       providerNames: providerNames,
+      conversationId: conversationId,
     );
 
     if (queued == null) {
