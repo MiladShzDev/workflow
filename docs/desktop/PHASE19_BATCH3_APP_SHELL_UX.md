@@ -1,0 +1,29 @@
+# Phase 19 — Batch 3: App Shell and Task Composer UX
+
+**Status: IMPLEMENTATION STARTED — VALIDATION PENDING**
+
+## Scope of this slice
+
+This first implementation slice improves the shared Material 3 theme and the primary task-entry surface. It is intentionally bounded and does not change backend contracts, request classification, provider routing, project admission, task execution authority, Workspace mutation, or WebView/Bridge behavior.
+
+## Implemented
+
+- Expanded the canonical Material 3 dark theme with semantic surface levels, consistent typography roles, accessible minimum button targets, clearer input focus/error states, and shared styling for cards, tooltips, dialogs, snackbars, navigation rail, progress indicators and scrollbars.
+- Reshaped `AgentHome` into a focused task composer with stronger hierarchy, bounded desktop content width, improved spacing, clearer backend connectivity status, and a unified input/action surface.
+- Kept the existing `onSend`, `onCancel`, backend status, workspace opening, and active-task progress callbacks as the source of behavior. The UI does not create or infer task lifecycle states.
+
+## Explicit non-goals
+
+- No WebView/Bridge changes.
+- No new provider/model/project backend capability.
+- No change to the canonical Project Creation admission or `ProjectExecutionLoop` boundaries.
+- No claim of completed redesign across every screen.
+- No test/analyzer/visual acceptance is claimed until commands are executed in the repository environment.
+
+## Required validation
+
+Run formatter, Flutter analyzer, existing Flutter tests and focused task-composer/widget regressions in the project environment. Verify the shell at minimum and wide desktop window sizes, keyboard submission/focus behavior, connected/offline state, task-running/cancel behavior, and the existing WebView route/bridge. Record exact commands and outcomes in `docs/history/VALIDATION_LOG.md` after execution.
+
+## Next
+
+Continue the same bounded Phase 19 UI workstream by inventorying and modernizing navigation/sidebar and the project/provider/workspace surfaces. Preserve existing routes and backend lifecycle semantics.
