@@ -1,3 +1,11 @@
+## 2026-10-22 — Validate first-class Desktop Conversation surface
+
+- Developer locally ran the ConversationTimeline widget tests (3 passed), shell navigation tests (7 passed), and full Flutter suite (376 passed, no failures).
+- `flutter analyze` completed with 111 lint/info findings, including one warning; analyzer cleanup is still pending. Formatting command output and visual desktop acceptance were not supplied, so those checks remain pending.
+- The green Flutter suite validates automated tests only; it does not close Phase 25.7 or establish Provider E2E acceptance.
+
+---
+
 ## 2026-10-22 — First-class Desktop Conversation surface (VALIDATION PENDING)
 
 - Added a transcript timeline for persisted user/assistant turns with empty, loading and retryable error states.
