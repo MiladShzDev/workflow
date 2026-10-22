@@ -11,6 +11,9 @@ import 'provider_response_lifecycle.dart';
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
   static final Set<String> _activeRequests = {};
+  // Each Provider WebView has one composer; serialize turns to prevent one
+  // request from overwriting another request's network capture generation.
+  static final Map<String, String> _activeProviderRequests = {};
   static final Set<String> _cancelledRequests = {};
   // Bounded tombstones close the race where cancellation arrives before
   // /send activates the request. Request IDs are unique per outer request.
@@ -62,6 +65,15 @@ class WebViewBridgeService {
     Iterable<String> activeRequestIds,
   ) {
     return requestId.trim().isNotEmpty && activeRequestIds.contains(requestId);
+  }
+
+  @visibleForTesting
+  static bool shouldRejectBusyProviderSession(
+    String provider,
+    Map<String, String> activeProviderRequests,
+  ) {
+    return provider.trim().isNotEmpty &&
+        activeProviderRequests.containsKey(provider);
   }
 
   static bool cancel(String requestId) {
@@ -250,6 +262,9 @@ class WebViewBridgeService {
     if (shouldRejectDuplicateActiveRequest(requestId, _activeRequests)) {
       return _failure(provider, requestId, 'request_already_active');
     }
+    if (shouldRejectBusyProviderSession(provider, _activeProviderRequests)) {
+      return _failure(provider, requestId, 'provider_session_busy');
+    }
 
     final controller = _controllers[provider];
 
@@ -259,6 +274,7 @@ class WebViewBridgeService {
     }
 
     _startRequest(requestId);
+    _activeProviderRequests[provider] = requestId;
     final lifecycle = ProviderResponseLifecycle(
       requestId: requestId,
       provider: provider,
@@ -347,6 +363,7 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.semantic_sse_complete_at = 0;
     window.__myagentNetworkRequestProbe.latest_sse_capture_limit_reached = false;
     window.__myagentNetworkRequestProbe.semantic_sse_capture_limit_reached = false;
+    window.__myagentNetworkRequestProbe.capture_request_id = ${jsonEncode(requestId)};
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -1022,6 +1039,9 @@ class WebViewBridgeService {
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
       }
       _finishRequest(requestId);
+      if (_activeProviderRequests[provider] == requestId) {
+        _activeProviderRequests.remove(provider);
+      }
     }
   }
 
@@ -2440,6 +2460,8 @@ class WebViewBridgeService {
   // completion. Reassembling an ever-growing stream on every poll caused
   // repeated large bridge transfers and could dominate response latency.
   return JSON.stringify({
+    capture_request_id: probe && typeof probe.capture_request_id === 'string' ? probe.capture_request_id : '',
+    capture_generation: probe ? Number(probe.capture_generation || 0) : 0,
     semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_buffer_length: semanticBuffer.length,
@@ -2819,6 +2841,7 @@ class WebViewBridgeService {
         semantic_sse: '',
         semantic_sse_at: 0,
         capture_generation: 0,
+        capture_request_id: '',
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -2881,6 +2904,7 @@ class WebViewBridgeService {
       if (typeof originalFetch === 'function') {
         targetWindow.fetch = function(input, init) {
           var captureGeneration = Number(state.capture_generation || 0);
+          var captureRequestId = String(state.capture_request_id || '');
           var url = '';
           var method = 'GET';
           try {
@@ -2903,6 +2927,8 @@ class WebViewBridgeService {
                 parsedUrl.pathname === '/backend-api/f/conversation' &&
                 response && response.ok &&
                 typeof response.clone === 'function' &&
+                captureRequestId.length > 0 &&
+                captureRequestId === String(state.capture_request_id || '') &&
                 captureGeneration === Number(state.capture_generation || 0)
               ) {
                 var clone = response.clone();
@@ -2917,7 +2943,7 @@ class WebViewBridgeService {
                     var completed = false;
                     try {
                       while (capturedBytes < $chatGPTSseCaptureByteLimit) {
-                        if (captureGeneration !== Number(state.capture_generation || 0)) {
+                        if (captureGeneration !== Number(state.capture_generation || 0) || captureRequestId !== String(state.capture_request_id || '')) {
                           try { await reader.cancel(); } catch (_) {}
                           break;
                         }
@@ -2937,7 +2963,7 @@ class WebViewBridgeService {
                         // A single large network chunk may cross the threshold;
                         // dropping it before publishing would leave the probe
                         // empty even though a valid response was received.
-                        if (captureGeneration === Number(state.capture_generation || 0)) {
+                        if (captureGeneration === Number(state.capture_generation || 0) && captureRequestId === String(state.capture_request_id || '')) {
                           // Context-only assistant events can share this endpoint.
                           // Never let them overwrite a semantic admission envelope.
                           var hasSemanticContractMarkers =
@@ -3011,7 +3037,7 @@ class WebViewBridgeService {
                           } catch (_) {}
                         }
                         if (hasTerminalMarker &&
-                            captureGeneration === Number(state.capture_generation || 0)) {
+                            captureGeneration === Number(state.capture_generation || 0) && captureRequestId === String(state.capture_request_id || '')) {
                           completed = true;
                           var hasSemanticContractMarkers =
                               captured.indexOf('intent_class') >= 0 &&
@@ -3044,7 +3070,7 @@ class WebViewBridgeService {
                         }
                       }
                       if (completed) captured += decoder.decode();
-                      if (captureGeneration === Number(state.capture_generation || 0)) {
+                      if (captureGeneration === Number(state.capture_generation || 0) && captureRequestId === String(state.capture_request_id || '')) {
                         state.semantic_sse_capture_limit_reached =
                             !completed && capturedBytes >= $chatGPTSseCaptureByteLimit;
                         state.latest_sse_capture_limit_reached =
