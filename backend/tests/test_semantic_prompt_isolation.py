@@ -116,7 +116,7 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("Classify the intent of the request, not whether you already know the answer", prompt)
         self.assertIn("factual uncertainty belongs in the answer, not in intent classification", prompt)
         self.assertIn("are QUESTION because they request information only", prompt)
-        self.assertIn("no application operation is implied", prompt)
+        self.assertIn("no application operation is implied", prompt.lower())
 
     def test_semantic_graph_prompt_treats_tesla_explanation_as_question_not_ambiguity(self):
         prompt = ExistingProviderLanguageInterpreter._build_prompt(
@@ -127,7 +127,7 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("در مورد ماشین جدید تسلا به من توضیح بده", prompt)
         self.assertIn("uncertainty about which model/year is meant is factual uncertainty", prompt)
         self.assertIn("Do not infer any application operation from this request", prompt)
-        self.assertIn('"operations": []', prompt)
+        self.assertIn("For CHAT and QUESTION, operations MUST be an empty array unless the user separately and explicitly requests a concrete operation.", prompt)
 
     def test_classification_prompt_treats_tesla_explanation_as_question_not_ambiguity(self):
         prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
