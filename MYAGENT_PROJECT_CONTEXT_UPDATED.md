@@ -3742,3 +3742,8 @@ Task API evidence for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` confirms ba
 ## 2026-10-22 — Backend focused validation update
 
 User-reported local command `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` passed: 48 tests and 3 subtests in 0.33s. Flutter's full local test suite was also reported passing earlier in this conversation (372 tests). These results do not establish successful live macOS Desktop/Provider E2E or full Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the live Stage A → Stage B informational-request flow and remaining checklist.
+
+
+## 2026-10-22 — Desktop shell responsive navigation UX (IMPLEMENTED / VALIDATION PENDING)
+
+The shell navigation now uses compact icon-only controls on narrow windows, retains labels at larger widths, and uses a shared route guard to prevent competing navigation pushes between Projects, Providers and Task History. Added a narrow-window widget regression test. Implementation commit: `ef85794bfa880803de80b80e6f7666feda238369`; test commit: `03ee822f750683c0ed8224058f4737697e37e309`. Flutter formatting, focused widget tests, analyzer and visual desktop acceptance are not yet run. This bounded UI-only change does not validate or alter Provider implementation. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider-backed E2E is deferred until Provider integration is implemented and validated.
