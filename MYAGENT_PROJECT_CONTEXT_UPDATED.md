@@ -3661,3 +3661,11 @@ The user reported the focused bridge test suite had 70 passing tests and one fai
 ## 2026-10-22 — Informational-request classification rejection (PROMPT FIX; VALIDATION PENDING)
 
 Task API evidence for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` confirms backend semantic admission rejected a clear Persian information request as `Natural-language intent is ambiguous or below the admission confidence threshold`. The Desktop semantic frame was accepted, but the user-facing response-only interaction was not reached. The generic classifier prompt now distinguishes intent certainty from factual freshness and has a topic-neutral regression test. Commits: `bd5ddc8651393ba39fa667b78d2059ec1533ee57` and `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3`. Focused backend test, broader validation, and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Latest update — 2026-10-22
+
+- User-reported focused backend tests on commit `894273c8b35c5a9c019430bbc0f28e6c42cf1323`: 42 passed, 3 failed, and 3 subtests passed. Failures exposed prompt/test contract mismatches.
+- On `main`, clarified that first-stage CHAT/QUESTION classifications require an empty operations array unless a concrete operation is explicitly requested; updated the related assertions to match the intended prompt contract.
+- Follow-up commits: `4960c5114b72614d6f7be4b702008ec58019c0ef` and `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
+- Validation is pending a fresh local run. Do not claim the Tesla E2E is fixed; Phase 25.7 remains OPEN / NOT ACCEPTED.
