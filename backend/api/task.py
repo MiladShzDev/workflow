@@ -146,6 +146,26 @@ async def submit_workspace_visibility_evidence(
 
 
 
+def _terminal_response_text(request_state: dict) -> str | None:
+    """Extract user-facing output from the canonical status envelope.
+
+    TaskRunner.get_status exposes the stored response under data rather than
+    response. Accept both shapes for compatibility with older callers.
+    """
+    response = request_state.get("response")
+    if response is None:
+        response = request_state.get("data")
+    if isinstance(response, str):
+        return response.strip() or None
+    if isinstance(response, dict):
+        for key in ("response", "content", "text", "output", "message", "reason", "error"):
+            value = response.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        return json.dumps(response, ensure_ascii=False, default=str)
+    return None
+
+
 def _persist_terminal_conversation_turn(request_id: str, request_state: dict) -> None:
     """Persist one terminal assistant turn; ConversationStore deduplicates retries."""
     conversation_id = conversation_store.find_request_conversation(request_id)
@@ -154,18 +174,7 @@ def _persist_terminal_conversation_turn(request_id: str, request_state: dict) ->
     status = request_state.get("status")
     if status not in runner.request_manager.TERMINAL_STATUSES:
         return
-    response = request_state.get("response")
-    text = None
-    if isinstance(response, str):
-        text = response
-    elif isinstance(response, dict):
-        for key in ("response", "content", "text", "output", "message", "reason", "error"):
-            value = response.get(key)
-            if isinstance(value, str) and value.strip():
-                text = value.strip()
-                break
-        if text is None:
-            text = json.dumps(response, ensure_ascii=False, default=str)
+    text = _terminal_response_text(request_state)
     if not text:
         text = "درخواست با وضعیت نهایی " + str(status) + " خاتمه یافت."
     text = text[:100000]
