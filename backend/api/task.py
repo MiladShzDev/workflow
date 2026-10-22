@@ -169,6 +169,7 @@ def _persist_terminal_conversation_turn(request_id: str, request_state: dict) ->
     if not text:
         text = "درخواست با وضعیت نهایی " + str(status) + " خاتمه یافت."
     message_status = "complete" if status in {"completed", "complete", "succeeded"} else ("cancelled" if status == "cancelled" else "failed")
+    conversation_store.set_request_message_status(request_id, "user", message_status)
     conversation_store.append_message(conversation_id, "assistant", text, status=message_status, request_id=request_id)
 
 @router.get("/task/{request_id}")
