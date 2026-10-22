@@ -118,6 +118,18 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn("are QUESTION because they request information only", prompt)
         self.assertIn("no application operation is implied", prompt)
 
+    def test_classification_prompt_treats_tesla_explanation_as_question_not_ambiguity(self):
+        prompt = ExistingProviderLanguageInterpreter._build_classification_prompt(
+            "در مورد ماشین جدید تسلا به من توضیح بده",
+            request_id="tesla-explanation",
+        )
+
+        self.assertIn("در مورد ماشین جدید تسلا به من توضیح بده", prompt)
+        self.assertIn("English “Tell me about the new Tesla car” are QUESTION", prompt)
+        self.assertIn("factual uncertainty does not make the request type ambiguous", prompt)
+        self.assertIn("No application operation is implied", prompt)
+        self.assertIn("confidence of at least 0.80", prompt)
+
     def test_marked_semantic_response_rejects_missing_or_non_terminal_markers(self):
         request_id = "request-alpha"
         begin, end = ExistingProviderLanguageInterpreter._response_markers(request_id)
