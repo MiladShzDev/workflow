@@ -395,7 +395,7 @@ class AgentHome extends StatelessWidget {
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFFD4C4FF), MyAgentTokens.primary],
+                              colors: [Color(0xFF65E6FF), MyAgentTokens.primary],
                             ),
                             borderRadius: BorderRadius.circular(48),
                             boxShadow: [
@@ -417,13 +417,13 @@ class AgentHome extends StatelessWidget {
                       Text(
                         'Hi there',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         'How can I help today?',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 28),
                       ConversationTimeline(
@@ -456,7 +456,7 @@ class AgentHome extends StatelessWidget {
                               maxLines: 7,
                               textCapitalization: TextCapitalization.sentences,
                               decoration: const InputDecoration(
-                                hintText: 'Ask a question or describe what you want to accomplish…',
+                                hintText: 'Ask me anything…',
                                 filled: false,
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
