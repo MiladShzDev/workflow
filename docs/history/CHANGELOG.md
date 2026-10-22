@@ -1,3 +1,10 @@
+## 2026-10-22 — Align both semantic admission prompts for Tesla information requests
+
+- Added the exact Persian Tesla explanation request and English equivalent to the full semantic-graph prompt as well as the isolated first-stage classifier.
+- Clarified that uncertainty about model/year is factual uncertainty, not intent ambiguity, and that the informational request implies no application operation.
+- Added regression assertions for both prompt paths.
+- Local backend tests and live macOS Stage A → Stage B E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-22 — Clarify direct Persian Tesla information-request classification
 
 - Strengthened the first-stage classifier prompt with the exact user-reported request «در مورد ماشین جدید تسلا به من توضیح بده» and its English equivalent.
