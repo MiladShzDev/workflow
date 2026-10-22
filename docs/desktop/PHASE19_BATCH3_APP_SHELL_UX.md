@@ -39,3 +39,11 @@ Audit the existing request/chat UI and backend contracts before implementing a d
 ## Conversation history integration (2026-10-22)
 
 The Desktop Chat now uses the conversation API for New Chat, loads a bounded recent-conversation list, opens a saved transcript for review, and sends the active `conversation_id` with task submissions. This is transcript/history integration; it does not modify WebView or Bridge. Flutter format, analyzer, widget tests, and live desktop E2E remain unrun, so UI validation is pending.
+
+## Responsive app-shell navigation follow-up (2026-10-22)
+
+- The top-level navigation now switches to icon-only controls on narrow windows while preserving tooltips and stable widget keys.
+- Project, Provider, and Task History routes now share one route-open guard, preventing competing navigation pushes from the floating shell controls.
+- Added a narrow-window widget regression test for the compact navigation presentation.
+- Implementation commit: `ef85794bfa880803de80b80e6f7666feda238369`; test commit: `03ee822f750683c0ed8224058f4737697e37e309`.
+- Flutter format, focused widget tests, analyzer, and visual desktop acceptance have **not** been run for this follow-up. Validation remains pending; no provider/runtime or backend behavior changed.
