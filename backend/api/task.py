@@ -56,7 +56,11 @@ async def create_task(
     if conversation_id is not None:
         if not isinstance(conversation_id, str) or not conversation_id.strip():
             return {"success": False, "status": "invalid_request", "message": "conversation_id must be a non-empty string"}
-        if conversation_store.get(conversation_id) is None:
+        try:
+            conversation = conversation_store.get(conversation_id)
+        except ValueError as exc:
+            return {"success": False, "status": "invalid_request", "message": str(exc)}
+        if conversation is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
     provider_name = payload.get("provider_name")
@@ -98,9 +102,11 @@ async def create_task(
     request_id = str(uuid.uuid4())
     if conversation_id is not None:
         try:
-            conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
+            appended = conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
         except ValueError as exc:
             return {"success": False, "status": "invalid_request", "message": str(exc)}
+        if appended is None:
+            return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
     return await runner.run(
         task,
