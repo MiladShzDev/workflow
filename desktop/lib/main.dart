@@ -300,8 +300,17 @@ class _AgentShellState extends State<AgentShell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: MyAgentTokens.background,
-    body: SafeArea(
-      child: Row(
+    body: Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0B0B0D), Color(0xFF0C171C), Color(0xFF063342)],
+          stops: [0.0, 0.62, 1.0],
+        ),
+      ),
+      child: SafeArea(
+        child: Row(
         children: [
           AgentSidebar(
             onNewChat: startNewChat,
@@ -337,6 +346,7 @@ class _AgentShellState extends State<AgentShell> {
             ),
           ),
         ],
+        ),
       ),
     ),
   );
