@@ -2624,10 +2624,12 @@ class WebViewBridgeService {
           if (!streamTransferComplete) {
             // A partially transferred stream must not be accepted merely
             // because its available suffix happens to contain a terminal
-            // marker.
-            decoded[interactionKind == 'semantic_admission'
-                ? 'semantic_sse_complete'
-                : 'latest_sse_complete'] = false;
+            // marker. This also fails closed when request/generation changes
+            // between the metadata snapshot and a chunk read.
+            return _ChatGPTSemanticObservation(
+              captured: true,
+              streamComplete: false,
+            );
           }
         }
         final sse = decoded['semantic_sse'];
