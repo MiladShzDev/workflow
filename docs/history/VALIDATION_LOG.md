@@ -1,3 +1,13 @@
+## 2026-10-22 — Conversation terminal response envelope correction (VALIDATION PENDING)
+
+- Source review found `TaskRunner.get_status()` returns the stored terminal payload under `data`, but `backend/api/task.py` read only `response` when persisting the assistant transcript. That could replace the actual assistant answer with a generic terminal-status sentence.
+- Added `_terminal_response_text()` to accept both the current `data` envelope and the legacy `response` envelope, plus three focused regression tests.
+- Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`; tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`.
+- Validation: not run. No local checkout is available in this environment; this source-level review is not a test result. Run from `backend/`: `python -m pytest tests/test_conversation_terminal_persistence.py tests/test_conversation_store.py -q`, then relevant Task API/Runner tests and the broader backend suite. Flutter and live Desktop E2E also remain pending.
+- Status: IMPLEMENTED / VALIDATION PENDING. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Conversation memory integration (NOT VALIDATED)
 
 Scope: backend request/conversation correlation, response-only context injection, terminal transcript persistence, Desktop New Chat/history UI, and store idempotency regression test.
