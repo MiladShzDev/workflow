@@ -1,0 +1,79 @@
+# Native Inference Engine Contract
+
+**Status:** PROPOSED — architecture agreed for design; implementation and validation not accepted.  
+**Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
+
+## 1. Purpose
+
+Define a native, in-process inference capability that can run supported local models without requiring an Ollama server, while prioritizing larger models under constrained system memory. This contract adds a provider/runtime capability; it does not replace the canonical Agent Core, task lifecycle, ActionProtocol, ActionValidator, ActionExecutor, or Workspace mutation boundaries.
+
+## 2. Normative architecture
+
+1. The existing Flutter Desktop presentation and FastAPI Backend remain the application entry points.
+2. The Native Inference Engine is a backend service integrated through the existing provider routing and lifecycle boundaries; it must not create a parallel agent executor or mutate Workspace.
+3. The engine is split into explicit contracts:
+   - **ModelCatalog:** discover and track model artifacts and metadata.
+   - **ModelInspector:** inspect format, architecture, tokenizer/context metadata, quantization and compatibility without loading the model.
+   - **SystemProfile / ResourceProfiler:** report OS, architecture, RAM, available storage, accelerator and available device memory where supported.
+   - **ResourcePlanner:** produce a resource estimate and explicit execution plan before activation.
+   - **RuntimeRegistry / RuntimeAdapter:** resolve a supported model format to a compatible runtime implementation.
+   - **InferenceEngine:** load, generate, cancel and unload through a typed lifecycle.
+   - **MemoryManager:** apply bounded context/KV-cache, batching, CPU/GPU offload and quantization options supported by the selected runtime.
+   - **InferenceTelemetry:** record bounded, privacy-conscious lifecycle, latency, throughput and memory metrics.
+4. Runtime adapters isolate format/runtime-specific behavior. The proposed incremental targets are GGUF via llama.cpp first, then Safetensors through a compatible runtime, and ONNX through ONNX Runtime. Format support is explicit and versioned; arbitrary files are not assumed runnable.
+5. Platform capabilities must be resolved independently: Windows CPU and supported GPU backends; macOS Apple Silicon/Metal and macOS Intel/CPU. Unsupported accelerator combinations must degrade explicitly or fail with a useful reason.
+6. Resource planning must reserve headroom for the OS and application, estimate model weights plus runtime/context/KV-cache overhead, and refuse activation when no supported plan fits. Estimates are advisory and must be distinguished from measured usage.
+7. Model download, inspection, activation, generation, cancellation and deactivation are separate lifecycle operations. Cancellation and unload must release runtime-owned resources as far as the selected runtime permits.
+8. Runtime dependencies are explicit, pinned/compatible and subject to packaging, licensing, platform and security review. No silent installation of unapproved dependencies.
+9. Existing WebView behavior and its bridge are out of scope and must remain unchanged in this workstream.
+
+## 3. Interface boundary (conceptual)
+
+The implementation should expose typed equivalents of:
+
+- `inspect_model(path) -> ModelInspection`
+- `profile_system() -> SystemProfile`
+- `estimate_resources(model, profile) -> ResourceEstimate`
+- `resolve_runtime(model, platform) -> RuntimeResolution`
+- `activate(model, execution_plan) -> RuntimeActivationResult`
+- `generate(request) -> AsyncIterator[GenerationEvent]`
+- `cancel(request_id)`
+- `deactivate(model_id)`
+
+These names are contract-level examples, not a claim that the interfaces already exist in source. Public API schemas must be reconciled with existing API conventions before implementation.
+
+## 4. Safety and integration invariants
+
+- Model output is untrusted provider content and never grants execution authority.
+- Providers do not directly write Workspace or execute tools; all mutations remain behind the existing ActionProtocol → ActionValidator → ActionExecutor path.
+- One logical request has one correlation identity and a deterministic terminal outcome; duplicate completion or stale events must be rejected.
+- Cancellation, timeout, failure and deactivation are explicit states, not inferred from transport completion alone.
+- Model files and metadata are treated as untrusted input. Inspection must be bounded; paths must be contained to approved model locations; runtime loading must not execute model-provided scripts.
+- Secrets do not belong in model metadata or ordinary configuration.
+- Telemetry must not log prompts, generated content, credentials or raw model paths by default.
+
+## 5. Acceptance criteria
+
+1. A supported GGUF model runs natively in-process without an Ollama server on at least one supported Windows and one supported macOS configuration.
+2. Unsupported format/platform/runtime combinations fail before activation with a stable, actionable reason.
+3. Resource estimates and selected execution plans are observable and include relevant RAM/device-memory/context assumptions.
+4. Insufficient-memory activation is rejected safely; the application remains responsive.
+5. Cancellation and deactivation are tested for lifecycle correctness and resource release.
+6. Tests cover adapter contracts, resource planning, model inspection failures, lifecycle races, request correlation and platform capability resolution.
+7. Benchmarks record load time, time-to-first-token, tokens/second, peak RAM and device/unified memory, plus stability for representative model sizes and quantizations.
+8. Windows and macOS validation evidence is recorded locally in the validation log. CI alone is not acceptance evidence.
+9. Architecture documentation and the phase status are updated only after actual validation; the existing Phase 25.7 and Manual Product Acceptance Gate statuses are not changed by this proposal.
+
+## 6. Delivery sequence
+
+1. Repository audit and API/packaging/platform capability review.
+2. Contract and ADR review; define typed domain models and error taxonomy.
+3. System profile, model inspection and runtime resolution without loading.
+4. GGUF/llama.cpp adapter and vertical-slice lifecycle.
+5. Resource planning, cancellation/unload and telemetry.
+6. Add Safetensors and ONNX adapters only after compatibility, licensing, packaging and tests are demonstrated.
+7. Cross-platform benchmarks, documentation and acceptance review.
+
+## 7. Required validation evidence
+
+Record exact commands, platform/runtime versions, model metadata (without secrets), test outcomes, benchmark method/results, failures and remaining limitations in `docs/history/VALIDATION_LOG.md`. Do not mark the contract accepted based on diagrams, source edits, mocked tests alone or unexecuted commands.
