@@ -3148,6 +3148,8 @@ class WebViewBridgeService {
         };
         OriginalXHR.prototype.send = function() {
           var xhr = this;
+          xhr.__myagentCaptureRequestId = String(state.capture_request_id || '');
+          xhr.__myagentCaptureGeneration = Number(state.capture_generation || 0);
           record('xhr', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, null, null);
           xhr.addEventListener('load', function() {
             record('xhr-result', xhr.__myagentProbeMethod, xhr.__myagentProbeUrl, xhr.status, xhr.status >= 200 && xhr.status < 400);
@@ -3160,6 +3162,9 @@ class WebViewBridgeService {
                   xhr.getResponseHeader ? xhr.getResponseHeader('content-type') : '';
               var xhrMeta = inspectResponseText(xhrText, xhrContentType);
               if (
+                xhr.__myagentCaptureRequestId &&
+                xhr.__myagentCaptureRequestId === String(state.capture_request_id || '') &&
+                xhr.__myagentCaptureGeneration === Number(state.capture_generation || 0) &&
                 xhrText &&
                 xhrMeta.has_intent_class &&
                 xhrMeta.has_operations
