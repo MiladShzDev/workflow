@@ -68,6 +68,46 @@ void main() {
     );
   });
 
+  test('provider session is serialized and network capture identity must match', () {
+    expect(
+      WebViewBridgeService.shouldRejectBusyProviderSession(
+        'chatgpt',
+        const {'chatgpt': 'request-1'},
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldRejectBusyProviderSession(
+        'claude',
+        const {'chatgpt': 'request-1'},
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldRejectBusyProviderSession('', const {}),
+      isFalse,
+    );
+
+    expect(
+      WebViewBridgeService.shouldAcceptNetworkCaptureForRequest(
+        'request-1',
+        'request-1',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.shouldAcceptNetworkCaptureForRequest(
+        'request-1',
+        'request-2',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.shouldAcceptNetworkCaptureForRequest('', ''),
+      isFalse,
+    );
+  });
+
   test('inactive cancellation rejects blank IDs and exposes a bounded capacity', () {
     expect(WebViewBridgeService.cancel('   '), isFalse);
     expect(WebViewBridgeService.maxPendingCancellationRequests, 256);
