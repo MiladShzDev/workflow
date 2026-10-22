@@ -1,3 +1,9 @@
+## 2026-10-22 — Tesla information-request classification prompt correction (VALIDATION PENDING)
+
+The user-reported request `در مورد ماشین جدید تسلا به من توضیح بده` was accepted by the Desktop semantic-frame validator but rejected by backend semantic admission as ambiguous/below confidence. The client log proves rejection after frame acceptance but does not expose which backend classifier pass returned AMBIGUOUS or its confidence. Updated the first-stage classifier prompt with the exact Persian request and English equivalent, clarifying that uncertainty about the specific current model/year belongs in the answer and does not make the request type ambiguous. Added a focused prompt regression test. Local pytest and live macOS E2E are pending; this is not a confirmed runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Semantic framing regression follow-up (RE-VALIDATION PENDING)
 
 User-run focused bridge service tests passed, but the full Flutter suite reported four semantic framing failures and `flutter analyze` reported 110 issues (predominantly infos, plus one warning). The failing fixtures used unframed semantic JSON despite the mandatory matching request-token frame. Tests now assert rejection of unframed JSON and use framed fixtures for lifecycle and fresh-DOM fallback cases. Test commits: `890744621168f89a517e9b9ea899fad4ee80c24d`, `e80e0c442d8a3a67c4c77f2e8969f92b94c82397`. These changes have not yet been rerun locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
