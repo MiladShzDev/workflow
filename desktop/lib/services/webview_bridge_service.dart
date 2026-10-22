@@ -252,6 +252,12 @@ class WebViewBridgeService {
       provider: provider,
     );
     final sendingEvent = lifecycle.startSending();
+    String? failureReason;
+    Map<String, dynamic> fail(String reason) {
+      failureReason = reason;
+      return _failure(provider, requestId, reason);
+    }
+
     debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=sending sequence=${sendingEvent?.sequence}');
     try {
       if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
@@ -267,7 +273,7 @@ class WebViewBridgeService {
           'BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId '
           'stage=semantic_admission',
         );
-        return _failure(provider, requestId, 'fresh_conversation_unavailable');
+        return fail('fresh_conversation_unavailable');
       }
       _chatGPTNeedsFreshConversationRequests.add('$provider:$requestId');
       debugPrint(
@@ -291,7 +297,7 @@ class WebViewBridgeService {
         final reset = await _startFreshChatGPTConversation(controller);
         if (!reset) {
           debugPrint('BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId');
-          return _failure(provider, requestId, 'fresh_conversation_unavailable');
+          return fail('fresh_conversation_unavailable');
         }
         _chatGPTNeedsFreshConversationRequests.remove('$provider:$requestId');
       }
@@ -301,7 +307,7 @@ class WebViewBridgeService {
       final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
 
       if (_isCancelled(requestId)) {
-        return _failure(provider, requestId, 'cancelled');
+        return fail('cancelled');
       }
 
       final escaped = prompt
@@ -930,14 +936,14 @@ class WebViewBridgeService {
 ''')
             .timeout(javascriptTimeout);
       } on TimeoutException {
-        return _failure(provider, requestId, 'javascript_timeout');
+        return fail('javascript_timeout');
       } catch (error) {
         debugPrint('SEND JAVASCRIPT ERROR: $error');
-        return _failure(provider, requestId, 'provider_disconnected');
+        return fail('provider_disconnected');
       }
 
       if (_isCancelled(requestId)) {
-        return _failure(provider, requestId, 'cancelled');
+        return fail('cancelled');
       }
 
       debugPrint('E2E REQUEST_SENT provider=$provider request=$requestId kind=$interactionKind');
@@ -949,11 +955,11 @@ class WebViewBridgeService {
           'PROVIDER INPUT NOT FOUND provider=$provider request=$requestId '
           'diagnostics=${diagnostic.length > 2400 ? diagnostic.substring(0, 2400) : diagnostic}',
         );
-        return _failure(provider, requestId, 'input_not_found');
+        return fail('input_not_found');
       }
 
       if (!result.toString().contains('"success":true')) {
-        return _failure(provider, requestId, 'prompt_injection_failed');
+        return fail('prompt_injection_failed');
       }
 
       final streamingEvent = lifecycle.startStreaming(source: 'provider');
@@ -969,18 +975,19 @@ class WebViewBridgeService {
 
       if (observation.reason != null) {
         final reason = observation.reason!;
+        failureReason = reason;
         final terminalEvent = lifecycle.fail(
           reason,
           timedOut: reason.contains('timeout'),
           cancelled: reason == 'cancelled',
         );
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
-        return _failure(provider, requestId, reason);
+        return fail(reason);
       }
 
       final response = observation.response;
       if (response == null || response.trim().isEmpty) {
-        return _failure(provider, requestId, 'response_not_received');
+        return fail('response_not_received');
       }
 
       final completedEvent = lifecycle.complete(source: 'validated_response');
@@ -995,7 +1002,7 @@ class WebViewBridgeService {
       if (!lifecycle.isTerminal) {
         final cancelled = _isCancelled(requestId);
         final terminalEvent = lifecycle.fail(
-          cancelled ? 'cancelled' : 'request_aborted',
+          failureReason ?? (cancelled ? 'cancelled' : 'request_aborted'),
           cancelled: cancelled,
         );
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
