@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import 'screens/task_history_viewer.dart';
 import 'screens/project_overview.dart';
 import 'screens/provider_panel.dart';
 import 'widgets/conversation_timeline.dart';
