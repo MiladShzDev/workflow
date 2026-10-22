@@ -1,6 +1,6 @@
 ## 2026-10-22 — Preserve terminal reason for early Provider bridge failures (NOT VALIDATED)
 
-Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8` records the originating failure reason through the request `finally` path; `83217e6b8980f2135f124b8db8f77aab9f9320e3` maps early timeout/cancellation failures to the corresponding terminal lifecycle state. This fixes the case where an empty observation or an early JavaScript/fresh-conversation failure was reported as generic `request_aborted` in lifecycle diagnostics.
+Implementation commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8` records the originating failure reason through the request `finally` path; `83217e6b8980f2135f124b8db8f77aab9f9320e3` maps early timeout/cancellation failures to the corresponding terminal lifecycle state. Regression test commit: `4363ad5a58e79c1f587f5a9629b5533706e08aef` adds explicit terminal-cancellation coverage. This fixes the case where an empty observation or an early JavaScript/fresh-conversation failure was reported as generic `request_aborted` in lifecycle diagnostics.
 
 Validation evidence: repository cloning for local execution failed because the environment could not resolve `github.com` (`Could not resolve host: github.com`). Consequently, no Dart formatter, Flutter test, or analyzer command was run for this change. No tests are claimed as passing. Live macOS Flutter → Provider → Backend E2E remains unrun. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
 
