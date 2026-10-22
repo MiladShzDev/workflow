@@ -1,3 +1,9 @@
+## 2026-10-22 — Tesla informational request recovery validated (PASS)
+
+Developer-provided validation log confirms focused backend tests (`47 passed, 3 subtests passed in 0.34s`) and live macOS E2E success for `در مورد ماشین جدید تسلا به من توضیح بده`. Request `7a674d9f-a3f3-4ba5-a7a0-299a77901f67` was recovered as response-only QUESTION with zero operations; task completed with 6584 response characters and Desktop logged `displayed=true`. The focused regression is accepted; this does not by itself close the full Phase 25.7 checklist. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Explicit Persian explanation recovery implemented (VALIDATION PENDING)
 
 Added a narrow backend recovery for explicit Persian explanation requests after both provider classification and the semantic pass abstain. For «در مورد ماشین جدید تسلا به من توضیح بده», the recovery can only create a response-only QUESTION with `operations=[]`; it does not authorize Workspace or application actions, and mixed requests containing an explicit operation do not match. Regression tests were added. Commits: `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, `edd5ee62193e760595bbde965596dbf77191d970`, `59c73627d991caefd66b072dba7d5044fa12359f`. Local backend tests and live macOS E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
