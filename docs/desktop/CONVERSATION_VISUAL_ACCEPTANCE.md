@@ -1,0 +1,29 @@
+# Conversation Desktop Visual Acceptance
+
+Status: **PENDING — requires a local desktop run and human visual confirmation**.
+
+This checklist covers the first-class Conversation surface only. It does not accept Phase 25.7 or Provider E2E.
+
+## Run locally
+
+From `desktop/`:
+
+1. Run `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` to check formatting without rewriting files.
+2. Launch the desktop app using the repository's normal local run procedure and ensure the backend is available.
+3. Capture or inspect the Chat surface at a wide desktop window and a narrow window.
+
+## Acceptance checks
+
+- [ ] **New Chat / empty state:** a newly created conversation shows the empty-state guidance in the main Chat pane; no stale messages from the previously selected conversation remain.
+- [ ] **History selection:** selecting a conversation loads its persisted user and assistant turns into the main Chat pane, not a modal.
+- [ ] **Long content:** a long user prompt and long assistant response remain readable; text wraps and the transcript area scrolls without covering the composer or navigation.
+- [ ] **Loading:** while a conversation is loading, the loading indicator is visible and old transcript content is not mistaken for the selected conversation.
+- [ ] **Retryable error:** a failed history load displays a clear error and Retry action; retry is usable.
+- [ ] **Selection race:** switch conversations while a task is finishing; the old task's terminal result must not replace the currently selected conversation's transcript.
+- [ ] **Responsive layout:** at narrow width, Chat, navigation, transcript and composer remain usable without horizontal overflow or overlapping controls.
+- [ ] **Visual consistency:** surfaces, borders, spacing, text contrast and buttons match the existing MyAgent dark theme.
+- [ ] **Regression smoke:** opening history and starting New Chat do not break task/project navigation or the provider surface.
+
+## Record the result
+
+Record the OS, window sizes, pass/fail for each item, and any screenshot or reproduction notes in `docs/history/VALIDATION_LOG.md`. Keep this status pending until a real local visual check has been completed. Automated widget tests alone do not establish visual acceptance.
