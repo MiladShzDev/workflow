@@ -55,11 +55,8 @@ async def get_conversation(conversation_id: str):
     if conversation is None:
         return {"success": False, "status": "not_found", "conversation_id": conversation_id}
     # Transcript is returned only when explicitly opening a conversation.
-    from agent.storage.conversation_store import _CONVERSATION_ID
     try:
-        if not _CONVERSATION_ID.fullmatch(conversation_id):
-            raise ValueError("invalid conversation_id")
-        record = store._read(conversation_id)
+        record = store.get_transcript(conversation_id)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     return {"success": True, "conversation": record}
