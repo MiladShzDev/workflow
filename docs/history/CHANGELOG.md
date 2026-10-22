@@ -1,3 +1,10 @@
+## 2026-10-22 — Backend semantic prompt focused validation
+
+- User-reported local validation passed for `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py`: 48 passed, 3 subtests passed in 0.33s.
+- Live macOS/Desktop/Provider E2E and full backend-suite status are not established by this focused run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Fix narrow chat composer overflow and project icon regression
 
 - Made the chat composer status/action area responsive: on narrow widths the backend status and Run/Cancel action stack vertically rather than overflowing a horizontal Row.
