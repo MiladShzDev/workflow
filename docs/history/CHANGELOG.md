@@ -2533,3 +2533,11 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - The live Task API returned the semantic admission rejection `Natural-language intent is ambiguous or below the admission confidence threshold` for a clear Persian informational request. The failure is before the user-facing response-only Provider turn.
 - Updated the generic classifier prompt to classify request intent separately from factual freshness and added a topic-neutral regression test. No threshold was lowered and no topic-specific runtime fallback or action authorization was added.
 - Commits: `bd5ddc8651393ba39fa667b78d2059ec1533ee57` (prompt), `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3` (test). Local validation and live macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Repair semantic prompt regression assertions (VALIDATION PENDING)
+
+- User ran `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` on `main`: **42 passed, 3 failed, 3 subtests passed**. Failures were two stale/mismatched prompt-string assertions and one test expecting the full semantic graph schema to show an empty operations array, despite that schema intentionally illustrating an operation object.
+- Updated the first-stage classifier prompt to explicitly require an empty `operations` array for CHAT/QUESTION unless a concrete operation is separately requested. Adjusted the case-insensitive assertion and changed the semantic-graph test to assert the explicit classification rule rather than the illustrative JSON schema.
+- Commits: prompt `4960c5114b72614d6f7be4b702008ec58019c0ef`; tests `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
+- These edits have **not** been locally tested by the assistant. Re-run the same focused pytest command on latest `main`; only proceed to live Tesla-question E2E if it passes. Phase 25.7 remains OPEN / NOT ACCEPTED.
