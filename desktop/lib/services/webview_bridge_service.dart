@@ -76,6 +76,15 @@ class WebViewBridgeService {
         activeProviderRequests.containsKey(provider);
   }
 
+  @visibleForTesting
+  static bool shouldAcceptNetworkCaptureForRequest(
+    String expectedRequestId,
+    String capturedRequestId,
+  ) {
+    return expectedRequestId.trim().isNotEmpty &&
+        capturedRequestId == expectedRequestId;
+  }
+
   static bool cancel(String requestId) {
     if (requestId.trim().isEmpty) return false;
     if (_activeRequests.contains(requestId)) {
@@ -2496,7 +2505,12 @@ class WebViewBridgeService {
         // Never parse or publish a buffer belonging to another bridge turn.
         // An empty identity means the page-side network probe is unavailable;
         // the existing guarded DOM fallback may still complete the request.
-        if (decoded['capture_request_id'] != requestId) {
+        if (!shouldAcceptNetworkCaptureForRequest(
+          requestId,
+          decoded['capture_request_id'] is String
+              ? decoded['capture_request_id'] as String
+              : '',
+        )) {
           return const _ChatGPTSemanticObservation(captured: false);
         }
         final transferIsSemantic = interactionKind == 'semantic_admission';
