@@ -324,6 +324,89 @@ class WebViewBridgeService {
 
   const isChatGPT = location.hostname === "chatgpt.com" ||
     location.hostname.endsWith(".chatgpt.com");
+  // MutationObserver fallback: require a fresh assistant node, 2s stable
+  // text+HTML, hidden Stop control, and enabled Send control.
+  const responseSelectors = [
+    '[data-message-author-role="assistant"]',
+    '[data-testid="assistant-message"]',
+    '[data-role="assistant"]',
+    '[data-message-author="assistant"]',
+    '.assistant-message'
+  ];
+  const assistantNodes = () => {
+    const found = [];
+    for (const selector of responseSelectors) {
+      try {
+        for (const node of document.querySelectorAll(selector)) {
+          if (!found.includes(node)) found.push(node);
+        }
+      } catch (_) {}
+    }
+    return found.filter((node) => {
+      const r = node.getBoundingClientRect(), s = getComputedStyle(node);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    });
+  };
+  const baselineCount = assistantNodes().length;
+  const stopVisible = () => [
+    'button[data-testid*="stop" i]', 'button[aria-label*="Stop" i]',
+    'button[title*="Stop" i]'
+  ].some((selector) => {
+    try { return Array.from(document.querySelectorAll(selector)).some((n) => {
+      const r = n.getBoundingClientRect(), s = getComputedStyle(n);
+      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
+    }); } catch (_) { return false; }
+  });
+  const sendEnabled = () => [
+    'button[data-testid="send-button"]', 'button[aria-label="Send prompt"]',
+    'button[aria-label="Send message"]', 'button[aria-label="Send"]', 'button[type="submit"]'
+  ].some((selector) => {
+    try { return Array.from(document.querySelectorAll(selector)).some((n) => {
+      const r = n.getBoundingClientRect(), s = getComputedStyle(n);
+      return r.width > 0 && r.height > 0 && s.display !== "none" &&
+        s.visibility !== "hidden" && !n.disabled && n.getAttribute("aria-disabled") !== "true";
+    }); } catch (_) { return false; }
+  });
+  const domProbe = window.__myagentDomCompletionProbe = {
+    baseline_count: baselineCount, stable: false, stop_visible: stopVisible(),
+    send_enabled: sendEnabled(), text: "", html: "", mutation_count: 0
+  };
+  let stableTimer = null, lastSignature = "";
+  const observeAssistant = () => {
+    const nodes = assistantNodes();
+    if (nodes.length <= baselineCount) return;
+    const last = nodes[nodes.length - 1];
+    const text = String(last.innerText || last.textContent || "").trim();
+    const html = String(last.innerHTML || "");
+    if (!text) return;
+    const signature = text + "\u0000" + html;
+    domProbe.text = text; domProbe.html = html; domProbe.mutation_count++;
+    domProbe.stop_visible = stopVisible(); domProbe.send_enabled = sendEnabled();
+    domProbe.stable = false;
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+    if (stableTimer !== null) clearTimeout(stableTimer);
+    stableTimer = setTimeout(() => {
+      const current = assistantNodes();
+      if (current.length <= baselineCount) return;
+      const node = current[current.length - 1];
+      const t = String(node.innerText || node.textContent || "").trim();
+      const h = String(node.innerHTML || "");
+      const stop = stopVisible(), send = sendEnabled();
+      if (t && t + "\u0000" + h === lastSignature && !stop && send) {
+        Object.assign(domProbe, {text:t, html:h, stop_visible:false, send_enabled:true, stable:true, completed_at:Date.now()});
+      } else {
+        domProbe.stop_visible = stop; domProbe.send_enabled = send; domProbe.stable = false;
+        if (stop || !send) observeAssistant();
+      }
+    }, 2000);
+  };
+  const domObserver = new MutationObserver(observeAssistant);
+  try { domObserver.observe(document.documentElement || document.body, {
+    childList:true, subtree:true, characterData:true, attributes:true,
+    attributeFilter:["disabled","aria-disabled","aria-label","title","class"]
+  }); } catch (_) {}
+
   const inputSelectors = isGrok
     ? [
         'div.ProseMirror[contenteditable="true"][role="textbox"]',
@@ -1059,6 +1142,33 @@ class WebViewBridgeService {
           continue;
         }
 
+        Map<String, dynamic>? domCompletion;
+        if (interactionKind == 'chat' || interactionKind == 'question') {
+          try {
+            final probeResult = await controller.runJavaScriptReturningResult(r'''
+(() => {
+  const p = window.__myagentDomCompletionProbe;
+  if (!p || p.stable !== true || p.stop_visible === true || p.send_enabled !== true ||
+      typeof p.text !== "string") return null;
+  return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
+    send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
+    html_length:typeof p.html === "string" ? p.html.length : 0});
+})();
+''').timeout(javascriptTimeout);
+            final decodedProbe = _decodeJavaScriptResult(probeResult);
+            if (decodedProbe is Map<String, dynamic> &&
+                decodedProbe['text'] is String &&
+                shouldAcceptDomCompletionProbe(
+                  stable: decodedProbe['stable'] == true,
+                  stopVisible: decodedProbe['stop_visible'] == true,
+                  sendEnabled: decodedProbe['send_enabled'] == true,
+                  text: decodedProbe['text'] as String,
+                )) {
+              domCompletion = decodedProbe;
+            }
+          } catch (_) {}
+        }
+
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
         final bodyDelta = snapshot.bodyText == null
             ? null
@@ -1074,7 +1184,7 @@ class WebViewBridgeService {
                         initialMessageCount,
                         snapshot.messageCount,
                       )
-                    : snapshot.response ?? bodyDelta)
+                    : (domCompletion?['text'] as String?) ?? snapshot.response ?? bodyDelta)
                 : null);
         final finalCandidate = response?.trim() ?? '';
         final networkResponseAcceptable = networkSemanticResponse != null &&
@@ -1484,6 +1594,14 @@ class WebViewBridgeService {
   ) {
     return response.trim().isNotEmpty && !networkResponseAcceptable;
   }
+
+  @visibleForTesting
+  static bool shouldAcceptDomCompletionProbe({
+    required bool stable,
+    required bool stopVisible,
+    required bool sendEnabled,
+    required String text,
+  }) => stable && !stopVisible && sendEnabled && text.trim().isNotEmpty;
 
   @visibleForTesting
   static bool shouldWaitForCompletedChatGPTResponse(

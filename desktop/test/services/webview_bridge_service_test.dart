@@ -28,6 +28,24 @@ void main() {
     expect(next['reason'], 'controller_not_found');
   });
 
+  test('DOM completion requires stable text, hidden Stop, and enabled Send', () {
+    expect(WebViewBridgeService.shouldAcceptDomCompletionProbe(
+      stable: true, stopVisible: false, sendEnabled: true, text: 'answer',
+    ), isTrue);
+    expect(WebViewBridgeService.shouldAcceptDomCompletionProbe(
+      stable: true, stopVisible: true, sendEnabled: true, text: 'answer',
+    ), isFalse);
+    expect(WebViewBridgeService.shouldAcceptDomCompletionProbe(
+      stable: true, stopVisible: false, sendEnabled: false, text: 'answer',
+    ), isFalse);
+    expect(WebViewBridgeService.shouldAcceptDomCompletionProbe(
+      stable: false, stopVisible: false, sendEnabled: true, text: 'answer',
+    ), isFalse);
+    expect(WebViewBridgeService.shouldAcceptDomCompletionProbe(
+      stable: true, stopVisible: false, sendEnabled: true, text: ' ',
+    ), isFalse);
+  });
+
   test('inactive cancellation rejects blank IDs and exposes a bounded capacity', () {
     expect(WebViewBridgeService.cancel('   '), isFalse);
     expect(WebViewBridgeService.maxPendingCancellationRequests, 256);
