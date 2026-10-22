@@ -220,6 +220,10 @@ class WebViewBridgeService {
     String requestId, {
     String interactionKind = 'execution',
   }) async {
+    if (requestId.trim().isEmpty || provider.trim().isEmpty) {
+      return _failure(provider, requestId, 'invalid_request_identity');
+    }
+
     if (!isSupportedInteractionKind(interactionKind)) {
       debugPrint(
         'SEND FAILED: unsupported interaction kind '
@@ -964,7 +968,14 @@ class WebViewBridgeService {
       );
 
       if (observation.reason != null) {
-        return _failure(provider, requestId, observation.reason!);
+        final reason = observation.reason!;
+        final terminalEvent = lifecycle.fail(
+          reason,
+          timedOut: reason.contains('timeout'),
+          cancelled: reason == 'cancelled',
+        );
+        debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
+        return _failure(provider, requestId, reason);
       }
 
       final response = observation.response;
