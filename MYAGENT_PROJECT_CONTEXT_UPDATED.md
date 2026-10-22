@@ -1,3 +1,9 @@
+## 2026-10-22 — Semantic framing regression follow-up (RE-VALIDATION PENDING)
+
+User-run focused bridge service tests passed, but the full Flutter suite reported four semantic framing failures and `flutter analyze` reported 110 issues (predominantly infos, plus one warning). The failing fixtures used unframed semantic JSON despite the mandatory matching request-token frame. Tests now assert rejection of unframed JSON and use framed fixtures for lifecycle and fresh-DOM fallback cases. Test commits: `890744621168f89a517e9b9ea899fad4ee80c24d`, `e80e0c442d8a3a67c4c77f2e8969f92b94c82397`. These changes have not yet been rerun locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Provider Network/SSE correlation hardening (VALIDATION PENDING)
 
 Fetch and XHR capture now carry bridge request ID/capture-generation guards; mismatched snapshots are rejected and overlapping turns in one Provider WebView fail fast as `provider_session_busy`. This preserves the existing terminal and semantic/action validation boundaries without retries or remote JS. Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`, `f19a950b8473b4e135883aab3b06209822b82a94`, `d62a5de9ab4b3ef045a442350e9e9335f9a6c431`; tests: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
