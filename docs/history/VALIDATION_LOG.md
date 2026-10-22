@@ -1,3 +1,12 @@
+## 2026-10-22 — Metadata-only completed SSE regression coverage added (VALIDATION PENDING)
+
+- Desktop test added to reproduce the reported shape of a terminal ChatGPT SSE stream containing only non-object fragments, assistant metadata/content-type patches, and a status patch without any semantic JSON envelope.
+- The regression asserts the semantic extractor returns no classification payload and diagnostics record a terminal stream with `semantic_contract_candidate_found=false`. This prevents metadata from being mistaken for a valid classification; it does **not** claim to fix the upstream absence of assistant response content.
+- Commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`.
+- The Flutter test suite and analyzer have not been run in this environment. The original runtime log indicates a completed stream but no semantic contract candidate; the precise provider-side cause remains unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — User-verified macOS E2E acceptance for Persian Tesla explanation (PASS)
 
 **Scope:** explicit Persian informational request recovery; Desktop → ChatGPT WebView/SSE capture → Backend admission → task result delivery → UI display.
