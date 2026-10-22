@@ -69,7 +69,7 @@ class SemanticPromptIsolationTests(unittest.TestCase):
         self.assertIn('first-stage request-type classifier', prompt)
         self.assertIn(f'BEGIN MARKER: {begin}', prompt)
         self.assertIn(f'END MARKER: {end}', prompt)
-        self.assertIn('"operations": []', prompt)
+        self.assertIn("operations MUST be an empty array", prompt)
         self.assertIn('Do not generate a project plan, requirements, entities, operations', prompt)
         self.assertIn('The intent_class value MUST be exactly one of these five literal strings: "PROJECT", "TASK", "CHAT", "QUESTION", or "AMBIGUOUS".', prompt)
         self.assertIn('"برایم دستور پخت کیک شکلاتی بده"', prompt)
