@@ -14,6 +14,39 @@ class RequestStateResponseContractTests(unittest.TestCase):
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_response_completed_rejection_code_identifies_missing_result(self):
+        response = {
+            "success": True,
+            "status": "response_completed",
+            "response": {
+                "success": True,
+                "result": None,
+                "actions": [],
+                "interaction_kind": "chat",
+            },
+        }
+
+        self.assertEqual(
+            RequestStateManager._response_completed_rejection_code(response),
+            "result_not_string",
+        )
+
+    def test_response_completed_accepts_valid_response_only_envelope(self):
+        response = {
+            "success": True,
+            "status": "response_completed",
+            "response": {
+                "success": True,
+                "result": "A final answer",
+                "actions": [],
+                "interaction_kind": "chat",
+            },
+        }
+
+        self.assertIsNone(
+            RequestStateManager._response_completed_rejection_code(response)
+        )
+
     def test_malformed_dict_response_fails_closed(self):
         manager = RequestStateManager()
         request_id = "request-state-malformed-dict"
