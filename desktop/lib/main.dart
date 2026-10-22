@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import 'screens/task_execution_viewer.dart';
 import 'screens/task_history_viewer.dart';
 import 'screens/project_overview.dart';
 import 'screens/provider_panel.dart';
 import 'widgets/conversation_timeline.dart';
-import 'screens/agent_shell_navigation.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
@@ -42,10 +40,7 @@ class MyAgentApp extends StatelessWidget {
 
 class AgentShell extends StatefulWidget {
   @visibleForTesting
-  const AgentShell({super.key, this.initialWorkspaceEntries = const []});
-
-  @visibleForTesting
-  final List<Map<String, dynamic>> initialWorkspaceEntries;
+  const AgentShell({super.key});
 
   @override
   State<AgentShell> createState() => _AgentShellState();
@@ -54,8 +49,6 @@ class AgentShell extends StatefulWidget {
 class _AgentShellState extends State<AgentShell> {
   bool connected = false;
   bool sidebarCollapsed = false;
-  String? selectedTask;
-  List<Map<String, dynamic>> tasks = [];
   List<Map<String, dynamic>> conversations = [];
   String? activeConversationId;
   List<Map<String, dynamic>> conversationMessages = const [];
@@ -63,7 +56,6 @@ class _AgentShellState extends State<AgentShell> {
   String? conversationError;
   int _conversationLoadGeneration = 0;
   final TextEditingController controller = TextEditingController();
-  Map<String, dynamic>? selectedExecution;
   String? activeRequestId;
   TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
@@ -106,9 +98,6 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _conversationLoadGeneration++;
       controller.clear();
-      _selectionGeneration++;
-      selectedTask = null;
-      selectedExecution = null;
     });
   }
 
@@ -146,8 +135,6 @@ class _AgentShellState extends State<AgentShell> {
       conversationLoading = true;
       conversationError = null;
       controller.clear();
-      selectedTask = null;
-      selectedExecution = null;
     });
     final transcript = await TaskService.getConversation(id);
     if (!mounted || generation != _conversationLoadGeneration) return;
@@ -171,15 +158,7 @@ class _AgentShellState extends State<AgentShell> {
       controller.clear();
       _selectionGeneration++;
       selectedTask = null;
-      selectedExecution = null;
     });
-  }
-
-  Future<void> loadTasks() async {
-    final generation = ++_tasksGeneration;
-    final loadedTasks = await TaskService.getTasks(limit: 10);
-    if (!mounted || generation != _tasksGeneration) return;
-    setState(() => tasks = loadedTasks.tasks);
   }
 
   Future<void> checkBackend() async {
@@ -191,34 +170,6 @@ class _AgentShellState extends State<AgentShell> {
       if (!mounted) return;
       setState(() => connected = false);
     }
-  }
-
-  Future<void> openRecentTask(String requestId) async {
-    if (requestId.isEmpty) return;
-
-    final selectionGeneration = ++_selectionGeneration;
-    final detail = await TaskService.getTaskStatus(requestId);
-    if (!mounted || selectionGeneration != _selectionGeneration) return;
-
-    if (detail == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load task details')),
-      );
-      return;
-    }
-
-    final returnedRequestId = detail['id'];
-    if (returnedRequestId is! String || returnedRequestId != requestId) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load task details')),
-      );
-      return;
-    }
-
-    setState(() {
-      selectedTask = detail['task']?.toString() ?? 'Untitled task';
-      selectedExecution = detail;
-    });
   }
 
   Future<void> sendMessage() async {
@@ -266,16 +217,12 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = false;
       activeProgress = const [];
     });
-    await loadTasks();
     if (submittedConversationId != null && activeConversationId == submittedConversationId) {
       await openConversation(submittedConversationId);
     }
     if (!mounted) return;
     if (result['data'] != null) {
-      setState(() {
-        _selectionGeneration++;
-        selectedExecution = result;
-      });
+      // The main surface remains a conversation UI; execution details live under Projects.
     }
     final status = result['status'] ?? 'unknown';
     final resultData = result['data'];
@@ -378,7 +325,6 @@ class _AgentShellState extends State<AgentShell> {
                 Expanded(
                   child: AgentHome(
                     connected: connected,
-                    selectedTask: selectedTask,
                     conversationMessages: conversationMessages,
                     conversationLoading: conversationLoading,
                     conversationError: conversationError,
@@ -403,7 +349,6 @@ class _AgentShellState extends State<AgentShell> {
 
 class AgentHome extends StatelessWidget {
   final bool connected;
-  final String? selectedTask;
   final List<Map<String, dynamic>> conversationMessages;
   final bool conversationLoading;
   final String? conversationError;
@@ -417,7 +362,6 @@ class AgentHome extends StatelessWidget {
   const AgentHome({
     super.key,
     required this.connected,
-    required this.selectedTask,
     required this.conversationMessages,
     required this.conversationLoading,
     required this.conversationError,
@@ -476,7 +420,7 @@ class AgentHome extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        selectedTask ?? 'Hi there',
+                        'Hi there',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
