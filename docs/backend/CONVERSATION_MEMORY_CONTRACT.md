@@ -30,3 +30,12 @@ Before enabling it in Desktop: (1) add optional conversation ID to request corre
 ## Validation
 
 Focused unit tests were added but not executed. API-level and provider/Desktop end-to-end validation remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## Desktop/task lifecycle integration (2026-10-22)
+
+`POST /api/v1/task` accepts optional `conversation_id`. When present, the backend validates the conversation, allocates a request ID, and records the user message as `pending` with that correlation ID before submitting through the existing `TaskRunner` path. Terminal status polling and cancellation finalize the correlated user message and append one assistant terminal message; `ConversationStore` deduplicates assistant writes by request ID and role. The request-to-conversation lookup is transcript-backed, so no separate in-memory conversation registry is required.
+
+After `ApplicationIntentIntegrationBoundary` definitively classifies a request as CHAT/QUESTION, `TaskRunner` may prepend bounded transcript context (12,000 characters) to the response-only provider prompt. TASK and PROJECT do not receive transcript history and retain the existing task/project execution path. The current Desktop UI creates conversations, sends their ID with task requests, and offers a history picker with transcript viewing.
+
+Validation status: code and focused regression test were updated, but local Python tests, Flutter formatting/analyzer/widget tests, and live desktop E2E have not been run in this environment. This integration is therefore not accepted as fully validated.
