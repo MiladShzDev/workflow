@@ -2,7 +2,7 @@
 
 Status: **PENDING — requires a local desktop run and human visual confirmation**.
 
-This checklist covers the first-class Conversation surface only. It does not accept Phase 25.7 or Provider E2E.
+This checklist covers the chat-first Desktop shell and its Projects/Settings navigation. It does not accept Phase 25.7 or Provider E2E.
 
 ## Run locally
 
@@ -14,6 +14,9 @@ From `desktop/`:
 
 ## Acceptance checks
 
+- [ ] **Reference layout:** near-black top surface with subtle dark-teal lower gradient, cyan accent, centered greeting/composer and a narrow icon-only sidebar.
+- [ ] **Sidebar scope:** only New chat, Chat history, Projects and Settings icons appear. No workspace root, file list, recent task list, or task-history button appears in the sidebar.
+- [ ] **Chat-only composer:** primary action is Send (or Cancel while a request is running), never “Run task”. No WorkspaceExplorer, “Files”, or “Select a file” controls appear on Chat.
 - [ ] **New Chat / empty state:** a newly created conversation shows the empty-state guidance in the main Chat pane; no stale messages from the previously selected conversation remain.
 - [ ] **History selection:** selecting a conversation loads its persisted user and assistant turns into the main Chat pane, not a modal.
 - [ ] **Long content:** a long user prompt and long assistant response remain readable; text wraps and the transcript area scrolls without covering the composer or navigation.
@@ -22,7 +25,9 @@ From `desktop/`:
 - [ ] **Selection race:** switch conversations while a task is finishing; the old task's terminal result must not replace the currently selected conversation's transcript.
 - [ ] **Responsive layout:** at narrow width, Chat, navigation, transcript and composer remain usable without horizontal overflow or overlapping controls.
 - [ ] **Visual consistency:** surfaces, borders, spacing, text contrast and buttons match the existing MyAgent dark theme.
-- [ ] **Regression smoke:** opening history and starting New Chat do not break task/project navigation or the provider surface.
+- [ ] **Projects ownership:** Task History is reachable from Projects. The MyAgentWorkspace file explorer appears in project details, not on Chat/sidebar; verify it points at the selected project's folder rather than an unrelated workspace root.
+- [ ] **Settings ownership:** provider configuration is reachable from Settings and its page title says Settings.
+- [ ] **Regression smoke:** opening history and starting New Chat do not break project navigation or the settings/provider surface.
 
 ## Record the result
 
