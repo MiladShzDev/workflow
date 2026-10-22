@@ -1,8 +1,12 @@
+import json
+import uuid
+
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from core.agent_container import container
 from agent.task_runner import TaskRunner
+from api.conversations import store as conversation_store
 
 
 router = APIRouter(
@@ -21,6 +25,7 @@ runner = TaskRunner(
     project_mission_initialization=container.project_mission_initialization,
     project_execution_application=container.project_execution_application,
     project_control_plane_materializer=container.project_control_plane_materializer,
+    conversation_store=conversation_store,
 )
 
 
@@ -46,6 +51,20 @@ async def create_task(
             "status": "invalid_request",
             "message": "task must be a non-empty string",
         }
+
+    conversation_id = payload.get("conversation_id")
+    if conversation_id is not None:
+        if not isinstance(conversation_id, str) or not conversation_id.strip():
+            return {"success": False, "status": "invalid_request", "message": "conversation_id must be a non-empty string"}
+        if conversation_store.get(conversation_id) is None:
+            return {"success": False, "status": "not_found", "conversation_id": conversation_id}
+
+    request_id = str(uuid.uuid4())
+    if conversation_id is not None:
+        try:
+            conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
+        except ValueError as exc:
+            return {"success": False, "status": "invalid_request", "message": str(exc)}
 
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
@@ -87,6 +106,8 @@ async def create_task(
         task,
         provider_name=provider_name,
         provider_names=provider_names,
+        _request_id=request_id,
+        conversation_id=conversation_id,
     )
 
 
@@ -124,6 +145,32 @@ async def submit_workspace_visibility_evidence(
     )
 
 
+
+def _persist_terminal_conversation_turn(request_id: str, request_state: dict) -> None:
+    """Persist one terminal assistant turn; ConversationStore deduplicates retries."""
+    conversation_id = conversation_store.find_request_conversation(request_id)
+    if conversation_id is None:
+        return
+    status = request_state.get("status")
+    if status not in runner.request_manager.TERMINAL_STATUSES:
+        return
+    response = request_state.get("response")
+    text = None
+    if isinstance(response, str):
+        text = response
+    elif isinstance(response, dict):
+        for key in ("response", "content", "text", "output", "message", "reason", "error"):
+            value = response.get(key)
+            if isinstance(value, str) and value.strip():
+                text = value.strip()
+                break
+        if text is None:
+            text = json.dumps(response, ensure_ascii=False, default=str)
+    if not text:
+        text = "درخواست با وضعیت نهایی " + str(status) + " خاتمه یافت."
+    message_status = "complete" if status in {"completed", "complete", "succeeded"} else ("cancelled" if status == "cancelled" else "failed")
+    conversation_store.append_message(conversation_id, "assistant", text, status=message_status, request_id=request_id)
+
 @router.get("/task/{request_id}")
 async def get_task_status(request_id: str):
     result = runner.get_status(request_id)
@@ -135,6 +182,7 @@ async def get_task_status(request_id: str):
             "message": "Task not found",
         }
 
+    _persist_terminal_conversation_turn(request_id, result)
     return {
         "success": True,
         "request": result,
@@ -161,6 +209,8 @@ async def cancel_task(request_id: str):
 
     cancelled = runner.cancel(request_id)
     updated = runner.get_status(request_id)
+    if updated is not None:
+        _persist_terminal_conversation_turn(request_id, updated)
     return {
         "success": cancelled,
         "request": updated,
