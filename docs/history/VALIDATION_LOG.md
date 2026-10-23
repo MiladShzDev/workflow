@@ -1,3 +1,15 @@
+## 2026-10-23 — Runtime trust/replay and Native Inference regression run (USER-REPORTED PASS)
+
+- Command run by the developer from `backend/`:
+  `python -m unittest tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`
+- Evidence supplied in conversation after `git pull`: `Ran 56 tests in 0.046s`; result `OK`.
+- Attribution: **USER-REPORTED PASS**. This records the developer's local result; the assistant did not execute these tests independently.
+- Scope: the seven named unittest modules only. This does not establish real-model llama.cpp smoke-test success, runtime package download/install/activation/rollback, cross-process replay-writer safety, full backend validation, or Desktop/Provider E2E acceptance.
+- The shell-based fake executable fixture fix is included in commit `0ceb1773c7ac2f10fbf477e1ad3aaee72e3a162b`; the local rerun resolves the previously reported fixture timeout.
+- Status: **FOCUSED REGRESSION PASS; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-23 — Runtime trust/replay regression run and llama.cpp fixture timeout (FIX COMMITTED; RERUN REQUIRED)
 
 - User ran the seven-suite unittest command after adding the trust/replay batch. Reported result: `Ran 56 tests in 5.060s`, with one error in `test_runs_approved_model_without_shell_and_returns_stdout`.
