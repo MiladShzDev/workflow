@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
+
+The developer reports rerunning `python -m unittest tests.test_runtime_manifest_trust` with **19/19 passing**, followed by the seven-module runtime regression command with **78/78 passing**, after duplicate-definition cleanup. These results are local test evidence for the named modules and are not assistant-run. The replay-state lifecycle owner remains explicit and fail-closed but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANUP RECHECK PENDING)
 
 The developer reports 19/19 tests from `tests.test_runtime_manifest_trust` and 78/78 tests across the seven runtime regression modules. These tests ran before cleanup removed a duplicate `RuntimeManifestReplayStateOwner` class definition from `backend/agent/inference/runtime_manifest_trust.py`; rerun the focused and combined commands against the cleaned revision before counting this exact revision as validated. The lifecycle owner is explicit and fail-closed, but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
