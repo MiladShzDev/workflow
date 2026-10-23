@@ -186,6 +186,13 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_trust_domain_mismatch"):
             wrong_domain.load()
+        self.state_path.write_text(
+            '{"schema_version":1,"schema_version":1,"trust_domain":"native-runtime-production",'
+            '"initialized":true,"highest_sequence":0,"last_payload_sha256":null}',
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_corrupt_or_unreadable"):
+            self.store.load()
         self.state_path.write_text("{broken", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_corrupt_or_unreadable"):
             self.store.load()
