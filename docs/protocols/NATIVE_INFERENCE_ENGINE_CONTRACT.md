@@ -133,3 +133,47 @@ until the signature-verification policy and key-rotation process are defined.
 Focused tests were added in `backend/tests/test_runtime_packages.py`; execution is
 pending in the developer's local environment.
 
+
+
+## 6. Trusted Runtime Manifest Contract (design baseline; not implemented)
+
+This section defines the trust boundary for future runtime package installation. It does not authorize downloading, installing, replacing, or activating a runtime. Until an implementation passes local security tests, the existing package manifest is metadata only.
+
+### 6.1 Signed bytes and envelope
+
+- The manifest payload is a UTF-8 JSON document. Its signature is detached: the signature envelope is a separate object/file and is not embedded in the bytes being signed.
+- The signer signs the **exact payload byte sequence** as distributed. Verifiers must not parse and re-serialize JSON before signature verification. Any byte-level edit invalidates the signature. UTF-8 BOM is forbidden; malformed UTF-8 is rejected.
+- The signed payload must contain at minimum: `schema_version`, `manifest_sequence` (positive monotonically increasing integer), `issued_at`, `expires_at`, and `packages`. Timestamps use UTC RFC 3339. Duplicate JSON object keys, non-finite numbers, invalid types, and unsupported schema versions are rejected before policy evaluation.
+- The detached envelope contains a fixed algorithm identifier, a key identifier, and a base64url-encoded signature. The first supported algorithm is **Ed25519**; algorithm negotiation or fallback is forbidden. Unknown algorithms fail closed.
+- Signature verification must use a maintained, vetted cryptographic library. Python's standard library alone does not provide Ed25519 verification; implementation must add and pin an approved dependency only after dependency/licensing review. Do not implement cryptographic primitives locally.
+
+### 6.2 Trust roots and key rotation
+
+- Public keys are application trust roots shipped through a reviewed release, not fetched from the same endpoint as the manifest. A key identifier is only a lookup label and does not itself establish trust.
+- A key is trusted only when its public-key bytes and identifier match the local trust store. Unknown, revoked, malformed, or incorrectly sized keys fail closed.
+- Rotation requires a release-trusted trust-store update. An optional transition may be cross-signed by an already trusted key, but it must be constrained to a specific new key ID, algorithm, validity window, and purpose; it cannot authorize arbitrary keys or algorithms. Trust-store changes and revocations require an auditable application update. No remote manifest may silently replace its own trust root.
+- Key revocation must be represented by a newer trusted application trust store. If the trust state cannot be established, remote update installation is disabled while an already installed runtime remains usable.
+
+### 6.3 Freshness, replay, and downgrade protection
+
+- The verifier checks schema support, `issued_at`, `expires_at`, and that the current trusted clock falls within the validity window. Invalid ordering or expired/future-out-of-policy payloads are rejected.
+- The client persists the highest accepted `manifest_sequence` per trust domain. A lower sequence is rejected; an equal sequence is accepted only when its exact payload digest equals the previously accepted digest. A changed payload with the same sequence is rejected.
+- Runtime version comparison must use an explicitly defined version scheme and must not rely on lexical string ordering. Downgrade requires a separate explicit, auditable recovery policy; it is not inferred from a manifest.
+- If the local anti-replay state is missing, corrupt, or cannot be safely persisted, installation/update fails closed. A valid signature does not override freshness or rollback policy.
+
+### 6.4 Package and transport policy
+
+- Only after signature and freshness verification may package fields be trusted for selection. Existing platform allowlists, exact OS/architecture matching, size bounds, SHA-256 checks, and ambiguous-selection rejection remain mandatory.
+- HTTPS host allowlisting is necessary but not sufficient. The downloader must validate every redirect target before following it, disallow credentials and unexpected ports, enforce connect/read/overall deadlines and byte limits, and stream into a newly created staging file. Redirects to untrusted hosts fail closed.
+- The downloaded artifact's byte count and SHA-256 must match the signed package entry before extraction. SHA-256 alone is an integrity check, not publisher authentication.
+- Archive extraction must reject absolute paths, traversal components, links that escape the staging root, duplicate/conflicting paths, special files, and expansion beyond configured file-count/size limits. Extract only into a fresh private staging directory.
+- Installation writes a versioned directory beside, not over, the active runtime. Activation is a separate operation after validation and explicit user approval. Keep the previous known-good version until the new version has passed its health check; failed staging/activation must leave the active pointer unchanged or restore it safely.
+- Offline operation uses the last known-good installed runtime. Network or update-check failure must not prevent that runtime from being selected. Declining an update must not trigger a later silent installation.
+
+### 6.5 Required verification outcomes
+
+The verifier returns a typed accept/reject result with a stable reason code and no side effects. Invalid signature, unknown/revoked key, malformed envelope, unsupported schema/algorithm, replay/downgrade, expiry, or trust-store failure rejects the remote manifest. The verifier itself never downloads a package, extracts an archive, mutates the active runtime, or asks for user consent; those belong to separately tested services.
+
+Required tests include valid signature; tampered payload; unknown/revoked key; malformed signature encoding; unsupported algorithm/schema; duplicate JSON keys; expiry/future issue time; replay and same-sequence payload substitution; corrupt anti-replay state; key rotation/revocation; redirect escape; byte/time limits; archive traversal/link attacks; interrupted download; staging/activation failure; rollback; offline startup; and user-declined update.
+
+**Implementation status:** design only. No signature verifier, trust store, downloader, extractor, installer, updater, consent UI, or rollback manager is claimed to exist.
