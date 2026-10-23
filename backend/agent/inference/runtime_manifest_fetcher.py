@@ -264,3 +264,32 @@ class RuntimeAcquisitionConfig:
             allowed_hosts=frozenset(hosts),
             trust_store=trust_store,
         )
+
+    def create_fetcher(
+        self,
+        *,
+        timeout_seconds: float = 10.0,
+        max_response_bytes: int = 3 * 1024 * 1024,
+        opener_factory: Callable[..., object] = build_opener,
+    ) -> RuntimeManifestFetcher:
+        """Bind transport policy to this validated release configuration."""
+        return RuntimeManifestFetcher(
+            allowed_hosts=self.allowed_hosts,
+            timeout_seconds=timeout_seconds,
+            max_response_bytes=max_response_bytes,
+            opener_factory=opener_factory,
+        )
+
+    def fetch_manifest(
+        self,
+        *,
+        timeout_seconds: float = 10.0,
+        max_response_bytes: int = 3 * 1024 * 1024,
+        opener_factory: Callable[..., object] = build_opener,
+    ) -> FetchedRuntimeManifest:
+        """Fetch only from the configured endpoint; signature verification is separate."""
+        return self.create_fetcher(
+            timeout_seconds=timeout_seconds,
+            max_response_bytes=max_response_bytes,
+            opener_factory=opener_factory,
+        ).fetch(self.manifest_endpoint)
