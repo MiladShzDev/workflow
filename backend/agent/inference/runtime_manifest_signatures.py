@@ -104,7 +104,16 @@ class RuntimeManifestSignatureVerifier:
         *,
         trusted_public_keys: Mapping[str, bytes],
         max_payload_bytes: int = 2 * 1024 * 1024,
+        trust_domain: str | None = None,
     ) -> None:
+        if trust_domain is not None and (
+            not isinstance(trust_domain, str)
+            or not trust_domain.strip()
+            or trust_domain != trust_domain.strip()
+            or len(trust_domain) > 128
+        ):
+            raise ValueError("trust_domain must be a non-empty trimmed string of at most 128 characters")
+        self.trust_domain = trust_domain
         if not trusted_public_keys:
             raise ValueError("trusted_public_keys must not be empty")
         if isinstance(max_payload_bytes, bool) or not isinstance(max_payload_bytes, int) or max_payload_bytes < 1:
