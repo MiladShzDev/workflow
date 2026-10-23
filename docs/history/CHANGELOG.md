@@ -2797,3 +2797,11 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Added ADR-055 to record the trust boundary and rationale. No verifier, downloader, installer, consent UI, or rollback implementation was added.
 - Recorded the user-reported focused result of 28 backend tests in the Validation Log, explicitly attributed to the user; the assistant did not execute them.
 - Local validation of this documentation-only change was not run. Runtime security implementation remains not started; automatic download/install/activation remains disabled.
+
+
+## 2026-10-23 — Ed25519 runtime manifest verifier (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added a side-effect-free verifier for detached Ed25519 signatures over exact manifest payload bytes, using release-provided trusted public keys and caller-owned anti-replay state.
+- The verifier rejects malformed envelopes, unknown keys/algorithms, invalid or unsupported schema, duplicate JSON keys, expired/future payloads, replay/downgrade, same-sequence payload substitution, and oversized payloads. Parsed manifest data is recursively immutable.
+- Added focused verifier tests and pinned `cryptography==50.0.2`; exported the verifier contracts from `agent.inference`.
+- Local tests were not run in this session. No durable trust store, replay-state persistence, downloader, installer, user-consent flow, runtime activation, or rollback was added. Automatic runtime download/install remains disabled.
