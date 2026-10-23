@@ -1,0 +1,125 @@
+"""Read-only Hugging Face metadata review for a pinned model file.
+
+This module contacts only the fixed Hugging Face metadata API. It never downloads
+model artifacts, installs runtimes, loads models, or enables generation.
+"""
+from __future__ import annotations
+
+import os
+import re
+
+import httpx
+
+from agent.inference.model_sources import (
+    ModelSourceKind,
+    ModelSourceReference,
+    ModelSourceValidationError,
+    ModelTrustTier,
+    validate_hugging_face_repo_id,
+    validate_hugging_face_revision,
+    validate_sha256,
+)
+
+_HF_API_ROOT = "https://huggingface.co/api/models"
+_HF_WEB_ROOT = "https://huggingface.co"
+_MAX_METADATA_BYTES = 2 * 1024 * 1024
+_LICENSE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+_-]{0,127}$")
+
+
+class HuggingFaceReviewError(RuntimeError):
+    """Pinned Hugging Face metadata could not be safely reviewed."""
+
+
+class HuggingFaceMetadataReviewService:
+    """Resolve review metadata for one explicitly selected file at an immutable revision."""
+
+    def __init__(self, *, timeout_seconds: float = 5.0):
+        if not 0.1 <= timeout_seconds <= 15:
+            raise ValueError("timeout_seconds must be between 0.1 and 15 seconds")
+        self.timeout_seconds = timeout_seconds
+
+    async def review(self, repo_id: str, revision: str, filename: str) -> dict[str, object]:
+        try:
+            repo_id = validate_hugging_face_repo_id(repo_id)
+            revision = validate_hugging_face_revision(revision)
+            if not isinstance(filename, str) or not filename.strip() or len(filename) > 255:
+                raise ModelSourceValidationError("filename must be a simple filename")
+            filename = filename.strip()
+            if filename in {".", ".."} or "/" in filename or "\\" in filename or filename.startswith("."):
+                raise ModelSourceValidationError("filename must be a simple filename")
+        except ModelSourceValidationError as exc:
+            raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
+
+        url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}"
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False) as client:
+                response = await client.get(
+                    url,
+                    headers={"Accept": "application/json"},
+                )
+                response.raise_for_status()
+                if len(response.content) > _MAX_METADATA_BYTES:
+                    raise HuggingFaceReviewError("Hugging Face metadata response exceeded size limit")
+                payload = response.json()
+        except HuggingFaceReviewError:
+            raise
+        except (httpx.HTTPError, ValueError) as exc:
+            raise HuggingFaceReviewError("Hugging Face metadata is unavailable") from exc
+
+        if not isinstance(payload, dict) or payload.get("sha") != revision:
+            raise HuggingFaceReviewError("Hugging Face response did not confirm the pinned revision")
+        siblings = payload.get("siblings")
+        if not isinstance(siblings, list):
+            raise HuggingFaceReviewError("Hugging Face response omitted the file listing")
+
+        matches = [item for item in siblings if isinstance(item, dict) and item.get("rfilename") == filename]
+        if len(matches) != 1:
+            raise HuggingFaceReviewError("Selected file is absent or ambiguous at the pinned revision")
+
+        expected_sha256 = None
+        lfs = matches[0].get("lfs")
+        if isinstance(lfs, dict) and isinstance(lfs.get("oid"), str):
+            oid = lfs["oid"]
+            if oid.startswith("sha256:"):
+                try:
+                    expected_sha256 = validate_sha256(oid.removeprefix("sha256:"))
+                except ModelSourceValidationError:
+                    expected_sha256 = None
+            elif re.fullmatch(r"[0-9a-fA-F]{64}", oid):
+                expected_sha256 = validate_sha256(oid)
+
+        card_data = payload.get("cardData")
+        if not isinstance(card_data, dict):
+            card_data = {}
+        raw_license = card_data.get("license")
+        license_id = raw_license.strip() if isinstance(raw_license, str) else None
+        if license_id and not _LICENSE_RE.fullmatch(license_id):
+            license_id = None
+
+        source_url = f"{_HF_WEB_ROOT}/{repo_id}"
+        provenance_url = f"{source_url}/commit/{revision}"
+        reference = ModelSourceReference(
+            source_kind=ModelSourceKind.HUGGING_FACE,
+            trust_tier=ModelTrustTier.USER_SUPPLIED,
+            model_id=repo_id,
+            revision=revision,
+            artifact_filename=filename,
+            expected_sha256=expected_sha256,
+            license_id=license_id,
+            source_url=source_url,
+            provenance_url=provenance_url,
+        )
+        return {
+            "model_id": reference.model_id,
+            "revision": reference.revision,
+            "artifact_filename": reference.artifact_filename,
+            "source_kind": reference.source_kind.value,
+            "trust_tier": reference.trust_tier.value,
+            "expected_sha256": reference.expected_sha256,
+            "license_id": reference.license_id,
+            "source_url": reference.source_url,
+            "provenance_url": reference.provenance_url,
+            "review_metadata_complete": reference.review_metadata_complete,
+            "download_started": False,
+            "generation_enabled": False,
+        }
