@@ -3821,3 +3821,8 @@ User-reported local command `python -m pytest -q tests/test_semantic_prompt_isol
 ## 2026-10-22 — Desktop shell responsive navigation UX (IMPLEMENTED / VALIDATION PENDING)
 
 The shell navigation now uses compact icon-only controls on narrow windows, retains labels at larger widths, and uses a shared route guard to prevent competing navigation pushes between Projects, Providers and Task History. Added a narrow-window widget regression test. Implementation commit: `ef85794bfa880803de80b80e6f7666feda238369`; test commit: `03ee822f750683c0ed8224058f4737697e37e309`. Flutter formatting, focused widget tests, analyzer and visual desktop acceptance are not yet run. This bounded UI-only change does not validate or alter Provider implementation. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider-backed E2E is deferred until Provider integration is implemented and validated.
+
+
+## 2026-10-23 — Native inference focused regression (USER-REPORTED PASS)
+
+The user reran the eight focused backend unittest modules after fixing the macOS shell fixture: **62 tests passed in 2.716s**. This is focused regression evidence only, not real GGUF inference, runtime package installation/rollback, or Desktop/Provider E2E acceptance. See `docs/history/VALIDATION_LOG.md`; native inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
