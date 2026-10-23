@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition config validation (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+A strict `RuntimeAcquisitionConfig` parser now validates a release-owned manifest endpoint, a duplicate-free canonical hostname allowlist and the trust-store schema. Focused tests were added but have not yet been run. This is configuration validation only; it does not establish that the config came from a signed application release, provide production key/endpoint values, provision replay state, or activate network acquisition. Next: run focused and combined runtime tests, then design application-owned replay-state provisioning and candidate-bound desktop consent. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime acquisition gate review (69 TESTS USER-REPORTED PASS; PRODUCTION ACQUISITION BLOCKED)
 
 The developer reports 69/69 passing across the runtime manifest fetcher, downloader, loader, signatures, trust, updater and package suites; see `docs/history/VALIDATION_LOG.md`. Source review confirms that trust-store parsing and durable replay storage primitives exist, but no approved production trust-root artifact, release endpoint contract, application-owned replay-state provisioning lifecycle, or candidate-bound desktop consent UI has been established. The updater's consent callback is only a backend seam. Next: define the release-owned trust/endpoint configuration and replay-state lifecycle, then implement candidate-identity-bound consent UI/integration and fail-closed tests. Do not enable startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
