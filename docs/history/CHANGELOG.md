@@ -1,3 +1,11 @@
+## 2026-10-23 — Record Ollama discovery validation and correct IPv6 URL formatting
+
+- Recorded the developer-reported 13/13 focused test result and successful `compileall` command for commit `867352381d76939fc6d6358f2fbe19de8322cb7a`.
+- Corrected loopback URL normalization so IPv6 loopback addresses retain brackets in the HTTP authority, and added a focused regression assertion for `http://[::1]:11434`.
+- The new IPv6 follow-up has not yet been locally validated; rerun the focused tests and compile command. No download, install, generation, or Provider routing was enabled.
+
+---
+
 ## 2026-10-23 — Local Ollama model discovery (SOURCE ADDED; VALIDATION PENDING)
 
 - Added read-only Ollama model discovery using a loopback-only endpoint, bounded timeout, disabled proxy inheritance, and response/model-identifier validation.
