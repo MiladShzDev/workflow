@@ -1,3 +1,9 @@
+## 2026-10-24 — Signed-manifest fetch transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added a standalone bounded HTTPS transport for detached-signed runtime manifest responses, with host allowlisting, redirect rejection, timeout and response-size limits, strict JSON parsing, duplicate-key rejection, and exact payload-byte decoding. Eight focused tests were added but not run locally. This transport is not wired into startup and does not establish trust. Next: run the focused tests locally, then review the production trust-root artifact, endpoint/host allowlist, replay-state provisioning and candidate-bound consent UI before implementing any acquisition orchestration. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Production runtime trust and consent gate (AUDIT COMPLETE; ACQUISITION BLOCKED)
 
 Audit of the trust store, durable replay state, signed manifest loader, updater, downloader and startup boundary is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. The source has trust/replay and bounded transport primitives, but no approved production public key/trust-root artifact, signed-manifest endpoint/transport contract, replay-state provisioning lifecycle, or user-facing consent UI was found. Therefore the downloader must not be wired into startup or production acquisition yet. No production key was invented, no acquisition code was enabled, and no tests were run for this documentation-only audit. Next gate: define/review those release-controlled inputs and consent identity contract, then implement the acquisition service with fail-closed tests. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
