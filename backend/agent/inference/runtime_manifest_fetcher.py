@@ -16,6 +16,11 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from agent.inference.runtime_manifest_trust import (
+    RuntimeManifestTrustStore,
+    RuntimeManifestTrustStoreError,
+)
+
 
 class RuntimeManifestFetchError(RuntimeError):
     """The signed-manifest transport response violates its security contract."""
@@ -173,3 +178,89 @@ class RuntimeManifestFetcher:
         if not payload or base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=") != encoded:
             raise RuntimeManifestFetchError("manifest_fetch_payload_encoding_rejected")
         return FetchedRuntimeManifest(payload=payload, envelope=dict(envelope))
+
+
+
+class RuntimeAcquisitionConfigError(ValueError):
+    """Release-owned runtime acquisition configuration is invalid."""
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeAcquisitionConfig:
+    """Validated release endpoint, hostname allowlist, and immutable trust roots.
+
+    The caller is responsible for sourcing this mapping from a reviewed app
+    release. This type does not fetch manifests or provision replay state.
+    """
+
+    manifest_endpoint: str
+    allowed_hosts: frozenset[str]
+    trust_store: RuntimeManifestTrustStore
+
+    @classmethod
+    def from_mapping(cls, document: Any) -> "RuntimeAcquisitionConfig":
+        if not isinstance(document, dict) or set(document) != {
+            "schema_version", "manifest_endpoint", "allowed_hosts", "trust_store"
+        }:
+            raise RuntimeAcquisitionConfigError("invalid_acquisition_config_schema")
+        version = document["schema_version"]
+        if isinstance(version, bool) or not isinstance(version, int) or version != 1:
+            raise RuntimeAcquisitionConfigError("unsupported_acquisition_config_schema")
+
+        raw_hosts = document["allowed_hosts"]
+        if not isinstance(raw_hosts, list) or not raw_hosts:
+            raise RuntimeAcquisitionConfigError("acquisition_allowed_hosts_required")
+        hosts: set[str] = set()
+        for host in raw_hosts:
+            if (
+                not isinstance(host, str)
+                or not host
+                or host != host.strip()
+                or host != host.lower()
+                or host.endswith(".")
+                or "." not in host
+                or len(host) > 253
+                or any(
+                    not label
+                    or len(label) > 63
+                    or label.startswith("-")
+                    or label.endswith("-")
+                    or not all(char.isalnum() or char == "-" for char in label)
+                    for label in host.split(".")
+                )
+            ):
+                raise RuntimeAcquisitionConfigError("invalid_acquisition_allowed_host")
+            if host in hosts:
+                raise RuntimeAcquisitionConfigError("duplicate_acquisition_allowed_host")
+            hosts.add(host)
+
+        endpoint = document["manifest_endpoint"]
+        if not isinstance(endpoint, str) or not endpoint or endpoint != endpoint.strip():
+            raise RuntimeAcquisitionConfigError("invalid_manifest_endpoint")
+        try:
+            parsed = urlsplit(endpoint)
+            port = parsed.port
+        except ValueError as exc:
+            raise RuntimeAcquisitionConfigError("invalid_manifest_endpoint") from exc
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.hostname not in hosts
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+            or port not in (None, 443)
+            or parsed.netloc not in (parsed.hostname, parsed.hostname + ":443")
+        ):
+            raise RuntimeAcquisitionConfigError("manifest_endpoint_not_allowlisted")
+
+        try:
+            trust_store = RuntimeManifestTrustStore.from_mapping(document["trust_store"])
+        except RuntimeManifestTrustStoreError as exc:
+            raise RuntimeAcquisitionConfigError("invalid_release_trust_store") from exc
+        return cls(
+            manifest_endpoint=endpoint,
+            allowed_hosts=frozenset(hosts),
+            trust_store=trust_store,
+        )
