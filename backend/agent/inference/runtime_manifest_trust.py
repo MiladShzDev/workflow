@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import hashlib
 import json
 import os
 import re
@@ -22,7 +21,6 @@ from typing import Any, Mapping
 from agent.inference.runtime_manifest_signatures import (
     ManifestReplayState,
     RuntimeManifestSignatureVerifier,
-    RuntimeManifestVerificationError,
     VerifiedRuntimeManifest,
 )
 
