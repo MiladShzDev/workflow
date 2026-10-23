@@ -1,3 +1,12 @@
+## 2026-10-23 — Trusted runtime package manifest loader (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added `TrustedRuntimePackageManifestLoader` to connect Ed25519 signature verification, release-controlled trust roots, durable replay checkpoints and existing package metadata policy.
+- Signed package metadata is validated before the durable manifest sequence is advanced, preventing a trusted-but-unusable package list from consuming a sequence.
+- Added four focused tests for successful loading, invalid signatures, invalid package metadata and replay rejection.
+- The loader performs no network or installation I/O. Local validation is pending; the previous 56-test run predates this change. Runtime download/install, consent, activation, rollback, real-model smoke testing and broader integration remain outstanding.
+
+---
+
 ## 2026-10-23 — Runtime trust/replay regression suite (USER-REPORTED PASS)
 
 - Developer ran the seven targeted unittest modules from `backend/` after pulling the fixture fix: `Ran 56 tests in 0.046s`, `OK`.
