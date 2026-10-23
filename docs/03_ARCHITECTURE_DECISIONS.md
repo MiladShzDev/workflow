@@ -1,3 +1,29 @@
+## ADR-056 — Release-controlled Runtime Trust Store and Durable Replay State
+
+**Date:** 2026-10-23  
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+
+### Decision
+Runtime manifest verification receives active Ed25519 public keys only from a validated trust-store document shipped through a reviewed application release. Revoked key IDs are excluded from verifier construction; trust-store updates are not fetched from the manifest endpoint and no online self-rotation is allowed. Accepted manifest sequence and exact payload SHA-256 are stored in an explicit, trust-domain-scoped local checkpoint. Acceptance must pass through one replay coordinator per application process, which verifies against the loaded checkpoint and atomically persists a newer checkpoint before returning the verified manifest.
+
+### Context
+The signature verifier previously accepted caller-provided keys and replay state, leaving trust-store policy and durable anti-replay persistence to its caller. Restarting without an external durable checkpoint could otherwise lose downgrade/replay protection.
+
+### Rationale
+Release-managed keys provide a separate trust channel from remote manifests. Atomic same-directory replacement and file/directory synchronization reduce torn-write risk. Missing, corrupt, wrong-domain, symlinked, or invalid replay state fails closed rather than silently resetting sequence history.
+
+### Consequences
+- Key rotation and revocation occur through a reviewed application release that updates the trust-store document; no remote manifest can grant trust to a new key.
+- Replay state must be explicitly initialized and kept in an application-private directory whose parent already exists.
+- One coordinator instance serializes acceptance within a process. Multi-process writers are not supported by this implementation and must not be configured.
+- This batch does not add download, extraction, installation, consent, activation, rollback, or runtime package-manifest integration.
+- Local tests must pass before this source is accepted; runtime installation remains disabled.
+
+### Validation
+Source and regression tests have been committed. Local execution of the new trust/replay suite is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-054 — Request-scoped WebView Network/SSE capture
 
 **Date:** 2026-10-22  
