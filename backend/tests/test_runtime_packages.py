@@ -82,5 +82,40 @@ class RuntimePackageManifestTests(unittest.TestCase):
             RuntimePackageManifest.from_dict(self._manifest(), allowed_hosts=set())
 
 
+    def test_host_profile_keeps_unknown_backend_distinct_from_unavailable(self):
+        from agent.inference.runtime_packages import CapabilityEvidence, HostCapabilityProfile
+
+        target = PlatformTarget("darwin", "arm64")
+        profile = HostCapabilityProfile(
+            target=target,
+            capabilities=(
+                CapabilityEvidence("backend:metal", "available", "native-probe"),
+                CapabilityEvidence("cpu:avx2", "unavailable", "cpu-feature-probe"),
+            ),
+        )
+        self.assertEqual(profile.capability_status("backend:metal"), "available")
+        self.assertEqual(profile.capability_status("cpu:avx2"), "unavailable")
+        self.assertEqual(profile.capability_status("backend:cuda"), "unknown")
+
+    def test_host_profile_rejects_duplicate_or_invalid_capability_evidence(self):
+        from agent.inference.runtime_packages import CapabilityEvidence, HostCapabilityProfile
+
+        target = PlatformTarget("windows", "x86_64")
+        repeated = CapabilityEvidence("backend:cuda", "available", "native-probe")
+        with self.assertRaises(ValueError):
+            HostCapabilityProfile(target=target, capabilities=(repeated, repeated))
+        with self.assertRaises(ValueError):
+            CapabilityEvidence("backend:cuda", "maybe", "native-probe")
+
+    def test_host_profile_validates_resource_observations(self):
+        from agent.inference.runtime_packages import HostCapabilityProfile
+
+        target = PlatformTarget("darwin", "arm64")
+        with self.assertRaises(ValueError):
+            HostCapabilityProfile(target=target, total_ram_bytes=10, available_ram_bytes=11)
+        with self.assertRaises(ValueError):
+            HostCapabilityProfile(target=target, total_ram_bytes=True)
+
+
 if __name__ == "__main__":
     unittest.main()
