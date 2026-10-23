@@ -1,3 +1,13 @@
+## 2026-10-23 — Reconcile Native Inference architecture documentation with current source
+
+- Corrected stale documentation claiming the macOS backend supervisor and application-support-root handoff were absent; current source contains the Dart supervisor and macOS AppDelegate launch/environment handoff.
+- Updated ADR-059 to reflect partial macOS implementation while keeping local validation, packaged lifecycle acceptance and Windows support open.
+- Recorded a concrete packaged integration blocker: AppDelegate's child-process environment omits MYAGENT_RUNTIME_ACQUISITION_CONFIG, which the runtime-catalog endpoint requires. A reviewed release-owned configuration delivery mechanism is still needed; no production key/endpoint or placeholder configuration was invented.
+- Recorded the developer-reported 5/5 runtime-catalog endpoint test result in the Validation Log. No Flutter/backend tests or builds were executed by the assistant for these documentation-only changes.
+- Runtime acquisition and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Record runtime catalog endpoint test result
 
 - Recorded the developer-reported local result for `python -m unittest tests.test_runtime_catalog_check_api`: 5 tests, 0.016s, `OK`.
