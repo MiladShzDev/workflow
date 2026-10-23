@@ -1,3 +1,10 @@
+## 2026-10-23 — Native Inference System Profile follow-up (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added `SystemProfiler` with Windows/POSIX physical-memory probes and optional free-disk measurement; accelerator/device memory remains explicitly unknown.
+- Changed `ModelInspector` to require pre-existing approved directories instead of creating them during initialization, reducing hidden filesystem side effects.
+- Added focused tests for profile behavior and non-mutating root validation. GGUF metadata parsing, runtime adapter and local validation remain outstanding.
+---
+
 ## 2026-10-23 — NATIVE INFERENCE FOUNDATION (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 - Added typed native inference contracts, bounded GGUF header inspection, conservative advisory RAM planning, and a fail-closed runtime capability registry.
