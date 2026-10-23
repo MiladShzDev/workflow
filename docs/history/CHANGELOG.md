@@ -1,3 +1,9 @@
+## 2026-10-23 — llama.cpp bounded output capture hardening (VALIDATION PENDING)
+
+The CLI adapter now drains stdout and stderr concurrently through pipes while retaining only a bounded prefix, rather than writing all child output to temporary files and checking the cap after exit. Output beyond the configured limit is discarded while draining and causes a stable failure. Timeout configuration now rejects non-numeric, boolean, non-finite and non-positive values. Added focused regression tests. Local validation is pending; the earlier 60-test pass predates this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Trusted manifest loader focused regression validation (USER-REPORTED PASS)
 
 The developer pulled `main` and ran all eight targeted unittest modules from `backend/`: runtime manifest loader, trust store, signatures, runtime packages, llama.cpp adapter, GGUF planning pipeline, GGUF metadata parser, and native inference foundation. Reported result: `Ran 60 tests in 2.022s`, `OK`. This is user-reported local evidence, not an independent execution by the assistant. The focused suite passes; real-model smoke testing, package download/install/activation/rollback, broader backend validation and Desktop/Provider E2E remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
