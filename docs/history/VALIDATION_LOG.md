@@ -1,3 +1,14 @@
+## 2026-10-23 — Trusted runtime package manifest loader (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+- Added `TrustedRuntimePackageManifestLoader` to connect release-controlled trust roots and durable replay protection to `RuntimePackageManifest` validation.
+- The loader verifies the exact signed payload, freshness and replay state; validates package host, URL, size, platform and duplicate-target policy before advancing durable replay state; and returns the validated package manifest paired with its verified sequence/digest.
+- Added `backend/tests/test_runtime_manifest_loader.py` for successful signed loading, invalid signature, invalid package metadata without sequence advancement, and replay rejection.
+- No network request, package download, extraction, installation, consent, activation or rollback is performed.
+- Validation command from `backend/`: `python -m unittest tests.test_runtime_manifest_loader tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Result: **NOT RUN locally**. The previous 56-test PASS predates this loader and does not validate this batch. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime trust/replay and Native Inference regression run (USER-REPORTED PASS)
 
 - Command run by the developer from `backend/`:
