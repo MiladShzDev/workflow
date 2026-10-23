@@ -19,6 +19,12 @@ from agent.inference.runtime_manifest_signatures import (
     RuntimeManifestVerificationError,
     VerifiedRuntimeManifest,
 )
+from agent.inference.runtime_manifest_trust import (
+    DurableManifestReplayStore,
+    RuntimeManifestReplayStoreError,
+    RuntimeManifestTrustStore,
+    RuntimeManifestTrustStoreError,
+)
 from agent.inference.runtime_packages import (
     PlatformCapabilityDetector,
     PlatformTarget,
@@ -44,6 +50,10 @@ __all__ = [
     "ResourcePlanner",
     "RuntimeAdapterError",
     "ManifestReplayState",
+    "DurableManifestReplayStore",
+    "RuntimeManifestReplayStoreError",
+    "RuntimeManifestTrustStore",
+    "RuntimeManifestTrustStoreError",
     "RuntimeManifestSignatureVerifier",
     "RuntimeManifestVerificationError",
     "VerifiedRuntimeManifest",
