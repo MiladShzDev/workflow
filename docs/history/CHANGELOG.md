@@ -1,3 +1,9 @@
+## 2026-10-23 — Host-detected runtime acquisition supersedes bundled baseline (ARCHITECTURE; IMPLEMENTATION PENDING)
+
+Recorded ADR-058: the general application installer carries bootstrap logic, capability detection, trust policy and consent flow, while host-specific inference runtime packages are selected after installation and downloaded only after explicit approval. This supersedes ADR-057's bundled-runtime requirement; signature/replay checks, bounded download, safe staging, health checks, last-known-good preservation and rollback safeguards remain required. Updated Native Inference contract §6.6 and marked the prior packaging audit's target matrix as planning-only. No downloader/installer/UI code or tests were run in this documentation batch.
+
+---
+
 ## 2026-10-23 — Runtime baseline packaging audit (DOCUMENTATION; IMPLEMENTATION PENDING)
 
 Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` after reviewing the actual desktop scaffold, Flutter assets, CI workflow, runtime resolver and package metadata contract. The checked-in desktop runner is macOS-only in the reviewed tree; Desktop CI runs on macOS; pubspec does not declare a llama.cpp baseline; runtime resolution requires a manually configured executable path. Defined a target matrix for macOS arm64, macOS x86_64 and Windows x86_64, but all targets remain blocked until a pinned, provenance-reviewed artifact and reproducible packaging integration exist. No runtime artifact/version/hash was invented. No tests were run; no packaging or update code changed.
