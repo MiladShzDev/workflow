@@ -1,3 +1,11 @@
+## 2026-10-24 — Replay-state lifecycle owner test report
+
+- Developer-reported: 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passed.
+- These results preceded removal of a duplicate `RuntimeManifestReplayStateOwner` definition; re-run the suites against the cleaned revision before treating it as validated.
+- Startup/acquisition wiring, app state-root composition, approved production trust configuration, and candidate-bound Desktop consent remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (VALIDATION PENDING)
 
 - Added `RuntimeManifestReplayStateOwner` for explicit replay-checkpoint provisioning and fail-closed opening of existing state.
