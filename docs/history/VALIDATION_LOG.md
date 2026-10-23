@@ -3568,3 +3568,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Added `backend/tests/test_runtime_update.py` with focused lifecycle tests.
 - Validation command (must be run locally from `backend/`): `python -m unittest tests.test_runtime_update`.
 - Result: **NOT RUN in this session**; no PASS is claimed. This primitive is not wired to app startup, runtime registry, production download transport, Desktop consent UI, or a production artifact/trust root. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime updater path-symlink security regression tests (VALIDATION PENDING)
+
+- Security review identified two unsafe filesystem states in `backend/agent/inference/runtime_update.py`: a symlink at `.staging` could redirect staging writes outside the managed root, and a symlink at an existing version path could be reused/activated.
+- Added fail-closed checks and regression tests in `backend/tests/test_runtime_update.py` for both conditions.
+- Required local command from `backend/`: `python -m unittest tests.test_runtime_update`.
+- Result: **NOT RUN by the assistant; validation pending**. Do not treat the source change as validated until the developer runs the command and reports the result. Runtime acquisition remains unwired/disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
