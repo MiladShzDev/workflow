@@ -20,6 +20,40 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             self.assertFalse(resolution.supported)
             self.assertEqual(resolution.reason_code, "RUNTIME_NOT_INSTALLED")
 
+    def test_managed_runtime_registry_resolves_active_runtime(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "runtimes"
+            executable = root / "version-1" / "bin" / "llama-cli"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            (root / "active-runtime.txt").write_text("version-1\\n", encoding="utf-8")
+            registry = RuntimeRegistry(managed_runtime_root=root)
+            self.assertEqual(registry._executable, executable.resolve())
+
+    def test_managed_runtime_registry_rejects_pointer_traversal(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "runtimes"
+            root.mkdir()
+            outside = Path(temp) / "outside"
+            (outside / "bin").mkdir(parents=True)
+            executable = outside / "bin" / "llama-cli"
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            (root / "active-runtime.txt").write_text("../outside\\n", encoding="utf-8")
+            registry = RuntimeRegistry(managed_runtime_root=root)
+            self.assertIsNone(registry._executable)
+
+    def test_managed_runtime_registry_rejects_symlink_pointer(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "runtimes"
+            root.mkdir()
+            target = Path(temp) / "pointer.txt"
+            target.write_text("version-1\\n", encoding="utf-8")
+            (root / "active-runtime.txt").symlink_to(target)
+            registry = RuntimeRegistry(managed_runtime_root=root)
+            self.assertIsNone(registry._executable)
+
     def test_rejects_path_outside_approved_root(self):
         with TemporaryDirectory() as temp:
             base = Path(temp)
