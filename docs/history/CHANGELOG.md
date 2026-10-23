@@ -1,3 +1,9 @@
+## 2026-10-23 — Opt-in llama.cpp real-runtime smoke harness (VALIDATION PENDING)
+
+Added an opt-in backend test that runs one bounded generation against an explicitly configured local `llama-cli` and GGUF model. It is skipped unless explicit executable/model/RAM environment variables are set and performs no downloads or installation. The smoke test has not been run; see `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`. Native Inference acceptance remains open.
+
+---
+
 ## 2026-10-23 — llama.cpp bounded output capture hardening (VALIDATION PENDING)
 
 The CLI adapter now drains stdout and stderr concurrently through pipes while retaining only a bounded prefix, rather than writing all child output to temporary files and checking the cap after exit. Output beyond the configured limit is discarded while draining and causes a stable failure. Timeout configuration now rejects non-numeric, boolean, non-finite and non-positive values. Added focused regression tests. Local validation is pending; the earlier 60-test pass predates this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
