@@ -1,3 +1,11 @@
+## 2026-10-24 — Bounded signed runtime manifest transport (VALIDATION PENDING)
+
+- Added an isolated HTTPS manifest fetcher with an explicit host allowlist, redirect rejection, timeout and response-size limits, strict JSON schema, duplicate-key rejection, and exact payload-byte decoding.
+- Added eight focused unit tests. They have not been run locally; see `docs/history/VALIDATION_LOG.md`.
+- The fetcher is not wired into startup or production acquisition. No production endpoint/key was invented; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime trust/consent gate audit
 
 - Audited trust roots, replay-state initialization, signed-manifest loading, updater consent callback, bounded downloader, and startup wiring.
