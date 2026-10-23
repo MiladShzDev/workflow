@@ -1,3 +1,9 @@
+## 2026-10-23 — Canonical runtime replay-state path enforced by catalog check (SOURCE UPDATED; VALIDATION PENDING)
+
+The explicit runtime catalog endpoint now uses `RuntimeManifestReplayStateOwner.open_existing()` and the canonical `runtime-security/runtime-manifest-replay.json` checkpoint. Missing or unsafe state fails before network fetch, and the endpoint no longer points to a separate root-level replay file. Added endpoint regressions for fail-closed missing state and canonical-path use. Tests have not been run by the assistant. This does not supply the still-missing application state-root handoff or provision replay state. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 
 ## 2026-10-24 — Runtime candidate license/provenance review fields (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
