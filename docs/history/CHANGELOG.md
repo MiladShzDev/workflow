@@ -2781,3 +2781,11 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Added a widget regression for narrow-window presentation.
 - Commits: implementation `ef85794bfa880803de80b80e6f7666feda238369`; test `03ee822f750683c0ed8224058f4737697e37e309`.
 - Local Flutter format/test/analyzer and visual validation remain pending. No runtime Provider or backend behavior changed.
+
+## 2026-10-23 — Native runtime package manifest contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added platform/architecture normalization for Windows/macOS and x86_64/arm64 without guessing accelerator support.
+- Added strict runtime package manifest parsing with explicit HTTPS host allowlisting, SHA-256 syntax checks, package-size bounds, and ambiguous-target rejection.
+- Deliberately did not add downloads, installation, automatic updates, or activation: an artifact digest is not publisher authentication. Signed-manifest verification and key-rotation policy must be established before installation is permitted.
+- Added `backend/tests/test_runtime_packages.py`; local test execution is pending. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
+
