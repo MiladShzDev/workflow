@@ -1,3 +1,8 @@
+## 2026-10-23 — Host-detected runtime acquisition (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+ADR-058 now supersedes ADR-057's requirement to bundle a host-specific inference runtime. The installed app must detect OS, CPU architecture and evidence-backed backend capabilities, then select a compatible package from the trusted signed manifest. Download and installation require explicit consent for the exact candidate. The general installer contains bootstrap/trust/consent logic, not a presumed-universal inference executable. Secure staging, health-check, last-known-good preservation, offline behavior and rollback remain required. This batch changed documentation only; no tests/builds ran and the acquisition flow is not implemented.
+
+---
 ## 2026-10-23 — Runtime packaging audit (AUDIT COMPLETE; IMPLEMENTATION PENDING)
 
 Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` based on current desktop packaging and backend runtime source. Observed macOS runner scaffold, no checked-in Windows runner scaffold in the reviewed desktop listing, macOS-only desktop CI, no bundled llama.cpp asset declaration, and explicit-path-only runtime resolution. Proposed initial baseline target policy: macOS arm64, macOS x86_64 and Windows x86_64; none is release-ready until a pinned/provenance-reviewed runtime artifact, reproducible packaging, integrity gate and local validation exist. No tests or builds were run; runtime downloads/installation remain disabled. See the audit document for findings and the implementation sequence.
