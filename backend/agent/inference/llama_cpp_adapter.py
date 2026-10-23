@@ -52,7 +52,7 @@ class LlamaCppCliAdapter:
         self._planning_service = planning_service
         self._timeout_seconds = timeout_seconds
         self._lock = threading.Lock()
-        self._active: subprocess.Popen[bytes] | None = None
+        self._active: tuple[subprocess.Popen[bytes], threading.Event] | None = None
 
     def generate(
         self,
@@ -91,7 +91,8 @@ class LlamaCppCliAdapter:
                     )
                 except OSError as exc:
                     raise RuntimeAdapterError("Could not start the configured llama.cpp executable") from exc
-                self._active = process
+                cancellation = threading.Event()
+                self._active = (process, cancellation)
 
             try:
                 try:
@@ -99,8 +100,7 @@ class LlamaCppCliAdapter:
                 except subprocess.TimeoutExpired as exc:
                     self._stop_process(process)
                     raise RuntimeAdapterError("llama.cpp generation timed out") from exc
-                with self._lock:
-                    cancelled = self._active is None
+                cancelled = cancellation.is_set()
                 stdout_file.seek(0)
                 stderr_file.seek(0)
                 stdout = stdout_file.read(self.MAX_CAPTURE_BYTES + 1)
@@ -118,15 +118,17 @@ class LlamaCppCliAdapter:
                     raise RuntimeAdapterError("llama.cpp returned non-UTF-8 output") from exc
             finally:
                 with self._lock:
-                    if self._active is process:
+                    if self._active is not None and self._active[0] is process:
                         self._active = None
 
     def cancel(self) -> bool:
         """Terminate the active generation; return False when none is active."""
         with self._lock:
-            process = self._active
-            if process is None:
+            active = self._active
+            if active is None:
                 return False
+            process, cancellation = active
+            cancellation.set()
             self._active = None
         self._stop_process(process)
         return True
