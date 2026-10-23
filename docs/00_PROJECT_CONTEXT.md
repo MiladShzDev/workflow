@@ -1828,3 +1828,8 @@ Added a bounded manifest parser and platform-target selector for Windows/macOS x
 ## 2026-10-23 — Native inference focused regression (USER-REPORTED PASS)
 
 The user reran the eight focused backend unittest modules after fixing the macOS shell fixture: **62 tests passed in 2.716s**. See `docs/history/VALIDATION_LOG.md` for scope and attribution. This does not validate real GGUF generation, runtime package download/install/activation/rollback, or Desktop/Provider E2E. Native inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — User-reported native inference validation
+
+Six focused backend unittest modules passed in the user's local environment: `Ran 59 tests in 0.026s — OK`. See `docs/history/VALIDATION_LOG.md` for the exact command and scope. This does not validate real GGUF inference, accelerator behavior, runtime installation/activation/rollback, or Desktop/Provider E2E. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
