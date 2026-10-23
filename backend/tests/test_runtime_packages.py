@@ -84,3 +84,73 @@ class RuntimePackageManifestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RuntimeTargetDimensionsTests(unittest.TestCase):
+    def test_backend_and_abi_are_exact_selection_dimensions(self):
+        manifest = RuntimePackageManifest.from_dict(
+            {
+                "schema_version": 1,
+                "packages": [{
+                    "runtime_id": "llama.cpp-cli",
+                    "version": "1.0.0",
+                    "os": "darwin",
+                    "architecture": "arm64",
+                    "backend": "metal",
+                    "abi": "macos-arm64",
+                    "url": "https://downloads.example.test/llama.zip",
+                    "sha256": "a" * 64,
+                    "size_bytes": 1024,
+                }],
+            },
+            allowed_hosts={"downloads.example.test"},
+        )
+        self.assertIsNotNone(manifest.select(
+            "llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        ))
+        self.assertIsNone(manifest.select(
+            "llama.cpp-cli", PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        ))
+        self.assertIsNone(manifest.select(
+            "llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "generic")
+        ))
+
+    def test_legacy_manifest_defaults_to_cpu_generic(self):
+        payload = {
+            "schema_version": 1,
+            "packages": [{
+                "runtime_id": "llama.cpp-cli",
+                "version": "1.0.0",
+                "os": "darwin",
+                "architecture": "arm64",
+                "url": "https://downloads.example.test/llama.zip",
+                "sha256": "a" * 64,
+                "size_bytes": 1024,
+            }],
+        }
+        manifest = RuntimePackageManifest.from_dict(
+            payload, allowed_hosts={"downloads.example.test"}
+        )
+        self.assertIsNotNone(manifest.select(
+            "llama.cpp-cli", PlatformTarget("darwin", "arm64")
+        ))
+        self.assertIsNone(manifest.select(
+            "llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "generic")
+        ))
+
+    def test_rejects_platform_backend_mismatch(self):
+        for os_name, backend in (("windows", "metal"), ("darwin", "cuda")):
+            with self.subTest(os_name=os_name, backend=backend):
+                with self.assertRaises(RuntimeManifestError):
+                    RuntimePackageManifest.from_dict(
+                        {
+                            "schema_version": 1,
+                            "packages": [{
+                                "runtime_id": "llama.cpp-cli", "version": "1.0.0",
+                                "os": os_name, "architecture": "x86_64", "backend": backend,
+                                "url": "https://downloads.example.test/llama.zip",
+                                "sha256": "a" * 64, "size_bytes": 1024,
+                            }],
+                        },
+                        allowed_hosts={"downloads.example.test"},
+                    )
