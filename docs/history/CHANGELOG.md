@@ -1,3 +1,11 @@
+## 2026-10-23 — Read-only Hugging Face metadata review (VALIDATION PENDING)
+
+- Added a pinned-revision metadata review service and `GET /api/v1/native-inference/hugging-face/review`.
+- It confirms the returned revision and selected filename, reports only an API-provided LFS SHA-256 and model-card license, and fails closed on unavailable or mismatched metadata.
+- No artifact download, install, model loading, generation, or Provider routing is enabled. Local validation is pending.
+
+---
+
 ## 2026-10-23 — Record Ollama discovery validation and correct IPv6 URL formatting
 
 - Recorded the developer-reported 13/13 focused test result and successful `compileall` command for commit `867352381d76939fc6d6358f2fbe19de8322cb7a`.
