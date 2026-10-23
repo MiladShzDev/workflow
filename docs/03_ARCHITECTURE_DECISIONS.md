@@ -18,10 +18,6 @@ A native inference dependency can vary by operating system, CPU architecture, AB
 6. The initial app install must include the capability detector, trusted manifest verification policy, consent UI and acquisition coordinator. Those bootstrap components must not themselves require the target-specific inference runtime to run.
 7. If the user declines, the network is unavailable, or validation/install fails, keep the application usable for non-inference features and leave any previously working runtime untouched. Never silently download/install or replace an active runtime.
 8. Startup update checks may offer a newer compatible version, but must use the same explicit-consent and safe-staging lifecycle as first-time acquisition.
-9. Distinguish **general/bootstrap dependencies** from **host-specific runtime artifacts**. The app distribution must pin and ship a known-good, reproducible set of general dependencies required for startup and core app operation; remote update availability must not be a prerequisite for first launch or offline operation.
-10. On each app launch, perform a bounded update check for pinned general dependencies and eligible runtime packages. A check is read-only: it must not download, install, activate or replace files. Present verified compatible updates to the user and proceed only after explicit approval for the exact proposal.
-11. Dependencies whose binary/build choice depends on OS, CPU architecture, ABI, accelerator or backend must be resolved after installation using host capability evidence and trusted release metadata. Download only the exact compatible package, after explicit consent. If capability evidence is unknown or selection is ambiguous, do not guess or install.
-12. Apply the same verified staging, health-check, activation and rollback policy to dependency updates. Keep the current known-good version available; a declined update, offline check or failed update must not impair the existing installation.
 
 ### Consequences and acceptance criteria
 
