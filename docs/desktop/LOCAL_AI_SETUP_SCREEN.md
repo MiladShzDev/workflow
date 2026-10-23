@@ -34,3 +34,8 @@ The Flutter app and FastAPI backend may continue to be launched separately as be
 ## Validation required
 
 From `desktop/`, run `flutter test test/native_inference_service_test.dart test/backend_supervisor_test.dart`, then `flutter analyze` and the full Flutter test suite. Also manually confirm the screen displays the backend's actual status, candidate metadata for a verified test catalog, and a retryable connection error when FastAPI is stopped. These checks have not been run by the assistant.
+
+
+## Consent contract progress (SOURCE IMPLEMENTED; UI INTEGRATION BLOCKED)
+
+The backend updater now accepts a candidate-bound consent decision rather than a boolean for an unqualified package. Consent is bound to the verified manifest sequence/digest and the same candidate fingerprint shown by the catalog endpoint, including package digest/size, target, license, provenance and source revision. Stale/mismatched decisions fail closed before download, and candidates without complete review metadata are rejected. The Flutter screen still has no approve/decline controls and does not call the updater. End-to-end consent remains blocked on release-owned trust configuration, app-owned replay-state lifecycle, current-manifest revalidation at the update boundary, and an executable health-check/activation policy.

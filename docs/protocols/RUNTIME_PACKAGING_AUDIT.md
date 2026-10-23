@@ -158,3 +158,10 @@ This is **not end-to-end completion**: no app/UI integration, automatic startup 
 5. Add tests for missing/untrusted production configuration, invalid/replayed/expired manifests, candidate-change consent invalidation, offline startup, and no-download/no-activation on denial or verification failure.
 
 This is a source/configuration audit only. No code path was wired, no production trust key or endpoint was invented, and no tests were run for this audit. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## Candidate-bound runtime consent contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The updater consent callback now receives an immutable `RuntimeCandidateConsentRequest`, not a bare package. The request binds the exact signed-manifest sequence and payload digest to runtime ID/version, OS/architecture/backend/ABI, package URL/size/SHA-256, minimum app version, license ID, source/provenance URLs, and source revision. Its canonical SHA-256 fingerprint matches the identity fingerprint emitted by the runtime-catalog API.
+
+The callback must return a `RuntimeCandidateConsent` that matches the request's sequence, manifest digest, and candidate fingerprint. A mismatched or malformed decision fails closed before download; an explicit decline returns without downloading or creating the install root. Packages missing any required review metadata cannot be approved by the updater. This contract is not yet connected to a real Flutter approval dialog or the catalog endpoint's revalidation-to-update lifecycle, and it does not enable acquisition in the current app. No tests were run by the assistant; see `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

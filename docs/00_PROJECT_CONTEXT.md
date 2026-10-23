@@ -1885,3 +1885,8 @@ Added an explicit HTTPS-only runtime package downloader that refuses redirects, 
 ## 2026-10-23 — Focused native inference regression result (USER-REPORTED PASS; ONE SKIP)
 
 The developer reports that the focused llama.cpp/GGUF suite passed locally: 29 tests in 2.006s, with one skipped test. The exact command and scope are recorded in docs/history/VALIDATION_LOG.md. The skip reason was not supplied. This does not prove real-model generation or Desktop/Provider integration. Next: identify the skip reason and, when explicit local runtime/model inputs are available, run the opt-in real-runtime smoke test. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disconnected from startup.
+
+
+## 2026-10-24 — Candidate-bound runtime consent contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The runtime updater now requires a consent decision bound to the verified manifest sequence/digest and the exact candidate fingerprint, including package integrity and license/provenance metadata. Mismatched consent and incomplete review metadata fail closed before download; decline causes no download or install-root creation. Focused updater regression tests were authored but not run by the assistant. This contract is not wired to Flutter approval controls or an end-to-end revalidation/update lifecycle. Production trust/endpoint config, app-owned replay-state lifecycle, and executable health-check policy remain blocking. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

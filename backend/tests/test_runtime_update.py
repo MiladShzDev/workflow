@@ -9,6 +9,7 @@ from io import BytesIO
 from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
 from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
 from agent.inference.runtime_packages import PlatformTarget, RuntimePackageManifest
+from agent.inference.runtime_consent import RuntimeCandidateConsent
 from agent.inference.runtime_update import RuntimeUpdateCoordinator, RuntimeUpdateError
 
 
@@ -24,6 +25,10 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
             "os": "darwin", "architecture": "arm64", "backend": "cpu",
             "abi": "generic", "url": "https://downloads.example.test/runtime.zip",
             "sha256": self.package_digest, "size_bytes": len(self.payload),
+            "license_id": "Apache-2.0",
+            "source_url": "https://github.com/example/llama.cpp",
+            "provenance_url": "https://github.com/example/llama.cpp/releases/tag/v1.2.3",
+            "source_revision": "0123456789abcdef",
         }
         packages = RuntimePackageManifest.from_dict(
             {"schema_version": 1, "packages": [package]},
@@ -52,7 +57,7 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
     def _update(self, **overrides):
         args = {
             "trusted_manifest": self.trusted_manifest,
-            "consent": lambda _package: True,
+            "consent": lambda request: RuntimeCandidateConsent.approve(request),
             "download": lambda _package, _limit: self.payload,
             "health_check": lambda _executable: True,
         }
@@ -60,9 +65,43 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         return self.coordinator.update(**args)
 
     def test_declined_consent_does_not_download_or_install(self):
-        result = self._update(consent=lambda _package: False,
+        result = self._update(consent=lambda request: RuntimeCandidateConsent.decline(request),
                               download=lambda *_: self.fail("must not download"))
         self.assertIsNone(result)
+        self.assertFalse(self.root.exists())
+
+
+    def test_candidate_mismatched_consent_is_rejected_before_download(self):
+        def wrong_candidate(request):
+            from agent.inference.runtime_consent import RuntimeCandidateConsent
+            return RuntimeCandidateConsent(
+                manifest_sequence=request.manifest_sequence,
+                manifest_sha256=request.manifest_sha256,
+                candidate_fingerprint="f" * 64,
+                approved=True,
+            )
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_consent_candidate_mismatch"):
+            self._update(
+                consent=wrong_candidate,
+                download=lambda *_: self.fail("must not download"),
+            )
+        self.assertFalse(self.root.exists())
+
+    def test_legacy_candidate_without_review_metadata_cannot_be_approved(self):
+        package = self.trusted_manifest.packages.packages[0]
+        legacy = RuntimePackageManifest.from_dict({
+            "schema_version": 1, "packages": [{
+                "runtime_id": package.runtime_id, "version": package.version,
+                "os": package.os_name, "architecture": package.architecture,
+                "backend": package.backend, "abi": package.abi, "url": package.url,
+                "sha256": package.sha256, "size_bytes": package.size_bytes,
+            }]
+        }, allowed_hosts={"downloads.example.test"})
+        self.trusted_manifest = TrustedRuntimePackageManifest(
+            verified=self.trusted_manifest.verified, packages=legacy
+        )
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_candidate_review_metadata_incomplete"):
+            self._update(download=lambda *_: self.fail("must not download"))
         self.assertFalse(self.root.exists())
 
     def test_digest_mismatch_is_rejected_before_extraction(self):
@@ -144,6 +183,10 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
                 "os": package.os_name, "architecture": package.architecture,
                 "backend": package.backend, "abi": package.abi, "url": package.url,
                 "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload),
+                "license_id": "Apache-2.0",
+                "source_url": "https://github.com/example/llama.cpp",
+                "provenance_url": "https://github.com/example/llama.cpp/releases/tag/v1.2.4",
+                "source_revision": "fedcba9876543210",
             }]
         }, allowed_hosts={"downloads.example.test"})
         self.trusted_manifest = TrustedRuntimePackageManifest(

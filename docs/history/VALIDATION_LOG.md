@@ -3757,3 +3757,8 @@ The focused downloader regression now verifies that the refused HTTP 302 redirec
 - Added endpoint tests for missing configuration, missing state root, and invalid state root; added a Flutter HTTP client method for the endpoint.
 - Tests were not run by the assistant. Run from backend/: python -m unittest tests.test_native_inference_api tests.test_runtime_catalog_check_api tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_loader tests.test_runtime_manifest_signatures tests.test_runtime_manifest_trust
 - Flutter action/UI wiring remains pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Candidate-bound runtime consent contract (VALIDATION PENDING)
+
+Added immutable consent request/decision values for the runtime updater. The request fingerprint is computed from the verified manifest sequence and digest plus the exact package identity and review metadata, matching the fingerprint contract returned by the catalog-check endpoint. The updater rejects incomplete review metadata and rejects consent decisions bound to another candidate before invoking the downloader; explicit decline returns without download/install-root creation. Focused regression tests were authored/updated in `tests.test_runtime_update`, but the assistant did not run them. This is a backend contract only: no Flutter approval dialog, live update orchestration, production trust configuration, replay-state owner wiring, or executable health-check policy was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

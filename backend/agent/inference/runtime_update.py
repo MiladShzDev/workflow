@@ -45,7 +45,7 @@ class RuntimeUpdateCoordinator:
 
     def update(
         self, *, trusted_manifest: TrustedRuntimePackageManifest,
-        consent: Callable[[RuntimePackage], bool],
+        consent: Callable[[RuntimeCandidateConsentRequest], RuntimeCandidateConsent],
         download: Callable[[RuntimePackage, int], bytes],
         health_check: Callable[[Path], bool],
     ) -> Path | None:
@@ -53,7 +53,20 @@ class RuntimeUpdateCoordinator:
         if not isinstance(trusted_manifest, TrustedRuntimePackageManifest):
             raise RuntimeUpdateError("trusted_manifest_required")
         package = trusted_manifest.packages.select(self.runtime_id, self.target)
-        if package is None or consent(package) is not True:
+        if package is None:
+            return None
+        try:
+            consent_request = RuntimeCandidateConsentRequest.from_trusted_manifest(
+                trusted_manifest, package
+            )
+            decision = consent(consent_request)
+        except RuntimeConsentError as exc:
+            raise RuntimeUpdateError(str(exc)) from exc
+        except Exception as exc:
+            raise RuntimeUpdateError("runtime_consent_callback_failed") from exc
+        if not isinstance(decision, RuntimeCandidateConsent) or not decision.matches(consent_request):
+            raise RuntimeUpdateError("runtime_consent_candidate_mismatch")
+        if decision.approved is not True:
             return None
         try:
             archive_bytes = download(package, package.size_bytes)

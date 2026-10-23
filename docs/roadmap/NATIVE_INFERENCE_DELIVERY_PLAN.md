@@ -114,3 +114,14 @@ The Local AI setup screen now renders the candidate identity returned by the exp
 The runtime package parser now recognizes optional `license_id`, `source_url`, `provenance_url`, and `source_revision` fields from the signed manifest. Metadata URLs are constrained to safe HTTPS URLs; the backend includes the fields in the canonical candidate identity so a change invalidates the fingerprint. Candidates with legacy/missing metadata remain visible for discovery but are flagged as not review-ready. Flutter shows the signed metadata and explicitly identifies missing fields.
 
 This is a prerequisite for informed consent, not consent itself. It does not verify the substantive accuracy of a license/provenance claim or authorize download/install. The next bounded slice is the candidate-bound approval contract plus one-shot consumption by the updater, but it must remain blocked until the application-owned replay-state path, reviewed production trust/endpoint configuration, and runtime executable health-check policy are established. No tests/analyzer/build were run by the assistant. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## Batch J — Candidate-bound consent value contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added immutable `RuntimeCandidateConsentRequest` generated only from a trusted manifest and a package with complete review metadata.
+- The fingerprint canonicalization matches the runtime-catalog API candidate identity, including manifest sequence/digest and signed license/provenance fields.
+- Updated the updater callback to require a matching `RuntimeCandidateConsent`; wrong-candidate decisions fail before download, and explicit decline leaves the install root untouched.
+- Added/updated focused regression cases for approval, decline, mismatched fingerprint and incomplete metadata. Tests have not been run by the assistant.
+- **Still blocked:** Flutter approval/decline dialog and API integration; fresh manifest revalidation immediately before update; release-owned trust root/endpoint; app-state/replay-state owner wiring; reviewed executable path and health-check policy. No acquisition was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+Next slice: inspect and integrate the application-owned replay-state lifecycle with the actual backend launch environment only after the real development/packaged launcher contract is confirmed; do not create fallback paths or provision state during startup. In parallel, keep consent UI blocked until an update endpoint can re-fetch and revalidate the exact candidate before consuming the approval.
