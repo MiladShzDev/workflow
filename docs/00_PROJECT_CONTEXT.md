@@ -1,3 +1,13 @@
+## 2026-10-23 — Project management and workspace controls (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+Project records now have metadata-only update/delete API contracts. Desktop Projects exposes edit and confirmed record deletion, with a visible MyAgentWorkspace root label. Settings includes a directory picker that persists the default workspace path; changing it does not migrate files. Workspace filesystem content is preserved when deleting the canonical project record.
+
+Implementation commits on main include `12a64e1`, `87697a8`, `772de34`, `59fbd3e`, `af91919`, `18e7034`, `1e0e3cb`, and `514f0c8`.
+
+Local validation has not been run because this session only had repository connector access, not a checked-out working tree. Do not treat this slice as accepted; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED / VALIDATION PENDING)
 
 Primary Chat now uses a narrow icon rail for New chat, Chat history, Projects and Settings. Workspace browsing and recent tasks were removed from the Chat sidebar; the WorkspaceExplorer pane and “Run task” label are gone from Chat. Provider configuration is routed through Settings, Task History is linked from Projects, and WorkspaceExplorer is placed in project details. Dark teal/cyan styling and chat-first greeting were updated toward the supplied reference. Automated validation and visual acceptance have not yet been run after this change. Project-specific workspace path scoping must be checked because the explorer currently opens the configured workspace root. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
