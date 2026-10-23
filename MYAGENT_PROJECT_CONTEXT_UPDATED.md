@@ -1,3 +1,13 @@
+## 2026-10-23 — Project management and workspace controls (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+Added project metadata update/delete API endpoints and matching Desktop actions. Project deletion removes the canonical JSON record only and explicitly preserves workspace files. Settings now provides a directory picker to persist the default MyAgentWorkspace location without moving existing files. A backend regression test covers metadata validation and file preservation.
+
+Implementation commits on main include `12a64e1`, `87697a8`, `772de34`, `59fbd3e`, `af91919`, `18e7034`, `1e0e3cb`, and `514f0c8`.
+
+Validation is pending: local Python tests, Flutter formatting/analyzer/tests and visual acceptance were not run in this connector-only session. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED / VALIDATION PENDING)
 
 Primary Chat now uses a narrow icon rail for New chat, Chat history, Projects and Settings. Workspace browsing and recent tasks were removed from the Chat sidebar; the WorkspaceExplorer pane and “Run task” label are gone from Chat. Provider configuration is routed through Settings, Task History is linked from Projects, and WorkspaceExplorer is placed in project details. Dark teal/cyan styling and chat-first greeting were updated toward the supplied reference. Automated validation and visual acceptance have not yet been run after this change. Project-specific workspace path scoping must be checked because the explorer currently opens the configured workspace root. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
