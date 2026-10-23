@@ -41,15 +41,19 @@ def validate_ollama_base_url(value: str) -> str:
 
     hostname = parsed.hostname.lower()
     loopback = hostname == "localhost"
+    address = None
     try:
-        loopback = loopback or ipaddress.ip_address(hostname).is_loopback
+        address = ipaddress.ip_address(hostname)
+        loopback = loopback or address.is_loopback
     except ValueError:
         pass
     if not loopback:
         raise ModelSourceValidationError("Ollama endpoint must use a loopback host")
     if parsed.path not in {"", "/"}:
         raise ModelSourceValidationError("Ollama base URL cannot include a path")
-    return f"{parsed.scheme}://{hostname}:{port}"
+    # IPv6 literals must remain bracketed when rendered into an authority.
+    authority_host = f"[{hostname}]" if address is not None and address.version == 6 else hostname
+    return f"{parsed.scheme}://{authority_host}:{port}"
 
 
 class OllamaDiscoveryService:
