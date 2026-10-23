@@ -1722,7 +1722,7 @@ A runtime-adapter boundary avoids coupling agent routing to a single inference l
 ## ADR-055 — Trusted Runtime Manifest Verification Boundary
 
 **Date:** 2026-10-23  
-**Status:** ACCEPTED AS DESIGN CONTRACT; IMPLEMENTATION NOT STARTED
+**Status:** DESIGN ACCEPTED; SIGNATURE VERIFIER IMPLEMENTED IN SOURCE; LOCAL VALIDATION PENDING
 
 ### Decision
 Runtime package metadata must not be trusted for installation based only on HTTPS, an allowlisted host, or a package SHA-256. The application will verify a detached Ed25519 signature over the exact UTF-8 manifest payload bytes using a public key pinned in a release-controlled local trust store. The signed payload includes schema version, monotonic manifest sequence, issue/expiry timestamps, and package metadata. Verification and freshness checks are fail-closed and side-effect-free.
@@ -1739,7 +1739,7 @@ Signing exact payload bytes avoids inventing canonical JSON rules and ensures an
 - Signature verification, freshness/replay checks, package download, archive extraction, installation, activation, consent, and rollback remain separate responsibilities.
 - HTTPS redirects must be validated hop-by-hop; archive extraction must be bounded and traversal-safe.
 - Offline startup must preserve the last known-good installed runtime. No runtime may be downloaded, installed, replaced, or activated without explicit user approval.
-- The cryptographic dependency remains undecided pending dependency/licensing review; implementation cannot begin by assuming a library is already present.
+- The verifier uses the maintained `cryptography` package, pinned as `cryptography==50.0.2` after checking its current PyPI release metadata and license expression. Local dependency installation and tests have not been run in this session.
 
 ### Validation
-Documentation-only contract change. No runtime security implementation or test suite was executed. Local validation of the codebase remains separate and required before any implementation batch is accepted.
+The side-effect-free verifier and focused tests are now present in source. This repository-only session could not run the local test suite; validation remains pending. No downloader, installer, durable replay-state store, trust-store rotation service, consent flow, activation, or rollback implementation was added.
