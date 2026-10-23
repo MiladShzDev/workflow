@@ -1,3 +1,9 @@
+## 2026-10-23 — Signed Runtime Manifest Trust Contract (design only)
+
+Repository review confirmed that the initial runtime package manifest and its tests are present on `main`. The latest known main commit before this batch was `0788019518b84a20625cbf32894fce190332d28b`; the reported 28-test result was not present in the validation log, so it has now been recorded with explicit `USER-REPORTED PASS` attribution. Added ADR-055 and the signed-manifest trust contract: detached Ed25519 over exact payload bytes, release-controlled trust roots, anti-replay/freshness checks, constrained rotation/revocation, and future download/extraction/staging safeguards. Documentation only; no runtime security code or automatic installation was added. Native Inference and Phase 25.7 remain open/not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
 
 First native-inference foundation batch is present in source: typed inspection/resource/runtime-resolution contracts, bounded approved-root GGUF signature inspection, advisory RAM planning, fail-closed runtime selection, and focused unit tests. No runtime is installed or activated. Local validation is pending; this batch is not accepted. Details: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
