@@ -6,10 +6,10 @@ from agent.inference.models import ModelFormat, ModelInspection
 
 
 class ModelInspector:
-    """Inspect files only within explicitly approved model roots.
+    """Inspect files only within explicitly approved, pre-existing model roots.
 
     Inspection never imports a model runtime or deserializes model metadata.
-    The initial foundation recognizes GGUF by its bounded magic header only.
+    The foundation recognizes GGUF by its bounded magic header only.
     """
 
     GGUF_MAGIC = b"GGUF"
@@ -23,8 +23,10 @@ class ModelInspector:
             candidate = Path(root).expanduser()
             if candidate.is_symlink():
                 raise ValueError("approved model roots must not be symlinks")
-            candidate.mkdir(parents=True, exist_ok=True)
-            resolved = candidate.resolve(strict=True)
+            try:
+                resolved = candidate.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise ValueError("approved model roots must already exist") from exc
             if not resolved.is_dir():
                 raise ValueError("approved model roots must be directories")
             roots.append(resolved)
@@ -56,7 +58,7 @@ class ModelInspector:
 
         if magic == self.GGUF_MAGIC and resolved.suffix.lower() == ".gguf":
             return ModelInspection(str(resolved), ModelFormat.GGUF, size, True, True,
-                                   "INSPECTION_OK", "GGUF header recognized; runtime compatibility is not yet verified.")
+                                   "INSPECTION_OK", "GGUF magic recognized; format metadata and runtime compatibility are not yet verified.")
         return ModelInspection(str(resolved), self._format_from_suffix(resolved), size, True, False,
                                "UNSUPPORTED_FORMAT", "Format is recognized or unknown, but no runtime is enabled in this foundation batch.")
 
