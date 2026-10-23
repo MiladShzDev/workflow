@@ -1,6 +1,6 @@
-## 2026-10-24 — Next implementation slice: release-owned config validation (PLANNED; NOT COMMITTED)
+## 2026-10-24 — Release-owned acquisition config validation (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
-The next bounded code change is a strict parser for release-owned acquisition configuration: exact schema, canonical HTTPS endpoint, endpoint-host membership in a non-empty duplicate-free allowlist, and validated immutable trust-store data. It must not supply invented production values, read user-controlled settings, initialize replay state, fetch manifests, or wire acquisition into startup. Tests should reject schema drift, duplicate/noncanonical hosts, endpoint credentials/query/fragment/nonstandard ports, host mismatch, and malformed trust roots. This slice remains planned because repository write operations were rejected by the connected GitHub tool in this session; no code or documentation changes from this attempted step have been committed.
+Added `RuntimeAcquisitionConfig` beside the bounded manifest transport. Its strict schema requires a release endpoint, a non-empty duplicate-free host allowlist, and trust-store data accepted by `RuntimeManifestTrustStore`. It rejects unsupported schema versions, malformed/noncanonical host entries, endpoint-host mismatch, URL credentials, query/fragment, and nonstandard ports. Focused unit tests were added in `tests.test_runtime_manifest_fetcher`; they have not been run locally. This type does not provide production values, prove configuration provenance, provision replay state, fetch manifests, or wire acquisition into startup. Production trust-root/endpoint approval and application-owned replay-state lifecycle remain blocking gates.
 
 ---
 
