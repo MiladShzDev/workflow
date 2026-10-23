@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK PENDING AFTER CLEANUP)
+
+The developer reports `python -m unittest tests.test_runtime_manifest_trust` passed **19/19**, and the seven-module runtime regression command passed **78/78**. These results were run before a follow-up cleanup removed a duplicate class definition of `RuntimeManifestReplayStateOwner` from `backend/agent/inference/runtime_manifest_trust.py`; rerun both commands against the cleaned main revision before treating this exact revision as validated. The lifecycle owner provisions a private replay-state directory only explicitly and refuses unsafe directories or implicit initialization. It is not wired into startup. Application state-root composition, approved release trust/endpoint configuration, and candidate-bound Desktop consent remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Explicit replay-state lifecycle owner (IMPLEMENTED; VALIDATION PENDING)
 
 Added `RuntimeManifestReplayStateOwner` as an application-owned backend primitive with a fixed checkpoint location beneath the supplied app-state root. Provisioning is explicit, creates a dedicated mode-0700 directory, refuses symlink or non-private directories, and delegates to the existing no-overwrite sequence-zero initializer. `open_existing()` validates the existing private directory and fails closed if state is absent; construction and backend startup do not provision state. Four focused tests were added but have not yet been run. This does not select the platform app-state root, approve production trust configuration, wire acquisition, or implement candidate-bound Desktop consent. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
