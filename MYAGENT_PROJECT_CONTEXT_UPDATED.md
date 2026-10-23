@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime catalog replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
+
+The catalog-check endpoint now uses `RuntimeManifestReplayStateOwner.open_existing()` and the canonical `runtime-security/runtime-manifest-replay.json` path. Missing/unsafe state fails before fetching a manifest, and no replay state is created by the endpoint. Focused endpoint regression tests were added; the assistant did not run them. The desktop/backend state-root handoff and release trust configuration remain unresolved, so runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Development backend launch command confirmed (PRODUCTION LAUNCHER STILL UNVERIFIED)
 
 The developer confirms that the local development backend is launched from the `backend/` directory with the project virtual environment active, using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. This matches the Desktop health-check address `http://127.0.0.1:8765/health`. The development launch path is therefore known; the remaining launcher question is specifically how the packaged Desktop application starts/manages the backend and supplies its environment. This user-provided command does not by itself establish production process ownership or an application-support directory contract. Do not guess the packaged launcher, provision replay state at ordinary startup, or enable runtime downloads. No code changed and no tests were run in this documentation update. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
