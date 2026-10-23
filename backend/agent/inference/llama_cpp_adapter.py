@@ -80,10 +80,10 @@ class LlamaCppCliAdapter:
             str(self._executable), "-m", plan.inspection.path,
             "-p", prompt, "-n", str(max_tokens), "--no-display-prompt",
         ]
-        with self._lock:
-            if self._active is not None:
-                raise RuntimeAdapterError("A generation is already active")
-            with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            with self._lock:
+                if self._active is not None:
+                    raise RuntimeAdapterError("A generation is already active")
                 try:
                     process = subprocess.Popen(
                         command, stdin=subprocess.DEVNULL, stdout=stdout_file,
@@ -93,33 +93,33 @@ class LlamaCppCliAdapter:
                     raise RuntimeAdapterError("Could not start the configured llama.cpp executable") from exc
                 self._active = process
 
-        try:
             try:
-                return_code = process.wait(timeout=self._timeout_seconds)
-            except subprocess.TimeoutExpired as exc:
-                self._stop_process(process)
-                raise RuntimeAdapterError("llama.cpp generation timed out") from exc
-            with self._lock:
-                cancelled = self._active is None
-            stdout_file.seek(0)
-            stderr_file.seek(0)
-            stdout = stdout_file.read(self.MAX_CAPTURE_BYTES + 1)
-            stderr = stderr_file.read(self.MAX_CAPTURE_BYTES + 1)
-            if len(stdout) > self.MAX_CAPTURE_BYTES or len(stderr) > self.MAX_CAPTURE_BYTES:
-                raise RuntimeAdapterError("llama.cpp output exceeded the capture limit")
-            if cancelled:
-                raise RuntimeAdapterError("llama.cpp generation was cancelled")
-            if return_code != 0:
-                # Do not expose arbitrary runtime stderr in the exception.
-                raise RuntimeAdapterError(f"llama.cpp exited with status {return_code}")
-            try:
-                return stdout.decode("utf-8").strip()
-            except UnicodeDecodeError as exc:
-                raise RuntimeAdapterError("llama.cpp returned non-UTF-8 output") from exc
-        finally:
-            with self._lock:
-                if self._active is process:
-                    self._active = None
+                try:
+                    return_code = process.wait(timeout=self._timeout_seconds)
+                except subprocess.TimeoutExpired as exc:
+                    self._stop_process(process)
+                    raise RuntimeAdapterError("llama.cpp generation timed out") from exc
+                with self._lock:
+                    cancelled = self._active is None
+                stdout_file.seek(0)
+                stderr_file.seek(0)
+                stdout = stdout_file.read(self.MAX_CAPTURE_BYTES + 1)
+                stderr = stderr_file.read(self.MAX_CAPTURE_BYTES + 1)
+                if len(stdout) > self.MAX_CAPTURE_BYTES or len(stderr) > self.MAX_CAPTURE_BYTES:
+                    raise RuntimeAdapterError("llama.cpp output exceeded the capture limit")
+                if cancelled:
+                    raise RuntimeAdapterError("llama.cpp generation was cancelled")
+                if return_code != 0:
+                    # Do not expose arbitrary runtime stderr in the exception.
+                    raise RuntimeAdapterError(f"llama.cpp exited with status {return_code}")
+                try:
+                    return stdout.decode("utf-8").strip()
+                except UnicodeDecodeError as exc:
+                    raise RuntimeAdapterError("llama.cpp returned non-UTF-8 output") from exc
+            finally:
+                with self._lock:
+                    if self._active is process:
+                        self._active = None
 
     def cancel(self) -> bool:
         """Terminate the active generation; return False when none is active."""
