@@ -772,3 +772,8 @@ A separate workstream is recommended because native inference spans backend prov
 Before implementation, inspect current source and repository state, map the existing Provider Router/ProviderDefinition lifecycle and API contracts, confirm dependency licensing and packaging approach for Windows/macOS, define stable errors and lifecycle/cancellation semantics, and add focused test plans. Do not start by adding broad heavyweight dependencies or claiming all formats are supported.
 
 The workstream remains proposed until this gate is completed. Phase 25.7 remains OPEN / NOT ACCEPTED; the Manual Product Acceptance Gate remains in its recorded state.
+
+
+## 2026-10-24 — Runtime updater security review (VALIDATION PENDING)
+
+The bounded security review found and patched two filesystem path-redirection cases: symlinked `.staging` and symlink/non-directory existing version targets. Regression tests were added but have not yet been run locally. Next gate: run `python -m unittest tests.test_runtime_update` from `backend/`, then continue with downloader redirect/deadline/streaming design and production trust-root/consent integration only after the focused suite passes. No runtime acquisition or generation was enabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
