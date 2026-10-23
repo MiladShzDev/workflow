@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime catalog check fixture correction (SOURCE UPDATED; VALIDATION PENDING)
+
+The successful-path endpoint test now supplies a concrete `RuntimeManifestTrustStore` instead of a `SimpleNamespace`. This satisfies the manifest loader's constructor type contract while keeping manifest acceptance mocked and preserving the canonical replay-state path assertions. The user reproduced an HTTP 503 with `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED`; source inspection identified the invalid trust-store fixture as the cause. The correction has not yet been run locally. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime catalog replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
 
 The catalog-check endpoint now uses `RuntimeManifestReplayStateOwner.open_existing()` and the canonical `runtime-security/runtime-manifest-replay.json` path. Missing/unsafe state fails before fetching a manifest, and no replay state is created by the endpoint. Focused endpoint regression tests were added; the assistant did not run them. The desktop/backend state-root handoff and release trust configuration remain unresolved, so runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
