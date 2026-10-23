@@ -1756,3 +1756,8 @@ The user's focused test run failed only in `accepts framed semantic JSON while p
 ## Latest Desktop UI/UX change — responsive shell navigation (2026-10-22, VALIDATION PENDING)
 
 The app-shell navigation now reduces to icon-only controls on narrow windows and prevents overlapping navigation pushes among Projects, Providers, and Task History. A focused narrow-window widget regression was added. Implementation: `ef85794bfa880803de80b80e6f7666feda238369`; test: `03ee822f750683c0ed8224058f4737697e37e309`. Flutter formatting, focused tests, analyzer and visual desktop validation have not yet been run. This is presentation/navigation-only and does not change provider integration or backend contracts.
+
+## 2026-10-23 — Native runtime package manifest contract (implemented in source; validation pending)
+
+Added a bounded manifest parser and platform-target selector for Windows/macOS x86_64/arm64. It enforces HTTPS with an explicit host allowlist, digest syntax and package-size bounds, and refuses ambiguous package selections. No downloads or installation are enabled: signature verification, trusted-key/rotation policy, user consent, staging/rollback, and real-runtime validation remain pending. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
