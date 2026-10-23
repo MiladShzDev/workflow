@@ -1,3 +1,11 @@
+## 2026-10-23 — Runtime trust/replay regression suite (USER-REPORTED PASS)
+
+- Developer ran the seven targeted unittest modules from `backend/` after pulling the fixture fix: `Ran 56 tests in 0.046s`, `OK`.
+- Coverage includes runtime manifest trust/replay, signature verification, runtime package parsing, llama.cpp CLI adapter, GGUF planning/metadata, and native inference foundation.
+- This is user-reported local evidence, not an independent execution by the assistant. Real-model smoke tests, install/activation/rollback, broader backend regression and Desktop/Provider E2E remain unvalidated. Native Inference and Phase 25.7 remain open/not accepted.
+
+---
+
 ## 2026-10-23 — Release-controlled runtime trust and durable replay state (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added `RuntimeManifestTrustStore` to validate release-shipped Ed25519 key records and revoked-key IDs, then construct a verifier from active keys only. Trust roots are not fetched or rotated from remote manifest content.
