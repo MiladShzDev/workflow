@@ -3297,3 +3297,14 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - This validates the focused semantic prompt isolation and application intent integration suites on the user's current checkout. It does not establish full backend-suite status or successful live Desktop/Provider E2E behavior.
 - Next validation: repeat the real macOS Stage A → Stage B informational-request flow and confirm response-only `QUESTION`, zero operations, terminal completion, and visible final answer.
 - Phase 25.7 remains OPEN / NOT ACCEPTED pending live E2E and remaining phase checklist.
+
+
+## 2026-10-23 — llama.cpp CLI adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+- Added `backend/agent/inference/llama_cpp_adapter.py`: explicit executable path, approved-root GGUF inspection/metadata/resource planning before launch, RAM-fit gate, shell-free argument list, generation timeout, bounded stdout/stderr capture, single-active-process guard, and process termination for cancellation.
+- Updated `RuntimeRegistry` to report `RUNTIME_AVAILABLE` only when an explicit absolute executable path resolves to a runnable file. This is not a version or model compatibility check.
+- Added `backend/tests/test_llama_cpp_adapter.py` for fake-executable output, registry behavior, RAM rejection and input limits. Exported adapter types and documented limitations.
+- User-provided prior evidence: 18 tests passed for the preceding three suites; that run occurred before this adapter batch and does not validate these new changes.
+- Required local command from `backend/`: `python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Execution evidence for this batch: **NOT RUN by the assistant**. Real GGUF / real llama.cpp smoke test, platform compatibility, cancellation race behavior and application/provider-router integration remain unverified.
+- Status: SOURCE IMPLEMENTED; VALIDATION PENDING; do not enable in production routing yet.
