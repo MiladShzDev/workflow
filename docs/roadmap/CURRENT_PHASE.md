@@ -1,3 +1,9 @@
+## 2026-10-23 — Host OS/CPU target detection slice (VALIDATION PENDING)
+
+Implemented `PlatformCapabilityDetector.detect_host()` on `main` and added focused tests. The helper normalizes host OS/CPU architecture and intentionally uses `cpu`/`generic` defaults; accelerator and ABI detection remain unimplemented. Tests were not executed by this change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disabled.
+
+---
+
 ## 2026-09-28 — Batch 228 Closure & Fresh Audit
 
 Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.
