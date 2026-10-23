@@ -1,3 +1,13 @@
+## 2026-10-23 — Native model source contract batch 1 (LOCAL VALIDATION PENDING)
+
+- Command requested from `backend/`: `python -m unittest tests.test_model_source_contract -v`.
+- Expected focused suite: 8 tests covering Ollama identifier validation, Hugging Face repository/revision/file validation, SHA-256 syntax, and HTTPS review metadata.
+- Result: NOT RUN in the assistant's local environment; do not treat the suite as passing until the developer runs it against the current `main` checkout and reports the output.
+- Source files were added directly to `main`; no download, install, model loading, or generation path was enabled.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime catalog check endpoint regression (USER-REPORTED PASS; 5/5)
 
 - Developer-reported command from backend/: `python -m unittest tests.test_runtime_catalog_check_api`.
