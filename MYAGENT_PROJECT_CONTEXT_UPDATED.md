@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS; ACQUISITION BLOCKED)
+
+The developer reports 12/12 focused `tests.test_runtime_manifest_fetcher` tests and 73/73 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. Strict `RuntimeAcquisitionConfig` validation and negative-path tests are now in the repository. This validates parsing only; it does not establish production config provenance or approve a production key/endpoint. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-24 — Runtime acquisition gate review (69 TESTS USER-REPORTED PASS; ACQUISITION BLOCKED)
 
 The developer reports 69/69 passing across the runtime manifest fetcher, downloader, manifest loader, signature, trust, updater and package suites; see `docs/history/VALIDATION_LOG.md`. Source review found the trust-store, durable replay-state and updater consent callback primitives, but no approved production trust-root artifact, release endpoint contract, application-owned replay-state provisioning lifecycle, or candidate-bound desktop consent UI. The updater callback is not itself a user-facing consent experience. Runtime acquisition remains disconnected from startup; do not enable automatic downloads. Next: define reviewed release configuration and replay-state ownership, then implement candidate-bound consent integration and fail-closed tests. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
