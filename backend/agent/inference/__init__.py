@@ -1,6 +1,7 @@
 """Native inference foundation: inspection and planning only; no model loading."""
 
 from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFParseError
+from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
 from agent.inference.inspector import ModelInspector
 from agent.inference.models import (
     ModelInspection,
@@ -17,6 +18,8 @@ __all__ = [
     "GGUFMetadata",
     "GGUFMetadataParser",
     "GGUFParseError",
+    "GGUFPlanningResult",
+    "GGUFPlanningService",
     "ModelFormat",
     "ModelInspection",
     "ModelInspector",
