@@ -566,7 +566,7 @@ class AgentHome extends StatelessWidget {
                                 return Row(
                                   children: [
                                     toggles,
-                                    const SizedBox(width: 8),
+                                    const Spacer(),
                                     voice,
                                     const SizedBox(width: 8),
                                     action,
