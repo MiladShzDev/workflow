@@ -3895,3 +3895,8 @@ Reported result: **59 tests in 0.026s — OK**. This is user-reported local evid
 ## 2026-10-24 — Runtime updater path-symlink security review (VALIDATION PENDING)
 
 The explicit runtime updater now fails closed for a symlinked `.staging` directory and for symlink/non-directory existing version targets; the staging path must resolve inside the managed install root. Two focused regression tests were added. The developer must run `python -m unittest tests.test_runtime_update` from `backend/`; no PASS is claimed. Production downloader, redirect/time/streaming controls, product consent UI, trust-root provisioning and rollback E2E remain outstanding. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Bounded runtime downloader (VALIDATION PENDING)
+
+A new explicit downloader primitive enforces HTTPS, refuses redirects, uses a finite timeout, validates Content-Length when present, and caps reads to the exact expected package size. Regression tests were authored; run the command recorded in `docs/history/VALIDATION_LOG.md` from `backend/`. The component is not wired into acquisition or startup. Production trust-root provisioning, artifact provenance, consent UI and install/rollback E2E remain outstanding; runtime acquisition stays disabled and Phase 25.7 remains OPEN / NOT ACCEPTED.
