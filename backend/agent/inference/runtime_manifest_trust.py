@@ -11,6 +11,7 @@ import binascii
 import json
 import os
 import re
+import stat
 import tempfile
 import threading
 from dataclasses import dataclass
@@ -302,3 +303,78 @@ class DurableManifestReplayStore:
                     os.unlink(temp_path)
                 except OSError:
                     pass
+
+
+class RuntimeManifestReplayStateOwner:
+    """Application-owned path and explicit lifecycle for durable replay state.
+
+    The caller supplies the application's already-established state root. This
+    owner creates a dedicated private child directory only when provision() is
+    explicitly invoked. open_existing() never initializes missing state. Neither
+    method is called by backend startup; acquisition orchestration must opt in
+    only after release configuration and trust policy have been approved.
+    """
+
+    _DIRECTORY_NAME = "runtime-security"
+    _STATE_FILE_NAME = "runtime-manifest-replay.json"
+
+    def __init__(self, app_state_root: str | os.PathLike[str], *, trust_domain: str) -> None:
+        if not isinstance(trust_domain, str) or not trust_domain.strip() or trust_domain != trust_domain.strip():
+            raise ValueError("trust_domain must be a non-empty trimmed string")
+        self._app_state_root = Path(app_state_root)
+        self._directory = self._app_state_root / self._DIRECTORY_NAME
+        self._store = DurableManifestReplayStore(
+            self._directory / self._STATE_FILE_NAME,
+            trust_domain=trust_domain,
+        )
+
+    @property
+    def store_path(self) -> Path:
+        """Return the fixed replay checkpoint path owned by this lifecycle."""
+        return self._store.path
+
+    def provision(self) -> DurableManifestReplayStore:
+        """Explicitly create a private directory and sequence-zero checkpoint.
+
+        This operation is intentionally not implicit in construction or loading.
+        Existing state is never overwritten; a repeated call fails closed.
+        """
+        self._validate_app_state_root()
+        try:
+            if self._directory.is_symlink():
+                raise RuntimeManifestReplayStoreError("replay_state_directory_symlink_forbidden")
+            if not self._directory.exists():
+                self._directory.mkdir(mode=0o700)
+            if not self._directory.is_dir() or self._directory.is_symlink():
+                raise RuntimeManifestReplayStoreError("replay_state_directory_unavailable")
+            mode = stat.S_IMODE(self._directory.stat(follow_symlinks=False).st_mode)
+            if mode & 0o077:
+                raise RuntimeManifestReplayStoreError("replay_state_directory_not_private")
+        except RuntimeManifestReplayStoreError:
+            raise
+        except OSError as exc:
+            raise RuntimeManifestReplayStoreError("replay_state_directory_unavailable") from exc
+        self._store.initialize()
+        return self._store
+
+    def open_existing(self) -> DurableManifestReplayStore:
+        """Open only a provisioned private checkpoint; never bootstrap missing state."""
+        self._validate_app_state_root()
+        if self._directory.is_symlink() or not self._directory.is_dir():
+            raise RuntimeManifestReplayStoreError("replay_state_directory_unavailable")
+        try:
+            mode = stat.S_IMODE(self._directory.stat(follow_symlinks=False).st_mode)
+        except OSError as exc:
+            raise RuntimeManifestReplayStoreError("replay_state_directory_unavailable") from exc
+        if mode & 0o077:
+            raise RuntimeManifestReplayStoreError("replay_state_directory_not_private")
+        self._store.load()
+        return self._store
+
+    def _validate_app_state_root(self) -> None:
+        if (
+            self._app_state_root.is_symlink()
+            or not self._app_state_root.exists()
+            or not self._app_state_root.is_dir()
+        ):
+            raise RuntimeManifestReplayStoreError("app_state_root_unavailable")
