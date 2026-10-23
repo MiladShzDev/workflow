@@ -1,3 +1,13 @@
+## 2026-10-23 — llama.cpp bounded output capture hardening (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Gap: the adapter previously wrote stdout/stderr to temporary files and checked the 2 MiB cap only after the child exited, so the cap did not bound temporary-disk consumption during generation.
+- Changed `backend/agent/inference/llama_cpp_adapter.py` to drain stdout/stderr concurrently through pipes, retain at most the configured limit plus one byte per stream, discard excess bytes while draining, and fail with a stable output-limit error. Added finite-positive validation for timeout configuration.
+- Added tests in `backend/tests/test_llama_cpp_adapter.py` for output overflow and invalid timeout values. No local execution evidence for these new tests has been supplied yet.
+- Planned command from `backend/`: `python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Status: **IMPLEMENTED IN SOURCE; VALIDATION PENDING**. Do not infer a pass from the earlier 60-test run because it predates this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Trusted manifest loader focused regression run (USER-REPORTED PASS)
 
 - Developer ran the command from `backend/` after pulling `main`:
