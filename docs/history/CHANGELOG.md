@@ -1,3 +1,11 @@
+## 2026-10-24 — Runtime acquisition config validation verified by developer
+
+- Recorded developer-reported 12/12 focused tests and 73/73 combined runtime regression tests in `docs/history/VALIDATION_LOG.md`.
+- The new config parser's tests passed in the developer's local backend environment; the assistant did not independently run them.
+- Production trust-root/endpoint approval, replay-state lifecycle ownership and candidate-bound desktop consent remain release blockers. Startup acquisition remains disabled.
+
+---
+
 ## 2026-10-24 — Release-owned runtime acquisition config validation
 
 - Added strict schema validation for the manifest endpoint, allowlisted host set and immutable release trust store alongside the isolated manifest fetcher.
