@@ -7,6 +7,7 @@ must remain disabled until the caller verifies a trusted signature.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import platform as host_platform
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
@@ -159,7 +160,19 @@ class RuntimePackageManifest:
 
 
 class PlatformCapabilityDetector:
-    """Normalize OS/architecture; backend and ABI require explicit evidence."""
+    """Normalize host OS/architecture without guessing accelerator or ABI."""
+
+    @staticmethod
+    def detect_host() -> PlatformTarget:
+        """Detect the current host OS and CPU architecture; default to CPU/generic.
+
+        Accelerator backends and ABI labels are intentionally not inferred from
+        OS/CPU alone. Callers need separate, evidence-backed capability probes
+        before selecting a non-CPU package.
+        """
+        return PlatformCapabilityDetector.detect(
+            system=host_platform.system(), machine=host_platform.machine()
+        )
 
     @staticmethod
     def detect(
