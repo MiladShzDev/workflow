@@ -90,3 +90,8 @@ Implemented source modules under `backend/agent/inference/`:
 - `tests/test_native_inference_foundation.py`: focused tests for GGUF recognition, path containment, symlink rejection, resource headroom, unsupported formats and invalid profiles.
 
 This batch deliberately does not download models, activate them, generate tokens, inspect tokenizer/architecture metadata, probe live system resources, or add runtime dependencies. Those remain subsequent bounded work. Source and tests are not considered validated until local test execution is recorded.
+
+
+## 8.1 System profiling and inspection safety follow-up (source implementation; validation pending)
+
+`SystemProfiler` now probes physical RAM using Windows `GlobalMemoryStatusEx` or POSIX `sysconf` counters. Optional free storage is measured only when a caller supplies a storage path. Accelerator and device-memory fields remain unknown (`None`) rather than inferred. `ModelInspector` requires pre-existing approved directories and does not create them. GGUF detection remains limited to the magic header; metadata parsing, runtime adapters and activation are not implemented. The accompanying tests are source-only until run locally.
