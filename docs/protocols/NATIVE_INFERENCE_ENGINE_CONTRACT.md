@@ -188,3 +188,16 @@ Required tests include valid signature; tampered payload; unknown/revoked key; m
 - `verify_and_record(...)`: loads the existing checkpoint, invokes the side-effect-free signature verifier, and only persists a strictly newer sequence after successful verification. Equal-sequence identical payloads are idempotent; downgrade and same-sequence substitution are rejected by the verifier.
 
 The replay checkpoint must live under an application-private directory whose parent already exists. The trust store binds the verifier to a named trust domain, and the replay coordinator rejects a verifier whose trust domain differs from the checkpoint. The application must use one replay coordinator instance per process; multiple processes writing the same checkpoint are not supported. Missing or corrupt state is not automatically recreated. The current implementation does not provide OS keychain integration, cross-process locking, trust-store file discovery, package selection integration, network operations, download, extraction, installation, consent, activation, or rollback. Local execution of `tests.test_runtime_manifest_trust` remains required before this batch is accepted. Runtime downloads/installations remain disabled.
+
+
+
+## 11. Trusted runtime package manifest loader — source implementation (validation pending)
+
+`backend/agent/inference/runtime_manifest_loader.py` now provides `TrustedRuntimePackageManifestLoader`. It binds the release-controlled `RuntimeManifestTrustStore`, `DurableManifestReplayStore`, and existing `RuntimePackageManifest` parser into one call:
+
+1. Load the explicit durable checkpoint and verify exact signed payload bytes, Ed25519 envelope, validity window and replay/downgrade policy.
+2. Validate the signed package list with existing platform, HTTPS-host, port, credential, SHA-256, package-size and duplicate-target checks.
+3. Only after package metadata passes validation, verify again under the replay coordinator lock and durably record the accepted sequence/digest.
+4. Return a frozen result containing the verified manifest evidence and validated package metadata.
+
+The loader does not fetch a manifest or download, extract, install, activate or roll back a runtime. The replay store remains single-coordinator-per-process; multi-process writers are unsupported. Focused loader tests are authored but local execution is pending. Do not enable runtime installation from this loader until the local suite, transport/archive safeguards, explicit user consent, staging, activation and rollback are separately implemented and validated.
