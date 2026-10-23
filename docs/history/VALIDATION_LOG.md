@@ -3308,3 +3308,12 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Required local command from `backend/`: `python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
 - Execution evidence for this batch: **NOT RUN by the assistant**. Real GGUF / real llama.cpp smoke test, platform compatibility, cancellation race behavior and application/provider-router integration remain unverified.
 - Status: SOURCE IMPLEMENTED; VALIDATION PENDING; do not enable in production routing yet.
+
+
+## 2026-10-23 — llama.cpp CLI adapter focused tests (USER-REPORTED PASS)
+
+- User ran from `backend/`: `python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Reported result: **22 tests passed in 1.714s; `OK`**.
+- This confirms the four focused unittest modules passed in the user's local checkout at the time of the run. The assistant did not execute the suite independently.
+- Still unverified: real GGUF generation with a real llama.cpp build, model/runtime version compatibility, actual Metal/GPU acceleration, Windows behavior, cancellation/timeout edge cases under load, and integration with the application API/UI/Provider Router.
+- Status: FOCUSED TESTS USER-REPORTED PASS; REAL-RUNTIME VALIDATION AND INTEGRATION PENDING.
