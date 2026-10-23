@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime updater existing-version integrity (USER-REPORTED PASS)
+
+The developer reports **10/10** tests passing in `tests.test_runtime_update` and **61/61** passing across the downloader, updater, package, manifest-loader, manifest-signature, and manifest-trust suites. The updater now verifies that an existing version directory's regular-file contents match the verified archive before reuse/activation, with regression coverage for modified-content rejection and matching-version reuse. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is user-reported local validation, not assistant-run validation. Runtime acquisition is not wired into startup; no automatic download or production inference activation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime downloader refused-redirect response cleanup (USER-REPORTED PASS)
 
 The developer reports **8/8** tests passing in `tests.test_runtime_downloader` and **59/59** passing across downloader, updater, runtime packages, manifest loader, manifest signatures, and manifest trust modules. The focused regression confirms that the response body for a refused HTTP 302 redirect is closed; the combined rerun did not show the earlier ResourceWarning. Details and exact command: `docs/history/VALIDATION_LOG.md`. This is user-reported unit-test evidence, not assistant-run validation. No runtime download/startup acquisition path was enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
