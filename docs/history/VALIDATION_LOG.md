@@ -1,3 +1,13 @@
+## 2026-10-23 — Runtime catalog replay-state path alignment (VALIDATION PENDING)
+
+- Updated `POST /api/v1/native-inference/runtime-catalog/check` to open the durable checkpoint through `RuntimeManifestReplayStateOwner.open_existing()`, using the canonical `runtime-security/runtime-manifest-replay.json` path.
+- Missing/unsafe replay state is rejected before network access; the endpoint does not provision state and no longer uses a separate root-level checkpoint.
+- Added focused endpoint regressions for missing-state fail-closed behavior and canonical-path use.
+- **No local command was executed by the assistant.** Run from `backend/`: `python -m unittest tests.test_runtime_catalog_check_api`.
+- The state-root handoff, reviewed release configuration, consent UI and acquisition/rollback wiring remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 
 ## 2026-10-24 — Runtime license/provenance metadata contract (NOT LOCALLY VALIDATED)
 
