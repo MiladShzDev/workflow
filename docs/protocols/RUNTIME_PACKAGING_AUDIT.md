@@ -66,3 +66,29 @@ This matrix is a target policy, not a claim that the listed artifacts have been 
 Added `backend/agent/inference/runtime_update.py` and `backend/tests/test_runtime_update.py` directly on `main`. The new explicit coordinator covers exact target selection from an accepted manifest, consent-before-download, exact byte count and SHA-256 checks, bounded ZIP extraction with path/symlink/encryption rejection, staged executable health check, and atomic active-pointer replacement while retaining previous version directories. The downloader and health check are injected; no startup network activity is enabled.
 
 This is **not end-to-end completion**: no app/UI integration, automatic startup check, generic dependency updater, production downloader, actual runtime artifact/provenance, production trust-root, target capability probe, runtime-registry integration, or explicit rollback UI exists yet. The added tests are authored but not executed locally. Therefore release readiness remains blocked and no runtime artifact is approved.
+
+
+## 2026-10-24 — Production trust and consent integration gate (AUDIT COMPLETE; BLOCKED ON RELEASE INPUTS)
+
+### Audited source boundaries
+
+- `RuntimeManifestTrustStore.from_mapping()` validates the trust-store schema, Ed25519 public-key encoding, duplicate IDs and revocations. The module explicitly expects trust roots to come from a reviewed application release; it does not fetch or update them.
+- `DurableManifestReplayStore` deliberately requires explicit initialization and is scoped to one trust domain. The loader expects one coordinator instance per process; multi-process replay writers are not supported by this implementation.
+- `TrustedRuntimePackageManifestLoader` verifies the signed payload and freshness/replay policy, validates package metadata against the allowed-host/size/platform policy, then records the accepted sequence. No production trust-store resource or approved release public key was found in the audited paths.
+- `RuntimeUpdateCoordinator` requires consent before invoking the injected download callable and verifies exact archive size/SHA-256 before extraction. Existing-version reuse now compares file digests against the verified archive. However, consent is only a backend callback seam, not a user-facing approval flow bound to displayed candidate identity.
+- `RuntimePackageDownloader` is a bounded HTTPS transport primitive, but it is not wired into a production acquisition coordinator or startup. Its security relies on the caller passing package metadata accepted by the trusted loader.
+- Application startup has no signed-manifest retrieval/composition path, no production replay-state provisioning path, and no Desktop consent UI. The downloader is therefore not enabled for production acquisition.
+
+### Gate decision
+
+**Do not wire the downloader into startup or production acquisition yet.** The repository does not provide enough release-controlled inputs to safely complete that wiring: a reviewed production trust root/key, an approved signed-manifest endpoint and envelope transport contract, and the app-private replay-state lifecycle must be specified and shipped together. Do not generate or substitute a placeholder production public key, allow environment/user-supplied trust roots to establish production trust, or silently initialize/recover a missing replay checkpoint.
+
+### Next bounded implementation slice
+
+1. Record the approved trust-domain and production public-key provisioning decision as a reviewed release artifact; keep test-generated keys test-only.
+2. Define the signed manifest endpoint and envelope transport contract, including bounded response sizes, timeout, freshness policy, allowed package hosts and offline behavior.
+3. Define private per-install replay-state location, first-install provisioning, corruption/missing-state fail-closed behavior, backup/restore policy and single-process ownership.
+4. Implement the acquisition service only after those inputs exist. Keep candidate identity immutable across consent and re-check that exact candidate before download; expose explicit UI approval before calling the downloader.
+5. Add tests for missing/untrusted production configuration, invalid/replayed/expired manifests, candidate-change consent invalidation, offline startup, and no-download/no-activation on denial or verification failure.
+
+This is a source/configuration audit only. No code path was wired, no production trust key or endpoint was invented, and no tests were run for this audit. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
