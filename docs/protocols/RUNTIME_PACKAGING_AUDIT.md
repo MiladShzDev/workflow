@@ -1,3 +1,9 @@
+## 2026-10-23 — Source audit correction: macOS backend supervisor
+
+A fresh review of main confirms a macOS backend supervisor/root handoff exists in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart and desktop/macos/Runner/AppDelegate.swift. The delegate starts the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT / MYAGENT_MANAGED_RUNTIME_ROOT. This supersedes older audit statements that no backend process launcher exists in the repository. It does not prove packaged launch works: local Flutter tests, analyzer, packaged lifecycle checks and state-root failure tests remain pending. No Windows equivalent has been established. Runtime acquisition is still blocked by release-owned trust-root/endpoint configuration, replay checkpoint lifecycle, candidate-bound consent UI, and complete staging/health-check/activation/rollback integration. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 
 ## 2026-10-24 — Signed runtime review metadata contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 

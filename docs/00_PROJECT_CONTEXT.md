@@ -1,3 +1,11 @@
+## 2026-10-23 — Native Inference current source/validation snapshot
+
+Current source has a macOS-only BackendSupervisor and application-support handoff: Flutter checks health/readiness; the macOS AppDelegate launches the packaged backend and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. This is implemented source, not a release-accepted lifecycle. Local Flutter validation, packaged app validation, degraded-startup behavior, and Windows support remain open. Older entries in this file describing a completely missing supervisor are historical and superseded by this snapshot.
+
+Developer-reported validation: `python -m unittest tests.test_runtime_catalog_check_api` — 5 tests, 0.016s, OK. This covers the focused endpoint tests only; manifest verification is mocked in the successful-path test. Runtime acquisition/generation remain disabled. Production trust/endpoint config, replay-state provisioning workflow, consent UI, runtime install/rollback integration, independent model catalog/lifecycle, real provider-routed generation and platform acceptance remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Canonical runtime replay-state path enforced by catalog check (SOURCE UPDATED; VALIDATION PENDING)
 
 The explicit runtime catalog endpoint now uses `RuntimeManifestReplayStateOwner.open_existing()` and the canonical `runtime-security/runtime-manifest-replay.json` checkpoint. Missing or unsafe state fails before network fetch, and the endpoint no longer points to a separate root-level replay file. Added endpoint regressions for fail-closed missing state and canonical-path use. Tests have not been run by the assistant. This does not supply the still-missing application state-root handoff or provision replay state. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

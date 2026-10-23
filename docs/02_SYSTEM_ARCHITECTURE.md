@@ -1,3 +1,11 @@
+## Native Inference boundary — current source status (2026-10-23; not accepted)
+
+The current implementation separates the read-only Native Inference status/catalog discovery endpoints from runtime acquisition and model generation. Backend startup resolves only already-installed runtime configuration and must not fetch manifests, download/install runtime artifacts, provision replay state, or load a model implicitly. The runtime catalog endpoint is explicitly user-triggered and requires release configuration plus an existing canonical replay checkpoint; its successful endpoint test uses mocked manifest acceptance and therefore does not establish production signature verification.
+
+The macOS Desktop source now has a BackendSupervisor and Application Support root handoff. This source-level slice remains locally and package-unvalidated, and no equivalent Windows supervisor has been established. The setup UI currently exposes status/catalog review only; candidate-bound consent and updater wiring, separate trusted model catalog/lifecycle, real GGUF smoke generation, and integration through the existing Provider Router remain incomplete. Inference output remains untrusted and must stay behind the canonical Agent Core / ActionProtocol / ActionValidator / ActionExecutor boundaries. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Semantic frame recovery at the Desktop Provider boundary (2026-10-21; validation pending)
 
 The Desktop SSE extractor has a narrowly scoped recovery for the observed case where the request-framed semantic JSON body and its valid 20-hex END marker are present but the leading BEGIN marker is absent. Recovery is allowed only when the captured prefix is a complete non-template JSON object with both required classification fields (`intent_class` and `operations`). It restores framing metadata only; it does not rewrite the JSON body or the END token. Missing/invalid END markers, malformed JSON, template payloads, and already-present BEGIN markers are not repaired.

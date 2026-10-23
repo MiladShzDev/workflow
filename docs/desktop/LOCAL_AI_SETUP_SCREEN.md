@@ -1,3 +1,9 @@
+## 2026-10-23 — Current integration status correction
+
+The macOS process launch/root handoff now exists in source: desktop/lib/services/backend_supervisor.dart checks readiness, desktop/lib/main.dart calls it, and desktop/macos/Runner/AppDelegate.swift starts the packaged backend with MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. The screen is still read-only for runtime catalog discovery: there are no candidate approve/decline, download, install, activate, or rollback controls. Local Flutter tests/analyzer and packaged-app behavior have not been validated in this turn. Startup continues into the UI even when the supervisor result is not ready; user-visible degraded startup needs an explicit product decision/test. The handoff does not provision replay state. Windows support, production trust configuration, consent-bound acquisition, model lifecycle, and real inference remain open. Do not enable automatic acquisition.
+
+---
+
 # Local AI setup screen contract
 
 **Status:** UI source implemented; local Flutter validation pending. Runtime acquisition and inference remain disabled.
