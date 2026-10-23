@@ -1,3 +1,9 @@
+## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS; ACQUISITION BLOCKED)
+
+The developer reports 13/13 focused `tests.test_runtime_manifest_fetcher` tests and 74/74 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. The validated config now exposes `create_fetcher()` and `fetch_manifest()` to bind transport to its configured endpoint and host allowlist. This is unit-test evidence only; it does not approve production key/endpoint values or establish production config provenance. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS; ACQUISITION BLOCKED)
 
 The developer reports 12/12 focused `tests.test_runtime_manifest_fetcher` tests and 73/73 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. Strict `RuntimeAcquisitionConfig` validation and negative-path tests are now in the repository. This validates parsing only; it does not establish production config provenance or approve a production key/endpoint. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
