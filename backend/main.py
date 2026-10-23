@@ -1,9 +1,9 @@
 from datetime import datetime
 
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 from agent.inference.runtime_bootstrap import build_runtime_registry
-from pydantic import BaseModel
 
 from api.events import router as events_router
 from api.conversations import router as conversations_router
