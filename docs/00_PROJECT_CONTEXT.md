@@ -1,3 +1,9 @@
+## 2026-10-23 — Real llama.cpp smoke harness added (LOCAL VALIDATION PENDING)
+
+An opt-in test now supports one real GGUF generation using an already-installed explicit `llama-cli`. It requires explicit local executable, model, total RAM and available RAM settings, and performs no download or installation. It has not been run; a skipped test is not validation evidence. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Native Inference adapter hardening (validation pending)
 
 The llama.cpp CLI adapter was hardened to retain bounded stdout/stderr while concurrently draining subprocess pipes, avoiding unbounded temporary-file growth, and to reject invalid timeout configuration. Regression tests were added, but they have not yet been run locally. The previous 60-test PASS predates this change and does not validate it. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; see the Native Inference contract and Validation Log.
