@@ -1,3 +1,12 @@
+## 2026-10-23 — Hugging Face metadata review (VALIDATION PENDING)
+
+- Added mocked unit tests for pinned revision confirmation, explicit-file matching, optional LFS digest/license metadata, path-injection rejection, and HTTP failure handling.
+- Run from `backend/`: `python -m unittest tests.test_model_source_contract tests.test_ollama_discovery tests.test_hugging_face_review -v` and `python -m compileall -q agent/inference api tests`.
+- The assistant did not run local tests. Do not treat this batch as passing until the developer reports output from the current main checkout. Network metadata lookup is read-only; no download or generation is enabled.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Model-source and Ollama discovery tests (USER-REPORTED PASS; 13 TESTS; IPv6 INCLUDED)
 
 - Developer-reported local command from `backend/`: `python -m unittest tests.test_model_source_contract tests.test_ollama_discovery -v`; `python -m compileall -q agent/inference api tests`.
