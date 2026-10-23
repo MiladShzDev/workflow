@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANUP RECHECK PENDING)
+
+The developer reports 19/19 tests from `tests.test_runtime_manifest_trust` and 78/78 tests across the seven runtime regression modules. These tests ran before cleanup removed a duplicate `RuntimeManifestReplayStateOwner` class definition from `backend/agent/inference/runtime_manifest_trust.py`; rerun the focused and combined commands against the cleaned revision before counting this exact revision as validated. The lifecycle owner is explicit and fail-closed, but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS; ACQUISITION BLOCKED)
 
 The developer reports 13/13 focused `tests.test_runtime_manifest_fetcher` tests and 74/74 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. The validated config now exposes `create_fetcher()` and `fetch_manifest()` to bind transport to its configured endpoint and host allowlist. This is unit-test evidence only; it does not approve production key/endpoint values or establish production config provenance. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
