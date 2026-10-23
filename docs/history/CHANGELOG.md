@@ -2852,7 +2852,12 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Local tests were not run in this session. No durable trust store, replay-state persistence, downloader, installer, user-consent flow, runtime activation, or rollback was added. Automatic runtime download/install remains disabled.
 
 
-## 2026-10-23 — llama.cpp bounded output capture regression validated (USER-REPORTED PASS)
+## 2026-10-23 — llama.cpp bounded output capture regression validated
+
+## 2026-10-23 — Opt-in llama.cpp real-runtime smoke harness (VALIDATION PENDING)
+
+Added an opt-in backend test that runs one bounded generation against an explicitly configured local `llama-cli` and GGUF model. It is skipped without explicit executable/model/RAM environment variables and performs no downloads or installation. The smoke test has not been run; see `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`. Native Inference acceptance remains open.
+ (USER-REPORTED PASS)
 
 - User-reported local run from `backend/`: the eight-module unittest regression suite completed with **62 tests in 2.716s — OK** after correcting the shell fixture's escaped newlines.
 - Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; this focused pass does not establish real-model inference, runtime package installation/rollback, or Desktop/Provider E2E. Native runtime and Phase 25.7 remain open.
