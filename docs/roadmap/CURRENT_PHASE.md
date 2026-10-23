@@ -777,3 +777,8 @@ The workstream remains proposed until this gate is completed. Phase 25.7 remains
 ## 2026-10-24 — Runtime updater security review (VALIDATION PENDING)
 
 The bounded security review found and patched two filesystem path-redirection cases: symlinked `.staging` and symlink/non-directory existing version targets. Regression tests were added but have not yet been run locally. Next gate: run `python -m unittest tests.test_runtime_update` from `backend/`, then continue with downloader redirect/deadline/streaming design and production trust-root/consent integration only after the focused suite passes. No runtime acquisition or generation was enabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime downloader transport slice (VALIDATION PENDING)
+
+Added a standalone HTTPS-only package downloader with redirect refusal, finite timeout, exact-size bounded reads and optional Content-Length validation, plus focused tests. Next gate is local validation of downloader + updater + signed-manifest suites. Do not wire the downloader into acquisition until these pass and production trust-root/provenance and explicit consent integration are resolved. Runtime acquisition/generation remain disabled; Phase 25.7 stays OPEN / NOT ACCEPTED.
