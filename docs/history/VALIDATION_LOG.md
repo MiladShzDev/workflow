@@ -3326,3 +3326,15 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Required local command from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
 - Status: SOURCE IMPLEMENTED; VALIDATION PENDING. No runtime downloads, installation, activation, or app integration are enabled.
 
+
+
+## 2026-10-23 — Runtime package focused suite (USER-REPORTED PASS)
+
+- Evidence source: user-provided handoff reports a local run from `backend/` of:
+  ```bash
+  python -m unittest tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation
+  ```
+- Reported output: `Ran 28 tests in 3.124s — OK`.
+- Attribution: **USER-REPORTED PASS**. The assistant did not execute this command and has no local checkout/test runner in this session.
+- Scope: the five named test modules only, as reported. This does not prove real llama.cpp compatibility/generation, Ed25519 signature verification, secure downloads/extraction, installation/rollback, hardware acceleration, or API/UI/provider-router integration.
+- Status: recorded user-reported focused tests; independent local reproduction remains pending. The signed-manifest contract added in this session is documentation-only and has not been implemented or tested.
