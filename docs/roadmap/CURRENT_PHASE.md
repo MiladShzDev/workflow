@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK REQUIRED)
+
+The developer reports 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passing. This was before removal of a duplicate class definition, so rerun both commands against the cleaned revision. Do not wire replay state into startup yet: app state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner implemented (VALIDATION PENDING)
 
 Added an explicit lifecycle primitive for the durable replay checkpoint and four focused security tests. Run the trust/replay suite and seven-module runtime regression suite before considering this slice validated. Do not wire it into startup: application state-root composition, approved release trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
