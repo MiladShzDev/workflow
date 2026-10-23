@@ -1,3 +1,14 @@
+## 2026-10-23 — Existing runtime-version content integrity check (USER-REPORTED PASS)
+
+- Developer-reported local validation from `backend/`:
+  - `python -m unittest tests.test_runtime_update` — **10 tests PASS** (`Ran 10 tests in 0.013s`, `OK`).
+  - Combined downloader/updater/package/manifest regression command covering `tests.test_runtime_downloader`, `tests.test_runtime_update`, `tests.test_runtime_packages`, `tests.test_runtime_manifest_loader`, `tests.test_runtime_manifest_signatures`, and `tests.test_runtime_manifest_trust` — **61 tests PASS** (`Ran 61 tests in 0.039s`, `OK`).
+- Attribution: USER-REPORTED PASS; the assistant did not independently execute these tests.
+- The updater now re-extracts the verified archive into a temporary verification directory and compares regular-file SHA-256 digests against an existing version directory before reusing/activating it. Symlink and non-regular file entries fail closed. Regression tests cover rejecting modified existing runtime contents without activation and reusing a matching version.
+- Scope limit: these results cover the six named unittest modules only. They do not establish real runtime acquisition, production trust-root/consent integration, model inference, or Desktop/Provider E2E acceptance. No startup auto-download or production inference activation was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI startup runtime-registry composition (USER-REPORTED PASS)
 
 - The developer ran `python -m unittest tests.test_runtime_bootstrap tests.test_native_inference_foundation tests.test_runtime_update` from `backend/`: **22 tests passed in 0.011s (`OK`)**.
