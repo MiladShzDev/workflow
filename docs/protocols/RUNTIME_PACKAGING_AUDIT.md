@@ -1,3 +1,9 @@
+## 2026-10-24 — Config-bound manifest transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added `RuntimeAcquisitionConfig.create_fetcher()` and `fetch_manifest()` to bind HTTPS transport to the endpoint and allowlist held by the validated config, plus a focused endpoint-binding test. The previous 73-test pass predates this incremental change; rerun tests before claiming it validated. This remains a transport/config seam only: no production endpoint/key is approved, signature/replay verification remains a separate loader responsibility, replay-state lifecycle and candidate-bound desktop consent are not implemented, and startup acquisition remains disabled.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; INTEGRATION GATES OPEN)
 
 The developer reports 12/12 focused tests and 73/73 combined runtime regression tests passing after adding `RuntimeAcquisitionConfig`. Evidence and exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This is user-reported local evidence, not an assistant-run test. Configuration validation still does not establish release provenance or authorize production values. No approved production trust-root/endpoint contract or application-owned replay-state provisioning lifecycle has been identified; candidate-bound desktop consent is also still missing. Keep acquisition disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
