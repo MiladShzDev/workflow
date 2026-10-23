@@ -184,18 +184,30 @@ class RuntimeManifestSignatureVerifier:
             raise RuntimeManifestVerificationError("invalid_manifest_json") from exc
         if not isinstance(document, dict) or not _REQUIRED_FIELDS.issubset(document):
             raise RuntimeManifestVerificationError("missing_manifest_fields")
-        if isinstance(document["schema_version"], bool) or document["schema_version"] != 1:
+        if (
+            isinstance(document["schema_version"], bool)
+            or not isinstance(document["schema_version"], int)
+            or document["schema_version"] != 1
+        ):
             raise RuntimeManifestVerificationError("unsupported_manifest_schema")
         sequence = document["manifest_sequence"]
         if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
             raise RuntimeManifestVerificationError("invalid_manifest_sequence")
-        if not isinstance(document["packages"], list) or not document["packages"]:
+        if (
+            not isinstance(document["packages"], list)
+            or not document["packages"]
+            or any(not isinstance(package, dict) for package in document["packages"])
+        ):
             raise RuntimeManifestVerificationError("invalid_manifest_packages")
 
         issued_at = _parse_utc_timestamp(document["issued_at"], "issued_at")
         expires_at = _parse_utc_timestamp(document["expires_at"], "expires_at")
-        current_time = now or datetime.now(timezone.utc)
-        if current_time.tzinfo is None or current_time.utcoffset() is None:
+        current_time = datetime.now(timezone.utc) if now is None else now
+        if (
+            not isinstance(current_time, datetime)
+            or current_time.tzinfo is None
+            or current_time.utcoffset() is None
+        ):
             raise RuntimeManifestVerificationError("invalid_verification_clock")
         current_time = current_time.astimezone(timezone.utc)
         if expires_at <= issued_at:
