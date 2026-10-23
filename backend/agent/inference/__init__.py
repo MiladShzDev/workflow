@@ -3,6 +3,7 @@
 from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFParseError
 from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
 from agent.inference.inspector import ModelInspector
+from agent.inference.llama_cpp_adapter import LlamaCppCliAdapter, RuntimeAdapterError
 from agent.inference.models import (
     ModelInspection,
     ModelFormat,
@@ -20,11 +21,13 @@ __all__ = [
     "GGUFParseError",
     "GGUFPlanningResult",
     "GGUFPlanningService",
+    "LlamaCppCliAdapter",
     "ModelFormat",
     "ModelInspection",
     "ModelInspector",
     "ResourceEstimate",
     "ResourcePlanner",
+    "RuntimeAdapterError",
     "RuntimeRegistry",
     "RuntimeResolution",
     "SystemProfile",
