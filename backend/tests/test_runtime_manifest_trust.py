@@ -1,4 +1,5 @@
 import base64
+import hashlib
 import json
 import tempfile
 import unittest
@@ -88,6 +89,33 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeManifestTrustStoreError, "no_active_trusted_keys"):
             RuntimeManifestTrustStore.from_mapping(document)
 
+
+    def test_revoked_key_is_excluded_when_rotated_key_remains_active(self):
+        replacement = Ed25519PrivateKey.generate().public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+        replacement_b64 = base64.urlsafe_b64encode(replacement).decode().rstrip("=")
+        store = RuntimeManifestTrustStore.from_mapping({
+            "schema_version": 1,
+            "trust_domain": "native-runtime-production",
+            "keys": [
+                {
+                    "key_id": "release-2026",
+                    "algorithm": "Ed25519",
+                    "public_key": self.public_key_b64,
+                },
+                {
+                    "key_id": "release-2027",
+                    "algorithm": "Ed25519",
+                    "public_key": replacement_b64,
+                },
+            ],
+            "revoked_key_ids": ["release-2026"],
+        })
+        self.assertEqual(set(store.trusted_public_keys), {"release-2027"})
+        self.assertEqual(store.revoked_key_ids, frozenset({"release-2026"}))
+
     def test_rejects_unknown_revoked_key_and_duplicate_key_ids(self):
         base = {
             "schema_version": 1,
@@ -168,7 +196,7 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
             self.store.verify_and_record(
                 self.verifier, substituted, self._envelope(substituted), now=self.now
             )
-        self.assertEqual(self.store.load().last_payload_sha256, __import__("hashlib").sha256(payload).hexdigest())
+        self.assertEqual(self.store.load().last_payload_sha256, hashlib.sha256(payload).hexdigest())
 
     def test_bad_signature_does_not_advance_state(self):
         self.store.initialize()
