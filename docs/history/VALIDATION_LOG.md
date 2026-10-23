@@ -3343,9 +3343,9 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 ## 2026-10-23 — Ed25519 runtime manifest verifier (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added `backend/agent/inference/runtime_manifest_signatures.py` with side-effect-free detached Ed25519 verification over exact payload bytes, a caller-provided trusted key map, strict envelope encoding, payload size bounds, schema version 1 checks, duplicate JSON key rejection, UTC issue/expiry checks, and caller-provided anti-replay checkpoint validation.
-- Added `backend/tests/test_runtime_manifest_signatures.py` for valid signatures, payload tampering, unknown keys/algorithms, malformed envelopes, unsupported schema/fields, duplicate keys, expired/future manifests, replay/downgrade, uninitialized/corrupt replay state, and payload-size bounds.
+- Added `backend/tests/test_runtime_manifest_signatures.py` with 13 test methods for valid signatures, payload tampering, unknown keys/algorithms, malformed envelopes, unsupported schema/fields, duplicate keys, expired/future manifests, replay/downgrade, uninitialized/corrupt replay state, payload-size bounds, invalid UTF-8/timestamps, and deep immutability.
 - Added and exported verifier result/state/error contracts; pinned `cryptography==50.0.2` in `backend/requirements.txt`.
-- Required local command from `backend/`: `python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_packages`.
+- Required local regression command from `backend/`: `python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
 - Execution evidence: **NOT RUN**. This session used repository connector edits and had no reachable local checkout; a network clone attempt failed because `github.com` could not be resolved. No tests are claimed as passing by the assistant.
 - Limitations: no durable replay-state store, shipped trust-root store/rotation, package-manifest integration, download/extract/install, user consent, activation, or rollback. Runtime download and installation remain disabled.
 - Status: SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING.
