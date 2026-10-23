@@ -252,3 +252,12 @@ The test has been authored but has not been run in this change. Its presence is 
 - An overflow fails the generation with a stable error. Prompt, no-shell execution, timeout, cancellation, and nonzero-exit handling remain explicit.
 - Timeout configuration must be a finite positive number; booleans, non-numeric values, NaN, infinity and non-positive values are rejected.
 - Regression tests cover output overflow and timeout configuration. These source changes are **not accepted until the developer runs the focused suite locally**. This does not establish real-model compatibility or lifecycle integration.
+
+
+## 12. Exact runtime target matching — implementation in progress
+
+Runtime package targets now carry explicit `backend` and `abi` fields. Existing schema-v1 manifest entries that omit these fields are interpreted as `backend=cpu` and `abi=generic` for compatibility. Selection requires an exact match across runtime ID, OS, CPU architecture, backend and ABI; no accelerator fallback or ABI inference is permitted.
+
+The target model recognizes `cpu`, `metal`, `cuda` and `vulkan` identifiers, but accepting an identifier is not evidence that the host supports that backend or that a published package exists. The detector defaults to CPU/generic and does not probe hardware. Metal is rejected for Windows targets and CUDA is rejected for macOS targets. Backend availability probing, a reviewed ABI vocabulary per runtime, and integration with the runtime acquisition coordinator remain unimplemented.
+
+Validation status: pending. Do not mark this contract or Phase 25.7 accepted until regression tests, manifest-loader compatibility tests and local validation evidence are recorded.
