@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; INTEGRATION GATES OPEN)
+
+The developer reports 12/12 focused tests and 73/73 combined runtime regression tests passing after adding `RuntimeAcquisitionConfig`. Evidence and exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This is user-reported local evidence, not an assistant-run test. Configuration validation still does not establish release provenance or authorize production values. No approved production trust-root/endpoint contract or application-owned replay-state provisioning lifecycle has been identified; candidate-bound desktop consent is also still missing. Keep acquisition disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Release-owned acquisition config validation (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Added `RuntimeAcquisitionConfig` beside the bounded manifest transport. Its strict schema requires a release endpoint, a non-empty duplicate-free host allowlist, and trust-store data accepted by `RuntimeManifestTrustStore`. It rejects unsupported schema versions, malformed/noncanonical host entries, endpoint-host mismatch, URL credentials, query/fragment, and nonstandard ports. Focused unit tests were added in `tests.test_runtime_manifest_fetcher`; they have not been run locally. This type does not provide production values, prove configuration provenance, provision replay state, fetch manifests, or wire acquisition into startup. Production trust-root/endpoint approval and application-owned replay-state lifecycle remain blocking gates.
