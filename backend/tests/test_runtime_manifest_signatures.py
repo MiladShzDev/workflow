@@ -87,6 +87,7 @@ class RuntimeManifestSignatureVerifierTests(unittest.TestCase):
     def test_rejects_unsupported_schema_and_invalid_manifest_fields(self):
         for payload in (
             self._payload(schema_version=2),
+            self._payload(schema_version=1.0),
             self._payload(manifest_sequence=True),
             self._payload(packages=[]),
         ):
@@ -148,6 +149,21 @@ class RuntimeManifestSignatureVerifierTests(unittest.TestCase):
             payload, self._envelope(payload), replay_state=state, now=self.now
         )
         self.assertEqual(result.payload_sha256, digest)
+
+    def test_rejects_invalid_timestamp_and_invalid_utf8(self):
+        payload = self._payload(issued_at="2026-10-23 11:00:00Z")
+        with self.assertRaisesRegex(RuntimeManifestVerificationError, "invalid_issued_at"):
+            self._verify(payload)
+        invalid_utf8 = b"\\xff"
+        with self.assertRaisesRegex(RuntimeManifestVerificationError, "invalid_manifest_json"):
+            self._verify(invalid_utf8)
+
+    def test_verified_manifest_is_recursively_immutable(self):
+        result = self._verify()
+        with self.assertRaises(TypeError):
+            result.manifest["schema_version"] = 2
+        with self.assertRaises(TypeError):
+            result.manifest["packages"][0]["runtime_id"] = "other-runtime"
 
     def test_rejects_oversized_payload(self):
         verifier = RuntimeManifestSignatureVerifier(
