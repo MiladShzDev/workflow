@@ -14,17 +14,21 @@ DIGEST = "b" * 64
 
 
 class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
-    def _manager(self, payload, status=200):
+    def _manager(self, payload, status=200, headers=None):
         response = httpx.Response(
             status,
             json=payload,
+            headers=headers,
             request=httpx.Request(
                 "GET",
                 f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
             ),
         )
+        stream_manager = AsyncMock()
+        stream_manager.__aenter__.return_value = response
+        stream_manager.__aexit__.return_value = False
         client = AsyncMock()
-        client.get.return_value = response
+        client.stream.return_value = stream_manager
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -48,7 +52,8 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["review_metadata_complete"])
         self.assertFalse(result["download_started"])
         self.assertFalse(result["generation_enabled"])
-        client.get.assert_awaited_once_with(
+        client.stream.assert_called_once_with(
+            "GET",
             f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
             headers={"Accept": "application/json"},
         )
