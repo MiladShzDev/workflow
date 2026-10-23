@@ -1,3 +1,15 @@
+## 2026-10-24 — Runtime acquisition gate review (USER-REPORTED TEST PASS; PRODUCTION ACQUISITION BLOCKED)
+
+The developer reports 69/69 passing across the manifest fetcher, downloader, manifest loader, signatures, trust, updater and package suites; this is user-reported local evidence, not assistant-run validation. Review of current source boundaries confirms:
+- `RuntimeManifestTrustStore.from_mapping()` validates supplied trust data, but no approved production trust-root artifact is established in the reviewed paths.
+- `DurableManifestReplayStore.initialize()` provides explicit sequence-zero provisioning and refuses overwrite; `load()` fails closed if state is missing. No application lifecycle owner for provisioning this state was found.
+- `RuntimeUpdateCoordinator.update()` calls a supplied consent callback before downloading, but that callback does not provide a user-facing desktop consent flow or prove the consent is bound to a displayed candidate identity.
+- `RuntimeManifestFetcher` requires the endpoint and hostname allowlist from its caller; no reviewed release endpoint contract is established.
+
+These are release/integration gates, not reasons to invent production configuration. Keep acquisition disconnected from startup until the trust-root artifact, endpoint/allowlist, replay-state lifecycle and candidate-bound consent UI are reviewed and tested. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/CURRENT_PHASE.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Bounded signed-manifest transport primitive (IMPLEMENTED; VALIDATION PENDING)
 
 Added `backend/agent/inference/runtime_manifest_fetcher.py` as an isolated HTTPS transport primitive. It requires a caller-supplied host allowlist, rejects redirects and nonstandard ports, applies a 10-second default timeout and 3 MiB response cap, checks JSON content type, rejects duplicate JSON keys, and decodes a strict detached-signature response envelope into exact payload bytes. It does not establish trust; signature/freshness/replay/package policy remain with `TrustedRuntimePackageManifestLoader`.
