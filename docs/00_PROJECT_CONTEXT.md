@@ -1,3 +1,9 @@
+## 2026-10-23 — FastAPI runtime-registry composition (VALIDATION PENDING)
+
+FastAPI now initializes a `RuntimeRegistry` through `agent.inference.runtime_bootstrap.build_runtime_registry()` and stores it on `app.state.native_runtime_registry`. Configuration is explicit via `MYAGENT_LLAMA_CPP_EXECUTABLE` or `MYAGENT_MANAGED_RUNTIME_ROOT`. This resolves only an existing executable and performs no network activity or runtime acquisition. Focused bootstrap tests were added but have not yet been run locally. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Managed runtime pointer focused validation (USER-REPORTED PASS)
 
 The developer reports 18 passing tests for the Native Inference Foundation plus runtime updater, and 68 passing tests across seven runtime/inference modules. The exact commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`. The managed-runtime pointer tests are included in this reported scope. Repository inspection of `backend/main.py` confirms it currently registers API routers and health/info endpoints but does not compose or configure a Native Inference service or `RuntimeRegistry`; therefore startup integration cannot be safely claimed as complete by only adding a managed-root setting. Startup composition and user-consented runtime acquisition remain follow-up work. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
