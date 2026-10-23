@@ -1,3 +1,9 @@
+## 2026-10-23 — Native Inference adapter hardening (validation pending)
+
+The llama.cpp CLI adapter now drains stdout/stderr concurrently while retaining a bounded prefix and rejects invalid timeout configuration. Regression tests were added, but no local result is available for this new batch. The earlier 60-test PASS predates this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Native Inference focused validation update
 
 The developer-reported eight-module backend regression command passed after pulling `main`: **60 tests in 2.022s, OK**. Scope covers the trusted runtime manifest loader, trust/replay, signatures, package metadata, llama.cpp adapter fixture, GGUF planning/metadata, and Native Inference foundation tests. This is user-reported local evidence, not an independent execution. Real-model smoke tests and runtime package download/install/activation/rollback are not validated or enabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
