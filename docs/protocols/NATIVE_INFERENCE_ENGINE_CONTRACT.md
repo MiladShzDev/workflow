@@ -1,6 +1,6 @@
 # Native Inference Engine Contract
 
-**Status:** PROPOSED — architecture agreed for design; implementation and validation not accepted.  
+**Status:** FOUNDATION IMPLEMENTED IN SOURCE — local validation pending; runtime adapter not implemented or accepted.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
@@ -77,3 +77,16 @@ These names are contract-level examples, not a claim that the interfaces already
 ## 7. Required validation evidence
 
 Record exact commands, platform/runtime versions, model metadata (without secrets), test outcomes, benchmark method/results, failures and remaining limitations in `docs/history/VALIDATION_LOG.md`. Do not mark the contract accepted based on diagrams, source edits, mocked tests alone or unexecuted commands.
+
+
+## 8. Native Inference Foundation batch — 2026-10-23
+
+Implemented source modules under `backend/agent/inference/`:
+
+- `models.py`: immutable typed contracts for model inspection, system profile, advisory resource estimate and runtime resolution.
+- `inspector.py`: approved-root containment, symlink rejection, regular-file checks, size bound, and bounded four-byte GGUF header recognition. It does not deserialize metadata or load a runtime.
+- `planner.py`: deterministic advisory RAM estimate with configurable runtime overhead, context reserve and system headroom.
+- `runtime.py`: fail-closed capability resolver. No runtime adapter is registered; recognized GGUF is explicitly reported as `RUNTIME_NOT_INSTALLED`.
+- `tests/test_native_inference_foundation.py`: focused tests for GGUF recognition, path containment, symlink rejection, resource headroom, unsupported formats and invalid profiles.
+
+This batch deliberately does not download models, activate them, generate tokens, inspect tokenizer/architecture metadata, probe live system resources, or add runtime dependencies. Those remain subsequent bounded work. Source and tests are not considered validated until local test execution is recorded.
