@@ -1,3 +1,7 @@
+## 2026-10-23 — Focused Native Inference metadata/API tests validated
+
+Developer-reported local validation on `290b6abf11f036851cea960ca1bdea8c1abee817`: 23/23 focused unittest tests passed and `python -m compileall -q agent/inference api tests` completed without reported errors. This covers source-contract validation, local Ollama discovery, mocked Hugging Face metadata review, and API route behavior only. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-23 — Hugging Face review tests validated; API tests added (VALIDATION PENDING)
 
 The developer reports 18/18 passing focused model-source/Ollama/Hugging Face service tests and successful `compileall` on `fa37bed49dd63c5b0e12bcf7994b45ab73d30ea8`. Added three API-level regressions for the Hugging Face review route in `backend/tests/test_native_inference_api.py`; these are not yet locally validated. No download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
