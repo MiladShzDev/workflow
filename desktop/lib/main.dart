@@ -9,6 +9,7 @@ import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
+import 'services/backend_supervisor.dart';
 import 'services/task_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
@@ -22,6 +23,10 @@ const primary = MyAgentTokens.primary;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // In packaged macOS builds, start the bundled backend when no healthy
+  // MyAgent backend is already available. Development can keep using its
+  // explicitly launched backend; startup never downloads or installs assets.
+  await BackendSupervisor.ensureStarted();
   await BridgeServer.start();
   runApp(ChangeNotifierProvider(create: (_) => AIWebViewManager(), child: const MyAgentApp()));
 }
