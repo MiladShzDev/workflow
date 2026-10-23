@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime pointer focused validation (USER-REPORTED PASS)
+
+The developer reports 18 passing tests for the Native Inference Foundation plus runtime updater, and 68 passing tests across seven runtime/inference modules. The exact commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`. The managed-runtime pointer tests are included in this reported scope. Repository inspection of `backend/main.py` confirms it currently registers API routers and health/info endpoints but does not compose or configure a Native Inference service or `RuntimeRegistry`; therefore startup integration cannot be safely claimed as complete by only adding a managed-root setting. Startup composition and user-consented runtime acquisition remain follow-up work. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime registry pointer integration (VALIDATION PENDING)
 
 The backend RuntimeRegistry can now optionally resolve an updater-managed llama.cpp executable from a validated active pointer under a configured install root. Three focused tests were added but not run locally. This does not yet wire the managed root into application startup or implement manifest fetching, consent UI, or runtime acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
