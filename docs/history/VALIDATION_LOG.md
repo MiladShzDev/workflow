@@ -1,3 +1,17 @@
+## 2026-10-23 — Model-source contract and Ollama discovery (USER-REPORTED PASS; 13 TESTS; IPv6 FOLLOW-UP PENDING)
+
+- Developer-reported command from `backend/`:
+  ```bash
+  python -m unittest tests.test_model_source_contract tests.test_ollama_discovery -v
+  python -m compileall -q agent/inference api tests
+  ```
+- Exact reported result: **13 tests passed** (`Ran 13 tests in 0.008s`, `OK`); compileall exited without reported errors.
+- Attribution: local execution by the developer; the assistant did not independently run these commands.
+- The reported tests ran on commit `867352381d76939fc6d6358f2fbe19de8322cb7a`. A follow-up source review found IPv6 loopback URL formatting would omit required brackets, so a regression test and fix were added afterward. Re-run the same commands against the current `main` before considering the follow-up revision validated.
+- Scope: source-contract validation and read-only local Ollama discovery only. No model download, installation, loading, generation, or Provider routing is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Local Ollama model discovery (VALIDATION PENDING)
 
 - Run from `backend/`: `python -m unittest tests.test_model_source_contract tests.test_ollama_discovery -v`.
