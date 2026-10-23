@@ -1,3 +1,9 @@
+## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
+
+The first bounded native-inference batch adds backend-only typed contracts, bounded GGUF signature inspection, advisory RAM planning and fail-closed runtime resolution. No model loading or runtime dependency was added. Local tests have not been executed; this batch is implemented in source only and is not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and the validation log.
+
+---
+
 ## 2026-10-23 — Project management and workspace controls (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 Project records now have metadata-only update/delete API contracts. Desktop Projects exposes edit and confirmed record deletion, with a visible MyAgentWorkspace root label. Settings includes a directory picker that persists the default workspace path; changing it does not migrate files. Workspace filesystem content is preserved when deleting the canonical project record.
