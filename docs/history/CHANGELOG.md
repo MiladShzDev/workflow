@@ -1,10 +1,11 @@
-## 2026-10-24 — Bind runtime manifest transport to validated config (VALIDATION PENDING)
+## 2026-10-24 — Config-bound manifest transport (USER-REPORTED TEST PASS)
 
-- Added config-owned `create_fetcher()` and `fetch_manifest()` methods, ensuring the transport uses the validated endpoint and allowlist instead of requiring callers to pass them separately.
-- Added a focused test for configured endpoint binding.
-- This incremental change has not yet been run locally; the earlier 73-test pass predates it. Startup acquisition remains disabled.
+- Recorded developer-reported **13/13** focused fetcher tests and **74/74** tests across seven runtime regression modules in `docs/history/VALIDATION_LOG.md`.
+- The assistant did not independently run these tests. This evidence covers the named unittest modules, not production acquisition or Desktop/Provider E2E acceptance.
+- Production trust-root/endpoint approval, replay-state lifecycle ownership and candidate-bound desktop consent remain release blockers. Startup acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
+
 
 ## 2026-10-24 — Runtime acquisition config validation verified by developer
 
