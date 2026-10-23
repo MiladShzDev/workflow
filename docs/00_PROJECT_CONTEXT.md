@@ -1,3 +1,9 @@
+## 2026-10-23 — Host OS/CPU target detector (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+`PlatformCapabilityDetector.detect_host()` now normalizes the running host's OS and CPU architecture to the runtime target contract. It uses `cpu`/`generic` defaults and does not guess accelerator backend or ABI. Tests were added but not run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 ADR-058 supersedes the prior decision to bundle a host-specific inference runtime. The installed app must detect OS/CPU/backend capabilities, select an exact compatible runtime from trusted signed metadata, and download/install only after explicit user consent. The installer carries the bootstrap and trust/consent logic, not a presumed-universal inference binary. Safe staging, health-check, rollback and offline behavior remain mandatory. No tests were run; runtime acquisition remains unimplemented.
