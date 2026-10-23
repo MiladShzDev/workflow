@@ -3877,3 +3877,14 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Hardened `HuggingFaceMetadataReviewService` to stream metadata, reject an excessive declared content length before reading the body, and stop when accumulated bytes exceed 2 MiB.
 - Updated the mocked HTTP client to cover the streaming API and added a regression for an oversized declared response.
 - These source/test changes have not yet been run locally. Re-run the focused four-module unittest command and `compileall`; the earlier 23/23 pass applies to the previous commit only. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Bounded Hugging Face metadata streaming validated (USER-REPORTED PASS; 24 TESTS)
+
+- Developer-reported local validation from `backend/` after pulling commit `ff49a98ef5ec4f7113f27d68c61d2455a27dd4b7`:
+  ```bash
+  python -m unittest tests.test_model_source_contract tests.test_ollama_discovery tests.test_hugging_face_review tests.test_native_inference_api -v
+  python -m compileall -q agent/inference api tests
+  ```
+- Result: **24 tests passed** (`Ran 24 tests in 0.034s — OK`); `compileall` completed without reported errors.
+- The updated suite includes a regression that rejects a declared metadata content length above the 2 MiB cap.
+- Attribution: executed locally by the developer; the assistant did not independently run it. This validates mocked metadata/API behavior, not model artifact download, loading, generation, Desktop integration, or Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
