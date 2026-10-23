@@ -118,12 +118,12 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             self.assertIsNone(profile.available_device_memory_bytes)
 
     def test_macos_memory_probe_uses_sysctl_and_vm_stat(self):
-        total = Mock(stdout="17179869184\\n")
+        total = Mock(stdout="17179869184\n")
         vm = Mock(stdout=(
-            "Mach Virtual Memory Statistics: (page size of 16384 bytes)\\n"
-            "Pages free:                              10.\\n"
-            "Pages inactive:                          20.\\n"
-            "Pages speculative:                        5.\\n"
+            "Mach Virtual Memory Statistics: (page size of 16384 bytes)\n"
+            "Pages free:                              10.\n"
+            "Pages inactive:                          20.\n"
+            "Pages speculative:                        5.\n"
         ))
         with patch("agent.inference.system_profiler.subprocess.run", side_effect=[total, vm]) as run:
             total_bytes, available_bytes = SystemProfiler._macos_memory_bytes()
