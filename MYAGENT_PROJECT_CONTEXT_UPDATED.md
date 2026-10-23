@@ -1,8 +1,9 @@
-## 2026-10-23 — Release trust store and durable replay state (source implemented; validation pending)
+## 2026-10-23 — Runtime trust/replay regression suite (focused validation PASS; milestone open)
 
-Added a release-controlled Ed25519 trust-store parser and a trust-domain-scoped durable replay checkpoint in `backend/agent/inference/runtime_manifest_trust.py`. Revoked keys are excluded from verifier construction; trust-root changes must arrive in a reviewed application release. Replay state is explicitly initialized, validated strictly, and advanced only after successful manifest verification using atomic file replacement. Regression tests are committed but have not yet been run locally. The user reported that the prior six-suite Native Inference command passed 41 tests in 4.760s; that evidence predates this batch and does not validate it. Multi-process replay writers are unsupported. No package download/install/activation was added. Native Inference and Phase 25.7 remain open/not accepted. See ADR-056, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`.
+The developer ran the seven targeted Native Inference/runtime trust unittest modules locally after pulling the fixture correction: `Ran 56 tests in 0.046s`, `OK`. This is USER-REPORTED PASS, not an independent run by the assistant. The release-controlled Ed25519 trust store, trust-domain-scoped durable replay checkpoint, signature verifier, runtime package parsing, llama.cpp CLI adapter, GGUF planning/metadata, and native inference foundation passed those targeted unit tests. Multi-process replay writers remain unsupported; no package download, extraction, installation, consent, activation, or rollback is implemented. Real-model smoke testing and broader integration/desktop validation remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-056, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 
 ## 2026-10-23 — Ed25519 Runtime Manifest Verifier (source implemented; validation pending)
 
