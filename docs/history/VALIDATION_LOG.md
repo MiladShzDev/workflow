@@ -1,3 +1,13 @@
+## 2026-10-23 — Pinned core dependency and startup update policy (NO TESTS RUN)
+
+- Decision clarified from user direction: ship a known-good, pinned set of general/bootstrap dependencies; check for updates at each application launch; checking must not itself download or mutate files; show exact candidate details and require explicit consent before download/install.
+- OS/CPU/ABI/accelerator-specific artifacts are resolved only after installation and evidence-based host detection. Unknown capabilities or ambiguous candidates fail closed.
+- Declined updates, offline checks, and failed verification/install must leave the current known-good installation usable. Updates require verified staging, health checks and rollback safeguards.
+- Command/result: no tests or builds run; documentation-only change.
+- Status: architecture clarified; startup checker/orchestrator, dependency update UI, host-specific acquisition, safe extraction, activation and rollback remain unimplemented. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition decision (NO TESTS RUN)
 
 - User clarified that OS/hardware-specific dependencies must not be preselected and embedded in the general app installer; after installation, the app should detect the host and offer the appropriate dependency for download only with user consent.
