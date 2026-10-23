@@ -34,9 +34,10 @@ Run from `backend/`:
 python -m unittest \
   tests.test_model_source_contract \
   tests.test_ollama_discovery \
-  tests.test_hugging_face_review -v
+  tests.test_hugging_face_review \
+  tests.test_native_inference_api -v
 
 python -m compileall -q agent/inference api tests
 ```
 
-The Hugging Face tests mock HTTP and do not require internet access or a model download. This new batch is pending developer-local validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+The Hugging Face service tests mock HTTP and do not require internet access or a model download. API-level regression tests now cover the endpoint success envelope, required query parameters, and service-error mapping. The API regression tests are pending developer-local validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
