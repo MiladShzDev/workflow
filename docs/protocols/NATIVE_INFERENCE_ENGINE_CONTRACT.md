@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime activation pointer integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The backend `RuntimeRegistry` can now optionally resolve the updater-managed active runtime via `active-runtime.txt` under an explicitly configured absolute install root. It rejects symlink pointers, malformed/oversized pointer content, absolute paths, traversal components, resolved executables outside the managed root, and non-executable files. A valid explicitly configured executable retains precedence. This is a registry integration primitive only: the application does not yet configure the managed root, and startup manifest checks, real download wiring, consent UI, runtime health-check command, and Desktop/Provider integration remain unimplemented. No local tests were run for this change; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 # Native Inference Engine Contract
 
 **Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — bounded output capture passed the user-reported eight-module regression (62 tests); opt-in real-runtime smoke harness added but not run; adapter not accepted.  
