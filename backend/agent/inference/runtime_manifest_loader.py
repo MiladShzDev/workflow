@@ -6,6 +6,7 @@ package metadata. It never performs network, filesystem package, or activation I
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Iterable, Mapping
 
@@ -84,28 +85,9 @@ class TrustedRuntimePackageManifestLoader:
         return TrustedRuntimePackageManifest(verified=recorded, packages=packages)
 
 
+@dataclass(frozen=True, slots=True)
 class TrustedRuntimePackageManifest:
     """Accepted signed manifest paired with policy-validated package entries."""
 
-    __slots__ = ("_verified", "_packages")
-
-    def __init__(
-        self,
-        *,
-        verified: VerifiedRuntimeManifest,
-        packages: RuntimePackageManifest,
-    ) -> None:
-        if not isinstance(verified, VerifiedRuntimeManifest):
-            raise TypeError("verified must be a VerifiedRuntimeManifest")
-        if not isinstance(packages, RuntimePackageManifest):
-            raise TypeError("packages must be a RuntimePackageManifest")
-        self._verified = verified
-        self._packages = packages
-
-    @property
-    def verified(self) -> VerifiedRuntimeManifest:
-        return self._verified
-
-    @property
-    def packages(self) -> RuntimePackageManifest:
-        return self._packages
+    verified: VerifiedRuntimeManifest
+    packages: RuntimePackageManifest
