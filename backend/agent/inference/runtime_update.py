@@ -51,6 +51,7 @@ class RuntimeUpdateCoordinator:
     def update(
         self, *, trusted_manifest: TrustedRuntimePackageManifest,
         consent: Callable[[RuntimeCandidateConsentRequest], RuntimeCandidateConsent],
+        refresh_trusted_manifest: Callable[[], TrustedRuntimePackageManifest],
         download: Callable[[RuntimePackage, int], bytes],
         health_check: Callable[[Path], bool],
     ) -> Path | None:
