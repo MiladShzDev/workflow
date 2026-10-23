@@ -1,3 +1,9 @@
+## 2026-10-23 — Ollama read-only discovery slice (SOURCE ADDED; VALIDATION PENDING)
+
+Added a loopback-only Ollama model-list endpoint at `GET /api/v1/native-inference/ollama/models`. It labels discovered models as user-supplied and performs no pull, generation, install, or Provider routing. Focused mocked tests and compile validation are pending on the developer's local checkout. Hugging Face acquisition, consent-bound downloads, integrity verification and runtime/provider integration remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Native model source contract batch 1 (SOURCE ADDED; LOCAL VALIDATION PENDING)
 
 Added `backend/agent/inference/model_sources.py`, focused unit tests, and the model-source contract document. The new contract validates Ollama identifiers, Hugging Face owner/repository + immutable commit SHA + explicit filename, SHA-256 syntax, and HTTPS provenance/license metadata fields. This is metadata validation only: no network calls, download, installation, model loading, or provider generation were enabled. Developer local test run is pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
