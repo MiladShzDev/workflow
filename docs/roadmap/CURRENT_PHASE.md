@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS)
+
+The developer reports 12/12 focused tests and 73/73 combined runtime regression tests passing; see `docs/history/VALIDATION_LOG.md`. The config parser and negative-path tests are now implemented. Remaining work is not merely schema validation: establish reviewed release-owned key/endpoint configuration, define safe application-owned replay-state provisioning, and implement candidate-identity-bound user consent in Desktop. Do not activate startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 A strict `RuntimeAcquisitionConfig` parser now validates a release-owned manifest endpoint, a duplicate-free canonical hostname allowlist and the trust-store schema. Focused tests were added but have not yet been run. This is configuration validation only; it does not establish that the config came from a signed application release, provide production key/endpoint values, provision replay state, or activate network acquisition. Next: run focused and combined runtime tests, then design application-owned replay-state provisioning and candidate-bound desktop consent. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
