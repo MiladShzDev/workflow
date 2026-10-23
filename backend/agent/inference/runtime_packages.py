@@ -1,4 +1,4 @@
-"""Validated runtime package metadata and host capability selection.
+"""Validated runtime package metadata and exact host-target selection.
 
 This module deliberately does not download or install packages. A valid SHA-256
 in an unsigned remote manifest is not an authenticity guarantee; installation
@@ -19,16 +19,30 @@ class RuntimeManifestError(ValueError):
 class PlatformTarget:
     os_name: str
     architecture: str
+    backend: str = "cpu"
+    abi: str = "generic"
 
     def __post_init__(self) -> None:
         os_name = self.os_name.strip().lower()
         architecture = self.architecture.strip().lower()
+        backend = self.backend.strip().lower()
+        abi = self.abi.strip().lower()
         if os_name not in {"windows", "darwin"}:
             raise ValueError("unsupported runtime operating system")
         if architecture not in {"x86_64", "arm64"}:
             raise ValueError("unsupported runtime architecture")
+        if backend not in {"cpu", "metal", "cuda", "vulkan"}:
+            raise ValueError("unsupported runtime backend")
+        if not abi or len(abi) > 64 or any(not (c.isalnum() or c in "._+-") for c in abi):
+            raise ValueError("invalid runtime ABI identifier")
+        if backend == "metal" and os_name != "darwin":
+            raise ValueError("Metal backend is supported only on macOS targets")
+        if backend == "cuda" and os_name != "windows":
+            raise ValueError("CUDA backend is supported only on Windows targets")
         object.__setattr__(self, "os_name", os_name)
         object.__setattr__(self, "architecture", architecture)
+        object.__setattr__(self, "backend", backend)
+        object.__setattr__(self, "abi", abi)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,10 +55,12 @@ class RuntimePackage:
     sha256: str
     size_bytes: int
     minimum_app_version: str | None = None
+    backend: str = "cpu"
+    abi: str = "generic"
 
     @property
     def target(self) -> PlatformTarget:
-        return PlatformTarget(self.os_name, self.architecture)
+        return PlatformTarget(self.os_name, self.architecture, self.backend, self.abi)
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,7 +89,7 @@ class RuntimePackageManifest:
             raise ValueError("at least one trusted download host is required")
 
         packages: list[RuntimePackage] = []
-        seen: set[tuple[str, str, str, str]] = set()
+        seen: set[tuple[str, str, str, str, str, str]] = set()
         for item in raw_packages:
             if not isinstance(item, dict):
                 raise RuntimeManifestError("each package entry must be an object")
@@ -84,11 +100,13 @@ class RuntimePackageManifest:
             url = item.get("url")
             digest = item.get("sha256")
             size = item.get("size_bytes")
+            backend = item.get("backend", "cpu")
+            abi = item.get("abi", "generic")
             if not all(isinstance(value, str) and value.strip() for value in
-                       (runtime_id, version, os_name, architecture, url, digest)):
-                raise RuntimeManifestError("required package fields are missing")
+                       (runtime_id, version, os_name, architecture, url, digest, backend, abi)):
+                raise RuntimeManifestError("required package fields are missing or invalid")
             try:
-                target = PlatformTarget(os_name, architecture)
+                target = PlatformTarget(os_name, architecture, backend, abi)
             except ValueError as exc:
                 raise RuntimeManifestError(str(exc)) from exc
             parsed_url = urlparse(url)
@@ -101,7 +119,7 @@ class RuntimePackageManifest:
                 raise RuntimeManifestError("sha256 must contain exactly 64 hexadecimal characters")
             if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= max_package_bytes:
                 raise RuntimeManifestError("package size is outside the permitted bound")
-            key = (runtime_id.strip(), version.strip(), target.os_name, target.architecture)
+            key = (runtime_id.strip(), version.strip(), target.os_name, target.architecture, target.backend, target.abi)
             if key in seen:
                 raise RuntimeManifestError("duplicate runtime package target/version")
             seen.add(key)
@@ -117,6 +135,8 @@ class RuntimePackageManifest:
                 sha256=digest.lower(),
                 size_bytes=size,
                 minimum_app_version=minimum.strip() if isinstance(minimum, str) else None,
+                backend=target.backend,
+                abi=target.abi,
             ))
         return cls(schema_version=1, packages=tuple(packages))
 
@@ -126,21 +146,25 @@ class RuntimePackageManifest:
             if package.runtime_id == runtime_id
             and package.os_name == target.os_name
             and package.architecture == target.architecture
+            and package.backend == target.backend
+            and package.abi == target.abi
         ]
         if not matches:
             return None
         # Version ordering is intentionally not guessed; manifests must provide
-        # at most one candidate per runtime/platform until a version policy exists.
+        # at most one candidate per exact runtime target until a version policy exists.
         if len(matches) != 1:
             raise RuntimeManifestError("manifest contains ambiguous versions for runtime target")
         return matches[0]
 
 
 class PlatformCapabilityDetector:
-    """Normalize host OS/architecture without inferring accelerator support."""
+    """Normalize OS/architecture; backend and ABI require explicit evidence."""
 
     @staticmethod
-    def detect(*, system: str, machine: str) -> PlatformTarget:
+    def detect(
+        *, system: str, machine: str, backend: str = "cpu", abi: str = "generic"
+    ) -> PlatformTarget:
         normalized_os = system.strip().lower()
         os_map = {"windows": "windows", "darwin": "darwin", "macos": "darwin"}
         normalized_machine = machine.strip().lower()
@@ -152,4 +176,4 @@ class PlatformCapabilityDetector:
             raise ValueError("unsupported runtime operating system")
         if normalized_machine not in arch_map:
             raise ValueError("unsupported runtime architecture")
-        return PlatformTarget(os_map[normalized_os], arch_map[normalized_machine])
+        return PlatformTarget(os_map[normalized_os], arch_map[normalized_machine], backend, abi)
