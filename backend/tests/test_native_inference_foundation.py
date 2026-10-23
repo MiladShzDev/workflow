@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agent.inference import ModelFormat, ModelInspector, ResourcePlanner, RuntimeRegistry, SystemProfile, SystemProfiler
 
@@ -116,6 +116,20 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             self.assertIsNotNone(profile.available_storage_bytes)
             self.assertIsNone(profile.accelerator)
             self.assertIsNone(profile.available_device_memory_bytes)
+
+    def test_macos_memory_probe_uses_sysctl_and_vm_stat(self):
+        total = Mock(stdout="17179869184\\n")
+        vm = Mock(stdout=(
+            "Mach Virtual Memory Statistics: (page size of 16384 bytes)\\n"
+            "Pages free:                              10.\\n"
+            "Pages inactive:                          20.\\n"
+            "Pages speculative:                        5.\\n"
+        ))
+        with patch("agent.inference.system_profiler.subprocess.run", side_effect=[total, vm]) as run:
+            total_bytes, available_bytes = SystemProfiler._macos_memory_bytes()
+        self.assertEqual(total_bytes, 16 * 1024**3)
+        self.assertEqual(available_bytes, 35 * 16384)
+        self.assertEqual(run.call_count, 2)
 
     def test_profiler_clamps_available_memory_to_total(self):
         with patch.object(SystemProfiler, "_memory_bytes", return_value=(8_000, 12_000)):
