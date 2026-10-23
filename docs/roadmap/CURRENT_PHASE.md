@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
+
+The developer reran the focused trust suite (19/19) and the seven-module runtime regression suite (78/78) after duplicate-definition cleanup. This closes the local unit-test recheck for this slice, based on developer-reported output. It does not close Desktop integration or production release gates. App state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK REQUIRED)
 
 The developer reports 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passing. This was before removal of a duplicate class definition, so rerun both commands against the cleaned revision. Do not wire replay state into startup yet: app state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
