@@ -129,7 +129,6 @@ class LlamaCppCliAdapter:
                 return False
             process, cancellation = active
             cancellation.set()
-            self._active = None
         self._stop_process(process)
         return True
 
