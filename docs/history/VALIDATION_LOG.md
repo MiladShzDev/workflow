@@ -1,3 +1,13 @@
+## 2026-10-23 — Runtime baseline packaging audit (NO TESTS RUN)
+
+- Reviewed `desktop/` directory listing, `desktop/pubspec.yaml`, `.github/workflows/desktop-ci.yml`, `backend/agent/inference/runtime.py`, and `backend/agent/inference/runtime_packages.py`.
+- Observed: macOS Flutter runner scaffold is present; no `desktop/windows/` runner was present in the reviewed directory listing; Desktop CI runs on `macos-14`; Flutter assets do not declare a native inference executable; runtime resolution still requires an explicitly configured executable; package target metadata currently distinguishes OS and CPU architecture but not accelerator/backend.
+- Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` with a baseline target policy and implementation gates.
+- Command/result: no tests or builds run in this documentation/audit batch.
+- Status: audit recorded; baseline artifacts, reproducible build/package steps, startup coordinator, consent, installer and rollback remain unimplemented. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Bundled baseline and consent-gated runtime update lifecycle (DESIGN ONLY)
 
 - Scope: ADR-057 and Native Inference contract §6.6 define the intended baseline-packaging, host-capability detection, startup signed-manifest check, explicit consent, bounded download, digest verification, safe staging, health-check, activation and rollback lifecycle.
