@@ -52,3 +52,18 @@ python -m unittest tests.test_gguf_planning_pipeline tests.test_gguf_metadata_pa
 ```
 
 This command has not been run by the implementation session; record local output before treating the batch as validated.
+
+
+## llama.cpp CLI adapter
+
+`LlamaCppCliAdapter` is implemented in source but not yet locally validated. It requires an explicitly configured absolute executable path and uses the existing approved-root GGUF planning service before launch. It does not install runtime dependencies, call a shell, or integrate with the Provider Router. Generation runs in a child process with a timeout, bounded output capture, one active generation per adapter, and terminate/kill cancellation. The runtime process exiting is the current unload boundary.
+
+The registry's `RUNTIME_AVAILABLE` result means only that the configured executable exists and is executable; it does not prove version compatibility, model compatibility, GPU/Metal support, or successful generation.
+
+Run from `backend/`:
+
+```bash
+python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation
+```
+
+Then smoke-test with a real GGUF model and a verified llama.cpp build on macOS before enabling it in application routing.
