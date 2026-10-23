@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,8 +16,8 @@ from agent.inference.models import SystemProfile
 class SystemProfiler:
     """Collect host RAM and optional storage facts without probing accelerators.
 
-    Unsupported measurements remain ``None`` or raise a clear RuntimeError; this
-    class never guesses GPU/Metal/CUDA memory from the operating-system name.
+    Unsupported measurements raise a clear RuntimeError; this class never
+    guesses GPU/Metal/CUDA memory from the operating-system name.
     """
 
     def profile_system(self, storage_path: str | Path | None = None) -> SystemProfile:
@@ -40,6 +42,8 @@ class SystemProfiler:
     def _memory_bytes() -> tuple[int, int]:
         if os.name == "nt":
             return SystemProfiler._windows_memory_bytes()
+        if sys.platform == "darwin":
+            return SystemProfiler._macos_memory_bytes()
         try:
             page_size = int(os.sysconf("SC_PAGE_SIZE"))
             total_pages = int(os.sysconf("SC_PHYS_PAGES"))
@@ -49,6 +53,47 @@ class SystemProfiler:
         if page_size <= 0 or total_pages <= 0 or available_pages < 0:
             raise RuntimeError("The operating system returned invalid physical-memory counters")
         return page_size * total_pages, page_size * available_pages
+
+    @staticmethod
+    def _macos_memory_bytes() -> tuple[int, int]:
+        """Use macOS sysctl/vm_stat instead of unsupported sysconf page counters."""
+        try:
+            total_result = subprocess.run(
+                ["/usr/sbin/sysctl", "-n", "hw.memsize"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+            vm_result = subprocess.run(
+                ["/usr/bin/vm_stat"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError("macOS could not report physical-memory counters") from exc
+
+        try:
+            total = int(total_result.stdout.strip())
+            page_match = re.search(r"page size of (\\d+) bytes", vm_result.stdout)
+            if page_match is None:
+                raise ValueError("missing page size")
+            page_size = int(page_match.group(1))
+            counters: dict[str, int] = {}
+            for line in vm_result.stdout.splitlines():
+                match = re.match(r"Pages (free|inactive|speculative):\\s*([\\d.]+)", line)
+                if match:
+                    counters[match.group(1)] = int(match.group(2).replace(".", ""))
+            if not all(key in counters for key in ("free", "inactive", "speculative")):
+                raise ValueError("missing available-page counters")
+            available = page_size * sum(counters.values())
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("macOS returned invalid physical-memory counters") from exc
+        if total <= 0 or page_size <= 0 or available < 0:
+            raise RuntimeError("macOS returned invalid physical-memory counters")
+        return total, min(available, total)
 
     @staticmethod
     def _windows_memory_bytes() -> tuple[int, int]:
