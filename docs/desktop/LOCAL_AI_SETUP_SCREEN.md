@@ -23,7 +23,7 @@ The Settings route exposes the native-inference status contract so developers ca
 
 ## Security and current boundary
 
-The backend catalog check requires release-owned `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, an already-existing `MYAGENT_APP_STATE_ROOT`, and a provisioned replay checkpoint. It verifies signature/freshness/anti-replay and package policy, and fails closed when configuration or state is unavailable. It does not provision replay state, download a package, or install/activate a runtime.
+The backend catalog check requires release-owned `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, an already-existing `MYAGENT_APP_STATE_ROOT`, and a provisioned replay checkpoint at the canonical `runtime-security/runtime-manifest-replay.json` path owned by `RuntimeManifestReplayStateOwner`. It opens this checkpoint through `open_existing()`; it never uses a separate root-level replay file and never provisions state during a catalog check. It verifies signature/freshness/anti-replay and package policy, and fails closed when configuration or state is unavailable. It does not provision replay state, download a package, or install/activate a runtime.
 
 A verified signature/catalog is discovery evidence, not user consent. Candidate-specific approval remains blocked until license/provenance metadata is represented and reviewed, explicit consent is bound to the exact current fingerprint, and the runtime staging, executable health-check, activation and rollback path is connected. The model catalog/lifecycle is separate and not implemented by this screen. No automatic download/install occurs at startup.
 
@@ -44,3 +44,8 @@ The backend updater now accepts a candidate-bound consent decision rather than a
 ## Revalidation boundary (SOURCE IMPLEMENTED; INTEGRATION PENDING)
 
 The updater now requires a fresh trusted-manifest callback after consent and before downloading. Approval is rejected if the refresh fails or if the latest manifest sequence/digest or candidate identity changes. The callback must perform a real bounded fetch and signature/freshness/replay verification; a cached object is not sufficient. This is an updater contract only: the current Flutter screen still does not call the updater, and no runtime acquisition has been enabled.
+
+
+## Replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
+
+The catalog-check endpoint now opens replay state through the application-owned `RuntimeManifestReplayStateOwner` and its canonical `runtime-security/runtime-manifest-replay.json` path. Missing or unsafe state fails before manifest network access; the endpoint does not create the directory or checkpoint. Regression tests cover fail-closed behavior and the canonical path. Local tests have not been run by the assistant. This aligns backend path ownership only; it does not resolve the still-open desktop/backend state-root handoff or authorize replay-state provisioning.
