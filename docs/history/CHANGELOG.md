@@ -1,3 +1,9 @@
+## 2026-10-23 — Pinned core dependencies and consent-gated startup updates (ARCHITECTURE; IMPLEMENTATION PENDING)
+
+Clarified the runtime lifecycle following user direction: ship a known-good pinned set of general/bootstrap dependencies so initial startup does not depend on network access; check for approved updates on each app launch without mutating the installation; show exact candidate details and require explicit user approval before download/install; select OS/CPU/ABI/accelerator-specific packages only after host detection and trusted-manifest matching. Failed or declined updates must preserve the active known-good version. This updates ADR-058 and Native Inference contract §6.6. Documentation only; no tests/builds run and update orchestration remains unimplemented.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition supersedes bundled baseline (ARCHITECTURE; IMPLEMENTATION PENDING)
 
 Recorded ADR-058: the general application installer carries bootstrap logic, capability detection, trust policy and consent flow, while host-specific inference runtime packages are selected after installation and downloaded only after explicit approval. This supersedes ADR-057's bundled-runtime requirement; signature/replay checks, bounded download, safe staging, health checks, last-known-good preservation and rollback safeguards remain required. Updated Native Inference contract §6.6 and marked the prior packaging audit's target matrix as planning-only. No downloader/installer/UI code or tests were run in this documentation batch.
