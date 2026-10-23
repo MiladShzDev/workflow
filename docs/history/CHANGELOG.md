@@ -1,3 +1,9 @@
+## 2026-10-23 — Exact runtime backend and ABI target matching (VALIDATION PENDING)
+
+Extended runtime package target metadata with explicit backend and ABI dimensions. Schema-v1 entries that omit the new fields default to `cpu` and `generic`. Selection now requires an exact match across runtime ID, OS, architecture, backend and ABI. Added focused regression tests for exact selection, legacy defaults and OS/backend incompatibility. Updated the Native Inference contract to document the policy and its limits. No tests were run in this change; accelerator probing, runtime acquisition integration, download/install/activation/rollback remain unimplemented. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition supersedes bundled baseline (ARCHITECTURE; IMPLEMENTATION PENDING)
 
 Recorded ADR-058: the general application installer carries bootstrap logic, capability detection, trust policy and consent flow, while host-specific inference runtime packages are selected after installation and downloaded only after explicit approval. This supersedes ADR-057's bundled-runtime requirement; signature/replay checks, bounded download, safe staging, health checks, last-known-good preservation and rollback safeguards remain required. Updated Native Inference contract §6.6 and marked the prior packaging audit's target matrix as planning-only. No downloader/installer/UI code or tests were run in this documentation batch.
