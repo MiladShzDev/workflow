@@ -1,3 +1,9 @@
+## 2026-10-23 — Host runtime target detection (FOCUSED TESTS PASS; USER-REPORTED)
+
+Developer-reported command `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`: **15 tests passed in 0.012s**. Runtime target detection and manifest-loader focused tests pass; real-model inference and runtime acquisition lifecycle remain unvalidated and disabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host OS/CPU target detection (VALIDATION PENDING)
 
 Added `PlatformCapabilityDetector.detect_host()` to derive normalized OS and CPU architecture from the running Python host. It deliberately defaults to `cpu`/`generic`; accelerator backend and ABI are not inferred from OS/CPU alone. Added tests for supported-host normalization and unsupported-host fail-closed behavior. Tests have not been run in this change. Runtime acquisition remains disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
