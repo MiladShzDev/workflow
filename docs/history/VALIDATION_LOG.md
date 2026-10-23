@@ -1,3 +1,9 @@
+## 2026-10-24 — Explicit replay-state lifecycle owner (IMPLEMENTED; VALIDATION PENDING)
+
+Added `RuntimeManifestReplayStateOwner` as an application-owned backend primitive with a fixed checkpoint location beneath the supplied app-state root. Provisioning is explicit, creates a dedicated mode-0700 directory, refuses symlink or non-private directories, and delegates to the existing no-overwrite sequence-zero initializer. `open_existing()` validates the existing private directory and fails closed if state is absent; construction and backend startup do not provision state. Four focused tests were added but have not yet been run. This does not select the platform app-state root, approve production trust configuration, wire acquisition, or implement candidate-bound Desktop consent. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS)
 
 - Developer-reported focused command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher`.
