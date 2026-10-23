@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime registry pointer integration (VALIDATION PENDING)
+
+The RuntimeRegistry source now supports a configured managed install root and resolves its active runtime pointer fail-closed. Focused tests were added but not run. This does not complete startup orchestration or enable downloads; the next implementation slice must integrate the runtime location/configuration into application startup and preserve explicit user consent before acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host OS/CPU target detection slice (VALIDATION PENDING)
 
 Implemented `PlatformCapabilityDetector.detect_host()` on `main` and added focused tests. The helper normalizes host OS/CPU architecture and intentionally uses `cpu`/`generic` defaults; accelerator and ABI detection remain unimplemented. Tests were not executed by this change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disabled.
