@@ -1,12 +1,11 @@
-import os
 import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from agent.inference import (
-    LlamaCppCliAdapter, ModelInspector, RuntimeAdapterError,
-    RuntimeRegistry, SystemProfile,
+    LlamaCppCliAdapter, ModelFormat, ModelInspection, ModelInspector,
+    RuntimeAdapterError, RuntimeRegistry, SystemProfile,
 )
 from agent.inference.gguf_planning import GGUFPlanningService
 
@@ -29,20 +28,17 @@ class LlamaCppAdapterTests(unittest.TestCase):
             executable = Path(temp) / "llama-cli"
             executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             executable.chmod(0o700)
-            result = RuntimeRegistry(executable).resolve_runtime(
-                type("Inspection", (), {
-                    "format": __import__("agent.inference.models", fromlist=["ModelFormat"]).ModelFormat.GGUF,
-                    "runnable_candidate": True,
-                })(),
-                "darwin",
+            inspection = ModelInspection(
+                str(Path(temp) / "model.gguf"), ModelFormat.GGUF, 1024,
+                True, True, "INSPECTION_OK", "test fixture",
             )
+            result = RuntimeRegistry(executable).resolve_runtime(inspection, "darwin")
             self.assertTrue(result.supported)
             self.assertEqual(result.runtime_id, "llama.cpp-cli")
-            self.assertEqual(RuntimeRegistry().resolve_runtime(
-                type("Inspection", (), {
-                    "format": __import__("agent.inference.models", fromlist=["ModelFormat"]).ModelFormat.GGUF,
-                    "runnable_candidate": True,
-                })(), "darwin").reason_code, "RUNTIME_NOT_INSTALLED")
+            self.assertEqual(
+                RuntimeRegistry().resolve_runtime(inspection, "darwin").reason_code,
+                "RUNTIME_NOT_INSTALLED",
+            )
 
     def test_runs_approved_model_without_shell_and_returns_stdout(self):
         with TemporaryDirectory() as temp:
