@@ -89,3 +89,17 @@ Final local Batch 21.2 validation on 2026-09-23:
 - `python -m compileall -q agent api core main.py`: **PASS**
 - `git diff --check`: **PASS**
 - one non-fatal Python 3.14 `ResourceWarning` for implicit `TemporaryDirectory` cleanup.
+
+
+## Project management API extension — 2026-10-23
+
+The canonical project JSON record and the project workspace filesystem are separate resources.
+
+- `PUT /api/v1/project/{project_id}` accepts only `name` and `objective`; both must be non-empty strings. Project identity, workspace identity, lifecycle and execution state are not editable through this endpoint.
+- `DELETE /api/v1/project/{project_id}` removes only the canonical project JSON record.
+- Delete responses explicitly report `workspace_files_deleted: false`. Project workspace directories and user files are preserved; filesystem deletion is not implied by deleting a record.
+- Desktop edit/delete actions require user interaction; deletion includes a confirmation dialog explaining that workspace files remain.
+- The Projects sidebar shows a `MyAgentWorkspace` root label. The actual root path remains controlled by the persisted default workspace setting.
+- Settings exposes a directory picker for the default workspace. Changing that path changes configuration only; it does not move or delete existing files.
+
+Validation status: implementation source and regression test added; local test execution, Flutter formatting/analyzer, and UI acceptance remain pending.
