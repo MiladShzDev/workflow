@@ -1,3 +1,9 @@
+## 2026-10-23 — Record Hugging Face metadata review test result; add API regressions
+
+- Recorded the developer-reported local result of 18 passing focused tests and successful `compileall` on commit `fa37bed49dd63c5b0e12bcf7994b45ab73d30ea8`.
+- Added API-level regression tests for successful metadata-only response, required query parameters, and fail-closed service error mapping. These new tests are not yet locally validated.
+- No artifact download, model loading, generation, or Provider routing was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-23 — Read-only Hugging Face metadata review (VALIDATION PENDING)
 
 - Added a pinned-revision metadata review service and `GET /api/v1/native-inference/hugging-face/review`.
