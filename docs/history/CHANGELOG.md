@@ -1,3 +1,11 @@
+## 2026-10-23 — Managed runtime pointer validation and startup-boundary audit
+
+- Recorded developer-reported local validation: 18 tests across Native Inference Foundation/runtime updater, and 68 tests across seven runtime/inference modules; see `VALIDATION_LOG.md` for exact commands and scope.
+- Audited `backend/main.py`: it currently mounts API routers and health/info endpoints, with no Native Inference service composition or RuntimeRegistry startup configuration. Startup integration remains unimplemented rather than being inferred from the registry primitive.
+- Runtime acquisition remains consent-gated and is not automatically invoked at startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime registry activation pointer (USER-REPORTED TEST PASS)
 
 - `RuntimeRegistry` now supports an optional updater-managed install root and resolves only the executable referenced by a well-formed, non-symlink relative active pointer that remains within that root.
