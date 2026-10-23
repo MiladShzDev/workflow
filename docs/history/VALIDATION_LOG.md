@@ -1,3 +1,14 @@
+## 2026-10-23 — Project management and workspace settings source review
+
+- Validation type: source review through GitHub repository connector only.
+- Source checks: fetched the updated ProjectManager, project API, ProjectService, Projects screen, Settings panel, workspace contract, and regression test source after their commits.
+- Regression tests added: `backend/tests/test_project_management_mutations.py` covers metadata updates, rejection of unsupported/blank fields, and preservation of workspace files after record deletion.
+- Local commands: `pytest backend/tests/test_project_management_mutations.py` — NOT RUN; Python environment/working tree unavailable in this session.
+- Flutter formatter, `flutter analyze`, desktop tests, backend API integration tests and visual acceptance — NOT RUN.
+- Status: SOURCE REVIEW ONLY; VALIDATION PENDING. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Composer alignment and orb motion source check
 
 - Validation type: repository source verification only.
