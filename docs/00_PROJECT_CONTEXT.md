@@ -1,3 +1,7 @@
+## 2026-10-23 — Hugging Face review tests validated; API tests added (VALIDATION PENDING)
+
+The developer reports 18/18 passing focused model-source/Ollama/Hugging Face service tests and successful `compileall` on `fa37bed49dd63c5b0e12bcf7994b45ab73d30ea8`. Added three API-level regressions for the Hugging Face review route in `backend/tests/test_native_inference_api.py`; these are not yet locally validated. No download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-23 — Hugging Face metadata review slice (SOURCE ADDED; VALIDATION PENDING)
 
 Added a read-only endpoint to review one explicit filename at an immutable Hugging Face revision. It confirms the pinned SHA, reports only available license/LFS digest metadata, and never downloads or loads model artifacts. Focused tests and compile validation are pending on the developer's local checkout. Consent-bound acquisition, downloaded-byte verification, lifecycle and Provider integration remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`.
