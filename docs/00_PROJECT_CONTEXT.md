@@ -1,3 +1,8 @@
+## 2026-10-23 — Native Inference System Profile follow-up (implemented in source; validation pending)
+
+The native inference slice now includes a standard-library `SystemProfiler` for physical RAM on Windows/POSIX and optional free-storage reporting when a storage path is provided. Accelerator/device-memory facts are not guessed. `ModelInspector` now requires approved model roots to pre-exist and does not create directories. GGUF handling is still magic-header-only: metadata parsing and native runtime activation are not implemented. Focused tests were added but have not been run locally. See the native inference contract and validation log.
+---
+
 ## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
 
 The first bounded native-inference batch adds backend-only typed contracts, bounded GGUF signature inspection, advisory RAM planning and fail-closed runtime resolution. No model loading or runtime dependency was added. Local tests have not been executed; this batch is implemented in source only and is not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and the validation log.
