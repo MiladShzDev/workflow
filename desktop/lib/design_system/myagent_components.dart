@@ -108,62 +108,41 @@ class MyAgentGlass extends StatelessWidget {
       );
 }
 
-/// Product backdrop: pure black with soft electric-blue diagonal light
-/// streaks, as in the reference. Purely decorative and static.
+/// Product backdrop: ink-black at the top fading into deep teal-blue, with a
+/// soft radial glow rising from the bottom centre. Purely decorative.
 class MyAgentBackdrop extends StatelessWidget {
   const MyAgentBackdrop({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: MyAgentTokens.backdropTop,
-        child: CustomPaint(
-          painter: const _StreakPainter(),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              MyAgentTokens.backdropTop,
+              MyAgentTokens.backdropMid,
+              MyAgentTokens.backdropBottom,
+            ],
+            stops: [0.0, 0.58, 1.0],
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0.0, 1.1),
+              radius: 0.95,
+              colors: [
+                Color(0x8C2A8A9C),
+                Color(0x002A8A9C),
+              ],
+            ),
+          ),
           child: child,
         ),
       );
-}
-
-class _StreakPainter extends CustomPainter {
-  const _StreakPainter();
-
-  void _streak(Canvas canvas, Size size, double x0, double x1, double w,
-      double opacity) {
-    // A slanted band running from the bottom-left up to the top-right.
-    final h = size.height;
-    final path = Path()
-      ..moveTo(size.width * x0, h)
-      ..lineTo(size.width * (x0 + w), h)
-      ..lineTo(size.width * (x1 + w), 0)
-      ..lineTo(size.width * x1, 0)
-      ..close();
-    final rect = Offset.zero & size;
-    final paint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: [
-          MyAgentTokens.backdropGlow.withValues(alpha: 0),
-          MyAgentTokens.backdropGlow.withValues(alpha: opacity),
-          MyAgentTokens.backdropGlow.withValues(alpha: 0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(rect)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 38);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    _streak(canvas, size, -0.05, 0.38, 0.16, 0.55);
-    _streak(canvas, size, 0.55, 0.95, 0.12, 0.45);
-    _streak(canvas, size, 0.30, 0.70, 0.05, 0.22);
-  }
-
-  @override
-  bool shouldRepaint(covariant _StreakPainter oldDelegate) => false;
 }
 
 /// Glossy electric-blue orb used as the product mark on the home screen.
