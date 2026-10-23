@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (VALIDATION PENDING)
+
+Added an explicit lifecycle owner for the durable replay checkpoint. It uses a fixed path beneath the supplied application state root, provisions a private directory only on an explicit call, rejects unsafe directory conditions, and never silently initializes state while opening it. Four focused tests were added but have not been run. This is not wired into startup. Application-specific state-root composition, release trust/endpoint approval, and candidate-bound Desktop consent remain open.
+
+---
+
 ## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; INTEGRATION GATES OPEN)
 
 The developer reports 13/13 focused fetcher tests and 74/74 combined runtime regression tests passing after adding `RuntimeAcquisitionConfig.create_fetcher()` and `fetch_manifest()`. This is user-reported local evidence, not assistant-run validation; exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`. The results validate the named unit-test modules only. They do not approve production key/endpoint values or establish config provenance. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Keep acquisition disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
