@@ -1717,3 +1717,29 @@ A runtime-adapter boundary avoids coupling agent routing to a single inference l
 
 ### Status
 **PROPOSED — design baseline only. Implementation and acceptance have not started.** This decision does not close or supersede Phase 25.7 or the Manual Product Acceptance Gate.
+
+
+## ADR-055 — Trusted Runtime Manifest Verification Boundary
+
+**Date:** 2026-10-23  
+**Status:** ACCEPTED AS DESIGN CONTRACT; IMPLEMENTATION NOT STARTED
+
+### Decision
+Runtime package metadata must not be trusted for installation based only on HTTPS, an allowlisted host, or a package SHA-256. The application will verify a detached Ed25519 signature over the exact UTF-8 manifest payload bytes using a public key pinned in a release-controlled local trust store. The signed payload includes schema version, monotonic manifest sequence, issue/expiry timestamps, and package metadata. Verification and freshness checks are fail-closed and side-effect-free.
+
+### Context
+The initial `RuntimePackageManifest` validates fields, platform targets, host allowlists, digest syntax, package sizes, and ambiguous selection. It does not authenticate the publisher, prevent replay, or protect against a party able to replace both the manifest and package. The backend requirements currently do not list an Ed25519-capable cryptographic package.
+
+### Rationale
+Signing exact payload bytes avoids inventing canonical JSON rules and ensures any payload edit invalidates the signature. Ed25519 is a single fixed algorithm for this contract; a maintained cryptographic library must be reviewed and pinned rather than implementing cryptography locally. A locally trusted key store prevents a remote manifest from introducing its own trust root. Persisted sequence/digest state adds replay protection independently of signature validity.
+
+### Consequences
+- The detached signature envelope and signed payload are separate; JSON is not reserialized before verification.
+- Trust roots are updated through reviewed application releases. Key rotation/revocation must be constrained and auditable.
+- Signature verification, freshness/replay checks, package download, archive extraction, installation, activation, consent, and rollback remain separate responsibilities.
+- HTTPS redirects must be validated hop-by-hop; archive extraction must be bounded and traversal-safe.
+- Offline startup must preserve the last known-good installed runtime. No runtime may be downloaded, installed, replaced, or activated without explicit user approval.
+- The cryptographic dependency remains undecided pending dependency/licensing review; implementation cannot begin by assuming a library is already present.
+
+### Validation
+Documentation-only contract change. No runtime security implementation or test suite was executed. Local validation of the codebase remains separate and required before any implementation batch is accepted.
