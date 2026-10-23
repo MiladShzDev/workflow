@@ -3860,3 +3860,14 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Result: **18 tests passed** (`Ran 18 tests in 0.012s — OK`); compileall completed without reported errors.
 - Attribution: executed locally by the developer; the assistant did not independently run these commands.
 - Scope covers model-source validation, loopback Ollama discovery, and mocked Hugging Face metadata review. API-level Hugging Face route tests are being added separately and are not covered by this result. No download, model load, generation, or Provider routing is validated or enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Hugging Face review API validation (USER-REPORTED PASS; 23 TESTS)
+
+- Developer-reported local validation from `backend/` on commit `290b6abf11f036851cea960ca1bdea8c1abee817`:
+  ```bash
+  python -m unittest tests.test_model_source_contract tests.test_ollama_discovery tests.test_hugging_face_review tests.test_native_inference_api -v
+  python -m compileall -q agent/inference api tests
+  ```
+- Result: **23 tests passed** (`Ran 23 tests in 0.034s — OK`); `compileall` completed without reported errors.
+- Attribution: run by the developer locally; the assistant did not independently execute it.
+- Scope covers model-source contract validation, loopback Ollama discovery, mocked Hugging Face metadata review, and Native Inference API route behavior. It does not validate artifact downloads, model loading/generation, packaged Desktop integration, or Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
