@@ -1,3 +1,11 @@
+## 2026-10-23 — Record runtime catalog endpoint test result
+
+- Recorded the developer-reported local result for `python -m unittest tests.test_runtime_catalog_check_api`: 5 tests, 0.016s, `OK`.
+- The fixture correction is validated for this focused endpoint suite only; manifest verification is mocked in the successful-path test.
+- No runtime acquisition, model generation, production trust configuration, or Desktop end-to-end acceptance is implied.
+
+---
+
 ## 2026-10-23 — Correct runtime catalog endpoint test fixture
 
 - Replaced the successful-path test's placeholder trust-store namespace with a validated `RuntimeManifestTrustStore` test fixture.

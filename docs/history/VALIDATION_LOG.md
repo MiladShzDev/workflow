@@ -1,3 +1,13 @@
+## 2026-10-23 — Runtime catalog check endpoint regression (USER-REPORTED PASS; 5/5)
+
+- Developer-reported command from backend/: `python -m unittest tests.test_runtime_catalog_check_api`.
+- Exact reported result: `Ran 5 tests in 0.016s` / `OK`.
+- Attribution: executed by the developer locally; the assistant did not independently run this command.
+- Scope: the five endpoint tests pass on the corrected fixture, including the canonical replay-state path scenario. The successful manifest-verification result remains mocked in the fixture; this is not evidence of real signature verification, production trust configuration, Desktop integration, or runtime acquisition.
+- Runtime acquisition and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime catalog check test fixture correction (VALIDATION PENDING)
 
 - User-reported command: `python -m unittest tests.test_runtime_catalog_check_api` from `backend/` failed one of five tests; the canonical replay-path test received HTTP 503 with `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED`.

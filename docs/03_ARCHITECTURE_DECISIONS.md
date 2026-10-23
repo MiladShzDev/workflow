@@ -1,30 +1,32 @@
 ## ADR-059 — Explicit application-state-root handoff for runtime replay state
 
 **Date:** 2026-10-24  
-**Status:** PROPOSED — INTEGRATION BLOCKED  
-**Related:** ADR-058; `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md`
+**Status:** PARTIALLY IMPLEMENTED ON macOS; VALIDATION AND CROSS-PLATFORM INTEGRATION OPEN  
+**Related:** ADR-058; docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md
 
-### Context
+### Context and source evidence
 
-The backend now has an explicit `RuntimeManifestReplayStateOwner`, but its caller must supply the application's state root. The backend runtime bootstrap currently resolves already-installed runtime configuration only; it does not compose this owner. Repository inspection of `desktop/lib/main.dart` found Flutter UI/BridgeServer startup but no backend process launcher or environment handoff. The desktop dependency manifest also does not currently include an application-support-directory provider.
+The backend replay-state owner requires an explicit application state root. Current source now contains a macOS launch boundary: desktop/lib/services/backend_supervisor.dart invokes a native start method and polls the health endpoint; desktop/lib/main.dart calls the supervisor; and desktop/macos/Runner/AppDelegate.swift launches the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT through the child process environment. Older notes claiming the repository has no supervisor are stale snapshots.
 
-### Proposed decision
+### Decision
 
-1. The verified component that launches the backend must own platform-specific resolution of the per-user application-support directory.
-2. That launcher should pass the resolved absolute path through a dedicated backend process configuration contract, proposed as `MYAGENT_APP_STATE_ROOT`. This is a process-boundary contract, not an API parameter or Provider-controlled value.
-3. Backend configuration must fail closed for missing, empty, relative, symlinked, or non-directory roots and must not fall back to the working directory, temporary storage, or a guessed home path.
-4. Replay checkpoint provisioning must remain explicit and occur only inside an approved manifest workflow after release trust configuration is reviewed. Backend startup must not implicitly provision replay state or trigger acquisition.
-5. Stable trust-domain identity must come from reviewed release configuration, not from downloaded manifest/package data or user-controlled text.
+1. The platform-specific trusted backend launcher owns the application-support root; the backend must not infer it from current working directory, temporary storage, guessed home paths, API inputs, or Provider output.
+2. The macOS launcher passes the absolute root using MYAGENT_APP_STATE_ROOT. This is a process-boundary configuration contract, not an API parameter.
+3. Backend configuration rejects missing/empty/relative/symlinked/non-directory roots and has no fallback. The macOS launcher must also reject unsafe roots and maintain private permissions.
+4. Replay checkpoint provisioning remains explicit and must occur only within an approved manifest workflow after release trust configuration is reviewed. Neither app startup nor catalog check may silently create replay state.
+5. Stable trust-domain identity comes from reviewed release configuration, not from downloaded manifest/package data or user-controlled text.
+6. This implementation currently establishes a macOS source path only. A Windows launcher/root contract, complete lifecycle tests, and packaged-app validation remain open.
 
 ### Rationale
 
-The current repository does not establish which component owns backend process creation. Wiring a platform path into `backend/main.py` without that evidence would invent an ownership boundary and risk using an unstable or attacker-controlled path. The safe next step is to identify and implement the actual launcher handoff before connecting replay state.
+The process boundary now exists for macOS, so the earlier blanket claim that the launcher is absent is no longer accurate. Source existence is not acceptance: readiness failures, child process lifecycle, path security and packaging must be validated locally before relying on this path in a release.
 
-### Consequences
+### Consequences and acceptance
 
-- No startup or acquisition wiring is authorized by this proposal.
-- The actual process supervisor/launcher and its lifecycle must be identified before implementation.
-- Acceptance requires local backend configuration tests and focused Desktop tests covering path handoff and fail-closed behavior.
+- Runtime acquisition remains disabled; this ADR does not authorize startup downloads or replay-state provisioning.
+- Run focused Flutter supervisor/service tests and analyzer locally; exercise packaged backend start, readiness timeout, early exit, termination, occupied port and unsafe state-root scenarios.
+- Verify the backend receives the expected root in the packaged environment and that missing replay state fails closed without network access or implicit creation.
+- Add and validate the equivalent Windows lifecycle before claiming cross-platform completion.
 - Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---

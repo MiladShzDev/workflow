@@ -12,7 +12,7 @@ This is a target, not a claim about current implementation. Current source has s
 ## Ownership and boundaries
 
 - **Flutter Desktop:** status/setup UI, explicit candidate review and consent, progress, cancellation, retry, actionable errors.
-- **Backend supervisor:** owns backend process start/readiness/shutdown/reaping and passes a platform-resolved per-user application-support root. This owner is currently missing from the reviewed repository and must be implemented before state-root wiring.
+- **Backend supervisor:** a macOS source implementation exists in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart, and desktop/macos/Runner/AppDelegate.swift; it performs health/readiness checks, launches the packaged backend, resolves the macOS Application Support root, and injects MYAGENT_APP_STATE_ROOT / MYAGENT_MANAGED_RUNTIME_ROOT. Local tests, packaged lifecycle validation, UI behavior on startup failure, and Windows support remain unaccepted/open.
 - **FastAPI:** validates trusted manifests and candidates, manages replay state, plans resources, stages/activates runtime, health-checks, manages model lifecycle and inference, emits stable error codes.
 - **Release configuration:** owns trust roots, trust-domain ID, manifest endpoint/allowlist, artifact provenance and signing. Do not invent production keys or endpoints.
 - **Model catalog:** separate from runtime package catalog. It must include immutable model identity/revision, format/compatibility, size/digest, license/attribution, provenance and resource guidance. Runtime trust does not automatically authenticate model metadata.
@@ -67,8 +67,8 @@ Loopback access alone is not proof of consent. Privileged endpoints must validat
 ### A — Contracts
 Reconcile ADR-057/058/059, Native Inference contract and current phase. Define supervisor/root handoff, schemas, error taxonomy, operation identity/cancellation, candidate fingerprint, model catalog and UI states. Release-controlled values remain an explicit deployment gate.
 
-### B — Desktop backend supervisor
-Implement backend process ownership, readiness, shutdown/reaping and platform support-root handoff. Test missing/relative/symlink roots, readiness timeout, occupied port, early exit and duplicate starts. Exit: packaged macOS app starts/stops backend without a manually launched terminal process.
+### B — Desktop backend supervisor (macOS SOURCE PRESENT; VALIDATION/PORTABILITY OPEN)
+The macOS implementation exists: Dart checks health and polls readiness; AppDelegate starts the packaged backend and passes the macOS Application Support root through environment variables. Do not mark this batch accepted yet. Locally test readiness timeout, occupied port, unrelated HTTP 200 service, early child exit, duplicate starts, safe/unsafe support roots, graceful shutdown and the packaged-app path. The Dart startup currently continues into UI initialization even if the supervisor result is not ready; decide and test the intended degraded-startup UX. No Windows supervisor has been established.
 
 ### C — Trusted manifest orchestration
 Compose release config, fetcher, signature/freshness/replay verification, package policy and candidate fingerprint. Check is user-initiated; no startup acquisition. Test invalid signature, expiry, replay, wrong/ambiguous target and network failure.
@@ -94,7 +94,7 @@ Each batch includes focused and failure-path tests. Local developer commands/res
 
 ## Current blockers
 
-The reviewed Desktop entrypoint starts Flutter UI/BridgeServer but does not own the backend process; AppDelegate has no supervisor. Production trust-root/endpoint values, candidate-bound consent UI, approved release artifacts/catalog and complete runtime/model orchestration are not established. These are engineering/release gates, not reasons to ask the user to manually install a model. Until resolved, acquisition stays disabled and Native Inference/Phase 25.7 remain OPEN / NOT ACCEPTED.
+Source audit correction: the macOS backend supervisor and app-support-root handoff now exist in the reviewed source; the older blanket claim that AppDelegate has no supervisor is a stale snapshot. Remaining blockers are local/packaged validation and Windows lifecycle support, production trust-root/endpoint values, candidate-bound consent UI, approved release artifacts/catalog, model catalog/lifecycle and complete provider-routed real inference. These are engineering/release gates, not reasons to ask the user to manually install a model. Until resolved, acquisition stays disabled and Native Inference/Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 
 ## Batch I — Local AI readiness screen (source implemented; validation pending)

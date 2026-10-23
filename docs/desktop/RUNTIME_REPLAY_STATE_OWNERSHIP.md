@@ -1,3 +1,16 @@
+## 2026-10-23 — Source-audit correction: macOS supervisor/root handoff exists
+
+**Current status: source implemented for macOS; validation and cross-platform integration pending.** This correction supersedes older statements later in this file that claim no repository-owned backend process launcher or application-support handoff exists.
+
+Current source evidence:
+- desktop/lib/services/backend_supervisor.dart performs a bounded health check, calls the native startBackend method when no healthy MyAgent backend is detected, and polls for readiness.
+- desktop/lib/main.dart calls BackendSupervisor.ensureStarted() before launching the BridgeServer and Flutter UI.
+- desktop/macos/Runner/AppDelegate.swift launches the packaged backend/myagent-backend, resolves the per-user macOS Application Support path, rejects a symlinked final root, applies private permissions, and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT to the child process.
+
+Remaining gaps: this source slice is macOS-specific; no Windows equivalent was established. Local Flutter tests/analyzer and packaged-app validation are still pending. main() currently continues to start the UI regardless of a non-ready supervisor result. Process early-exit, occupied-port, readiness-timeout and root-permission failure paths need direct local validation. The root handoff does not provision the replay checkpoint; RuntimeManifestReplayStateOwner.open_existing() must still fail closed when that checkpoint is absent. Production trust configuration, consent-bound acquisition, and rollback remain separate release gates. Do not enable startup downloads or silently provision replay state.
+
+---
+
 # Runtime replay-state ownership and Desktop handoff
 
 ## Development launcher confirmed; packaged launcher remains open (2026-10-23)

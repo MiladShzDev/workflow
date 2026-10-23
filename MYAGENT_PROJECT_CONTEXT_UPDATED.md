@@ -1,3 +1,11 @@
+## 2026-10-23 — Native Inference state reconciliation after source audit
+
+The latest source audit confirms that the macOS backend-supervisor slice is present in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart, and desktop/macos/Runner/AppDelegate.swift. The Dart service checks the health endpoint, invokes the native method channel when needed, and waits for readiness; the macOS delegate launches the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. Older entries below that state the launcher is entirely missing; treat those as historical snapshots, not current status.
+
+This closes the source-existence gap for a macOS process/root handoff only, not its validation or release acceptance. The supervisor is macOS-specific, Desktop tests/analyzer/package acceptance have not been run in this turn, the UI proceeds after the supervisor returns even if not ready, and process/readiness failure-path coverage remains limited. No equivalent Windows supervisor was established. Replay checkpoint provisioning remains explicit and is not performed at startup. Production trust-root/endpoint configuration, consent UI, runtime acquisition, model lifecycle, and real provider-routed generation remain open. The developer reports `python -m unittest tests.test_runtime_catalog_check_api` passed 5/5; manifest verification is mocked in the successful-path test. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime catalog check fixture correction (SOURCE UPDATED; VALIDATION PENDING)
 
 The successful-path endpoint test now supplies a concrete `RuntimeManifestTrustStore` instead of a `SimpleNamespace`. This satisfies the manifest loader's constructor type contract while keeping manifest acceptance mocked and preserving the canonical replay-state path assertions. The user reproduced an HTTP 503 with `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED`; source inspection identified the invalid trust-store fixture as the cause. The correction has not yet been run locally. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

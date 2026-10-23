@@ -1,3 +1,11 @@
+## 2026-10-23 — Current source status correction: macOS Backend Supervisor exists
+
+A fresh source review supersedes older historical notes below that say the repository has no backend process supervisor. Current source includes desktop/lib/services/backend_supervisor.dart; desktop/lib/main.dart invokes it before starting the UI; and desktop/macos/Runner/AppDelegate.swift launches the packaged backend/myagent-backend, resolves the macOS Application Support directory, and injects MYAGENT_APP_STATE_ROOT plus MYAGENT_MANAGED_RUNTIME_ROOT. This is source-level evidence only. Local Flutter tests, analyzer, packaged-app readiness/termination tests and release packaging were not run in this turn. The Dart supervisor currently reports unsupported platforms outside macOS, and startup does not stop the UI when the supervisor result is not ready. Windows lifecycle remains open.
+
+The developer also reports `python -m unittest tests.test_runtime_catalog_check_api` passed 5/5. That validates the focused API test module only; successful manifest verification is mocked. Production trust/endpoint configuration, consent-bound acquisition, model catalog/lifecycle and real Provider Router generation remain blockers. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Development backend launch command confirmed (PRODUCTION LAUNCHER STILL UNVERIFIED)
 
 The developer confirms that the local development backend is launched from the `backend/` directory with the project virtual environment active, using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. This matches the Desktop health-check address `http://127.0.0.1:8765/health`. The development launch path is therefore known; the remaining launcher question is specifically how the packaged Desktop application starts/manages the backend and supplies its environment. This user-provided command does not by itself establish production process ownership or an application-support directory contract. Do not guess the packaged launcher, provision replay state at ordinary startup, or enable runtime downloads. No code changed and no tests were run in this documentation update. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
