@@ -1,3 +1,9 @@
+## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
+
+First native-inference foundation batch is present in source: typed inspection/resource/runtime-resolution contracts, bounded approved-root GGUF signature inspection, advisory RAM planning, fail-closed runtime selection, and focused unit tests. No runtime is installed or activated. Local validation is pending; this batch is not accepted. Details: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
+
+---
+
 ## 2026-10-23 — Project management and workspace controls (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 Added project metadata update/delete API endpoints and matching Desktop actions. Project deletion removes the canonical JSON record only and explicitly preserves workspace files. Settings now provides a directory picker to persist the default MyAgentWorkspace location without moving existing files. A backend regression test covers metadata validation and file preservation.
