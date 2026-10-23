@@ -1,6 +1,6 @@
 # GGUF Metadata Parser
 
-**Status:** Implemented in source; local validation pending.
+**Status:** Parser and planning pipeline implemented in source; local validation pending.
 
 ## Scope
 
@@ -34,6 +34,21 @@ Record the actual local command output in `docs/history/VALIDATION_LOG.md`. Do n
 ## Remaining work
 
 - Validate against representative real GGUF files and the GGUF specification.
-- Decide how parser calls are restricted to the approved model roots at the service/API boundary.
-- Integrate parsed metadata with resource estimates without treating metadata as proof of runtime compatibility.
+- Validate the planning pipeline against representative real GGUF files and the GGUF specification.
 - Implement and validate the llama.cpp adapter as a separate milestone.
+- Implement and validate the llama.cpp adapter as a separate milestone.
+
+
+## Approved-root planning pipeline
+
+`GGUFPlanningService` now enforces this order: `ModelInspector` checks approved-root containment and symlink policy; only the resolved path returned by inspection is passed to `GGUFMetadataParser`; the resulting metadata is passed to `ResourcePlanner`. Rejected inspection candidates fail before parsing.
+
+The planner scales its configured context-memory reserve relative to a 4096-token baseline when a positive GGUF context length is available. This remains a coarse advisory heuristic, not a KV-cache calculation or runtime-compatibility proof. A metadata path mismatch is rejected.
+
+Focused regression coverage is in `backend/tests/test_gguf_planning_pipeline.py`. From `backend/`, run:
+
+```bash
+python -m unittest tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation
+```
+
+This command has not been run by the implementation session; record local output before treating the batch as validated.
