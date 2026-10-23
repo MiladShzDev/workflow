@@ -11,24 +11,19 @@ def _gguf_string(value: str) -> bytes:
     return struct.pack("<Q", len(encoded)) + encoded
 
 
-def _gguf_scalar(key: str, value_type: int, fmt: str, value: object) -> bytes:
+def _gguf_scalar(key: str, value_type: int, fmt: str, value: int) -> bytes:
     return _gguf_string(key) + struct.pack("<I", value_type) + struct.pack(fmt, value)
 
 
 class GGUFMetadataParserTests(unittest.TestCase):
-    def _write_model(self, root: Path, metadata: bytes, *, version: int = 3, count: int = 0) -> Path:
+    def _write_model(self, root: Path, metadata: bytes, metadata_count: int, version: int = 3) -> Path:
         path = root / "fixture.gguf"
-        header = b"GGUF" + struct.pack("<IQQ", version, count, self.metadata_count)
-        path.write_bytes(header + metadata)
+        path.write_bytes(b"GGUF" + struct.pack("<IQQ", version, 0, metadata_count) + metadata)
         return path
 
     def test_reads_selected_metadata_without_reading_tensor_payload(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
-            entries = [
-                _gguf_scalar("general.architecture", 8, "", ""),
-            ]
-            # String values use GGUF's length-prefixed string encoding.
             entries = [
                 _gguf_string("general.architecture") + struct.pack("<I", 8) + _gguf_string("llama"),
                 _gguf_string("general.name") + struct.pack("<I", 8) + _gguf_string("Example model"),
@@ -36,8 +31,7 @@ class GGUFMetadataParserTests(unittest.TestCase):
                 _gguf_scalar("llama.block_count", 4, "<I", 32),
                 _gguf_scalar("general.file_type", 4, "<I", 15),
             ]
-            self.metadata_count = len(entries)
-            path = self._write_model(root, b"".join(entries))
+            path = self._write_model(root, b"".join(entries), len(entries))
             with path.open("ab") as handle:
                 handle.write(b"tensor payload must not be parsed")
             result = GGUFMetadataParser().parse(path)
