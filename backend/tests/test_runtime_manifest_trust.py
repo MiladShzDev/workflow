@@ -198,6 +198,25 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
             )
         self.assertEqual(self.store.load().last_payload_sha256, hashlib.sha256(payload).hexdigest())
 
+    def test_rejects_verifier_from_another_trust_domain(self):
+        self.store.initialize()
+        other_trust = RuntimeManifestTrustStore.from_mapping({
+            "schema_version": 1,
+            "trust_domain": "another-domain",
+            "keys": [{
+                "key_id": "release-2026",
+                "algorithm": "Ed25519",
+                "public_key": self.public_key_b64,
+            }],
+            "revoked_key_ids": [],
+        })
+        payload = self._payload()
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_trust_domain_mismatch"):
+            self.store.verify_and_record(
+                other_trust.create_verifier(), payload, self._envelope(payload), now=self.now
+            )
+        self.assertEqual(self.store.load().highest_sequence, 0)
+
     def test_bad_signature_does_not_advance_state(self):
         self.store.initialize()
         payload = self._payload()
