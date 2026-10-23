@@ -1,3 +1,24 @@
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS)
+
+- Developer-reported focused command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher`.
+- Result: **12 tests PASS** (`Ran 12 tests in 0.001s`, `OK`).
+- Developer-reported combined regression command from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_runtime_manifest_fetcher \
+    tests.test_runtime_downloader \
+    tests.test_runtime_manifest_loader \
+    tests.test_runtime_manifest_signatures \
+    tests.test_runtime_manifest_trust \
+    tests.test_runtime_update \
+    tests.test_runtime_packages
+  ```
+- Result: **73 tests PASS** (`Ran 73 tests in 0.044s`, `OK`).
+- Attribution: USER-REPORTED local evidence; the assistant did not independently execute these tests.
+- Scope: config parsing tests now cover strict schema, allowlisted endpoint, host validation, unsafe URL components, and malformed trust-store data. This does not establish production config provenance or approve any real key/endpoint. Replay-state lifecycle and candidate-bound desktop consent remain unimplemented; acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime manifest and updater regression suites (USER-REPORTED PASS)
 
 - Developer-reported local command from `backend/`:
