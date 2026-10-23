@@ -31,6 +31,19 @@ _BASE64URL_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}$")
 _DIGEST_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate replay state key")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_number(value: str) -> None:
+    raise ValueError("non-finite replay state number")
+
+
 class RuntimeManifestTrustStoreError(ValueError):
     """Release trust-store data is malformed or cannot establish trust."""
 
@@ -234,7 +247,11 @@ class DurableManifestReplayStore:
             raw = self._path.read_bytes()
             if len(raw) > 64 * 1024:
                 raise RuntimeManifestReplayStoreError("replay_state_too_large")
-            document = json.loads(raw.decode("utf-8", errors="strict"))
+            document = json.loads(
+                raw.decode("utf-8", errors="strict"),
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_nonfinite_number,
+            )
         except RuntimeManifestReplayStoreError:
             raise
         except (OSError, UnicodeDecodeError, ValueError, RecursionError) as exc:
