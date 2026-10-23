@@ -1,0 +1,97 @@
+# Native Inference — End-to-End Delivery Plan
+
+**Status:** Design baseline; implementation and release gates remain open.  
+**Owner of final product acceptance:** developer, through the packaged Desktop UI.
+
+## Product outcome
+
+The supported MyAgent path must let a user install the Desktop application, open a Local AI / Runtime & Models screen, and have the app detect host capabilities, present compatible runtime/model choices, request approval for exact artifacts, acquire and verify them, validate real inference, and enable the existing provider route. The user must not need to manually install llama.cpp, find GGUF files, edit environment variables, or use a terminal for the supported product path.
+
+This is a target, not a claim about current implementation. Current source has separate primitives for inspection/planning, a llama.cpp CLI adapter, signed runtime-manifest verification, bounded downloads, and consent-gated staging/activation. They are not yet a complete UI-connected lifecycle.
+
+## Ownership and boundaries
+
+- **Flutter Desktop:** status/setup UI, explicit candidate review and consent, progress, cancellation, retry, actionable errors.
+- **Backend supervisor:** owns backend process start/readiness/shutdown/reaping and passes a platform-resolved per-user application-support root. This owner is currently missing from the reviewed repository and must be implemented before state-root wiring.
+- **FastAPI:** validates trusted manifests and candidates, manages replay state, plans resources, stages/activates runtime, health-checks, manages model lifecycle and inference, emits stable error codes.
+- **Release configuration:** owns trust roots, trust-domain ID, manifest endpoint/allowlist, artifact provenance and signing. Do not invent production keys or endpoints.
+- **Model catalog:** separate from runtime package catalog. It must include immutable model identity/revision, format/compatibility, size/digest, license/attribution, provenance and resource guidance. Runtime trust does not automatically authenticate model metadata.
+- **Agent Core / Provider Router:** remains the only path for inference output. Model output is untrusted and cannot bypass ActionProtocol, ActionValidator or ActionExecutor.
+- **Application state:** private platform-specific support directory. No guessed home/temp/current-directory fallback.
+
+## User journey and state machine
+
+1. App starts backend through the supervisor and performs local capability detection only. Startup must not fetch manifests, download/install artifacts, implicitly provision replay state or load a model.
+2. Setup UI shows OS/CPU, RAM/storage where measurable, evidence-backed accelerator facts, runtime/model status and a stable unavailable reason.
+3. User initiates an availability check. Fetching is bounded HTTPS with redirect refusal. Signature, freshness, anti-replay, schema, platform, size, digest and ambiguity policy must pass before any candidate is shown.
+4. UI displays exact candidate identity/version/target, size, digest identity, license, provenance and resource estimate.
+5. User explicitly approves or declines that exact candidate. Consent binds to an immutable fingerprint; changed candidate data invalidates approval. Decline must cause no download.
+6. Download is bounded, finite-timeout, no-redirect, size-limited and cancellable. Verify digest and all package policies.
+7. Stage in a private versioned directory. Reject traversal, escaping links, special files, duplicate/conflicting entries and archive expansion beyond limits. Health-check before activation; preserve the last-known-good version and update the active pointer atomically where supported.
+8. Model setup uses a separate trusted catalog and the same explicit consent/integrity/storage/license policies.
+9. Run a bounded real-model smoke generation, report the actual outcome, and release resources. Failed validation must not activate a broken candidate.
+10. Only after runtime/model health succeeds may inference be enabled through existing provider routing.
+11. Updates use the same candidate-bound consent. Decline, offline failure, invalid signature, digest mismatch, cancellation or health-check failure leaves the previous working version intact.
+12. Model deletion, runtime deactivation, unused-version cleanup and app-state reset are distinct confirmed operations; never delete Workspace content.
+
+Canonical operation states: `UNCONFIGURED → CHECKING → CANDIDATE_READY → AWAITING_CONSENT → DOWNLOADING → VERIFYING → STAGING → HEALTH_CHECKING → ACTIVE`. Terminal outcomes include `DECLINED`, `CANCELLED` and stable failure codes. Startup is read-only for acquisition and replay-state provisioning.
+
+## API contracts to implement
+
+These are design labels, not existing route claims. Reconcile with existing FastAPI conventions before implementation.
+
+- Read-only status: host profile, runtime/model identity, capability and stable unavailable reason.
+- User-triggered availability check: verified candidate metadata/fingerprint, no download side effect.
+- Candidate approval/start: exact candidate fingerprint plus explicit approval; backend revalidates identity and trust before downloading.
+- Operation status: bounded progress, phase, stable error code, non-sensitive diagnostics.
+- Idempotent cancellation with one terminal result and safe activation semantics.
+- Typed runtime activate/deactivate, model inspect/load/unload and generation/cancellation operations.
+- Diagnostics export uses allowlisted metadata only; no prompts, generated content, secrets or raw paths by default.
+
+Loopback access alone is not proof of consent. Privileged endpoints must validate candidate identity and reject stale/replayed operations.
+
+## Security and release gates
+
+- Release-managed Ed25519 roots and reviewed key rotation/revocation; reviewed endpoint and exact lowercase host allowlist.
+- Durable anti-replay state beneath a verified private app-support root, owned by one backend process and provisioned only inside an approved manifest workflow.
+- Candidate fingerprint includes security-relevant identity, version, target, URL, size, digest, license-metadata identity and manifest sequence.
+- Independent runtime/model download bounds, finite timeouts, redirect refusal, cancellation and bounded disk/memory.
+- Path-contained extraction, safe symlink handling, staging permissions, executable health check and rollback.
+- Resource planner reserves OS/application headroom; estimates are labelled advisory until measured.
+- No silent install/update/replacement, including after the user declines.
+- No model output can grant action-execution authority.
+- Telemetry excludes prompts, outputs, credentials and raw paths by default.
+
+## Delivery batches and exit criteria
+
+### A — Contracts
+Reconcile ADR-057/058/059, Native Inference contract and current phase. Define supervisor/root handoff, schemas, error taxonomy, operation identity/cancellation, candidate fingerprint, model catalog and UI states. Release-controlled values remain an explicit deployment gate.
+
+### B — Desktop backend supervisor
+Implement backend process ownership, readiness, shutdown/reaping and platform support-root handoff. Test missing/relative/symlink roots, readiness timeout, occupied port, early exit and duplicate starts. Exit: packaged macOS app starts/stops backend without a manually launched terminal process.
+
+### C — Trusted manifest orchestration
+Compose release config, fetcher, signature/freshness/replay verification, package policy and candidate fingerprint. Check is user-initiated; no startup acquisition. Test invalid signature, expiry, replay, wrong/ambiguous target and network failure.
+
+### D — Setup and consent UI
+Add Local AI / Runtime & Models UI: status, candidates, exact consent, progress, cancel, retry and errors. Test decline, stale fingerprint, candidate changes and operation failures.
+
+### E — Runtime acquisition/rollback
+Wire downloader and updater; test digest/size failure, malicious archives, cancellation, health failure, atomic activation and preservation of old runtime.
+
+### F — Model catalog/lifecycle
+Implement separately trusted model metadata, license/provenance display, compatible selection, storage planning, safe download, bounded metadata inspection, load/unload and resource cleanup.
+
+### G — Provider integration
+Connect validated model lifecycle through existing provider routing with correlation, streaming, timeout, cancellation, context limits, memory pressure and terminal-once semantics. Real GGUF generation must not require Ollama or bypass Agent Core/action validation.
+
+### H — macOS packaging and acceptance
+Build reproducible app/DMG with supervisor/bootstrap assets. Validate first install, offline behavior, decline, cancellation, upgrade, rollback and removal. Record model identity/quantization, load time, TTFT, tokens/sec, peak memory, stability and environment. Windows remains separately required by the existing contract.
+
+## Validation policy
+
+Each batch includes focused and failure-path tests. Local developer commands/results are recorded verbatim in `docs/history/VALIDATION_LOG.md`; unexecuted tests are never called PASS. GitHub Actions is supplemental, not a substitute for local validation. The developer's UI acceptance is reserved until the app is packaged and engineering gates are complete.
+
+## Current blockers
+
+The reviewed Desktop entrypoint starts Flutter UI/BridgeServer but does not own the backend process; AppDelegate has no supervisor. Production trust-root/endpoint values, candidate-bound consent UI, approved release artifacts/catalog and complete runtime/model orchestration are not established. These are engineering/release gates, not reasons to ask the user to manually install a model. Until resolved, acquisition stays disabled and Native Inference/Phase 25.7 remain OPEN / NOT ACCEPTED.
