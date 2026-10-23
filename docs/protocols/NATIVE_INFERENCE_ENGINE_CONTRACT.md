@@ -170,6 +170,24 @@ This section defines the trust boundary for future runtime package installation.
 - Installation writes a versioned directory beside, not over, the active runtime. Activation is a separate operation after validation and explicit user approval. Keep the previous known-good version until the new version has passed its health check; failed staging/activation must leave the active pointer unchanged or restore it safely.
 - Offline operation uses the last known-good installed runtime. Network or update-check failure must not prevent that runtime from being selected. Declining an update must not trigger a later silent installation.
 
+## 6.6 Bundled baseline and startup update lifecycle (architecture accepted; implementation pending)
+
+The runtime lifecycle is defined as follows:
+
+1. **Install baseline:** each supported app distribution packages a known-good, compatible baseline runtime or carries it in the installer. The installed app must be able to use this baseline offline without requiring the user to install a separate dependency manually.
+2. **Detect capabilities:** after application startup, detect OS, CPU architecture and supported accelerator/runtime backends. Do not infer accelerator compatibility from OS/architecture alone.
+3. **Check for updates:** perform a bounded startup check using the signed manifest loader, with explicit connect/read/overall timeouts. Network errors, missing manifest, invalid signature, expiry, replay state failure or unsupported target must leave the current known-good runtime available and must not trigger a download.
+4. **Propose:** select exactly one compatible candidate for the detected target and compare versions using a documented version scheme, never lexical string ordering. Show current/candidate versions, target, download size and relevant release information before asking for consent.
+5. **Consent:** the user must explicitly approve that exact runtime candidate before download or installation. Decline/defer leaves the active runtime unchanged. Approval is invalidated if candidate identity, version, target, size or digest changes.
+6. **Download and stage:** only after approval, download from allowlisted HTTPS origins with redirect validation, deadlines and byte bounds. Verify exact size and SHA-256 against the trusted manifest, then safely extract into a fresh private versioned staging directory.
+7. **Health-check and activate:** verify the candidate executable and perform a bounded runtime health check before switching the active pointer. Keep the prior known-good version available.
+8. **Rollback:** on staging, health-check or activation failure, preserve/restore the prior active runtime and record a stable failure reason. Do not retry by silently downloading or activating a different candidate.
+9. **Subsequent launches:** reuse the active known-good runtime and check for updates according to startup policy. Update-service failure must not block offline inference when the local runtime is usable.
+
+Platform-specific artifacts may be fetched after capability detection, but only after the signed manifest selects an exact OS/architecture/backend-compatible package and the user approves it. Hardware-specific selection is not permission to bypass consent.
+
+**Current implementation boundary:** manifest signature verification, release-controlled trust roots, durable anti-replay state and trusted package-metadata loading exist in source. Baseline bundling/packaging verification, startup orchestration, network fetch, download, safe extraction, consent UI, health check, activation and rollback are not implemented or accepted. Do not enable automatic download/install until the complete lifecycle is locally tested. This section defines target behavior, not delivered functionality.
+
 ### 6.5 Required verification outcomes
 
 The verifier returns a typed accept/reject result with a stable reason code and no side effects. Invalid signature, unknown/revoked key, malformed envelope, unsupported schema/algorithm, replay/downgrade, expiry, or trust-store failure rejects the remote manifest. The verifier itself never downloads a package, extracts an archive, mutates the active runtime, or asks for user consent; those belong to separately tested services.
