@@ -1,8 +1,9 @@
-## 2026-10-23 — Runtime trust store and durable replay state (source implemented; validation pending)
+## 2026-10-23 — Runtime trust/replay regression suite (focused validation PASS; milestone open)
 
-Added release-controlled Ed25519 trust-store parsing and a durable, trust-domain-scoped manifest replay checkpoint. Revoked keys are excluded from verifier construction; trust updates must arrive through a reviewed application release. Replay state is explicitly initialized, strictly validated, and advanced only after successful signature/freshness/replay verification using atomic file replacement. The new trust/replay tests have not yet been run locally. The user reported 41 passing tests for the previous six-suite batch; that result does not validate this new batch. Multi-process replay writers are unsupported; runtime downloads/installations remain disabled. Native Inference and Phase 25.7 remain open/not accepted. See ADR-056, the native inference contract, and the Validation Log.
+Developer-reported local validation after pulling the fixture correction: the seven targeted unittest modules passed (`Ran 56 tests in 0.046s`, `OK`). Treat as USER-REPORTED PASS; not independently executed in this session. The tested slice covers trust-store/replay, signature verification, runtime package parsing, llama.cpp adapter, GGUF planning/metadata, and native inference foundation. Multi-process replay writers remain unsupported. Runtime download/install, consent, activation and rollback are not implemented; real-model smoke test and broader integration/desktop validation remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-056, the Native Inference contract and Validation Log.
 
 ---
+
 
 ## 2026-10-23 — Ed25519 runtime manifest verifier (source implemented; local validation pending)
 
