@@ -1,3 +1,9 @@
+## 2026-10-23 — Host OS/CPU target detection (NOT RUN)
+
+Added `PlatformCapabilityDetector.detect_host()` and focused tests for Darwin/arm64 normalization to `PlatformTarget(darwin, arm64, cpu, generic)` and rejection of unsupported host OS values. This is source/test authoring only: **no tests were executed**. Required validation from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader`, followed by the targeted Native Inference regression suite. No accelerator detection, manifest fetch, download, installation, activation, or rollback is enabled.
+
+---
+
 ## 2026-10-23 — Exact runtime backend/ABI selection (NOT RUN)
 
 Source review confirms the runtime package target now includes backend and ABI, with `cpu`/`generic` defaults for older schema-v1 entries, exact-match selection, and explicit rejection of Metal on Windows and CUDA on macOS. Focused regression tests were authored for exact backend/ABI selection, legacy defaults, and OS/backend mismatch. **No test command was executed in this change**, so these tests are not a validation pass. Required next validation: run `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`, then the broader targeted native-inference suite; investigate any failures before acceptance. Hardware accelerator detection and package acquisition remain outside this change.
