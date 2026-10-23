@@ -1,3 +1,11 @@
+## 2026-10-23 — Bundled baseline runtime and consent-gated updates (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+ADR-057 and the Native Inference contract now define the required lifecycle: ship a known-good baseline runtime with each supported distribution; detect OS/CPU/accelerator capabilities; check a signed manifest at startup; ask explicit consent for the exact compatible candidate; then download, verify, stage, health-check, activate and preserve rollback. Network/update failure must not disable an installed known-good runtime. This is a documented target architecture only: package bundling verification, startup orchestration, downloader, extractor, consent UI, activation and rollback are not yet implemented or accepted. Runtime downloads remain disabled.
+
+See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-057) and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` §6.6.
+
+---
+
 ## 2026-10-23 — Real llama.cpp smoke harness added (LOCAL VALIDATION PENDING)
 
 An opt-in test now supports one real GGUF generation using an already-installed explicit `llama-cli`. It requires explicit local executable, model, total RAM and available RAM settings, and performs no download or installation. It has not been run; a skipped test is not validation evidence. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
