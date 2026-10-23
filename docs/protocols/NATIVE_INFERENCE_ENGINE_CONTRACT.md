@@ -1,6 +1,6 @@
 # Native Inference Engine Contract
 
-**Status:** FOUNDATION IMPLEMENTED IN SOURCE — local validation pending; runtime adapter not implemented or accepted.  
+**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — local validation pending; adapter not accepted.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
@@ -95,3 +95,18 @@ This batch deliberately does not download models, activate them, generate tokens
 ## 8.1 System profiling and inspection safety follow-up (source implementation; validation pending)
 
 `SystemProfiler` now probes physical RAM using Windows `GlobalMemoryStatusEx` or POSIX `sysconf` counters. Optional free storage is measured only when a caller supplies a storage path. Accelerator and device-memory fields remain unknown (`None`) rather than inferred. `ModelInspector` requires pre-existing approved directories and does not create them. GGUF detection remains limited to the magic header; metadata parsing, runtime adapters and activation are not implemented. The accompanying tests are source-only until run locally.
+
+
+## 9. llama.cpp CLI adapter — source implementation, validation pending
+
+`LlamaCppCliAdapter` is a bounded subprocess adapter for an explicitly configured absolute path to a runnable `llama-cli` executable. It re-runs approved-root inspection, bounded metadata parsing and advisory RAM planning before each generation. It refuses a plan that does not fit the reported available RAM, uses an argument list with `shell=False`, applies a generation timeout, caps captured stdout/stderr, permits cancellation by terminating the child process, and relies on process exit to release model resources. The adapter is synchronous and must be called from a worker thread when used by async application code.
+
+The `RuntimeRegistry` only reports that the CLI executable is configured and executable; this is not proof of binary version compatibility, successful model loading, or hardware acceleration. No dependency is installed automatically and no API/UI/provider-router integration is added in this batch.
+
+Local validation required from `backend/`:
+
+```bash
+python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation
+```
+
+A fake executable test is contract-level evidence only once run locally; real GGUF compatibility and generation still require a separate macOS/Windows smoke test.
