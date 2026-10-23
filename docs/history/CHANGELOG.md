@@ -1,3 +1,11 @@
+## 2026-10-24 — Replay-state lifecycle owner (VALIDATION PENDING)
+
+- Added `RuntimeManifestReplayStateOwner` for explicit replay-checkpoint provisioning and fail-closed opening of existing state.
+- Added four focused tests for explicit initialization, no overwrite, symlink rejection, and non-private directory rejection.
+- Tests have not yet been run. Startup/acquisition wiring, application state-root composition, approved production trust configuration, and candidate-bound Desktop consent remain outstanding.
+
+---
+
 ## 2026-10-24 — Config-bound manifest transport (USER-REPORTED TEST PASS)
 
 - Recorded developer-reported **13/13** focused fetcher tests and **74/74** tests across seven runtime regression modules in `docs/history/VALIDATION_LOG.md`.
