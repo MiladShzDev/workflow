@@ -1,3 +1,9 @@
+## 2026-10-23 — Ed25519 Runtime Manifest Verifier (source implemented; validation pending)
+
+Added a side-effect-free verifier for detached Ed25519 signatures over exact manifest payload bytes, with a caller-provided trusted public-key map, strict envelope/schema checks, duplicate-key rejection, payload bounds, UTC validity checks, and caller-provided anti-replay state. Added focused security tests and pinned `cryptography==50.0.2`. The implementation has not been run locally in this session; the test suite is recorded as pending, not passing. There is no durable trust/replay-state manager, trust-root rotation service, package downloader, extractor, installer, consent UI, activation, or rollback. Runtime downloads/installations remain disabled. Native Inference and Phase 25.7 remain open/not accepted. Details: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Signed Runtime Manifest Trust Contract (design only)
 
 Repository review confirmed that the initial runtime package manifest and its tests are present on `main`. The latest known main commit before this batch was `0788019518b84a20625cbf32894fce190332d28b`; the reported 28-test result was not present in the validation log, so it has now been recorded with explicit `USER-REPORTED PASS` attribution. Added ADR-055 and the signed-manifest trust contract: detached Ed25519 over exact payload bytes, release-controlled trust roots, anti-replay/freshness checks, constrained rotation/revocation, and future download/extraction/staging safeguards. Documentation only; no runtime security code or automatic installation was added. Native Inference and Phase 25.7 remain open/not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
