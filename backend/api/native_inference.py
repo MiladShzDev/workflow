@@ -1,7 +1,7 @@
 """Read-only status and local-model discovery for native inference."""
 import platform
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
@@ -64,6 +64,27 @@ async def list_local_ollama_models():
         "download_started": False,
         "generation_enabled": False,
     }
+
+
+@router.get("/hugging-face/review")
+async def review_hugging_face_model(
+    repo_id: str = Query(..., min_length=3, max_length=193),
+    revision: str = Query(..., min_length=40, max_length=40),
+    filename: str = Query(..., min_length=1, max_length=255),
+):
+    """Fetch pinned Hugging Face metadata only; never download or load model artifacts."""
+    from agent.inference.hugging_face_review import (
+        HuggingFaceMetadataReviewService,
+        HuggingFaceReviewError,
+    )
+
+    try:
+        return await HuggingFaceMetadataReviewService().review(repo_id, revision, filename)
+    except HuggingFaceReviewError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"code": "HUGGING_FACE_REVIEW_FAILED"},
+        ) from exc
 
 
 @router.post("/runtime-catalog/check")
