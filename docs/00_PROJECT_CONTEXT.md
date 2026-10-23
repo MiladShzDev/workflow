@@ -1,3 +1,9 @@
+## 2026-10-23 — Ed25519 runtime manifest verifier (source implemented; local validation pending)
+
+Added `backend/agent/inference/runtime_manifest_signatures.py` for side-effect-free Ed25519 verification over exact signed payload bytes, strict envelope/schema checks, duplicate-key rejection, UTC freshness checks, bounded payloads, and validation against caller-owned anti-replay state. Added focused tests and pinned `cryptography==50.0.2`. This is source implementation only: tests have not been run in this session, and durable trust/replay state, key rotation, package-manifest integration, downloading, extraction, installation, user consent, activation, and rollback remain unimplemented. Runtime download/install remains disabled; Native Inference and Phase 25.7 remain open/not accepted. See the native inference contract and Validation Log.
+
+---
+
 ## 2026-10-23 — Trusted Runtime Manifest Contract (design only)
 
 Defined ADR-055 and a normative detached-signature contract for future runtime package trust: Ed25519 over exact payload bytes, release-controlled trust roots, freshness/replay checks, constrained key rotation, redirect and archive safety, staged installation, explicit consent, and last-known-good preservation. This is a documentation decision only; signature verification, download, installation, activation, and rollback are not implemented. The focused 28-test result is recorded as USER-REPORTED PASS, not independently executed in this session. Native Inference and Phase 25.7 remain open/not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
