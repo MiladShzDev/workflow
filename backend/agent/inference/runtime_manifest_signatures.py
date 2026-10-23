@@ -188,7 +188,7 @@ class RuntimeManifestSignatureVerifier:
             )
         except RuntimeManifestVerificationError:
             raise
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        except (UnicodeDecodeError, ValueError, RecursionError) as exc:
             raise RuntimeManifestVerificationError("invalid_manifest_json") from exc
         if not isinstance(document, dict) or not _REQUIRED_FIELDS.issubset(document):
             raise RuntimeManifestVerificationError("missing_manifest_fields")
