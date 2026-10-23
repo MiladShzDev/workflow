@@ -1,4 +1,7 @@
+import os
+import platform
 import struct
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -117,6 +120,35 @@ class LlamaCppAdapterTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "finite positive number"):
                         LlamaCppCliAdapter(executable, object(), timeout_seconds=timeout)
 
+
+
+    @unittest.skipUnless(
+        os.environ.get("MYAGENT_LLAMA_CPP_EXECUTABLE")
+        and os.environ.get("MYAGENT_GGUF_MODEL")
+        and os.environ.get("MYAGENT_SYSTEM_TOTAL_RAM_BYTES")
+        and os.environ.get("MYAGENT_SYSTEM_AVAILABLE_RAM_BYTES"),
+        "explicit local llama.cpp, GGUF, and RAM environment variables are required",
+    )
+    def test_real_runtime_smoke(self):
+        """Opt-in real-model smoke test. Never downloads or installs anything."""
+        executable = Path(os.environ["MYAGENT_LLAMA_CPP_EXECUTABLE"]).expanduser()
+        model = Path(os.environ["MYAGENT_GGUF_MODEL"]).expanduser()
+        self.assertTrue(executable.is_absolute())
+        self.assertTrue(model.is_absolute())
+        self.assertTrue(model.is_file())
+        profile = SystemProfile(
+            "darwin" if sys.platform == "darwin" else sys.platform,
+            platform.machine(),
+            int(os.environ["MYAGENT_SYSTEM_TOTAL_RAM_BYTES"]),
+            int(os.environ["MYAGENT_SYSTEM_AVAILABLE_RAM_BYTES"]),
+        )
+        adapter = LlamaCppCliAdapter(
+            executable,
+            GGUFPlanningService(ModelInspector([model.parent])),
+            timeout_seconds=180,
+        )
+        output = adapter.generate(model, "Reply briefly with a greeting.", profile, max_tokens=16)
+        self.assertTrue(output.strip(), "real llama.cpp generation returned empty output")
 
 if __name__ == "__main__":
     unittest.main()
