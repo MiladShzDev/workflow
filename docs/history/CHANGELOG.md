@@ -1,3 +1,13 @@
+## 2026-10-23 — Local Ollama model discovery (SOURCE ADDED; VALIDATION PENDING)
+
+- Added read-only Ollama model discovery using a loopback-only endpoint, bounded timeout, disabled proxy inheritance, and response/model-identifier validation.
+- Added `GET /api/v1/native-inference/ollama/models`; existing local models are labeled `user_supplied`.
+- Added mocked unit tests and protocol documentation.
+- No model pull, generation, installation, or Provider routing was enabled. Local validation has not yet been run by the assistant.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Native model source contract batch 1
 
 - Added a typed model-source reference contract for `curated` and `user_supplied` tiers, with syntax validation for Ollama identifiers, immutable Hugging Face revisions, SHA-256 digests, and HTTPS provenance metadata.
