@@ -58,7 +58,7 @@ async def check_runtime_catalog():
     from fastapi import HTTPException
     from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
     from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifestLoader
-    from agent.inference.runtime_manifest_trust import DurableManifestReplayStore
+    from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
     from agent.inference.runtime_packages import PlatformCapabilityDetector
 
     raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
@@ -78,11 +78,12 @@ async def check_runtime_catalog():
     except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_CONFIGURATION_INVALID"}) from exc
 
-    replay = DurableManifestReplayStore(
-        root / "native-runtime-manifest-replay.json",
-        trust_domain=config.trust_store.trust_domain,
-    )
     try:
+        replay_owner = RuntimeManifestReplayStateOwner(
+            root,
+            trust_domain=config.trust_store.trust_domain,
+        )
+        replay = replay_owner.open_existing()
         fetched = config.fetch_manifest()
         accepted = TrustedRuntimePackageManifestLoader(
             trust_store=config.trust_store,
