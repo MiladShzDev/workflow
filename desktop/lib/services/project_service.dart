@@ -39,6 +39,41 @@ class ProjectService {
         .toList();
   }
 
+  static Future<Map<String, dynamic>> updateProject(
+    String projectId, {
+    required String name,
+    required String objective,
+  }) async {
+    if (projectId.trim().isEmpty || name.trim().isEmpty || objective.trim().isEmpty) {
+      throw const ProjectServiceException('Project ID, name and objective are required.');
+    }
+    final response = await _client.put(
+      Uri.parse('$baseUrl/${Uri.encodeComponent(projectId)}'),
+      headers: const {'Content-Type': 'application/json'},
+      body: jsonEncode({'name': name.trim(), 'objective': objective.trim()}),
+    ).timeout(const Duration(seconds: 10));
+    final payload = jsonDecode(response.body);
+    if (response.statusCode != 200 || payload is! Map<String, dynamic> || payload['success'] != true) {
+      final message = payload is Map ? payload['message']?.toString() : null;
+      throw ProjectServiceException(message ?? 'Project update failed (${response.statusCode}).');
+    }
+    return Map<String, dynamic>.from(payload);
+  }
+
+  static Future<void> deleteProject(String projectId) async {
+    if (projectId.trim().isEmpty) {
+      throw const ProjectServiceException('Project ID must not be empty.');
+    }
+    final response = await _client.delete(
+      Uri.parse('$baseUrl/${Uri.encodeComponent(projectId)}'),
+    ).timeout(const Duration(seconds: 10));
+    final payload = jsonDecode(response.body);
+    if (response.statusCode != 200 || payload is! Map<String, dynamic> || payload['success'] != true) {
+      final message = payload is Map ? payload['message']?.toString() : null;
+      throw ProjectServiceException(message ?? 'Project deletion failed (${response.statusCode}).');
+    }
+  }
+
   static Future<Map<String, dynamic>> resumeProject(String projectId) async {
     if (projectId.trim().isEmpty) {
       throw const ProjectServiceException('Project ID must not be empty.');
