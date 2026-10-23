@@ -1,3 +1,12 @@
+## 2026-10-23 — FastAPI startup runtime-registry composition (USER-REPORTED PASS)
+
+- The developer ran `python -m unittest tests.test_runtime_bootstrap tests.test_native_inference_foundation tests.test_runtime_update` from `backend/`: **22 tests passed in 0.011s (`OK`)**.
+- This validates the named startup composition, managed-pointer foundation and runtime-update test modules only. It does not establish real runtime download/installation, actual model inference, or Desktop/Provider end-to-end behavior.
+- `backend/agent/inference/runtime_bootstrap.py` builds the registry from `MYAGENT_LLAMA_CPP_EXECUTABLE` and `MYAGENT_MANAGED_RUNTIME_ROOT`; `backend/main.py` stores it at `app.state.native_runtime_registry`. Startup does not fetch manifests or acquire runtime artifacts.
+- Next integration step: add a typed FastAPI dependency for the app-scoped registry and test configured/unconfigured behavior. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI startup runtime-registry composition (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added `backend/agent/inference/runtime_bootstrap.py` to build `RuntimeRegistry` from `MYAGENT_LLAMA_CPP_EXECUTABLE` and `MYAGENT_MANAGED_RUNTIME_ROOT` environment variables. Whitespace-only values are treated as unset; explicit executable precedence remains defined by `RuntimeRegistry`.
