@@ -3445,3 +3445,12 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Fix committed in `backend/tests/test_llama_cpp_adapter.py` (commit `584c6110f0c9550234522bd493a1758ec23bb84c`): normalize the two newly introduced fixture strings to use actual shell-script line breaks.
 - This is a fixture correction only; no test pass is claimed yet. Retest the eight-module command on macOS and report the full result.
 - Status: FIX COMMITTED; VALIDATION PENDING.
+
+
+## 2026-10-23 — bounded output capture regression (USER-REPORTED PASS)
+
+- After the fixture correction in commit `584c6110f0c9550234522bd493a1758ec23bb84c`, the user reran the eight-module regression suite from `backend/`.
+- Reported output: **62 tests ran in 2.716s — OK**.
+- Attribution: user-reported local result; the assistant did not independently execute the suite.
+- Scope: validates the eight named unittest modules in the user's reported checkout, including the oversized-output rejection test. It does not establish a real llama.cpp/real GGUF smoke test, package download/installation/activation/rollback, or Desktop/Provider E2E.
+- Status: EIGHT-MODULE FOCUSED REGRESSION USER-REPORTED PASS; broader integration and native-runtime validation remain OPEN.
