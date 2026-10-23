@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime registry pointer integration (VALIDATION PENDING)
+
+The backend RuntimeRegistry can now optionally resolve an updater-managed llama.cpp executable from a validated active pointer under a configured install root. Three focused tests were added but not run locally. This does not yet wire the managed root into application startup or implement manifest fetching, consent UI, or runtime acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host OS/CPU target detector (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 `PlatformCapabilityDetector.detect_host()` now normalizes the running host's OS and CPU architecture to the runtime target contract. It uses `cpu`/`generic` defaults and does not guess accelerator backend or ABI. Tests were added but not run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
