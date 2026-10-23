@@ -1,3 +1,9 @@
+## 2026-10-24 — Config-bound manifest transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+After the developer-reported 73-test pass recorded below, the transport gained `RuntimeAcquisitionConfig.create_fetcher()` and `fetch_manifest()` so callers can use the endpoint and host allowlist from the validated config rather than separately supplying them. One focused test was added for endpoint binding. The 73-test result below predates this incremental change; the new code/test have not yet been run. Run the focused and combined commands below before treating this slice as validated. No signature verification, replay-state provisioning, startup wiring, or production endpoint/key approval is implied.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS)
 
 - Developer-reported focused command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher`.
