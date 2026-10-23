@@ -91,6 +91,30 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
             self._update(download=lambda _package, _limit: malicious)
         self.assertFalse((Path(self.temp.name) / "escape").exists())
 
+    def test_symlinked_staging_directory_is_rejected(self):
+        self.root.mkdir(parents=True)
+        outside = Path(self.temp.name) / "outside-staging"
+        outside.mkdir()
+        (self.root / ".staging").symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_staging_symlink_rejected"):
+            self._update()
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_symlinked_existing_version_is_rejected(self):
+        self.root.mkdir(parents=True)
+        outside = Path(self.temp.name) / "outside-version"
+        executable = outside / "bin" / "llama-cli"
+        executable.parent.mkdir(parents=True)
+        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.chmod(0o700)
+        version_dir = self.root / self.coordinator._version_dir(
+            self.trusted_manifest.packages.packages[0]
+        )
+        version_dir.symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(RuntimeUpdateError, "existing_runtime_version_symlink_rejected"):
+            self._update()
+        self.assertFalse((self.root / "active-runtime.txt").exists())
+
     def test_missing_executable_is_rejected(self):
         payload = self._zip({"README.txt": b"not a runtime"})
         # Rebuild trusted metadata to bind this package to the test archive digest.
