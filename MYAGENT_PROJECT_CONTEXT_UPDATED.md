@@ -1,3 +1,9 @@
+## 2026-10-24 — Signed runtime manifest fetcher (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added an isolated bounded HTTPS transport primitive and eight focused tests for detached-signed runtime manifest retrieval. The source/test files have not been run locally. It is not wired into startup or production acquisition and does not establish trust; the approved production public key, release endpoint/host allowlist, replay-state provisioning lifecycle and candidate-bound consent UI remain required. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime trust and consent integration gate (AUDIT COMPLETE)
 
 A source audit is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. Trust/replay primitives and a bounded HTTPS downloader exist, but production acquisition is not safe to wire yet: the repository paths reviewed do not establish an approved production trust-root/public-key artifact, signed-manifest endpoint contract, private replay-state provisioning lifecycle, or user-facing candidate-bound consent UI. No production key was invented, no startup download path was enabled, and no tests were run for this documentation-only audit. Next: review those release-controlled inputs and then implement/test the explicit-consent acquisition service. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
