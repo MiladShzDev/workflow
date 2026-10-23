@@ -1,3 +1,9 @@
+## 2026-10-23 — Host target detection focused validation (USER-REPORTED PASS)
+
+The developer reports `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` passed from `backend/`: **15 tests in 0.012s, OK**. This validates the focused runtime package and trusted manifest-loader suites only. Accelerator probing, real GGUF generation, runtime download/installation/activation/rollback and Desktop/Provider E2E remain unvalidated. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host OS/CPU target detector (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 `PlatformCapabilityDetector.detect_host()` now reads the current host OS and CPU architecture and normalizes them to the runtime target contract. It defaults to `cpu`/`generic` and intentionally does not infer accelerator backend or ABI. Focused tests were added but not run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
