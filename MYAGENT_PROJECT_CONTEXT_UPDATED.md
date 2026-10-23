@@ -3890,3 +3890,8 @@ python -m unittest \
   tests.test_runtime_manifest_trust
 ```
 Reported result: **59 tests in 0.026s — OK**. This is user-reported local evidence, not independently executed by the assistant. It covers only the six named test modules; real llama.cpp/GGUF generation, accelerator behavior, runtime acquisition/activation/rollback, and Desktop/Provider E2E remain unvalidated. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Runtime updater path-symlink security review (VALIDATION PENDING)
+
+The explicit runtime updater now fails closed for a symlinked `.staging` directory and for symlink/non-directory existing version targets; the staging path must resolve inside the managed install root. Two focused regression tests were added. The developer must run `python -m unittest tests.test_runtime_update` from `backend/`; no PASS is claimed. Production downloader, redirect/time/streaming controls, product consent UI, trust-root provisioning and rollback E2E remain outstanding. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
