@@ -1,6 +1,8 @@
 from datetime import datetime
 
 from fastapi import FastAPI
+
+from agent.inference.runtime_bootstrap import build_runtime_registry
 from pydantic import BaseModel
 
 from api.events import router as events_router
@@ -17,6 +19,10 @@ app = FastAPI(
     title="MyAgent",
     version="0.1.0",
 )
+
+# Resolve only already-installed runtimes. Startup must never download or install
+# runtime artifacts; acquisition remains a separate explicit-consent workflow.
+app.state.native_runtime_registry = build_runtime_registry()
 
 
 class HealthResponse(BaseModel):
