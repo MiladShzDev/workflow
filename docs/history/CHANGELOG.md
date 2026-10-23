@@ -3,6 +3,7 @@
 - Added `RuntimeManifestTrustStore` to validate release-shipped Ed25519 key records and revoked-key IDs, then construct a verifier from active keys only. Trust roots are not fetched or rotated from remote manifest content.
 - Added `DurableManifestReplayStore` with explicit bootstrap, trust-domain binding, strict checkpoint validation, symlink rejection, private-mode temporary files, atomic replacement, and verify-before-advance behavior.
 - Added regression tests for trust-store schema/algorithm/key validation, revocation, explicit initialization, persistence across instances, replay/downgrade, same-sequence substitution, corrupt/wrong-domain/symlink state and failed-signature non-advancement.
+- Implementation commits: trust/replay module `704fd4cffa32e93591d1d128ba101c9a292dde02`; tests `5c5395205edc3b69dfd803ff494f58ab76a9336d`; exports `b9de366b3d35c726e0819393bbf2e21e8e20e316`; replay-state JSON hardening `9034283972c8a6dc2de8ca104863a522c44f634c`; regression additions `7a700d1cbbe3d4f20c50edec7452ea9095540b1b`, `e0801043921cccc065215aaf461b182a0bab1093`, and `391ff23fe6c7c5301c126fbe67c7ae3f94d3ccdc`.
 - This batch does not integrate with package selection or enable downloads/installations. New tests are not yet locally run; Native Inference and Phase 25.7 remain open/not accepted.
 
 ---
