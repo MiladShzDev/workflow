@@ -1,3 +1,11 @@
+## 2026-10-24 — Document runtime replay-state ownership boundary
+
+- Added `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md` and proposed ADR-059 for the explicit app-state-root handoff.
+- Repository inspection did not identify a backend launcher/environment handoff in `desktop/lib/main.dart`; therefore no runtime wiring was guessed or added.
+- Documentation-only change; no tests were run for this slice. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner tests re-run successfully
 
 - Developer-reported results after duplicate-definition cleanup: 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passed.
