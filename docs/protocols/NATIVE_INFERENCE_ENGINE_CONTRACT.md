@@ -266,3 +266,10 @@ Validation status: pending. Do not mark this contract or Phase 25.7 accepted unt
 ## 11. Host OS/CPU target detection — implementation slice
 
 `PlatformCapabilityDetector.detect_host()` reads the current Python host's OS and CPU architecture and normalizes them through the existing target allowlist. It defaults to `cpu`/`generic`; OS/CPU identity alone is not evidence of Metal, CUDA, Vulkan, or a specific runtime ABI. Unsupported host OS/architecture values fail closed. This helper does not probe accelerator availability and does not enable manifest fetch or runtime acquisition. Focused tests are authored; execution remains pending.
+
+
+## 12. Consent-gated runtime staging — source implemented, validation pending
+
+`backend/agent/inference/runtime_update.py` adds an explicit coordinator primitive. It accepts only a `TrustedRuntimePackageManifest` object, selects one exact OS/architecture/backend/ABI candidate, asks consent before invoking the injected downloader, enforces the signed-manifest package size and SHA-256, rejects ZIP traversal/symlinks/encrypted entries and bounded-entry/expanded-size violations, stages privately, checks the declared executable through an injected health check, then atomically updates a small active-version pointer. Prior version directories are retained rather than deleted. It does not fetch manifests, infer accelerator support, run automatically at startup, or provide a product UI.
+
+`backend/tests/test_runtime_update.py` adds lifecycle-focused tests for consent decline, digest mismatch, health-check failure, activation, path traversal, and missing executable. **These tests have not been run in the local developer environment.** This primitive is not yet wired into `RuntimeRegistry`, app startup, dependency updates, platform capability probes, a real downloader, or Desktop consent UI. A rollback command/UI, signed production trust-root provisioning, artifact provenance, and OS-specific packaging remain outstanding. Phase 25.7 stays OPEN / NOT ACCEPTED.
