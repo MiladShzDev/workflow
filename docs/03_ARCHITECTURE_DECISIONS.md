@@ -1,3 +1,48 @@
+
+## ADR-057 — Bundled Baseline Runtime and Consent-Gated Platform Updates
+
+**Date:** 2026-10-23  
+**Status:** ACCEPTED AS TARGET ARCHITECTURE; IMPLEMENTATION NOT COMPLETE
+
+### Decision
+
+MyAgent must ship with a known-good baseline runtime for each supported distribution target, or with the baseline runtime included in that target's installer/package. The application must not require a user to manually install a runtime for the supported baseline path.
+
+At application startup, the update coordinator checks for a newer compatible runtime using a signed, release-trusted manifest. It must not download, install, activate, or replace runtime files before the user explicitly approves the proposed update. If no newer compatible package exists, the bundled or already-installed known-good runtime remains active.
+
+Runtime artifacts that depend on operating system, CPU architecture, accelerator/backend, or ABI are selected only after the app detects the host capabilities. The selected package must match an explicit platform target and capability policy. Unsupported or ambiguous targets fail closed; the app must never guess a binary or silently fall back to an incompatible build.
+
+### Context
+
+The current repository has package metadata validation, Ed25519 manifest verification, a release-controlled trust store, durable anti-replay state, and a trusted manifest loader. It does not yet implement a complete startup update coordinator, downloader, archive extractor, installer, consent UI, activation/rollback manager, nor prove that a baseline runtime is included in each installer. These components must not be described as delivered.
+
+### Rationale
+
+A bundled baseline provides immediate offline usability and a known-good recovery path. Signed metadata, platform targeting and explicit consent allow updates without transferring trust to an arbitrary download endpoint or silently changing executable code. Separating check, download, staging, activation and rollback makes failures recoverable.
+
+### Consequences
+
+- Each supported OS/architecture distribution must declare its baseline runtime identity, version, hash and licensing/provenance metadata; release packaging must verify the artifact is present and runnable.
+- Update checks may run at startup, but network failure, unavailable manifests, expiry, signature failure or unsupported targets must not disable the known-good baseline.
+- User approval applies to a specific displayed runtime ID/version/target/size and verified digest. Any change to that proposal requires renewed approval.
+- Downloaded packages are staged in a private versioned location, size/hash checked, safely extracted and health-checked before activation.
+- Activation is atomic where supported. The previous known-good runtime is retained until the candidate passes its health check; failure restores or preserves the prior active runtime.
+- Declining or deferring an update must not trigger a background or later silent install. The app may remind the user according to explicit product policy.
+- Platform-specific runtime artifacts are selected after capability detection; accelerator support must be verified, not inferred from OS/CPU alone.
+- The existing signed manifest loader is a prerequisite, not an updater. Runtime downloads and installation remain disabled until the separate lifecycle components and local tests are implemented.
+
+### Acceptance criteria
+
+1. Fresh install can use its packaged baseline offline without a manual dependency-install step.
+2. Startup checks are bounded and fail open to the known-good local runtime on network/update-service failure.
+3. Only signed, fresh, anti-replay-protected manifests can propose a package.
+4. OS/architecture/backend selection is deterministic and rejects zero or multiple matching candidates.
+5. No executable download/install/activation occurs without explicit approval bound to the exact candidate.
+6. Download size, digest, redirect policy, archive paths/links, staging permissions and executable health are validated.
+7. Interrupted/failed update leaves the old active runtime usable; rollback is tested.
+8. Local tests cover check failure, invalid signature, no update, compatible update, incompatible platform, declined consent, interrupted download, corrupt digest, extraction attack, activation failure and rollback.
+9. Real Windows and macOS local acceptance proves baseline startup and at least one approved update path per supported distribution.
+
 ## ADR-056 — Release-controlled Runtime Trust Store and Durable Replay State
 
 **Date:** 2026-10-23  
