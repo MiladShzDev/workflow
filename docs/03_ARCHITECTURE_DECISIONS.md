@@ -1,3 +1,34 @@
+## ADR-059 — Explicit application-state-root handoff for runtime replay state
+
+**Date:** 2026-10-24  
+**Status:** PROPOSED — INTEGRATION BLOCKED  
+**Related:** ADR-058; `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md`
+
+### Context
+
+The backend now has an explicit `RuntimeManifestReplayStateOwner`, but its caller must supply the application's state root. The backend runtime bootstrap currently resolves already-installed runtime configuration only; it does not compose this owner. Repository inspection of `desktop/lib/main.dart` found Flutter UI/BridgeServer startup but no backend process launcher or environment handoff. The desktop dependency manifest also does not currently include an application-support-directory provider.
+
+### Proposed decision
+
+1. The verified component that launches the backend must own platform-specific resolution of the per-user application-support directory.
+2. That launcher should pass the resolved absolute path through a dedicated backend process configuration contract, proposed as `MYAGENT_APP_STATE_ROOT`. This is a process-boundary contract, not an API parameter or Provider-controlled value.
+3. Backend configuration must fail closed for missing, empty, relative, symlinked, or non-directory roots and must not fall back to the working directory, temporary storage, or a guessed home path.
+4. Replay checkpoint provisioning must remain explicit and occur only inside an approved manifest workflow after release trust configuration is reviewed. Backend startup must not implicitly provision replay state or trigger acquisition.
+5. Stable trust-domain identity must come from reviewed release configuration, not from downloaded manifest/package data or user-controlled text.
+
+### Rationale
+
+The current repository does not establish which component owns backend process creation. Wiring a platform path into `backend/main.py` without that evidence would invent an ownership boundary and risk using an unstable or attacker-controlled path. The safe next step is to identify and implement the actual launcher handoff before connecting replay state.
+
+### Consequences
+
+- No startup or acquisition wiring is authorized by this proposal.
+- The actual process supervisor/launcher and its lifecycle must be identified before implementation.
+- Acceptance requires local backend configuration tests and focused Desktop tests covering path handoff and fail-closed behavior.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-058 — Install-Time Host Detection and Consent-Gated Runtime Acquisition
 
 **Date:** 2026-10-23  
