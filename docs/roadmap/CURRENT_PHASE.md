@@ -1,3 +1,9 @@
+## 2026-10-23 — FastAPI runtime-registry startup composition (VALIDATION PENDING)
+
+Implemented environment-driven registry construction and stored it on `app.state.native_runtime_registry`. The startup path only resolves an existing explicit executable or managed active pointer; it does not perform network activity or acquisition. Added focused bootstrap tests; local execution is still required. Next bounded slice after validation: introduce a typed service/API dependency that consumes this registry, without triggering downloads or bypassing explicit consent. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime registry pointer validation (USER-REPORTED PASS)
 
 The developer reports 18 passing tests for Native Inference Foundation + runtime updater and 68 passing tests across seven runtime/inference modules. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This validates the focused pointer-resolution tests within the reported suites, not application startup integration. Audit of `backend/main.py` found no Native Inference service composition or RuntimeRegistry configuration, so the next bounded implementation task is to identify the intended service/API integration boundary before wiring it; do not add automatic acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
