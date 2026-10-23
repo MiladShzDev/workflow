@@ -1,3 +1,9 @@
+## 2026-10-24 — Production runtime trust and consent gate (AUDIT COMPLETE; ACQUISITION BLOCKED)
+
+Audit of the trust store, durable replay state, signed manifest loader, updater, downloader and startup boundary is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. The source has trust/replay and bounded transport primitives, but no approved production public key/trust-root artifact, signed-manifest endpoint/transport contract, replay-state provisioning lifecycle, or user-facing consent UI was found. Therefore the downloader must not be wired into startup or production acquisition yet. No production key was invented, no acquisition code was enabled, and no tests were run for this documentation-only audit. Next gate: define/review those release-controlled inputs and consent identity contract, then implement the acquisition service with fail-closed tests. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime updater existing-version integrity (USER-REPORTED PASS)
 
 The developer reports **10/10** tests passing in `tests.test_runtime_update` and **61/61** passing across the downloader, updater, package, manifest-loader, manifest-signature, and manifest-trust suites. The updater now verifies that an existing version directory's regular-file contents match the verified archive before reuse/activation, with regression coverage for modified-content rejection and matching-version reuse. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is user-reported local validation, not assistant-run validation. Runtime acquisition is not wired into startup; no automatic download or production inference activation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
