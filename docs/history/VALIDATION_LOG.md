@@ -1,3 +1,11 @@
+## 2026-10-23 — Native Inference System Profile follow-up (VALIDATION PENDING)
+
+- Added standard-library system profiling for total/available physical RAM on Windows and POSIX systems, with optional free-storage measurement when a storage path is provided.
+- Hardware acceleration/device memory is left unknown rather than guessed. No native runtime or model activation was added.
+- Removed filesystem mutation from `ModelInspector` initialization: approved roots must pre-exist. GGUF inspection still recognizes only the four-byte magic and does not yet parse GGUF metadata.
+- Added regression coverage for profile fields and root non-mutation. Local tests were **NOT RUN**; source implementation is not accepted until local validation is recorded.
+---
+
 ## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
 
 - Source added: `backend/agent/inference/models.py`, `inspector.py`, `planner.py`, `runtime.py`, and package exports.
