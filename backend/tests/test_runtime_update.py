@@ -1,0 +1,115 @@
+import hashlib
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from zipfile import ZipFile
+from io import BytesIO
+
+from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
+from agent.inference.runtime_manifest_signatures import VerifiedRuntimeManifest
+from agent.inference.runtime_packages import PlatformTarget, RuntimePackageManifest
+from agent.inference.runtime_update import RuntimeUpdateCoordinator, RuntimeUpdateError
+
+
+class RuntimeUpdateCoordinatorTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "runtimes"
+        self.payload = self._zip({"bin/llama-cli": b"fake executable"})
+        self.package_digest = hashlib.sha256(self.payload).hexdigest()
+        package = {
+            "runtime_id": "llama.cpp-cli", "version": "1.2.3",
+            "os": "darwin", "architecture": "arm64", "backend": "cpu",
+            "abi": "generic", "url": "https://downloads.example.test/runtime.zip",
+            "sha256": self.package_digest, "size_bytes": len(self.payload),
+        }
+        packages = RuntimePackageManifest.from_dict(
+            {"schema_version": 1, "packages": [package]},
+            allowed_hosts={"downloads.example.test"},
+        )
+        now = datetime(2026, 10, 23, tzinfo=timezone.utc)
+        verified = VerifiedRuntimeManifest(
+            payload=b"test-only-trusted-payload", manifest={}, manifest_sequence=1,
+            payload_sha256="0" * 64, issued_at=now, expires_at=now,
+        )
+        self.trusted_manifest = TrustedRuntimePackageManifest(verified=verified, packages=packages)
+        self.coordinator = RuntimeUpdateCoordinator(
+            install_root=self.root, runtime_id="llama.cpp-cli",
+            target=PlatformTarget("darwin", "arm64"),
+            executable_relative_path="bin/llama-cli",
+        )
+
+    @staticmethod
+    def _zip(entries):
+        output = BytesIO()
+        with ZipFile(output, "w") as archive:
+            for name, value in entries.items():
+                archive.writestr(name, value)
+        return output.getvalue()
+
+    def _update(self, **overrides):
+        args = {
+            "trusted_manifest": self.trusted_manifest,
+            "consent": lambda _package: True,
+            "download": lambda _package, _limit: self.payload,
+            "health_check": lambda _executable: True,
+        }
+        args.update(overrides)
+        return self.coordinator.update(**args)
+
+    def test_declined_consent_does_not_download_or_install(self):
+        result = self._update(consent=lambda _package: False,
+                              download=lambda *_: self.fail("must not download"))
+        self.assertIsNone(result)
+        self.assertFalse(self.root.exists())
+
+    def test_digest_mismatch_is_rejected_before_extraction(self):
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_package_digest_mismatch"):
+            self._update(download=lambda _package, _limit: b"x")
+
+    def test_health_check_failure_does_not_activate_candidate(self):
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_health_check_failed"):
+            self._update(health_check=lambda _path: False)
+        self.assertFalse((self.root / "active-runtime.txt").exists())
+
+    def test_valid_candidate_is_staged_and_activated(self):
+        executable = self._update()
+        self.assertTrue(executable.is_file())
+        self.assertTrue(os_access_executable(executable))
+        active = (self.root / "active-runtime.txt").read_text().strip()
+        self.assertTrue((self.root / active / "bin" / "llama-cli").is_file())
+
+    def test_zip_path_traversal_is_rejected(self):
+        malicious = self._zip({"../escape": b"bad", "bin/llama-cli": b"executable"})
+        with self.assertRaises(RuntimeUpdateError):
+            self._update(download=lambda _package, _limit: malicious)
+        self.assertFalse((Path(self.temp.name) / "escape").exists())
+
+    def test_missing_executable_is_rejected(self):
+        payload = self._zip({"README.txt": b"not a runtime"})
+        # Rebuild trusted metadata to bind this package to the test archive digest.
+        package = self.trusted_manifest.packages.packages[0]
+        manifest = RuntimePackageManifest.from_dict({
+            "schema_version": 1, "packages": [{
+                "runtime_id": package.runtime_id, "version": "1.2.4",
+                "os": package.os_name, "architecture": package.architecture,
+                "backend": package.backend, "abi": package.abi, "url": package.url,
+                "sha256": hashlib.sha256(payload).hexdigest(), "size_bytes": len(payload),
+            }]
+        }, allowed_hosts={"downloads.example.test"})
+        self.trusted_manifest = TrustedRuntimePackageManifest(
+            verified=self.trusted_manifest.verified, packages=manifest
+        )
+        with self.assertRaises(RuntimeUpdateError):
+            self._update(download=lambda _package, _limit: payload)
+
+
+def os_access_executable(path):
+    import os
+    return os.access(path, os.X_OK)
+
+
+if __name__ == "__main__":
+    unittest.main()
