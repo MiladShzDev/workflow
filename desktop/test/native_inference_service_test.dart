@@ -42,4 +42,43 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+  test('checks runtime catalog only through explicit POST and returns verified candidates', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/runtime-catalog/check');
+      return http.Response(
+        jsonEncode({
+          'status': 'verified',
+          'manifest_sequence': 12,
+          'manifest_sha256': 'a' * 64,
+          'candidates': [
+            {'runtime_id': 'llama.cpp-cli', 'candidate_fingerprint': 'b' * 64},
+          ],
+          'download_started': false,
+          'installation_started': false,
+          'consent_required': true,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final result = await NativeInferenceService.checkRuntimeCatalog(client: client);
+    expect(result['status'], 'verified');
+    expect(result['manifest_sequence'], 12);
+    expect((result['candidates'] as List).length, 1);
+    expect(result['download_started'], isFalse);
+  });
+
+  test('reports a stable configuration error when catalog check is unavailable', () async {
+    final client = MockClient((_) async => http.Response(
+      jsonEncode({'detail': {'code': 'RUNTIME_CATALOG_NOT_CONFIGURED'}}),
+      503,
+      headers: {'content-type': 'application/json'},
+    ));
+    await expectLater(
+      NativeInferenceService.checkRuntimeCatalog(client: client),
+      throwsA(isA<Exception>()),
+    );
+  });
+
 }

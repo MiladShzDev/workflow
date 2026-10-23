@@ -32,3 +32,6 @@ From desktop/, run flutter test test/native_inference_service_test.dart test/bac
 The backend now exposes POST /api/v1/native-inference/runtime-catalog/check. It runs only when explicitly requested, requires release-owned MYAGENT_RUNTIME_ACQUISITION_CONFIG plus an already-existing MYAGENT_APP_STATE_ROOT and durable replay checkpoint, fetches the configured HTTPS manifest, verifies signature/freshness/anti-replay and package policy, then returns exact host-target candidates with a SHA-256 fingerprint bound to manifest sequence/digest and package identity. It never provisions replay state, downloads a package, or installs/activates a runtime. Missing configuration/state fails closed with stable error codes.
 
 The Flutter service now has a matching explicit POST method. The UI action and local Flutter tests remain pending. Backend endpoint regression tests cover missing configuration, missing state root, and invalid state root without making network requests. These tests have not been run by the assistant.
+
+
+The Local AI setup screen now includes an explicit Check runtime catalog action. It calls the POST endpoint only after a user click, reports verified manifest sequence and compatible-candidate count, and shows a stable backend error when release configuration/state is missing. The screen does not yet present per-candidate consent or an install action.

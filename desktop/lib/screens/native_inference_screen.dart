@@ -15,6 +15,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? status;
   String? error;
   bool loading = true;
+  bool checkingCatalog = false;
+  String? catalogMessage;
+  String? catalogError;
 
   @override
   void initState() {
@@ -40,6 +43,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         error = exception.toString();
         loading = false;
       });
+    }
+  }
+
+
+  Future<void> _checkCatalog() async {
+    setState(() {
+      checkingCatalog = true;
+      catalogError = null;
+      catalogMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.checkRuntimeCatalog();
+      if (!mounted) return;
+      final candidates = result['candidates'];
+      setState(() {
+        catalogMessage = 'Verified manifest sequence: ' +
+            (result['manifest_sequence']?.toString() ?? 'unknown') +
+            '. Compatible runtime candidates: ' +
+            (candidates is List ? candidates.length : 0).toString() +
+            '. No package was downloaded or installed.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => checkingCatalog = false);
     }
   }
 
@@ -171,6 +200,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: FilledButton.icon(
+                          key: const ValueKey<String>('native-inference-check-catalog-button'),
+                          onPressed: checkingCatalog ? null : _checkCatalog,
+                          icon: checkingCatalog
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.verified_outlined),
+                          label: Text(checkingCatalog ? 'Checking trusted catalog…' : 'Check runtime catalog'),
+                        ),
+                      ),
+                      if (catalogError != null) ...[
+                        const SizedBox(height: 8),
+                        Text(catalogError!, style: const TextStyle(color: MyAgentTokens.warning)),
+                      ],
+                      if (catalogMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(catalogMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+                      ],
                       if (!runtimeReady)
                         const ListTile(
                           contentPadding: EdgeInsets.zero,
