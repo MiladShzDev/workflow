@@ -1,3 +1,22 @@
+## 2026-10-24 — Runtime manifest and updater regression suites (USER-REPORTED PASS)
+
+- Developer-reported local command from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_runtime_manifest_fetcher \
+    tests.test_runtime_downloader \
+    tests.test_runtime_manifest_loader \
+    tests.test_runtime_manifest_signatures \
+    tests.test_runtime_manifest_trust \
+    tests.test_runtime_update \
+    tests.test_runtime_packages
+  ```
+- Result reported by developer: **69 tests PASS** (`Ran 69 tests in 0.037s`, `OK`).
+- Attribution: USER-REPORTED PASS; the assistant did not independently execute these tests.
+- Scope/security limits: the seven named unittest modules passed in the reported local run. The fetcher does not itself verify signatures or freshness/replay and is not wired into startup or production acquisition. Production trust key/endpoint, durable replay-state provisioning and candidate-bound consent remain blocking gates. No startup auto-download or production inference activation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Signed runtime manifest fetcher (USER-REPORTED PASS)
 
 - Developer-reported local command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher` — **8 tests PASS** (`Ran 8 tests in 0.001s`, `OK`).
