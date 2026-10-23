@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime registry pointer validation (USER-REPORTED PASS)
+
+The developer reports the focused native-inference/runtime-update command passed: 18 tests, and the broader seven-module runtime/inference regression command passed: 68 tests. Exact commands and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`. The three managed-pointer tests are now covered by that reported run. Application startup wiring, runtime manifest check orchestration, consent UI, and Desktop/Provider integration remain unimplemented; runtime acquisition is not automatically enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime registry pointer integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The backend RuntimeRegistry can optionally resolve an updater-managed llama.cpp executable through a bounded, relative active pointer rooted in a configured install directory. Explicit executable configuration retains precedence; malformed pointers, traversal and symlink pointers fail closed. Three focused tests were added but have not been run locally. App startup wiring, consent UI and acquisition integration remain outstanding; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
