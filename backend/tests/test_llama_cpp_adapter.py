@@ -48,7 +48,7 @@ class LlamaCppAdapterTests(unittest.TestCase):
             model.write_bytes(_gguf())
             executable = Path(temp) / "llama-cli"
             executable.write_text(
-                "#!/bin/sh\nprintf 'adapter-test-output\\n'\n",
+                "#!/bin/sh\nexec /bin/echo adapter-test-output\n",
                 encoding="utf-8",
             )
             executable.chmod(0o700)
