@@ -1851,3 +1851,8 @@ The user reran the eight focused backend unittest modules after fixing the macOS
 ## 2026-10-23 — User-reported native inference validation
 
 Six focused backend unittest modules passed in the user's local environment: `Ran 59 tests in 0.026s — OK`. See `docs/history/VALIDATION_LOG.md` for the exact command and scope. This does not validate real GGUF inference, accelerator behavior, runtime installation/activation/rollback, or Desktop/Provider E2E. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime updater filesystem-boundary hardening (VALIDATION PENDING)
+
+Security review identified and addressed two path-symlink risks in the explicit runtime staging primitive: `.staging` redirection and reuse of a symlinked existing version directory. Focused regression tests were added, but local validation is pending. No production downloader/startup wiring or runtime acquisition was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
