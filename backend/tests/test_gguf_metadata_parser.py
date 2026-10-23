@@ -1,0 +1,86 @@
+import struct
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from agent.inference import GGUFMetadataParser, GGUFParseError
+
+
+def _gguf_string(value: str) -> bytes:
+    encoded = value.encode("utf-8")
+    return struct.pack("<Q", len(encoded)) + encoded
+
+
+def _gguf_scalar(key: str, value_type: int, fmt: str, value: object) -> bytes:
+    return _gguf_string(key) + struct.pack("<I", value_type) + struct.pack(fmt, value)
+
+
+class GGUFMetadataParserTests(unittest.TestCase):
+    def _write_model(self, root: Path, metadata: bytes, *, version: int = 3, count: int = 0) -> Path:
+        path = root / "fixture.gguf"
+        header = b"GGUF" + struct.pack("<IQQ", version, count, self.metadata_count)
+        path.write_bytes(header + metadata)
+        return path
+
+    def test_reads_selected_metadata_without_reading_tensor_payload(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            entries = [
+                _gguf_scalar("general.architecture", 8, "", ""),
+            ]
+            # String values use GGUF's length-prefixed string encoding.
+            entries = [
+                _gguf_string("general.architecture") + struct.pack("<I", 8) + _gguf_string("llama"),
+                _gguf_string("general.name") + struct.pack("<I", 8) + _gguf_string("Example model"),
+                _gguf_scalar("llama.context_length", 4, "<I", 4096),
+                _gguf_scalar("llama.block_count", 4, "<I", 32),
+                _gguf_scalar("general.file_type", 4, "<I", 15),
+            ]
+            self.metadata_count = len(entries)
+            path = self._write_model(root, b"".join(entries))
+            with path.open("ab") as handle:
+                handle.write(b"tensor payload must not be parsed")
+            result = GGUFMetadataParser().parse(path)
+            self.assertEqual(result.version, 3)
+            self.assertEqual(result.architecture, "llama")
+            self.assertEqual(result.model_name, "Example model")
+            self.assertEqual(result.context_length, 4096)
+            self.assertEqual(result.block_count, 32)
+            self.assertEqual(result.file_type, 15)
+
+    def test_rejects_bad_magic_and_unsupported_version(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            bad_magic = root / "bad.gguf"
+            bad_magic.write_bytes(b"NOPE" + struct.pack("<IQQ", 3, 0, 0))
+            with self.assertRaises(GGUFParseError):
+                GGUFMetadataParser().parse(bad_magic)
+            bad_version = root / "version.gguf"
+            bad_version.write_bytes(b"GGUF" + struct.pack("<IQQ", 99, 0, 0))
+            with self.assertRaises(GGUFParseError):
+                GGUFMetadataParser().parse(bad_version)
+
+    def test_rejects_excessive_metadata_count(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "large.gguf"
+            path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 0, 4097))
+            with self.assertRaises(GGUFParseError):
+                GGUFMetadataParser().parse(path)
+
+    def test_rejects_truncated_metadata(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "truncated.gguf"
+            path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 0, 1) + b"\x05")
+            with self.assertRaises(GGUFParseError):
+                GGUFMetadataParser().parse(path)
+
+    def test_rejects_non_gguf_suffix(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.bin"
+            path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 0, 0))
+            with self.assertRaises(GGUFParseError):
+                GGUFMetadataParser().parse(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
