@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 
@@ -28,7 +28,7 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         stream_manager.__aenter__.return_value = response
         stream_manager.__aexit__.return_value = False
         client = AsyncMock()
-        client.stream.return_value = stream_manager
+        client.stream = Mock(return_value=stream_manager)
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
