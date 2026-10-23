@@ -203,7 +203,31 @@ The replay checkpoint must live under an application-private directory whose par
 The loader does not fetch a manifest or download, extract, install, activate or roll back a runtime. The replay store remains single-coordinator-per-process; multi-process writers are unsupported. Focused loader tests are authored but local execution is pending. Do not enable runtime installation from this loader until the local suite, transport/archive safeguards, explicit user consent, staging, activation and rollback are separately implemented and validated.
 
 
-### 9.1 Bounded subprocess output capture hardening (source implementation; validation pending)
+### 9.1 Bounded subprocess output capture hardening
+
+### 9.2 Opt-in real-runtime smoke test (source added; local execution pending)
+
+`backend/tests/test_llama_cpp_adapter.py::test_real_runtime_smoke` now supports a real local `llama.cpp` CLI and GGUF file without downloading or installing either. It is skipped unless all four explicit environment variables are set:
+
+- `MYAGENT_LLAMA_CPP_EXECUTABLE`: absolute path to an already installed, executable `llama-cli`.
+- `MYAGENT_GGUF_MODEL`: absolute path to an existing local GGUF model; its parent directory is the only approved model root for this test.
+- `MYAGENT_SYSTEM_TOTAL_RAM_BYTES`: developer-supplied total RAM in bytes.
+- `MYAGENT_SYSTEM_AVAILABLE_RAM_BYTES`: developer-supplied currently available RAM in bytes.
+
+The test makes one bounded generation request (16 tokens, 180-second timeout) and requires non-empty output. The resource profile values must reflect the current machine; the planner's estimate is advisory, not a guarantee of runtime fit. Do not use a model that the machine cannot safely load. No runtime/package download, install, activation, or rollback occurs.
+
+Example invocation from `backend/` (replace paths and RAM values with verified local values):
+
+```bash
+export MYAGENT_LLAMA_CPP_EXECUTABLE="/absolute/path/to/llama-cli"
+export MYAGENT_GGUF_MODEL="/absolute/path/to/model.gguf"
+export MYAGENT_SYSTEM_TOTAL_RAM_BYTES="<verified-total-bytes>"
+export MYAGENT_SYSTEM_AVAILABLE_RAM_BYTES="<verified-available-bytes>"
+python -m unittest tests.test_llama_cpp_adapter.LlamaCppAdapterTests.test_real_runtime_smoke
+```
+
+The test has been authored but has not been run in this change. Its presence is not real-runtime evidence; Native Inference remains unaccepted until the developer supplies a local PASS with the actual runtime/model configuration.
+ (source implementation; validation pending)
 
 - Standard output and standard error are drained concurrently from pipes so neither pipe can block the child while the other is being read.
 - Each stream retains at most `MAX_CAPTURE_BYTES + 1` bytes; the extra byte is sufficient to detect overflow. Remaining bytes are drained and discarded rather than written to unbounded temporary files.
