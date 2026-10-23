@@ -1856,3 +1856,8 @@ Six focused backend unittest modules passed in the user's local environment: `Ra
 ## 2026-10-24 — Runtime updater filesystem-boundary hardening (VALIDATION PENDING)
 
 Security review identified and addressed two path-symlink risks in the explicit runtime staging primitive: `.staging` redirection and reuse of a symlinked existing version directory. Focused regression tests were added, but local validation is pending. No production downloader/startup wiring or runtime acquisition was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Bounded runtime download transport (VALIDATION PENDING)
+
+Added an explicit HTTPS-only runtime package downloader that refuses redirects, uses a finite timeout, checks declared content length when available, and enforces exact bounded response size; focused tests were added. The downloader is not wired into runtime acquisition and has not been locally validated yet. Production trust-root provisioning, artifact provenance, UI consent and end-to-end installation/rollback remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
