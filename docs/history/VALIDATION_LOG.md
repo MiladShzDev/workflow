@@ -1,3 +1,9 @@
+## 2026-10-23 — Development backend launch command (USER-REPORTED; NOT A TEST RESULT)
+
+The developer confirms running the backend from `backend/` with the virtual environment active using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. The reported server startup output says Uvicorn listens on `http://127.0.0.1:8765`; this matches the Desktop health-check URL. This is evidence of the user's development launch command only, not a test run performed by the assistant. Packaged Desktop backend process ownership, application-support root injection, replay-state startup wiring, runtime acquisition and Native Inference acceptance remain unverified. No tests were run by the assistant for this documentation update.
+
+---
+
 ## 2026-10-23 — Expanded backend-launcher audit (BLOCKED; DOCUMENTATION ONLY)
 
 The repository tree was rechecked on `main`. The root contains only `.gitignore`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and `MYAGENT_PROJECT_RULES.md`; no repository-owned launch/deploy/packaging script or directory was found. The only GitHub Actions workflows are `.github/workflows/backend-ci.yml` (compile + Python unit tests) and `.github/workflows/desktop-ci.yml` (Flutter analyze + tests); neither launches or packages the app/backend. `desktop/lib/main.dart` starts the Flutter `BridgeServer` and UI, and `desktop/macos/Runner/AppDelegate.swift` contains no backend process management. `backend/main.py` defines the FastAPI app and runtime registry but does not invoke Uvicorn or supervise a process. The repository therefore does not identify the actual development or packaged-production backend launcher. No platform application-support API or path-transfer contract can safely be wired until that external/omitted launch owner is identified. No code, dependencies, environment contracts, or tests were changed/run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

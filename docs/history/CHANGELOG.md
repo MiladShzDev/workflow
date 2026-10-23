@@ -1,3 +1,7 @@
+## 2026-10-23 — Record confirmed development backend invocation (DOCUMENTATION ONLY)
+
+Recorded the developer-provided command for running FastAPI via Uvicorn from `backend/` on `127.0.0.1:8765`. Updated the launcher audit to distinguish the now-known development invocation from the still-unverified packaged Desktop backend lifecycle and environment handoff. No source/dependency changes or tests.
+
 ## 2026-10-23 — Expanded backend-launcher repository audit (DOCUMENTATION ONLY)
 
 - Rechecked the current `main` tree and relevant Desktop/Backend entrypoints.

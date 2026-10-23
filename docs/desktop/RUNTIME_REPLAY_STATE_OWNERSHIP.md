@@ -1,5 +1,15 @@
 # Runtime replay-state ownership and Desktop handoff
 
+## Development launcher confirmed; packaged launcher remains open (2026-10-23)
+
+The developer reports the local development command from `backend/` with `.venv` active:
+
+```bash
+python3 -m uvicorn main:app --host 127.0.0.1 --port 8765
+```
+
+This confirms the development invocation and matches the Desktop health-check URL. It does not identify how the packaged Desktop application launches the backend, nor which component owns environment injection in production. Keep the proposed `MYAGENT_APP_STATE_ROOT` contract unwired until the packaged launcher or deployment configuration is verified. The known development command may be used to validate an explicitly supplied environment contract later, but must not justify a guessed default path. No code changed and no tests were run for this documentation update.
+
 ## Status
 
 **Integration blocked; contract proposal only.** This document records the boundary required before durable manifest replay state can be connected to the running application. It does not authorize runtime acquisition or startup provisioning.
