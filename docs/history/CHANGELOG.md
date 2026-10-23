@@ -1,3 +1,9 @@
+## 2026-10-23 — Trusted manifest loader focused regression validation (USER-REPORTED PASS)
+
+The developer pulled `main` and ran all eight targeted unittest modules from `backend/`: runtime manifest loader, trust store, signatures, runtime packages, llama.cpp adapter, GGUF planning pipeline, GGUF metadata parser, and native inference foundation. Reported result: `Ran 60 tests in 2.022s`, `OK`. This is user-reported local evidence, not an independent execution by the assistant. The focused suite passes; real-model smoke testing, package download/install/activation/rollback, broader backend validation and Desktop/Provider E2E remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Llama adapter fixture timeout follow-up (FIX COMMITTED; RERUN REQUIRED)
 
 The developer-reported 60-test run failed again in the fake llama-cli fixture with the 5-second timeout. The test fixture was changed from a shell builtin to `exec /bin/echo adapter-test-output`, leaving production timeout and no-shell execution behavior unchanged. Commit: `97b7abd6a2098c8dfcc18102d34ad421c4fb3549`. This change has not yet been validated locally; rerun the eight-module command before claiming a pass.
