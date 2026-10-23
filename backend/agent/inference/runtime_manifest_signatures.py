@@ -72,6 +72,14 @@ def _reject_nonfinite_number(value: str) -> None:
     raise RuntimeManifestVerificationError("non_finite_json_number")
 
 
+def _freeze_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze_json(item) for item in value)
+    return value
+
+
 def _parse_utc_timestamp(value: Any, field: str) -> datetime:
     if not isinstance(value, str) or not _UTC_TIMESTAMP_PATTERN.fullmatch(value):
         raise RuntimeManifestVerificationError(f"invalid_{field}")
@@ -226,7 +234,7 @@ class RuntimeManifestSignatureVerifier:
 
         return VerifiedRuntimeManifest(
             payload=payload,
-            manifest=MappingProxyType(document),
+            manifest=_freeze_json(document),
             manifest_sequence=sequence,
             payload_sha256=digest,
             issued_at=issued_at,
