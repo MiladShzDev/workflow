@@ -47,6 +47,72 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
     }
   }
 
+  Future<void> _editSelectedProject() async {
+    final id = selectedProjectId;
+    final current = selectedProject;
+    if (id == null || current == null) return;
+    final nameController = TextEditingController(text: current.project['name']?.toString() ?? '');
+    final objectiveController = TextEditingController(text: current.project['objective']?.toString() ?? '');
+    final values = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Edit project'),
+        content: SizedBox(
+          width: 460,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: nameController, autofocus: true, maxLength: 200, decoration: const InputDecoration(labelText: 'Project name')),
+            TextField(controller: objectiveController, minLines: 2, maxLines: 5, maxLength: 10000, decoration: const InputDecoration(labelText: 'Objective')),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () {
+            if (nameController.text.trim().isEmpty || objectiveController.text.trim().isEmpty) return;
+            Navigator.pop(dialogContext, {'name': nameController.text.trim(), 'objective': objectiveController.text.trim()});
+          }, child: const Text('Save')),
+        ],
+      ),
+    );
+    nameController.dispose();
+    objectiveController.dispose();
+    if (!mounted || values == null) return;
+    try {
+      await ProjectService.updateProject(id, name: values['name']!, objective: values['objective']!);
+      await _loadProjects();
+      await _selectProject(id);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Project updated; workspace files were preserved.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not update project: $error')));
+    }
+  }
+
+  Future<void> _deleteSelectedProject() async {
+    final id = selectedProjectId;
+    if (id == null) return;
+    final name = selectedProject?.project['name']?.toString() ?? id;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete project record?'),
+        content: Text('Delete "$name" from the Projects list? This removes the saved project record only. Files and folders in MyAgentWorkspace will NOT be deleted. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete record')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ProjectService.deleteProject(id);
+      if (!mounted) return;
+      setState(() { selectedProjectId = null; selectedProject = null; detailError = null; });
+      await _loadProjects();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Project record deleted; workspace files were preserved.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete project: $error')));
+    }
+  }
+
   Future<void> _resumeBuild() async {
     final projectId = selectedProjectId;
     if (projectId == null || projectId.isEmpty || resuming) return;
@@ -89,6 +155,8 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
   @override Widget build(BuildContext context) => MyAgentBackdrop(child: Scaffold(
     backgroundColor: Colors.transparent,
     appBar: AppBar(title: const Text('Projects'), actions: [
+      IconButton(key: const ValueKey<String>('project-edit-button'), tooltip: 'Edit selected project', onPressed: selectedProject == null ? null : _editSelectedProject, icon: const Icon(Icons.edit_outlined)),
+      IconButton(key: const ValueKey<String>('project-delete-button'), tooltip: 'Delete selected project record', onPressed: selectedProjectId == null ? null : _deleteSelectedProject, icon: const Icon(Icons.delete_outline_rounded)),
       IconButton(
         key: const ValueKey<String>('project-task-history-button'),
         tooltip: 'Task history',
@@ -107,10 +175,21 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
                 ? const _EmptyProjects()
                 : Row(children: [
                     SizedBox(width: 300, child: ListView.separated(
-                      padding: const EdgeInsets.all(16), itemCount: projects.length,
+                      padding: const EdgeInsets.all(16), itemCount: projects.length + 1,
                       separatorBuilder: (context, index) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
-                        final project = projects[index]; final id = project['id']?.toString() ?? '';
+                        if (index == 0) {
+                          return const Padding(
+                            padding: EdgeInsets.only(bottom: 8),
+                            child: ListTile(
+                              key: ValueKey<String>('myagent-workspace-root'),
+                              leading: Icon(Icons.folder_open_rounded),
+                              title: Text('MyAgentWorkspace', style: TextStyle(fontWeight: FontWeight.w700)),
+                              subtitle: Text('Project records'),
+                            ),
+                          );
+                        }
+                        final project = projects[index - 1]; final id = project['id']?.toString() ?? '';
                         final name = project['name']?.toString();
                         return ListTile(
                           selected: id == selectedProjectId, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
