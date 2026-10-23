@@ -1,3 +1,12 @@
+## 2026-10-24 — Runtime trust/consent gate audit
+
+- Audited trust roots, replay-state initialization, signed-manifest loading, updater consent callback, bounded downloader, and startup wiring.
+- Production acquisition remains blocked: no approved production trust key/artifact, signed-manifest endpoint contract, replay-state provisioning lifecycle, or user-facing consent UI is established.
+- Downloader was not wired into startup; no production key was invented and no tests were run (documentation-only audit).
+- See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI startup runtime-registry composition
 
 - Added environment-driven runtime registry composition using `MYAGENT_LLAMA_CPP_EXECUTABLE` and `MYAGENT_MANAGED_RUNTIME_ROOT`.
