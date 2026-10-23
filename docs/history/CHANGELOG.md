@@ -1,3 +1,9 @@
+## 2026-10-23 — Llama adapter fixture timeout follow-up (FIX COMMITTED; RERUN REQUIRED)
+
+The developer-reported 60-test run failed again in the fake llama-cli fixture with the 5-second timeout. The test fixture was changed from a shell builtin to `exec /bin/echo adapter-test-output`, leaving production timeout and no-shell execution behavior unchanged. Commit: `97b7abd6a2098c8dfcc18102d34ad421c4fb3549`. This change has not yet been validated locally; rerun the eight-module command before claiming a pass.
+
+---
+
 ## 2026-10-23 — Trusted runtime package manifest loader (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added `TrustedRuntimePackageManifestLoader` to connect Ed25519 signature verification, release-controlled trust roots, durable replay checkpoints and existing package metadata policy.
