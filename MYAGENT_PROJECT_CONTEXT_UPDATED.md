@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime packaging audit (AUDIT COMPLETE; IMPLEMENTATION PENDING)
+
+Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` based on current desktop packaging and backend runtime source. Observed macOS runner scaffold, no checked-in Windows runner scaffold in the reviewed desktop listing, macOS-only desktop CI, no bundled llama.cpp asset declaration, and explicit-path-only runtime resolution. Proposed initial baseline target policy: macOS arm64, macOS x86_64 and Windows x86_64; none is release-ready until a pinned/provenance-reviewed runtime artifact, reproducible packaging, integrity gate and local validation exist. No tests or builds were run; runtime downloads/installation remain disabled. See the audit document for findings and the implementation sequence.
+
+---
+
 ## 2026-10-23 — Bundled baseline runtime and consent-gated updates (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 The agreed runtime lifecycle is documented in ADR-057 and the Native Inference contract: package a known-good baseline per supported distribution; detect host capabilities; check a signed manifest at startup; require explicit consent for a specific compatible update; then download, verify, stage, health-check, activate and preserve rollback. Offline use of the baseline must remain possible when update checks fail. This is target architecture, not delivered implementation; runtime downloads/installations remain disabled.
