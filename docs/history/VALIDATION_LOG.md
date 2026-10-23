@@ -1,3 +1,9 @@
+## 2026-10-23 — Exact runtime backend/ABI selection (NOT RUN)
+
+Source review confirms the runtime package target now includes backend and ABI, with `cpu`/`generic` defaults for older schema-v1 entries, exact-match selection, and explicit rejection of Metal on Windows and CUDA on macOS. Focused regression tests were authored for exact backend/ABI selection, legacy defaults, and OS/backend mismatch. **No test command was executed in this change**, so these tests are not a validation pass. Required next validation: run `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`, then the broader targeted native-inference suite; investigate any failures before acceptance. Hardware accelerator detection and package acquisition remain outside this change.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition decision (NO TESTS RUN)
 
 - User clarified that OS/hardware-specific dependencies must not be preselected and embedded in the general app installer; after installation, the app should detect the host and offer the appropriate dependency for download only with user consent.
