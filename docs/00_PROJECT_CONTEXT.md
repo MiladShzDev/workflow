@@ -1,3 +1,9 @@
+## 2026-10-23 — Host-detected runtime acquisition (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+ADR-058 supersedes the prior decision to bundle a host-specific inference runtime. The installed app must detect OS/CPU/backend capabilities, select an exact compatible runtime from trusted signed metadata, and download/install only after explicit user consent. The installer carries the bootstrap and trust/consent logic, not a presumed-universal inference binary. Safe staging, health-check, rollback and offline behavior remain mandatory. No tests were run; runtime acquisition remains unimplemented.
+
+See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-058) and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` §6.6.
+
 ## 2026-10-23 — Runtime packaging audit (IMPLEMENTATION PENDING)
 
 Repository audit is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. The current Flutter desktop tree has a macOS runner scaffold but no Windows runner scaffold in the reviewed listing; CI is macOS-only; no llama.cpp baseline is declared in Flutter assets; backend runtime resolution still expects an explicit executable path. The initial target policy is macOS arm64, macOS x86_64 and Windows x86_64, all blocked pending pinned artifact provenance, reproducible builds, package verification and local target validation. No tests were run and no runtime download/install was enabled.
