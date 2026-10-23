@@ -1,3 +1,12 @@
+## 2026-10-24 — Signed runtime manifest fetcher (NOT RUN)
+
+- Added `backend/agent/inference/runtime_manifest_fetcher.py` and `backend/tests/test_runtime_manifest_fetcher.py`.
+- Required local command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher`.
+- Result: **NOT RUN**. No test pass is claimed. After the focused suite passes, run the runtime manifest/downloader regression suites before treating the transport primitive as validated.
+- Scope/security limits: transport only; it rejects unapproved hosts, redirects, invalid content type, oversized responses, duplicate JSON keys and malformed response envelopes. It does not verify signatures or freshness/replay itself and is not wired into startup or production acquisition. Production key/endpoint and consent/replay-state integration remain blocked.
+
+---
+
 ## 2026-10-23 — Existing runtime-version content integrity check (USER-REPORTED PASS)
 
 - Developer-reported local validation from `backend/`:
