@@ -1,3 +1,11 @@
+## 2026-10-23 — NATIVE INFERENCE FOUNDATION (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+- Added typed native inference contracts, bounded GGUF header inspection, conservative advisory RAM planning, and a fail-closed runtime capability registry.
+- Added focused backend unit tests. No inference runtime dependency or model-loading behavior was introduced.
+- Validation is pending; see `docs/history/VALIDATION_LOG.md`. Native inference remains unaccepted until local tests and platform evidence are recorded.
+
+---
+
 ## 2026-10-23 — Project management and workspace location controls (VALIDATION PENDING)
 
 - Added `PUT /api/v1/project/{project_id}` for validated updates to project name/objective only.
