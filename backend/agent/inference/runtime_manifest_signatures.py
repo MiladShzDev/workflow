@@ -52,7 +52,7 @@ class VerifiedRuntimeManifest:
 _KEY_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 _BASE64URL_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
 _UTC_TIMESTAMP_PATTERN = re.compile(
-    r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$"
 )
 _REQUIRED_FIELDS = {
     "schema_version", "manifest_sequence", "issued_at", "expires_at", "packages"
