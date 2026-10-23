@@ -1,3 +1,12 @@
+## 2026-10-23 — GGUF planning pipeline (VALIDATION PENDING)
+
+- Source changes on `main`: `backend/agent/inference/gguf_planning.py`, `planner.py`, package exports, and `backend/tests/test_gguf_planning_pipeline.py`.
+- Added tests for approved-root pipeline success, path-outside-root rejection before parsing, invalid GGUF candidate rejection, and metadata/model path mismatch.
+- Planned local command from `backend/`: `python -m unittest tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Execution evidence: **NOT RUN in this session**. The developer previously reported 14 tests passing for the pre-existing parser/foundation suites; that does not validate this new pipeline or planner change.
+- Status: SOURCE IMPLEMENTED; VALIDATION PENDING. No runtime adapter or model activation is implemented.
+---
+
 ## 2026-10-23 — Native Inference System Profile follow-up (VALIDATION PENDING)
 
 - Added standard-library system profiling for total/available physical RAM on Windows and POSIX systems, with optional free-storage measurement when a storage path is provided.
