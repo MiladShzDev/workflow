@@ -1,3 +1,12 @@
+## 2026-10-23 — FastAPI startup runtime-registry composition
+
+- Added environment-driven runtime registry composition using `MYAGENT_LLAMA_CPP_EXECUTABLE` and `MYAGENT_MANAGED_RUNTIME_ROOT`.
+- FastAPI stores the registry at `app.state.native_runtime_registry`; no manifest fetch, consent prompt, download, installation, or activation is performed at startup.
+- Added bootstrap configuration tests. Local validation remains pending; see `VALIDATION_LOG.md`.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime pointer validation and startup-boundary audit
 
 - Recorded developer-reported local validation: 18 tests across Native Inference Foundation/runtime updater, and 68 tests across seven runtime/inference modules; see `VALIDATION_LOG.md` for exact commands and scope.
