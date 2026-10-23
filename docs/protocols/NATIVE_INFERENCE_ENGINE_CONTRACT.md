@@ -302,3 +302,8 @@ Validation status: pending. Do not mark this contract or Phase 25.7 accepted unt
 ### Runtime updater filesystem-boundary review (2026-10-24; validation pending)
 
 A focused security review found two path-redirection risks in the staging/reuse path. The updater now rejects a symlinked `.staging` directory, verifies its resolved location remains inside the managed install root, and rejects a symlink or non-directory at an existing version path. Regression tests were added for both cases. These changes are not yet locally validated. The updater still relies on an injected downloader and health-check callback and is not production-wired; redirect enforcement, transport deadlines/streaming bounds, production trust-root provisioning, explicit product consent UI, and end-to-end rollback validation remain acceptance blockers. Runtime acquisition and generation remain disabled; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+
+### Bounded runtime download transport (2026-10-24; validation pending)
+
+An explicit `RuntimePackageDownloader` primitive now rejects non-HTTPS URLs and redirects, forwards a finite timeout, checks `Content-Length` when supplied, and bounds the response to the exact declared package size. Tests cover truncated/oversized payloads, transport redirect/error cases, and limit mismatches. This component is not yet connected to the consent-gated updater; no network acquisition is enabled automatically. Local tests are pending. Production release trust-root provisioning, artifact provenance, Desktop consent integration, and end-to-end install/rollback evidence remain acceptance blockers.
