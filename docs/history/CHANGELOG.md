@@ -1,3 +1,14 @@
+## 2026-10-23 — Project management and workspace location controls (VALIDATION PENDING)
+
+- Added `PUT /api/v1/project/{project_id}` for validated updates to project name/objective only.
+- Added `DELETE /api/v1/project/{project_id}` with metadata-record-only semantics; workspace files are explicitly preserved.
+- Added desktop project edit/delete actions, destructive-action confirmation, and a visible `MyAgentWorkspace` root label.
+- Added a Settings directory picker that persists the default workspace location without moving existing files.
+- Added backend regression tests for editable metadata, field validation, and record deletion preserving workspace files.
+- Local Python tests, Dart formatting, Flutter analyzer, desktop tests and visual acceptance have not been run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Composer alignment and seamless orb motion (VALIDATION PENDING)
 
 - Moved the desktop composer Voice and Send/Cancel actions to the right edge, separated from the Search and Computer use controls by flexible spacing.
