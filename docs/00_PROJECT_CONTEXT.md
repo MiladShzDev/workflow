@@ -1,3 +1,8 @@
+## 2026-10-23 — llama.cpp CLI adapter (implemented in source; validation pending)
+
+Added a synchronous `LlamaCppCliAdapter` using an explicitly configured llama.cpp CLI executable, approved-root GGUF planning, advisory RAM-fit gate, shell-free process launch, timeout, bounded output capture and cancellation by process termination. Runtime registry availability means only that the executable is present and runnable; compatibility and actual generation are not yet verified. Adapter is not integrated with API/UI/Provider Router and must not be enabled for production use until local tests and real-model smoke tests pass. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-10-23 — GGUF planning pipeline (implemented in source; validation pending)
 
 A `GGUFPlanningService` now enforces approved-root inspection before parsing GGUF metadata and passing it to the advisory resource planner. Context reserve scales from a 4096-token baseline when metadata declares context length; this is a heuristic, not a KV-cache measurement. Regression tests were added but have not been run locally. No llama.cpp adapter or model activation is present. See `docs/backend/GGUF_METADATA_PARSER.md` and `docs/history/VALIDATION_LOG.md`.
