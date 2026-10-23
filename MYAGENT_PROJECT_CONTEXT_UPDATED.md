@@ -1,3 +1,7 @@
+## 2026-10-23 — Hugging Face metadata stream-size hardening (VALIDATION PENDING)
+
+The metadata review service now streams responses with a 2 MiB cap and has an oversized-content regression. This change and its updated tests are not yet locally validated; prior 23-test evidence applies to the earlier revision. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-23 — Hugging Face review tests validated; API tests added (VALIDATION PENDING)
 
 The developer reports 18/18 passing focused model-source/Ollama/Hugging Face service tests and successful `compileall` on `fa37bed49dd63c5b0e12bcf7994b45ab73d30ea8`. Added three API-level regressions for the Hugging Face review route in `backend/tests/test_native_inference_api.py`; these are not yet locally validated. No download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
