@@ -1,3 +1,12 @@
+## 2026-10-23 — Managed runtime active-pointer registry integration (NOT RUN)
+
+- Changed `backend/agent/inference/runtime.py` to optionally resolve the updater-managed runtime from an active pointer under a configured absolute install root; explicit executable configuration keeps precedence.
+- Added focused tests for valid managed-runtime resolution, path-traversal rejection, and symlink-pointer rejection in `backend/tests/test_native_inference_foundation.py`.
+- Command/result: **NOT RUN in this session**. From `backend/`, run `python -m unittest tests.test_native_inference_foundation tests.test_runtime_update`, then the seven-module runtime regression command previously used by the developer.
+- Limitation: no app startup wiring or Desktop consent UI is added here; no runtime downloads are enabled by this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host runtime target detection focused tests (USER-REPORTED PASS)
 
 The developer ran `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`: **15 tests passed in 0.012s (`OK`)**. This validates the focused runtime package/manifest-loader suites, including the newly added host-target detection tests. This does not establish real-model inference, accelerator capability detection, runtime download/installation, activation/rollback, or Desktop/Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
