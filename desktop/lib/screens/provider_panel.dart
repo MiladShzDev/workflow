@@ -5,6 +5,7 @@ import '../design_system/myagent_components.dart';
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
+import '../services/workspace_service.dart';
 import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
 import '../design_system/myagent_tokens.dart';
@@ -39,6 +40,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
   bool sending = false;
   bool loadingProviders = true;
   String? loadError;
+  String? workspacePath;
+  bool updatingWorkspace = false;
 
   @override
   void initState() {
@@ -46,6 +49,37 @@ class _ProviderPanelState extends State<ProviderPanel> {
     manager = context.read<AIWebViewManager>();
     manager.addListener(_onRuntimeChanged);
     _initializeProviderPanel();
+    _loadWorkspaceLocation();
+  }
+
+  Future<void> _loadWorkspaceLocation() async {
+    final config = await WorkspaceService.getWorkspaceConfig();
+    if (!mounted || config == null) return;
+    final path = config['default_workspace'] ?? config['workspace'] ?? config['active_workspace'];
+    setState(() => workspacePath = path?.toString());
+  }
+
+  Future<void> _chooseWorkspaceLocation() async {
+    if (updatingWorkspace) return;
+    final path = await WorkspaceService.pickFolder();
+    if (!mounted || path == null || path.trim().isEmpty) return;
+    setState(() => updatingWorkspace = true);
+    try {
+      final saved = await WorkspaceService.setDefaultWorkspace(path);
+      if (!mounted) return;
+      if (!saved) {
+        _showError('Could not save MyAgentWorkspace location.');
+        return;
+      }
+      setState(() => workspacePath = path);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Workspace location saved. Existing project files were not moved.')),
+      );
+    } catch (error) {
+      if (mounted) _showError('Could not update workspace location: $error');
+    } finally {
+      if (mounted) setState(() => updatingWorkspace = false);
+    }
   }
 
   Future<void> _initializeProviderPanel() async {
@@ -463,6 +497,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Settings'),
+        actions: [IconButton(key: const ValueKey<String>('workspace-location-button'), tooltip: 'Choose MyAgentWorkspace location', onPressed: updatingWorkspace ? null : _chooseWorkspaceLocation, icon: updatingWorkspace ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.folder_open_rounded))],
         leading: IconButton(
           key: const ValueKey<String>('provider-panel-back-button'),
           tooltip: 'Back',
