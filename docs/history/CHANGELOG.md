@@ -1,3 +1,13 @@
+## 2026-10-23 — llama.cpp CLI adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added a shell-free `LlamaCppCliAdapter` that requires an explicit executable path and reuses approved-root GGUF inspection, metadata parsing and advisory RAM planning before generation.
+- Added timeout, bounded output capture, single-active-generation enforcement and cancellation by child-process termination. The child process exit is the current resource-release/unload boundary.
+- `RuntimeRegistry` now reports executable availability only when a configured absolute path points to a runnable file; it does not claim runtime/model compatibility.
+- Added fake-executable adapter tests and updated the native-inference contract, GGUF adapter notes and validation log. No dependency installation, API/UI/provider-router integration or real-model smoke test was performed.
+- Local test command is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — GGUF planning pipeline (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added `GGUFPlanningService` to enforce approved-root inspection before metadata parsing and resource estimation.
