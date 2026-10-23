@@ -12,6 +12,16 @@
 - `desktop/lib/main.dart` starts `BridgeServer` and the Flutter UI. No backend process-launch or environment-injection boundary was found in that file.
 - `desktop/pubspec.yaml` does not currently declare a platform application-support-directory provider.
 
+## Expanded repository launch-owner audit (2026-10-23)
+
+The repository tree was rechecked on `main`. The root contains only `.gitignore`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and `MYAGENT_PROJECT_RULES.md`; no repository-owned launch/deploy/packaging script or directory was found. The only GitHub Actions workflows are `.github/workflows/backend-ci.yml` (compile + Python unit tests) and `.github/workflows/desktop-ci.yml` (Flutter analyze + tests); neither launches or packages the app/backend. `desktop/lib/main.dart` starts the Flutter `BridgeServer` and UI, and `desktop/macos/Runner/AppDelegate.swift` contains no backend process management. `backend/main.py` defines the FastAPI app and runtime registry but does not invoke Uvicorn or supervise a process. The repository therefore does not identify the actual development or packaged-production backend launcher. No platform application-support API or path-transfer contract can safely be wired until that external/omitted launch owner is identified.
+
+**Decision for this slice:** stop before code wiring. Do not infer a Flutter child-process lifecycle, accept a path through a public API, add a guessed fallback, or provision replay state at startup. The next required input is the actual development/production launch command or its owning deployment repository/configuration. Once verified, select the platform support-directory API in that owner and test the real process boundary.
+
+No code, dependencies, environment contracts, or tests were changed/run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Required handoff contract
 
 1. The component that actually launches/manages the backend must own the platform-specific choice of the per-user application-support directory. Do not derive the root from the current working directory, a temporary directory, a guessed home-directory path, or an arbitrary caller-controlled request.

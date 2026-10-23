@@ -1,3 +1,13 @@
+## 2026-10-23 — Expanded backend-launcher repository audit (DOCUMENTATION ONLY)
+
+- Rechecked the current `main` tree and relevant Desktop/Backend entrypoints.
+- No repository-owned launcher/deployment/packaging script was found; the only GitHub workflows are CI-only.
+- `desktop/lib/main.dart` starts the Flutter BridgeServer/UI; `backend/main.py` defines the FastAPI app but does not supervise or launch a server process.
+- No runtime wiring, dependency, or path-transfer contract was added because the actual backend launch owner remains unidentified.
+- No tests were run. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Document runtime replay-state ownership boundary
 
 - Added `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md` and proposed ADR-059 for the explicit app-state-root handoff.
