@@ -2903,3 +2903,10 @@ Added an opt-in backend test that runs one bounded generation against an explici
 
 - User-reported local run from `backend/`: the eight-module unittest regression suite completed with **62 tests in 2.716s — OK** after correcting the shell fixture's escaped newlines.
 - Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; this focused pass does not establish real-model inference, runtime package installation/rollback, or Desktop/Provider E2E. Native runtime and Phase 25.7 remain open.
+
+
+## 2026-10-23 — Record six-module native inference/runtime validation
+
+- Recorded user-reported local validation from `backend/`: six focused unittest modules completed with **59 tests in 0.026s — OK**.
+- Evidence is explicitly attributed to the user; this was not independently run by the assistant.
+- The result does not validate real GGUF generation, hardware acceleration, runtime acquisition/activation/rollback, or Desktop/Provider E2E. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
