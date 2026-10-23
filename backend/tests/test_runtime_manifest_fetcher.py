@@ -164,6 +164,17 @@ class RuntimeManifestFetcherTests(unittest.TestCase):
         )
         self.assertEqual(config.trust_store.trust_domain, "native-runtime-production")
 
+    def test_release_acquisition_config_binds_fetcher_to_configured_endpoint_and_hosts(self):
+        config = RuntimeAcquisitionConfig.from_mapping(self._acquisition_config())
+        endpoint = config.manifest_endpoint
+        response = _Response(_body(b'{"schema_version":1}'), url=endpoint)
+        opener = _Opener(response)
+        fetched = config.fetch_manifest(opener_factory=lambda *_args: opener)
+        self.assertEqual(fetched.payload, b'{"schema_version":1}')
+        self.assertEqual(opener.request.full_url, endpoint)
+        self.assertEqual(opener.timeout, 10.0)
+        self.assertTrue(response.closed)
+
     def test_release_acquisition_config_rejects_schema_and_host_errors(self):
         base = self._acquisition_config()
         with self.assertRaisesRegex(RuntimeAcquisitionConfigError, "schema"):
