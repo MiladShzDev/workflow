@@ -2789,3 +2789,11 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - Deliberately did not add downloads, installation, automatic updates, or activation: an artifact digest is not publisher authentication. Signed-manifest verification and key-rotation policy must be established before installation is permitted.
 - Added `backend/tests/test_runtime_packages.py`; local test execution is pending. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
 
+
+
+## 2026-10-23 — Signed runtime manifest trust contract (DESIGN ONLY)
+
+- Defined detached Ed25519 signatures over exact UTF-8 manifest payload bytes, release-controlled trust roots, freshness/replay protection, constrained key rotation/revocation, redirect validation, bounded download/extraction, staged versioned installation, and preservation of the last known-good runtime.
+- Added ADR-055 to record the trust boundary and rationale. No verifier, downloader, installer, consent UI, or rollback implementation was added.
+- Recorded the user-reported focused result of 28 backend tests in the Validation Log, explicitly attributed to the user; the assistant did not execute them.
+- Local validation of this documentation-only change was not run. Runtime security implementation remains not started; automatic download/install/activation remains disabled.
