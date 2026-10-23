@@ -1,3 +1,9 @@
+## 2026-10-23 — Trusted Runtime Manifest Contract (design only)
+
+Defined ADR-055 and a normative detached-signature contract for future runtime package trust: Ed25519 over exact payload bytes, release-controlled trust roots, freshness/replay checks, constrained key rotation, redirect and archive safety, staged installation, explicit consent, and last-known-good preservation. This is a documentation decision only; signature verification, download, installation, activation, and rollback are not implemented. The focused 28-test result is recorded as USER-REPORTED PASS, not independently executed in this session. Native Inference and Phase 25.7 remain open/not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — llama.cpp CLI adapter (implemented in source; validation pending)
 
 Added a synchronous `LlamaCppCliAdapter` using an explicitly configured llama.cpp CLI executable, approved-root GGUF planning, advisory RAM-fit gate, shell-free process launch, timeout, bounded output capture and cancellation by process termination. Runtime registry availability means only that the executable is present and runnable; compatibility and actual generation are not yet verified. Adapter is not integrated with API/UI/Provider Router and must not be enabled for production use until local tests and real-model smoke tests pass. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
