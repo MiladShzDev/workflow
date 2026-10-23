@@ -59,3 +59,10 @@ This matrix is a target policy, not a claim that the listed artifacts have been 
 - `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` — runtime update lifecycle.
 - `backend/agent/inference/runtime_packages.py` — current OS/architecture package metadata contract.
 - `backend/agent/inference/runtime.py` — current explicit executable resolution.
+
+
+## Implementation delta (2026-10-23)
+
+Added `backend/agent/inference/runtime_update.py` and `backend/tests/test_runtime_update.py` directly on `main`. The new explicit coordinator covers exact target selection from an accepted manifest, consent-before-download, exact byte count and SHA-256 checks, bounded ZIP extraction with path/symlink/encryption rejection, staged executable health check, and atomic active-pointer replacement while retaining previous version directories. The downloader and health check are injected; no startup network activity is enabled.
+
+This is **not end-to-end completion**: no app/UI integration, automatic startup check, generic dependency updater, production downloader, actual runtime artifact/provenance, production trust-root, target capability probe, runtime-registry integration, or explicit rollback UI exists yet. The added tests are authored but not executed locally. Therefore release readiness remains blocked and no runtime artifact is approved.
