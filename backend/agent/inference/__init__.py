@@ -13,6 +13,12 @@ from agent.inference.models import (
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_manifest_signatures import (
+    ManifestReplayState,
+    RuntimeManifestSignatureVerifier,
+    RuntimeManifestVerificationError,
+    VerifiedRuntimeManifest,
+)
 from agent.inference.runtime_packages import (
     PlatformCapabilityDetector,
     PlatformTarget,
@@ -37,6 +43,10 @@ __all__ = [
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
+    "ManifestReplayState",
+    "RuntimeManifestSignatureVerifier",
+    "RuntimeManifestVerificationError",
+    "VerifiedRuntimeManifest",
     "RuntimeManifestError",
     "RuntimePackage",
     "RuntimePackageManifest",
