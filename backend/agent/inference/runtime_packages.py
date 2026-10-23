@@ -32,6 +32,73 @@ class PlatformTarget:
 
 
 @dataclass(frozen=True, slots=True)
+class CapabilityEvidence:
+    """One locally observed capability; UNKNOWN never means available."""
+
+    name: str
+    status: str
+    source: str
+    detail: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError("capability name must be non-empty")
+        if self.name != self.name.strip() or self.name.lower() != self.name:
+            raise ValueError("capability name must be normalized lowercase")
+        if self.status not in {"available", "unavailable", "unknown"}:
+            raise ValueError("capability status must be available, unavailable, or unknown")
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ValueError("capability evidence source must be non-empty")
+        if self.detail is not None and not isinstance(self.detail, str):
+            raise ValueError("capability detail must be a string or None")
+
+
+@dataclass(frozen=True, slots=True)
+class HostCapabilityProfile:
+    """Evidence-bearing host profile; it does not infer accelerator support."""
+
+    target: PlatformTarget
+    capabilities: tuple[CapabilityEvidence, ...] = ()
+    os_version: str | None = None
+    total_ram_bytes: int | None = None
+    available_ram_bytes: int | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.target, PlatformTarget):
+            raise ValueError("target must be a PlatformTarget")
+        if self.os_version is not None and (
+            not isinstance(self.os_version, str) or not self.os_version.strip()
+        ):
+            raise ValueError("os_version must be a non-empty string or None")
+        names: set[str] = set()
+        for evidence in self.capabilities:
+            if not isinstance(evidence, CapabilityEvidence):
+                raise ValueError("capabilities must contain CapabilityEvidence values")
+            if evidence.name in names:
+                raise ValueError("duplicate capability evidence is ambiguous")
+            names.add(evidence.name)
+        for field_name in ("total_ram_bytes", "available_ram_bytes"):
+            value = getattr(self, field_name)
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, int) or value < 0
+            ):
+                raise ValueError(f"{field_name} must be a non-negative integer or None")
+        if (
+            self.total_ram_bytes is not None
+            and self.available_ram_bytes is not None
+            and self.available_ram_bytes > self.total_ram_bytes
+        ):
+            raise ValueError("available RAM cannot exceed total RAM")
+
+    def capability_status(self, name: str) -> str:
+        """Return explicit evidence state; absent observations remain unknown."""
+        for evidence in self.capabilities:
+            if evidence.name == name:
+                return evidence.status
+        return "unknown"
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimePackage:
     runtime_id: str
     version: str
