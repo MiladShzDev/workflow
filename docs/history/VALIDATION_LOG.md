@@ -3849,3 +3849,14 @@ Added immutable consent request/decision values for the runtime updater. The req
 ## 2026-10-24 — Post-consent manifest revalidation guard (VALIDATION PENDING)
 
 Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest refresh before download. It fails closed when refresh fails, the candidate disappears, review metadata is incomplete, or the candidate fingerprint differs from the consented request. Added regression tests for a changed manifest and failed refresh. Also corrected the updater's explicit consent-contract imports. The assistant did not run local tests, type checks, or lint; no PASS is claimed. The refresh callback is not yet wired to a release-configured fetcher/loader in an application endpoint, and Flutter remains review-only. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Hugging Face metadata review validation (USER-REPORTED PASS; 18 TESTS)
+
+- Developer-reported local commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_model_source_contract tests.test_ollama_discovery tests.test_hugging_face_review -v
+  python -m compileall -q agent/inference api tests
+  ```
+- Result: **18 tests passed** (`Ran 18 tests in 0.012s — OK`); compileall completed without reported errors.
+- Attribution: executed locally by the developer; the assistant did not independently run these commands.
+- Scope covers model-source validation, loopback Ollama discovery, and mocked Hugging Face metadata review. API-level Hugging Face route tests are being added separately and are not covered by this result. No download, model load, generation, or Provider routing is validated or enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
