@@ -1,0 +1,42 @@
+# Native Hugging Face metadata review — Batch 2
+
+## Scope
+
+The read-only review service resolves metadata for one explicit Hugging Face repository, immutable 40-character commit SHA, and simple filename. It contacts the fixed HTTPS Hugging Face metadata API with a bounded timeout and no inherited proxy configuration. It confirms that the response identifies the requested revision and that the selected file exists exactly once in the revision's file listing.
+
+The service returns the file's LFS SHA-256 only when the metadata provides a syntactically valid digest, and returns a license identifier only when the model card provides a supported string value. Missing digest or license metadata leaves `review_metadata_complete` false. Source and provenance links are derived from the validated repository ID and pinned commit SHA.
+
+## Safety boundaries
+
+- `GET /api/v1/native-inference/hugging-face/review` is metadata review only.
+- The endpoint never downloads artifact bytes, installs a runtime, loads a model, or enables generation.
+- A complete metadata flag is not an authenticity verdict, license/legal approval, malware scan, or proof that the artifact is safe.
+- User-supplied repositories remain `user_supplied`; they are not promoted to `curated`.
+- If Hugging Face does not expose an LFS SHA-256 for the chosen file, no digest is inferred. A later acquisition stage must independently hash downloaded bytes and compare them against trusted expected metadata before activation.
+- Any later download/activation path must require explicit candidate-bound consent and remain disabled until trust, storage, lifecycle, rollback, and Provider integration gates are satisfied.
+
+## API
+
+Query parameters:
+
+- `repo_id`: owner/repository
+- `revision`: immutable 40-character commit SHA
+- `filename`: one explicit filename at the repository root
+
+Example shape (use a real pinned revision and filename when calling):
+`GET /api/v1/native-inference/hugging-face/review?repo_id=owner%2Frepo&revision=<40-char-sha>&filename=model.gguf`
+
+## Local validation
+
+Run from `backend/`:
+
+```bash
+python -m unittest \
+  tests.test_model_source_contract \
+  tests.test_ollama_discovery \
+  tests.test_hugging_face_review -v
+
+python -m compileall -q agent/inference api tests
+```
+
+The Hugging Face tests mock HTTP and do not require internet access or a model download. This new batch is pending developer-local validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
