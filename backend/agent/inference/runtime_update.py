@@ -1,0 +1,172 @@
+"""Consent-gated staging for trusted native runtime packages.
+
+This is an explicit lifecycle primitive, not a startup downloader. The caller must
+supply metadata accepted by TrustedRuntimePackageManifestLoader and a health check.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import stat
+import tempfile
+from typing import Callable
+from zipfile import BadZipFile, ZipFile
+
+from agent.inference.runtime_packages import PlatformTarget, RuntimePackage
+from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
+
+
+class RuntimeUpdateError(RuntimeError):
+    """A runtime update was rejected or could not complete safely."""
+
+
+class RuntimeUpdateCoordinator:
+    """Stage and verify one exact candidate, health-check it, then atomically activate."""
+
+    def __init__(
+        self, *, install_root: str | Path, runtime_id: str, target: PlatformTarget,
+        executable_relative_path: str, max_archive_entries: int = 20_000,
+        max_unpacked_bytes: int = 4 * 1024**3,
+    ) -> None:
+        self.install_root = Path(install_root).expanduser().resolve()
+        if not runtime_id or len(runtime_id) > 128:
+            raise ValueError("invalid_runtime_id")
+        relative = PurePosixPath(executable_relative_path)
+        if (relative.is_absolute() or not relative.parts
+                or any(p in ("", ".", "..") for p in relative.parts)
+                or "\\" in executable_relative_path):
+            raise ValueError("invalid_executable_relative_path")
+        if max_archive_entries < 1 or max_unpacked_bytes < 1:
+            raise ValueError("invalid_archive_limits")
+        self.runtime_id, self.target, self.executable_relative_path = runtime_id, target, relative
+        self.max_archive_entries, self.max_unpacked_bytes = max_archive_entries, max_unpacked_bytes
+
+    def update(
+        self, *, trusted_manifest: TrustedRuntimePackageManifest,
+        consent: Callable[[RuntimePackage], bool],
+        download: Callable[[RuntimePackage, int], bytes],
+        health_check: Callable[[Path], bool],
+    ) -> Path | None:
+        """Return activated executable; return None if no candidate or consent declined."""
+        if not isinstance(trusted_manifest, TrustedRuntimePackageManifest):
+            raise RuntimeUpdateError("trusted_manifest_required")
+        package = trusted_manifest.packages.select(self.runtime_id, self.target)
+        if package is None or consent(package) is not True:
+            return None
+        try:
+            archive_bytes = download(package, package.size_bytes)
+        except Exception as exc:
+            raise RuntimeUpdateError("runtime_download_failed") from exc
+        if not isinstance(archive_bytes, bytes) or len(archive_bytes) != package.size_bytes:
+            raise RuntimeUpdateError("runtime_package_size_mismatch")
+        if hashlib.sha256(archive_bytes).hexdigest() != package.sha256:
+            raise RuntimeUpdateError("runtime_package_digest_mismatch")
+
+        self.install_root.mkdir(parents=True, exist_ok=True)
+        version_dir = self.install_root / self._version_dir(package)
+        if version_dir.exists():
+            executable = self._validate_executable(version_dir)
+            if not self._healthy(health_check, executable):
+                raise RuntimeUpdateError("existing_version_health_check_failed")
+            self._activate(version_dir)
+            return executable
+
+        staging_root = self.install_root / ".staging"
+        staging_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix="runtime-", dir=staging_root))
+        try:
+            self._extract(archive_bytes, staging)
+            executable = self._validate_executable(staging)
+            if not self._healthy(health_check, executable):
+                raise RuntimeUpdateError("runtime_health_check_failed")
+            os.replace(staging, version_dir)
+            self._activate(version_dir)
+            return self._validate_executable(version_dir)
+        except RuntimeUpdateError:
+            raise
+        except (OSError, BadZipFile, ValueError) as exc:
+            raise RuntimeUpdateError("runtime_package_rejected") from exc
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging, ignore_errors=True)
+
+    @staticmethod
+    def _version_dir(package: RuntimePackage) -> str:
+        identity = "\0".join((package.runtime_id, package.version, package.os_name,
+            package.architecture, package.backend, package.abi, package.sha256)).encode()
+        version = "".join(c if c.isalnum() or c in "._-" else "_" for c in package.version)
+        return f"{package.runtime_id}-{version}-{hashlib.sha256(identity).hexdigest()[:16]}"
+
+    def _extract(self, payload: bytes, destination: Path) -> None:
+        total = 0
+        with tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024) as spool:
+            spool.write(payload)
+            spool.seek(0)
+            with ZipFile(spool) as archive:
+                entries = archive.infolist()
+                if not entries or len(entries) > self.max_archive_entries:
+                    raise RuntimeUpdateError("runtime_archive_entry_limit")
+                for item in entries:
+                    name, path = item.filename, PurePosixPath(item.filename)
+                    if (not name or path.is_absolute() or any(p in ("", ".", "..") for p in path.parts)
+                            or "\\" in name or "\0" in name):
+                        raise RuntimeUpdateError("runtime_archive_path_rejected")
+                    mode = item.external_attr >> 16
+                    if stat.S_ISLNK(mode):
+                        raise RuntimeUpdateError("runtime_archive_symlink_rejected")
+                    if item.flag_bits & 1:
+                        raise RuntimeUpdateError("runtime_archive_encrypted")
+                    total += item.file_size
+                    if total > self.max_unpacked_bytes:
+                        raise RuntimeUpdateError("runtime_archive_size_limit")
+                    target = destination.joinpath(*path.parts)
+                    if not target.parent.resolve().is_relative_to(destination.resolve()):
+                        raise RuntimeUpdateError("runtime_archive_path_rejected")
+                    if item.is_dir():
+                        target.mkdir(parents=True, exist_ok=True)
+                        continue
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(item) as src, target.open("xb") as dst:
+                        shutil.copyfileobj(src, dst, length=1024 * 1024)
+                    if target.stat().st_size != item.file_size:
+                        raise RuntimeUpdateError("runtime_archive_entry_size_mismatch")
+
+    def _validate_executable(self, root: Path) -> Path:
+        try:
+            resolved_root = root.resolve(strict=True)
+            executable = root.joinpath(*self.executable_relative_path.parts).resolve(strict=True)
+            if not executable.is_relative_to(resolved_root) or not executable.is_file():
+                raise RuntimeUpdateError("runtime_executable_invalid")
+            if os.name != "nt":
+                executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
+                if not os.access(executable, os.X_OK):
+                    raise RuntimeUpdateError("runtime_executable_not_executable")
+            return executable
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeUpdateError("runtime_executable_invalid") from exc
+
+    @staticmethod
+    def _healthy(check: Callable[[Path], bool], executable: Path) -> bool:
+        try:
+            return check(executable) is True
+        except Exception:
+            return False
+
+    def _activate(self, version_dir: Path) -> None:
+        """Atomically replace active pointer; keep every prior version for rollback."""
+        temp: Path | None = None
+        try:
+            relative = version_dir.relative_to(self.install_root)
+            fd, raw = tempfile.mkstemp(prefix=".active-", dir=self.install_root)
+            temp = Path(raw)
+            with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+                stream.write(relative.as_posix() + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp, self.install_root / "active-runtime.txt")
+        except (OSError, ValueError) as exc:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
+            raise RuntimeUpdateError("runtime_activation_failed") from exc
