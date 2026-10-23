@@ -1,3 +1,23 @@
+## 2026-10-23 — Runtime trust store and durable replay state (VALIDATION PENDING)
+
+- Scope: release-controlled trust-store parsing and durable anti-replay checkpoint for signed runtime manifests.
+- Source: `backend/agent/inference/runtime_manifest_trust.py`; tests: `backend/tests/test_runtime_manifest_trust.py`.
+- New regression cases cover trusted/revoked keys, invalid trust-store records, explicit state initialization, durable sequence advancement, replay and same-sequence substitution, corrupt/wrong-domain/symlink state, and ensuring invalid signatures do not advance the checkpoint.
+- Command to run from `backend/`: `python -m unittest tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Result: **NOT RUN for this batch**. Do not infer a pass from the earlier user-provided run of 41 tests; those tests preceded this new implementation.
+- Security limitation: one replay coordinator instance per process is required; multi-process writers are unsupported. No downloader, installer, activation or rollback exists. Status: VALIDATION PENDING; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — User-reported Native Inference regression suite (PASS)
+
+- Command run by the developer from `backend/`: `python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Evidence supplied in conversation: `Ran 41 tests in 4.760s`; result `OK`.
+- Attribution: USER-REPORTED PASS. This validates the six listed suites at the revision used for that local run, not the trust/replay implementation committed afterward and not the complete Native Inference milestone.
+- Phase 25.7 and Native Inference remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — GGUF planning pipeline (VALIDATION PENDING)
 
 - Source changes on `main`: `backend/agent/inference/gguf_planning.py`, `planner.py`, package exports, and `backend/tests/test_gguf_planning_pipeline.py`.
