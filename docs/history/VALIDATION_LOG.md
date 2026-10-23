@@ -1,9 +1,11 @@
-## 2026-10-23 — Managed runtime active-pointer registry integration (NOT RUN)
+## 2026-10-23 — Managed runtime active-pointer registry integration (USER-REPORTED PASS)
 
 - Changed `backend/agent/inference/runtime.py` to optionally resolve the updater-managed runtime from an active pointer under a configured absolute install root; explicit executable configuration keeps precedence.
 - Added focused tests for valid managed-runtime resolution, path-traversal rejection, and symlink-pointer rejection in `backend/tests/test_native_inference_foundation.py`.
-- Command/result: **NOT RUN in this session**. From `backend/`, run `python -m unittest tests.test_native_inference_foundation tests.test_runtime_update`, then the seven-module runtime regression command previously used by the developer.
-- Limitation: no app startup wiring or Desktop consent UI is added here; no runtime downloads are enabled by this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Developer-reported local validation from `backend/`:
+  - `python -m unittest tests.test_native_inference_foundation tests.test_runtime_update` — **18 tests PASS** (`Ran 18 tests in 0.008s`, `OK`).
+  - `python -m unittest tests.test_native_inference_foundation tests.test_intelligence_runtime_contracts tests.test_runtime_packages tests.test_runtime_manifest_loader tests.test_runtime_manifest_signatures tests.test_runtime_manifest_trust tests.test_runtime_update` — **68 tests PASS** (`Ran 68 tests in 0.036s`, `OK`).
+- Scope limit: this validates the named test modules only. No app startup wiring or Desktop consent UI is added here; real runtime downloads are not enabled by this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
