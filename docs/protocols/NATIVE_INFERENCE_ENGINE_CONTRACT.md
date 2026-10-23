@@ -1,6 +1,6 @@
 # Native Inference Engine Contract
 
-**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — focused output-capture hardening added; local validation pending; adapter not accepted.  
+**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — bounded output capture passed the user-reported eight-module regression (62 tests); opt-in real-runtime smoke harness added but not run; adapter not accepted.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
