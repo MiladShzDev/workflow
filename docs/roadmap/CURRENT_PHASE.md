@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime downloader refused-redirect response cleanup (USER-REPORTED PASS)
+
+The developer reports **8/8** tests passing in `tests.test_runtime_downloader` and **59/59** passing across downloader, updater, runtime packages, manifest loader, manifest signatures, and manifest trust modules. The focused regression confirms that the response body for a refused HTTP 302 redirect is closed; the combined rerun did not show the earlier ResourceWarning. Details and exact command: `docs/history/VALIDATION_LOG.md`. This is user-reported unit-test evidence, not assistant-run validation. No runtime download/startup acquisition path was enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Typed Native Inference registry dependency (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Added `api.native_inference_dependencies.get_native_runtime_registry` and focused tests for configured, missing, and invalid application state. This makes the startup-composed registry injectable into future routes, but does not add an inference endpoint or Provider Router integration. The new tests have not been run locally; use `python -m unittest tests.test_native_inference_dependencies tests.test_runtime_bootstrap tests.test_native_inference_foundation tests.test_runtime_update` from `backend/`. No runtime download or installation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
