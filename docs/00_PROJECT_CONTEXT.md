@@ -1,3 +1,7 @@
+## 2026-10-23 — Runtime packaging audit (IMPLEMENTATION PENDING)
+
+Repository audit is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. The current Flutter desktop tree has a macOS runner scaffold but no Windows runner scaffold in the reviewed listing; CI is macOS-only; no llama.cpp baseline is declared in Flutter assets; backend runtime resolution still expects an explicit executable path. The initial target policy is macOS arm64, macOS x86_64 and Windows x86_64, all blocked pending pinned artifact provenance, reproducible builds, package verification and local target validation. No tests were run and no runtime download/install was enabled.
+
 ## 2026-10-23 — Bundled baseline runtime and consent-gated updates (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 ADR-057 and the Native Inference contract now define the required lifecycle: ship a known-good baseline runtime with each supported distribution; detect OS/CPU/accelerator capabilities; check a signed manifest at startup; ask explicit consent for the exact compatible candidate; then download, verify, stage, health-check, activate and preserve rollback. Network/update failure must not disable an installed known-good runtime. This is a documented target architecture only: package bundling verification, startup orchestration, downloader, extractor, consent UI, activation and rollback are not yet implemented or accepted. Runtime downloads remain disabled.
