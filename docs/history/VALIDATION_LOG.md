@@ -3435,3 +3435,13 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Execution evidence: **NOT RUN**. This session used repository connector edits and had no reachable local checkout; a network clone attempt failed because `github.com` could not be resolved. No tests are claimed as passing by the assistant.
 - Limitations: no durable replay-state store, shipped trust-root store/rotation, package-manifest integration, download/extract/install, user consent, activation, or rollback. Runtime download and installation remain disabled.
 - Status: SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+
+## 2026-10-23 — bounded output capture regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST REQUIRED)
+
+- User ran the eight-module regression command from `backend/` after `git pull --ff-only`.
+- Reported result: **61 tests passed; 1 failed; 62 tests ran in 2.931s**.
+- Failure: `test_rejects_output_larger_than_capture_limit` failed before exercising capture limits because the generated shell fixture contained literal backslash-n sequences, causing macOS to report `OSError: [Errno 8] Exec format error`.
+- Fix committed in `backend/tests/test_llama_cpp_adapter.py` (commit `584c6110f0c9550234522bd493a1758ec23bb84c`): normalize the two newly introduced fixture strings to use actual shell-script line breaks.
+- This is a fixture correction only; no test pass is claimed yet. Retest the eight-module command on macOS and report the full result.
+- Status: FIX COMMITTED; VALIDATION PENDING.
