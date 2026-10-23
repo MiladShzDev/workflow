@@ -1,3 +1,9 @@
+## 2026-10-23 — Pinned dependency baseline and consent-gated startup updates (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+The app should ship a known-good, pinned set of general/bootstrap dependencies so initial startup does not depend on the network. Each launch may check for approved updates, but checking is read-only: no download/install/activation occurs without explicit user approval for the exact candidate. OS/CPU/ABI/accelerator-specific packages are selected only after host detection and trusted-manifest matching. Unknown/ambiguous compatibility, offline checks, declined updates or failed installation must preserve the active known-good version. This is architecture guidance only; update orchestration and safe installation are not implemented or accepted. See ADR-058 and Native Inference contract §6.6.
+
+---
+
 ## 2026-10-23 — Host-detected runtime acquisition (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
 
 ADR-058 now supersedes ADR-057's requirement to bundle a host-specific inference runtime. The installed app must detect OS, CPU architecture and evidence-backed backend capabilities, then select a compatible package from the trusted signed manifest. Download and installation require explicit consent for the exact candidate. The general installer contains bootstrap/trust/consent logic, not a presumed-universal inference executable. Secure staging, health-check, last-known-good preservation, offline behavior and rollback remain required. This batch changed documentation only; no tests/builds ran and the acquisition flow is not implemented.
