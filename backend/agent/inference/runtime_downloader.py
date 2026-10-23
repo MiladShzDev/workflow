@@ -53,6 +53,8 @@ class RuntimePackageDownloader:
             response = opener.open(request, timeout=self.timeout_seconds)
         except HTTPError as exc:
             # HTTPError also represents redirects because the redirect handler refuses them.
+            # It owns the response body; close it explicitly on this failure path.
+            exc.close()
             raise RuntimeDownloadError("runtime_download_http_rejected") from exc
         except (URLError, TimeoutError, OSError, ValueError) as exc:
             raise RuntimeDownloadError("runtime_download_transport_failed") from exc
