@@ -1,3 +1,9 @@
+## 2026-10-23 — Typed Native Inference registry dependency (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added `api.native_inference_dependencies.get_native_runtime_registry` and focused tests for configured, missing, and invalid application state. This makes the startup-composed registry injectable into future routes, but does not add an inference endpoint or Provider Router integration. The new tests have not been run locally; use `python -m unittest tests.test_native_inference_dependencies tests.test_runtime_bootstrap tests.test_native_inference_foundation tests.test_runtime_update` from `backend/`. No runtime download or installation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI runtime-registry startup composition (VALIDATION PENDING)
 
 Implemented environment-driven registry construction and stored it on `app.state.native_runtime_registry`. The startup path only resolves an existing explicit executable or managed active pointer; it does not perform network activity or acquisition. Added focused bootstrap tests; local execution is still required. Next bounded slice after validation: introduce a typed service/API dependency that consumes this registry, without triggering downloads or bypassing explicit consent. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
