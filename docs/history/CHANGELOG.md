@@ -1,3 +1,14 @@
+
+## 2026-10-24 — Signed runtime license/provenance metadata
+
+- Extended runtime package metadata parsing with optional license identifier, upstream source URL, provenance URL and source revision fields.
+- Added HTTPS URL validation for review metadata and incorporated metadata into the candidate fingerprint returned by the signed catalog API.
+- Local AI candidate cards now show the metadata or identify missing fields; candidates missing any required review field are not marked review-ready.
+- Added backend package and Flutter service tests. Tests/analyzer/build were not run by the assistant; see `docs/history/VALIDATION_LOG.md`.
+- No consent, download, installation or activation was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Record confirmed development backend invocation (DOCUMENTATION ONLY)
 
 Recorded the developer-provided command for running FastAPI via Uvicorn from `backend/` on `127.0.0.1:8765`. Updated the launcher audit to distinguish the now-known development invocation from the still-unverified packaged Desktop backend lifecycle and environment handoff. No source/dependency changes or tests.

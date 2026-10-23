@@ -16,6 +16,28 @@ class RuntimeManifestError(ValueError):
     """A runtime package manifest is malformed or violates policy."""
 
 
+def _optional_https_metadata_url(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise RuntimeManifestError(f"{field} must be a non-empty HTTPS URL")
+    try:
+        parsed = urlparse(value)
+        port = parsed.port
+    except ValueError as exc:
+        raise RuntimeManifestError(f"{field} must be a non-empty HTTPS URL") from exc
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+        or port not in (None, 443)
+    ):
+        raise RuntimeManifestError(f"{field} must be a non-empty HTTPS URL")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class PlatformTarget:
     os_name: str
@@ -58,10 +80,19 @@ class RuntimePackage:
     minimum_app_version: str | None = None
     backend: str = "cpu"
     abi: str = "generic"
+    license_id: str | None = None
+    source_url: str | None = None
+    provenance_url: str | None = None
+    source_revision: str | None = None
 
     @property
     def target(self) -> PlatformTarget:
         return PlatformTarget(self.os_name, self.architecture, self.backend, self.abi)
+
+    @property
+    def has_review_metadata(self) -> bool:
+        """Whether signed manifest metadata has enough fields for human review."""
+        return all((self.license_id, self.source_url, self.provenance_url, self.source_revision))
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,6 +158,15 @@ class RuntimePackageManifest:
             minimum = item.get("minimum_app_version")
             if minimum is not None and (not isinstance(minimum, str) or not minimum.strip()):
                 raise RuntimeManifestError("minimum_app_version must be a non-empty string")
+            license_id = item.get("license_id")
+            source_revision = item.get("source_revision")
+            for field, value in (("license_id", license_id), ("source_revision", source_revision)):
+                if value is not None and (
+                    not isinstance(value, str) or not value.strip() or value != value.strip() or len(value) > 256
+                ):
+                    raise RuntimeManifestError(f"{field} must be a trimmed non-empty string")
+            source_url = _optional_https_metadata_url(item.get("source_url"), "source_url")
+            provenance_url = _optional_https_metadata_url(item.get("provenance_url"), "provenance_url")
             packages.append(RuntimePackage(
                 runtime_id=runtime_id.strip(),
                 version=version.strip(),
@@ -138,6 +178,10 @@ class RuntimePackageManifest:
                 minimum_app_version=minimum.strip() if isinstance(minimum, str) else None,
                 backend=target.backend,
                 abi=target.abi,
+                license_id=license_id,
+                source_url=source_url,
+                provenance_url=provenance_url,
+                source_revision=source_revision,
             ))
         return cls(schema_version=1, packages=tuple(packages))
 

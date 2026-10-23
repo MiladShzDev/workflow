@@ -1,3 +1,14 @@
+
+## 2026-10-24 — Runtime license/provenance metadata contract (NOT LOCALLY VALIDATED)
+
+- Added optional signed-manifest fields `license_id`, `source_url`, `provenance_url`, and `source_revision` to runtime package parsing.
+- Added URL safety validation and candidate fingerprint inclusion; the API reports whether all review metadata fields are present, and Flutter displays them/missing-field status.
+- Added focused backend package tests and Flutter catalog-response tests.
+- **No local test, Flutter analyzer, or build command was executed by the assistant.** These tests are authored source, not PASS evidence. Run the focused package tests in the backend environment and `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Development backend launch command (USER-REPORTED; NOT A TEST RESULT)
 
 The developer confirms running the backend from `backend/` with the virtual environment active using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. The reported server startup output says Uvicorn listens on `http://127.0.0.1:8765`; this matches the Desktop health-check URL. This is evidence of the user's development launch command only, not a test run performed by the assistant. Packaged Desktop backend process ownership, application-support root injection, replay-state startup wiring, runtime acquisition and Native Inference acceptance remain unverified. No tests were run by the assistant for this documentation update.

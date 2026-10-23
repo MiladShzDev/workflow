@@ -17,6 +17,10 @@ The Settings route exposes the native-inference status contract so developers ca
 - When the signed catalog is verified, displays manifest sequence/digest and each compatible runtime candidate's runtime ID, version, target, declared size, minimum app version, package SHA-256, and candidate fingerprint. Long digests are selectable for copying.
 - The candidate list is review-only. There is no approval, download, install, or activation action in this build.
 
+
+- Runtime package metadata now supports signed `license_id`, `source_url`, `provenance_url`, and `source_revision` fields. When present, the backend validates metadata URL safety and includes these fields in the candidate fingerprint.
+- Candidate cards show license and provenance data. Missing metadata is shown explicitly and marks the candidate as not ready for human approval review; no approval action is exposed.
+
 ## Security and current boundary
 
 The backend catalog check requires release-owned `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, an already-existing `MYAGENT_APP_STATE_ROOT`, and a provisioned replay checkpoint. It verifies signature/freshness/anti-replay and package policy, and fails closed when configuration or state is unavailable. It does not provision replay state, download a package, or install/activate a runtime.

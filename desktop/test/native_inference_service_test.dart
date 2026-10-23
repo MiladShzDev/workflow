@@ -100,6 +100,73 @@ void main() {
     );
   });
 
+  test('preserves signed license and provenance review metadata', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'status': 'verified',
+            'manifest_sequence': 13,
+            'manifest_sha256': 'a' * 64,
+            'candidates': [
+              {
+                'runtime_id': 'llama.cpp-cli',
+                'version': '1.0.1',
+                'os': 'darwin',
+                'architecture': 'arm64',
+                'backend': 'cpu',
+                'abi': 'generic',
+                'url': 'https://runtime.example.invalid/package.zip',
+                'size_bytes': 2048,
+                'sha256': 'c' * 64,
+                'candidate_fingerprint': 'b' * 64,
+                'license_id': 'MIT',
+                'source_url': 'https://github.com/example/runtime',
+                'provenance_url': 'https://github.com/example/runtime/attestations/123',
+                'source_revision': '0123456789abcdef',
+                'review_metadata_complete': true,
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    final result = await NativeInferenceService.checkRuntimeCatalog(client: client);
+    final candidate = (result['candidates'] as List).single as Map;
+    expect(candidate['license_id'], 'MIT');
+    expect(candidate['provenance_url'], 'https://github.com/example/runtime/attestations/123');
+    expect(candidate['review_metadata_complete'], isTrue);
+  });
+
+  test('rejects unsafe provenance URLs in a verified catalog response', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'status': 'verified',
+            'manifest_sequence': 13,
+            'manifest_sha256': 'a' * 64,
+            'candidates': [
+              {
+                'runtime_id': 'llama.cpp-cli',
+                'version': '1.0.1',
+                'os': 'darwin',
+                'architecture': 'arm64',
+                'backend': 'cpu',
+                'abi': 'generic',
+                'url': 'https://runtime.example.invalid/package.zip',
+                'size_bytes': 2048,
+                'sha256': 'c' * 64,
+                'candidate_fingerprint': 'b' * 64,
+                'provenance_url': 'http://untrusted.example.invalid/build',
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    await expectLater(
+      NativeInferenceService.checkRuntimeCatalog(client: client),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('reports a stable configuration error when catalog check is unavailable', () async {
     final client = MockClient((_) async => http.Response(
       jsonEncode({'detail': {'code': 'RUNTIME_CATALOG_NOT_CONFIGURED'}}),

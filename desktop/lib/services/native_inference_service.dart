@@ -65,8 +65,35 @@ class NativeInferenceService {
             !_sha256Pattern.hasMatch(candidate['sha256'] as String) ||
             !_sha256Pattern.hasMatch(candidate['candidate_fingerprint'] as String) ||
             candidate['size_bytes'] is! int ||
-            (candidate['size_bytes'] as int) < 1) {
+            (candidate['size_bytes'] as int) < 1 ||
+            (candidate['review_metadata_complete'] != null &&
+                candidate['review_metadata_complete'] is! bool)) {
           throw const FormatException('Runtime catalog candidate is missing required identity fields.');
+        }
+        for (final key in [
+          'license_id',
+          'source_url',
+          'provenance_url',
+          'source_revision',
+        ]) {
+          final value = candidate[key];
+          if (value != null && (value is! String || value.trim().isEmpty)) {
+            throw FormatException('Runtime catalog candidate has invalid $key metadata.');
+          }
+        }
+        for (final key in ['source_url', 'provenance_url']) {
+          final value = candidate[key];
+          if (value is String) {
+            final uri = Uri.tryParse(value);
+            if (uri == null ||
+                uri.scheme != 'https' ||
+                uri.host.isEmpty ||
+                uri.userInfo.isNotEmpty ||
+                uri.hasFragment ||
+                (uri.hasPort && uri.port != 443)) {
+              throw FormatException('Runtime catalog candidate has an unsafe $key URL.');
+            }
+          }
         }
       }
       return decoded;

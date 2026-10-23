@@ -1,3 +1,12 @@
+
+## 2026-10-24 — Signed runtime review metadata contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The signed runtime package schema now accepts optional `license_id`, `source_url`, `provenance_url`, and `source_revision` fields. Source/provenance URLs must be HTTPS, contain no user-info or fragment, and use the default HTTPS port. These values are parsed from the already signature-verified payload and included in the backend's canonical candidate identity/fingerprint. The API flags `review_metadata_complete` only when all four fields are present. Legacy signed manifests remain parseable for discovery but their candidates are not ready for human approval review. Flutter displays the metadata or explicitly reports missing values.
+
+This does not establish that a provided license or provenance claim is substantively correct; it only ensures those claims are present in signed release metadata and safely represented. Candidate-bound consent, trusted release configuration, replay-state ownership, downloader/updater orchestration and local validation remain outstanding. No tests were run by the assistant. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
 
 After duplicate-definition cleanup, the developer reports 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passing. This is local unit-test evidence only; it does not establish Desktop integration or production acquisition approval. Application-specific state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

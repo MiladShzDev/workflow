@@ -118,6 +118,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final fingerprint = candidate['candidate_fingerprint'] is String
         ? candidate['candidate_fingerprint'] as String
         : 'Unavailable';
+    final licenseId = candidate['license_id'] is String
+        ? candidate['license_id'] as String
+        : 'Not provided by signed manifest';
+    final sourceUrl = candidate['source_url'] is String
+        ? candidate['source_url'] as String
+        : 'Not provided by signed manifest';
+    final provenanceUrl = candidate['provenance_url'] is String
+        ? candidate['provenance_url'] as String
+        : 'Not provided by signed manifest';
+    final sourceRevision = candidate['source_revision'] is String
+        ? candidate['source_revision'] as String
+        : 'Not provided by signed manifest';
+    final reviewMetadataComplete = candidate['review_metadata_complete'] == true;
 
     return Card(
       key: ValueKey<String>('native-inference-candidate-$index'),
@@ -135,10 +148,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 '${candidate['minimum_app_version'] ?? 'Not specified'}'),
             _statusRow('SHA-256', digest),
             _statusRow('Candidate fingerprint', fingerprint),
+            const Divider(height: 24),
+            _statusRow('License identifier', licenseId),
+            _statusRow('Upstream source', sourceUrl),
+            _statusRow('Build provenance', provenanceUrl),
+            _statusRow('Source revision', sourceRevision),
             const SizedBox(height: 8),
-            const Text(
-              'Review only — approval, download and installation are not available in this build.',
-              style: TextStyle(color: MyAgentTokens.textSecondary),
+            Text(
+              reviewMetadataComplete
+                  ? 'Signed review metadata is present. Approval, download and installation remain disabled pending the candidate-bound consent and safe activation lifecycle.'
+                  : 'Cannot approve this candidate: the signed manifest does not include all required license/provenance fields. Approval, download and installation remain disabled.',
+              style: TextStyle(
+                color: reviewMetadataComplete
+                    ? MyAgentTokens.textSecondary
+                    : MyAgentTokens.warning,
+              ),
             ),
           ],
         ),

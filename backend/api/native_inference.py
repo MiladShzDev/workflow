@@ -113,6 +113,11 @@ async def check_runtime_catalog():
             "size_bytes": package.size_bytes,
             "sha256": package.sha256,
             "minimum_app_version": package.minimum_app_version,
+            "license_id": package.license_id,
+            "source_url": package.source_url,
+            "provenance_url": package.provenance_url,
+            "source_revision": package.source_revision,
+            "review_metadata_complete": package.has_review_metadata,
         }
         canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
         candidates.append({**identity, "candidate_fingerprint": hashlib.sha256(canonical).hexdigest()})

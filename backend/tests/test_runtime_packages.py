@@ -139,6 +139,41 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
             "llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "generic")
         ))
 
+    def test_signed_review_metadata_is_parsed_and_required_for_review_readiness(self):
+        manifest = RuntimePackageManifest.from_dict(
+            self._manifest(
+                license_id="MIT",
+                source_url="https://github.com/example/runtime",
+                provenance_url="https://github.com/example/runtime/attestations/123",
+                source_revision="0123456789abcdef",
+            ),
+            allowed_hosts={"downloads.example.test"},
+        )
+        package = manifest.packages[0]
+        self.assertTrue(package.has_review_metadata)
+        self.assertEqual(package.license_id, "MIT")
+        self.assertEqual(package.source_revision, "0123456789abcdef")
+
+    def test_legacy_signed_package_is_not_review_ready(self):
+        manifest = RuntimePackageManifest.from_dict(
+            self._manifest(), allowed_hosts={"downloads.example.test"}
+        )
+        self.assertFalse(manifest.packages[0].has_review_metadata)
+
+    def test_rejects_unsafe_review_metadata_urls(self):
+        for field, value in (
+            ("source_url", "http://github.com/example/runtime"),
+            ("source_url", "https://user@github.com/example/runtime"),
+            ("provenance_url", "https://github.com/example/runtime#fragment"),
+            ("provenance_url", "https://github.com:8443/example/runtime"),
+        ):
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(RuntimeManifestError):
+                    RuntimePackageManifest.from_dict(
+                        self._manifest(**{field: value}),
+                        allowed_hosts={"downloads.example.test"},
+                    )
+
     def test_rejects_platform_backend_mismatch(self):
         for os_name, backend in (("windows", "metal"), ("darwin", "cuda")):
             with self.subTest(os_name=os_name, backend=backend):
