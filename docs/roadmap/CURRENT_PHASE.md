@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition gate review (69 TESTS USER-REPORTED PASS; PRODUCTION ACQUISITION BLOCKED)
+
+The developer reports 69/69 passing across the runtime manifest fetcher, downloader, loader, signatures, trust, updater and package suites; see `docs/history/VALIDATION_LOG.md`. Source review confirms that trust-store parsing and durable replay storage primitives exist, but no approved production trust-root artifact, release endpoint contract, application-owned replay-state provisioning lifecycle, or candidate-bound desktop consent UI has been established. The updater's consent callback is only a backend seam. Next: define the release-owned trust/endpoint configuration and replay-state lifecycle, then implement candidate-identity-bound consent UI/integration and fail-closed tests. Do not enable startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Signed-manifest fetch transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Added a standalone bounded HTTPS transport for detached-signed runtime manifest responses, with host allowlisting, redirect rejection, timeout and response-size limits, strict JSON parsing, duplicate-key rejection, and exact payload-byte decoding. Eight focused tests were added but not run locally. This transport is not wired into startup and does not establish trust. Next: run the focused tests locally, then review the production trust-root artifact, endpoint/host allowlist, replay-state provisioning and candidate-bound consent UI before implementing any acquisition orchestration. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
