@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime trust store and durable replay state (source implemented; validation pending)
+
+Added release-controlled Ed25519 trust-store parsing and a durable, trust-domain-scoped manifest replay checkpoint. Revoked keys are excluded from verifier construction; trust updates must arrive through a reviewed application release. Replay state is explicitly initialized, strictly validated, and advanced only after successful signature/freshness/replay verification using atomic file replacement. The new trust/replay tests have not yet been run locally. The user reported 41 passing tests for the previous six-suite batch; that result does not validate this new batch. Multi-process replay writers are unsupported; runtime downloads/installations remain disabled. Native Inference and Phase 25.7 remain open/not accepted. See ADR-056, the native inference contract, and the Validation Log.
+
+---
+
 ## 2026-10-23 — Ed25519 runtime manifest verifier (source implemented; local validation pending)
 
 Added `backend/agent/inference/runtime_manifest_signatures.py` for side-effect-free Ed25519 verification over exact signed payload bytes, strict envelope/schema checks, duplicate-key rejection, UTC freshness checks, bounded payloads, and validation against caller-owned anti-replay state. Added focused tests and pinned `cryptography==50.0.2`. This is source implementation only: tests have not been run in this session, and durable trust/replay state, key rotation, package-manifest integration, downloading, extraction, installation, user consent, activation, and rollback remain unimplemented. Runtime download/install remains disabled; Native Inference and Phase 25.7 remain open/not accepted. See the native inference contract and Validation Log.
