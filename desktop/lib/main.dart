@@ -492,6 +492,7 @@ class AgentHome extends StatelessWidget {
                                           onPressed: onCancel,
                                           style: OutlinedButton.styleFrom(
                                             shape: const CircleBorder(),
+                                            side: BorderSide.none,
                                             padding: EdgeInsets.zero,
                                             minimumSize: circle,
                                             fixedSize: circle,
@@ -521,6 +522,7 @@ class AgentHome extends StatelessWidget {
                                     onPressed: null,
                                     style: OutlinedButton.styleFrom(
                                       shape: const CircleBorder(),
+                                      side: BorderSide.none,
                                       padding: EdgeInsets.zero,
                                       minimumSize: circle,
                                       fixedSize: circle,
