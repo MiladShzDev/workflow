@@ -28,7 +28,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(router)
 
-        response = TestClient(app).get("/api/v1/native-inference/status")
+        response = TestClient(app, raise_server_exceptions=False).get("/api/v1/native-inference/status")
 
         self.assertEqual(response.status_code, 500)
 
