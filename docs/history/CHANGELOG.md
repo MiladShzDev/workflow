@@ -1,3 +1,11 @@
+## 2026-10-24 — Bind runtime manifest transport to validated config (VALIDATION PENDING)
+
+- Added config-owned `create_fetcher()` and `fetch_manifest()` methods, ensuring the transport uses the validated endpoint and allowlist instead of requiring callers to pass them separately.
+- Added a focused test for configured endpoint binding.
+- This incremental change has not yet been run locally; the earlier 73-test pass predates it. Startup acquisition remains disabled.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation verified by developer
 
 - Recorded developer-reported 12/12 focused tests and 73/73 combined runtime regression tests in `docs/history/VALIDATION_LOG.md`.
