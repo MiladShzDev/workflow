@@ -1,3 +1,14 @@
+## 2026-10-23 — Trusted manifest loader suite (BLOCKED BY LLAMA ADAPTER FIXTURE; RERUN REQUIRED)
+
+- Developer ran the eight targeted unittest modules after adding `TrustedRuntimePackageManifestLoader`: `Ran 60 tests in 5.061s`, with one error in `test_runs_approved_model_without_shell_and_returns_stdout`.
+- The failure again came from the fake `llama-cli` process timing out at the test's 5-second limit. The current GitHub fixture already used `#!/bin/sh` and builtin `printf`, so the earlier shell-fixture adjustment did not resolve the reported timeout on the developer's machine.
+- Revised narrow test-only fix: the fixture now runs `exec /bin/echo adapter-test-output`, replacing the shell process directly. Production adapter timeout behavior, `shell=False`, and the 5-second test timeout remain unchanged.
+- Fix commit: `97b7abd6a2098c8dfcc18102d34ad421c4fb3549`.
+- The new loader tests are authored but the full command is **still not passing** until rerun on the developer's checkout. No test result is claimed for this fix yet.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Trusted runtime package manifest loader (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
 
 - Added `TrustedRuntimePackageManifestLoader` to connect release-controlled trust roots and durable replay protection to `RuntimePackageManifest` validation.
