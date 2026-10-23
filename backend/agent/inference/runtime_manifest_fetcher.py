@@ -225,7 +225,7 @@ class RuntimeAcquisitionConfig:
                     or len(label) > 63
                     or label.startswith("-")
                     or label.endswith("-")
-                    or not all(char.isalnum() or char == "-" for char in label)
+                    or not all(char in "abcdefghijklmnopqrstuvwxyz0123456789" or char == "-" for char in label)
                     for label in host.split(".")
                 )
             ):
