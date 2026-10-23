@@ -3576,3 +3576,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Added fail-closed checks and regression tests in `backend/tests/test_runtime_update.py` for both conditions.
 - Required local command from `backend/`: `python -m unittest tests.test_runtime_update`.
 - Result: **NOT RUN by the assistant; validation pending**. Do not treat the source change as validated until the developer runs the command and reports the result. Runtime acquisition remains unwired/disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Bounded HTTPS runtime downloader (SOURCE/TESTS ADDED; VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_downloader.py`: HTTPS-only explicit package downloader, redirects refused, configurable finite timeout, Content-Length checked when provided, bounded response reads, and exact expected size enforcement.
+- Added `backend/tests/test_runtime_downloader.py` for normal response, truncation/oversize, length mismatch, final URL changes, refused redirect, insecure URL, and declared limit mismatch.
+- Required local command from `backend/`: `python -m unittest tests.test_runtime_downloader tests.test_runtime_update tests.test_runtime_packages tests.test_runtime_manifest_loader tests.test_runtime_manifest_signatures tests.test_runtime_manifest_trust`.
+- Result: **NOT RUN by the assistant; validation pending**. Downloader is a primitive only and is not wired into acquisition, startup, UI consent, or activation. Production trust-root provisioning and artifact provenance remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
