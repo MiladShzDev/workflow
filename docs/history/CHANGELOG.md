@@ -1,7 +1,7 @@
-## 2026-10-24 — Bounded signed runtime manifest transport (VALIDATION PENDING)
+## 2026-10-24 — Bounded signed runtime manifest transport (USER-REPORTED TEST PASS)
 
-- Added an isolated HTTPS manifest fetcher with an explicit host allowlist, redirect rejection, timeout and response-size limits, strict JSON schema, duplicate-key rejection, and exact payload-byte decoding.
-- Added eight focused unit tests. They have not been run locally; see `docs/history/VALIDATION_LOG.md`.
+- Developer-reported local validation: `python -m unittest tests.test_runtime_manifest_fetcher` — **8/8 tests passed** (`Ran 8 tests in 0.001s`, `OK`).
+- This is user-reported validation, not independently executed by the assistant; exact evidence is in `docs/history/VALIDATION_LOG.md`.
 - The fetcher is not wired into startup or production acquisition. No production endpoint/key was invented; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
