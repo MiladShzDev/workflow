@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from agent.inference.runtime_packages import (
     PlatformCapabilityDetector,
@@ -154,3 +155,21 @@ class RuntimeTargetDimensionsTests(unittest.TestCase):
                         },
                         allowed_hosts={"downloads.example.test"},
                     )
+
+
+class HostTargetDetectionTests(unittest.TestCase):
+    def test_detect_host_normalizes_supported_host_and_defaults_to_cpu(self):
+        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Darwin"), patch(
+            "agent.inference.runtime_packages.host_platform.machine", return_value="arm64"
+        ):
+            self.assertEqual(
+                PlatformCapabilityDetector.detect_host(),
+                PlatformTarget("darwin", "arm64", "cpu", "generic"),
+            )
+
+    def test_detect_host_fails_closed_for_unsupported_host(self):
+        with patch("agent.inference.runtime_packages.host_platform.system", return_value="Linux"), patch(
+            "agent.inference.runtime_packages.host_platform.machine", return_value="x86_64"
+        ):
+            with self.assertRaises(ValueError):
+                PlatformCapabilityDetector.detect_host()
