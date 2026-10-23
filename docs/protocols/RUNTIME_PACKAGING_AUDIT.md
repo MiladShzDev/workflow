@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK PENDING)
+
+The developer reports 19/19 tests in `tests.test_runtime_manifest_trust` and 78/78 across the seven-module runtime regression suite. These were run before duplicate-definition cleanup in the owner module, so rerun the same commands against the cleaned revision. The lifecycle owner remains disconnected from startup. Application-specific state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (VALIDATION PENDING)
 
 Added an explicit lifecycle owner for the durable replay checkpoint. It uses a fixed path beneath the supplied application state root, provisions a private directory only on an explicit call, rejects unsafe directory conditions, and never silently initializes state while opening it. Four focused tests were added but have not been run. This is not wired into startup. Application-specific state-root composition, release trust/endpoint approval, and candidate-bound Desktop consent remain open.
