@@ -1,0 +1,77 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from agent.inference import ModelFormat, ModelInspector, ResourcePlanner, RuntimeRegistry, SystemProfile
+
+
+class NativeInferenceFoundationTests(unittest.TestCase):
+    def test_recognizes_gguf_without_loading_it(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            model = root / "sample.gguf"
+            model.write_bytes(b"GGUF" + b"\\x00" * 16)
+            result = ModelInspector([root]).inspect_model(model)
+            self.assertEqual(result.format, ModelFormat.GGUF)
+            self.assertTrue(result.runnable_candidate)
+            resolution = RuntimeRegistry().resolve_runtime(result, "darwin")
+            self.assertFalse(resolution.supported)
+            self.assertEqual(resolution.reason_code, "RUNTIME_NOT_INSTALLED")
+
+    def test_rejects_path_outside_approved_root(self):
+        with TemporaryDirectory() as temp:
+            base = Path(temp)
+            approved = base / "approved"
+            approved.mkdir()
+            outside = base / "outside.gguf"
+            outside.write_bytes(b"GGUF" + b"\\x00")
+            result = ModelInspector([approved]).inspect_model(outside)
+            self.assertEqual(result.reason_code, "PATH_OUTSIDE_APPROVED_ROOT")
+            self.assertFalse(result.runnable_candidate)
+
+    def test_rejects_symlink_model(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            real = root / "real.gguf"
+            real.write_bytes(b"GGUF" + b"\\x00")
+            link = root / "link.gguf"
+            try:
+                link.symlink_to(real)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are not available in this environment")
+            result = ModelInspector([root]).inspect_model(link)
+            self.assertEqual(result.reason_code, "SYMLINK_REJECTED")
+
+    def test_resource_planner_reserves_headroom_and_fails_closed(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            model_path = root / "sample.gguf"
+            model_path.write_bytes(b"GGUF" + b"\\x00" * 16)
+            inspected = ModelInspector([root]).inspect_model(model_path)
+            profile = SystemProfile("darwin", "arm64", 8 * 1024**3, 3 * 1024**3)
+            estimate = ResourcePlanner().estimate_resources(inspected, profile)
+            self.assertTrue(estimate.is_advisory)
+            self.assertGreater(estimate.required_ram_bytes, estimate.model_bytes)
+            self.assertFalse(estimate.fits_available_ram)
+
+    def test_unknown_formats_never_resolve_to_runtime(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            model_path = root / "sample.bin"
+            model_path.write_bytes(b"data")
+            inspected = ModelInspector([root]).inspect_model(model_path)
+            result = RuntimeRegistry().resolve_runtime(inspected, "windows")
+            self.assertFalse(result.supported)
+            self.assertEqual(result.reason_code, "UNSUPPORTED_MODEL_FORMAT")
+
+    def test_rejects_invalid_resource_profiles(self):
+        with self.assertRaises(ValueError):
+            SystemProfile("darwin", "arm64", 4, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()
