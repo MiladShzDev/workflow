@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
+
+After duplicate-definition cleanup, the developer reports 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passing. This is local unit-test evidence only; it does not establish Desktop integration or production acquisition approval. Application-specific state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK PENDING)
 
 The developer reports 19/19 tests in `tests.test_runtime_manifest_trust` and 78/78 across the seven-module runtime regression suite. These were run before duplicate-definition cleanup in the owner module, so rerun the same commands against the cleaned revision. The lifecycle owner remains disconnected from startup. Application-specific state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
