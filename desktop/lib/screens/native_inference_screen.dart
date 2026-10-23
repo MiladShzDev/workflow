@@ -18,6 +18,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool checkingCatalog = false;
   String? catalogMessage;
   String? catalogError;
+  int? manifestSequence;
+  String? manifestSha256;
+  List<Map<String, dynamic>> catalogCandidates = const [];
 
   @override
   void initState() {
@@ -46,23 +49,35 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-
   Future<void> _checkCatalog() async {
     setState(() {
       checkingCatalog = true;
       catalogError = null;
       catalogMessage = null;
+      catalogCandidates = const [];
+      manifestSequence = null;
+      manifestSha256 = null;
     });
     try {
       final result = await NativeInferenceService.checkRuntimeCatalog();
       if (!mounted) return;
-      final candidates = result['candidates'];
+      final rawCandidates = result['candidates'];
+      final parsedCandidates = rawCandidates is List
+          ? rawCandidates
+              .whereType<Map>()
+              .map((candidate) => Map<String, dynamic>.from(candidate))
+              .toList(growable: false)
+          : const <Map<String, dynamic>>[];
       setState(() {
-        catalogMessage = 'Verified manifest sequence: ' +
-            (result['manifest_sequence']?.toString() ?? 'unknown') +
-            '. Compatible runtime candidates: ' +
-            (candidates is List ? candidates.length : 0).toString() +
-            '. No package was downloaded or installed.';
+        manifestSequence = result['manifest_sequence'] is int
+            ? result['manifest_sequence'] as int
+            : null;
+        manifestSha256 = result['manifest_sha256'] is String
+            ? result['manifest_sha256'] as String
+            : null;
+        catalogCandidates = parsedCandidates;
+        catalogMessage = 'Signed catalog verified. Compatible candidates: '
+            '${parsedCandidates.length}. Review details below; no package was downloaded or installed.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -84,6 +99,53 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return '${value.toStringAsFixed(unit == 0 ? 0 : 1)} ${units[unit]}';
   }
 
+  Widget _candidateCard(Map<String, dynamic> candidate, int index) {
+    final runtimeId = candidate['runtime_id'] is String
+        ? candidate['runtime_id'] as String
+        : 'Unknown runtime';
+    final version = candidate['version'] is String
+        ? candidate['version'] as String
+        : 'Unknown version';
+    final target = [
+      candidate['os'],
+      candidate['architecture'],
+      candidate['backend'],
+      candidate['abi'],
+    ].whereType<String>().where((value) => value.isNotEmpty).join(' · ');
+    final digest = candidate['sha256'] is String
+        ? candidate['sha256'] as String
+        : 'Unavailable';
+    final fingerprint = candidate['candidate_fingerprint'] is String
+        ? candidate['candidate_fingerprint'] as String
+        : 'Unavailable';
+
+    return Card(
+      key: ValueKey<String>('native-inference-candidate-$index'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('$runtimeId · $version',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            _statusRow('Target', target.isEmpty ? 'Unknown' : target),
+            _statusRow('Package size', _humanBytes(candidate['size_bytes'])),
+            _statusRow('Minimum app version',
+                '${candidate['minimum_app_version'] ?? 'Not specified'}'),
+            _statusRow('SHA-256', digest),
+            _statusRow('Candidate fingerprint', fingerprint),
+            const SizedBox(height: 8),
+            const Text(
+              'Review only — approval, download and installation are not available in this build.',
+              style: TextStyle(color: MyAgentTokens.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _statusRow(String label, String value, {Color? color}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
@@ -96,7 +158,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             const SizedBox(width: 16),
             Expanded(
               flex: 3,
-              child: Text(value, style: TextStyle(color: color ?? MyAgentTokens.textPrimary)),
+              child: SelectableText(value,
+                  style: TextStyle(color: color ?? MyAgentTokens.textPrimary)),
             ),
           ],
         ),
@@ -191,12 +254,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ]),
                     _section('Setup status', [
                       const Text(
-                        'The status check is read-only. MyAgent does not download or install a runtime or model during startup.',
+                        'Startup remains read-only: MyAgent does not fetch a catalog, download a runtime, or install anything automatically.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'Automatic setup is not available yet because a trusted, signed runtime release catalog and its production trust root have not been configured. Model catalog/download and activation are also not connected to this screen. These controls stay disabled rather than selecting an unverified binary or model.',
+                        'A verified catalog is only a discovery step. Candidate approval and installation remain disabled until license/provenance review, explicit fingerprint-bound consent, and the runtime staging/health-check/rollback flow are connected.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 14),
@@ -218,6 +281,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       if (catalogMessage != null) ...[
                         const SizedBox(height: 8),
                         Text(catalogMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+                        if (manifestSequence != null)
+                          _statusRow('Manifest sequence', '$manifestSequence'),
+                        if (manifestSha256 != null)
+                          _statusRow('Manifest SHA-256', manifestSha256!),
+                        if (catalogCandidates.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: Text('No compatible runtime candidates were returned.',
+                                style: TextStyle(color: MyAgentTokens.textSecondary)),
+                          )
+                        else
+                          ...catalogCandidates.asMap().entries.map(
+                                (entry) => _candidateCard(entry.value, entry.key),
+                              ),
                       ],
                       if (!runtimeReady)
                         const ListTile(

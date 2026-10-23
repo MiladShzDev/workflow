@@ -100,3 +100,10 @@ The reviewed Desktop entrypoint starts Flutter UI/BridgeServer but does not own 
 ## Batch I — Local AI readiness screen (source implemented; validation pending)
 
 The Settings route now surfaces the existing read-only native-inference status endpoint, including runtime resolution, system facts, and the explicit generation/acquisition flags. The Dart service validates the response shape and reports transport/HTTP errors; focused tests cover valid, failed, and malformed responses. This is observability only, not runtime/model provisioning. No download/install controls are exposed until the production trust root, signed runtime release catalog, consent binding, model catalog, and activation/rollback workflow are implemented. Flutter tests and analysis have not been run by the assistant. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
+
+## Batch D — Candidate review surface (source implemented; validation pending)
+
+The Local AI setup screen now renders the candidate identity returned by the explicit signed-catalog check: runtime ID/version, OS/architecture/backend/ABI, package size, minimum app version, package SHA-256 and candidate fingerprint. The Flutter service rejects malformed catalog sequence/digest and incomplete candidate identity before the UI displays it. This is a review surface only; it does not imply consent and exposes no download/install action.
+
+**Remaining before candidate-bound consent:** runtime package schema must include reviewed license/provenance metadata; the backend must accept explicit consent only after re-fetching and re-verifying the manifest and matching the exact current candidate fingerprint; then consent must be consumed by a configured downloader/updater lifecycle with health-check and rollback. Do not persist a free-standing consent token that can outlive or drift from candidate identity. No tests/analyzer/build were run by the assistant for this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

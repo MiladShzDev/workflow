@@ -42,6 +42,7 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+
   test('checks runtime catalog only through explicit POST and returns verified candidates', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
@@ -52,7 +53,18 @@ void main() {
           'manifest_sequence': 12,
           'manifest_sha256': 'a' * 64,
           'candidates': [
-            {'runtime_id': 'llama.cpp-cli', 'candidate_fingerprint': 'b' * 64},
+            {
+              'runtime_id': 'llama.cpp-cli',
+              'version': '1.0.0',
+              'os': 'darwin',
+              'architecture': 'arm64',
+              'backend': 'metal',
+              'abi': 'generic',
+              'url': 'https://runtime.example.invalid/package.zip',
+              'size_bytes': 1024,
+              'sha256': 'c' * 64,
+              'candidate_fingerprint': 'b' * 64,
+            },
           ],
           'download_started': false,
           'installation_started': false,
@@ -69,6 +81,25 @@ void main() {
     expect(result['download_started'], isFalse);
   });
 
+  test('rejects a verified catalog with incomplete candidate identity', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'status': 'verified',
+            'manifest_sequence': 12,
+            'manifest_sha256': 'a' * 64,
+            'candidates': [
+              {'runtime_id': 'llama.cpp-cli', 'candidate_fingerprint': 'b' * 64},
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    await expectLater(
+      NativeInferenceService.checkRuntimeCatalog(client: client),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('reports a stable configuration error when catalog check is unavailable', () async {
     final client = MockClient((_) async => http.Response(
       jsonEncode({'detail': {'code': 'RUNTIME_CATALOG_NOT_CONFIGURED'}}),
@@ -80,5 +111,4 @@ void main() {
       throwsA(isA<Exception>()),
     );
   });
-
 }
