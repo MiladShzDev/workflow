@@ -1,3 +1,34 @@
+## ADR-058 — Install-Time Host Detection and Consent-Gated Runtime Acquisition
+
+**Date:** 2026-10-23  
+**Status:** ACCEPTED; IMPLEMENTATION NOT COMPLETE  
+**Supersedes:** ADR-057's requirement to bundle a native inference baseline in each distribution. ADR-057's trust, consent, staging, health-check, offline and rollback safeguards remain applicable.
+
+### Context
+
+A native inference dependency can vary by operating system, CPU architecture, ABI and supported acceleration backend. Embedding one selected runtime in the application package would either make the installer unnecessarily platform-specific or risk shipping an incompatible runtime. The desktop application and its bootstrap/update logic are the installed baseline; target-specific inference runtimes are acquired after host detection.
+
+### Decision
+
+1. Do not require the llama.cpp runtime binary to be bundled into the general application installer.
+2. On first launch, detect and normalize the OS, CPU architecture and relevant runtime capabilities. Accelerator detection must be evidence-based; do not infer GPU/backend support from OS and CPU alone.
+3. Use the release-trusted signed manifest and strict package policy to select a compatible package for the detected host. If no exact compatible candidate exists, fail closed and explain that native inference is unavailable; do not guess a nearby target.
+4. Before downloading, present the exact runtime, version, OS/architecture/backend target, size, digest identity and relevant licensing/release information. Download and install only after explicit user approval for that exact candidate.
+5. After approval, perform bounded download, signature/manifest policy checks, exact size and SHA-256 verification, safe extraction into a private staging directory, executable/health checks, activation and rollback safeguards. Approval must be invalidated if candidate identity changes.
+6. The initial app install must include the capability detector, trusted manifest verification policy, consent UI and acquisition coordinator. Those bootstrap components must not themselves require the target-specific inference runtime to run.
+7. If the user declines, the network is unavailable, or validation/install fails, keep the application usable for non-inference features and leave any previously working runtime untouched. Never silently download/install or replace an active runtime.
+8. Startup update checks may offer a newer compatible version, but must use the same explicit-consent and safe-staging lifecycle as first-time acquisition.
+
+### Consequences and acceptance criteria
+
+- Runtime artifacts are fetched only after host detection and only from release-trusted metadata; the app installer does not pretend to contain a universal runtime.
+- Runtime target metadata must distinguish OS, CPU architecture and backend/ABI where those dimensions affect compatibility.
+- Tests must cover OS/architecture/backend selection, unsupported targets, no-network startup, consent declined, changed candidate after consent, bad digest/signature, interrupted download, unsafe archive, failed health check and rollback.
+- Release acceptance requires target-specific local validation of the downloaded runtime and proof that declining/failed acquisition leaves the app in a safe, usable state.
+- This is an architecture decision only. It does not claim downloader, consent UI, installation, activation or rollback is implemented.
+
+---
+
 
 ## ADR-057 — Bundled Baseline Runtime and Consent-Gated Platform Updates
 
