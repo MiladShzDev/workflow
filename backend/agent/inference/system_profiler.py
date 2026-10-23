@@ -77,13 +77,13 @@ class SystemProfiler:
 
         try:
             total = int(total_result.stdout.strip())
-            page_match = re.search(r"page size of (\\d+) bytes", vm_result.stdout)
+            page_match = re.search(r"page size of (\d+) bytes", vm_result.stdout)
             if page_match is None:
                 raise ValueError("missing page size")
             page_size = int(page_match.group(1))
             counters: dict[str, int] = {}
             for line in vm_result.stdout.splitlines():
-                match = re.match(r"Pages (free|inactive|speculative):\\s*([\\d.]+)", line)
+                match = re.match(r"Pages (free|inactive|speculative):\s*([\d.]+)", line)
                 if match:
                     counters[match.group(1)] = int(match.group(2).replace(".", ""))
             if not all(key in counters for key in ("free", "inactive", "speculative")):
