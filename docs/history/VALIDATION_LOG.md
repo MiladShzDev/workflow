@@ -1,3 +1,12 @@
+## 2026-10-23 — Local Ollama model discovery (VALIDATION PENDING)
+
+- Run from `backend/`: `python -m unittest tests.test_model_source_contract tests.test_ollama_discovery -v`.
+- Also run: `python -m compileall -q agent/inference api tests`.
+- Tests use mocked HTTP responses; a local Ollama installation is not required. The assistant did not run local tests, and no PASS is claimed.
+- Scope is read-only model discovery only. No download, model loading, generation, or Provider routing is enabled.
+
+---
+
 ## 2026-10-23 — Native model source contract batch 1 (LOCAL VALIDATION PENDING)
 
 - Command requested from `backend/`: `python -m unittest tests.test_model_source_contract -v`.
