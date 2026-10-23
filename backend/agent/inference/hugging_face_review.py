@@ -5,7 +5,7 @@ model artifacts, installs runtimes, loads models, or enables generation.
 """
 from __future__ import annotations
 
-import os
+import json
 import re
 
 import httpx
@@ -53,17 +53,34 @@ class HuggingFaceMetadataReviewService:
         url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}"
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False) as client:
-                response = await client.get(
+                async with client.stream(
+                    "GET",
                     url,
                     headers={"Accept": "application/json"},
-                )
-                response.raise_for_status()
-                if len(response.content) > _MAX_METADATA_BYTES:
-                    raise HuggingFaceReviewError("Hugging Face metadata response exceeded size limit")
-                payload = response.json()
+                ) as response:
+                    response.raise_for_status()
+                    declared_length = response.headers.get("content-length")
+                    if declared_length is not None:
+                        try:
+                            if int(declared_length) > _MAX_METADATA_BYTES:
+                                raise HuggingFaceReviewError(
+                                    "Hugging Face metadata response exceeded size limit"
+                                )
+                        except ValueError:
+                            raise HuggingFaceReviewError(
+                                "Hugging Face metadata response had invalid length"
+                            )
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(body) + len(chunk) > _MAX_METADATA_BYTES:
+                            raise HuggingFaceReviewError(
+                                "Hugging Face metadata response exceeded size limit"
+                            )
+                        body.extend(chunk)
+                    payload = json.loads(body.decode("utf-8"))
         except HuggingFaceReviewError:
             raise
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
             raise HuggingFaceReviewError("Hugging Face metadata is unavailable") from exc
 
         if not isinstance(payload, dict) or payload.get("sha") != revision:
