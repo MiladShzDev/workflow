@@ -66,8 +66,12 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         self.assertFalse(self.root.exists())
 
     def test_digest_mismatch_is_rejected_before_extraction(self):
+        # Keep the signed size exact so this test reaches the digest check.
+        corrupted = self.payload[:-1] + bytes([self.payload[-1] ^ 1])
+        self.assertEqual(len(corrupted), len(self.payload))
+        self.assertNotEqual(hashlib.sha256(corrupted).hexdigest(), self.package_digest)
         with self.assertRaisesRegex(RuntimeUpdateError, "runtime_package_digest_mismatch"):
-            self._update(download=lambda _package, _limit: b"x")
+            self._update(download=lambda _package, _limit: corrupted)
 
     def test_health_check_failure_does_not_activate_candidate(self):
         with self.assertRaisesRegex(RuntimeUpdateError, "runtime_health_check_failed"):
