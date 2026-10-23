@@ -1,3 +1,9 @@
+## 2026-10-23 — Native model source contract batch 1 (SOURCE ADDED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/model_sources.py`, focused unit tests, and the model-source contract document. The new contract validates Ollama identifiers, Hugging Face owner/repository + immutable commit SHA + explicit filename, SHA-256 syntax, and HTTPS provenance/license metadata fields. This is metadata validation only: no network calls, download, installation, model loading, or provider generation were enabled. Developer local test run is pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Native Inference current source/validation snapshot
 
 Current source has a macOS-only BackendSupervisor and application-support handoff: Flutter checks health/readiness; the macOS AppDelegate launches the packaged backend and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. This is implemented source, not a release-accepted lifecycle. Local Flutter validation, packaged app validation, degraded-startup behavior, and Windows support remain open. Older entries in this file describing a completely missing supervisor are historical and superseded by this snapshot.
