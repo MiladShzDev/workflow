@@ -2943,3 +2943,10 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Security review found that a pre-existing `.staging` symlink could redirect extracted runtime files outside the managed install root, and an existing version-directory symlink could be health-checked and activated.
 - `RuntimeUpdateCoordinator` now rejects a symlinked staging directory, verifies the resolved staging path stays under the install root, and rejects symlink/non-directory version targets before reuse.
 - Added focused regression tests for both cases. Local validation is pending; runtime acquisition remains unwired and disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Add bounded HTTPS runtime package downloader (VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_downloader.py`, an explicit downloader primitive with a finite request timeout, HTTPS-only URLs, redirects refused, exact `Content-Length` validation when present, bounded reads, and exact expected byte-count enforcement. It closes responses and maps transport failures to stable error codes.
+- Added `backend/tests/test_runtime_downloader.py` covering exact-size success, timeout forwarding, truncated/oversized responses, Content-Length mismatch, changed final URL, refused redirects, HTTP-only URL rejection, and caller limit mismatch.
+- The downloader is not wired to startup or runtime acquisition. The developer must run the downloader tests locally; no PASS is claimed. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
