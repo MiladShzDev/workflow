@@ -146,6 +146,29 @@ class ProjectManager:
 
         return False
 
+    def update_project(self, project_id: str, updates: dict[str, Any]) -> dict[str, Any]:
+        """Update editable project metadata without mutating project files."""
+        project_id = self._validate_project_id(project_id)
+        if not isinstance(updates, dict):
+            raise ValueError("updates must be an object")
+        allowed = {"name", "objective"}
+        unknown = set(updates) - allowed
+        if unknown:
+            raise ValueError(f"unsupported project fields: {', '.join(sorted(unknown))}")
+        if not updates:
+            raise ValueError("at least one editable field is required")
+        context = ProjectContext(project_id, storage_path=str(self.base_path))
+        if not context.store.exists(project_id):
+            raise FileNotFoundError("Project not found")
+        for key, value in updates.items():
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{key} must be a non-empty string")
+            if len(value.strip()) > (200 if key == "name" else 10000):
+                raise ValueError(f"{key} exceeds the allowed length")
+        for key, value in updates.items():
+            context.update_project(key, value.strip())
+        return deepcopy(context.get_context())
+
     def exists(
         self,
         project_id: str,
