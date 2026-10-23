@@ -1,3 +1,11 @@
+## 2026-10-23 — GGUF planning pipeline (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added `GGUFPlanningService` to enforce approved-root inspection before metadata parsing and resource estimation.
+- `ResourcePlanner` now optionally consumes matching GGUF metadata and scales its advisory context reserve from a 4096-token baseline using the declared context length; it rejects mismatched metadata paths.
+- Added `backend/tests/test_gguf_planning_pipeline.py` for the allowed path, outside-root rejection, non-GGUF rejection and metadata-path mismatch.
+- Local tests have not yet been run for this batch. No llama.cpp runtime or model activation was added.
+---
+
 ## 2026-10-23 — Native Inference System Profile follow-up (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added `SystemProfiler` with Windows/POSIX physical-memory probes and optional free-disk measurement; accelerator/device memory remains explicitly unknown.
