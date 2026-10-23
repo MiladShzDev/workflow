@@ -1,0 +1,101 @@
+import unittest
+from unittest.mock import AsyncMock, patch
+
+import httpx
+
+from agent.inference.hugging_face_review import (
+    HuggingFaceMetadataReviewService,
+    HuggingFaceReviewError,
+)
+
+
+REVISION = "a" * 40
+DIGEST = "b" * 64
+
+
+class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
+    def _manager(self, payload, status=200):
+        response = httpx.Response(
+            status,
+            json=payload,
+            request=httpx.Request(
+                "GET",
+                f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
+            ),
+        )
+        client = AsyncMock()
+        client.get.return_value = response
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+        return client, manager
+
+    async def test_returns_review_metadata_for_explicit_file_without_download(self):
+        client, manager = self._manager({
+            "sha": REVISION,
+            "cardData": {"license": "apache-2.0"},
+            "siblings": [
+                {"rfilename": "model.gguf", "lfs": {"oid": f"sha256:{DIGEST}"}},
+                {"rfilename": "README.md"},
+            ],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            result = await HuggingFaceMetadataReviewService().review(
+                "org/model", REVISION, "model.gguf"
+            )
+        self.assertEqual(result["expected_sha256"], DIGEST)
+        self.assertEqual(result["license_id"], "apache-2.0")
+        self.assertTrue(result["review_metadata_complete"])
+        self.assertFalse(result["download_started"])
+        self.assertFalse(result["generation_enabled"])
+        client.get.assert_awaited_once_with(
+            f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
+            headers={"Accept": "application/json"},
+        )
+
+    async def test_missing_license_or_lfs_digest_is_not_review_complete(self):
+        _, manager = self._manager({
+            "sha": REVISION,
+            "cardData": {},
+            "siblings": [{"rfilename": "model.gguf"}],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            result = await HuggingFaceMetadataReviewService().review(
+                "org/model", REVISION, "model.gguf"
+            )
+        self.assertIsNone(result["expected_sha256"])
+        self.assertIsNone(result["license_id"])
+        self.assertFalse(result["review_metadata_complete"])
+
+    async def test_revision_mismatch_and_missing_file_fail_closed(self):
+        cases = [
+            {"sha": "c" * 40, "siblings": [{"rfilename": "model.gguf"}]},
+            {"sha": REVISION, "siblings": [{"rfilename": "other.gguf"}]},
+        ]
+        for payload in cases:
+            _, manager = self._manager(payload)
+            with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+                with self.assertRaises(HuggingFaceReviewError):
+                    await HuggingFaceMetadataReviewService().review(
+                        "org/model", REVISION, "model.gguf"
+                    )
+
+    async def test_rejects_path_injection_before_network(self):
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client:
+            with self.assertRaises(HuggingFaceReviewError):
+                await HuggingFaceMetadataReviewService().review(
+                    "org/model", REVISION, "../model.gguf"
+                )
+        client.assert_not_called()
+
+    async def test_http_error_fails_closed(self):
+        _, manager = self._manager({"error": "not found"}, status=404)
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            with self.assertRaises(HuggingFaceReviewError):
+                await HuggingFaceMetadataReviewService().review(
+                    "org/model", REVISION, "model.gguf"
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
