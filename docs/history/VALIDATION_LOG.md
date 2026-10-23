@@ -3871,3 +3871,9 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Result: **23 tests passed** (`Ran 23 tests in 0.034s — OK`); `compileall` completed without reported errors.
 - Attribution: run by the developer locally; the assistant did not independently execute it.
 - Scope covers model-source contract validation, loopback Ollama discovery, mocked Hugging Face metadata review, and Native Inference API route behavior. It does not validate artifact downloads, model loading/generation, packaged Desktop integration, or Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Bound Hugging Face metadata response streaming (VALIDATION PENDING)
+
+- Hardened `HuggingFaceMetadataReviewService` to stream metadata, reject an excessive declared content length before reading the body, and stop when accumulated bytes exceed 2 MiB.
+- Updated the mocked HTTP client to cover the streaming API and added a regression for an oversized declared response.
+- These source/test changes have not yet been run locally. Re-run the focused four-module unittest command and `compileall`; the earlier 23/23 pass applies to the previous commit only. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
