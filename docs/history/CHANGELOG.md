@@ -2850,3 +2850,9 @@ Fixed the two request-framed semantic test fixtures to use actual newline delimi
 - The verifier rejects malformed envelopes, unknown keys/algorithms, invalid or unsupported schema, duplicate JSON keys, expired/future payloads, replay/downgrade, same-sequence payload substitution, and oversized payloads. Parsed manifest data is recursively immutable.
 - Added focused verifier tests and pinned `cryptography==50.0.2`; exported the verifier contracts from `agent.inference`.
 - Local tests were not run in this session. No durable trust store, replay-state persistence, downloader, installer, user-consent flow, runtime activation, or rollback was added. Automatic runtime download/install remains disabled.
+
+
+## 2026-10-23 — llama.cpp bounded output capture regression validated (USER-REPORTED PASS)
+
+- User-reported local run from `backend/`: the eight-module unittest regression suite completed with **62 tests in 2.716s — OK** after correcting the shell fixture's escaped newlines.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`; this focused pass does not establish real-model inference, runtime package installation/rollback, or Desktop/Provider E2E. Native runtime and Phase 25.7 remain open.
