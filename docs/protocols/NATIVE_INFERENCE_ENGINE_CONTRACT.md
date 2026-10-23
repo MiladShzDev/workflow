@@ -170,11 +170,11 @@ This section defines the trust boundary for future runtime package installation.
 - Installation writes a versioned directory beside, not over, the active runtime. Activation is a separate operation after validation and explicit user approval. Keep the previous known-good version until the new version has passed its health check; failed staging/activation must leave the active pointer unchanged or restore it safely.
 - Offline operation uses the last known-good installed runtime. Network or update-check failure must not prevent that runtime from being selected. Declining an update must not trigger a later silent installation.
 
-## 6.6 Bundled baseline and startup update lifecycle (architecture accepted; implementation pending)
+## 6.6 Host-detected runtime acquisition and startup update lifecycle (architecture accepted; implementation pending)
 
-The runtime lifecycle is defined as follows:
+The runtime lifecycle follows ADR-058. The general application installer ships the bootstrap logic, capability detection, trust policy and consent flow, but does not need to bundle the host-specific inference runtime. The runtime is acquired after installation only when host detection and the signed manifest identify an exact compatible package and the user explicitly approves it.
 
-1. **Install baseline:** each supported app distribution packages a known-good, compatible baseline runtime or carries it in the installer. The installed app must be able to use this baseline offline without requiring the user to install a separate dependency manually.
+1. **Install application bootstrap:** install the desktop app and the components needed to detect capabilities, validate trusted metadata, present consent and manage acquisition. These components must run without a target-specific inference runtime. Do not bundle a presumed-universal llama.cpp executable in the general installer.
 2. **Detect capabilities:** after application startup, detect OS, CPU architecture and supported accelerator/runtime backends. Do not infer accelerator compatibility from OS/architecture alone.
 3. **Check for updates:** perform a bounded startup check using the signed manifest loader, with explicit connect/read/overall timeouts. Network errors, missing manifest, invalid signature, expiry, replay state failure or unsupported target must leave the current known-good runtime available and must not trigger a download.
 4. **Propose:** select exactly one compatible candidate for the detected target and compare versions using a documented version scheme, never lexical string ordering. Show current/candidate versions, target, download size and relevant release information before asking for consent.
@@ -184,7 +184,7 @@ The runtime lifecycle is defined as follows:
 8. **Rollback:** on staging, health-check or activation failure, preserve/restore the prior active runtime and record a stable failure reason. Do not retry by silently downloading or activating a different candidate.
 9. **Subsequent launches:** reuse the active known-good runtime and check for updates according to startup policy. Update-service failure must not block offline inference when the local runtime is usable.
 
-Platform-specific artifacts may be fetched after capability detection, but only after the signed manifest selects an exact OS/architecture/backend-compatible package and the user approves it. Hardware-specific selection is not permission to bypass consent.
+Platform-specific artifacts are fetched only after capability detection, only after the signed manifest selects an exact OS/architecture/backend/ABI-compatible package, and only after the user approves it. First-time acquisition and later updates use the same consent-gated secure installation lifecycle. Hardware-specific selection is not permission to bypass consent.
 
 **Current implementation boundary:** manifest signature verification, release-controlled trust roots, durable anti-replay state and trusted package-metadata loading exist in source. Baseline bundling/packaging verification, startup orchestration, network fetch, download, safe extraction, consent UI, health check, activation and rollback are not implemented or accepted. Do not enable automatic download/install until the complete lifecycle is locally tested. This section defines target behavior, not delivered functionality.
 
