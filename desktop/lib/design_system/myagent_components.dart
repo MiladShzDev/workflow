@@ -184,11 +184,14 @@ class _MyAgentOrbState extends State<MyAgentOrb>
         animation: _motion,
         builder: (context, child) {
           final phase = _motion.value * 2 * math.pi;
-          final pulse = 1 + (0.025 * (0.5 + 0.5 * math.sin(phase * 2)));
+          // Keep every animated property periodic over the same full cycle.
+          // This avoids the visible snap caused by resetting a partial rotation.
+          final pulse = 1 + (0.035 * math.sin(phase * 2));
+          final drift = 2.5 * math.sin(phase);
           return Transform.translate(
-            offset: Offset(0, 3 * math.sin(phase)),
+            offset: Offset(0, drift),
             child: Transform.rotate(
-              angle: phase * 0.18,
+              angle: phase,
               child: Transform.scale(scale: pulse, child: child),
             ),
           );
