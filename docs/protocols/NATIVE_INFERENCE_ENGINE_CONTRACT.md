@@ -261,3 +261,8 @@ Runtime package targets now carry explicit `backend` and `abi` fields. Existing 
 The target model recognizes `cpu`, `metal`, `cuda` and `vulkan` identifiers, but accepting an identifier is not evidence that the host supports that backend or that a published package exists. The detector defaults to CPU/generic and does not probe hardware. Metal is rejected for Windows targets and CUDA is rejected for macOS targets. Backend availability probing, a reviewed ABI vocabulary per runtime, and integration with the runtime acquisition coordinator remain unimplemented.
 
 Validation status: pending. Do not mark this contract or Phase 25.7 accepted until regression tests, manifest-loader compatibility tests and local validation evidence are recorded.
+
+
+## 11. Host OS/CPU target detection — implementation slice
+
+`PlatformCapabilityDetector.detect_host()` reads the current Python host's OS and CPU architecture and normalizes them through the existing target allowlist. It defaults to `cpu`/`generic`; OS/CPU identity alone is not evidence of Metal, CUDA, Vulkan, or a specific runtime ABI. Unsupported host OS/architecture values fail closed. This helper does not probe accelerator availability and does not enable manifest fetch or runtime acquisition. Focused tests are authored; execution remains pending.
