@@ -1,3 +1,12 @@
+## 2026-10-23 — Bundled baseline and consent-gated runtime update lifecycle (DESIGN ONLY)
+
+- Scope: ADR-057 and Native Inference contract §6.6 define the intended baseline-packaging, host-capability detection, startup signed-manifest check, explicit consent, bounded download, digest verification, safe staging, health-check, activation and rollback lifecycle.
+- Repository evidence: signed manifest verifier, release-controlled trust store, durable replay state and trusted package metadata loader exist in source; this batch did not implement or locally validate a startup coordinator, downloader, extractor, consent UI, activation/rollback manager, or packaging verification.
+- Command/result: no tests run; documentation-only change.
+- Status: architecture documented; implementation and local validation pending. Runtime downloads/installations remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — llama.cpp bounded output capture hardening (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Gap: the adapter previously wrote stdout/stderr to temporary files and checked the 2 MiB cap only after the child exited, so the cap did not bound temporary-disk consumption during generation.
