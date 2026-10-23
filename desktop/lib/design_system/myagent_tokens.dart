@@ -30,10 +30,10 @@ abstract final class MyAgentTokens {
   static const onPrimary = Color(0xFFFFFFFF);
 
   // Backdrop glow colours (top ink -> deep teal bottom).
-  static const backdropTop = Color(0xFF07080B);
-  static const backdropMid = Color(0xFF0A1318);
-  static const backdropBottom = Color(0xFF0B3A48);
-  static const backdropGlow = Color(0xFF2A8A9C);
+  static const backdropTop = Color(0xFF020309);
+  static const backdropMid = Color(0xFF030A24);
+  static const backdropBottom = Color(0xFF0A2BB0);
+  static const backdropGlow = Color(0xFF1E5CFF);
 
   static const textPrimary = Color(0xFFFFFFFF);
   static const textSecondary = Color(0xFFA4ABC2);

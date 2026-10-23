@@ -135,8 +135,8 @@ class MyAgentBackdrop extends StatelessWidget {
               center: Alignment(0.0, 1.1),
               radius: 0.95,
               colors: [
-                Color(0x8C2A8A9C),
-                Color(0x002A8A9C),
+                Color(0x8C1E5CFF),
+                Color(0x001E5CFF),
               ],
             ),
           ),
