@@ -1,3 +1,8 @@
+## 2026-10-23 — Record 24-test metadata streaming validation
+
+- Recorded developer-reported 24/24 passing focused tests and successful `compileall` after bounded Hugging Face metadata streaming hardening.
+- Full integration, artifact download, model loading/generation, Desktop, and Provider E2E remain unvalidated.
+
 ## 2026-10-23 — Bound Hugging Face metadata body reads (VALIDATION PENDING)
 
 - Replaced buffered metadata retrieval with bounded streaming so the 2 MiB response limit applies before the full body is accumulated.
