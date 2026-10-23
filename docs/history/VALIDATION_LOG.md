@@ -1,3 +1,13 @@
+## 2026-10-23 — Runtime catalog check test fixture correction (VALIDATION PENDING)
+
+- User-reported command: `python -m unittest tests.test_runtime_catalog_check_api` from `backend/` failed one of five tests; the canonical replay-path test received HTTP 503 with `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED`.
+- Source inspection found that the test supplied `SimpleNamespace` as `trust_store`, but `TrustedRuntimePackageManifestLoader` requires a concrete `RuntimeManifestTrustStore` instance during construction.
+- The test fixture was corrected to construct a schema-valid test trust store using a deterministic 32-byte public-key fixture. The actual manifest verification result remains mocked; this does not validate real signature verification or production trust configuration.
+- The corrected test command has not yet been run; no PASS claim is made.
+- Runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime catalog replay-state path alignment (VALIDATION PENDING)
 
 - Updated `POST /api/v1/native-inference/runtime-catalog/check` to open the durable checkpoint through `RuntimeManifestReplayStateOwner.open_existing()`, using the canonical `runtime-security/runtime-manifest-replay.json` path.
