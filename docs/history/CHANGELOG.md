@@ -1,3 +1,11 @@
+## 2026-10-24 — Release-owned runtime acquisition config validation
+
+- Added strict schema validation for the manifest endpoint, allowlisted host set and immutable release trust store alongside the isolated manifest fetcher.
+- Added regression cases for malformed schema, invalid/duplicate hosts, endpoint mismatch and unsafe URL components, malformed trust roots, and Unicode hostnames.
+- Local tests remain pending. No production key/endpoint was invented; no replay-state provisioning or startup acquisition was enabled.
+
+---
+
 ## 2026-10-24 — Runtime manifest acquisition gate review
 
 - Recorded developer-reported **69/69** passing tests across seven runtime manifest/downloader/updater/package suites in `docs/history/VALIDATION_LOG.md`.
