@@ -1,3 +1,9 @@
+## 2026-10-23 — Native Inference focused validation update
+
+The developer-reported eight-module backend regression command passed after pulling `main`: **60 tests in 2.022s, OK**. This covers the trusted runtime manifest loader, trust/replay, signatures, package metadata, llama.cpp adapter fixture, GGUF planning/metadata, and Native Inference foundation tests. This is user-reported local evidence, not an independent execution. Real-model smoke tests and download/install/activation/rollback are not validated or enabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. Details are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Trusted runtime package manifest loader (source implemented; validation pending)
 
 Added `TrustedRuntimePackageManifestLoader` to connect the release-controlled Ed25519 trust store and durable replay checkpoint to existing runtime package metadata validation. Four focused loader tests cover valid signed loading, invalid signature, invalid package metadata without replay advancement, and replay rejection. The previous seven-suite 56-test USER-REPORTED PASS predates this loader and does not validate the new code. No manifest fetching, package download, extraction, installation, consent, activation or rollback is enabled. Multi-process replay writers remain unsupported. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See the Native Inference contract and Validation Log.
