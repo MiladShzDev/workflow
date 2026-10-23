@@ -4,7 +4,7 @@
 
 The read-only review service resolves metadata for one explicit Hugging Face repository, immutable 40-character commit SHA, and simple filename. It contacts the fixed HTTPS Hugging Face metadata API with a bounded timeout and no inherited proxy configuration. It confirms that the response identifies the requested revision and that the selected file exists exactly once in the revision's file listing.
 
-The service returns the file's LFS SHA-256 only when the metadata provides a syntactically valid digest, and returns a license identifier only when the model card provides a supported string value. Missing digest or license metadata leaves `review_metadata_complete` false. Source and provenance links are derived from the validated repository ID and pinned commit SHA.
+The service reads the metadata response as a bounded stream (2 MiB maximum), rejects an oversized declared content length before reading the body, and stops if streamed bytes exceed the cap. It returns the file's LFS SHA-256 only when the metadata provides a syntactically valid digest, and returns a license identifier only when the model card provides a supported string value. Missing digest or license metadata leaves `review_metadata_complete` false. Source and provenance links are derived from the validated repository ID and pinned commit SHA.
 
 ## Safety boundaries
 
@@ -40,4 +40,4 @@ python -m unittest \
 python -m compileall -q agent/inference api tests
 ```
 
-The Hugging Face service tests mock HTTP and do not require internet access or a model download. API-level regression tests now cover the endpoint success envelope, required query parameters, and service-error mapping. The API regression tests are pending developer-local validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+The Hugging Face service tests mock HTTP and do not require internet access or a model download. API-level regression tests now cover the endpoint success envelope, required query parameters, and service-error mapping. The API regression tests passed in the developer-reported 23-test run on commit `290b6abf11f036851cea960ca1bdea8c1abee817`. A subsequent bounded-streaming hardening change and its updated mock/size-limit regression are pending developer-local validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
