@@ -1,3 +1,14 @@
+## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
+
+- Source added: `backend/agent/inference/models.py`, `inspector.py`, `planner.py`, `runtime.py`, and package exports.
+- Regression tests added: `backend/tests/test_native_inference_foundation.py`.
+- Intended local command from the backend directory: `python -m unittest tests.test_native_inference_foundation`.
+- Execution status: **NOT RUN in this session**; repository connector access does not provide a checked-out local working tree or Python runtime for running the suite.
+- Static/source review is not a test pass. GGUF runtime activation, system profiling, native inference, and Windows/macOS acceptance remain NOT IMPLEMENTED / NOT ACCEPTED.
+- Safety boundary: model paths are restricted to approved roots; symlinks are rejected; only a four-byte magic header is read; runtime resolution fails closed.
+
+---
+
 ## 2026-10-23 — Project management and workspace settings source review
 
 - Validation type: source review through GitHub repository connector only.
