@@ -1,3 +1,11 @@
+## 2026-10-24 — Replay-state lifecycle owner tests re-run successfully
+
+- Developer-reported results after duplicate-definition cleanup: 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passed.
+- This is unit-test evidence for the named modules, not Desktop E2E or production release acceptance.
+- Startup/acquisition wiring, application state-root composition, reviewed production trust configuration, and candidate-bound Desktop consent remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner test report
 
 - Developer-reported: 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passed.
