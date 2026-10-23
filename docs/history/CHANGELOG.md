@@ -1,3 +1,9 @@
+## 2026-10-23 — Host OS/CPU target detection (VALIDATION PENDING)
+
+Added `PlatformCapabilityDetector.detect_host()` to derive normalized OS and CPU architecture from the running Python host. It deliberately defaults to `cpu`/`generic`; accelerator backend and ABI are not inferred from OS/CPU alone. Added tests for supported-host normalization and unsupported-host fail-closed behavior. Tests have not been run in this change. Runtime acquisition remains disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Exact runtime backend and ABI target matching (VALIDATION PENDING)
 
 Extended runtime package target metadata with explicit backend and ABI dimensions. Schema-v1 entries that omit the new fields default to `cpu` and `generic`. Selection now requires an exact match across runtime ID, OS, architecture, backend and ABI. Added focused regression tests for exact selection, legacy defaults and OS/backend incompatibility. Updated the Native Inference contract to document the policy and its limits. No tests were run in this change; accelerator probing, runtime acquisition integration, download/install/activation/rollback remain unimplemented. Phase 25.7 remains OPEN / NOT ACCEPTED.
