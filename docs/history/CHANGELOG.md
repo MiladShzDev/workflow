@@ -1,3 +1,8 @@
+## 2026-10-23 — Bound Hugging Face metadata body reads (VALIDATION PENDING)
+
+- Replaced buffered metadata retrieval with bounded streaming so the 2 MiB response limit applies before the full body is accumulated.
+- Updated service mocks and added a declared-oversize regression test. Local validation is pending; the prior 23-test pass predates this hardening.
+
 ## 2026-10-23 — Record 23-test Native Inference metadata/API validation (USER-REPORTED)
 
 - Recorded the developer-reported result: 23/23 focused unittest tests passed and `compileall` completed without reported errors on commit `290b6abf11f036851cea960ca1bdea8c1abee817`.
