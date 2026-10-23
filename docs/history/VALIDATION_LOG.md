@@ -1,3 +1,13 @@
+## 2026-10-23 — Model-source and Ollama discovery tests (USER-REPORTED PASS; 13 TESTS; IPv6 INCLUDED)
+
+- Developer-reported local command from `backend/`: `python -m unittest tests.test_model_source_contract tests.test_ollama_discovery -v`; `python -m compileall -q agent/inference api tests`.
+- Result: **13 tests passed** (`Ran 13 tests in 0.007s`, `OK`); compileall completed without reported errors.
+- The passing suite includes the IPv6 loopback normalization regression for `http://[::1]:11434`.
+- Attribution: run by the developer locally; the assistant did not independently execute these commands.
+- Scope is limited to source metadata validation and read-only Ollama discovery. It does not validate Hugging Face network review, downloads, model loading, generation, or Provider routing. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Model-source contract and Ollama discovery (USER-REPORTED PASS; 13 TESTS; IPv6 FOLLOW-UP PENDING)
 
 - Developer-reported command from `backend/`:
