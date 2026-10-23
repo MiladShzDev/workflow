@@ -1,3 +1,9 @@
+## 2026-10-24 — Replay-state lifecycle owner implemented (VALIDATION PENDING)
+
+Added an explicit lifecycle primitive for the durable replay checkpoint and four focused security tests. Run the trust/replay suite and seven-module runtime regression suite before considering this slice validated. Do not wire it into startup: application state-root composition, approved release trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS)
 
 The developer reports 13/13 focused fetcher tests and 74/74 combined runtime regression tests passing; see `docs/history/VALIDATION_LOG.md`. These results cover the config-bound transport seam and the seven named unittest modules only. The next gate remains application-owned replay-state provisioning and candidate-identity-bound Desktop consent, alongside reviewed production trust-root/endpoint configuration. Do not enable startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
