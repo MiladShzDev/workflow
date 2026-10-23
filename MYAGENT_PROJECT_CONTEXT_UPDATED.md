@@ -1,3 +1,9 @@
+## 2026-10-23 — Hugging Face metadata review slice (SOURCE ADDED; VALIDATION PENDING)
+
+A read-only pinned-revision metadata review endpoint and mocked tests were added directly to `main`. Local validation is pending; no download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-23 — Ollama discovery validation report and IPv6 follow-up
 
 The developer reports 13/13 focused tests and successful compileall on `867352381d76939fc6d6358f2fbe19de8322cb7a`. A follow-up correction preserves brackets in IPv6 loopback URLs and adds a regression assertion; the updated revision is awaiting local revalidation. No model acquisition or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
