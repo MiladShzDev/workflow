@@ -108,8 +108,8 @@ class MyAgentGlass extends StatelessWidget {
       );
 }
 
-/// Product backdrop: ink-black at the top fading into deep teal-blue, with a
-/// soft radial glow rising from the bottom centre. Purely decorative.
+/// Product backdrop: ink-black at the top fading into deep teal, with a soft
+/// radial glow rising from the bottom centre. Purely decorative.
 class MyAgentBackdrop extends StatelessWidget {
   const MyAgentBackdrop({super.key, required this.child});
 
@@ -135,8 +135,8 @@ class MyAgentBackdrop extends StatelessWidget {
               center: Alignment(0.0, 1.1),
               radius: 0.95,
               colors: [
-                Color(0x8C1E5CFF),
-                Color(0x001E5CFF),
+                Color(0x8C2A8A9C),
+                Color(0x002A8A9C),
               ],
             ),
           ),
@@ -145,9 +145,10 @@ class MyAgentBackdrop extends StatelessWidget {
       );
 }
 
-/// Glossy electric-blue orb used as the product mark on the home screen.
+/// Iridescent glass orb used as the product mark on the home screen.
 ///
-/// Gradients only (no assets, no animation) so it is deterministic and cheap.
+/// Built only from gradients (no assets, no animation) so it is deterministic
+/// and cheap to paint.
 class MyAgentOrb extends StatelessWidget {
   const MyAgentOrb({super.key, this.size = 112});
 
@@ -157,24 +158,80 @@ class MyAgentOrb extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const RadialGradient(
-            center: Alignment(-0.25, -0.35),
-            radius: 0.95,
-            colors: [
-              Color(0xFF5FD0FF),
-              Color(0xFF1C93E6),
-              Color(0xFF0A2FB8),
-              Color(0xFF030A3A),
-            ],
-            stops: [0.0, 0.35, 0.75, 1.0],
-          ),
-          border: Border.all(color: const Color(0x668FD8FF)),
-          boxShadow: const [
-            BoxShadow(color: Color(0x661C93E6), blurRadius: 40, spreadRadius: 2),
-            BoxShadow(color: Color(0x330A1FE0), blurRadius: 70),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x4D5B6CFF),
+              blurRadius: 36,
+              spreadRadius: 2,
+            ),
+            BoxShadow(
+              color: Color(0x33FF7A3D),
+              blurRadius: 52,
+              offset: Offset(-8, 10),
+            ),
           ],
+        ),
+        child: ClipOval(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Colour swirl: the iridescent rim.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: SweepGradient(
+                    center: Alignment(0.1, 0.1),
+                    colors: [
+                      Color(0xFF2B6BFF),
+                      Color(0xFF7A3CFF),
+                      Color(0xFFE23DB0),
+                      Color(0xFFFF7A2E),
+                      Color(0xFF38D4E8),
+                      Color(0xFF2B6BFF),
+                    ],
+                  ),
+                ),
+              ),
+              // Dark core so only the rim reads as colour.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(-0.1, -0.15),
+                    radius: 0.82,
+                    colors: [
+                      Color(0xF2050609),
+                      Color(0xD9080A12),
+                      Color(0x00080A12),
+                    ],
+                    stops: [0.0, 0.5, 1.0],
+                  ),
+                ),
+              ),
+              // Cool highlight in the lower right, like the reference sphere.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment(0.5, 0.62),
+                    radius: 0.55,
+                    colors: [
+                      Color(0xCCBFE6FF),
+                      Color(0x664A8CFF),
+                      Color(0x00000000),
+                    ],
+                    stops: [0.0, 0.4, 1.0],
+                  ),
+                ),
+              ),
+              // Glassy specular edge.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0x26FFFFFF)),
+                ),
+              ),
+            ],
+          ),
         ),
       );
 }
