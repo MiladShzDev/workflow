@@ -1,3 +1,4 @@
+import base64
 import os
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.native_inference import router
+from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 
 
 class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
@@ -74,8 +76,20 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             owner = RuntimeManifestReplayStateOwner(root, trust_domain="test-domain")
             owner.provision()
+            # The loader validates concrete trust-store and replay-store types
+            # in its constructor even when load_and_verify is mocked below.
+            trust_store = RuntimeManifestTrustStore.from_mapping({
+                "schema_version": 1,
+                "trust_domain": "test-domain",
+                "keys": [{
+                    "key_id": "unit-test-key",
+                    "algorithm": "Ed25519",
+                    "public_key": base64.urlsafe_b64encode(bytes(range(32))).decode("ascii").rstrip("="),
+                }],
+                "revoked_key_ids": [],
+            })
             config = SimpleNamespace(
-                trust_store=SimpleNamespace(trust_domain="test-domain"),
+                trust_store=trust_store,
                 allowed_hosts=frozenset({"runtime.example"}),
                 fetch_manifest=Mock(
                     return_value=SimpleNamespace(payload=b"{}", envelope={})
