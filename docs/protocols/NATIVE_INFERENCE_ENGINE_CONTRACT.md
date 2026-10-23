@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime registry validation (USER-REPORTED PASS)
+
+The developer reports passing the focused 18-test and broader 68-test runtime/inference commands; exact commands are in `docs/history/VALIDATION_LOG.md`. The active-pointer resolver has focused test coverage in that reported run. The FastAPI entrypoint currently does not compose a Native Inference service or configure `RuntimeRegistry`, so this remains a tested resolution primitive, not startup integration. No automatic manifest fetch or runtime download is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Managed runtime activation pointer integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The backend `RuntimeRegistry` can now optionally resolve the updater-managed active runtime via `active-runtime.txt` under an explicitly configured absolute install root. It rejects symlink pointers, malformed/oversized pointer content, absolute paths, traversal components, resolved executables outside the managed root, and non-executable files. A valid explicitly configured executable retains precedence. This is a registry integration primitive only: the application does not yet configure the managed root, and startup manifest checks, real download wiring, consent UI, runtime health-check command, and Desktop/Provider integration remain unimplemented. No local tests were run for this change; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
