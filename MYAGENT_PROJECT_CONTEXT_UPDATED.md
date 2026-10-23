@@ -1,8 +1,9 @@
-## 2026-10-23 — Runtime trust/replay regression suite (focused validation PASS; milestone open)
+## 2026-10-23 — Trusted runtime package manifest loader (source implemented; validation pending)
 
-The developer ran the seven targeted Native Inference/runtime trust unittest modules locally after pulling the fixture correction: `Ran 56 tests in 0.046s`, `OK`. This is USER-REPORTED PASS, not an independent run by the assistant. The release-controlled Ed25519 trust store, trust-domain-scoped durable replay checkpoint, signature verifier, runtime package parsing, llama.cpp CLI adapter, GGUF planning/metadata, and native inference foundation passed those targeted unit tests. Multi-process replay writers remain unsupported; no package download, extraction, installation, consent, activation, or rollback is implemented. Real-model smoke testing and broader integration/desktop validation remain outstanding. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-056, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`.
+Added `TrustedRuntimePackageManifestLoader` to connect the release-controlled Ed25519 trust store and durable replay checkpoint to existing runtime package metadata validation. It checks signature/freshness/replay, then enforces allowed-host, URL, package-size, platform and ambiguity policy before advancing the replay sequence. Added four focused loader tests. This is source implementation only; the previous 56-test USER-REPORTED PASS predates this loader and does not validate it. No manifest fetch, package download, extraction, installation, consent, activation or rollback is enabled. Multi-process replay writers remain unsupported. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. Validation command and status are in `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 
 
 ## 2026-10-23 — Ed25519 Runtime Manifest Verifier (source implemented; validation pending)
