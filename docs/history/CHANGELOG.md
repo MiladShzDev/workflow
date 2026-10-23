@@ -1,3 +1,12 @@
+## 2026-10-23 — Release-controlled runtime trust and durable replay state (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added `RuntimeManifestTrustStore` to validate release-shipped Ed25519 key records and revoked-key IDs, then construct a verifier from active keys only. Trust roots are not fetched or rotated from remote manifest content.
+- Added `DurableManifestReplayStore` with explicit bootstrap, trust-domain binding, strict checkpoint validation, symlink rejection, private-mode temporary files, atomic replacement, and verify-before-advance behavior.
+- Added regression tests for trust-store schema/algorithm/key validation, revocation, explicit initialization, persistence across instances, replay/downgrade, same-sequence substitution, corrupt/wrong-domain/symlink state and failed-signature non-advancement.
+- This batch does not integrate with package selection or enable downloads/installations. New tests are not yet locally run; Native Inference and Phase 25.7 remain open/not accepted.
+
+---
+
 ## 2026-10-23 — llama.cpp CLI adapter (SOURCE IMPLEMENTED; FOCUSED TESTS USER-REPORTED PASS)
 
 - Added a shell-free `LlamaCppCliAdapter` that requires an explicit executable path and reuses approved-root GGUF inspection, metadata parsing and advisory RAM planning before generation.
