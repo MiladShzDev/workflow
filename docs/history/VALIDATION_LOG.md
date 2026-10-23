@@ -1,8 +1,24 @@
-## 2026-10-24 — Config-bound manifest transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS)
 
-After the developer-reported 73-test pass recorded below, the transport gained `RuntimeAcquisitionConfig.create_fetcher()` and `fetch_manifest()` so callers can use the endpoint and host allowlist from the validated config rather than separately supplying them. One focused test was added for endpoint binding. The 73-test result below predates this incremental change; the new code/test have not yet been run. Run the focused and combined commands below before treating this slice as validated. No signature verification, replay-state provisioning, startup wiring, or production endpoint/key approval is implied.
+- Developer-reported focused command from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher`.
+- Result: **13 tests PASS** (`Ran 13 tests in 0.001s`, `OK`).
+- Developer-reported combined regression command from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_runtime_manifest_fetcher \
+    tests.test_runtime_downloader \
+    tests.test_runtime_manifest_loader \
+    tests.test_runtime_manifest_signatures \
+    tests.test_runtime_manifest_trust \
+    tests.test_runtime_update \
+    tests.test_runtime_packages
+  ```
+- Result: **74 tests PASS** (`Ran 74 tests in 0.039s`, `OK`).
+- Attribution: USER-REPORTED local evidence; the assistant did not independently execute these tests.
+- Scope: the reported runs cover the config-bound `create_fetcher()` / `fetch_manifest()` seam and the seven named regression modules. They do not establish production config provenance or approve a real key/endpoint, nor do they prove production inference or Desktop/Provider E2E behavior. Replay-state lifecycle and candidate-bound desktop consent remain unimplemented; acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
+
 
 ## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS)
 
