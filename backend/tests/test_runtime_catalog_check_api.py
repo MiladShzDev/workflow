@@ -1,7 +1,8 @@
 import os
 import tempfile
 import unittest
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -41,6 +42,66 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_CONFIGURATION_INVALID")
 
+
+    def test_check_requires_canonical_provisioned_replay_state_before_fetch(self):
+        with tempfile.TemporaryDirectory() as root:
+            config = SimpleNamespace(
+                trust_store=SimpleNamespace(trust_domain="test-domain"),
+                allowed_hosts=frozenset({"runtime.example"}),
+                fetch_manifest=Mock(),
+            )
+            with patch.dict(os.environ, {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": '{"schema_version":1}',
+                "MYAGENT_APP_STATE_ROOT": root,
+            }, clear=True), patch(
+                "agent.inference.runtime_manifest_fetcher.RuntimeAcquisitionConfig.from_mapping",
+                return_value=config,
+            ):
+                response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
+
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(
+                response.json()["detail"]["code"],
+                "RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED",
+            )
+            config.fetch_manifest.assert_not_called()
+            self.assertFalse(os.path.exists(os.path.join(root, "native-runtime-manifest-replay.json")))
+            self.assertFalse(os.path.exists(os.path.join(root, "runtime-security")))
+
+    def test_check_uses_canonical_replay_owner_path_without_creating_legacy_state(self):
+        from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+
+        with tempfile.TemporaryDirectory() as root:
+            owner = RuntimeManifestReplayStateOwner(root, trust_domain="test-domain")
+            owner.provision()
+            config = SimpleNamespace(
+                trust_store=SimpleNamespace(trust_domain="test-domain"),
+                allowed_hosts=frozenset({"runtime.example"}),
+                fetch_manifest=Mock(
+                    return_value=SimpleNamespace(payload=b"{}", envelope={})
+                ),
+            )
+            accepted = SimpleNamespace(
+                verified=SimpleNamespace(manifest_sequence=1, payload_sha256="a" * 64),
+                packages=SimpleNamespace(packages=[]),
+            )
+            with patch.dict(os.environ, {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": '{"schema_version":1}',
+                "MYAGENT_APP_STATE_ROOT": root,
+            }, clear=True), patch(
+                "agent.inference.runtime_manifest_fetcher.RuntimeAcquisitionConfig.from_mapping",
+                return_value=config,
+            ), patch(
+                "agent.inference.runtime_manifest_loader.TrustedRuntimePackageManifestLoader.load_and_verify",
+                return_value=accepted,
+            ):
+                response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["status"], "verified")
+            self.assertTrue(owner.store_path.is_file())
+            self.assertFalse(os.path.exists(os.path.join(root, "native-runtime-manifest-replay.json")))
+            config.fetch_manifest.assert_called_once_with()
 
 if __name__ == "__main__":
     unittest.main()
