@@ -1,3 +1,8 @@
+## 2026-10-23 — GGUF planning pipeline (implemented in source; validation pending)
+
+A `GGUFPlanningService` now enforces approved-root inspection before parsing GGUF metadata and passing it to the advisory resource planner. Context reserve scales from a 4096-token baseline when metadata declares context length; this is a heuristic, not a KV-cache measurement. Regression tests were added but have not been run locally. No llama.cpp adapter or model activation is present. See `docs/backend/GGUF_METADATA_PARSER.md` and `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-10-23 — Native Inference System Profile follow-up (implemented in source; validation pending)
 
 The native inference slice now includes a standard-library `SystemProfiler` for physical RAM on Windows/POSIX and optional free-storage reporting when a storage path is provided. Accelerator/device-memory facts are not guessed. `ModelInspector` now requires approved model roots to pre-exist and does not create directories. GGUF handling is still magic-header-only: metadata parsing and native runtime activation are not implemented. Focused tests were added but have not been run locally. See the native inference contract and validation log.
