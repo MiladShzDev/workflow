@@ -403,14 +403,14 @@ class AgentHome extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 10),
                       ConversationTimeline(
                         messages: conversationMessages,
                         isLoading: conversationLoading,
                         error: conversationError,
                         onRetry: onRetryConversation,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 28),
                       // Glass frame around an ink-black input well, as in the
                       // reference composer. Presentation only.
                       Container(
@@ -427,7 +427,28 @@ class AgentHome extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Container(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      'MYAGENT access to many powerful chatbots',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: MyAgentTokens.textPrimary),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: MyAgentTokens.surfaceInset,
@@ -514,22 +535,64 @@ class AgentHome extends StatelessWidget {
                                           child: const Icon(Icons.arrow_upward_rounded, size: 20),
                                         ),
                                       );
+                                // Voice is presentation-only for now (no handler),
+                                // so it is rendered disabled.
+                                final voice = Tooltip(
+                                  message: 'Voice',
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>('voice-button'),
+                                    onPressed: null,
+                                    style: OutlinedButton.styleFrom(
+                                      shape: const CircleBorder(),
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: circle,
+                                      fixedSize: circle,
+                                    ),
+                                    child: const Icon(Icons.mic_none_rounded, size: 19),
+                                  ),
+                                );
+                                const toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
+                                    ),
+                                    SizedBox(width: 8),
+                                    _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                  ],
+                                );
                                 if (compact) {
                                   return Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
                                       status,
                                       const SizedBox(height: 8),
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: action,
+                                      Row(
+                                        children: [
+                                          toggles,
+                                          const Spacer(),
+                                          voice,
+                                          const SizedBox(width: 8),
+                                          action,
+                                        ],
                                       ),
                                     ],
                                   );
                                 }
                                 return Row(
                                   children: [
+                                    toggles,
+                                    const SizedBox(width: 12),
                                     Expanded(child: status),
+                                    const SizedBox(width: 8),
+                                    voice,
                                     const SizedBox(width: 8),
                                     action,
                                   ],
@@ -538,6 +601,8 @@ class AgentHome extends StatelessWidget {
                             ),
                           ],
                           ),
+                        ),
+                          ],
                         ),
                       ),
                       if (taskRunning) ...[
@@ -553,6 +618,67 @@ class AgentHome extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// On/off chip in the composer. Local presentation state only: it is not
+/// read by any task, provider or backend logic yet.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: active,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () => setState(() => active = !active),
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            decoration: BoxDecoration(
+              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: Border.all(
+                color: active ? MyAgentTokens.primary.withValues(alpha: 0.7) : MyAgentTokens.borderStrong,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class ActiveTaskProgressView extends StatefulWidget {

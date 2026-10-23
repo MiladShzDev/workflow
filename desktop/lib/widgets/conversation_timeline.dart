@@ -63,37 +63,27 @@ class ConversationTimeline extends StatelessWidget {
     }
 
     if (messages.isEmpty) {
-      return Container(
+      return Column(
         key: const ValueKey<String>('conversation-empty'),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-        decoration: BoxDecoration(
-          color: MyAgentTokens.glass,
-          border: Border.all(color: MyAgentTokens.border),
-          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
-        ),
-        child: const Column(
-          children: [
-            Icon(Icons.forum_outlined, size: 24, color: MyAgentTokens.textMuted),
-            SizedBox(height: 8),
-            Text(
-              'Your conversation will appear here',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 4),
-            Text(
-              'Send a message below to get started.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
-            ),
-          ],
-        ),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Your conversation will appear here',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          Text(
+            'Send a message below to get started.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       );
     }
 
     return Container(
       key: const ValueKey<String>('conversation-timeline'),
+      margin: const EdgeInsets.only(top: 16),
       width: double.infinity,
       constraints: const BoxConstraints(maxHeight: 360),
       padding: const EdgeInsets.all(12),
