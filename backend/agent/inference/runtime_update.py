@@ -71,6 +71,8 @@ class RuntimeUpdateCoordinator:
         if version_dir.exists():
             if not version_dir.is_dir():
                 raise RuntimeUpdateError("existing_runtime_version_invalid")
+            if not self._existing_version_matches_archive(version_dir, archive_bytes):
+                raise RuntimeUpdateError("existing_runtime_content_mismatch")
             executable = self._validate_executable(version_dir)
             if not self._healthy(health_check, executable):
                 raise RuntimeUpdateError("existing_version_health_check_failed")
@@ -111,6 +113,40 @@ class RuntimeUpdateCoordinator:
             package.architecture, package.backend, package.abi, package.sha256)).encode()
         version = "".join(c if c.isalnum() or c in "._-" else "_" for c in package.version)
         return f"{package.runtime_id}-{version}-{hashlib.sha256(identity).hexdigest()[:16]}"
+
+    def _existing_version_matches_archive(self, version_dir: Path, archive_bytes: bytes) -> bool:
+        """Reuse an existing version only when its regular-file contents match the verified archive."""
+        try:
+            with tempfile.TemporaryDirectory(prefix=".runtime-verify-", dir=self.install_root) as raw:
+                candidate = Path(raw)
+                self._extract(archive_bytes, candidate)
+                expected = self._regular_file_digests(candidate)
+                actual = self._regular_file_digests(version_dir)
+                return actual == expected
+        except (OSError, BadZipFile, RuntimeUpdateError, ValueError):
+            return False
+
+    @staticmethod
+    def _regular_file_digests(root: Path) -> dict[str, str]:
+        """Hash regular files without following symlinks or accepting special files."""
+        result: dict[str, str] = {}
+        for current, directories, filenames in os.walk(root, followlinks=False):
+            current_path = Path(current)
+            for name in directories:
+                path = current_path / name
+                if path.is_symlink() or not path.is_dir():
+                    raise RuntimeUpdateError("existing_runtime_content_invalid")
+            for name in filenames:
+                path = current_path / name
+                if path.is_symlink() or not path.is_file():
+                    raise RuntimeUpdateError("existing_runtime_content_invalid")
+                relative = path.relative_to(root).as_posix()
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                result[relative] = digest.hexdigest()
+        return result
 
     def _extract(self, payload: bytes, destination: Path) -> None:
         total = 0
