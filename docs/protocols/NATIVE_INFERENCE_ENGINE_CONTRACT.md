@@ -110,3 +110,26 @@ python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipelin
 ```
 
 A fake executable test is contract-level evidence only once run locally; real GGUF compatibility and generation still require a separate macOS/Windows smoke test.
+
+## 10. Runtime package manifest — first implementation slice
+
+The backend now defines `PlatformTarget`, `PlatformCapabilityDetector`,
+`RuntimePackage`, and `RuntimePackageManifest` in
+`backend/agent/inference/runtime_packages.py`. The detector normalizes Windows/macOS
+and x86_64/arm64 identifiers only; it does not infer GPU/Metal/CUDA capability.
+Manifest parsing rejects unsupported schema versions, unsupported targets, non-HTTPS
+URLs, hosts outside an explicit allowlist, URL credentials, non-standard ports,
+malformed SHA-256 digests, package sizes outside a configured bound, and ambiguous
+runtime/version selections.
+
+**Security boundary:** SHA-256 checks detect artifact corruption but do not prove
+publisher authenticity. A remote manifest must be verified against a trusted
+signature/public key before its package metadata is trusted. This slice intentionally
+does not fetch, install, replace, or activate any executable. Startup update checks,
+user-consent UX, signature verification, staging, rollback, and runtime activation
+remain not implemented. Do not connect this manifest parser directly to an installer
+until the signature-verification policy and key-rotation process are defined.
+
+Focused tests were added in `backend/tests/test_runtime_packages.py`; execution is
+pending in the developer's local environment.
+
