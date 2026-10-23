@@ -2936,3 +2936,10 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Recorded user-reported local validation from `backend/`: six focused unittest modules completed with **59 tests in 0.026s — OK**.
 - Evidence is explicitly attributed to the user; this was not independently run by the assistant.
 - The result does not validate real GGUF generation, hardware acceleration, runtime acquisition/activation/rollback, or Desktop/Provider E2E. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Reject symlinked runtime staging and existing versions (VALIDATION PENDING)
+
+- Security review found that a pre-existing `.staging` symlink could redirect extracted runtime files outside the managed install root, and an existing version-directory symlink could be health-checked and activated.
+- `RuntimeUpdateCoordinator` now rejects a symlinked staging directory, verifies the resolved staging path stays under the install root, and rejects symlink/non-directory version targets before reuse.
+- Added focused regression tests for both cases. Local validation is pending; runtime acquisition remains unwired and disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
