@@ -1,3 +1,14 @@
+## 2026-10-23 — Runtime trust/replay regression run and llama.cpp fixture timeout (FIX COMMITTED; RERUN REQUIRED)
+
+- User ran the seven-suite unittest command after adding the trust/replay batch. Reported result: `Ran 56 tests in 5.060s`, with one error in `test_runs_approved_model_without_shell_and_returns_stdout`.
+- Failure evidence: the fake executable launched via `#!/usr/bin/env python3` exceeded the test's 5-second subprocess timeout. The trace reaches `process.wait(timeout=self._timeout_seconds)` and raises `RuntimeAdapterError("llama.cpp generation timed out")`.
+- Narrow fix: changed only the test fixture to a small `#!/bin/sh` script using `printf`, avoiding Python interpreter startup overhead. The adapter still launches the configured executable with `shell=False`; production timeout behavior was not weakened.
+- Commit: `0ceb1773c7ac2f10fbf477e1ad3aaee72e3a162b`.
+- Validation status: the fix has **not** been run locally by the assistant. Re-run the same seven-suite command on the updated checkout. Do not mark this batch PASS until that command succeeds.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime trust store and durable replay state (VALIDATION PENDING)
 
 - Scope: release-controlled trust-store parsing and durable anti-replay checkpoint for signed runtime manifests.
