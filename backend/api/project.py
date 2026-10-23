@@ -182,6 +182,45 @@ async def get_project(project_id: str):
     }
 
 
+@router.put("/{project_id}")
+async def update_project(project_id: str, payload: dict):
+    """Update editable metadata only; filesystem content is never changed."""
+    if not isinstance(payload, dict):
+        return {"success": False, "status": "invalid_request", "message": "Request body must be an object"}
+    try:
+        project = project_manager.update_project(project_id, payload)
+    except FileNotFoundError:
+        return {"success": False, "status": "not_found", "project_id": project_id, "message": "Project not found"}
+    except ValueError as exc:
+        return {"success": False, "status": "invalid_request", "project_id": project_id, "message": str(exc)}
+    metadata = project.get("project", {})
+    return {
+        "success": True,
+        "project_id": project_id,
+        "project": project,
+        "editable_fields": {"name": metadata.get("name"), "objective": metadata.get("objective")},
+        "message": "Project metadata updated; workspace files were not changed.",
+    }
+
+
+@router.delete("/{project_id}")
+async def delete_project(project_id: str):
+    """Delete the canonical JSON record only; never recursively delete workspace files."""
+    try:
+        if not project_manager.exists(project_id):
+            return {"success": False, "status": "not_found", "project_id": project_id, "message": "Project not found"}
+        deleted = project_manager.delete_project(project_id)
+    except ValueError as exc:
+        return {"success": False, "status": "invalid_request", "project_id": project_id, "message": str(exc)}
+    return {
+        "success": bool(deleted),
+        "project_id": project_id,
+        "deleted": bool(deleted),
+        "workspace_files_deleted": False,
+        "message": "Project record deleted; workspace files were preserved.",
+    }
+
+
 @router.post("/{project_id}/resume")
 async def resume_project(project_id: str):
     # Reuse the TaskRunner instance and its existing ProjectExecutionApplication.
