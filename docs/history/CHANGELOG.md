@@ -1,3 +1,9 @@
+## 2026-10-23 — Runtime baseline packaging audit (DOCUMENTATION; IMPLEMENTATION PENDING)
+
+Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` after reviewing the actual desktop scaffold, Flutter assets, CI workflow, runtime resolver and package metadata contract. The checked-in desktop runner is macOS-only in the reviewed tree; Desktop CI runs on macOS; pubspec does not declare a llama.cpp baseline; runtime resolution requires a manually configured executable path. Defined a target matrix for macOS arm64, macOS x86_64 and Windows x86_64, but all targets remain blocked until a pinned, provenance-reviewed artifact and reproducible packaging integration exist. No runtime artifact/version/hash was invented. No tests were run; no packaging or update code changed.
+
+---
+
 ## 2026-10-23 — Bundled baseline runtime and consent-gated updates (ARCHITECTURE; IMPLEMENTATION PENDING)
 
 Recorded ADR-057 and Native Inference contract §6.6: supported distributions ship a known-good baseline; startup checks signed update metadata after host capability detection; any update requires explicit consent for the exact candidate; verified staging, health-check, activation and rollback are required. No updater/download/install flow was enabled by this documentation batch.
