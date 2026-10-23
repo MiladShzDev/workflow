@@ -1,3 +1,9 @@
+## 2026-10-23 — Read-only Native Inference status API (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added `GET /api/v1/native-inference/status`, wired through the typed runtime-registry dependency. It reports runtime resolution and basic host RAM/OS facts; it explicitly reports generation and runtime acquisition as disabled. Missing registry configuration fails closed. Added API tests for the unavailable-runtime and missing-registry cases. Local execution is required; no inference endpoint, model loading, generation, download or installation was enabled by this slice. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI runtime-registry composition (LOCAL VALIDATION PENDING)
 
 The FastAPI entrypoint now constructs the registry through `agent.inference.runtime_bootstrap.build_runtime_registry()` and stores it as `app.state.native_runtime_registry`. Supported configuration inputs are `MYAGENT_LLAMA_CPP_EXECUTABLE` (explicit executable) and `MYAGENT_MANAGED_RUNTIME_ROOT` (managed install root containing `active-runtime.txt`). Empty values are ignored. Startup performs local path resolution only and must not download or install a runtime. The registry is not yet consumed by a Native Inference API/service or Provider Router; focused bootstrap tests are authored but not locally validated. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
