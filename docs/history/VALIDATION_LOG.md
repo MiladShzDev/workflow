@@ -3762,3 +3762,8 @@ The focused downloader regression now verifies that the refused HTTP 302 redirec
 ## 2026-10-24 — Candidate-bound runtime consent contract (VALIDATION PENDING)
 
 Added immutable consent request/decision values for the runtime updater. The request fingerprint is computed from the verified manifest sequence and digest plus the exact package identity and review metadata, matching the fingerprint contract returned by the catalog-check endpoint. The updater rejects incomplete review metadata and rejects consent decisions bound to another candidate before invoking the downloader; explicit decline returns without download/install-root creation. Focused regression tests were authored/updated in `tests.test_runtime_update`, but the assistant did not run them. This is a backend contract only: no Flutter approval dialog, live update orchestration, production trust configuration, replay-state owner wiring, or executable health-check policy was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Post-consent manifest revalidation guard (VALIDATION PENDING)
+
+Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest refresh before download. It fails closed when refresh fails, the candidate disappears, review metadata is incomplete, or the candidate fingerprint differs from the consented request. Added regression tests for a changed manifest and failed refresh. Also corrected the updater's explicit consent-contract imports. The assistant did not run local tests, type checks, or lint; no PASS is claimed. The refresh callback is not yet wired to a release-configured fetcher/loader in an application endpoint, and Flutter remains review-only. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

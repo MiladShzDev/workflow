@@ -58,6 +58,7 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         args = {
             "trusted_manifest": self.trusted_manifest,
             "consent": lambda request: RuntimeCandidateConsent.approve(request),
+            "refresh_trusted_manifest": lambda: self.trusted_manifest,
             "download": lambda _package, _limit: self.payload,
             "health_check": lambda _executable: True,
         }
@@ -102,6 +103,32 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeUpdateError, "runtime_candidate_review_metadata_incomplete"):
             self._update(download=lambda *_: self.fail("must not download"))
+        self.assertFalse(self.root.exists())
+
+
+    def test_changed_manifest_after_consent_is_rejected_before_download(self):
+        def refresh():
+            original = self.trusted_manifest
+            changed = VerifiedRuntimeManifest(
+                payload=b"new-test-trusted-payload", manifest={}, manifest_sequence=2,
+                payload_sha256="1" * 64, issued_at=original.verified.issued_at,
+                expires_at=original.verified.expires_at,
+            )
+            return TrustedRuntimePackageManifest(verified=changed, packages=original.packages)
+
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_candidate_changed_after_consent"):
+            self._update(
+                refresh_trusted_manifest=refresh,
+                download=lambda *_: self.fail("must not download changed candidate"),
+            )
+        self.assertFalse(self.root.exists())
+
+    def test_manifest_revalidation_failure_is_closed_before_download(self):
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_manifest_revalidation_failed"):
+            self._update(
+                refresh_trusted_manifest=lambda: (_ for _ in ()).throw(RuntimeError("offline")),
+                download=lambda *_: self.fail("must not download without revalidation"),
+            )
         self.assertFalse(self.root.exists())
 
     def test_digest_mismatch_is_rejected_before_extraction(self):

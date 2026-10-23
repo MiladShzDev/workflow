@@ -16,6 +16,11 @@ from zipfile import BadZipFile, ZipFile
 
 from agent.inference.runtime_packages import PlatformTarget, RuntimePackage
 from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
+from agent.inference.runtime_consent import (
+    RuntimeCandidateConsent,
+    RuntimeCandidateConsentRequest,
+    RuntimeConsentError,
+)
 
 
 class RuntimeUpdateError(RuntimeError):
@@ -68,6 +73,28 @@ class RuntimeUpdateCoordinator:
             raise RuntimeUpdateError("runtime_consent_candidate_mismatch")
         if decision.approved is not True:
             return None
+
+        # Consent may outlive a catalog check. The caller must fetch and verify
+        # the latest signed manifest again here, using the configured trust store
+        # and durable replay checkpoint. Never download from the pre-consent object.
+        try:
+            refreshed_manifest = refresh_trusted_manifest()
+        except Exception as exc:
+            raise RuntimeUpdateError("runtime_manifest_revalidation_failed") from exc
+        if not isinstance(refreshed_manifest, TrustedRuntimePackageManifest):
+            raise RuntimeUpdateError("runtime_manifest_revalidation_failed")
+        refreshed_package = refreshed_manifest.packages.select(self.runtime_id, self.target)
+        if refreshed_package is None:
+            raise RuntimeUpdateError("runtime_candidate_no_longer_available")
+        try:
+            refreshed_request = RuntimeCandidateConsentRequest.from_trusted_manifest(
+                refreshed_manifest, refreshed_package
+            )
+        except RuntimeConsentError as exc:
+            raise RuntimeUpdateError("runtime_candidate_revalidation_rejected") from exc
+        if not consent_request.candidate_fingerprint == refreshed_request.candidate_fingerprint:
+            raise RuntimeUpdateError("runtime_candidate_changed_after_consent")
+        package = refreshed_package
         try:
             archive_bytes = download(package, package.size_bytes)
         except Exception as exc:

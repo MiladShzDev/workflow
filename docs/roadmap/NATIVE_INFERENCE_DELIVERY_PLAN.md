@@ -125,3 +125,12 @@ This is a prerequisite for informed consent, not consent itself. It does not ver
 - **Still blocked:** Flutter approval/decline dialog and API integration; fresh manifest revalidation immediately before update; release-owned trust root/endpoint; app-state/replay-state owner wiring; reviewed executable path and health-check policy. No acquisition was enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 Next slice: inspect and integrate the application-owned replay-state lifecycle with the actual backend launch environment only after the real development/packaged launcher contract is confirmed; do not create fallback paths or provision state during startup. In parallel, keep consent UI blocked until an update endpoint can re-fetch and revalidate the exact candidate before consuming the approval.
+
+
+## Batch K — Post-consent candidate revalidation guard (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- `RuntimeUpdateCoordinator.update` now requires `refresh_trusted_manifest` and calls it after approval but before downloading.
+- The refreshed manifest must still contain a candidate with the same fingerprint. Refresh failure, disappearance, incomplete metadata, or changed manifest/candidate identity fails closed before download.
+- The refreshed package object is used for the download rather than the pre-consent package object.
+- Regression tests cover changed manifest and failed refresh; tests have not been run by the assistant.
+- **Still blocked:** wire the callback to the actual release-configured fetcher/loader/replay store, connect Flutter consent to an update operation, establish production trust config and app-state lifecycle, and validate real executable health checks. No acquisition enabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

@@ -39,3 +39,8 @@ From `desktop/`, run `flutter test test/native_inference_service_test.dart test/
 ## Consent contract progress (SOURCE IMPLEMENTED; UI INTEGRATION BLOCKED)
 
 The backend updater now accepts a candidate-bound consent decision rather than a boolean for an unqualified package. Consent is bound to the verified manifest sequence/digest and the same candidate fingerprint shown by the catalog endpoint, including package digest/size, target, license, provenance and source revision. Stale/mismatched decisions fail closed before download, and candidates without complete review metadata are rejected. The Flutter screen still has no approve/decline controls and does not call the updater. End-to-end consent remains blocked on release-owned trust configuration, app-owned replay-state lifecycle, current-manifest revalidation at the update boundary, and an executable health-check/activation policy.
+
+
+## Revalidation boundary (SOURCE IMPLEMENTED; INTEGRATION PENDING)
+
+The updater now requires a fresh trusted-manifest callback after consent and before downloading. Approval is rejected if the refresh fails or if the latest manifest sequence/digest or candidate identity changes. The callback must perform a real bounded fetch and signature/freshness/replay verification; a cached object is not sufficient. This is an updater contract only: the current Flutter screen still does not call the updater, and no runtime acquisition has been enabled.

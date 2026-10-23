@@ -3990,3 +3990,8 @@ Added optional signed runtime package metadata for license identifier, upstream 
 ## 2026-10-24 — Candidate-bound runtime consent contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The backend runtime updater now requires an explicit consent value bound to the verified manifest sequence/digest and exact candidate fingerprint. Candidate review metadata is required; mismatched consent fails closed before download and decline performs no download/install-root creation. Regression tests were authored but not run by the assistant. This does not yet connect Flutter consent UI to the updater or enable acquisition. Production trust/endpoint config, app-owned replay-state lifecycle, fresh manifest revalidation, and executable health-check policy remain open. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Post-consent candidate revalidation guard (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The runtime updater now requires a fresh trusted-manifest callback after explicit approval and before download, and rejects refresh failure or any candidate-fingerprint change. Regression tests were authored but not run by the assistant. The callback is not yet wired into a live endpoint or Flutter approval flow, and runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`.

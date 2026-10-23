@@ -3064,3 +3064,10 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Recorded the developer's local result for four inference test modules: 29 tests in 2.006s, OK (skipped=1).
 - Attribution is explicitly user-reported; the assistant did not run the command. The skip reason was not supplied and remains to be identified.
 - This does not establish real-model generation, accelerator support, runtime acquisition/activation/rollback, or Desktop/Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; startup acquisition remains disabled.
+
+
+## 2026-10-24 — Post-consent candidate revalidation guard
+
+- Runtime updater now requires a fresh trusted-manifest callback after approval and before download.
+- Candidate changes, missing candidates, incomplete review metadata and refresh failures fail closed before acquisition.
+- Regression tests were authored; local validation is pending. No runtime download/install was enabled.
