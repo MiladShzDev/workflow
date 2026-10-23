@@ -66,7 +66,11 @@ class RuntimeUpdateCoordinator:
 
         self.install_root.mkdir(parents=True, exist_ok=True)
         version_dir = self.install_root / self._version_dir(package)
+        if version_dir.is_symlink():
+            raise RuntimeUpdateError("existing_runtime_version_symlink_rejected")
         if version_dir.exists():
+            if not version_dir.is_dir():
+                raise RuntimeUpdateError("existing_runtime_version_invalid")
             executable = self._validate_executable(version_dir)
             if not self._healthy(health_check, executable):
                 raise RuntimeUpdateError("existing_version_health_check_failed")
@@ -74,7 +78,16 @@ class RuntimeUpdateCoordinator:
             return executable
 
         staging_root = self.install_root / ".staging"
+        if staging_root.is_symlink():
+            raise RuntimeUpdateError("runtime_staging_symlink_rejected")
         staging_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            if not staging_root.resolve(strict=True).is_relative_to(self.install_root):
+                raise RuntimeUpdateError("runtime_staging_path_rejected")
+            if not staging_root.is_dir():
+                raise RuntimeUpdateError("runtime_staging_path_rejected")
+        except OSError as exc:
+            raise RuntimeUpdateError("runtime_staging_path_rejected") from exc
         staging = Path(tempfile.mkdtemp(prefix="runtime-", dir=staging_root))
         try:
             self._extract(archive_bytes, staging)
