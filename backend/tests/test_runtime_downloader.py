@@ -96,11 +96,13 @@ class RuntimePackageDownloaderTests(unittest.TestCase):
             )
 
     def test_rejects_http_errors_including_refused_redirects(self):
-        error = HTTPError(self.package.url, 302, "redirect", {}, None)
+        redirect_body = io.BytesIO(b"redirect response body")
+        error = HTTPError(self.package.url, 302, "redirect", {}, redirect_body)
         with self.assertRaisesRegex(RuntimeDownloadError, "http_rejected"):
             self._downloader(FakeOpener(error=error)).download(
                 self.package, self.package.size_bytes
             )
+        self.assertTrue(redirect_body.closed)
 
     def test_rejects_non_https_url(self):
         package = RuntimePackage(
