@@ -1,3 +1,13 @@
+## 2026-10-23 — Host-detected runtime acquisition decision (NO TESTS RUN)
+
+- User clarified that OS/hardware-specific dependencies must not be preselected and embedded in the general app installer; after installation, the app should detect the host and offer the appropriate dependency for download only with user consent.
+- Added ADR-058, which supersedes ADR-057's bundled inference-runtime requirement while retaining trust, consent, staged installation, health-check, offline behavior and rollback safeguards.
+- Updated Native Inference contract §6.6 and annotated the runtime packaging audit so its target matrix is not interpreted as a bundle-inclusion requirement.
+- Command/result: no tests or builds run; documentation-only change.
+- Status: architecture clarified; host capability detection integration, manifest selection, consent UI, downloader, safe extraction, activation and rollback remain unimplemented. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Runtime baseline packaging audit (NO TESTS RUN)
 
 - Reviewed `desktop/` directory listing, `desktop/pubspec.yaml`, `.github/workflows/desktop-ci.yml`, `backend/agent/inference/runtime.py`, and `backend/agent/inference/runtime_packages.py`.
