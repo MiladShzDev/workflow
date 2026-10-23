@@ -1,3 +1,11 @@
+## 2026-10-23 — Correct runtime catalog endpoint test fixture
+
+- Replaced the successful-path test's placeholder trust-store namespace with a validated `RuntimeManifestTrustStore` test fixture.
+- The manifest loader validates concrete trust-store/replay-store types during construction, even when `load_and_verify` is mocked; the previous fixture caused the endpoint to return `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED` (503).
+- Runtime behavior and fail-closed checks are unchanged. Local validation remains pending.
+
+---
+
 ## 2026-10-23 — Align runtime catalog replay state with lifecycle owner
 
 - Catalog check now opens replay state through `RuntimeManifestReplayStateOwner.open_existing()` at the canonical private path, instead of constructing an unrelated root-level checkpoint.
