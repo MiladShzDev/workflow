@@ -3511,3 +3511,22 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Attribution: user-reported local result; the assistant did not independently execute the suite.
 - Scope: validates the eight named unittest modules in the user's reported checkout, including the oversized-output rejection test. It does not establish a real llama.cpp/real GGUF smoke test, package download/installation/activation/rollback, or Desktop/Provider E2E.
 - Status: EIGHT-MODULE FOCUSED REGRESSION USER-REPORTED PASS; broader integration and native-runtime validation remain OPEN.
+
+
+## 2026-10-23 — Native inference/runtime trust focused regression (USER-REPORTED PASS)
+
+- Evidence source: user-provided local terminal output from the `backend/` directory.
+- Command:
+  ```bash
+  python -m unittest \
+    tests.test_native_inference_foundation \
+    tests.test_intelligence_runtime_contracts \
+    tests.test_runtime_packages \
+    tests.test_runtime_manifest_loader \
+    tests.test_runtime_manifest_signatures \
+    tests.test_runtime_manifest_trust
+  ```
+- Reported result: **59 tests ran in 0.026s — OK**.
+- Attribution: user-reported local validation; the assistant did not independently execute the command.
+- Scope: six named unittest modules only. This does not establish real llama.cpp/GGUF generation, accelerator behavior, runtime download/installation/activation/rollback, or Desktop/Provider E2E. The opt-in real-runtime smoke test remains separately pending.
+- Status: SIX-MODULE FOCUSED REGRESSION USER-REPORTED PASS; Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
