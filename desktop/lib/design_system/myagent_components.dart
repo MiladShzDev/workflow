@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'myagent_tokens.dart';
@@ -149,15 +151,54 @@ class MyAgentBackdrop extends StatelessWidget {
 ///
 /// Built only from gradients (no assets, no animation) so it is deterministic
 /// and cheap to paint.
-class MyAgentOrb extends StatelessWidget {
+class MyAgentOrb extends StatefulWidget {
   const MyAgentOrb({super.key, this.size = 112});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
+  State<MyAgentOrb> createState() => _MyAgentOrbState();
+}
+
+class _MyAgentOrbState extends State<MyAgentOrb>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 9),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _motion,
+        builder: (context, child) {
+          final phase = _motion.value * 2 * math.pi;
+          final pulse = 1 + (0.025 * (0.5 + 0.5 * math.sin(phase * 2)));
+          return Transform.translate(
+            offset: Offset(0, 3 * math.sin(phase)),
+            child: Transform.rotate(
+              angle: phase * 0.18,
+              child: Transform.scale(scale: pulse, child: child),
+            ),
+          );
+        },
+        child: _buildOrb(),
+      );
+
+  Widget _buildOrb() => Container(
+        width: widget.size,
+        height: widget.size,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
           boxShadow: [
@@ -167,7 +208,7 @@ class MyAgentOrb extends StatelessWidget {
               spreadRadius: 2,
             ),
             BoxShadow(
-              color: Color(0x33FF7A3D),
+              color: Color(0x3338D4E8),
               blurRadius: 52,
               offset: Offset(-8, 10),
             ),
@@ -177,7 +218,6 @@ class MyAgentOrb extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Colour swirl: the iridescent rim.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: SweepGradient(
@@ -193,7 +233,6 @@ class MyAgentOrb extends StatelessWidget {
                   ),
                 ),
               ),
-              // Dark core so only the rim reads as colour.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
@@ -208,7 +247,6 @@ class MyAgentOrb extends StatelessWidget {
                   ),
                 ),
               ),
-              // Cool highlight in the lower right, like the reference sphere.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
@@ -223,7 +261,6 @@ class MyAgentOrb extends StatelessWidget {
                   ),
                 ),
               ),
-              // Glassy specular edge.
               DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
