@@ -1,3 +1,9 @@
+## 2026-10-23 — Ollama discovery validation report and IPv6 follow-up
+
+The developer reports 13/13 focused tests and successful compileall on `867352381d76939fc6d6358f2fbe19de8322cb7a`. A follow-up correction preserves brackets in IPv6 loopback URLs and adds a regression assertion; the updated revision is awaiting local revalidation. No model acquisition or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Native Inference state reconciliation after source audit
 
 The latest source audit confirms that the macOS backend-supervisor slice is present in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart, and desktop/macos/Runner/AppDelegate.swift. The Dart service checks the health endpoint, invokes the native method channel when needed, and waits for readiness; the macOS delegate launches the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. Older entries below that state the launcher is entirely missing; treat those as historical snapshots, not current status.
