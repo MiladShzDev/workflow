@@ -1,10 +1,10 @@
-"""Read-only status endpoint for the native inference runtime."""
-
+"""Read-only status and local-model discovery for native inference."""
 import platform
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from agent.inference.models import ModelFormat, ModelInspection
+from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.native_inference_dependencies import get_native_runtime_registry
@@ -45,6 +45,24 @@ async def native_inference_status(
         },
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
+    }
+
+
+@router.get("/ollama/models")
+async def list_local_ollama_models():
+    """List models already present in a loopback Ollama service; never pull or generate."""
+    try:
+        models = await OllamaDiscoveryService().list_models()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "OLLAMA_DISCOVERY_UNAVAILABLE"},
+        ) from exc
+    return {
+        "source_kind": "ollama",
+        "models": models,
+        "download_started": False,
+        "generation_enabled": False,
     }
 
 
