@@ -7,6 +7,7 @@ import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
 import '../services/workspace_service.dart';
 import 'capability_profile_screen.dart';
+import 'native_inference_screen.dart';
 import '../webviews/ai_webview_manager.dart';
 import '../design_system/myagent_tokens.dart';
 
@@ -497,7 +498,17 @@ class _ProviderPanelState extends State<ProviderPanel> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Settings'),
-        actions: [IconButton(key: const ValueKey<String>('workspace-location-button'), tooltip: 'Choose MyAgentWorkspace location', onPressed: updatingWorkspace ? null : _chooseWorkspaceLocation, icon: updatingWorkspace ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.folder_open_rounded))],
+        actions: [
+          IconButton(
+            key: const ValueKey<String>('native-inference-setup-button'),
+            tooltip: 'Local AI setup',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NativeInferenceScreen()),
+            ),
+            icon: const Icon(Icons.memory_rounded),
+          ),
+          IconButton(key: const ValueKey<String>('workspace-location-button'), tooltip: 'Choose MyAgentWorkspace location', onPressed: updatingWorkspace ? null : _chooseWorkspaceLocation, icon: updatingWorkspace ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.folder_open_rounded)),
+        ],
         leading: IconButton(
           key: const ValueKey<String>('provider-panel-back-button'),
           tooltip: 'Back',

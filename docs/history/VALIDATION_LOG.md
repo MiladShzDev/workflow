@@ -3728,3 +3728,12 @@ The focused downloader regression now verifies that the refused HTTP 302 redirec
 - Attribution: user-reported local evidence; the assistant did not independently execute the command.
 - Scope: four named unittest modules only. This result does not establish real-runtime generation, accelerator behavior, runtime acquisition/activation/rollback, or Desktop/Provider integration.
 - Next: identify the skip reason; run the opt-in real llama.cpp/GGUF smoke test with an explicitly configured local executable and model when available; then continue lifecycle/provider integration only after reviewing the existing provider contracts. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. No automatic runtime download or installation was enabled.
+
+
+## 2026-10-23 — Local AI readiness screen (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added a Flutter Settings route for the existing read-only `GET /api/v1/native-inference/status` endpoint, showing runtime resolution, system facts, and disabled generation/acquisition flags.
+- Added a typed Dart HTTP client and focused tests for valid status, HTTP failure, and malformed response.
+- The screen intentionally does not provide an install action: production runtime release catalog, trust-root provisioning, candidate-bound consent, model catalog/download, activation/rollback and provider integration remain incomplete.
+- No Flutter tests/analyzer, FastAPI tests, or macOS UI run were executed by the assistant. Required local validation: `cd desktop && flutter test test/native_inference_service_test.dart test/backend_supervisor_test.dart && flutter analyze`.
+- Status: SOURCE IMPLEMENTED; VALIDATION PENDING. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

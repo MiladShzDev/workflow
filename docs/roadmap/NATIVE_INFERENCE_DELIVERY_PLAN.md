@@ -95,3 +95,8 @@ Each batch includes focused and failure-path tests. Local developer commands/res
 ## Current blockers
 
 The reviewed Desktop entrypoint starts Flutter UI/BridgeServer but does not own the backend process; AppDelegate has no supervisor. Production trust-root/endpoint values, candidate-bound consent UI, approved release artifacts/catalog and complete runtime/model orchestration are not established. These are engineering/release gates, not reasons to ask the user to manually install a model. Until resolved, acquisition stays disabled and Native Inference/Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## Batch I — Local AI readiness screen (source implemented; validation pending)
+
+The Settings route now surfaces the existing read-only native-inference status endpoint, including runtime resolution, system facts, and the explicit generation/acquisition flags. The Dart service validates the response shape and reports transport/HTTP errors; focused tests cover valid, failed, and malformed responses. This is observability only, not runtime/model provisioning. No download/install controls are exposed until the production trust root, signed runtime release catalog, consent binding, model catalog, and activation/rollback workflow are implemented. Flutter tests and analysis have not been run by the assistant. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
