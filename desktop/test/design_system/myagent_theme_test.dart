@@ -19,7 +19,7 @@ void main() {
     expect(theme.scaffoldBackgroundColor, MyAgentTokens.background);
     expect(theme.colorScheme.primary, MyAgentTokens.primary);
     expect(theme.filledButtonTheme.style?.minimumSize?.resolve({}), const Size(44, 44));
-    expect(theme.inputDecorationTheme.fillColor, MyAgentTokens.surface);
+    expect(theme.inputDecorationTheme.fillColor, MyAgentTokens.surfaceInset);
   });
 
   testWidgets('lifecycle presentation remains a presentation-only vocabulary', (tester) async {

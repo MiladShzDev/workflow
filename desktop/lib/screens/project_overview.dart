@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../models/project_presentation_model.dart';
 import '../services/project_service.dart';
@@ -85,8 +86,8 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
     }
   }
 
-  @override Widget build(BuildContext context) => Scaffold(
-    backgroundColor: MyAgentTokens.background,
+  @override Widget build(BuildContext context) => MyAgentBackdrop(child: Scaffold(
+    backgroundColor: Colors.transparent,
     appBar: AppBar(title: const Text('Projects'), actions: [
       IconButton(
         key: const ValueKey<String>('project-task-history-button'),
@@ -128,7 +129,7 @@ class _ProjectOverviewScreenState extends State<ProjectOverviewScreen> {
                               : const Center(child: Text('Loading project context…')),
                     ),
                   ]),
-  );
+  ));
 }
 
 class _ProjectDetail extends StatelessWidget {

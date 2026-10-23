@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/metrics_service.dart';
+import '../design_system/myagent_tokens.dart';
 
 class MetricsPanel extends StatefulWidget {
   const MetricsPanel({super.key});
@@ -40,7 +41,7 @@ class _MetricsPanelState extends State<MetricsPanel> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
-      color: const Color(0xff0D0D0F),
+      color: MyAgentTokens.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

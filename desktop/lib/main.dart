@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'screens/project_overview.dart';
 import 'screens/provider_panel.dart';
 import 'widgets/conversation_timeline.dart';
+import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
@@ -300,15 +301,7 @@ class _AgentShellState extends State<AgentShell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: MyAgentTokens.background,
-    body: Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0B0B0D), Color(0xFF0C171C), Color(0xFF063342)],
-          stops: [0.0, 0.62, 1.0],
-        ),
-      ),
+    body: MyAgentBackdrop(
       child: SafeArea(
         child: Row(
         children: [
@@ -397,39 +390,14 @@ class AgentHome extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Container(
-                          width: 96,
-                          height: 96,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0xFF65E6FF), MyAgentTokens.primary],
-                            ),
-                            borderRadius: BorderRadius.circular(48),
-                            boxShadow: [
-                              BoxShadow(
-                                color: MyAgentTokens.primary.withValues(alpha: 0.18),
-                                blurRadius: 28,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 46,
-                            color: MyAgentTokens.onPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 28),
+                      const Center(child: MyAgentOrb(size: 112)),
+                      const SizedBox(height: 24),
                       Text(
                         'Hi there',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textSecondary),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 4),
                       Text(
                         'How can I help today?',
                         textAlign: TextAlign.center,
@@ -443,21 +411,29 @@ class AgentHome extends StatelessWidget {
                         onRetry: onRetryConversation,
                       ),
                       const SizedBox(height: 20),
+                      // Glass frame around an ink-black input well, as in the
+                      // reference composer. Presentation only.
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: MyAgentTokens.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: MyAgentTokens.borderStrong),
+                          color: MyAgentTokens.glassFrame,
+                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+                          border: Border.all(color: MyAgentTokens.glassBorder),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 30,
-                              offset: const Offset(0, 12),
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
                             ),
                           ],
                         ),
-                        child: Column(
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.surfaceInset,
+                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+                          ),
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             TextField(
@@ -480,7 +456,6 @@ class AgentHome extends StatelessWidget {
                                 if (!taskRunning) onSend();
                               },
                             ),
-                            const Divider(height: 1),
                             const SizedBox(height: 8),
                             LayoutBuilder(
                               builder: (context, constraints) {
@@ -508,16 +483,36 @@ class AgentHome extends StatelessWidget {
                                     ),
                                   ],
                                 );
+                                // Round icon buttons as in the reference. The
+                                // action, callbacks and enabled state are
+                                // unchanged; the label moves to the tooltip.
+                                const circle = Size(42, 42);
                                 final action = taskRunning
-                                    ? OutlinedButton.icon(
-                                        onPressed: onCancel,
-                                        icon: const Icon(Icons.stop_rounded, size: 17),
-                                        label: const Text('Cancel'),
+                                    ? Tooltip(
+                                        message: 'Cancel',
+                                        child: OutlinedButton(
+                                          onPressed: onCancel,
+                                          style: OutlinedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.stop_rounded, size: 19),
+                                        ),
                                       )
-                                    : FilledButton.icon(
-                                        onPressed: onSend,
-                                        icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                                        label: const Text('Send'),
+                                    : Tooltip(
+                                        message: 'Send',
+                                        child: FilledButton(
+                                          onPressed: onSend,
+                                          style: FilledButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                        ),
                                       );
                                 if (compact) {
                                   return Column(
@@ -542,6 +537,7 @@ class AgentHome extends StatelessWidget {
                               },
                             ),
                           ],
+                          ),
                         ),
                       ),
                       if (taskRunning) ...[
@@ -617,7 +613,7 @@ class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
         border: Border.all(color: primary.withValues(alpha: 0.28)),
         boxShadow: [
           BoxShadow(
@@ -744,7 +740,7 @@ class StatusCard extends StatelessWidget {
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
       border: Border.all(color: border),
     ),
     child: LayoutBuilder(
@@ -753,7 +749,7 @@ class StatusCard extends StatelessWidget {
         final content = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: Colors.white54),
+            Icon(icon, color: MyAgentTokens.textMuted),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -763,7 +759,7 @@ class StatusCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
                   ),
                 ],
               ),
@@ -826,17 +822,34 @@ class AgentSidebar extends StatelessWidget {
     required VoidCallback onPressed,
     bool selected = false,
   }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Tooltip(
-      message: tooltip,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 19),
-        style: IconButton.styleFrom(
-          fixedSize: const Size(42, 42),
-          backgroundColor: selected ? const Color(0xFF159ED0) : Colors.transparent,
-          foregroundColor: selected ? Colors.white : MyAgentTokens.textSecondary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected ? MyAgentTokens.primary : MyAgentTokens.surface,
+            foregroundColor: MyAgentTokens.textPrimary,
+            shape: CircleBorder(
+              side: BorderSide(
+                color: selected ? Colors.transparent : MyAgentTokens.border,
+              ),
+            ),
+          ),
         ),
       ),
     ),
@@ -845,15 +858,15 @@ class AgentSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: 76,
-    decoration: const BoxDecoration(
-      color: MyAgentTokens.sidebar,
-      border: Border(right: BorderSide(color: MyAgentTokens.border)),
-    ),
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
     child: Column(
       children: [
         const SizedBox(height: 18),
-        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 22),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
         _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
         _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
         _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
@@ -875,13 +888,11 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 58,
     padding: const EdgeInsets.symmetric(horizontal: 22),
-    decoration: const BoxDecoration(
-      color: MyAgentTokens.background,
-      border: Border(bottom: BorderSide(color: MyAgentTokens.border)),
-    ),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
     child: Row(
       children: [
-        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
         const Spacer(),
         Container(
           width: 7,

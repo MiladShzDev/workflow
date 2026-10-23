@@ -68,6 +68,17 @@ The existing Desktop entry point now consumes `MyAgentTheme.dark` and the shared
 
 This batch does not attempt the broader screen redesign; that belongs to later Phase 19 batches.
 
+## Visual refresh (ink and teal-glow theme)
+
+The palette, component themes and shell chrome were restyled to an "ink-black with teal glow" look: near-black surfaces, translucent glass panels, pill and circular controls, an iridescent orb mark and a bottom radial glow.
+
+- `MyAgentTokens` gained glass, backdrop, inset-surface and large/pill radius tokens; borders are now translucent white hairlines.
+- `MyAgentBackdrop`, `MyAgentGlass` and `MyAgentOrb` were added to `myagent_components.dart`. They are decorative only and hold no state or behavior.
+- Secondary screens (Projects, Settings, Task History, Capability Profile) render over the same backdrop; hard-coded neutral greys were mapped to tokens.
+- The home composer Send/Cancel actions are now round icon buttons. Their callbacks, enabled state and Tooltips ('Send', 'Cancel') are unchanged.
+
+This refresh is presentation-only: no backend, lifecycle, routing, provider or Workspace behavior changed, and no widget keys, tooltips or callbacks were removed.
+
 ## Next
 
 Batch 3 will use the foundation to reshape the application shell and core workflow presentation without moving backend authority into the UI.

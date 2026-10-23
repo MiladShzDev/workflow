@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/workspace_service.dart';
+import '../design_system/myagent_tokens.dart';
 
 class WorkspaceExplorer extends StatefulWidget {
   final String? filePath;
@@ -402,7 +403,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
     final selected = _selectedPath;
     final isFile = _selectedType == 'file' && selected != null;
     return Container(
-      color: const Color(0xff121214),
+      color: MyAgentTokens.sidebar,
       child: Row(children: [
         Expanded(
           child: Column(children: [
@@ -516,7 +517,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
             ),
           ]),
         ),
-        const VerticalDivider(width: 1, color: Color(0xff2A2A2E)),
+        const VerticalDivider(width: 1, color: MyAgentTokens.border),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -533,7 +534,7 @@ class _WorkspaceExplorerState extends State<WorkspaceExplorer> {
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(color: const Color(0xff18181B), borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: MyAgentTokens.surface, borderRadius: BorderRadius.circular(12)),
                         child: isFile
                             ? TextField(
                                 controller: _editorController,

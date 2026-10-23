@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/myagent_components.dart';
 import '../services/capability_profile_service.dart';
 
 class CapabilityProfileScreen extends StatefulWidget {
@@ -247,7 +248,8 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return MyAgentBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text('${widget.providerName} — Capability Profile'),
         leading: IconButton(
@@ -268,7 +270,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
           : error != null && profile == null
               ? Center(child: Text(error!))
               : _buildProfile(),
-    );
+    ));
   }
 
   Widget _buildProfile() {

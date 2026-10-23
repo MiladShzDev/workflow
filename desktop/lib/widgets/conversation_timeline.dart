@@ -38,7 +38,7 @@ class ConversationTimeline extends StatelessWidget {
         decoration: BoxDecoration(
           color: MyAgentTokens.surface,
           border: Border.all(color: MyAgentTokens.border),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,13 +68,13 @@ class ConversationTimeline extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
         decoration: BoxDecoration(
-          color: MyAgentTokens.surface.withValues(alpha: 0.55),
+          color: MyAgentTokens.glass,
           border: Border.all(color: MyAgentTokens.border),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
         ),
         child: const Column(
           children: [
-            Icon(Icons.forum_outlined, size: 24, color: Colors.white54),
+            Icon(Icons.forum_outlined, size: 24, color: MyAgentTokens.textMuted),
             SizedBox(height: 8),
             Text(
               'Your conversation will appear here',
@@ -85,7 +85,7 @@ class ConversationTimeline extends StatelessWidget {
             Text(
               'Send a message below to get started.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
             ),
           ],
         ),
@@ -98,9 +98,9 @@ class ConversationTimeline extends StatelessWidget {
       constraints: const BoxConstraints(maxHeight: 360),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: MyAgentTokens.surface.withValues(alpha: 0.55),
+        color: MyAgentTokens.glass,
         border: Border.all(color: MyAgentTokens.border),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
       ),
       child: ListView.separated(
         shrinkWrap: true,
@@ -127,7 +127,7 @@ class ConversationTimeline extends StatelessWidget {
                         ? MyAgentTokens.primary.withValues(alpha: 0.25)
                         : MyAgentTokens.border,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

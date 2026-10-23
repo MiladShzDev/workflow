@@ -6,6 +6,7 @@ import '../services/metrics_service.dart';
 import '../services/task_service.dart';
 import '../widgets/rich_response_renderer.dart';
 import 'task_history_viewer.dart';
+import '../design_system/myagent_tokens.dart';
 
 bool _isSemanticAdmissionPayload(String value) {
   final trimmed = value.trim();
@@ -350,7 +351,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
         ? [
             for (final action in actions)
               Card(
-                color: const Color(0xff18181B),
+                color: MyAgentTokens.surface,
                 child: ListTile(
                   leading: const Icon(Icons.play_circle_outline),
                   title: Text(
@@ -374,7 +375,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      color: const Color(0xff121214),
+      color: MyAgentTokens.sidebar,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -520,9 +521,9 @@ class _MetricChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xff18181B),
+        color: MyAgentTokens.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xff2A2A2E)),
+        border: Border.all(color: MyAgentTokens.border),
       ),
       child: Text('$label: $value', style: const TextStyle(fontSize: 12)),
     );

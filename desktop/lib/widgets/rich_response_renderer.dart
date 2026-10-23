@@ -9,6 +9,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 import 'package:markdown/markdown.dart' as markdown;
 import 'package:url_launcher/url_launcher.dart';
+import '../design_system/myagent_tokens.dart';
 
 /// Renders provider output as user-facing content instead of exposing markup.
 ///
@@ -246,7 +247,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     return Container(
       margin: const EdgeInsets.only(top: 6, bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xff18181b),
+        color: MyAgentTokens.surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.55)),
       ),
@@ -255,7 +256,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: const Color(0xff27272a),
+            color: MyAgentTokens.surfaceRaised,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(
               children: [
@@ -375,7 +376,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
           padding: HtmlPaddings.only(left: 12, top: 8, bottom: 8),
         ),
         'pre': Style(
-          backgroundColor: const Color(0xff202024),
+          backgroundColor: MyAgentTokens.surfaceRaised,
           color: const Color(0xffE4E4E7),
           padding: HtmlPaddings.all(12),
           margin: Margins.only(top: 8, bottom: 12),

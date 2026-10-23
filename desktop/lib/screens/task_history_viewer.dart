@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/myagent_components.dart';
+import '../design_system/myagent_tokens.dart';
 import '../services/task_service.dart';
 
 class TaskHistoryViewer extends StatefulWidget {
@@ -300,11 +302,10 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xff0D0D0F),
+    return MyAgentBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Task History'),
-        backgroundColor: const Color(0xff121214),
         actions: [
           IconButton(
             onPressed: loading ? null : _toggleArchived,
@@ -333,7 +334,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
               },
             ),
           ),
-          const Divider(height: 1, color: Color(0xff2A2A2E)),
+          const Divider(height: 1, color: MyAgentTokens.border),
           Expanded(
             child: loading
                 ? const Center(child: CircularProgressIndicator())
@@ -357,7 +358,7 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
                           final busy = _busyRequestId == task['id'];
 
                           return Card(
-                            color: const Color(0xff18181B),
+                            color: MyAgentTokens.glass,
                             child: ListTile(
                               onTap: busy ? null : () => _openTask(task),
                               leading: Icon(_statusIcon(status), color: _statusColor(status)),
@@ -397,6 +398,6 @@ class _TaskHistoryViewerState extends State<TaskHistoryViewer> {
           ),
         ],
       ),
-    );
+    ));
   }
 }

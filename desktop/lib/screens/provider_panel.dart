@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../design_system/myagent_components.dart';
 import '../services/provider_definition_service.dart';
 import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
 import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
+import '../design_system/myagent_tokens.dart';
 
 class ProviderPanel extends StatefulWidget {
   final Future<List<WebProviderCatalogEntry>> Function() catalogLoader;
@@ -457,8 +459,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
+    return MyAgentBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Settings'),
         leading: IconButton(
@@ -541,7 +543,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         final active = selected == id;
                         return Material(
                           color: active
-                              ? const Color(0xFF202023)
+                              ? MyAgentTokens.surfaceRaised
                               : Colors.transparent,
                           child: ListTile(
                             selected: active,
@@ -599,7 +601,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           Expanded(child: _buildContent()),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildContent() {
@@ -790,9 +792,9 @@ class _RequestLifecyclePanel extends StatelessWidget {
     constraints: const BoxConstraints(maxHeight: 140),
     padding: const EdgeInsets.all(8),
     decoration: BoxDecoration(
-      color: const Color(0xFF18181B),
+      color: MyAgentTokens.surface,
       borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFF2A2A2E)),
+      border: Border.all(color: MyAgentTokens.border),
     ),
     child: SingleChildScrollView(child: SelectableText(value)),
   );
@@ -801,8 +803,8 @@ class _RequestLifecyclePanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: const BoxDecoration(
-      color: Color(0xFF121214),
-      border: Border(top: BorderSide(color: Color(0xFF2A2A2E))),
+      color: MyAgentTokens.sidebar,
+      border: Border(top: BorderSide(color: MyAgentTokens.border)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -832,7 +834,7 @@ class _RequestLifecyclePanel extends StatelessWidget {
           decoration: const InputDecoration(
             hintText: 'Send a prompt to the selected provider...',
             filled: true,
-            fillColor: Color(0xFF18181B),
+            fillColor: MyAgentTokens.surface,
             border: OutlineInputBorder(),
           ),
         ),
