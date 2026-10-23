@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -12,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from agent.inference.runtime_manifest_signatures import RuntimeManifestVerificationError
 from agent.inference.runtime_manifest_trust import (
     DurableManifestReplayStore,
+    RuntimeManifestReplayStateOwner,
     RuntimeManifestReplayStoreError,
     RuntimeManifestTrustStore,
     RuntimeManifestTrustStoreError,
@@ -149,6 +151,43 @@ class RuntimeManifestTrustAndReplayTests(unittest.TestCase):
         bad_key = dict(base, keys=[dict(base["keys"][0], algorithm="Ed25519", public_key="x" * 43)])
         with self.assertRaisesRegex(RuntimeManifestTrustStoreError, "invalid_trust_store_public_key"):
             RuntimeManifestTrustStore.from_mapping(bad_key)
+
+    def test_replay_state_owner_provisions_private_store_only_explicitly(self):
+        owner = RuntimeManifestReplayStateOwner(self.root, trust_domain="native-runtime-production")
+        self.assertFalse(owner.store_path.exists())
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_directory_unavailable"):
+            owner.open_existing()
+        store = owner.provision()
+        self.assertEqual(store.load().highest_sequence, 0)
+        self.assertEqual(owner.store_path.name, "runtime-manifest-replay.json")
+        import stat
+        self.assertEqual(stat.S_IMODE(owner.store_path.parent.stat().st_mode) & 0o077, 0)
+        self.assertEqual(owner.open_existing().load().highest_sequence, 0)
+
+    def test_replay_state_owner_never_overwrites_existing_checkpoint(self):
+        owner = RuntimeManifestReplayStateOwner(self.root, trust_domain="native-runtime-production")
+        owner.provision()
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_already_exists"):
+            owner.provision()
+        self.assertEqual(owner.open_existing().load().highest_sequence, 0)
+
+    def test_replay_state_owner_rejects_symlink_directory(self):
+        owner = RuntimeManifestReplayStateOwner(self.root, trust_domain="native-runtime-production")
+        other = self.root / "other-runtime-security"
+        other.mkdir(mode=0o700)
+        try:
+            owner.store_path.parent.symlink_to(other, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks unavailable on this platform")
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_directory_symlink_forbidden"):
+            owner.provision()
+
+    def test_replay_state_owner_rejects_non_private_directory(self):
+        owner = RuntimeManifestReplayStateOwner(self.root, trust_domain="native-runtime-production")
+        owner.store_path.parent.mkdir(mode=0o755)
+        owner.store_path.parent.chmod(0o755)
+        with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_directory_not_private"):
+            owner.provision()
 
     def test_missing_state_is_not_implicitly_bootstrapped(self):
         with self.assertRaisesRegex(RuntimeManifestReplayStoreError, "replay_state_missing_or_not_regular"):
