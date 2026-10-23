@@ -3530,3 +3530,11 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - Attribution: user-reported local validation; the assistant did not independently execute the command.
 - Scope: six named unittest modules only. This does not establish real llama.cpp/GGUF generation, accelerator behavior, runtime download/installation/activation/rollback, or Desktop/Provider E2E. The opt-in real-runtime smoke test remains separately pending.
 - Status: SIX-MODULE FOCUSED REGRESSION USER-REPORTED PASS; Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Consent-gated runtime updater primitive (TESTS AUTHORED; NOT RUN)
+
+- Added `backend/agent/inference/runtime_update.py`: explicit exact-target candidate selection, consent-before-download, package byte-count/SHA-256 verification, bounded ZIP extraction with path/symlink/encryption checks, staged executable validation, injected health check, and atomic active pointer update. Previous version directories are retained.
+- Added `backend/tests/test_runtime_update.py` with focused lifecycle tests.
+- Validation command (must be run locally from `backend/`): `python -m unittest tests.test_runtime_update`.
+- Result: **NOT RUN in this session**; no PASS is claimed. This primitive is not wired to app startup, runtime registry, production download transport, Desktop consent UI, or a production artifact/trust root. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
