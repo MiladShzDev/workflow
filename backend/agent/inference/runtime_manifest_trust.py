@@ -133,6 +133,7 @@ class RuntimeManifestTrustStore:
         return RuntimeManifestSignatureVerifier(
             trusted_public_keys=self.trusted_public_keys,
             max_payload_bytes=max_payload_bytes,
+            trust_domain=self.trust_domain,
         )
 
 
@@ -210,6 +211,8 @@ class DurableManifestReplayStore:
         """Verify against current durable state and atomically record a newer sequence."""
         if not isinstance(verifier, RuntimeManifestSignatureVerifier):
             raise TypeError("verifier must be a RuntimeManifestSignatureVerifier")
+        if verifier.trust_domain != self._trust_domain:
+            raise RuntimeManifestReplayStoreError("replay_state_trust_domain_mismatch")
         with self._lock:
             current = self.load()
             verified = verifier.verify(payload, envelope, replay_state=current, now=now)
