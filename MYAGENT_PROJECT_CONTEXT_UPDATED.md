@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime replay-state ownership handoff identified (IMPLEMENTATION BLOCKED)
+
+Repository inspection shows the backend replay-state owner needs an explicit app-state root, but the checked Flutter entrypoint only starts `BridgeServer` and UI; no backend process launcher or environment handoff was found there. Added `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md` and proposed ADR-059. Next code slice must identify the real backend launcher and pass a platform-resolved app-support root through it. Do not guess a fallback path or provision replay state during startup. This slice changes documentation only; no tests were run. Runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/roadmap/CURRENT_PHASE.md`.
+
+---
+
 ## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
 
 The developer reports rerunning `python -m unittest tests.test_runtime_manifest_trust` with **19/19 passing**, followed by the seven-module runtime regression command with **78/78 passing**, after duplicate-definition cleanup. These results are local test evidence for the named modules and are not assistant-run. The replay-state lifecycle owner remains explicit and fail-closed but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
