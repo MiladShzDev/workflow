@@ -1,3 +1,9 @@
+## 2026-10-24 — Config-bound manifest transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The validated acquisition config now exposes a factory and fetch method that bind the bounded HTTPS fetcher to the configured endpoint and allowlist; a focused endpoint-binding test was added. The developer's previous 73-test pass predates this incremental change, so focused and combined tests must be rerun. No startup acquisition is enabled. After validation, the next larger gate remains application-owned replay-state provisioning and candidate-bound Desktop consent, without inventing production key/endpoint values. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS)
 
 The developer reports 12/12 focused tests and 73/73 combined runtime regression tests passing; see `docs/history/VALIDATION_LOG.md`. The config parser and negative-path tests are now implemented. Remaining work is not merely schema validation: establish reviewed release-owned key/endpoint configuration, define safe application-owned replay-state provisioning, and implement candidate-identity-bound user consent in Desktop. Do not activate startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
