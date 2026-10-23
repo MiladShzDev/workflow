@@ -75,10 +75,7 @@ class GGUFPlanningPipelineTests(unittest.TestCase):
             result = service.inspect_and_estimate(
                 str(first), SystemProfile("darwin", "arm64", 32 * 1024**3, 24 * 1024**3)
             )
-            from dataclasses import replace
-            from agent.inference import GGUFMetadataParser
             inspected = ModelInspector([root]).inspect_model(second)
-            wrong_metadata = GGUFMetadataParser().parse(second)
             with self.assertRaisesRegex(ValueError, "does not match"):
                 ResourcePlanner().estimate_resources(inspected, SystemProfile("darwin", "arm64", 32 * 1024**3, 24 * 1024**3), result.metadata)
 
