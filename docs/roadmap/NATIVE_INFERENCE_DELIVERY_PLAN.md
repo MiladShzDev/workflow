@@ -94,6 +94,8 @@ Each batch includes focused and failure-path tests. Local developer commands/res
 
 ## Current blockers
 
+A further concrete integration gap: the macOS AppDelegate assigns an explicit child-process environment allowlist and does not pass MYAGENT_RUNTIME_ACQUISITION_CONFIG. The catalog API requires that variable. Therefore the packaged app currently has no established path for injecting the reviewed release-owned acquisition configuration, and catalog check will remain unconfigured in that packaged environment until a signed/bundled or otherwise release-controlled config delivery mechanism is implemented. Do not inherit arbitrary user environment values or invent production keys/endpoints to bypass this gate.
+
 Source audit correction: the macOS backend supervisor and app-support-root handoff now exist in the reviewed source; the older blanket claim that AppDelegate has no supervisor is a stale snapshot. Remaining blockers are local/packaged validation and Windows lifecycle support, production trust-root/endpoint values, candidate-bound consent UI, approved release artifacts/catalog, model catalog/lifecycle and complete provider-routed real inference. These are engineering/release gates, not reasons to ask the user to manually install a model. Until resolved, acquisition stays disabled and Native Inference/Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 

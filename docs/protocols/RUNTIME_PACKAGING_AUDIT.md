@@ -1,3 +1,9 @@
+## 2026-10-23 — Packaged acquisition-config handoff gap
+
+The macOS AppDelegate sets an explicit environment dictionary for the child backend containing PATH, HOME, TMPDIR, MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. It does not provide MYAGENT_RUNTIME_ACQUISITION_CONFIG, while backend/api/native_inference.py requires that value before it can check a catalog. No reviewed release-owned configuration artifact or secure injection mechanism was established in the reviewed source. Consequently, the packaged catalog check is expected to fail closed as unconfigured until a release-controlled delivery mechanism is implemented. Do not inherit arbitrary user environment values, hardcode production keys/endpoints, or create fake release configuration. Keep acquisition disabled.
+
+---
+
 ## 2026-10-23 — Source audit correction: macOS backend supervisor
 
 A fresh review of main confirms a macOS backend supervisor/root handoff exists in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart and desktop/macos/Runner/AppDelegate.swift. The delegate starts the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT / MYAGENT_MANAGED_RUNTIME_ROOT. This supersedes older audit statements that no backend process launcher exists in the repository. It does not prove packaged launch works: local Flutter tests, analyzer, packaged lifecycle checks and state-root failure tests remain pending. No Windows equivalent has been established. Runtime acquisition is still blocked by release-owned trust-root/endpoint configuration, replay checkpoint lifecycle, candidate-bound consent UI, and complete staging/health-check/activation/rollback integration. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

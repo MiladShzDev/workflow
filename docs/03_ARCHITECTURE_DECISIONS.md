@@ -1,6 +1,6 @@
 ## ADR-059 — Explicit application-state-root handoff for runtime replay state
 
-**Date:** 2026-10-24  
+**Date:** 2026-10-23  
 **Status:** PARTIALLY IMPLEMENTED ON macOS; VALIDATION AND CROSS-PLATFORM INTEGRATION OPEN  
 **Related:** ADR-058; docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md
 
