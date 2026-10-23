@@ -50,16 +50,17 @@ class LlamaCppCliAdapter:
             raise ValueError("llama.cpp executable does not exist") from exc
         if not executable.is_file() or not os.access(executable, os.X_OK):
             raise ValueError("llama.cpp executable must be a runnable regular file")
-        if (
-            isinstance(timeout_seconds, bool)
-            or not isinstance(timeout_seconds, (int, float))
-            or not math.isfinite(timeout_seconds)
-            or timeout_seconds <= 0
-        ):
+        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)):
+            raise ValueError("timeout_seconds must be a finite positive number")
+        try:
+            timeout_value = float(timeout_seconds)
+        except (OverflowError, ValueError) as exc:
+            raise ValueError("timeout_seconds must be a finite positive number") from exc
+        if not math.isfinite(timeout_value) or timeout_value <= 0:
             raise ValueError("timeout_seconds must be a finite positive number")
         self._executable = executable
         self._planning_service = planning_service
-        self._timeout_seconds = float(timeout_seconds)
+        self._timeout_seconds = timeout_value
         self._lock = threading.Lock()
         self._active: tuple[subprocess.Popen[bytes], threading.Event] | None = None
 
