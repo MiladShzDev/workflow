@@ -3317,3 +3317,12 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 - This confirms the four focused unittest modules passed in the user's local checkout at the time of the run. The assistant did not execute the suite independently.
 - Still unverified: real GGUF generation with a real llama.cpp build, model/runtime version compatibility, actual Metal/GPU acceleration, Windows behavior, cancellation/timeout edge cases under load, and integration with the application API/UI/Provider Router.
 - Status: FOCUSED TESTS USER-REPORTED PASS; REAL-RUNTIME VALIDATION AND INTEGRATION PENDING.
+
+## 2026-10-23 — Runtime package manifest contract (VALIDATION PENDING)
+
+- Source files: `backend/agent/inference/runtime_packages.py`, package exports, and `backend/tests/test_runtime_packages.py`.
+- Coverage authored for exact platform selection, OS/architecture normalization, rejected insecure/untrusted URLs, digest/size bounds, ambiguous versions, unsupported platforms, and empty host allowlists.
+- Local execution: **NOT RUN by the assistant**; repository edits were made through the GitHub connector without a local checkout/test runner.
+- Required local command from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Status: SOURCE IMPLEMENTED; VALIDATION PENDING. No runtime downloads, installation, activation, or app integration are enabled.
+
