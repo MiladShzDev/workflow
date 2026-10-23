@@ -1,3 +1,9 @@
+## 2026-10-23 — Align runtime catalog replay state with lifecycle owner
+
+- Catalog check now opens replay state through `RuntimeManifestReplayStateOwner.open_existing()` at the canonical private path, instead of constructing an unrelated root-level checkpoint.
+- Missing state fails before network access; no automatic provisioning was introduced.
+- Added focused API regressions. Local validation is pending; acquisition remains disabled.
+
 
 ## 2026-10-24 — Signed runtime license/provenance metadata
 
