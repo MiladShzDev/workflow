@@ -1,3 +1,9 @@
+## 2026-10-23 — Managed runtime registry pointer integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The backend RuntimeRegistry can optionally resolve an updater-managed llama.cpp executable through a bounded, relative active pointer rooted in a configured install directory. Explicit executable configuration retains precedence; malformed pointers, traversal and symlink pointers fail closed. Three focused tests were added but have not been run locally. App startup wiring, consent UI and acquisition integration remain outstanding; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host target detection focused validation (USER-REPORTED PASS)
 
 The developer reports `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` passed from `backend/`: **15 tests in 0.012s, OK**. This validates the focused runtime package and trusted manifest-loader suites only. Accelerator probing, real GGUF generation, runtime download/installation/activation/rollback and Desktop/Provider E2E remain unvalidated. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
