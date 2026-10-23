@@ -1,3 +1,12 @@
+## 2026-10-23 — Composer alignment and seamless orb motion (VALIDATION PENDING)
+
+- Moved the desktop composer Voice and Send/Cancel actions to the right edge, separated from the Search and Computer use controls by flexible spacing.
+- Updated the home-screen orb to use a full-cycle rotation with synchronized periodic drift and pulse, avoiding the previous partial-rotation reset.
+- Source verification performed by re-fetching both changed Dart files from `main`; local formatter, analyzer, tests, and visual desktop acceptance have not been run.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Align workspace race regression test with Chat-first UI
 
 - The workspace file race test now targets `WorkspaceExplorer` directly instead of relying on the removed Chat-shell workspace-entry injection API.
