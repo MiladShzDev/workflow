@@ -1,4 +1,4 @@
-"""Native inference foundation: inspection and planning only; no model loading."""
+"""Native inference foundation and explicit runtime package contracts."""
 
 from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFParseError
 from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
@@ -13,6 +13,13 @@ from agent.inference.models import (
 )
 from agent.inference.planner import ResourcePlanner
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.runtime_packages import (
+    PlatformCapabilityDetector,
+    PlatformTarget,
+    RuntimeManifestError,
+    RuntimePackage,
+    RuntimePackageManifest,
+)
 from agent.inference.system_profiler import SystemProfiler
 
 __all__ = [
@@ -25,9 +32,14 @@ __all__ = [
     "ModelFormat",
     "ModelInspection",
     "ModelInspector",
+    "PlatformCapabilityDetector",
+    "PlatformTarget",
     "ResourceEstimate",
     "ResourcePlanner",
     "RuntimeAdapterError",
+    "RuntimeManifestError",
+    "RuntimePackage",
+    "RuntimePackageManifest",
     "RuntimeRegistry",
     "RuntimeResolution",
     "SystemProfile",
