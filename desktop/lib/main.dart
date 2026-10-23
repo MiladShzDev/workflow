@@ -481,29 +481,6 @@ class AgentHome extends StatelessWidget {
                             LayoutBuilder(
                               builder: (context, constraints) {
                                 final compact = constraints.maxWidth < 420;
-                                final status = Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      connected
-                                          ? Icons.cloud_done_outlined
-                                          : Icons.cloud_off_outlined,
-                                      size: 16,
-                                      color: connected
-                                          ? MyAgentTokens.success
-                                          : MyAgentTokens.warning,
-                                    ),
-                                    const SizedBox(width: 7),
-                                    Flexible(
-                                      child: Text(
-                                        connected
-                                            ? 'Backend connected'
-                                            : 'Backend unavailable',
-                                        style: Theme.of(context).textTheme.bodySmall,
-                                      ),
-                                    ),
-                                  ],
-                                );
                                 // Round icon buttons as in the reference. The
                                 // action, callbacks and enabled state are
                                 // unchanged; the label moves to the tooltip.
@@ -572,8 +549,6 @@ class AgentHome extends StatelessWidget {
                                   return Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
-                                      status,
-                                      const SizedBox(height: 8),
                                       Row(
                                         children: [
                                           toggles,
@@ -589,8 +564,6 @@ class AgentHome extends StatelessWidget {
                                 return Row(
                                   children: [
                                     toggles,
-                                    const SizedBox(width: 12),
-                                    Expanded(child: status),
                                     const SizedBox(width: 8),
                                     voice,
                                     const SizedBox(width: 8),
@@ -660,9 +633,9 @@ class _ComposerToggleState extends State<_ComposerToggle> {
             decoration: BoxDecoration(
               color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-              border: Border.all(
-                color: active ? MyAgentTokens.primary.withValues(alpha: 0.7) : MyAgentTokens.borderStrong,
-              ),
+              border: active
+                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  : Border.all(color: Colors.transparent),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -968,13 +941,13 @@ class AgentSidebar extends StatelessWidget {
           icon: Icon(icon, size: 19),
           style: IconButton.styleFrom(
             fixedSize: const Size(42, 42),
-            backgroundColor: selected ? MyAgentTokens.primary : MyAgentTokens.surface,
-            foregroundColor: MyAgentTokens.textPrimary,
-            shape: CircleBorder(
-              side: BorderSide(
-                color: selected ? Colors.transparent : MyAgentTokens.border,
-              ),
-            ),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
           ),
         ),
       ),
