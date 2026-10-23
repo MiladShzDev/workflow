@@ -3449,6 +3449,16 @@ The user's focused Flutter run reported 70 passing tests and one failure in `acc
 
 ## 2026-10-23 — bounded output capture regression (USER-REPORTED PASS)
 
+## 2026-10-23 — opt-in real llama.cpp/GGUF smoke harness (SOURCE ADDED; LOCAL VALIDATION PENDING)
+
+- Added `test_real_runtime_smoke` to `backend/tests/test_llama_cpp_adapter.py`. It requires explicit environment variables for an already-installed executable, an existing GGUF model, total RAM and available RAM. It performs one bounded generation and asserts non-empty output.
+- The test is skipped unless all required variables are set. It never downloads or installs a runtime or model.
+- Local execution: **NOT RUN**. This harness is not evidence that any real runtime/model combination works.
+- Required smoke command from `backend/`: `python -m unittest tests.test_llama_cpp_adapter.LlamaCppAdapterTests.test_real_runtime_smoke`, after setting the four documented environment variables to verified local values.
+- Next validation: run the eight-module regression suite, then the opt-in smoke test with a suitable already-installed runtime/model. Record the actual command and output; do not treat a skipped test as a pass.
+- Status: HARNESS IMPLEMENTED; REAL-RUNTIME VALIDATION PENDING. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
 - After the fixture correction in commit `584c6110f0c9550234522bd493a1758ec23bb84c`, the user reran the eight-module regression suite from `backend/`.
 - Reported output: **62 tests ran in 2.716s — OK**.
 - Attribution: user-reported local result; the assistant did not independently execute the suite.
