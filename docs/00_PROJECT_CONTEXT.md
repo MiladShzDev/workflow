@@ -1,3 +1,9 @@
+## 2026-10-23 — Ollama discovery local validation reported; IPv6 follow-up pending
+
+The developer reports 13/13 passing tests for `tests.test_model_source_contract` and `tests.test_ollama_discovery`, plus successful `python -m compileall -q agent/inference api tests`, on commit `867352381d76939fc6d6358f2fbe19de8322cb7a`. A subsequent source review fixed IPv6 loopback URL formatting and added a regression assertion; validation must be rerun against the updated main revision. Discovery remains read-only. Hugging Face acquisition, candidate-bound consent, artifact integrity verification, model lifecycle and Provider integration remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Ollama read-only discovery slice (SOURCE ADDED; VALIDATION PENDING)
 
 Added a loopback-only Ollama model-list endpoint at `GET /api/v1/native-inference/ollama/models`. It labels discovered models as user-supplied and performs no pull, generation, install, or Provider routing. Focused mocked tests and compile validation are pending on the developer's local checkout. Hugging Face acquisition, consent-bound downloads, integrity verification and runtime/provider integration remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
