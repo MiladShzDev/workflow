@@ -8,6 +8,7 @@ from agent.inference.runtime_bootstrap import build_runtime_registry
 from api.events import router as events_router
 from api.conversations import router as conversations_router
 from api.metrics import router as metrics_router
+from api.native_inference import router as native_inference_router
 from api.provider_definitions import router as provider_definitions_router
 from api.provider_capability_profiles import router as provider_capability_profiles_router
 from api.providers import router as providers_router
@@ -59,3 +60,4 @@ app.include_router(provider_definitions_router)
 app.include_router(provider_capability_profiles_router)
 app.include_router(events_router)
 app.include_router(metrics_router)
+app.include_router(native_inference_router)
