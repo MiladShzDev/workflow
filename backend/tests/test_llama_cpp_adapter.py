@@ -87,5 +87,36 @@ class LlamaCppAdapterTests(unittest.TestCase):
                 adapter.generate("unused.gguf", "hello", profile, max_tokens=5000)
 
 
+    def test_rejects_output_larger_than_capture_limit(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            model = root / "tiny.gguf"
+            model.write_bytes(_gguf())
+            executable = Path(temp) / "llama-cli"
+            executable.write_text(
+                "#!/bin/sh\\nexec /usr/bin/head -c 128 /dev/zero\\n",
+                encoding="utf-8",
+            )
+            executable.chmod(0o700)
+            adapter = LlamaCppCliAdapter(
+                executable, GGUFPlanningService(ModelInspector([root])), timeout_seconds=5
+            )
+            adapter.MAX_CAPTURE_BYTES = 64
+            profile = SystemProfile("darwin", "arm64", 64 * 1024**3, 48 * 1024**3)
+            with self.assertRaisesRegex(RuntimeAdapterError, "output exceeded the capture limit"):
+                adapter.generate(model, "hello", profile)
+
+    def test_timeout_must_be_finite_positive_number(self):
+        with TemporaryDirectory() as temp:
+            executable = Path(temp) / "llama-cli"
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            for timeout in (0, -1, float("nan"), float("inf"), True, "5"):
+                with self.subTest(timeout=timeout):
+                    with self.assertRaisesRegex(ValueError, "finite positive number"):
+                        LlamaCppCliAdapter(executable, object(), timeout_seconds=timeout)
+
+
 if __name__ == "__main__":
     unittest.main()
