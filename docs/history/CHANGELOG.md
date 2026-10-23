@@ -1,3 +1,11 @@
+## 2026-10-23 — Managed runtime registry activation pointer (VALIDATION PENDING)
+
+- `RuntimeRegistry` now supports an optional updater-managed install root and resolves only the executable referenced by a well-formed, non-symlink relative active pointer that remains within that root.
+- Explicit executable configuration takes precedence. Invalid pointers, traversal, symlink pointer files, and out-of-root executables fail closed.
+- Added three focused tests. Local tests have not yet been run; application startup wiring, consent UI, and runtime package acquisition remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host runtime target detection (FOCUSED TESTS PASS; USER-REPORTED)
 
 Developer-reported command `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`: **15 tests passed in 0.012s**. Runtime target detection and manifest-loader focused tests pass; real-model inference and runtime acquisition lifecycle remain unvalidated and disabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
