@@ -1,3 +1,14 @@
+## 2026-10-23 — Trusted manifest loader focused regression run (USER-REPORTED PASS)
+
+- Developer ran the command from `backend/` after pulling `main`:
+  `python -m unittest tests.test_runtime_manifest_loader tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_packages tests.test_llama_cpp_adapter tests.test_gguf_planning_pipeline tests.test_gguf_metadata_parser tests.test_native_inference_foundation`.
+- Evidence supplied in conversation: `Ran 60 tests in 2.022s`; result `OK`.
+- Attribution: **USER-REPORTED PASS**. The assistant did not independently execute the tests; this is local validation evidence reported by the developer.
+- Scope: the eight named unittest modules only. This validates the loader batch and resolves the reported llama.cpp fake-executable fixture timeout for this focused run. Real-model smoke testing, package download/install/activation/rollback, broader backend validation, and Desktop/Provider E2E are not established by this result.
+- Status: **FOCUSED REGRESSION PASS; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-23 — Trusted manifest loader suite (BLOCKED BY LLAMA ADAPTER FIXTURE; RERUN REQUIRED)
 
 - Developer ran the eight targeted unittest modules after adding `TrustedRuntimePackageManifestLoader`: `Ran 60 tests in 5.061s`, with one error in `test_runs_approved_model_without_shell_and_returns_stdout`.
