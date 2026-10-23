@@ -1,3 +1,14 @@
+## 2026-10-23 — Composer alignment and orb motion source check
+
+- Validation type: repository source verification only.
+- Evidence: re-fetched `desktop/lib/main.dart` and confirmed the wide composer row contains a `Spacer` between the left-side toggles and right-side Voice/Send actions.
+- Evidence: re-fetched `desktop/lib/design_system/myagent_components.dart` and confirmed the orb uses `angle: phase`, with the former partial rotation removed; the animation controller remains repeating.
+- Local commands: `dart format`, `flutter analyze`, focused tests, full test suite — NOT RUN.
+- Desktop visual acceptance: NOT RUN.
+- Status: SOURCE CHECK PASS; overall validation PENDING. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-22 — Workspace file race test follows Chat-first UI boundary (VALIDATION PENDING)
 
 - Reworked `test/screens/agent_shell_workspace_file_race_test.dart` to mount `WorkspaceExplorer` directly rather than injecting the removed `initialWorkspaceEntries` argument into `AgentShell`.
