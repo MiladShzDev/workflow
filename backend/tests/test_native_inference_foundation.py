@@ -1,8 +1,9 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-from agent.inference import ModelFormat, ModelInspector, ResourcePlanner, RuntimeRegistry, SystemProfile
+from agent.inference import ModelFormat, ModelInspector, ResourcePlanner, RuntimeRegistry, SystemProfile, SystemProfiler
 
 
 class NativeInferenceFoundationTests(unittest.TestCase):
@@ -11,7 +12,7 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             root = Path(temp) / "models"
             root.mkdir()
             model = root / "sample.gguf"
-            model.write_bytes(b"GGUF" + b"\\x00" * 16)
+            model.write_bytes(b"GGUF" + b"\x00" * 16)
             result = ModelInspector([root]).inspect_model(model)
             self.assertEqual(result.format, ModelFormat.GGUF)
             self.assertTrue(result.runnable_candidate)
@@ -25,7 +26,7 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             approved = base / "approved"
             approved.mkdir()
             outside = base / "outside.gguf"
-            outside.write_bytes(b"GGUF" + b"\\x00")
+            outside.write_bytes(b"GGUF" + b"\x00")
             result = ModelInspector([approved]).inspect_model(outside)
             self.assertEqual(result.reason_code, "PATH_OUTSIDE_APPROVED_ROOT")
             self.assertFalse(result.runnable_candidate)
@@ -35,7 +36,7 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             root = Path(temp) / "models"
             root.mkdir()
             real = root / "real.gguf"
-            real.write_bytes(b"GGUF" + b"\\x00")
+            real.write_bytes(b"GGUF" + b"\x00")
             link = root / "link.gguf"
             try:
                 link.symlink_to(real)
@@ -49,7 +50,7 @@ class NativeInferenceFoundationTests(unittest.TestCase):
             root = Path(temp) / "models"
             root.mkdir()
             model_path = root / "sample.gguf"
-            model_path.write_bytes(b"GGUF" + b"\\x00" * 16)
+            model_path.write_bytes(b"GGUF" + b"\x00" * 16)
             inspected = ModelInspector([root]).inspect_model(model_path)
             profile = SystemProfile("darwin", "arm64", 8 * 1024**3, 3 * 1024**3)
             estimate = ResourcePlanner().estimate_resources(inspected, profile)
@@ -71,6 +72,28 @@ class NativeInferenceFoundationTests(unittest.TestCase):
     def test_rejects_invalid_resource_profiles(self):
         with self.assertRaises(ValueError):
             SystemProfile("darwin", "arm64", 4, 5)
+
+    def test_profiler_reports_memory_and_optional_storage_without_guessing_accelerator(self):
+        with TemporaryDirectory() as temp:
+            with patch.object(SystemProfiler, "_memory_bytes", return_value=(16_000, 6_000)):
+                profile = SystemProfiler().profile_system(temp)
+            self.assertEqual(profile.total_ram_bytes, 16_000)
+            self.assertEqual(profile.available_ram_bytes, 6_000)
+            self.assertIsNotNone(profile.available_storage_bytes)
+            self.assertIsNone(profile.accelerator)
+            self.assertIsNone(profile.available_device_memory_bytes)
+
+    def test_profiler_clamps_available_memory_to_total(self):
+        with patch.object(SystemProfiler, "_memory_bytes", return_value=(8_000, 12_000)):
+            profile = SystemProfiler().profile_system()
+        self.assertEqual(profile.available_ram_bytes, profile.total_ram_bytes)
+
+    def test_inspector_does_not_create_missing_approved_root(self):
+        with TemporaryDirectory() as temp:
+            missing = Path(temp) / "not-created"
+            with self.assertRaises(ValueError):
+                ModelInspector([missing])
+            self.assertFalse(missing.exists())
 
 
 if __name__ == "__main__":
