@@ -1,6 +1,6 @@
 # Native Inference Engine Contract
 
-**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — local validation pending; adapter not accepted.  
+**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — focused output-capture hardening added; local validation pending; adapter not accepted.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
@@ -201,3 +201,12 @@ The replay checkpoint must live under an application-private directory whose par
 4. Return a frozen result containing the verified manifest evidence and validated package metadata.
 
 The loader does not fetch a manifest or download, extract, install, activate or roll back a runtime. The replay store remains single-coordinator-per-process; multi-process writers are unsupported. Focused loader tests are authored but local execution is pending. Do not enable runtime installation from this loader until the local suite, transport/archive safeguards, explicit user consent, staging, activation and rollback are separately implemented and validated.
+
+
+### 9.1 Bounded subprocess output capture hardening (source implementation; validation pending)
+
+- Standard output and standard error are drained concurrently from pipes so neither pipe can block the child while the other is being read.
+- Each stream retains at most `MAX_CAPTURE_BYTES + 1` bytes; the extra byte is sufficient to detect overflow. Remaining bytes are drained and discarded rather than written to unbounded temporary files.
+- An overflow fails the generation with a stable error. Prompt, no-shell execution, timeout, cancellation, and nonzero-exit handling remain explicit.
+- Timeout configuration must be a finite positive number; booleans, non-numeric values, NaN, infinity and non-positive values are rejected.
+- Regression tests cover output overflow and timeout configuration. These source changes are **not accepted until the developer runs the focused suite locally**. This does not establish real-model compatibility or lifecycle integration.
