@@ -1,3 +1,11 @@
+## 2026-10-24 — Bounded signed-manifest transport primitive (IMPLEMENTED; VALIDATION PENDING)
+
+Added `backend/agent/inference/runtime_manifest_fetcher.py` as an isolated HTTPS transport primitive. It requires a caller-supplied host allowlist, rejects redirects and nonstandard ports, applies a 10-second default timeout and 3 MiB response cap, checks JSON content type, rejects duplicate JSON keys, and decodes a strict detached-signature response envelope into exact payload bytes. It does not establish trust; signature/freshness/replay/package policy remain with `TrustedRuntimePackageManifestLoader`.
+
+The transport is not wired to application startup or production acquisition. The endpoint and allowlist must come from reviewed release configuration, not user-controlled input. Eight focused unit tests were authored in `backend/tests/test_runtime_manifest_fetcher.py`; they have **not** been run locally. Production trust key, release endpoint, durable replay-state provisioning and candidate-bound consent UI remain blocking gates.
+
+---
+
 > **Architecture update (2026-10-23):** This audit's earlier “baseline target policy” is superseded by ADR-058. The app installer should not bundle a guessed host-specific inference runtime. Instead, install the bootstrap/capability-detection/trust/consent components, detect the host after installation, select an exact compatible runtime from the trusted signed manifest, and download/install it only after explicit user approval. The OS/architecture matrix below remains a compatibility-planning aid, not a list of runtimes to embed in the installer.
 
 # Runtime Packaging and Baseline Audit
