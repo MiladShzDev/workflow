@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime replay-state ownership handoff identified (IMPLEMENTATION BLOCKED)
+
+Repository inspection confirms that `RuntimeManifestReplayStateOwner` requires an explicit existing app-state root, while backend bootstrap only resolves already-installed runtime executables. `desktop/lib/main.dart` starts the Flutter BridgeServer/UI but does not show a backend process launcher or environment handoff; `desktop/pubspec.yaml` does not declare a platform support-directory provider. Added `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md` and proposed ADR-059. Next implementation step is to identify the real backend launcher and pass a platform-resolved app-support root through that boundary. Do not guess a fallback path or wire provisioning into startup. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — FastAPI runtime-registry composition (VALIDATION PENDING)
 
 FastAPI now initializes a `RuntimeRegistry` through `agent.inference.runtime_bootstrap.build_runtime_registry()` and stores it on `app.state.native_runtime_registry`. Configuration is explicit via `MYAGENT_LLAMA_CPP_EXECUTABLE` or `MYAGENT_MANAGED_RUNTIME_ROOT`. This resolves only an existing executable and performs no network activity or runtime acquisition. Focused bootstrap tests were added but have not yet been run locally. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
