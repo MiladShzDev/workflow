@@ -172,7 +172,7 @@ class RuntimeManifestFetcherTests(unittest.TestCase):
             RuntimeAcquisitionConfig.from_mapping(dict(base, allowed_hosts=[
                 "updates.example.test", "updates.example.test"
             ]))
-        for host in ("*.example.test", "Updates.example.test", "localhost", "updates.example.test."):
+        for host in ("*.example.test", "Updates.example.test", "localhost", "updates.example.test.", "exämple.test"):
             with self.subTest(host=host), self.assertRaises(RuntimeAcquisitionConfigError):
                 RuntimeAcquisitionConfig.from_mapping(dict(base, allowed_hosts=[host]))
 
