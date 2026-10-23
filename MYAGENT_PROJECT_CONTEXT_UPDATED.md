@@ -3960,3 +3960,8 @@ The explicit runtime updater now fails closed for a symlinked `.staging` directo
 ## 2026-10-24 — Bounded runtime downloader (VALIDATION PENDING)
 
 A new explicit downloader primitive enforces HTTPS, refuses redirects, uses a finite timeout, validates Content-Length when present, and caps reads to the exact expected package size. Regression tests were authored; run the command recorded in `docs/history/VALIDATION_LOG.md` from `backend/`. The component is not wired into acquisition or startup. Production trust-root provisioning, artifact provenance, consent UI and install/rollback E2E remain outstanding; runtime acquisition stays disabled and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Focused native inference regression result recorded
+
+The developer reports the four-module llama.cpp/GGUF regression command passed locally: 29 tests in 2.006s, OK (skipped=1). This is user-reported evidence; the skipped test's reason was not included. The result is focused unit-test evidence, not proof of real-model generation, accelerator support, runtime acquisition/rollback, or Desktop/Provider E2E. See docs/history/VALIDATION_LOG.md and docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md. Next: identify the skip reason and run the opt-in real-runtime smoke test when explicit local runtime/model inputs are available. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; no startup download/install was enabled.

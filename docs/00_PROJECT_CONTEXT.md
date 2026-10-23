@@ -1873,3 +1873,8 @@ Security review identified and addressed two path-symlink risks in the explicit 
 ## 2026-10-24 — Bounded runtime download transport (VALIDATION PENDING)
 
 Added an explicit HTTPS-only runtime package downloader that refuses redirects, uses a finite timeout, checks declared content length when available, and enforces exact bounded response size; focused tests were added. The downloader is not wired into runtime acquisition and has not been locally validated yet. Production trust-root provisioning, artifact provenance, UI consent and end-to-end installation/rollback remain open. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Focused native inference regression result (USER-REPORTED PASS; ONE SKIP)
+
+The developer reports that the focused llama.cpp/GGUF suite passed locally: 29 tests in 2.006s, with one skipped test. The exact command and scope are recorded in docs/history/VALIDATION_LOG.md. The skip reason was not supplied. This does not prove real-model generation or Desktop/Provider integration. Next: identify the skip reason and, when explicit local runtime/model inputs are available, run the opt-in real-runtime smoke test. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disconnected from startup.

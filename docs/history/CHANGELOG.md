@@ -3046,3 +3046,10 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Added `backend/agent/inference/runtime_downloader.py`, an explicit downloader primitive with a finite request timeout, HTTPS-only URLs, redirects refused, exact `Content-Length` validation when present, bounded reads, and exact expected byte-count enforcement. It closes responses and maps transport failures to stable error codes.
 - Added `backend/tests/test_runtime_downloader.py` covering exact-size success, timeout forwarding, truncated/oversized responses, Content-Length mismatch, changed final URL, refused redirects, HTTP-only URL rejection, and caller limit mismatch.
 - The downloader is not wired to startup or runtime acquisition. The developer must run the downloader tests locally; no PASS is claimed. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Record focused llama.cpp / GGUF regression result (USER-REPORTED)
+
+- Recorded the developer's local result for four inference test modules: 29 tests in 2.006s, OK (skipped=1).
+- Attribution is explicitly user-reported; the assistant did not run the command. The skip reason was not supplied and remains to be identified.
+- This does not establish real-model generation, accelerator support, runtime acquisition/activation/rollback, or Desktop/Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; startup acquisition remains disabled.

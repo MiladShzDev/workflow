@@ -307,3 +307,18 @@ A focused security review found two path-redirection risks in the staging/reuse 
 ### Bounded runtime download transport (2026-10-24; validation pending)
 
 An explicit `RuntimePackageDownloader` primitive now rejects non-HTTPS URLs and redirects, forwards a finite timeout, checks `Content-Length` when supplied, and bounds the response to the exact declared package size. Tests cover truncated/oversized payloads, transport redirect/error cases, and limit mismatches. This component is not yet connected to the consent-gated updater; no network acquisition is enabled automatically. Local tests are pending. Production release trust-root provisioning, artifact provenance, Desktop consent integration, and end-to-end install/rollback evidence remain acceptance blockers.
+
+
+## 2026-10-23 — Focused llama.cpp / GGUF regression evidence (USER-REPORTED PASS; ONE SKIP)
+
+The developer reports the following local command from backend/ completed with 29 tests in 2.006s — OK (skipped=1):
+
+```bash
+python -m unittest \
+  tests.test_llama_cpp_adapter \
+  tests.test_gguf_planning_pipeline \
+  tests.test_gguf_metadata_parser \
+  tests.test_native_inference_foundation
+```
+
+This is user-reported evidence, not an assistant-run test. The provided output does not identify the skipped test or its reason. Treat this as focused unit-test evidence only; it does not establish real GGUF generation, hardware acceleration, runtime acquisition/activation/rollback, or Desktop/Provider integration. Next validation: inspect the skip reason and run the opt-in real-runtime smoke test only when a local executable and approved model are explicitly configured. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

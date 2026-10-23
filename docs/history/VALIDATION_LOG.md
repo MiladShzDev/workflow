@@ -3712,3 +3712,19 @@ python -m unittest \
 ```
 
 The focused downloader regression now verifies that the refused HTTP 302 redirect response body is closed, and the downloader explicitly closes the `HTTPError` response before raising `RuntimeDownloadError`. The user-reported rerun emitted no ResourceWarning. This validates only the reported unit-test suites; it does not establish real artifact provenance/trust-root provisioning, runtime acquisition, installation/activation/rollback, or production inference. Runtime downloading remains unwired to startup/acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Focused llama.cpp / GGUF inference regression (USER-REPORTED PASS; ONE SKIP)
+
+- Developer-reported local command from backend/:
+  ```bash
+  python -m unittest \
+    tests.test_llama_cpp_adapter \
+    tests.test_gguf_planning_pipeline \
+    tests.test_gguf_metadata_parser \
+    tests.test_native_inference_foundation
+  ```
+- Result reported by developer: 29 tests run in 2.006s; OK (skipped=1). This means 28 tests completed without failure and one test was skipped; the skip reason was not included in the supplied output.
+- Attribution: user-reported local evidence; the assistant did not independently execute the command.
+- Scope: four named unittest modules only. This result does not establish real-runtime generation, accelerator behavior, runtime acquisition/activation/rollback, or Desktop/Provider integration.
+- Next: identify the skip reason; run the opt-in real llama.cpp/GGUF smoke test with an explicitly configured local executable and model when available; then continue lifecycle/provider integration only after reviewing the existing provider contracts. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. No automatic runtime download or installation was enabled.
