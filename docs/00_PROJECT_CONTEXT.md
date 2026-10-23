@@ -1793,3 +1793,8 @@ The app-shell navigation now reduces to icon-only controls on narrow windows and
 
 Added a bounded manifest parser and platform-target selector for Windows/macOS x86_64/arm64. It enforces HTTPS with an explicit host allowlist, digest syntax and package-size bounds, and refuses ambiguous package selections. No downloads or installation are enabled: signature verification, trusted-key/rotation policy, user consent, staging/rollback, and real-runtime validation remain pending. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-10-23 — Native inference focused regression (USER-REPORTED PASS)
+
+The user reran the eight focused backend unittest modules after fixing the macOS shell fixture: **62 tests passed in 2.716s**. See `docs/history/VALIDATION_LOG.md` for scope and attribution. This does not validate real GGUF generation, runtime package download/install/activation/rollback, or Desktop/Provider E2E. Native inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
