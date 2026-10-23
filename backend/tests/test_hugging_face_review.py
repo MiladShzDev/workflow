@@ -93,6 +93,16 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
                 )
         client.assert_not_called()
 
+    async def test_rejects_declared_metadata_body_over_size_limit(self):
+        _, manager = self._manager(
+            {"sha": REVISION, "siblings": []},
+            headers={"content-length": str(2 * 1024 * 1024 + 1)},
+        )
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            with self.assertRaisesRegex(HuggingFaceReviewError, "size limit"):
+                await HuggingFaceMetadataReviewService().review(
+                    "org/model", REVISION, "model.gguf"
+                )
     async def test_http_error_fails_closed(self):
         _, manager = self._manager({"error": "not found"}, status=404)
         with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
