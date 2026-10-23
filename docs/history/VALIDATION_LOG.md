@@ -3737,3 +3737,12 @@ The focused downloader regression now verifies that the refused HTTP 302 redirec
 - The screen intentionally does not provide an install action: production runtime release catalog, trust-root provisioning, candidate-bound consent, model catalog/download, activation/rollback and provider integration remain incomplete.
 - No Flutter tests/analyzer, FastAPI tests, or macOS UI run were executed by the assistant. Required local validation: `cd desktop && flutter test test/native_inference_service_test.dart test/backend_supervisor_test.dart && flutter analyze`.
 - Status: SOURCE IMPLEMENTED; VALIDATION PENDING. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Explicit signed runtime catalog check endpoint (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added POST /api/v1/native-inference/runtime-catalog/check. It is user-triggered, requires a release-owned acquisition config and an already-existing application state root/replay checkpoint, verifies the fetched manifest through the existing signature/freshness/anti-replay loader, and returns only exact host-target runtime candidates with a fingerprint bound to manifest and package identity.
+- It never creates replay state, downloads or installs packages, or activates a runtime. Missing config/state fails closed.
+- Added endpoint tests for missing configuration, missing state root, and invalid state root; added a Flutter HTTP client method for the endpoint.
+- Tests were not run by the assistant. Run from backend/: python -m unittest tests.test_native_inference_api tests.test_runtime_catalog_check_api tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_loader tests.test_runtime_manifest_signatures tests.test_runtime_manifest_trust
+- Flutter action/UI wiring remains pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

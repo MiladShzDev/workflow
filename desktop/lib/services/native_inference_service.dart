@@ -12,6 +12,33 @@ class NativeInferenceService {
   static final Uri _statusUri =
       Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/status');
 
+  static Future<Map<String, dynamic>> checkRuntimeCatalog({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-catalog/check'))
+          .timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Runtime catalog response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Runtime catalog check unavailable: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'verified' || decoded['candidates'] is! List) {
+        throw const FormatException('Runtime catalog response did not satisfy the verification contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getStatus({
     http.Client? client,
   }) async {

@@ -3970,3 +3970,8 @@ The developer reports the four-module llama.cpp/GGUF regression command passed l
 ## 2026-10-23 — Local AI readiness UI implementation (VALIDATION PENDING)
 
 The Settings screen now has a Local AI setup route backed by the existing read-only `GET /api/v1/native-inference/status` endpoint. It displays runtime resolution, OS/architecture/RAM facts, and the backend's generation/acquisition flags; a typed HTTP client and focused tests were added. It intentionally does not claim that runtime/model setup is complete: trusted production runtime catalog, trust-root provisioning, candidate-bound consent, model catalog/download, activation/rollback, and Provider Router integration remain outstanding. No Flutter tests or analyzer were run by the assistant. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and the appended entry in `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Explicit trusted runtime catalog check (VALIDATION PENDING)
+
+Added a user-triggered FastAPI endpoint to fetch and verify a configured signed runtime manifest, require an existing private application state root and durable replay checkpoint, and return compatible runtime candidates with an immutable SHA-256 fingerprint. The endpoint does not provision anti-replay state, download/install artifacts, or activate runtimes. Missing configuration/state fails closed. Added focused endpoint tests and a Dart HTTP client method; Flutter action wiring is not yet complete. No tests were run by the assistant. See docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.

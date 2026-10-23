@@ -46,3 +46,86 @@ async def native_inference_status(
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
     }
+
+
+@router.post("/runtime-catalog/check")
+async def check_runtime_catalog():
+    """Explicitly fetch and verify a configured signed runtime catalog; never install."""
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+    from fastapi import HTTPException
+    from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+    from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifestLoader
+    from agent.inference.runtime_manifest_trust import DurableManifestReplayStore
+    from agent.inference.runtime_packages import PlatformCapabilityDetector
+
+    raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
+    root_raw = os.environ.get("MYAGENT_APP_STATE_ROOT", "").strip()
+    if not raw_config:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_NOT_CONFIGURED"})
+    if not root_raw:
+        raise HTTPException(status_code=503, detail={"code": "APP_STATE_ROOT_NOT_CONFIGURED"})
+    try:
+        root = Path(root_raw)
+        if not root.is_absolute() or root.is_symlink():
+            raise ValueError("unsafe_state_root")
+        root = root.resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("unsafe_state_root")
+        config = RuntimeAcquisitionConfig.from_mapping(json.loads(raw_config))
+    except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_CONFIGURATION_INVALID"}) from exc
+
+    replay = DurableManifestReplayStore(
+        root / "native-runtime-manifest-replay.json",
+        trust_domain=config.trust_store.trust_domain,
+    )
+    try:
+        fetched = config.fetch_manifest()
+        accepted = TrustedRuntimePackageManifestLoader(
+            trust_store=config.trust_store,
+            replay_store=replay,
+            allowed_hosts=config.allowed_hosts,
+        ).load_and_verify(fetched.payload, fetched.envelope)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED"}) from exc
+
+    try:
+        target = PlatformCapabilityDetector.detect(system=platform.system(), machine=platform.machine())
+    except ValueError:
+        target = None
+    candidates = []
+    for package in accepted.packages.packages:
+        if target is None or package.target != target:
+            continue
+        identity = {
+            "manifest_sequence": accepted.verified.manifest_sequence,
+            "manifest_sha256": accepted.verified.payload_sha256,
+            "runtime_id": package.runtime_id,
+            "version": package.version,
+            "os": package.os_name,
+            "architecture": package.architecture,
+            "backend": package.backend,
+            "abi": package.abi,
+            "url": package.url,
+            "size_bytes": package.size_bytes,
+            "sha256": package.sha256,
+            "minimum_app_version": package.minimum_app_version,
+        }
+        canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        candidates.append({**identity, "candidate_fingerprint": hashlib.sha256(canonical).hexdigest()})
+    return {
+        "status": "verified",
+        "manifest_sequence": accepted.verified.manifest_sequence,
+        "manifest_sha256": accepted.verified.payload_sha256,
+        "target": None if target is None else {
+            "os": target.os_name, "architecture": target.architecture,
+            "backend": target.backend, "abi": target.abi,
+        },
+        "candidates": candidates,
+        "download_started": False,
+        "installation_started": False,
+        "consent_required": True,
+    }
