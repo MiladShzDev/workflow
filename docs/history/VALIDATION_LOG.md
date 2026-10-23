@@ -1,3 +1,9 @@
+## 2026-10-23 — Host runtime target detection focused tests (USER-REPORTED PASS)
+
+The developer ran `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` from `backend/`: **15 tests passed in 0.012s (`OK`)**. This validates the focused runtime package/manifest-loader suites, including the newly added host-target detection tests. This does not establish real-model inference, accelerator capability detection, runtime download/installation, activation/rollback, or Desktop/Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Host OS/CPU target detection (NOT RUN)
 
 Added `PlatformCapabilityDetector.detect_host()` and focused tests for Darwin/arm64 normalization to `PlatformTarget(darwin, arm64, cpu, generic)` and rejection of unsupported host OS values. This is source/test authoring only: **no tests were executed**. Required validation from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader`, followed by the targeted Native Inference regression suite. No accelerator detection, manifest fetch, download, installation, activation, or rollback is enabled.
