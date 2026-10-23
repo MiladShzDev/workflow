@@ -1,3 +1,5 @@
+> **Architecture update (2026-10-23):** This audit's earlier “baseline target policy” is superseded by ADR-058. The app installer should not bundle a guessed host-specific inference runtime. Instead, install the bootstrap/capability-detection/trust/consent components, detect the host after installation, select an exact compatible runtime from the trusted signed manifest, and download/install it only after explicit user approval. The OS/architecture matrix below remains a compatibility-planning aid, not a list of runtimes to embed in the installer.
+
 # Runtime Packaging and Baseline Audit
 
 **Date:** 2026-10-23  
