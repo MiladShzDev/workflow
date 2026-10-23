@@ -1,3 +1,12 @@
+## 2026-10-23 — Native model source contract batch 1
+
+- Added a typed model-source reference contract for `curated` and `user_supplied` tiers, with syntax validation for Ollama identifiers, immutable Hugging Face revisions, SHA-256 digests, and HTTPS provenance metadata.
+- Added eight focused unit tests and `docs/protocols/NATIVE_MODEL_SOURCE_CONTRACT.md`.
+- Local validation is pending; no tests are claimed as passing. This batch does not implement network acquisition, consent UI, artifact verification, runtime/model lifecycle, or provider-routed generation.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Reconcile Native Inference architecture documentation with current source
 
 - Corrected stale documentation claiming the macOS backend supervisor and application-support-root handoff were absent; current source contains the Dart supervisor and macOS AppDelegate launch/environment handoff.
