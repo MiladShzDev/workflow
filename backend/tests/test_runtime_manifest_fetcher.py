@@ -3,6 +3,8 @@ import json
 import unittest
 
 from agent.inference.runtime_manifest_fetcher import (
+    RuntimeAcquisitionConfig,
+    RuntimeAcquisitionConfigError,
     RuntimeManifestFetchError,
     RuntimeManifestFetcher,
 )
@@ -130,6 +132,70 @@ class RuntimeManifestFetcherTests(unittest.TestCase):
             RuntimeManifestFetcher(allowed_hosts={"updates.example.test"}, timeout_seconds=0)
         with self.assertRaises(ValueError):
             RuntimeManifestFetcher(allowed_hosts={"updates.example.test"}, max_response_bytes=0)
+
+
+    def _acquisition_config(self):
+        public_key = base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("=")
+        return {
+            "schema_version": 1,
+            "manifest_endpoint": "https://updates.example.test/runtime/manifest.json",
+            "allowed_hosts": ["updates.example.test", "downloads.example.test"],
+            "trust_store": {
+                "schema_version": 1,
+                "trust_domain": "native-runtime-production",
+                "keys": [{
+                    "key_id": "release-1",
+                    "algorithm": "Ed25519",
+                    "public_key": public_key,
+                }],
+                "revoked_key_ids": [],
+            },
+        }
+
+    def test_release_acquisition_config_validates_and_freezes_host_allowlist(self):
+        config = RuntimeAcquisitionConfig.from_mapping(self._acquisition_config())
+        self.assertEqual(
+            config.manifest_endpoint,
+            "https://updates.example.test/runtime/manifest.json",
+        )
+        self.assertEqual(
+            config.allowed_hosts,
+            frozenset({"updates.example.test", "downloads.example.test"}),
+        )
+        self.assertEqual(config.trust_store.trust_domain, "native-runtime-production")
+
+    def test_release_acquisition_config_rejects_schema_and_host_errors(self):
+        base = self._acquisition_config()
+        with self.assertRaisesRegex(RuntimeAcquisitionConfigError, "schema"):
+            RuntimeAcquisitionConfig.from_mapping(dict(base, unexpected=True))
+        with self.assertRaisesRegex(RuntimeAcquisitionConfigError, "duplicate"):
+            RuntimeAcquisitionConfig.from_mapping(dict(base, allowed_hosts=[
+                "updates.example.test", "updates.example.test"
+            ]))
+        for host in ("*.example.test", "Updates.example.test", "localhost", "updates.example.test."):
+            with self.subTest(host=host), self.assertRaises(RuntimeAcquisitionConfigError):
+                RuntimeAcquisitionConfig.from_mapping(dict(base, allowed_hosts=[host]))
+
+    def test_release_acquisition_config_rejects_endpoint_mismatch_and_unsafe_url_parts(self):
+        base = self._acquisition_config()
+        for endpoint in (
+            "http://updates.example.test/manifest.json",
+            "https://attacker.example.test/manifest.json",
+            "https://user@updates.example.test/manifest.json",
+            "https://updates.example.test:8443/manifest.json",
+            "https://updates.example.test/manifest.json?redirect=1",
+            "https://updates.example.test/manifest.json#fragment",
+            "https://updates.example.test:invalid/manifest.json",
+        ):
+            with self.subTest(endpoint=endpoint), self.assertRaises(RuntimeAcquisitionConfigError):
+                RuntimeAcquisitionConfig.from_mapping(dict(base, manifest_endpoint=endpoint))
+
+    def test_release_acquisition_config_rejects_malformed_trust_roots(self):
+        base = self._acquisition_config()
+        invalid_trust = dict(base, trust_store={"schema_version": 1})
+        with self.assertRaisesRegex(RuntimeAcquisitionConfigError, "trust_store"):
+            RuntimeAcquisitionConfig.from_mapping(invalid_trust)
+
 
 
 if __name__ == "__main__":
