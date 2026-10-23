@@ -3863,3 +3863,18 @@ The shell navigation now uses compact icon-only controls on narrow windows, reta
 ## 2026-10-23 — Native inference focused regression (USER-REPORTED PASS)
 
 The user reran the eight focused backend unittest modules after fixing the macOS shell fixture: **62 tests passed in 2.716s**. This is focused regression evidence only, not real GGUF inference, runtime package installation/rollback, or Desktop/Provider E2E acceptance. See `docs/history/VALIDATION_LOG.md`; native inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Native inference focused regression update
+
+User-reported local command from `backend/`:
+```bash
+python -m unittest \
+  tests.test_native_inference_foundation \
+  tests.test_intelligence_runtime_contracts \
+  tests.test_runtime_packages \
+  tests.test_runtime_manifest_loader \
+  tests.test_runtime_manifest_signatures \
+  tests.test_runtime_manifest_trust
+```
+Reported result: **59 tests in 0.026s — OK**. This is user-reported local evidence, not independently executed by the assistant. It covers only the six named test modules; real llama.cpp/GGUF generation, accelerator behavior, runtime acquisition/activation/rollback, and Desktop/Provider E2E remain unvalidated. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
