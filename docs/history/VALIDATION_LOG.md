@@ -1,3 +1,15 @@
+## 2026-10-24 — Runtime version tree integrity regression (USER-REPORTED PASS)
+
+The developer reports these local commands completed successfully from `backend/`:
+- `python -m unittest tests.test_runtime_update -v` — **15 tests, OK**; includes `test_extra_empty_directory_in_existing_version_is_rejected`.
+- `python -m unittest tests.test_runtime_update tests.test_runtime_downloader tests.test_runtime_packages tests.test_runtime_manifest_loader tests.test_runtime_manifest_signatures tests.test_runtime_manifest_trust` — **73 tests, OK**.
+- `python -m compileall -q api agent/inference tests` — no errors shown.
+- `git diff --check` — no errors shown.
+
+Evidence is developer-provided terminal output; the assistant did not execute these commands. This validates the focused Runtime update and manifest-related unit suites, not a real signed release download, macOS installation through the app, rollback, or real-model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime version tree integrity regression (VALIDATION PENDING)
 
 - Updated `RuntimeUpdateCoordinator._regular_file_digests` to include directories in the tree snapshot, not only regular-file digests. This makes extra empty directories detectable when comparing an existing installation with a verified archive.
