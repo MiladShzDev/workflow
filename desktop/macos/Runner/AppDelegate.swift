@@ -47,7 +47,10 @@ class AppDelegate: FlutterAppDelegate {
     // keeps Flutter development self-contained and passes the same private
     // application-state root used by packaged macOS builds. No dependency is
     // installed or downloaded here.
-    if let development = developmentBackendConfiguration() {
+    if let development = DevelopmentBackendLocator.locate(startingAt: [
+      Bundle.main.bundleURL,
+      URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+    ]) {
       do {
         let appStateRoot = try applicationStateRoot()
         let process = Process()
@@ -151,47 +154,6 @@ class AppDelegate: FlutterAppDelegate {
     }
   }
 
-  #if DEBUG
-  private func developmentBackendConfiguration() -> (backendRoot: URL, python: URL)? {
-    let fileManager = FileManager.default
-    var candidateDirectories = [Bundle.main.bundleURL, URL(fileURLWithPath: fileManager.currentDirectoryPath)]
-    var visited = Set<String>()
-
-    // Flutter/Xcode may launch the debug app with different working
-    // directories. Walk ancestors rather than assuming a fixed build path.
-    while let candidate = candidateDirectories.first {
-      candidateDirectories.removeFirst()
-      let standardized = candidate.standardizedFileURL
-      guard visited.insert(standardized.path).inserted else { continue }
-
-      let backendRoot = standardized.appendingPathComponent("backend", isDirectory: true)
-      let mainModule = backendRoot.appendingPathComponent("main.py")
-      let python = backendRoot.appendingPathComponent(".venv/bin/python")
-      if fileManager.fileExists(atPath: mainModule.path),
-         isRegularNonSymlinkFile(mainModule),
-         isRegularNonSymlinkFile(python),
-         fileManager.isExecutableFile(atPath: python.path) {
-        return (backendRoot, python)
-      }
-
-      let parent = standardized.deletingLastPathComponent()
-      if parent.path != standardized.path {
-        candidateDirectories.append(parent)
-      }
-    }
-    return nil
-  }
-
-  private func isRegularNonSymlinkFile(_ url: URL) -> Bool {
-    do {
-      let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-      return values.isRegularFile == true && values.isSymbolicLink != true
-    } catch {
-      return false
-    }
-  }
-  #endif
-
   private func applicationStateRoot() throws -> URL {
     guard let supportDirectory = FileManager.default.urls(
       for: .applicationSupportDirectory, in: .userDomainMask
@@ -248,3 +210,51 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 }
+
+
+#if DEBUG
+enum DevelopmentBackendLocator {
+  static func locate(
+    startingAt roots: [URL],
+    fileManager: FileManager = .default
+  ) -> (backendRoot: URL, python: URL)? {
+    var candidates = roots
+    var visited = Set<String>()
+
+    // Flutter/Xcode may launch the debug app with different working
+    // directories. Walk ancestors rather than assuming a fixed build path.
+    while !candidates.isEmpty {
+      let standardized = candidates.removeFirst().standardizedFileURL
+      guard visited.insert(standardized.path).inserted else { continue }
+
+      let backendRoot = standardized.appendingPathComponent("backend", isDirectory: true)
+      let mainModule = backendRoot.appendingPathComponent("main.py")
+      let python = backendRoot.appendingPathComponent(".venv/bin/python")
+      if fileManager.fileExists(atPath: mainModule.path),
+         isRegularNonSymlinkFile(mainModule, fileManager: fileManager),
+         isRegularNonSymlinkFile(python, fileManager: fileManager),
+         fileManager.isExecutableFile(atPath: python.path) {
+        return (backendRoot, python)
+      }
+
+      let parent = standardized.deletingLastPathComponent()
+      if parent.path != standardized.path {
+        candidates.append(parent)
+      }
+    }
+    return nil
+  }
+
+  private static func isRegularNonSymlinkFile(
+    _ url: URL,
+    fileManager: FileManager
+  ) -> Bool {
+    do {
+      let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+      return values.isRegularFile == true && values.isSymbolicLink != true
+    } catch {
+      return false
+    }
+  }
+}
+#endif
