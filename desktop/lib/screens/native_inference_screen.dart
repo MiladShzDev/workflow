@@ -227,11 +227,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _huggingFaceDownloadSection() {
     final review = _reviewedArtifact;
     final reviewComplete = review?['review_metadata_complete'] == true;
+    final modelStorageReady = _managedStorage?['model_root_ready'] == true;
     return _section('Download a model artifact', [
       const Text(
         'Downloads one selected file from a pinned Hugging Face commit. After digest verification, add the downloaded GGUF through Settings → Providers → Add Local AI Providers, then select it in the main chat composer. A configured compatible llama.cpp executable is still required.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
       ),
+      if (!modelStorageReady) ...[
+        const SizedBox(height: 8),
+        const Text(
+          'Set up app-managed storage above before downloading. Model downloads stay disabled until the private model directory is ready.',
+          style: TextStyle(color: MyAgentTokens.warning),
+        ),
+      ],
       const SizedBox(height: 12),
       TextField(
         key: const ValueKey<String>('hf-model-repo-id'),
@@ -293,7 +301,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
             key: const ValueKey<String>('hf-model-download-button'),
-            onPressed: reviewComplete && _downloadConsent && !_downloadingArtifact
+            onPressed: modelStorageReady && reviewComplete && _downloadConsent && !_downloadingArtifact
                 ? _downloadReviewedArtifact
                 : null,
             icon: _downloadingArtifact
