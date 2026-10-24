@@ -1,3 +1,13 @@
+## 2026-10-24 — Local GGUF inference development path (VALIDATION PENDING)
+
+- Added `GGUFInferenceService` to validate an explicit local GGUF path and run prompts through an already-configured llama.cpp CLI using `create_subprocess_exec` (no shell), bounded generation tokens and a timeout that kills the child process.
+- Added `POST /api/v1/native-inference/gguf/generate` and Desktop service/UI integration, including native file selection and response/error display.
+- Connected the existing digest-verified Hugging Face download result to the same local GGUF runner by selecting the downloaded artifact path.
+- Added focused backend tests and documented the contract in `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+- Local validation and real-model smoke test are pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Fix runtime regression test fixtures (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Updated the task API runner mock to accept the current `_request_id` and `conversation_id` keyword arguments.
