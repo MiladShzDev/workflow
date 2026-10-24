@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime catalog installability gate (validation pending)
+
+Catalog candidates are now explicitly non-installable while schema v1 lacks the signed dependency closure, archive format, executable entrypoint, and resource requirements. The catalog endpoint is review-only; installation remains disabled. API tests were updated but not run locally. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime lifecycle Batch A (validation pending)
 
 Added `backend/agent/inference/runtime_resource_preflight.py` and focused unit tests. Added `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md` to define dependency closure, app-managed storage, separate model lifecycle, preflight, consent, verification, staging and rollback. This is not wired to UI/API and enables no download or install. Local test execution remains pending; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
