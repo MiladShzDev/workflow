@@ -8461,3 +8461,14 @@ python -m compileall -q agent/inference api tests
 - Changed `desktop/lib/screens/native_inference_screen.dart` to remove its separate prompt/generation forms. Runtime/readiness/storage and Hugging Face source review/download remain available.
 - No Flutter tests, analyzer, backend tests, or Desktop E2E were executed by the assistant. Required local validation from `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart test/services/task_service_test.dart test/native_inference_service_test.dart`, then `flutter test`, then `flutter analyze`. Required backend validation from `backend/`: `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests`.
 - Local user/assistant transcript writes now use the existing conversation append API and have focused service-level tests authored; execution and persistence tests remain unrun. Provider selection/routing and real model generation still require local E2E validation. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Model artifact review consent invalidation (PENDING LOCAL VALIDATION)
+
+**Scope:** `desktop/lib/screens/native_inference_screen.dart` now clears `_reviewedArtifact` and `_downloadConsent` whenever the user edits the repository ID, pinned revision, or filename. These fields are disabled during active review/download requests. This keeps explicit consent tied to the artifact currently shown as reviewed; it does not replace backend metadata/digest verification.
+
+**Source evidence:** GitHub update confirmed source commit `d99837e5770e7cffc1ef9e930cfc8f8837bb2905`; documentation commit `5dc84493df686173eef6b76def27165d52e2ace2`.
+
+**Validation:** Not run by the assistant. From `desktop/`, run `flutter test test/native_inference_service_test.dart`, the relevant screen/widget tests (if added), full `flutter test`, `flutter analyze`, and `git diff --check` on a local checkout of the resulting `main`.
+
+**Status:** PENDING LOCAL VALIDATION. Runtime acquisition remains blocked by release-owned trust configuration and installer lifecycle. Native model loading, Provider routing and real inference E2E remain unverified; Native Inference / Phase 25.7 stay OPEN / NOT ACCEPTED.
