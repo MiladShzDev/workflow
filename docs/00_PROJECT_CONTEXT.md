@@ -1,6 +1,6 @@
-## 2026-10-24 — macOS backend channel registration compile fix (LOCAL RETEST REQUIRED)
+## 2026-10-24 — macOS channel fix and partial local validation
 
-The developer's `flutter run -d macos` failed because `registrar(forPlugin:)` was not in scope in `AppDelegate`. The channel registration now uses the `FlutterViewController` engine messenger provided by `MainFlutterWindow`. This is not yet locally validated; rebuild with `flutter run -d macos`, then run focused backend tests and macOS RunnerTests. Runtime acquisition remains fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+The developer reports that `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after channel registration was moved to the `FlutterViewController` engine messenger. The command also printed `Failed to foreground app; open returned 1`, so visible-window smoke validation remains unconfirmed. The focused backend API suite passed locally: **7 passed in 0.19s**. macOS RunnerTests and packaged-resource inspection remain pending. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
