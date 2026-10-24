@@ -237,5 +237,52 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             self.assertEqual(candidate["resources"]["rollback_reserve_bytes"], 1024)
             config.fetch_manifest.assert_called_once_with()
 
+
+    def test_check_rejects_duplicate_schema_version_before_loader_dispatch(self):
+        from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+
+        with tempfile.TemporaryDirectory() as root:
+            owner = RuntimeManifestReplayStateOwner(root, trust_domain="test-domain")
+            owner.provision()
+            trust_store = RuntimeManifestTrustStore.from_mapping({
+                "schema_version": 1,
+                "trust_domain": "test-domain",
+                "keys": [{
+                    "key_id": "unit-test-key",
+                    "algorithm": "Ed25519",
+                    "public_key": base64.urlsafe_b64encode(bytes(range(32))).decode("ascii").rstrip("="),
+                }],
+                "revoked_key_ids": [],
+            })
+            config = SimpleNamespace(
+                trust_store=trust_store,
+                allowed_hosts=frozenset({"runtime.example"}),
+                fetch_manifest=Mock(return_value=SimpleNamespace(
+                    payload=b'{"schema_version":1,"schema_version":2}',
+                    envelope={},
+                )),
+            )
+            with patch.dict(os.environ, {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": '{"schema_version":1}',
+                "MYAGENT_APP_STATE_ROOT": root,
+            }, clear=True), patch(
+                "agent.inference.runtime_manifest_fetcher.RuntimeAcquisitionConfig.from_mapping",
+                return_value=config,
+            ), patch(
+                "agent.inference.runtime_manifest_loader.TrustedRuntimePackageManifestLoader.load_and_verify"
+            ) as legacy_loader, patch(
+                "agent.inference.runtime_manifest_v2_loader.TrustedRuntimeManifestV2Loader.load_and_verify"
+            ) as v2_loader:
+                response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
+
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(
+                response.json()["detail"]["code"],
+                "RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED",
+            )
+            legacy_loader.assert_not_called()
+            v2_loader.assert_not_called()
+            config.fetch_manifest.assert_called_once_with()
+
 if __name__ == "__main__":
     unittest.main()
