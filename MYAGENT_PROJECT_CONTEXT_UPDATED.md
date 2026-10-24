@@ -4263,3 +4263,8 @@ The developer reports all 16 runtime updater tests passed, including the new sym
 ## 2026-10-24 — Runtime install directory permissions (VALIDATION PENDING)
 
 Runtime updater source now rejects POSIX install-root and staging directories writable by group/other users and requests mode 0700 for a newly created install root. Added two permission regression tests. Source commit: 6c28e0081005090408162be0d8246c32288bca21; test commit: a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c. Tests were not run by the assistant; developer validation is pending. Windows ACLs and all path TOCTOU risks are not covered. Production trust configuration, UI consent integration, runtime acquisition/rollback E2E and Native Inference / Phase 25.7 acceptance remain OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-24 — Runtime directory permission hardening validation (USER-REPORTED PASS)
+
+The developer reports 18/18 runtime updater tests passed, including new shared-writable install-root and staging-directory regressions; backend inference compilation and `git diff --check` also completed without reported errors. Attribution is user-reported, not assistant-executed. This does not validate Windows ACLs, eliminate all path TOCTOU risks, enable runtime acquisition, or establish real inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
