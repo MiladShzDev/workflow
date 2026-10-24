@@ -1,3 +1,9 @@
+## 2026-10-24 — App-managed Runtime decision
+
+The product owner requires MYAGENT to download and manage the native Runtime and all required dependencies. ADR-061 defines signed target-specific dependency closure, candidate-bound consent, bounded downloads, verification, staged activation/rollback, and a separate model artifact lifecycle. This is documentation only; the checked-in acquisition config remains an intentionally rejected `{}` and runtime/model acquisition is not enabled. Next: contracts and storage preflight, consent-bound orchestration, model download, real GGUF load/generation, Provider Router integration, then macOS/Windows validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — macOS acquisition-config handoff validation update (USER-REPORTED PASS; ACCEPTANCE STILL OPEN)
 
 The developer reports that `flutter run -d macos` built and launched `desktop.app`, the focused backend API suite passed **7/7**, and `xcodebuild test -project Runner.xcodeproj -scheme Runner` completed with **TEST SUCCEEDED** and all seven `RunnerTests` passing after the test target import was corrected from `Runner` to `desktop`. The seven cases cover directory, invalid UTF-8, malformed/empty JSON, missing resource, oversized resource, symlink, and valid bounded UTF-8 JSON behavior. The developer also inspected the built app and confirmed `Contents/Resources/runtime-acquisition-config.json` exists, contains `{}`, and parses as valid JSON. These are developer-reported local results; the assistant did not run the commands.
