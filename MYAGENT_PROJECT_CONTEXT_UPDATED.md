@@ -10,3 +10,4058 @@ The macOS bundle reader now caps the actual resource read at 64 KiB + 1 byte, an
 
 ---
 
+## 2026-10-24 — macOS Runtime acquisition-config handoff (VALIDATION PENDING)
+
+The macOS launcher now reads a bounded strict-UTF-8 configuration resource from the app bundle and conditionally passes it explicitly to the backend. The Xcode project includes the reader and resource. The checked-in empty-object placeholder is rejected; no production trust values are fabricated. Seven XCTest cases are added but unrun. macOS tests/build, packaged bundle verification, backend config tests, reviewed release trust artifact and replay-state provisioning remain open. Runtime acquisition, installation, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-060 and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Runtime acquisition configuration delivery (DESIGN ONLY)
+
+ADR-060 records the intended release-owned configuration handoff for runtime catalog checks. This remains a design decision, not implementation: macOS AppDelegate does not yet pass `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and no reviewed bundle resource or verified packaging inclusion rule exists. Catalog checks must fail closed; do not fabricate production endpoint/key/trust-domain/replay values. No local tests or packaged-app validation were run in this documentation step. Runtime acquisition, install, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-060) and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+
+This older design-only entry is superseded by the implementation status at the top of this index. The bounded macOS resource handoff and test sources have since been added; validation and reviewed release trust configuration remain pending.
+---
+
+## 2026-10-23 — Bounded metadata streaming validated (USER-REPORTED)
+
+The developer reports 24/24 focused tests passing and `compileall` completing without errors after pulling `ff49a98ef5ec4f7113f27d68c61d2455a27dd4b7`. The suite includes a declared oversized metadata-response regression. This is focused mocked-service/API validation only; no model download, loading/generation, Desktop integration, or Provider E2E is established. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Hugging Face metadata stream-size hardening (VALIDATION PENDING)
+
+The metadata review service now streams responses with a 2 MiB cap and has an oversized-content regression. This change and its updated tests are not yet locally validated; prior 23-test evidence applies to the earlier revision. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Hugging Face review tests validated; API tests added (VALIDATION PENDING)
+
+The developer reports 18/18 passing focused model-source/Ollama/Hugging Face service tests and successful `compileall` on `fa37bed49dd63c5b0e12bcf7994b45ab73d30ea8`. Added three API-level regressions for the Hugging Face review route in `backend/tests/test_native_inference_api.py`; these are not yet locally validated. No download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-23 — Hugging Face metadata review slice (SOURCE ADDED; VALIDATION PENDING)
+
+A read-only pinned-revision metadata review endpoint and mocked tests were added directly to `main`. Local validation is pending; no download or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Ollama discovery validation report and IPv6 follow-up
+
+The developer reports 13/13 focused tests and successful compileall on `867352381d76939fc6d6358f2fbe19de8322cb7a`. A follow-up correction preserves brackets in IPv6 loopback URLs and adds a regression assertion; the updated revision is awaiting local revalidation. No model acquisition or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Native Inference state reconciliation after source audit
+
+The latest source audit confirms that the macOS backend-supervisor slice is present in desktop/lib/services/backend_supervisor.dart, desktop/lib/main.dart, and desktop/macos/Runner/AppDelegate.swift. The Dart service checks the health endpoint, invokes the native method channel when needed, and waits for readiness; the macOS delegate launches the packaged backend, resolves the per-user Application Support root, and passes MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. Older entries below that state the launcher is entirely missing; treat those as historical snapshots, not current status.
+
+This closes the source-existence gap for a macOS process/root handoff only, not its validation or release acceptance. The supervisor is macOS-specific, Desktop tests/analyzer/package acceptance have not been run in this turn, the UI proceeds after the supervisor returns even if not ready, and process/readiness failure-path coverage remains limited. No equivalent Windows supervisor was established. Replay checkpoint provisioning remains explicit and is not performed at startup. Production trust-root/endpoint configuration and secure delivery of the required MYAGENT_RUNTIME_ACQUISITION_CONFIG into the packaged backend remain open; the current AppDelegate environment allowlist omits it. Consent UI, runtime acquisition, model lifecycle, and real provider-routed generation remain open. The developer reports `python -m unittest tests.test_runtime_catalog_check_api` passed 5/5; manifest verification is mocked in the successful-path test. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Runtime catalog check fixture correction (SOURCE UPDATED; VALIDATION PENDING)
+
+The successful-path endpoint test now supplies a concrete `RuntimeManifestTrustStore` instead of a `SimpleNamespace`. This satisfies the manifest loader's constructor type contract while keeping manifest acceptance mocked and preserving the canonical replay-state path assertions. The user reproduced an HTTP 503 with `RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED`; source inspection identified the invalid trust-store fixture as the cause. The correction has not yet been run locally. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Runtime catalog replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
+
+The catalog-check endpoint now uses `RuntimeManifestReplayStateOwner.open_existing()` and the canonical `runtime-security/runtime-manifest-replay.json` path. Missing/unsafe state fails before fetching a manifest, and no replay state is created by the endpoint. Focused endpoint regression tests were added; the assistant did not run them. The desktop/backend state-root handoff and release trust configuration remain unresolved, so runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Development backend launch command confirmed (PRODUCTION LAUNCHER STILL UNVERIFIED)
+
+The developer confirms that the local development backend is launched from the `backend/` directory with the project virtual environment active, using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. This matches the Desktop health-check address `http://127.0.0.1:8765/health`. The development launch path is therefore known; the remaining launcher question is specifically how the packaged Desktop application starts/manages the backend and supplies its environment. This user-provided command does not by itself establish production process ownership or an application-support directory contract. Do not guess the packaged launcher, provision replay state at ordinary startup, or enable runtime downloads. No code changed and no tests were run in this documentation update. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Expanded backend-launcher audit (BLOCKED; DOCUMENTATION ONLY)
+
+The repository tree was rechecked on `main`. The root contains only `.gitignore`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and `MYAGENT_PROJECT_RULES.md`; no repository-owned launch/deploy/packaging script or directory was found. The only GitHub Actions workflows are `.github/workflows/backend-ci.yml` (compile + Python unit tests) and `.github/workflows/desktop-ci.yml` (Flutter analyze + tests); neither launches or packages the app/backend. `desktop/lib/main.dart` starts the Flutter `BridgeServer` and UI, and `desktop/macos/Runner/AppDelegate.swift` contains no backend process management. `backend/main.py` defines the FastAPI app and runtime registry but does not invoke Uvicorn or supervise a process. The repository therefore does not identify the actual development or packaged-production backend launcher. No platform application-support API or path-transfer contract can safely be wired until that external/omitted launch owner is identified. No code, dependencies, environment contracts, or tests were changed/run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Runtime replay-state ownership handoff identified (IMPLEMENTATION BLOCKED)
+
+Repository inspection shows the backend replay-state owner needs an explicit app-state root, but the checked Flutter entrypoint only starts `BridgeServer` and UI; no backend process launcher or environment handoff was found there. Added `docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md` and proposed ADR-059. Next code slice must identify the real backend launcher and pass a platform-resolved app-support root through it. Do not guess a fallback path or provision replay state during startup. This slice changes documentation only; no tests were run. Runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/roadmap/CURRENT_PHASE.md`.
+
+---
+
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
+
+The developer reports rerunning `python -m unittest tests.test_runtime_manifest_trust` with **19/19 passing**, followed by the seven-module runtime regression command with **78/78 passing**, after duplicate-definition cleanup. These results are local test evidence for the named modules and are not assistant-run. The replay-state lifecycle owner remains explicit and fail-closed but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANUP RECHECK PENDING)
+
+The developer reports 19/19 tests from `tests.test_runtime_manifest_trust` and 78/78 tests across the seven runtime regression modules. These tests ran before cleanup removed a duplicate `RuntimeManifestReplayStateOwner` class definition from `backend/agent/inference/runtime_manifest_trust.py`; rerun the focused and combined commands against the cleaned revision before counting this exact revision as validated. The lifecycle owner is explicit and fail-closed, but is not wired into startup. Application state-root composition, reviewed production trust-root/endpoint configuration, and candidate-identity-bound Desktop consent remain open. Startup acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS; ACQUISITION BLOCKED)
+
+The developer reports 13/13 focused `tests.test_runtime_manifest_fetcher` tests and 74/74 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. The validated config now exposes `create_fetcher()` and `fetch_manifest()` to bind transport to its configured endpoint and host allowlist. This is unit-test evidence only; it does not approve production key/endpoint values or establish production config provenance. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS; ACQUISITION BLOCKED)
+
+The developer reports 12/12 focused `tests.test_runtime_manifest_fetcher` tests and 73/73 combined runtime manifest/downloader/loader/signature/trust/updater/package tests passing. Exact commands and attribution are recorded in `docs/history/VALIDATION_LOG.md`. Strict `RuntimeAcquisitionConfig` validation and negative-path tests are now in the repository. This validates parsing only; it does not establish production config provenance or approve a production key/endpoint. Application-owned replay-state provisioning and candidate-bound desktop consent remain unimplemented. Runtime acquisition remains disconnected from startup. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Runtime acquisition gate review (69 TESTS USER-REPORTED PASS; ACQUISITION BLOCKED)
+
+The developer reports 69/69 passing across the runtime manifest fetcher, downloader, manifest loader, signature, trust, updater and package suites; see `docs/history/VALIDATION_LOG.md`. Source review found the trust-store, durable replay-state and updater consent callback primitives, but no approved production trust-root artifact, release endpoint contract, application-owned replay-state provisioning lifecycle, or candidate-bound desktop consent UI. The updater callback is not itself a user-facing consent experience. Runtime acquisition remains disconnected from startup; do not enable automatic downloads. Next: define reviewed release configuration and replay-state ownership, then implement candidate-bound consent integration and fail-closed tests. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/roadmap/CURRENT_PHASE.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
+## 2026-10-24 — Signed runtime manifest fetcher (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added an isolated bounded HTTPS transport primitive and eight focused tests for detached-signed runtime manifest retrieval. The source/test files have not been run locally. It is not wired into startup or production acquisition and does not establish trust; the approved production public key, release endpoint/host allowlist, replay-state provisioning lifecycle and candidate-bound consent UI remain required. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Runtime trust and consent integration gate (AUDIT COMPLETE)
+
+A source audit is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. Trust/replay primitives and a bounded HTTPS downloader exist, but production acquisition is not safe to wire yet: the repository paths reviewed do not establish an approved production trust-root/public-key artifact, signed-manifest endpoint contract, private replay-state provisioning lifecycle, or user-facing candidate-bound consent UI. No production key was invented, no startup download path was enabled, and no tests were run for this documentation-only audit. Next: review those release-controlled inputs and then implement/test the explicit-consent acquisition service. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Managed runtime registry pointer validation (USER-REPORTED PASS)
+
+The developer reports the focused native-inference/runtime-update command passed: 18 tests, and the broader seven-module runtime/inference regression command passed: 68 tests. Exact commands and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`. The three managed-pointer tests are now covered by that reported run. Application startup wiring, runtime manifest check orchestration, consent UI, and Desktop/Provider integration remain unimplemented; runtime acquisition is not automatically enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Managed runtime registry pointer integration (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The backend RuntimeRegistry can optionally resolve an updater-managed llama.cpp executable through a bounded, relative active pointer rooted in a configured install directory. Explicit executable configuration retains precedence; malformed pointers, traversal and symlink pointers fail closed. Three focused tests were added but have not been run locally. App startup wiring, consent UI and acquisition integration remain outstanding; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Host target detection focused validation (USER-REPORTED PASS)
+
+The developer reports `python -m unittest tests.test_runtime_packages tests.test_runtime_manifest_loader` passed from `backend/`: **15 tests in 0.012s, OK**. This validates the focused runtime package and trusted manifest-loader suites only. Accelerator probing, real GGUF generation, runtime download/installation/activation/rollback and Desktop/Provider E2E remain unvalidated. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Host OS/CPU target detector (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+`PlatformCapabilityDetector.detect_host()` now reads the current host OS and CPU architecture and normalizes them to the runtime target contract. It defaults to `cpu`/`generic` and intentionally does not infer accelerator backend or ABI. Focused tests were added but not run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Host-detected runtime acquisition (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+ADR-058 now supersedes ADR-057's requirement to bundle a host-specific inference runtime. The installed app must detect OS, CPU architecture and evidence-backed backend capabilities, then select a compatible package from the trusted signed manifest. Download and installation require explicit consent for the exact candidate. The general installer contains bootstrap/trust/consent logic, not a presumed-universal inference executable. Secure staging, health-check, last-known-good preservation, offline behavior and rollback remain required. This batch changed documentation only; no tests/builds ran and the acquisition flow is not implemented.
+
+---
+## 2026-10-23 — Runtime packaging audit (AUDIT COMPLETE; IMPLEMENTATION PENDING)
+
+Added `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` based on current desktop packaging and backend runtime source. Observed macOS runner scaffold, no checked-in Windows runner scaffold in the reviewed desktop listing, macOS-only desktop CI, no bundled llama.cpp asset declaration, and explicit-path-only runtime resolution. Proposed initial baseline target policy: macOS arm64, macOS x86_64 and Windows x86_64; none is release-ready until a pinned/provenance-reviewed runtime artifact, reproducible packaging, integrity gate and local validation exist. No tests or builds were run; runtime downloads/installation remain disabled. See the audit document for findings and the implementation sequence.
+
+---
+
+## 2026-10-23 — Bundled baseline runtime and consent-gated updates (ARCHITECTURE ACCEPTED; IMPLEMENTATION PENDING)
+
+The agreed runtime lifecycle is documented in ADR-057 and the Native Inference contract: package a known-good baseline per supported distribution; detect host capabilities; check a signed manifest at startup; require explicit consent for a specific compatible update; then download, verify, stage, health-check, activate and preserve rollback. Offline use of the baseline must remain possible when update checks fail. This is target architecture, not delivered implementation; runtime downloads/installations remain disabled.
+
+See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-057) and `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` §6.6.
+
+---
+
+## 2026-10-23 — Real llama.cpp smoke harness added (LOCAL VALIDATION PENDING)
+
+Added an opt-in test for one real GGUF generation using an already-installed explicit `llama-cli`. It requires explicit local executable, model, total RAM and available RAM settings, and never downloads or installs runtime assets. The harness has not yet been run; a skipped test is not validation evidence. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. Details and command: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Native Inference adapter hardening (validation pending)
+
+The llama.cpp CLI adapter now drains stdout/stderr concurrently while retaining a bounded prefix and rejects invalid timeout configuration. Regression tests were added, but no local result is available for this new batch. The earlier 60-test PASS predates this change. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Native Inference focused validation update
+
+The developer-reported eight-module backend regression command passed after pulling `main`: **60 tests in 2.022s, OK**. Scope covers the trusted runtime manifest loader, trust/replay, signatures, package metadata, llama.cpp adapter fixture, GGUF planning/metadata, and Native Inference foundation tests. This is user-reported local evidence, not an independent execution. Real-model smoke tests and runtime package download/install/activation/rollback are not validated or enabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Trusted runtime package manifest loader (source implemented; validation pending)
+
+Added `TrustedRuntimePackageManifestLoader` to connect the release-controlled Ed25519 trust store and durable replay checkpoint to existing runtime package metadata validation. It checks signature/freshness/replay, then enforces allowed-host, URL, package-size, platform and ambiguity policy before advancing the replay sequence. Added four focused loader tests. This is source implementation only; the previous 56-test USER-REPORTED PASS predates this loader and does not validate it. No manifest fetch, package download, extraction, installation, consent, activation or rollback is enabled. Multi-process replay writers remain unsupported. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. Validation command and status are in `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
+
+## 2026-10-23 — Ed25519 Runtime Manifest Verifier (source implemented; validation pending)
+
+Added a side-effect-free verifier for detached Ed25519 signatures over exact manifest payload bytes, with a caller-provided trusted public-key map, strict envelope/schema checks, duplicate-key rejection, payload bounds, UTC validity checks, and caller-provided anti-replay state. Added focused security tests and pinned `cryptography==50.0.2`. The implementation has not been run locally in this session; the test suite is recorded as pending, not passing. There is no durable trust/replay-state manager, trust-root rotation service, package downloader, extractor, installer, consent UI, activation, or rollback. Runtime downloads/installations remain disabled. Native Inference and Phase 25.7 remain open/not accepted. Details: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Signed Runtime Manifest Trust Contract (design only)
+
+Repository review confirmed that the initial runtime package manifest and its tests are present on `main`. The latest known main commit before this batch was `0788019518b84a20625cbf32894fce190332d28b`; the reported 28-test result was not present in the validation log, so it has now been recorded with explicit `USER-REPORTED PASS` attribution. Added ADR-055 and the signed-manifest trust contract: detached Ed25519 over exact payload bytes, release-controlled trust roots, anti-replay/freshness checks, constrained rotation/revocation, and future download/extraction/staging safeguards. Documentation only; no runtime security code or automatic installation was added. Native Inference and Phase 25.7 remain open/not accepted. See `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-23 — Native Inference Foundation (implemented in source; validation pending)
+
+First native-inference foundation batch is present in source: typed inspection/resource/runtime-resolution contracts, bounded approved-root GGUF signature inspection, advisory RAM planning, fail-closed runtime selection, and focused unit tests. No runtime is installed or activated. Local validation is pending; this batch is not accepted. Details: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`.
+
+---
+
+## 2026-10-23 — Project management and workspace controls (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+Added project metadata update/delete API endpoints and matching Desktop actions. Project deletion removes the canonical JSON record only and explicitly preserves workspace files. Settings now provides a directory picker to persist the default MyAgentWorkspace location without moving existing files. A backend regression test covers metadata validation and file preservation.
+
+Implementation commits on main include `12a64e1`, `87697a8`, `772de34`, `59fbd3e`, `af91919`, `18e7034`, `1e0e3cb`, and `514f0c8`.
+
+Validation is pending: local Python tests, Flutter formatting/analyzer/tests and visual acceptance were not run in this connector-only session. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/PROJECT_WORKSPACE_CONTRACT.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Chat-first desktop shell redesign (IMPLEMENTED / VALIDATION PENDING)
+
+Primary Chat now uses a narrow icon rail for New chat, Chat history, Projects and Settings. Workspace browsing and recent tasks were removed from the Chat sidebar; the WorkspaceExplorer pane and “Run task” label are gone from Chat. Provider configuration is routed through Settings, Task History is linked from Projects, and WorkspaceExplorer is placed in project details. Dark teal/cyan styling and chat-first greeting were updated toward the supplied reference. Automated validation and visual acceptance have not yet been run after this change. Project-specific workspace path scoping must be checked because the explorer currently opens the configured workspace root. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-22 — Conversation visual acceptance checklist + bridge lint follow-up (VALIDATION PENDING)
+
+Added `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` and changed two diagnostic string-concatenation expressions in `desktop/lib/services/webview_bridge_service.dart` to interpolation. These are unvalidated source edits: formatter, analyzer, focused/full tests and human visual acceptance still need a local run. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider E2E remains deferred.
+
+---
+
+## 2026-10-22 — First-class Desktop Conversation surface (AUTOMATED TESTS PASS / VISUAL ACCEPTANCE PENDING)
+
+Added `ConversationTimeline` to render persisted user/assistant turns and empty/loading/error-retry states in the main Chat pane. History selection now loads the transcript into Chat instead of a modal. Terminal refresh is scoped to the submitted conversation and only applied if it remains active; New Chat clears transcript state after successful server creation. Implementation commits: `31887ecf0574c8d1bb65dfbf1f162108b0d7021f`, `5e65bc310fa479c9ece5e0368f23ad6a15bc50dc`, `992045b6b643f45752fa22bedb1fff7f2d1eaec3`; test commit `45dc529752ce71086319a32f4076521bc21afb36`.
+
+Developer-supplied local macOS evidence: `flutter test test/widgets/conversation_timeline_test.dart` PASS (3 tests); `flutter test test/screens/agent_shell_navigation_test.dart` PASS (7 tests); `flutter test` PASS (376 tests). After source cleanup, developer-reported local macOS validation passed: ConversationTimeline tests (3), shell navigation tests (7), and full Flutter suite (376). `flutter analyze` now reports 109 informational issues with no warning/error severity shown in the supplied output. Formatter output and visual desktop acceptance remain unverified. No `dart format` output or visual desktop acceptance was supplied. Provider E2E remains deferred until Provider is properly implemented. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Desktop UI source inventory and next bounded slice (AUDIT ONLY)
+
+Inspected the current Flutter screen directory, main app shell, conversation/task service, shared theme/tokens and architecture contracts. Confirmed the primary Chat surface is a request composer rather than an active transcript: selecting history changes the active conversation ID but shows the transcript in a modal, and terminal assistant responses are not rendered as turns in the main Chat pane. A dedicated Native Model Manager, Settings route and full system-resource monitor are not established by the inspected screen files. Recorded source evidence and a bounded conversation-surface implementation slice in `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md` (commit `ccad582a15a62e633cde4d6714259a6a7e8929d2`). No code or tests changed in this inventory step; formatter/analyzer/full Flutter suite and visual acceptance remain pending. Provider E2E stays deferred until Provider is properly implemented. Phase 25.7 remains OPEN / NOT ACCEPTED; Native Inference remains PROPOSED and is not activated as a new Phase.
+
+---
+
+## 2026-10-22 — Validate Conversation ID before task dispatch (IMPLEMENTED / VALIDATION PENDING)
+
+The Task API now returns controlled errors for malformed and missing Conversation IDs and refuses dispatch if the Conversation disappears before the user turn is appended. Added regression coverage; no tests were run locally. Implementation commit: `60f8ae59238a0486586374fd9ce34ad6a044c20e`; test commit: `cfd7da490803e0c18a54c24834b2502bfb643c4d`. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Conversation terminal response envelope correction (IMPLEMENTED / VALIDATION PENDING)
+
+Corrected terminal assistant transcript extraction to support the actual `TaskRunner.get_status()` envelope (`data`) as well as the legacy `response` shape. Added three focused regression tests. Commits: implementation `16d011c111a2a77551500f6ba75b1ba9ccb475a2`; tests `09045ce00aa22664c1046a5e1c5032de47f2f09b`. No local tests were run; the change is source-reviewed only. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`, and `docs/history/CHANGELOG.md`.
+
+---
+
+## 2026-10-22 — Conversation memory integration (IMPLEMENTED / VALIDATION PENDING)
+
+Connected the durable conversation store to the existing task lifecycle and Desktop Chat: optional conversation correlation on task submissions, request-ID idempotency, terminal assistant transcript persistence, bounded history injection only after CHAT/QUESTION classification, and Desktop New Chat/history/open flows. TASK/PROJECT execution remains on the canonical TaskRunner/Project boundaries; WebView and Bridge were not modified. A focused idempotency regression test was added but not run. Local validation was blocked because GitHub DNS resolution prevented a checkout; Flutter formatter/analyzer/widget tests and desktop E2E remain unrun. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/backend/CONVERSATION_MEMORY_CONTRACT.md`, `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md`, and `docs/history/VALIDATION_LOG.md`.
+
+Implementation commits: `ed76c1813a8e018466a35d5bc706862ffbdcf263`, `6b75b13dee71d6302f0669974f7e8b4d55614e5c`, `2a920d3bcc984c7e28c8faea323385bdc00eb1cf`, `fbd14a9f297dbf1df1d1b1f2cfee90e925d78b32`, `aaff3e7989cf98f04dc106eb9e79670778bfef32`, `a958fd25982b784b1f18c5488d84c15c93479e7a`, `411ebc9fabd75a1ec33ff4da8880d24d0592e66b`, `f5352163b863241bb4ae149ad89b51b42585e2f1`, `5cb1d36567e6d97e02ef342a2d9ca6391f43a953`, `ec9674c235d5958d980887d1f6b55fcc44e1f1b9`, `7feeab120721087ca9aef9bba3e16ae6db1eca97`, `00c0ac7656aa2583e5309a41543d86c7dce44843`. Documentation sync commits: `9abb9fac561ca23d32cd45473e23ac9637af1568`, `0a109ce24c1b0716b2abd6306d317cfcee707249`, `8fd046fe9629f5cb5d9da25fe2be38e19a3fd79d`, `dd4a8eafd12a3b891733dacb36a0651a6d7cacf6`, `bf716be49da526030019d1ca0d73b8cb51374938`.
+
+---
+
+
+## 2026-10-22 — Conversation memory backend foundation (INTEGRATION PENDING)
+
+Added JSON-backed ConversationStore and registered FastAPI /api/v1/conversations endpoints for lifecycle, transcript messages, and bounded context assembly. Focused unit tests were authored but not run. This is not yet end-to-end Chat memory: Desktop task submission and provider response lifecycle still need conversation ID correlation, exactly-once assistant turn persistence, context injection into the response-only provider interaction, and UI history/New Chat integration. Details: docs/backend/CONVERSATION_MEMORY_CONTRACT.md. Commits include 878754f, 38ecc96, 92930b5, b4cb86a, 893c3a0, f6f7b8e. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+## 2026-10-22 — Chat context and memory audit
+
+Repository source audit found no persistent conversation-level context wired into the inspected Desktop Chat/task-entry path. The UI posts prompts through `POST /api/v1/task` without a conversation ID or explicit turn history. Existing memory abstractions are scoped to mission/task/provider and the provided store is in-process; ProjectContext persists project work state, ProviderSessionStore persists connection metadata, and task history is not a conversational transcript. See `docs/history/CHAT_CONTEXT_MEMORY_AUDIT.md` (audit commit `7a6f2ee04c50bd77a090e3e638c5755d67029598`). No tests or live E2E were run for this source audit; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-22 — Projects shared-token alignment (VALIDATION PENDING)
+
+Aligned `ProjectOverviewScreen` semantic text colors with the shared `MyAgentTokens` palette to reduce visual mismatch between the main Chat/task-entry surface and Projects. Project API/lifecycle behavior and Resume Build authorization are unchanged. Commit: `4c802d872ed2997077a2240bbbef749b74ebfb34`. Flutter formatter, analyzer, widget tests and visual desktop validation have not been run here. Details: `docs/desktop/PHASE19_BATCH3_APP_SHELL_UX.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Phase 25 / Project Creation / Native Inference alignment audit
+
+Recorded the cross-contract audit at `docs/history/NATIVE_INFERENCE_PROJECT_UI_ARCHITECTURE_AUDIT.md`. Shared boundaries include Flutter presentation state, FastAPI schemas, Provider Router, isolated request classification, canonical Project Creation admission/approval and ProjectExecutionLoop, ActionProtocol → ActionValidator → ActionExecutor, lifecycle correlation, and platform/resource reporting. Sequencing decision: UI/UX architecture and a validated Flutter shell are a prerequisite before new backend/runtime implementation; WebView/bridge remains unchanged. Do not define or number a new Phase yet: the canonical roadmap says next Phase is NOT DEFINED and Phase 25.7 remains OPEN / NOT ACCEPTED. Native Inference remains PROPOSED; no implementation or validation is claimed.
+
+---
+
+## 2026-10-22 — Native Inference Engine architecture proposed (NOT ACTIVE)
+
+Recorded a proposed Windows/macOS native in-process inference architecture focused on multi-format runtime adapters and memory-aware execution. Normative contract: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`; ADR-054: `docs/03_ARCHITECTURE_DECISIONS.md`; architecture overview: `docs/02_SYSTEM_ARCHITECTURE.md`; activation gate: `docs/roadmap/CURRENT_PHASE.md`. First proposed runtime is GGUF via llama.cpp; Safetensors and ONNX remain follow-on candidates pending compatibility, licensing, packaging and cross-platform validation. No implementation or tests are claimed. WebView remains out of scope and unchanged. This proposal does not alter Phase 25.7 or the Manual Product Acceptance Gate status.
+
+---
+
+## 2026-10-22 — Completed SSE without semantic payload regression coverage (VALIDATION PENDING)
+
+Added a Desktop bridge regression test for the observed completed ChatGPT SSE shape containing only metadata/content-type/status patches and no framed semantic JSON. The expected behavior remains fail-closed: terminal completion is not a semantic payload. Test commit: `3933c088f459ed66a97697063c02ae8d6f3c06bc`. Documentation commits: validation `334f161d563b27d8d5c6cda6a103ac69fd373954`, changelog `7715816bccbdf684a0a1cdc49f6cb37ee4867026`, bridge contract `04c5e291dc53da10211da3ac4fb73ffa165273d2`, project context `d142e351583d1a1b01c647ea4876a04c1803b21b`. Tests/analyzer have not been run in this environment; the upstream cause of missing semantic content is unconfirmed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-22 — Tesla informational request recovery validated (PASS)
+
+Developer-provided validation log confirms focused backend tests (`47 passed, 3 subtests passed in 0.34s`) and live macOS E2E success for `در مورد ماشین جدید تسلا به من توضیح بده`. Request `7a674d9f-a3f3-4ba5-a7a0-299a77901f67` was recovered as response-only QUESTION with zero operations; task completed with 6584 response characters and Desktop logged `displayed=true`. The focused regression is accepted; this does not by itself close the full Phase 25.7 checklist. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Explicit Persian explanation recovery implemented (VALIDATION PENDING)
+
+Added a narrow backend recovery for explicit Persian explanation requests after both provider classification and the semantic pass abstain. For «در مورد ماشین جدید تسلا به من توضیح بده», the recovery can only create a response-only QUESTION with `operations=[]`; it does not authorize Workspace or application actions, and mixed requests containing an explicit operation do not match. Regression tests were added. Commits: `5a28457fcc05b8e23a781bfa549f72cf4c3c2307`, `edd5ee62193e760595bbde965596dbf77191d970`, `59c73627d991caefd66b072dba7d5044fa12359f`. Local backend tests and live macOS E2E have not been run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Tesla information-request classification correction (VALIDATION PENDING)
+
+The request `در مورد ماشین جدید تسلا به من توضیح بده` passed Desktop semantic-frame validation but backend admission rejected it as ambiguous/below confidence. The client log does not reveal which backend classifier pass abstained. Both the isolated first-stage classifier and full semantic-graph prompt now explicitly classify the request as QUESTION, treat model/year uncertainty as factual uncertainty, and state that no application operation is implied. Regression assertions cover both prompt paths. Local pytest and live macOS E2E remain pending; this is not a confirmed runtime fix. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
+## 2026-10-22 — Semantic framing regression follow-up (RE-VALIDATION PENDING)
+
+User-run focused bridge service tests passed, but the full Flutter suite reported four semantic framing failures and `flutter analyze` reported 110 issues (predominantly infos, plus one warning). The failing fixtures used unframed semantic JSON despite the mandatory matching request-token frame. Tests now assert rejection of unframed JSON and use framed fixtures for lifecycle and fresh-DOM fallback cases. Test commits: `890744621168f89a517e9b9ea899fad4ee80c24d`, `e80e0c442d8a3a67c4c77f2e8969f92b94c82397`. These changes have not yet been rerun locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Provider Network/SSE correlation hardening (VALIDATION PENDING)
+
+Fetch and XHR capture now carry bridge request ID/capture-generation guards; mismatched snapshots are rejected and overlapping turns in one Provider WebView fail fast as `provider_session_busy`. This preserves the existing terminal and semantic/action validation boundaries without retries or remote JS. Implementation commits: `3b0c7edc863e846574dfb933212bc3e5df350fd4`, `978f9b347ddaa1cc8c99e970cb856806fef8cf16`, `7be9606613d1e1b21fe943eda74102486f687ea9`, `5330fd63ff4c73a7e1dd03c5230460367bef2a5c`, `f19a950b8473b4e135883aab3b06209822b82a94`, `d62a5de9ab4b3ef045a442350e9e9335f9a6c431`; tests: `8ab5bd841682a1a4d26abdb5163b00cb25e08a49`. Local validation and macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Duplicate active Provider request identity (VALIDATION PENDING)
+
+A duplicate active `/send` using the same `request_id` is rejected before Provider submission to preserve cancellation and cleanup lifecycle semantics. Commits: implementation `d00fcaa2faa16b053325464220062d83b834d748`, regression test `0d35165334fbc27ccf8fcc1aad320235a1c6f47b`. Local formatter/tests/analyzer and live macOS E2E are pending; cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Provider lifecycle terminal-reason follow-up (VALIDATION PENDING)
+
+The bridge now preserves concrete early failure reasons through cleanup and maps early timeout/cancellation to the corresponding terminal lifecycle state. Commits: `075d40a42b6a4d86eb9584bd3b31bc0ac384f9b8`, `83217e6b8980f2135f124b8db8f77aab9f9320e3`; regression test: `4363ad5a58e79c1f587f5a9629b5533706e08aef`. Local Dart/Flutter validation and live macOS E2E remain pending; repository cloning was blocked by DNS resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
+
+---
+
+Implementation evidence: lifecycle state machine and bridge wiring `27e938de8cf3fefff7cb616bf7b28a414f9a0f2d`; explicit state event typing `89f8a2370262b329a17da7c2caa31e249f1807ae`; request identity and timeout propagation `ebad947bf09d4b33673d95e199d6a344965da671`; docs `ea6f05de8926423ae720cfc5f005a044621fed68`. Local formatting/tests/analyzer and live macOS E2E are not run. JSChannel push and remote config are not yet implemented. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-22 — Correlated Provider response lifecycle (VALIDATION PENDING)
+
+The Desktop bridge now has a typed per-request lifecycle contract with ordered events and terminal-once semantics. Existing ChatGPT Fetch/XHR/SSE remains preferred; MutationObserver remains a guarded fallback. No automatic retry is performed after uncertain provider submission. Local Flutter validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED. See ADR-053 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-22 — Response-only task failure localized to bridge marker contract (VALIDATION PENDING)
+
+User E2E request `ca5292dd-9d52-4159-a00e-b370237c3894` extracted 4,326 characters from a completed ChatGPT SSE stream, while Flutter received task status `failed` and a zero-length result. The backend response-only bridge previously rejected any answer lacking in-band request markers. A guarded fallback now accepts unframed text only with exact bridge-envelope `request_id` and `provider` matches; uncorrelated/mismatched payloads remain rejected. Implementation commit: `d6884bf47b902253c3b13543ddd0421bdcfc9f3b`; regression tests commit: `99a0ed5cc9a02ac36f4fb1a55afc29af216f7f64`. Local backend validation and live macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+## 2026-10-22 — Low-confidence CHAT fallback correction
+
+Follow-up inspection found the Persian response-only fallback was evaluated before confidence projection. A raw CHAT label with confidence below the threshold becomes AMBIGUOUS only inside `Phase25IntentResolutionBoundary.resolve`, too late for the old fallback condition. The fallback now checks the projected kind and has a regression test for low-confidence CHAT. This path is response-only with no operations. Commits: `56b4d39722ba6d9d18c6a8cd142cb1b4875c77d4`, `daf4c7656ab8bf94450c461cdf2b74f13b274921`, `79c2325890b5b5e371c091f08efef4776dfd63be`.
+
+## 2026-10-22 — Persian recipe classification abstention fallback (validation pending)
+
+Latest user-provided API response for request `acdc175c-6394-4837-b1e8-5ba4d8d9b356` failed at admission with `Natural-language intent is ambiguous or below the admission confidence threshold.` The user had already shown Flutter receiving and accepting the semantic frame; this backend rejection is the next concrete blocker.
+
+A narrow fallback now routes explicit Persian recipe/content wording (e.g. `طرز تهیه` plus `ارائه کن`) to response-only CHAT only when the provider returns AMBIGUOUS. It supplies an empty operation list and does not authorize actions. Regression test added. Commits: `aa6b55b920e2fad4f3af71132bf3d5b477a2e2ca` and `2f3fa162e29707ad698f5e687ab2b54300e6a9b9`.
+
+Local tests have not been run by the assistant. User-run focused tests and the real Stage A → Stage B Flutter E2E are required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-21 — Response-only classifier prompt correction (validation pending)
+
+The latest user-run E2E reached a valid semantic frame and JSON body but backend admission rejected the request as ambiguous/below confidence, so no Stage-B response-only Provider call was queued. Updated the provider classification prompt to explicitly classify recipes, formatted direct answers, and accompanying in-chat images as CHAT/QUESTION unless a concrete application operation is requested; added a regression test for the exact Persian chocolate-cake prompt. Source commit: a1cf5f809a727d29481262d81ae1b46bb6e57c8e; test commit: 266afab11b902b5c0930cd696e4cd5d2429a0e57. Contract, changelog, and validation log were updated. No local pytest or live macOS E2E has run after this change. Phase 25.7 remains OPEN / NOT ACCEPTED until the focused tests pass and the actual Stage A → fresh Stage B → final response is displayed. See docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-10-21 — Guarded recovery for prefixed semantic extraction (validation pending)
+
+A live macOS run showed a complete SSE capture with a terminal END token, but the extracted semantic candidate had a non-JSON prefix before the first object opener. Desktop recovery now parses the first JSON object through the terminal END marker while rejecting prefixes containing semantic frame markers; backend request-token correlation remains required. Regression coverage added. Source commit: 936208595dbd823f33b92e036306f1b6143e544c; test commits: 54ec3828e2cfda4dc232c4b07801b3642569e021 and 7a257ab43d3eef0954a55e677aa5d5ff864d2f7e. Local formatting/tests/analyzer and live E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-10-21 — Semantic frame extraction recovery follow-up (VALIDATION REQUIRED)
+
+The semantic BEGIN-marker recovery now accepts a valid END token at the end of the extracted candidate even when SSE reconstruction has concatenated it directly to the JSON body. It validates the complete JSON object and required semantic fields before rebuilding the canonical frame; request-token correlation remains mandatory. Regression coverage uses the user-supplied token c796eb0f09252cc34448. Local Dart/Flutter validation and live macOS/backend Stage A → Stage B E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+---
+
+## 2026-10-21 — Semantic recovery extended to latest_sse fallback (validation pending)
+
+The latest user-run E2E still failed because the admitted candidate was extracted from `latest_sse`, not the `semantic_sse` field where the first guarded recovery had been installed. The same fail-closed recovery is now applied to the fallback, with a regression test. Source commit: `1e7f4fce76c80406947513161ecdecc19c6123d4`; test commit: `19ce751b2586eac080f481dbb93ebddd806b74fa`. Assistant has not run local validation. Phase 25.7 remains OPEN / NOT ACCEPTED until local tests and the full live macOS/backend Stage A → fresh Stage B E2E pass.
+
+---
+
+## 2026-10-21 — Guarded semantic frame recovery implemented (validation pending)
+
+The Desktop bridge now restores a missing leading semantic BEGIN frame only for a complete, valid, non-template classification JSON body with a syntactically valid END marker. It preserves the JSON body and END token, and backend request-ID correlation remains mandatory. Regression tests were added but not executed by the assistant. Local formatting, Flutter tests, analyzer, and live macOS/backend E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-21 — Semantic diagnostic follow-up commits (validation pending)
+
+The validator's metadata-only rejection diagnostics and the correlated CHAT-envelope regression fixture were corrected in commits `453e52aa10ad020eb21ec9ff08b2f0f3c51798bb` and `2adb7e137babb804872592bb5ea2d4a0aa58c859`. No local tests have run after these changes; real macOS/backend E2E remains pending and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Live macOS E2E failed at semantic admission (diagnostics added; validation pending)
+
+User-run output shows a complete ChatGPT SSE capture and a semantic candidate, but the Desktop bridge rejects it as `semantic_candidate_invalid` and publishes an empty response. The expected second fresh-conversation CHAT interaction did not occur. Added metadata-only rejection diagnostics and a correlated CHAT-envelope regression test in commits `751f5ee9299edde20db43be11dd109eec19cb541` and `62e61933bc85404f179d01d59e856546c022aaeb`. No post-change tests or E2E have run; this is not a confirmed fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — User-reported Flutter validation update
+
+User-provided macOS output confirms the named planning-envelope regression test passed, the full `webview_bridge_service_test.dart` file passed (19 tests), and the full Flutter suite passed (354 tests, no failures shown). `flutter analyze` reported 73 info/warning issues, so analyzer cleanup remains outstanding. These are user-run results. Real macOS application/backend E2E is not evidenced and remains pending; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Desktop planning envelope regression test corrected (VALIDATION PENDING)
+
+Repository review found the failing assertion conflated Markdown extraction with network admission: extraction accepts a single versioned JSON envelope, while network admission requires matching request-specific Project BEGIN/END markers. The regression test now asserts those behaviors separately and preserves rejection of unframed network responses. Production code unchanged. Test commit: `ac599a2003c5aa625fc12c68c6939ffc4695fae6`. Local Flutter validation, analyzer, and real macOS E2E are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Full backend suite follow-up: visibility evidence replay guard (VALIDATION PENDING)
+
+The user ran `python -m pytest -q` from `backend/`: **1694 passed, 4 skipped, 99 subtests passed, 1 failed**. The failure showed that a duplicate visibility-evidence submission after successful verification was reported as `not_pending` instead of `already_complete/evidence_already_consumed`. The fix on `main` retains bounded completed-token tombstones and clears a prior tombstone when a new verification lifecycle starts with the same request ID. Source commits: `5e9ade92d02d9f225829e78431b3e6927e3ff174`, `e07883c2f6bc97c6eed939ed54092fc0269e1c87`; token validation precedes completed-state reporting while a challenge remains in memory. Post-fix local validation is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Focused backend regression validation PASS
+
+The user reran the four focused backend suites after the project identity routing fix and reported **112 passed, 3 subtests passed, 0 failures in 0.37s**. This is user-reported local evidence for those suites only. Full backend suite, post-change Flutter/Dart validation as applicable, and real macOS E2E remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — File-backed Project routing correction (VALIDATION REQUIRED)
+
+The latest user-reported four-suite backend run reached 110 passed / 2 failed / 3 subtests passed. Both failures came from valid file-backed Project graphs being routed to existing-workspace execution before canonical project admission. The boundary now preserves Project planning when the graph has an explicit project label or consistent file-operation root, while rootless artifact tasks can still target an existing workspace. The source fix is committed on main; local retest is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Semantic admission regression corrections (VALIDATION REQUIRED)
+
+The PROJECT route now distinguishes production's minimal classification result from compatibility interpreters that return a complete semantic graph. Complete graphs pass through canonical application-intent validation before planning; contradictory identities and unsupported operations fail closed, while bounded artifact/UI work targeting an existing workspace returns to the ordinary execution path. The provider-registry regression now tests the classification API with request-specific framing. User-reported pre-fix baseline was 101 passed / 11 failed across the four focused backend suites. Post-fix local tests are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Request-correlated fresh conversation and response framing (VALIDATION REQUIRED)
+
+The Desktop bridge now tracks pending post-classification fresh-chat resets per provider/request pair and applies them before response-only, task semantic-resolution, and project-planning stages. CHAT/QUESTION responses and PROJECT planning outputs use request-specific BEGIN/END framing, validated and stripped without rewriting the body. PROJECT routes directly from classification to the dedicated planner. Source and regression tests are committed on main, but no local tests, formatting/analyzer, or live macOS E2E were run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Classification, answer, and Project planning interactions separated (validation required)
+
+A dedicated first-stage request classifier now asks only for the request type. CHAT/QUESTION returns the minimal internal classification and proceeds to the response-only Provider interaction with the original prompt, allowing the Desktop bridge to reset to a fresh conversation between stages. Regression tests cover classification prompt scope and request-specific markers. TASK still uses a separate structured semantic resolver after classification. PROJECT routes directly to the dedicated Project-planning template with request-specific framing; CHAT/QUESTION answers are also framed and extracted without semantic JSON conversion. No local backend tests or macOS E2E were run for this batch. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Second semantic framing defect found; retest required
+
+The second user-reported macOS E2E failed with `network_acceptable=false`, `semantic_candidate_invalid`, and an empty bridge response. The validator had attempted to JSON-decode the complete framed response after the previous change preserved BEGIN/END markers. It now validates the JSON body between matching request-specific markers while preserving the frame for backend correlation validation. Regression tests cover matching and mismatched tokens. Commits: `10f82a32c2bf956bb75d87bdbdffe9f8e16bc6de`, `5fd691a62dec38e1268e77dee7618841e93491c3`, `4c6bbc6f342c26daec1b5ae05656af69daff457b`. The user reports 70 existing Flutter tests passed before this second fix; validation after this fix and live macOS E2E remain pending. NLU JSON describes intent and is not the actual user-facing recipe; CHAT/QUESTION response generation must be traced separately. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Semantic framing regression localized; Desktop bridge fix committed
+
+The latest user-reported macOS E2E captured a complete 35,844-character ChatGPT SSE stream and extracted a semantic JSON candidate, but the backend rejected it as `semantic_response_markers_missing`. The semantic extractor returned only the 980-character JSON object while the response-text extractor reconstructed 1,061 characters, indicating the Desktop bridge stripped the request-specific BEGIN/END markers before backend validation. The bridge now preserves the full assistant response for semantic admission; a regression test covers exact marker preservation. Commits: `5db2bbdd579ad1b70fa969375ef58fcf1accfec6`, `aa7ec923f07cd96b75604e6a5b51ba8a7ee5dded`. The user reports the focused backend suites passed 15 tests before this bridge fix; Flutter validation and live macOS E2E after the fix are still pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Live semantic_admission still fails; reset verification strengthened
+
+The latest user run reports 68 semantic extraction tests and 19 bridge tests passing, but live macOS semantic_admission still captures six valid terminal SSE events without a semantic contract; backend returns semantic_payload_missing. The prior New Chat helper did not verify the old conversation had actually been left. The bridge now checks conversation identity and visible message count before treating reset as successful. Source commit: 2b6ef0f7ef3e7b4ee81b496a4d92d6a958cf1ae6; regression test: 8baeea3008ad96af9ccb99f65180832b067267d1. This is a targeted lifecycle guard, not a confirmed end-to-end fix. Retest required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — ChatGPT CHAT SSE extraction follow-up (validation pending)
+
+The extractor now handles string-valued v events without operation/path metadata after an assistant content patch, limited to CHAT/QUESTION. Implementation commit 6368b20a3065d6f05e6cad6f2587751084aa5c25; tests and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Semantic admission E2E failure; isolation mitigation committed (VALIDATION PENDING)
+
+Latest user-reported macOS run captured a terminal 2,255-character SSE stream with 6 valid JSON data lines, but no semantic contract candidate; event metadata included `model_editable_context` and assistant `code`. Backend rejected the empty semantic response as `semantic_payload_missing`. ChatGPT now attempts a fresh conversation before semantic admission and retains the separate fresh conversation before user-facing CHAT/QUESTION. This is a mitigation, not proof of root cause. Source commits `faa48e3750c946834a64cbafbe0d4e1e997c82f2`, `f516bd565745bd8c972944255eaa5e6686a27c45`; test `0dca89c81e7b3cb83c63262d9c6beb2820cffad3`; docs `a515b10c83e5043baadbbbbe2680ee4c62a7d997`, `1203517e9c4fc4b2ba9c316bd9645fd66db3b444`, `d03ff9f1488da4bffdb3b5a315fd5ab1e34e31a5`. Local tests/format/analyzer and new macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-21 — Local focused extraction test PASS; analyzer findings remain
+
+User reports the focused `webview_bridge_service_semantic_extraction_test.dart` suite passed all 66 tests. `flutter analyze` completed with 65 warning/info findings and no errors shown in the supplied output. This does not establish live ChatGPT extraction correctness; the next macOS E2E must supply the SSE delta-reconstruction counters and confirm the full final answer is displayed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-21 — Next-step instrumentation for 78-character ChatGPT extraction gap
+
+Added privacy-safe, metadata-only diagnostics around ChatGPT CHAT/QUESTION SSE reconstruction, plus a focused regression test. The next macOS run will show data-line count, string-event count, fragment eligibility after the first assistant content patch, content-patch count, nested/terminal patch-batch counts, and reconstructed length—without logging actual response text. This narrows the remaining extraction gap but does not claim to fix it. The exact raw SSE payload was not included in the user-provided logs; local Flutter validation and a repeat macOS E2E are still required. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## ChatGPT response completion gate — 2026-10-21
+
+Implemented a ChatGPT-specific lifecycle gate for `CHAT`/`QUESTION`: the bridge waits until the request-correlated SSE capture is available and terminal before evaluating network extraction or DOM/body fallback. This prevents stable intermediate UI text, thinking/tool deltas, and media-generation prompt fragments from being treated as the final answer. Added focused regression tests for completion gating and mixed string-delta/nested terminal-patch shapes; added ADR-051 and synchronized Desktop/provider contract docs. No local formatter, Flutter test, analyzer, or live macOS E2E was run by the assistant. The latest user-provided trace's separate mismatch (15,496 captured characters versus 78 extracted characters) remains unproven fixed until the exact event payload can be replayed. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## CHAT SSE extraction follow-up — 2026-10-20
+
+The latest user-provided macOS trace shows the semantic-admission step succeeds, but the real CHAT stream extracts only 59 characters and is correctly rejected by the response-only boundary. Code review found that the shared extractor stopped collecting serialized string deltas when an intermediate prefix became valid JSON, truncating later CHAT/QUESTION content. Added a CHAT/QUESTION-only opt-in to continue collecting those deltas after the first assistant content patch, with a focused regression test; planning/execution retain the stricter behavior. Implementation/test commits are listed in `docs/history/CHANGELOG.md`. Formatter, focused test, broader test suite and live macOS E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## Local renderer validation — 2026-10-20
+
+User reports `flutter test test/widgets/rich_response_renderer_test.dart` passed all 13 tests. The subsequent `flutter analyze` completed with 50 warning/info findings (2 warnings, 48 infos), with no errors shown in the supplied output. The remaining warnings are at `desktop/lib/services/bridge_server.dart:52` (testing-only API visibility) and `desktop/lib/services/webview_bridge_service.dart:2082` (unnecessary cast). Broader test suites and live macOS E2E are still pending; Phase 25.7 remains OPEN / NOT ACCEPTED. Validation details are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## Renderer validation follow-up — 2026-10-20
+
+User's latest run now fails only because the Markdown table test expects exactly one horizontal `SingleChildScrollView`, while the widget tree contains two. Relaxed this structural assertion to `findsWidgets`; local rerun pending. Commit: `2ac4d3017d55e0610b662ebf73134b28b184e758`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## Renderer follow-up — 2026-10-20
+
+The next user-reported test run passed the previously failing markup tests and narrowed the remaining two failures to exact fenced-code text finders. The code block keeps a trailing newline from the fence; test assertions now match `SelectableText.data.trim()`. Commit: `b44c871b1e588fd710ef4436cca5ce3eb8cccedc`. Awaiting local rerun; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## Latest Desktop renderer follow-up — 2026-10-20
+
+Addressed user-reported renderer test failures by recognizing raw HTML and supported DIL tags as rich content, ensuring they go through sanitization/normalization rather than falling back to plain text. Updated the table/fenced-code test for the renderer's intended selectable code-block behavior. Commits: `52404fbfcadd5ec084f8281e472a116989ca6f9e`, `3df9db38c80c1574b2aa6fb766d6bb02fc9ab522`. Local post-fix tests and analysis are pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Fix malformed Markdown detection regex (LOCAL RETEST REQUIRED)
+
+User's latest local run showed `containsRichMarkup` throws `FormatException: Unterminated group`; the focused renderer tests consequently fail, and `flutter analyze` reports 53 issues including the invalid regex. Closed the missing group in commit `0d235470be78a29941daa7fe6ba07430e14ebb60`. Re-run formatter, analyzer, and focused widget tests after pulling. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Rich renderer regression follow-up (LOCAL RETEST REQUIRED)
+
+Local focused tests found Markdown table content was not routed through HTML rendering and the fenced-code test fixture contained literal `\\n` text rather than line breaks. Fixed table detection and the fixture in commits `dbf6cd3f638cb7d0e1412ae5bdd569efb6baf96c` and `d1d1b8bcaeb6e8bf6bbcfd071211f0fb79e27a47`. Re-run formatter, analyzer, and focused widget tests locally. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Rich response images and file cards (LOCAL VALIDATION REQUIRED)
+
+Enhanced RichResponseRenderer with bounded image rendering, loading progress, readable failure fallback, and file metadata cards that expose links only when an explicit safe URL exists. Added widget regression tests. Commits: 89d948460483cb58c003eb825faee13ab809b4c1, c9b56bef1e2a0756da85473dd989d86f76da3c62. Flutter tests, formatter, analyzer and live macOS E2E have not run; Phase 25.7 remains OPEN / NOT ACCEPTED. See docs/history/VALIDATION_LOG.md.
+
+## 2026-10-20 — Dedicated fenced code blocks (LOCAL VALIDATION REQUIRED)
+
+Extended `RichResponseRenderer` to render fenced Markdown code as dedicated Flutter widgets with language label, selectable monospace source, horizontal scrolling and copy action. Added widget regression coverage for the code block and surrounding prose. Commits: `10595eeb04ea869553a2d6c082d44956492ea0bb`, `9cd1bdea2fbefb577c6fdf94a296f17f6740eeec`, `228bbf55675420c1cf82faae407ac61e720617ba`, `10e287d7483612a32bb3020dc14b8beaa1392619`. Tests/format/analyzer/macOS E2E not run due unavailable local checkout; see validation log. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Rich response renderer presentation polish (LOCAL VALIDATION REQUIRED)
+
+Improved the existing Flutter `RichResponseRenderer` styles for typography, headings, links, blockquotes, lists, code and tables, and added a focused regression test. No third framework was added and FastAPI/API contracts were unchanged. Remote commits: `401d2564b362a7bc8916a13b3c0d40861e3d3ff1` (renderer), `3a3bc179f0228fa69a305c92986e832c6807a283` (test). Local formatter, tests, analyzer and macOS E2E were not run because the environment could not resolve github.com for a checkout. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Project Creation admission regression tests (LOCAL VALIDATION REQUIRED)
+
+Added `backend/tests/test_project_creation_admission.py` for admission materialization, stopping at `planning_review_required`, identical retry behavior, and rollback after injected materialization failure. Updated `docs/02_SYSTEM_ARCHITECTURE.md` and `docs/history/CHANGELOG.md`. These tests have not been executed locally; this is implementation/test authoring, not validation evidence. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — TaskService log-redaction follow-up (USER-REPORTED FOCUSED TEST PASS)
+
+After sanitizing TaskService response and exception logs and adding an echoed-prompt regression test, the user reports `flutter test test/services/task_service_test.dart` passed all 27 tests. This is focused user-reported evidence only; formatter, analyzer, broader tests, and live macOS E2E remain outstanding. Commits: `1dfbab39984bb8dafdda83d18d6a9ade9cec9a95`, `622022bbe040b26e451f3bc57599183d60ace63c`, `3fa70a3a6210f8fd39694665466285afc8942a48`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — TaskService prompt logging privacy fix (USER-REPORTED FOCUSED TEST PASS)
+
+TaskService now logs prompt character counts rather than raw task text in the `TASK SEND` and `TASK QUEUE` diagnostics. A regression test captures `debugPrint` output and checks that a sample prompt is absent while the length diagnostics are present. The user reports `flutter test test/services/task_service_test.dart` passed all 26 tests. This validates only that focused test suite; queue response/error messages remain logged and broader privacy review, formatter/analyzer, and live macOS E2E are still outstanding. Commits: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46` (implementation), `711c81da1afe03f138e63764705415102e51d505` (regression test). Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — TaskService prompt logging privacy fix (USER-REPORTED FOCUSED TEST PASS)
+
+TaskService now logs prompt character counts rather than raw task text in the `TASK SEND` and `TASK QUEUE` diagnostics. A regression test captures `debugPrint` output and checks that a sample prompt is absent while the length diagnostics are present. The user reports `flutter test test/services/task_service_test.dart` passed all 26 tests. This validates only that focused test suite; queue response/error messages remain logged and broader privacy review, formatter/analyzer, and live macOS E2E are still outstanding. Commits: `c9c1a41e6ef5c71b07a6a909da484a1e5719cb46` (implementation), `711c81da1afe03f138e63764705415102e51d505` (regression test). Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — CHAT response route audit (DIAGNOSTICS ADDED; E2E PENDING)
+
+Repository review confirms CHAT/QUESTION requests use the response-only provider path, not Action parsing. The user-reported 123-byte meta-response is not yet attributed to the provider or the SSE extractor. Backend intake/routing now logs prompt length, a short SHA-256 fingerprint, intent, and route; Desktop logs WebView-submit metadata and prompt length. Neither logs prompt content. See `docs/00_PROJECT_CONTEXT.md`, `docs/protocols/PROVIDER_CONTRACT.md`, and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Rich response renderer regex fix (LOCAL VALIDATION PENDING)
+
+A user-local renderer test run exposed `FormatException: Invalid group` from an inline `(?m)` modifier in Dart RegExp. The renderer now uses `multiLine: true`; rerun the focused Flutter tests and formatting/analyzer locally. This source change is not yet validated and Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-19 — Fail closed on malformed semantic payloads in CHAT result display (IMPLEMENTED; VALIDATION PENDING)
+
+The latest user retest showed partially escaped semantic admission fields leaking into the Result UI. TaskExecutionViewer now rejects malformed/truncated internal semantic payloads based on distinctive schema keys, avoids choosing a nested response if it is also semantic data, and normalizes observed transport-escaped newline/space entities. Regression tests were added for both cases. Assistant-run tests and live macOS E2E are not available in this change session; the source fix is provisional pending local validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Detect generic ChatGPT Stop control during sequential CHAT submission (IMPLEMENTED; E2E RETEST PENDING)
+
+- Latest local macOS trace: `flutter test test/screens/task_execution_viewer_test.dart` reported `+11: All tests passed` (so the focused widget test did not fail). The live E2E did fail: semantic admission succeeded, but the following CHAT request emitted no conversation request (`request_count: 0`, `latest_sse_length: 0`) and ended with `CHATGPT SEND NOT CONFIRMED`.
+- The send snapshot showed the composer form's active button had `aria_label: Stop`, while `isProviderGenerating()` only recognized specific test IDs and labels such as “Stop generating” / “Stop streaming”. Thus the UI's active generation state was not recognized, allowing the bounded Enter fallback to run while a Stop control was visible.
+- Updated the busy-state detector to include stop-related test IDs and generic `aria-label` / `title` values (including plain “Stop”), so the CHAT submit routine waits for the prior provider turn to become idle rather than sending into an active generation.
+- Implementation commit: `3bf0f1cf3f8198b5a3d92a1c9580510d6a7baac1`.
+- The assistant did not run Flutter tests, formatter/analyzer, or live macOS E2E. Run `flutter test test/services/webview_bridge_service_test.dart` and `flutter test test/screens/task_execution_viewer_test.dart`, then repeat the real macOS CHAT request. Acceptance requires a new non-`/prepare` conversation request and a visible plain-text answer. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Handle nested CHAT response envelopes (IMPLEMENTED; RETEST PENDING)
+
+- User's latest macOS trace confirms semantic admission JSON and a separate successful plain-text CHAT capture (459 bytes), but the visible result remained the semantic JSON. The prior widget test covered a flat response envelope only and did not reproduce a nested response wrapper.
+- Updated TaskExecutionViewer to recognize response-only status/interaction kind at either supported response-envelope level and to prefer a nested final answer when the direct response result is the versioned semantic-admission JSON. Added a widget regression test for this nested shape.
+- Desktop code commit: e14e650e59a9491d9ebf46d852933ebdcc56bce9; Dart import-order follow-up: bd2ba8f59868e448cd4871f218e64b3f2e43bded; regression test commit: addde1e9e2d0d045af735887f0b9c32e2b94d415.
+- The assistant did not run Flutter tests or macOS E2E. User's previously reported `flutter test test/screens/task_execution_viewer_test.dart` PASS predates this latest change and does not validate the new regression. Retest the focused test and a real macOS CHAT request; inspect the returned task `data.response` shape if JSON is still displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Prefer final CHAT answer over semantic-admission payload (IMPLEMENTED; RETEST PENDING)
+
+- User-provided macOS E2E logs show both stages succeeding: semantic admission returned a valid CHAT envelope, then the real kind=chat network response was extracted and accepted. The reported UI content was the semantic JSON rather than the requested one-sentence answer.
+- Root cause in TaskExecutionViewer: data.execution.result had precedence over the response-only data.response.result, so retained semantic-admission content could mask the final CHAT/QUESTION response.
+- Updated result selection to prefer the response-only result when the task envelope is response_completed or the response identifies interaction_kind as chat/question. Added a widget regression test with semantic JSON in execution.result and a final Persian answer in response.result.
+- Code commit: ceada292d20812013fee7d3bb67459d35a4dfbc8; regression test commit: 365a71d713b2029ec32029ef694c2ed0a60f553b.
+- The assistant did not run Flutter tests or macOS E2E. Run flutter test test/screens/task_execution_viewer_test.dart from desktop/, then repeat a real macOS CHAT test and confirm the final sentence is shown instead of semantic JSON. Phase 25.7 remains OPEN / NOT ACCEPTED pending local retest and remaining acceptance evidence.
+
+## 2026-10-19 — ChatGPT CHAT submit transport confirmation (IMPLEMENTED; VALIDATION PENDING)
+
+The latest Desktop trace showed semantic admission succeeding but the subsequent CHAT send producing no conversation SSE and timing out after 60 seconds. Send diagnostics showed form-request-submit, no usable send target, and only conversation-prepare requests. The bridge now confirms that a new /backend-api/f/conversation request appeared after submission; if not, it issues one bounded Enter fallback. CHAT/QUESTION observation fails fast with send_not_confirmed after 12 seconds when no conversation request exists, instead of waiting the full response timeout. Commits: ee25219a568b4656d3170ee8ffd36536eb0421a1, 5885fa9efb68c3088ebe55f5f88579066fa8aefe. Assistant has not run Flutter tests, formatting/analyzer, or live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — macOS hidden WebView zero-viewport follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The user retested the prior full-size hidden-WebView change and supplied evidence that CHAT still failed at `input_not_found`: `innerWidth=0`, `innerHeight=0`, `document.visibilityState=hidden`, and a zero-width composer candidate 80,522 px tall. This disproves acceptance of the previous correction. A new hypothesis-driven change removes `Opacity(0)` and paints full-size, pointer-ignored provider views behind the app's visible child, which is painted last. `AIWebView` no longer applies opacity in its hidden branch either. Commits: `4a83589c69e931b81f9edeb60047ae62368848fe`, `4a21b421631cb1cc2d5313b8445815050e4f11c0`. No tests or live E2E were run by the assistant. Validate real WebKit viewport/composer and response before acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Hidden ChatGPT WebView viewport correction (IMPLEMENTED; VALIDATION PENDING)
+
+- Root cause from real Desktop diagnostics: ProviderRuntime wrapped hidden provider WebViews in a 1x1 SizedBox; WebKit consequently reported a 1x1 viewport and ChatGPT's composer had zero width / extreme height. The task was rejected as `input_not_found` before provider submission.
+- Changed hidden provider WebViews to occupy the Stack viewport while remaining visually hidden and non-interactive, and removed the duplicate 1x1 constraint from AIWebView.
+- Runtime commits: `5ba3a3e8fe6f628679ec6a145ceb4e74d75475b3`, `2bea27aaf6ad90d2defdb573bd2c5d98c7d13e1e`, `d7bf1a1b7e026efa7bc195c9cd7d36d643b096e5`; Validation Log commit: `a65884baa4982f682bdeae56cd0d0cdc582e0db7`.
+- Validation is pending: run focused Flutter tests and real macOS CHAT E2E. Do not treat the fix as accepted until viewport/composer diagnostics and a real provider response confirm success. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-19 — Project Creation conformance clarification
+
+The user clarified that the overall system request architecture and the Project Creation architecture are separate views. The supplied `architecture.png` is authoritative for Project Creation: classify PROJECT request → create durable Workspace/project structure → persist full plan (architecture/technology, docs, phases, batches, Tasks/dependencies) → pause before implementation → explicit Resume Build → dependency-aware Task/Batch execution with specialized Provider routing → canonical Workspace output, with control-plane metadata separate from source artifacts.
+
+Current source-review finding: `backend/api/providers.py::send_prompt` returns `awaiting_plan_persistence` for admitted plans and does not submit them to RequestWorker, but it also does not call Project bootstrap or `ProjectControlPlaneMaterializer`. Therefore the plan is not proven durable through this route. This is a fail-closed stop, not a completed Project creation flow. Next batch must wire validated-plan bootstrap/materialization with atomic/idempotent failure handling and route-level tests. Local tests and real macOS Desktop E2E remain unrun here; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-19 — Provider-first semantic prompt hardening (IMPLEMENTED; VALIDATION PENDING)
+
+The provider NLU prompt now requests semantic schema version 1 and gives explicit CHAT/QUESTION/TASK/PROJECT/AMBIGUOUS guidance, including a no-inferred-Workspace-write rule. Focused provider-first routing tests were added. Validation and real Desktop E2E remain pending; the empty execution capture and unexpected `DIL.useState` file are not yet confirmed fixed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-19 — Provider-first semantic request architecture (IMPLEMENTATION IN PROGRESS)
+
+- Combined the supplied `architecture.png` flow with provider-first semantic admission. The original project lifecycle remains: durable Workspace/project structure, phases/tasks/dependencies, plan persistence, pause-before-implementation, explicit Resume Build, specialized Provider routing, and separation of source artifacts from project-control metadata.
+- Added canonical protocol `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`, ADR-050, focused tests in `backend/tests/test_provider_first_semantic_routing.py`, and updates to Provider Contract, Request Lifecycle, System Architecture, Project Context, Validation Log and Changelog.
+- Source review shows provider-backed semantic admission and CHAT/QUESTION routing already exist in `NaturalLanguageIntentResolver` / `ApplicationIntentIntegrationBoundary`. The reported failures point to the downstream response capture/contract boundary as well; this batch does not claim to have fixed the empty execution capture or the unexpected `DIL.useState` file write.
+- Assistant-run validation: none. Backend tests, formatter/linter, Flutter tests and real macOS Desktop E2E are NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-19 — Planning response diagnostics follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- On `main`, added privacy-safe JSON failure diagnostics (parse offset/category, first non-whitespace code unit, brace counts) to planning candidate inspection and extended the incomplete-JSON regression test.
+- Commits: `734a44a85bde326b20128b3d24fc08ae9cdc320b` (diagnostics), `7694fd4bf37d803b0bd76985518529740307e9ae` (test).
+- Flutter tests and macOS E2E were not run here. The next Desktop trace should include these structural fields; no raw provider response is logged. Root cause remains unproven and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Planning envelope normalization follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-provided Desktop trace captured 76 valid JSON SSE events and a terminal marker, but the reconstructed 13,827-byte planning response was not parseable JSON; backend rejected both normalization attempts as `invalid_json`, and no Workspace plan was persisted.
+- The previous `at_network_payload_limit=true` diagnostic was not evidence of truncation: it compared character count against 64 KiB, not the actual 4 MiB capture bound. Replaced it with UTF-8 byte count and the actual capture-bound comparison.
+- Added escaped-quote normalization retry only when the original text contains no valid envelope. Required planning fields remain mandatory; multiple candidate envelopes still fail closed.
+- Added regression coverage. No tests, formatter, analyzer, or live Desktop E2E have been run by the assistant.
+- Implementation commits on `main`: `2c4da4163b1d2ab1629eccb7600c0fe0a568fc31`, `152f5c9749893b8fa677b2cf09d2f36b3cc83c0e`; test commit: `19e76cc0f18f01b0f4279c0c8ecf550da5e4b74b`.
+- Validation is pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-18 — Planning response fallback false acceptance (FIX IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-run Desktop E2E falsely logged a 17-byte `body_delta` as accepted despite an incomplete stream, unacceptable network candidate, invalid JSON, and no planning envelope. Backend later rejected it as `invalid_json` / `response_not_object`; no persisted plan evidence was observed.
+- Root cause confirmed in Desktop response selection: planning could fall back to a generic DOM/body delta and reach the stable-response acceptance path without a correlated network response.
+- Planning now fails closed when no network candidate exists; a focused regression test covers the policy. Commits: implementation `0b3c57663c7c04ce2dec6d256c42fb226bc84cd9`, test `bae4fd2b3272b72c43bd8abb58bdcb99f8d35134`.
+- Local Flutter validation and real Desktop E2E retest remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Desktop semantic SSE extraction diagnostics (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+## 2026-10-18 — Root cause found in live ChatGPT SSE capture (VALIDATION PENDING)
+
+- Latest user-run Desktop log showed a 1,298-character complete capture, three data events, no `[DONE]`, and no semantic payload. The last event was structurally identified as a system-message `add` patch.
+- Fixed premature terminal detection: nested `finished_successfully` / `end_turn` metadata on system/user messages no longer ends the cloned stream; assistant-message metadata still can. Explicit terminal patch paths and `[DONE]` remain supported.
+- Runtime commit `d40d06661c03e0f6d3ca7ff3892a393f2671a601`; regression test commit `9a97dd6b32834d5a859bab47b067b76b3356f142`.
+- Validation is pending. Run the focused Flutter test and a real macOS Desktop E2E; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+Semantic admission now logs privacy-safe patch/event metadata and measures the semantic extractor separately from the general response-text extractor. Completed streams with no semantic candidate return a terminal failure to the existing bounded fallback instead of waiting for the generic response timeout; a partial bridge transfer cannot trigger this terminal failure. Focused Flutter tests were added but not run in this session. Commits: implementation `f66ad433fd2c933fc2a0df10bbb16c454ca10e7c`, test `433448176ba67a2de72c48ab1ca509d4e5f6f701`, follow-ups `3b8fd5e18a143fa1e210bbdc91541bff4871bc51`, `f03e31653649ce5aad5e15071d01250551f29c03`, and test fixture `f2f099084f2b74aa352f41bf9ca70684ec211d5b`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-19 — Project admission verification/report operation allowlist (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Fixed `CanonicalApplicationIntentAdapter` rejecting otherwise valid PROJECT intents when plans included read/verification/report declarations (`read_file`, `verify_file_content`, `verify_workspace_ui_visibility`, `report_operation_results`).
+- Added focused adapter regression tests, including continued rejection of `command` operations. This change only affects admission of planning declarations; it does not execute operations or bypass Resume Build.
+- Commits on `main`: `a6b1873ad60dc632a565321569d54b440ec7b190` and `988b36c0df167640c929bc107ed4024b9de40112`.
+- Local validation and real Desktop E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Project API execution-state diagnostics (IMPLEMENTED; NOT VALIDATED)
+
+Added safe `execution_state_error` reporting to the Project detail API and a regression test that checks stable error codes without leaking exception text. Changes and documentation are committed directly to `main` (implementation `537dab6d76ad786c94c54f9378e519e9f5cfe385`, test `50de7c50b47d5700c1a13a6f2e8cc16bfddc89ec`). Validation Log and Changelog updated. Local tests were not run in this session; do not treat this as validated. Next: run API and project lifecycle regression tests locally, then complete the real Desktop/provider plan-review-Resume Build E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Desktop planning transport audit (NO PRODUCTION CHANGE)
+
+Audited `desktop/lib/services/webview_bridge_service.dart` and its tests after the latest failed real Desktop E2E. Existing metadata-only diagnostics already report SSE event shapes and planning-candidate validity; existing tests cover nested patch batches, replacement semantics, and split JSON fragments. The observed 13,314-character non-JSON candidate does not establish whether the provider returned non-JSON or the transport reconstruction combined content incorrectly. No production code was changed without correlated Backend rejection evidence. Audit recorded in Validation Log commit `71ca89912c408e996dd828f5f5c2011b03f6e632` and Changelog commit `a1478c447cd3913b22262ca38ce73b2568381804`. Next: correlate Backend `error_code` and API failure category with Desktop `CHATGPT PLANNING SSE DIAGNOSTICS` from request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Real macOS Desktop E2E retest FAILED at planning response boundary
+
+Request `c98b56b3-c152-4df3-b9b3-ff3458f8e691`: semantic admission succeeded, but the completed planning stream produced a 13,314-character extracted response that was not parseable JSON; no planning envelope was extracted and the candidate was not acceptable. The supplied Desktop log does not include backend normalization `error_code` or the corresponding API failure result, so the exact backend rejection remains unconfirmed. No plan persistence, review-required stop, or Resume Build gate acceptance is evidenced. Validation Log updated in commit `66a341317ebc92c5f4525d85acd1a28a999d7506`. Next: correlate backend logs for this request and diagnose the allowlisted validation category before changing behavior. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Provider planning focused tests PASS; real Desktop retest required
+
+Developer reports `python -m unittest tests.test_provider_project_planning` passes: 47 tests, OK, after correcting the test assertion to expect the observed `unsupported_schema_version` diagnostic category. Validation Log updated in commit `8726ca8f5c168b8d3aafa22eb4598fdaea385157`. This is unit-test evidence only; it does not prove the previous real Desktop PROJECT request is fixed. Repeat the unprefixed generic PROJECT request in the real macOS Desktop and inspect whether provider planning succeeds. On success, verify durable plan/workspace artifacts, review-required stop, and no build before explicit Resume Build. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Real Desktop E2E blocked at provider planning (diagnostics added; retest pending)
+
+The supplied macOS trace for request `23a1b1a7-f688-47e4-a6a7-e2bcd0c69be4` confirms that the unprefixed PROJECT request reached provider planning but normalization failed on both attempts. The trace does not disclose the safe validator category, so the exact mismatch is not yet established. Added privacy-safe allowlisted `error_code` logging and a regression assertion. Commits: `08e0234b9379ba31fd819afd05dbfde80d3c52d4`, `684fd445e10fcfb7639fb7e4c7a38ccd5107089f`. Focused tests and the real Desktop E2E must be rerun before further diagnosis. Phase 25.7 remains OPEN / NOT ACCEPTED; no Workspace artifact, plan-review stop, or Resume Build acceptance is evidenced by this run.
+
+---
+
+## 2026-10-18 — Backend validation PASS; Desktop E2E remains open
+
+Developer-local validation now passes after the provider planning architecture fallback fix: `tests.test_provider_project_planning` 47 tests OK; full Backend discovery 1,622 tests OK with 4 skipped; `compileall agent tests` completed successfully. Validation evidence recorded in `docs/history/VALIDATION_LOG.md` (commit `545362d2a50ba30706a9c4a572d10956cd0c31e4`). This does not establish real macOS Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the required Desktop scenario and evidence.
+
+---
+
+## 2026-10-18 — Provider planning architecture fallback ordering (FIX APPLIED; RETEST PENDING)
+
+The latest local run still reported one provider-planning error and one corresponding full-suite error. Source inspection identified a production ordering defect: implementation-root validation considered only the provider response architecture, while the fallback to the requested architecture was applied afterward. Fixed by resolving the effective architecture before validating output paths, without weakening path enforcement. Commit: `3e5bd2d25eb01f8fe734eba4ffa67ee87811981a`. Local retest is pending; no PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Provider planning regression triage (LATEST FIX RETEST PENDING)
+
+Developer validation still reported one error in `test_preserves_requested_architecture_plan_when_provider_omits_it` (47 focused tests; full suite 1,622 tests, 1 error, 4 skipped). Inspection showed the prior test fixture used technology category `language`, which the current implementation-root resolver does not map to a source root; the resolver does not derive roots from `structure_constraints`. The fixture now selects backend/Python so the established resolver maps it to `python_backend` (commit `d12606de760e279448c5e74003881b249052cb6e`). Retest is pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-18 — Provider planning regression triage (IMPLEMENTED; RETEST PENDING)
+
+Developer reran tests after the previous corrections. The admission/lifecycle focused tests passed (30 tests); provider-planning tests had one remaining error, reproduced in the full suite (1,622 tests; 1 error; 4 skipped). The error was a fixture mismatch: the requested architecture selected Python but did not specify the implementation root required by its source-output contract. The fixture now declares `Implementation root: python_backend/` (commit `dd5350df3b08fb85b49af228f3619ab588eb5d7b`). This last correction has not yet been rerun locally. Compileall completed without syntax errors. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E is still outstanding.
+
+---
+
+## 2026-10-18 — Provider planning regression triage (IMPLEMENTED; NOT VALIDATED)
+
+Applied a bounded correction to provider planning feedback and aligned regression tests with the current architecture-root, architecture-omission, canonical Project identity fallback, and plan-review materialization contracts. User-reported pre-change validation remains failing; no post-change local tests have been run. **Do not treat this as validated.** Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+---
+
+## 2026-10-18 — Generic Project admission and Project-list resilience (IMPLEMENTED; NOT VALIDATED)
+
+A bounded source correction is available on branch fix/project-admission-and-project-list-reliability:
+- Missing standalone Project name no longer rejects a concrete canonical PROJECT goal with requirements; the goal is used as display name only when there is no explicit name.
+- Conflicting explicit Project names remain fail-closed.
+- ProjectManager loads through its configured storage path.
+- Project listing isolates malformed records and exposes per-record errors instead of failing the whole collection.
+- Focused regression tests were added. Local tests and real Desktop E2E have NOT RUN in this environment.
+
+Phase 25.7 remains OPEN / NOT ACCEPTED until developer-machine tests and real Desktop E2E evidence pass. See docs/history/VALIDATION_LOG.md and docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md.
+
+---
+
+## 2026-10-17 — Desktop progress display follows Task terminal-state contract (IMPLEMENTED; NOT VALIDATED)
+
+Desktop progress is now cleared only when the status belongs to TaskService's canonical terminal-status set. A non-terminal `created` state no longer implicitly clears visible progress. A regression test was added for terminal-state classification; local tests/analyzer/formatter/Desktop E2E remain NOT RUN. This is a state-display correction, not real Desktop acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+Commits: `bd8ea8e84fb8b587a802a5767295d0d956236d17`, `18c4506263c0ed0c084703fab517817f476e1efe`, `8cfe20377e293f76778a7b08b8266ac338121c33`.
+
+---
+
+## 2026-10-17 — Workspace visibility idle polling backoff (IMPLEMENTED; NOT VALIDATED)
+
+Workspace Visibility polling now uses one-shot scheduling instead of a fixed periodic timer. Empty/no-pending challenge results back off from 750 ms to a 5-second cap; a pending challenge restores the fast interval. This reduces repeated idle requests and avoids overlapping timer ticks while an async check is still running. A widget regression test was added but has not been run. This does not establish Desktop E2E acceptance or replace Task terminal-state ownership. See `docs/history/VALIDATION_LOG.md`.
+
+Commits: `e20278e3d78e64d4110974af81f10b733005a250`, `2ee69c7144fe1d2e5f80d4093a10a2e17b3c88d7`.
+
+---
+
+## 2026-10-17 — Desktop task polling cancellation lifecycle (IMPLEMENTED; NOT VALIDATED)
+
+Desktop TaskService now accepts an explicit cancellation token. After Backend confirms task cancellation, the UI signals the token and the polling loop stops scheduling further status requests once any in-flight request settles. Cancellation/timeout/failure outcomes are distinguished in the task snackbar. Regression tests were added for pre-cancelled and in-flight polling cancellation, but tests/analyzer/formatter/Desktop E2E have NOT RUN. This does not resolve all polling ownership or status-contract issues; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+Relevant commits: `7d5d6b47f58e9839e6e891f55f35ba4e77247e64`, `f61e0ddfda6e8b2d348e35a28c52a811265e4b62`, `93322255b28582053c3e9f7e30d19c037ebf2ace`.
+
+---
+
+## 2026-10-17 — Provider Runtime focused validation PASS
+
+Developer supplied local evidence from `backend`: `python -m unittest tests.test_provider_definition_api tests.test_provider_runtime_factory tests.test_dynamic_provider_runtime tests.test_provider_bridge_dynamic_runtime` → `Ran 22 tests in 0.031s; OK`. This validates the focused Provider Definition CRUD/runtime adapter/ProviderBridge tests only. It does not close Phase 25.7 or establish real Desktop acceptance. Next: perform the existing unprefixed PROJECT real Desktop E2E and record all evidence specified in `docs/history/PHASE25_BATCH25_7_REAL_DESKTOP_E2E_DEFINITION_2026-09-29.md`.
+
+---
+
+## 2026-10-17 — Provider Runtime CRUD test-boundary audit (IMPLEMENTED; NOT VALIDATED)
+
+The current `main` already contains the definition-driven ProviderRuntimeAdapterFactory, generic Web/HTTP adapters, empty-by-default AgentContainer registration, and CRUD synchronization calls. The Provider Definition API test harness had replaced its module-level registry without replacing the imported container, so it did not prove that CRUD synchronized the tested runtime manager. The test harness now uses a consistent isolated registry/container and asserts create/update/enable/disable/delete runtime behavior. Production runtime code was not changed. Local validation is pending; no PASS is claimed. Test commit: `7d3e24e16b1da6f372ae72e64db2bffadc3637c9`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-17 — Project execution application recovery validation (PASS; module scope)
+
+User-local validation passed for the output-contract boundary test (`Ran 1 test`, `OK`) and `tests.test_project_execution_application` (`Ran 17 tests in 0.451s`, `OK`). The verifier logger fix restores artifact verification after authoritative recovery; crash recovery completes without duplicate execution, absent effects follow the existing retry policy, and ambiguous effects remain fail-closed. This validates only this module, not the full backend suite. See `docs/history/VALIDATION_LOG.md` and `docs/00_PROJECT_CONTEXT.md`.
+
+Relevant commits: `0331e18eab03af65f8c1557399243d66d4ec92ff`, `b0e502cf7824cf5bd7b0e8572f4ad898c63f7c77`.
+
+---
+
+## 2026-10-17 — Coding routing test fixture aligned to current TaskRouter (NOT VALIDATED)
+
+The failing coding-artifact routing test in the uploaded full-suite log used a partially constructed `ExecutionEngine` without the current `provider_registry`/TaskRouter dependencies and asserted the legacy router. The test fixture now models the current routing path; production code is unchanged. Local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+Test commit: `26a6b1abec4969e6bfcb21ec0d04348eed1518d8`; validation-log commit: `6c1f96df6cbb37021722f38ff7a11125c18b55ac`.
+
+---
+
+## 2026-10-17 — Filesystem test validation confirmed by user
+
+The user ran the two targeted filesystem regression tests successfully (`Ran 2 tests`, `OK`) and the complete `tests.test_filesystem_management` module successfully (`Ran 15 tests`, `OK`) on local macOS. This confirms only that module; the earlier full backend suite reported 21 failures and 46 errors and still requires triage. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+Validation log commit: `cb347f2643ba7a898cd03d6f9df5ac6f718f8de6`; changelog commit: `c2214c13ba8ec29dae4ab4774d5a2f203cf99a25`.
+
+---
+
+## 2026-10-17 — Filesystem management tests aligned with fail-closed publication (NOT VALIDATED)
+
+The filesystem management regression tests now assert that `write_text` rejects existing targets without mutating contents or mode, and exercise fsync-failure cleanup against an absent target. Production behavior is unchanged. User-reported pre-change targeted run failed because the old test expected overwrite; post-change local validation is pending and no PASS is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+Commits: test `100609ceb059460c342a37447dd3a3f726df5ebf`; validation log `4ab02159c1d7e61c5ad405beafc5bd417fdcffb2`; changelog `56db9b73e40dc9f462be3fde18b4a8b928301bd1`.
+
+---
+
+## 2026-10-17 — ADR-049 initial capability matrix recorded (NOT VALIDATED)
+
+A conservative enablement matrix now lists Linux, Windows, macOS and local, network/shared, virtualized/container, and unclassified storage as **unverified** for digest-conditioned replacement. This is not a claim of inherent impossibility; it means no row is enabled until exact-environment atomic CAS semantics and competing-writer behavior are proven. External direct editing remains permitted. Existing-target replacement must return `UNSUPPORTED_ATOMIC_CAS` on unverified targets. New-file no-replace is separate. Runtime unchanged; tests and runtime validation NOT RUN.
+
+See ADR-049 and Issue #311.
+
+---
+
+## 2026-10-17 — ADR-049 operating boundary derived from existing product constraints (BLOCKED / NOT ACCEPTED)
+
+The existing product requirements already require Linux, Windows, macOS, arbitrary filesystem/deployment compatibility, and continued direct external Workspace editing. The compatible operating boundary is therefore: preserve shared local Workspace editing, make no universal expected-content CAS claim, and permit existing-target conditional replacement only for a specific target/environment where an atomic expected-prior-state primitive is proven against all relevant writers. Unknown or unproven environments must fail closed with `UNSUPPORTED_ATOMIC_CAS`; never fall back to hash-then-replace, advisory locks, staging, or read-back. This records the safe consequence of existing constraints, not proof that universal CAS is feasible and not acceptance of ADR-049. The production support matrix and per-environment evidence remain outstanding. Runtime code unchanged; tests and runtime validation NOT RUN.
+
+See Issue #311 and ADR-049.
+
+---
+
+## 2026-10-17 — ADR-049 next-step gate recorded (SOURCE-ONLY)
+
+Issue #311 now records the decision required before CAS implementation: (1) restrict the guarantee to a distinct authoritative target whose writes are mediated/synchronized, or (2) retain unrestricted direct edits to the same local Workspace and do not claim universal expected-content CAS without concrete per-deployment proof. Source audit confirms WorkspaceManager, mutating subprocesses, Flutter/Dart, IDE/Computer Use and external editors can bypass FileSystemManager. Existing-target replacement remains fail-closed; ADR-049 BLOCKED / NOT ACCEPTED. Runtime unchanged; no tests or runtime validation run. See Issue #311, ADR-049, and `docs/02_SYSTEM_ARCHITECTURE.md`.
+
+---
+## 2026-10-17 — Workspace mutation-path feasibility audit (SOURCE-ONLY)
+
+The current-source audit reconfirmed that canonical file Actions route through FileSystemManager, while Workspace lifecycle/configuration persistence, `touch`/`mkdir` subprocesses, Flutter/Dart child processes, and IDE/Computer Use GUI writes can bypass that boundary. A cloud provider's conditional write cannot guard direct local writes to the same files. ADR-049 remains BLOCKED / NOT ACCEPTED; existing-file replacement remains fail-closed. No runtime code changed and no tests/validation were run. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+## 2026-10-17 — Workspace REST error-code propagation (IMPLEMENTED; NOT VALIDATED)
+
+Known publication conflicts from direct Workspace file create/write endpoints now return HTTP 409 structured detail containing `error_code` and `message`, matching the stable filesystem/Action error contract. Regression assertions were updated but NOT RUN. No validation PASS is claimed. This remains an error-reporting improvement only; existing-file replacement is fail-closed and ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Typed Workspace publication failure contract (IMPLEMENTED; NOT VALIDATED)
+
+File publication conflicts now carry stable codes and `create_file`/`write_file` Actions expose them through `ActionResult.data.error_code`: `PRECONDITION_FAILED`, `TARGET_MISSING`, `TARGET_EXISTS`, and `UNSUPPORTED_ATOMIC_CAS`. This makes failure handling deterministic but does not enable conditional replacement. Existing-file replacement remains fail-closed; external editing remains permitted; ADR-049 remains BLOCKED / NOT ACCEPTED. Regression tests were added/updated but NOT RUN, so no validation PASS is claimed. See `docs/protocols/ACTION_PROTOCOL.md`, ADR-049, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-10-17 — External editing policy resolved; conditional replacement remains blocked
+
+The user explicitly decided that external Workspace editing must remain permitted. Treat external IDE/editor/terminal/sync-client writes as potentially concurrent and legitimate; do not solve CAS by requiring exclusive Workspace ownership that denies those writes. The remaining viable route is a proven atomic expected-prior-state replacement primitive across every supported backend OS/filesystem/mount/deployment combination. That support matrix and primitive remain unproven, so ADR-049 remains BLOCKED / NOT ACCEPTED and existing-file replacement stays fail-closed. No runtime code changed; tests and validation NOT RUN.
+
+---
+
+## 2026-10-17 — Workspace ownership decision gate (DESIGN ONLY; BLOCKED)
+
+Reviewed canonical architecture/product statements against concrete mutation paths and deployment evidence. The Local Agent Action boundary is the intended in-product mutation authority, but WorkspaceManager lifecycle/configuration writes, command/process child writers, IDE/Computer Use, and external editors are not all contained by FileSystemManager coordination. No supported backend OS/filesystem matrix or enforceable external-writer exclusion contract was found. ADR-049 now distinguishes the two viable technical directions (per-target proven conditional primitive, or enforced exclusive Workspace ownership) and records that neither is selected yet. Product/deployment ownership semantics and the support matrix are required before implementation. Existing-target replacement remains fail-closed; runtime code unchanged; tests/validation NOT RUN.
+
+---
+## 2026-10-17 — Workspace mutation-path inventory refinement (SOURCE-ONLY)
+
+Re-fetched the central composition root, ActionRegistry registrations, Workspace API, WorkspaceManager, FileSystemManager, command/process actions, IDE launch and macOS Computer Use paths. Confirmed central registrations for file CRUD/move/directory actions, command, process, IDE and Computer Use; API routes share container-level Workspace/FileSystemManager objects but do not exclude external processes. WorkspaceManager still directly writes configuration/project metadata and recursively deletes project roots. Allowlisted commands include `touch`/`mkdir`; `flutter`/`dart` child processes and IDE/GUI paths can mutate Workspace outside FileSystemManager coordination. Targeted code searches returned no indexed results and therefore do not establish completeness. No authoritative backend OS/filesystem matrix or all-writer isolation was established. Documentation only; runtime code unchanged; tests/validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+## 2026-10-17 — Publication-to-artifact provenance contract gate (DESIGN ONLY)
+
+Defined the required future contract between conditional filesystem publication, secure read-back, and ArtifactManager registration in ADR-049. A publication receipt must bind Workspace identity, normalized relative path, operation identity, create/replace mode, expected prior digest (for replacement), and resulting byte size/SHA-256; registration must consume matching publication and read-back evidence rather than infer provenance from a fresh file hash alone. This is design guidance only: a receipt/read-back cannot exclude later or external writers, and does not close the CAS race. No runtime code changed; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Artifact read-back is consistency checking, not writer exclusion (SOURCE-ONLY)
+
+Inspected `backend/agent/domain/project_artifact.py` and `backend/agent/domain/software_factory_artifact.py`. Artifact registration reads UTF-8 text through FileSystemManager, computes SHA-256 from the returned content, then separately calls `file_metadata` and checks size/digest consistency before registering metadata. This catches many mismatches during read-back, but the separate observations do not hold an exclusion lock against external writers; a file can still change after the check or immediately after registration. Registration also derives its digest from observed file state rather than atomically binding registration to a successful expected-state publication. Thus read-back is a useful consistency check, not proof of CAS or durable artifact immutability. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Workspace selection and IDE writer boundary (SOURCE-ONLY)
+
+Reviewed `backend/agent/actions/ide.py`, `backend/agent/git_sandbox.py`, and `backend/api/workspace.py`. `IdeAction` launches Android Studio for a Workspace project through `ProcessManager`; application writes thereafter are outside FileSystemManager coordination. Workspace API endpoints also allow changing the active/default Workspace through `WorkspaceManager`, while file operations use the shared FileSystemManager. No cross-operation lock or lifecycle coordination was established by this source review, so concurrent workspace switching/deletion and file publication require explicit lifecycle semantics. The inspected GitSandbox commands are limited to `status`, `diff`, `log`, and `branch`, and appear observational in this implementation; this does not close the broader writer inventory. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Computer-use UI mutation bypass detail (SOURCE-ONLY)
+
+Inspected `backend/agent/computer_use/macos_adapter.py` and `backend/agent/computer_use/terminal.py`. The macOS adapter executes `osascript` via `subprocess.run` for pointer/keyboard input, supports launching/focusing/closing applications, and routes RUN_PROCESS through the terminal boundary. The terminal boundary constrains the executable to `flutter`/`dart` and validates cwd within Workspace, but that does not constrain writes performed by the GUI application receiving typed input or by those child processes. This confirms a concrete GUI-mediated writer path in addition to direct filesystem and subprocess paths; it does not prove the full writer inventory is complete. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Action registry and API mutation routes (SOURCE-ONLY)
+
+Inspected `backend/core/agent_container.py`: it constructs shared filesystem, command, and process managers; registers file operations, command/process, IDE, Git, and computer-use actions; then builds `ActionExecutor` from the registry. This identifies the inspected central registration site but does not prove no other registry exists. `backend/api/workspace.py` separately exposes file create/write, directory create, delete, and move endpoints using the shared filesystem manager. `IdeAction` launches Android Studio through `ProcessManager`; the trusted macOS computer-use adapter also exposes application/input and process-running capabilities. These tools can affect files without routing individual writes through `FileSystemManager`. The terminal-process boundary and all repository mutation sites remain incompletely audited. No runtime code changed; tests/validation NOT RUN; CAS remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Workspace lifecycle mutation sites expanded (SOURCE-ONLY)
+
+Further source inspection enumerated direct `WorkspaceManager` mutations: default/config directory creation; direct persistence of `workspace.json`; project root and `.myagent` layout creation; direct write of `.myagent/project.json`; and recursive project workspace deletion. `FileSystemManager` separately provides hard-link no-replace creation, file/directory deletion, and move with a fallback check/rename race; it intentionally rejects existing-file replacement. ADR-049 now records these surfaces separately. This remains a bounded source review; complete registry wiring and repository-wide direct mutation inventory are not proven. No runtime code changed; tests/validation NOT RUN; status remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Workspace writer caller-chain refinement (SOURCE-ONLY)
+
+Inspected `ActionExecutor`, `ActionRegistry`, `CommandAction`, and `ProcessAction`. Command writes flow through `CommandAction → CommandExecutor`; process execution flows through `ProcessAction → ProcessManager`, with `flutter`/`dart` as the allowed executable names. That allowlist does not prove those processes are unable to mutate Workspace files outside `FileSystemManager`. Registry wiring and all direct filesystem/subprocess call sites remain incompletely inventoried. ADR-049 records this limitation. No runtime code changed; no tests or validation were run; status remains BLOCKED / NOT ACCEPTED.
+
+---
+
+## 2026-10-17 — Workspace mutation-path inventory (SOURCE-ONLY; BLOCKED / NOT ACCEPTED)
+
+A bounded source inspection confirmed additional Workspace writes outside `FileSystemManager`: `WorkspaceManager.create_project_workspace` writes `.myagent/project.json` directly, `delete_project_workspace` uses `shutil.rmtree`, `CommandExecutor` permits `touch`/`mkdir`, and `ProcessManager` launches child processes in a supplied working directory. External editors/terminals/sync tools are not controlled by these APIs. The inventory is not exhaustive because code search was unavailable; continue from action registrations and all direct filesystem/subprocess call sites before choosing an enforcement boundary. No runtime code changed. Tests and all runtime validation were NOT RUN. Direct work on `main`; no branch created.
+
+---
+
+## 2026-10-17 — Workspace publication design gate clarified (BLOCKED / NOT ACCEPTED)
+
+ADR-049 now specifies the next engineering sequence: inventory all mutation paths; define supported backend OS/filesystem/mounts and external-editor semantics; enforce either a proven per-target conditional primitive or a broker/access-isolation boundary that also constrains subprocesses and external writers; then implement conditional publication/reconciliation and exact read-back before ArtifactManager registration. Staging or an in-process lock alone does not prevent an external writer race. No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. Work remains directly on main; no branch created.
+
+---
+
+## 2026-10-17 — Backend target platform evidence addendum (BLOCKED / NOT ACCEPTED)
+
+Inspected `.github/workflows/backend-ci.yml` (Ubuntu 22.04 / Python 3.12 backend CI), `.github/workflows/desktop-ci.yml` (macOS 14 desktop CI), `desktop/pubspec.yaml`, and `backend/requirements.txt`. CI runners do not establish production backend OS support or filesystem/mount guarantees; no authoritative deployment matrix or purpose-built conditional replacement dependency was identified in the inspected repository evidence. This does not prove no specialized CAS mechanism exists, but option 1 remains unproven for the product's actual target environments. Existing-file replacement remains fail-closed. Static source/documentation review only; tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E NOT RUN. Direct work on `main`; no branch created.
+
+---
+
+## 2026-10-17 — Workspace conditional replacement platform capability research (BLOCKED / NOT ACCEPTED)
+
+Reviewed the documented Linux `renameat2`, macOS `renamex_np`, and Windows `ReplaceFileW` contracts. The reviewed APIs provide no documented atomic “replace only if current bytes match expected SHA-256” operation. The repository does not declare a backend OS/filesystem support matrix, so there is no evidence-based platform scope for implementing option 1 yet. No runtime code changed; existing-file replacement remains fail-closed. Next: define the supported backend platform/filesystem matrix and establish an appropriate primitive for each target, or approve an architecture that contains every writer. Sources and details are recorded in ADR-049 and the Migration Register. No tests or runtime validation were run; work remains on `main`, no branch created.
+
+---
+
+## 2026-10-17 — Workspace writer-path audit (BLOCKED / NOT ACCEPTED)
+
+Static source review found that Workspace writes can bypass `FileSystemManager`: `CommandAction` permits mutating commands such as `touch`/`mkdir`, and `ProcessAction` runs `flutter`/`dart` with Workspace cwd. Consequently, a coordinator lock scoped only to the filesystem manager would not prevent concurrent/foreign writes. ADR-049 now requires a genuine atomic conditional filesystem primitive with documented platform semantics, or an architectural boundary that contains every writer including subprocesses. Until then, replacement of existing files remains fail-closed. Tests and runtime validation were NOT RUN. Work remains on `main`; no branch was created.
+
+---
+
+## 2026-10-17 — Expected-state Workspace replacement gate (BLOCKED / NOT ACCEPTED)
+
+Static review did not identify a safe portable primitive for atomically comparing the expected prior content digest and replacing an existing path. A check followed by ordinary replacement can overwrite a concurrent writer, so the filesystem continues to fail closed for existing targets even when `expected_prior_sha256` matches. ADR-049 and the Action Protocol now state this gate and required evidence. New-file no-replace publication remains distinct from existing-file CAS. Tests and other validation were NOT RUN. Work remains on `main`; no branch was created.
+
+---
+
+## 2026-10-17 — Write action expected-state forwarding (INCOMPLETE / NOT VALIDATED)
+
+`WriteFileAction.execute` now passes `expected_prior_sha256` from the canonical `ActionRequest` into `FileSystemManager.write_text`, completing propagation across ActionProtocol → ActionValidator → ActionExecutor → registered write handler → Workspace filesystem boundary. The filesystem still deliberately rejects replacement of existing files, including when the digest matches, because portable atomic compare-and-swap and ownership-aware reconciliation are not implemented. No tests or other validation were run; status remains TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Commit: `1f896d185a839829329e16c0ab2cbb59e3c41bc1`. All changes are directly on `main`; no branch created.
+
+---
+
+## 2026-10-17 — Expected-prior-state contract propagation (INCOMPLETE / NOT VALIDATED)
+
+`ActionProtocol` now permits `expected_prior_sha256` on canonical `write_file`, `ActionValidator` validates its syntax, and `TaskOutputContract` requires and propagates the digest for replace/update modes while create mode represents an absent-target expectation. Regression tests were updated/added but NOT RUN.
+
+This is not end-to-end runtime enforcement yet: the registered `write_file` handler has not been updated to consume and pass the digest into `FileSystemManager.write_text`. Existing-file atomic compare-and-swap, ownership-aware reconciliation, and automatic artifact registration remain open. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. Commits: `b04e6f2ab4c901194a0e800c2fd29f8fd77d8484`, `67b674374d1358f96f9be403c6ee7ca7589c989e`, `70ecbe9fb81b355b87de294144bc6af8e73c0215`, `3fbdc14251dbea6f73733d1b43e16f45b27ecdf9`, `b78736b790cfbca2ee9656f85cf2523ab9861ab6`. All changes directly on `main`; no branch created.
+
+---
+
+## 2026-10-17 — Workspace publication boundary (NOT VALIDATED / INCOMPLETE)
+
+`FileSystemManager.publish_text` now publishes new UTF-8 files through a same-directory temporary file and atomic no-replace hard-link. A target that already exists or appears concurrently causes a conflict instead of an overwrite. `create_file` and `write_text` route through this boundary. Existing-file replacement is intentionally blocked even when an expected SHA-256 matches because portable atomic content-CAS replacement is not implemented; this prevents a check-then-replace race but temporarily blocks existing-file updates. Expected-state propagation, ownership-aware reconciliation, safe replacement, and automatic artifact registration wiring remain open.
+
+Runtime commit `c70b47c88caaed9867b899f21355ac990eb49900`, compatibility follow-up `c9deff33b47e1c7e59783f69d9445d31214d7b84`; tests `998db43fa46fb451e5f30767983fd0f3728d5372`. Regression tests added but NOT RUN. Status: TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED. All work directly on `main`; no branch created.
+
+---
+
+## 2026-10-17 — Desktop analyzer syntax corrections (NOT VALIDATED)
+
+The user supplied analyzer output showing a Dart parser error in `desktop/lib/services/webview_bridge_service.dart` at line 1817 and cascading syntax errors in the semantic extraction test at lines 145 and 151. On `main`, the interpolated JavaScript regex end anchor was escaped and two test expressions were corrected to pass valid Dart maps to `jsonEncode`.
+
+Commits: `7d059ac1304baac481277a073f00607daec0bc3f`, `be0018b4f3f87e78abf1573905b048ed90e8410e`. The assistant did not run `flutter analyze` or tests. Rerun locally before treating this as validated. No branch was created.
+
+---
+
+## 2026-10-17 — Main-only implementation kickoff (NOT VALIDATED)
+
+A bounded safety slice is now on `main`: `ArtifactManager.register` reads back all registered artifact paths through the secure text filesystem boundary and verifies UTF-8 byte size and SHA-256 against filesystem metadata before metadata registration. Unknown/legacy extensions no longer bypass content read-back; invalid UTF-8 fails closed. Regression tests were added but NOT RUN.
+
+Commits: runtime `80b6d6ee9c2b577abcbab74e7dcec778d42946a7`, follow-up guard `a3dca46122d6813127c54b8fb82e984ca59e5280`; tests `2678e12291b8f8c119846f26f2d643272b51734b`.
+
+This is **TRANSFERRED — INCOMPLETE / NOT VALIDATED / NOT ACCEPTED**. It does not solve atomic Workspace publication, expected-prior-state compare-and-swap, concurrency-safe rollback/reconciliation, or automatic ArtifactManager registration after production execution. These remain the next P0 items. All work was performed directly on `main`; no branch was created and no validation command was run.
+
+---
+
+## Governing Git rule — main only
+
+`MYAGENT_PROJECT_RULES.md` section 11 is the highest-priority project rule: all implementation, tests, documentation and commits must be made directly on `main`; creating any new branch is prohibited unless the user explicitly changes this rule. If a safe direct-to-main operation is unavailable, stop and report the limitation rather than creating a branch. This rule overrides conflicting workflow suggestions or documentation.
+
+## Migration follow-up — 2026-10-16 (execution-response inventory; NOT VALIDATED)
+
+A source-only follow-up compared the two 65-file execution-response branches against live main. They remain divergent (367/651 and 371/651); the envelope branch differs from the other branch in three test/history files only. Key runtime blobs were inspected; no isolated safe runtime hunk was accepted because inspected changes were superseded by main, older implementation snapshots, comment-only differences, or coupled to request/Workspace lifecycle contracts. This does not mean all branch-only capabilities are proven redundant.
+
+Migration Register was updated at commit `e8a6cd1222604c72cf48db9a324cabe9b05953b7`. Content-level deletion candidates are documented, but no remote branch was deleted because the connected GitHub tool set lacks a branch-ref deletion operation. PR #298/#302/#305 remain open and unresolved.
+
+First implementation priority when coding resumes on main: (1) ownership- and expected-prior-state-safe Workspace publication/reconciliation; (2) exact secure read-back followed by registration through the existing ArtifactManager; then (3) remaining Desktop/request-lifecycle acceptance gaps. No tests or validation commands were run.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (Live contract audit; NOT VALIDATED)
+
+Live GitHub metadata reconfirmed PR #298, #302 and #305 are OPEN / DRAFT / `merged=false`; #302 remains stacked on `fix/semantic-admission-verification-operations`. No merge was inferred from its merge SHA. The refreshed Migration Register records live compare counts and branch-specific capability decisions. Current main already contains the scoped execution-intent/scheduler/path matching, provider capability alias and artifact format/read-back behavior, plus bounded Desktop cancellation and terminal semantic fallback. Remaining priority is transactional/concurrency-safe Workspace publication and wiring verified production/generic outputs into the existing ArtifactManager after read-back. Broad divergent execution-response/SSE branches were not transplanted wholesale. No PR was closed and no branch ref was deleted.
+
+Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md).
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (Terminal semantic fallback bounded; NOT VALIDATED)
+
+A scoped capability from PR #302 is now on main: when semantic-admission SSE is terminal but has no extractable network payload, the bridge permits three consecutive one-second samples for a fresh valid DOM/body fallback, then fails deterministically with `semantic_payload_missing` or `semantic_fallback_rejected`. Valid fallback resets the counter; incomplete streams do not trigger this gate. The 1 MiB SSE capture cap remains unchanged. ADR-048 and the Request Lifecycle/Desktop Bridge contracts are updated.
+
+Regression tests were added but NOT RUN; no Desktop E2E acceptance is claimed. PR #302 remains open for the remaining freshness, lifecycle, recovery, and real Desktop acceptance gaps. Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md).
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (Open PRs reconciled against contracts)
+
+The latest contract-to-code audit found no reason to wholesale-merge any of the three open PRs. PR #298's scoped execution-intent handoff, scheduler checkpoint/resume and path/content matching are already on main; its raw provider-planning exception feedback was not copied because main uses privacy-safe exception-type feedback. PR #305's capability alias routing, Markdown/plain-text generation, output-format contract, and generic executor format/read-back checks are already on main. PR #302's bounded pre-activation cancellation is now ported as ADR-047; adaptive 4–8 MiB SSE capture and the remaining coupled Desktop lifecycle work remain unaccepted.
+
+PR #298, #302 and #305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED because each has remaining integration or acceptance gaps. Their divergent commit counts are not feature-completeness evidence. No branch was deleted; the available GitHub operation set has no branch-ref deletion action.
+
+See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for current evidence and first-priority follow-up items.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (Desktop Bridge cancellation slice ported; NOT VALIDATED)
+
+A bounded one-shot pending-cancellation registry was ported from PR #302. Cancellation arriving before `send` activation is consumed synchronously before provider lookup or asynchronous work, so the prompt is not submitted. ADR-047 and the protocol documents now specify the semantics. Regression coverage was added for one-shot consumption, bounded-capacity overflow, and reuse after consumption; tests remain NOT RUN. This does not prove cancellation interrupts an already active Provider interaction; PR #302 remains open for its remaining coupled SSE/request-lifecycle/Desktop acceptance gaps.
+
+Migration Register: [docs/history/BRANCH_MIGRATION_REGISTER.md](docs/history/BRANCH_MIGRATION_REGISTER.md). Architecture Decision: ADR-047 in [docs/03_ARCHITECTURE_DECISIONS.md](docs/03_ARCHITECTURE_DECISIONS.md).
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (ArtifactManager validation centralized)
+
+Registered-format validation is now centralized in `ArtifactManager.register`, so direct lifecycle registration inherits it. Known registered text files are read from Workspace, format-validated, and checked against actual byte-size/SHA-256 metadata before registration. `SoftwareFactoryArtifactBoundary` delegates to this authority, and binary artifact registration fails closed. ADR-046 records the decision.
+
+The artifact capability remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: Workspace mutation, read-back and registration are not transactional; concurrency-safe prior-state protection/rollback are missing; and production provider-task plus generic execution paths do not yet automatically register verified output. PR #305 remains open. See the Migration Register for next batch and branch dispositions.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (generic-composition artifact read-back partially ported)
+
+The generic-composition `TaskOutputContractExecutor` now validates registered text formats before canonical Action execution and verifies exact Workspace read-back content, byte size, SHA-256 and format afterward. The secure `FileSystemManager` must share the exact same `WorkspaceManager` as `ActionExecutor`. Generic composition wires this dependency; unknown legacy source extensions remain supported and binary artifact production fails closed. Regression tests were added but NOT RUN.
+
+Status remains PARTIAL / NOT VALIDATED / NOT ACCEPTED: a read-back failure can happen after mutation, concurrency-safe prior-state protection/rollback is missing, verified metadata is not yet registered with `ArtifactManager` by the generic execution path, and production provider-task execution is not connected to artifact registration after read-back. Direct `ProjectLifecycleComposer.register_artifact` now inherits registered-format validation from `ArtifactManager.register`. PR #305 remains open. See `docs/history/BRANCH_MIGRATION_REGISTER.md` for next-batch scope and branch dispositions.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (contract-driven branch reconciliation)
+
+A narrow missing regression was ported to `backend/tests/test_coding_task_decomposer.py`: English natural-language requests for exact literal file content must stay on the local semantic path instead of being reclassified as provider artifact generation. The runtime guard was already on main; no older branch implementation was copied.
+
+Architecture-contract review confirms the scoped execution-result contract, provider request identity, Persian file-content conversion, provider failure-reason preservation and JSON-only planning are already present or superseded on main. Several older branches have zero commits ahead of main. The two broad execution-response branches remain unresolved as whole refs because they also contain coupled artifact/planning/routing changes. PRs #298/#302/#305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED. No PR was closed; remote branch-ref deletion is unavailable through the current connector.
+
+See `docs/history/BRANCH_MIGRATION_REGISTER.md` for branch-by-branch evidence, the current compare counts and remaining work.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (PR #305 artifact capability partially ported; phase label unresolved)
+
+A bounded part of PR #305's artifact-production capability is now on `main`: `TaskOutputContract.format_id` is explicit, normalized, and propagated through provider planning; the production provider-task path validates registered text formats before canonical Action execution and checks exact Workspace read-back content, size, SHA-256, and format using the shared `FileSystemManager`. `SoftwareFactoryArtifactBoundary` validates known registered text formats before metadata registration. Regression tests were added but NOT RUN.
+
+This is PARTIAL / NOT VALIDATED / NOT ACCEPTED. PR #305's source calls this Batch 25.8, but main's Batch 25.8 is already defined as Desktop Project-Orchestration UX & Lifecycle Observability; the artifact capability's phase mapping must be resolved without overwriting that canonical definition. A failed post-mutation read-back may leave the file changed; concurrency-safe prior-state protection and rollback/reconciliation remain incomplete. `SoftwareFactoryArtifactBoundary` now validates registered text formats before artifact registration, but the production provider-task path is not automatically wired to that boundary and `ProjectLifecycleComposer.register_artifact` still bypasses format validation. The generic-composition executor also lacks equivalent checks. These are explicit next-batch items in `docs/history/BRANCH_MIGRATION_REGISTER.md`. PR #305 remains OPEN / PARTIALLY MIGRATED / UNRESOLVED; #298/#302 remain open for separate gaps. No wholesale merge or branch deletion occurred.
+
+Commits: `ed638ca4d03e2977f5c71d4c3d73ba2b7e738a4f`, `74e96e9ad869119913dfde28de36f6daf46e4409`, `4c48943c0f31bef2f8d93e0f6f2da69e84caf367`, `295340a9e16b4735893e6f7ee95c35de2160795f`, `3a145312a5e8a8a7f72ca44e5fb179deb98006d3`, `60d95c5245bd4ff8b65f0b92a4045674c53b39d6`, `fda5659fd1e5c6aaad4b175fee68165c7c4c81a4`, `6dc27b932359ba68c5d636e669e12b1fc80384bb`, planning contract propagation `a4f7ef62140201f2fa91c2b89fb3bde3eab07e9e`, planning tests `0a182856b188303e81b43985f10e6e08a4a71406`; Migration Register `4160324bae78fd73c2daa07dce7b354b49440f6c`, Provider Contract `aebaf5464a0b62d6ab02d264a791484c4dbf625b`, Changelog `32dc6b2b2e0fca93e6b94b4f0566d07b36df5a07`.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (source-level branch re-audit)
+
+Follow-up audit on main baseline `891967ba5bb1032e8303b8e9dd4cd8c9dd5bc25b`: #298/#302/#305 compare at 207/508, 593/508, 369/508 commits ahead/behind, respectively. Shared ActionExecutor is identical across all three branch refs and main; divergent provider-planning, execution-engine and artifact output-contract components remain coupled. No safe independent runtime slice was established; no runtime code changed. Register commit `4a51a6965cfdc41eea9b92be7ce245ef7af1ebb6`; changelog commit `b88f0802ad0962d0124bb223eaefe21ccbe2b2a1`. All three PRs remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; no branch refs deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (live branch disposition)
+
+Migration Register refreshed against audit baseline `main` `f10b70d8b913f288d1c790fafc692094f8b8d026` (register commit `6c310c3aafc37b6f98544fdd7dde894c707686cd`; changelog commit `5bae6d785424c1dc4431b7d2a230358d70340a87`). At that baseline #298 was 207 ahead / 505 behind, #302 593 / 505 (stacked on a non-main base), and #305 369 / 505; these are Git-history divergence counts, not capability counts. #298/#302/#305 remain OPEN / PARTIALLY MIGRATED / UNRESOLVED because their complete scopes are not proven transferred or superseded. No independent safe runtime slice was established; no runtime code changed. #307–#310 are merged for bounded slices; prior closed-PR dispositions remain in the register. No branch refs deleted or force-updated. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (additional source audit)
+
+Migration Register updated in commit 9e934b13d0346e35c3e01d7c949687a8ca5fb3e8. Source-blob inspection confirms #305 Markdown/plain-text generation and artifact-registry tests already exist on main, with additional fenced-content coverage. #302 terminal SSE handling and capture-limit diagnostics are also on main; adaptive deviceMemory scaling is not adopted. The remaining transaction/execution and request-lifecycle scope means #298, #302, #305 stay OPEN / PARTIALLY MIGRATED / UNRESOLVED. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16 (live audit)
+
+Audit baseline `main`: `5d17e237f086ab1513e562bbfc29eb29cb515578`. Migration Register refreshed in commit `6e50e3b5a46992d6a69542a90e06969f64cf7c41`. Live comparisons: #298 207 ahead / 499 behind (37 files), #302 593 ahead / 499 behind (51 files; PR base is a stacked non-main branch), #305 369 ahead / 499 behind (65 files). All three remain OPEN / PARTIALLY MIGRATED / UNRESOLVED; their remaining cross-layer scopes are not proven fully transferred or superseded, so none qualifies for closure. #299/#300/#301/#304 remain closed/unmerged; #306 is merged into #305's non-main base; #307–#310 are merged to main for bounded scopes. No runtime code changed and no remote branch ref was deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Migration status update — 2026-10-16
+
+Latest live compare against main `f116f2a8257134b4c495a2182062939b0aab24b1`: #298 is 207 ahead / 487 behind (37 files), #302 is 593 ahead / 487 behind (51 files; stacked on a non-main base), and #305 is 369 ahead / 487 behind (65 files). All three remain open because their remaining cross-layer scope is incomplete. #307, #308, #309, #310 are merged. #305's output-contract executor test cannot be transplanted alone: current main lacks the secure Workspace read-back constructor/API it expects. No runtime code changed in this pass. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Branch migration update — 2026-10-16 (PR #310)
+
+PR #310 is CLOSED / MERGED into main at `f1e8d17bb79d1281cad08b4adb6b29c71b7b9034`. It adds a single real-action Workspace write/read-back regression test; runtime code was already present on main. This is only a test slice, not completion of #298 or #305. #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Branch migration update — 2026-10-16
+
+PR #309 is CLOSED / MERGED into main at `8f79c285b1ad3b293951e4fb6f1c291fcbf17b7d`, transferring five provider-planning correction regression tests only. Runtime retry/privacy-safe logging behavior was already present on main. This does not complete #298; #298, #302 and #305 remain open with unresolved cross-layer scope. Tests and validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Branch migration live review — 2026-10-16
+
+Audit baseline `e83a3d240cc3157b32d278bcc7ce915b61b46988`. #298, #302 and #305 remain OPEN with unresolved cross-layer capability scope. Comparisons: #298 207 ahead / 475 behind (37 files), #302 593 / 475 (51 files), #305 369 / 475 (65 files). Scheduler and artifact-registry implementation/test files already match main; do not duplicate them. No new runtime slice was proven safe to transfer. #307/#308 are CLOSED / MERGED. Validation NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## Branch migration disposition — 2026-10-16 (NOT VALIDATED)
+
+Audit baseline `a86450ff2a5c7d65078ee73bff05b3278c7e3e81`. #307 and #308 are closed/merged. #298, #302 and #305 remain open with unresolved cross-layer scope. History comparisons are #298 207 ahead / 472 behind (37 files), #302 593 / 472 (51 files), #305 369 / 472 (65 files); these are not capability counts. No further safe code slice was established in the latest review. Tests and validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Branch migration update
+
+- PR #308 merged test-only visibility verifier regressions at `8cf8b336a2ea5c088cfe2ce54917831fc423485e`; the changed test file was read back from main. Tests were NOT RUN.
+- Source branch refs for #307 and #308 were not deleted because branch-ref deletion is unavailable through the current connector.
+- At audit baseline `8cf8b336a2ea5c088cfe2ce54917831fc423485e`, #298/#302/#305 remain open with incomplete cross-layer scope. Comparisons: #298 207 ahead / 468 behind (37 files); #302 593 / 468 (51 files); #305 369 / 468 (65 files). Counts measure history divergence, not capability gaps.
+- No further runtime migration was proven safe in this pass. Tests, formatter, analyzer/linter, build, CI, link checker and Desktop E2E NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Refreshed branch migration disposition (NOT VALIDATED)
+
+- Latest audit baseline: `main` `70150d41094eb4902be83e2787c373358cb64785`.
+- #307 remains CLOSED / MERGED; its source branch ref still exists because branch deletion is unavailable through this connector.
+- #298, #302 and #305 remain OPEN because their full scopes are incomplete. Current comparisons: #298 207 ahead / 463 behind (37 files); #302 593 / 463 (51 files); #305 369 / 463 (65 files). These are Git history counts, not feature gap counts.
+- No additional safe runtime slice was proven; no runtime code changed. Tests/formatter/analyzer/build/CI/Desktop E2E NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Latest branch migration disposition (NOT VALIDATED)
+
+- Current main at audit start: `6eaab0b210dc81e2e71c8c306185f7a566a073b8`.
+- PR #307 is closed/merged; it transfers the isolated WebKit content-process recovery slice from #302. The source branch ref still exists because branch deletion is unavailable through this connector.
+- #298, #302 and #305 remain open: their full cross-layer capability scopes are incomplete. #302's TaskService terminal outcomes already exist on main; do not reapply them.
+- Compare against main: #298 207 ahead / 460 behind (37 files); #302 593 ahead / 460 behind (51 files); #305 369 ahead / 460 behind (65 files). These counts describe history divergence, not missing features.
+- No additional safe standalone runtime slice was established in this audit; no runtime code changed. Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Isolated WebKit recovery migrated
+
+- PR #307 merged into `main` at `169121aed7c2b5fd74b227bb8715bf9003ff8cde`; it migrates only the isolated WebKit process-termination recovery slice from #302.
+- Migration Register commit: `fa7f20e894df7d7a844fba5cff9de2a9c5710918`; Changelog commit: `0a7b6a434e59905f85ea1accb2877f5306718419`. Both were read back from GitHub.
+- #302 remains OPEN because its remaining adaptive SSE/request lifecycle/visibility/bridge scope is incomplete. #298 and #305 remain OPEN. PR #307 is closed/merged; its branch ref was not deleted.
+- Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Final live branch disposition snapshot
+
+- Migration Register commit: `0c007e0d645e0087e415a599ff731be6a50cc782`; Changelog commit: `323378d365cb676a20a407c6a04818d658c6a2af`. Both files were read back from GitHub.
+- Current migration set: #298/#302/#305 OPEN with incomplete cross-layer scope; #299/#300/#301/#304 already CLOSED/UNMERGED with capabilities present/superseded as recorded; #306 already CLOSED/MERGED into #305, not main.
+- No branch ref deleted and no PR state changed. No new runtime code was transferred in this pass because no independent safe slice was established.
+- Validation commands NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Closed-PR capability disposition review
+
+- Migration Register updated in commit `3d68b7ca876c560a252b8c3c38edcbfcc8fd1229`; changelog commit `fa09dfa78a7102ca6eee62d205d52801342d17e8`. Both were read back from GitHub.
+- #299 capability is superseded by current main; its refresh regression test is already identical. #304 Phase 28 definition/acceptance contract files are already identical to main. These PRs were already CLOSED / UNMERGED; no merge is implied.
+- #300/#301 remain closed with their capabilities superseded/present as recorded; #306 remains closed/merged into #305, not main. #298/#302/#305 remain OPEN due incomplete cross-layer scope.
+- Branch refs were not deleted because no branch-ref deletion action is available in this session and stacked dependencies must be protected. No runtime code changed; validation commands NOT RUN.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — File-level branch reconciliation
+
+- File-level exact matches were verified against live GitHub content and recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `42e70cb14b5bd5e80a8fe67e1e78053c9c47ddea`; changelog commit `9a40bfe4444297183af8db8c54147dc0027b9697`. Both were read back.
+- Already-present slices: #298 scheduler + tests; #302 Workspace Explorer + widget tests; #305 artifact capability registry. Do not copy these again. Main's Markdown/plain-text fence-preservation guard is newer than the #305 branch and must not be overwritten.
+- #298, #302, #305 remain OPEN; their remaining scope is not fully migrated. Other reviewed PRs are already closed with dispositions in the Migration Register. No PR or branch ref was newly closed/deleted.
+- Validation commands remain NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Follow-up branch migration audit
+
+- Audit-start `main`: `11d75f4febd60f5de7411e24828a8a5f47285ce9`.
+- Latest per-PR decision is recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `a977bfa6101626650a7409aadb25047328affdbd`; follow-up changelog commit `430b23f96b662176ce13fc6948c7f09d4de48b11`. Both were read back from GitHub.
+- #298: OPEN, 207 ahead / 444 behind, 37 files; #302: OPEN, 593 ahead / 444 behind, 51 files; #305: OPEN, 369 ahead / 444 behind, 65 files. The remaining cross-layer scope is not proven fully migrated or safe to transplant as isolated slices.
+- #299/#300/#301/#304 remain already CLOSED / UNMERGED; #306 remains already CLOSED / MERGED into #305, not main. No PR newly closed and no branch ref deleted.
+- No runtime code changed in this pass. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Live branch migration disposition refreshed
+
+- Current audit-start `main` SHA: `12333abeaccc9f99e7f4835cad58b6db1d05904a` (before this documentation update).
+- Authoritative per-PR migration status refreshed in `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `ba2c29550aa07e6f2c5917e4dd7c3db398689220`; changelog entry committed as `3e1084a50891fa5fbfd87e95daf6f4e9823de10d`. Both were read back from main.
+- #298 (207 ahead / 441 behind; 37 compared files), #302 (593 / 441; 51), and #305 (369 / 441; 65) remain OPEN because residual scope is not fully and safely migrated. These are history divergence counts, not missing-capability totals.
+- #299/#300/#301/#304 are already CLOSED / UNMERGED; #306 is CLOSED / MERGED into #305's non-main base. Their reviewed capability dispositions are documented in the register. No PR was newly closed and no branch ref was deleted; stacked refs are retained.
+- #305's artifact registry/test foundation is on main, but production contract enforcement, secure read-back, concurrency-safe prior-state protection, and ArtifactManager registration/failure semantics remain incomplete. Do not close #305 until that production boundary is integrated and reviewed.
+- No runtime code was changed in this audit. Tests, formatter, analyzer, build, link checker, CI/GitHub Actions and Desktop E2E were NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Artifact registry foundation ported from PR #305
+
+- Added `backend/agent/domain/artifact_capability.py` and `backend/tests/test_artifact_capability_registry.py` from the reviewed #305 source blobs; commits `9e7433274448e15508ff476a87d5bb34951a91e4` and `85395cc7c6264976803a814ebe2abe325697f319`. Exact content was verified by reading both files back from `main`.
+- This is only a pure-registry foundation, not complete artifact production: production executor wiring, secure read-back, concurrency-safe prior-state checks and ArtifactManager registration remain. Keep #305 open; #298/#302 also remain open. Preserve closed stacked source refs.
+- Tests are NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. Authoritative status: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+---
+
+## 2026-10-16 — Live branch migration disposition verified
+
+- Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `81add99b4100aff36d54a67b13396549abcad69d`; changelog commit `38b8ae3cf512452163ae93859600fbc1e12b6efc`.
+- Current comparison baseline before this documentation pass: `main` `f67c96331e2d5d04bf4091726f468d66e35b27e2`. #298/#302/#305 remain OPEN and incomplete (207/433, 593/433, 369/433 ahead/behind; 37/51/65 compared files). Counts are history divergence, not missing-capability counts.
+- #299/#300/#301/#304 remain CLOSED / UNMERGED; #306 remains CLOSED / MERGED into a non-main base. Their reviewed capabilities are present or superseded on main; source refs are preserved due to stacked-history dependencies. No remaining PR was safe to close.
+- No runtime code was changed because the remaining #305 artifact path needs a concurrency-safe transaction spanning validation, prior-state protection, read-back and artifact registration. No tests, formatter, analyzer, build, CI/GitHub Actions or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Migration audit refreshed against latest main
+
+- Current migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `76e2260caa97682a7110f41f49421d6cc322d1a0`; changelog entry commit `76129e73b4dab8124a08cb8bdbb003122f714da6`.
+- Latest comparison baseline before these documentation commits: `3879b712525d5a9135d4addf4b6919b0df48c2b5`. #298, #302 and #305 remain open (207/430, 593/430, and 369/430 ahead/behind; 37/51/65 files respectively).
+- No additional production code was safely portable in this pass. #305's next bounded batch is the transaction boundary joining format validation, expected prior-state/concurrency protection, read-back and artifact registration; avoid rollback that overwrites intervening user changes.
+- #299/#300/#301/#304/#306 remain closed; source refs retained. No tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Live branch migration disposition reconciled
+
+- Migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, latest reconciliation commit `44f5c1d1d1b09046e78e5b2e24b0cb71b184e072`; changelog entry commit `5f537ae66e2349c8611d6e74f06ee7c919908f16`.
+- Reviewed capability scopes on `main` or explicitly superseded: PRs #299, #300, #301, #304 and #306 (all already closed). Their source refs remain preserved; some are stacked bases.
+- Keep #298, #302 and #305 open: remaining capabilities are not fully reconciled. #305 needs an atomic/rollback-safe artifact mutation and registration boundary before its format-aware production path can be transferred safely.
+- No branch refs deleted and no runtime code changed in this audit. No tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Branch migration capability reconciliation
+
+- Authoritative migration register: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b3e98711f09e0478c3103232076c95dd88518823`; changelog: commit `b5522e718c8d9db395530ffd501d53bd6c07a812`.
+- Capability scopes already represented or explicitly superseded on `main`: #299 Desktop workspace refresh; #300 semantic verification admission and bounded failure diagnostics; #301 interaction-aware capture diagnostics (its 256 KiB proposal is superseded by the existing 1 MiB finite limit); #304 Phase 28 documentation (still RESERVED / NOT ACTIVE); #306 canonical execution-response gate. These PRs were already closed. Their source refs remain preserved.
+- Keep #298 OPEN (207 ahead / 424 behind; 37 compared files), #302 OPEN (593 / 424; 51), and #305 OPEN (369 / 424; 65): remaining changes are coupled or unsafe to port unchanged. #305 artifact production needs rollback-safe transaction semantics before transfer.
+- No source refs deleted and no PR state changed in this pass. Static code/metadata inspection only; no tests, formatter, analyzer, build, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Fresh live branch migration audit
+
+- Authoritative migration register refreshed at `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `b7063b9c97f650893d750038e03877f3ba009c24`; changelog commit `8f9123d00256d4cf84e4c8b9f6ef81a25d663a06`.
+- Current open heads remain #298 `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` (207 ahead / 421 behind; 37 compared files), #302 `b37533d2c4a7930f6d138ddc7c150f63105609d7` (593 / 421; 51), and #305 `0a24773588e9f27931ad4626ae06b675a9392592` (369 / 421; 65). Compare counts describe divergent history, not missing capability.
+- #298 and #302 retain coupled execution/lifecycle/transport changes. #305's alias routing and Markdown/plain-text extraction are represented on `main`, but its artifact registry/format-aware read-back integration is not complete there; its candidate executor can fail after mutation without rollback. Keep all three PRs open.
+- #306 is complete for its reviewed bounded execution-response gate, regression cases and Desktop contract on `main`; the PR is already closed/merged into #305's non-main base. #299/#300/#301/#304 remain closed unmerged for their reviewed scopes. Source refs preserved; none deleted.
+- No runtime changes, tests, formatters, analyzers, builds, CI or Desktop E2E in this pass. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Live branch migration status
+
+- Latest live-head migration decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `48ee59a7e9d60972d7a3cf63f83264f1fc8f54a4`); changelog checkpoint `c9e3c8e8c1ecdbf005051ac7e60de0497da6fa05`.
+- Against audit baseline `1c35c7e2758d5052a2da8f3aca6a8d3daa3d1ae9`, #298 OPEN (207 ahead / 418 behind; 37 files), #302 OPEN (593 / 418; 51 files), and #305 OPEN (369 / 418; 65 files). These counts describe divergent history, not missing capabilities. All three retain cross-cutting changes; #305's artifact output path requires rollback-safe transaction semantics before a safe port.
+- #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed; its bounded execution-response capability is present on `main`, but its historical source branch ref is preserved.
+- No runtime code changed and no source refs were deleted in this pass. Static metadata/source inspection and document read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Final branch migration disposition
+
+- Final live PR states and next actions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (commit `cc4dfb2f1d4b016da2cc64f347b7f425a4e57ebb`); corresponding changelog entry: `docs/history/CHANGELOG.md` (commit `5f313d82033392495c3ee41a1c8d355e02bf1c77`).
+- Audit baseline: `main` `281cbe30f020712b231bf69673880bae8963dd99`. #298 OPEN (207 ahead / 415 behind; 37 files), #302 OPEN (593 / 415; 51 files), #305 OPEN (369 / 415; 65 files); their remaining changes are coupled and not safe for whole-branch merge. #299/#300/#301/#304 remain closed unmerged for reviewed superseded/reserved scopes. #306 remains closed; its bounded execution-response gate, regression cases and Desktop contract are represented on `main`, without deleting the source ref or claiming all branch history was merged.
+- No runtime code changed in this pass; source branch refs were preserved. Static GitHub metadata/diff and documentation read-back only; no tests, formatters, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Continued branch migration audit
+
+- Latest authoritative Migration Register commit: `0b5dd3b60046f7c9c66af5a46bc94cb5ac73d60d`; changelog checkpoint: `ad899c99657d9972138c5e97ff5a41c932553ba9`.
+- Compared #298/#302/#305 against main snapshot `4d6ef4373410c32b01d43f43d3ce747a5a693f0b`: #298 207 ahead / 412 behind (37 files); #302 593 / 412 (51 files); #305 369 / 412 (65 files). Existing admission, visibility verification and provider capability alias behaviors are already represented on main.
+- #305's remaining artifact output integration is not safe to port unchanged because read-back failure currently does not restore a previous Workspace file. #298/#302 also retain coupled execution/lifecycle changes. All three remain open; #299/#300/#301/#304 remain closed unmerged for reviewed scopes; #306 remains closed/merged into a non-main base with its bounded gate on main. No branch refs deleted.
+- Static source review/read-back only; no tests, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Continued safe branch migration review
+
+- Latest authoritative register commit: `d508424cf0d78f7dd9ea605a49296e0ffcfaf9e6`; changelog checkpoint: `362d7e2ec42a77f0d39fe8bab90df47f8e681487`.
+- Open heads remain #298 (207 ahead / 409 behind; 37 files), #302 (593 / 409; 51 files), and #305 (369 / 409; 65 files) against audit-start main snapshot `41c5b339ee62f88013734512b1ae63100680d015`. Source review confirms some headline capabilities already exist on main; remaining differences are cross-cutting or dependency-coupled, so no new code slice was safely transplanted and these PRs stay open.
+- #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes. #306 remains closed/merged into a non-main base; its bounded response gate is independently on main. No branch refs deleted.
+- Static inspection/read-back only; no tests, analyzers, builds, CI or Desktop E2E. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Final live-head reconciliation for branch migration
+
+- Authoritative register refreshed and read-back verified: `docs/history/BRANCH_MIGRATION_REGISTER.md` (latest reconciliation commit `29069b23d7a655198d425a08bca1e179d59250f6`); changelog checkpoint `811f5572617a2ca10f79ef42e118c0cc1df957ba`.
+- Audit-start `main` comparison baseline: `292c2b30e716f1b3346df7541a2df59843fe8f86`. #298, #302 and #305 remain open because cross-cutting execution/admission, transport/lifecycle, and artifact-production capabilities are not fully transferred. #299/#300/#301/#304 remain closed unmerged for reviewed duplicate/superseded scopes. #306 is closed/merged into a non-main base; its bounded execution-response gate is independently present on main.
+- No branch refs deleted and no tests, analyzers, builds, CI or Desktop E2E run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Branch migration final disposition refresh
+
+- Live PR/head comparison and the final per-branch decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` (register commit `1b1ff203d311b893b43f99cffaa6a8c63f248e4b`).
+- #298, #302 and #305 remain open/unmerged because missing capabilities are coupled across execution, lifecycle/transport, or artifact-production/Workspace verification. #299, #300, #301 and #304 remain closed unmerged for their reviewed duplicate/superseded scopes. #306 is closed/merged into a non-main base; its bounded execution-response gate is now independently represented on `main`.
+- No source branch refs were deleted. Static inspection only; no tests, analyzers, builds, CI or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Execution response gate migration checkpoint
+
+- Ported the isolated PR #306 execution-response shape gate to `main` in `desktop/lib/services/webview_bridge_service.dart`, added unexecuted regression coverage, and documented the Desktop contract. This rejects invalid/incomplete execution response shapes before `execution_completed`; backend ActionProtocol/ActionValidator remains authoritative.
+- Evidence and exact commits: `docs/history/BRANCH_MIGRATION_REGISTER.md` (latest register commit `ac17110e3548adcbb157ba5065a6b8cb8d8099cf`); implementation `c1e3aabaa7ddde1a0781dd02517a1113b4f48950`; tests `f6dee11fc79fe7c007bc3e7eaa324884a5cf7f2d`; contract `43b5ea9b68fd2b61ec959f7e4c419b097ce76800`. No tests/analyzers/build/CI/Desktop E2E were run; this is not acceptance evidence.
+- Migration PR state: #298, #302 and #305 remain open/unmerged; #299, #300, #301 and #304 remain closed/unmerged; #306 is merged into its non-main base. Source branch refs remain intact. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Fresh migration audit: remaining heads are not safe to close
+
+- Rechecked the current PR heads against `main`. #298 (`7b14f04bcd34ea92fc9ab8302512925cdf448ea4`), #302 (`b37533d2c4a7930f6d138ddc7c150f63105609d7`) and #305 (`0a24773588e9f27931ad4626ae06b675a9392592`) still contain coupled behavior not fully represented on `main`; none was merged or closed.
+- #299, #300, #301 and #304 remain closed unmerged. Source branch refs were preserved.
+- The exact compare evidence and transfer decisions are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`. Static inspection only; no tests, formatter, analyzer, build, CI or Desktop E2E were run.
+- Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Closed superseded SSE cap PR #301
+
+- Closed PR #301 without merging: its proposed 256 KiB capture cap is rejected in favor of the existing finite 1 MiB cap on `main`; its safe content-free diagnostics subset was already ported separately.
+- The source branch was retained. PR #301 was read back as closed and unmerged. No tests or runtime validation were run.
+- Remaining tracked migration PRs: #298 and #302 are blocked as coupled changes; #305's artifact-production work needs a cohesive architecture batch. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Closed fully reconciled migration PRs #299, #300 and #304
+
+- Closed PR #299 without merging because its Workspace refresh scope is already represented on `main`; the current implementation retains stronger refresh race/load-generation protections. The source branch was retained.
+- Closed PR #300 without merging because the semantic verification operation/allowlist and bounded provider-failure diagnostics are already represented on `main`. A separate test-strengthening observation remains follow-up work, not a missing capability. Its branch ref was retained because PRs #301/#302 still use it as their base.
+- Closed PR #304 without merging because its Phase 28 acceptance contract, definition and roadmap content are already represented on `main`. Phase 28 remains RESERVED / NOT ACTIVE. The source branch was retained.
+- The exact reviewed heads are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md`; all three GitHub states (#299, #300, #304) were verified as closed and unmerged.
+- No tests, formatter, analyzer, build, CI/GitHub Actions, link checker or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-16 — Final branch-migration disposition recorded
+
+- Updated `docs/history/BRANCH_MIGRATION_REGISTER.md` with the authoritative final migration disposition for current heads #298, #299, #300, #301, #302, #304 and #305.
+- Duplicate/already-present migration items are now closed for their exact reviewed source head; unchanged heads must not be re-reviewed or re-transferred absent a new concrete gap, changed contract, or source-head update. This closes migration bookkeeping only, not PRs or phase acceptance.
+- #301's bounded diagnostic subset remains the only partial port in this set; #299/#300/#304 are closed as already represented on main; #298/#302 remain blocked from whole-PR/partial transfer; #305's artifact-production slice remains a cohesive future batch.
+- No PR was merged/closed, no branch was created/deleted, and no code was changed. Static review/documentation only; no tests, formatter, analyzer, build, CI, link checker, or Desktop E2E were run.
+- Phase 25.7: OPEN / NOT ACCEPTED. Phase 26: BLOCKED. Phase 28: RESERVED / NOT ACTIVE. See the migration register for exact head SHAs and reopen triggers.
+
+---
+
+## 2026-10-16 — Full live PR recheck and migration decision (no new code port)
+
+- Re-read the canonical rules, root project context, and migration register from `main`. Live blob SHAs at inspection: rules `1bb0d39a04185b77b678b74cf1c6b26ba7dc0ba2`; root context `8dead9fe4aab4496f8201e8a7a2e2a8ee7ed4ee8`; migration register `4b0e93ddf084edd1cde7a0b6c618939ec54ba85d`.
+- Re-fetched PR metadata for #298, #299, #300, #301, #302, #304, and #305. All seven remain OPEN / Draft / NOT MERGED. Current head SHA and base:
+  - #298: `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`, base `main`, mergeable=false.
+  - #299: `1d378bb4c699c5d94c5be7c15fd3705731ff8816`, base `fix/existing-workspace-task-admission`, mergeable=false.
+  - #300: `18da74cae6436f1a354657f6683b8abc7e91a390`, base `fix/existing-workspace-task-admission`, mergeable=false.
+  - #301: `d143a5f8dcb175b663663cf112fdc4e38510d9da`, base `fix/semantic-admission-verification-operations`, mergeable=true.
+  - #302: `b37533d2c4a7930f6d138ddc7c150f63105609d7`, base `fix/semantic-admission-verification-operations`, mergeable=true.
+  - #304: `a8d20e0de93765b55f1e00a144659ac84ed1549d`, base `main`, mergeable=false.
+  - #305: `0a24773588e9f27931ad4626ae06b675a9392592`, base `main`, mergeable=false.
+- GitHub's current open-PR search returned these same seven PRs; no additional open PR appeared in that search. Mergeability is metadata only and is not acceptance evidence.
+- Compared each source head against current `main`. No new bounded code port was justified: #298/#299/#300/#302 remain entangled with execution admission, task lifecycle, cancellation, semantic freshness/correlation, and Workspace verification; #301's 256 KiB proposal remains below main's 1 MiB capture bound and its diagnostic source depends on capture semantics; #304's contract/docs must not be duplicated; #305's artifact capability registry, output format contract, Action binding, secure read-back, metadata/rollback and production executor form one cohesive multi-file batch. No tests or runtime validation were executed.
+- No source PR was merged/closed, no source branch was deleted, and no new branch was created. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+- Validation restrictions honored: no tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. This checkpoint is a static repository/PR review, not a PASS or acceptance result.
+
+---
+
+## 2026-10-16 — PR #301/#304 live recheck (no new code port)
+
+- PR #301 remains OPEN / Draft / NOT MERGED. No code ported: its 256 KiB capture limit is lower than main's existing 1 MiB bound, and its diagnostic-source changes require capture-semantics evidence. PR #304's Phase 28 documentation is already on main; no duplicate port.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. Details: `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #300 / #302 follow-up checkpoint
+
+- Confirmed PR #300 semantic NLU and PR #302 workspace scan endpoint are byte-identical to main. Retained main's stricter duplicate-path rejection and terminal-request guards in workspace visibility verification. Did not port native WebView exception-detail logging due unresolved sensitive-data risk.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #300 and #302 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — PR #305 artifact production seam follow-up checkpoint
+
+- Rechecked provider routing, capability aliases, Markdown extraction, output contracts, and artifact registration against PR #305. Alias matching/routing is already on main; main preserves fenced examples in Markdown/text artifacts, while the PR source unwraps them globally.
+- Artifact capability registry, format IDs, canonical Action binding, Workspace read-back and hash checks, and ArtifactManager metadata/rollback form one coupled slice. No partial production code was transferred; binary output remains fail-closed.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #305 remains OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — PR #298 explicit-provider fallback review checkpoint
+
+- PR #298 remaining patches introduce direct execution of pre-admitted StructuredIntent operations and an explicit-provider fallback on local semantic-resolution errors. The change crosses admission, execution routing and Action validation; its exception-text logging is not proven safe for sensitive data. Existing-workspace path checks also require confirmation against canonical workspace/symlink and UI-evidence boundaries.
+- No code was transferred and no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PR #298 remains OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — PR #298/#299/#305 dependency-boundary review checkpoint
+
+- PR #299's Workspace refresh changes are already represented on main; the source Explorer is older and was not copied over current code.
+- Reviewed remaining PR #298/#305 production execution and Batch 25.8 artifact-capability differences. They are coupled across admission, durable intent/outcome reconciliation, verification, output-contract format metadata, secure Workspace read-back, artifact registration and rollback. No safe independent hunk was identified.
+- No code was transferred and no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PRs #298, #299 and #305 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — PR #298/#300/#301 residual review checkpoint
+
+- Compared the remaining candidate files for PRs #298 and #300 against main: `backend/agent/actions/executor.py`, `backend/agent/domain/task_scheduler.py`, `backend/agent/semantic/intent_converter.py`, `backend/agent/semantic/nlu.py`, and `backend/agent/task_runner.py` were identical at the inspected refs. No duplicate code was transferred.
+- PR #301's 128→256 KiB capture-cap change remains rejected because main already uses the bounded 1 MiB bridge foundation. Native WebKit exception details were not copied into logs without proof they exclude sensitive content.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. PRs #298, #300 and #301 remain OPEN / Draft / NOT MERGED. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — PR #302 residual lifecycle review and PR #304 reconciliation
+
+- Re-reviewed remaining PR #302 patches for execution-engine verification, API visibility evidence, semantic routing, deferred-run ownership/cancellation, and Desktop/WebView lifecycle. These cross request identity, cancellation, and UI-evidence boundaries; no additional safe isolated hunk was established. Main retains stricter duplicate normalized-path rejection.
+- PR #304's Phase 28 documentation registration is already represented on main; no duplicate transfer or phase-status change.
+- No code transferred and no tests, formatter, analyzer, build, link checker, CI, or Desktop E2E run. PRs #302 and #304 remain open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 remaining capture review checkpoint
+
+- No additional code ported: remaining semantic fallback, freshness, cancellation, and SSE diagnostic changes are lifecycle-coupled and not established safe by static review alone.
+- Main retains the 1 MiB capture limit and explicit [DONE] completion handling. No validation evidence added; PR #302 remains open/draft/unmerged.
+
+## 2026-10-16 — PR #305 provider/artifact review checkpoint
+
+- No code ported: selected execution/semantic files are already identical; planning retry/documentation contracts and Phase 25.8 artifact capability changes remain deferred. Source raw validation feedback is not adopted.
+- No validation evidence added; PR #305 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 workspace-verification review checkpoint
+
+- Retained main's stricter duplicate-path validation and terminal-request guards; no code ported. Workspace UI/service files checked are already identical to source.
+- No validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 cancellation-race review checkpoint
+
+- Deferred early-cancellation and page-signal changes because request-ID reuse and lifecycle race safety are not established by static review.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 application-intent review checkpoint
+
+- Deferred coupled semantic-routing and filesystem-action mapping changes from `application_intent_integration.py`; no safe independent hunk established.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 WebKit recovery review checkpoint
+
+- WebKit termination recovery is a coupled multi-file lifecycle change and was not partially transferred. The bridge-server reason-string change remains deferred pending consumer compatibility evidence.
+- No code or validation evidence added; PR #302 remains open/draft/unmerged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 UI/TaskRunner reconciliation checkpoint
+
+- `desktop/lib/screens/workspace_explorer.dart` and `desktop/lib/services/workspace_service.dart` are byte-identical on main/source. The main.dart workspace-refresh difference was not transferred because replacement could alter current refresh behavior and combining both paths duplicates scans. TaskRunner source changes mix deferred cancellation, semantic-admission race handling, intent selection, and diagnostics; no safe independent hunk was established.
+- No code or validation evidence added in this pass. PR #302 remains open/draft/unmerged; phase gates unchanged. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 SSE reconciliation checkpoint
+
+- Current main already has the bounded explicit-`[DONE]` SSE path and terminal task-status compatibility. Adaptive 1–8 MiB capture, broader end-turn/status heuristics, and extra diagnostic logging were not ported in this pass; see `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- PR #302 remains open/draft/unmerged. No tests or validation commands were run; phase gates unchanged.
+
+## 2026-10-16 — PR #302 terminal admission-state polling compatibility (validation pending)
+
+- Ported the narrow Desktop status-state fix to `desktop/lib/services/task_service.dart`: `intelligence_proposed`, `clarify`, and `rejected` are accepted by status validation and terminate polling, consistent with existing Backend TaskRunner responses.
+- Target commit `ba9423a19227249fb9ed4d0363c6d97506b710a4`; source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d7`. Adaptive SSE cap and old diagnostic hunks were not ported; current main capture limits remain unchanged.
+- PORTED — NOT VALIDATED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+## 2026-10-16 — PR #304 Phase 28 acceptance contract and roadmap transferred (gated)
+
+- Added the source contract `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` and registered Phase 28 in `docs/roadmap/ROADMAP.md`; the definition file was already present on `main`.
+- Source PR #304 branch `phase28-product-capability-correctness-acceptance`, head `a8d20e0de93765b55f1e00a144659ac84ed1549d`. Target contract commit `5e9e72844334cbbb1a002c27c68305a5e0cfd2cf`; roadmap commit `93b01b6349a53e29c1e645706878c30b13db95c7`.
+- Documentation/planning only. No tests, formatter, analyzer, build, link checker, or Desktop E2E were run. Phase 28 remains RESERVED / NOT ACTIVE; Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED.
+
+---
+
+## 2026-10-16 — PR #302 workspace API scoped directory listing (validation pending)
+
+- `backend/api/workspace.py` now accepts an optional workspace-relative `path` on `GET /api/v1/workspace/scan`, defaulting to `.`. Delegation remains through the existing secure `filesystem.scan(path)` implementation; path containment and symlink protections remain in that boundary.
+- Target commit `10b047b6c3d65d0632724b8ffd0faf26f3ea4028`; source PR #302 head `b37533d2c4a7930f6d138ddc7c150f63105609d`.
+- PORTED — NOT VALIDATED. No tests, formatter, analyzer, build or Desktop E2E were run. PR #302 remains unmerged and all phase gates remain unchanged.
+
+## 2026-10-16 — PR #305 defensive provider capability metadata handling (validation pending)
+
+- Added `_declared_provider_capabilities` to safely normalize optional provider capability metadata for ranking and prompt vocabulary generation. Missing/non-callable readers and malformed containers are treated as unavailable metadata; reader exceptions are not suppressed.
+- Target commit: `68c717ac6bce33f6c351e6c8bc4b95148fe08616`; source PR #305 head `0a24773588e9f27931ad4626ae06b675a9392592`.
+- This is a bounded defensive compatibility change, not validation evidence. No tests, formatter, analyzer, build or Desktop E2E were run; phase gates unchanged.
+
+## 2026-10-16 — PR #304 Phase 28 acceptance definition transferred (gated)
+
+- Added the documentation-only Phase 28 acceptance definition at `docs/history/PHASE28_PRODUCT_CAPABILITY_CORRECTNESS_DEFINITION_2026-10-14.md`.
+- Target commit: `9c84ba24933fc6ab626350a002ed0383d4a5da4d`; source PR #304 head `a8d20e0de93765b55f1e00a144659ac84ed1549d`.
+- Phase 28 remains RESERVED / NOT ACTIVE. This is not implementation, acceptance, or validation evidence. Phase gates remain unchanged; no tests or validation commands were run.
+
+## 2026-10-16 — PR #305 guarded optional routing diagnostics (validation pending)
+
+- Transferred the narrow defensive-logging change to `backend/agent/domain/project_execution_loop.py`; absent routing outcome/session/decision values no longer cause unsafe nested diagnostic access.
+- Target commit: `b18efc2fdf4935c88dde6d4e06f0c1b33a049170`. Diagnostic-only change; no routing or execution semantics changed. Tests and validation commands were not run. Phase gates remain unchanged.
+
+## 2026-10-16 — PR #300 WebView failure diagnostics transferred (validation pending)
+
+- Added bounded native/non-native diagnostic details when ChatGPT semantic JavaScript observation fails. This is diagnostic hardening only, not a fix for WebKit content-process termination.
+- Code commit: `5b2928262bb7448dfd6dbe07112217e24dfc2716`, correction `054704f1e22d6fc421d528259bca0ad441fe4a31`; full provenance and status are recorded in `docs/history/BRANCH_MIGRATION_REGISTER.md` and `docs/history/CHANGELOG.md`.
+- Tests, formatter, analyzer, build and Desktop E2E were NOT run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Workspace visibility verification transferred (validation pending)
+
+- PR #302 Workspace Visibility Verification is now wired across Backend verifier/API/ExecutionEngine and Desktop WorkspaceService/Workspace Explorer/main request lifecycle. It requires request-correlated rendered-row evidence for every expected path and fails closed after a 25-second timeout; exact file-content read-back remains independent.
+- Regression tests were added but not run. The implementation is PORTED — NOT VALIDATED; local backend/Flutter tests, formatter/analyzer and real Desktop E2E remain pending. The full file/commit ledger and known gaps are in `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Atomic no-replace move where supported (tests NOT RUN)
+
+- `FileSystemManager.move_file` now uses Linux `renameat2(RENAME_NOREPLACE)` through libc when available, making the destination collision check atomic for files and directories on supporting filesystems.
+- If the primitive is absent or the filesystem reports it unsupported, the implementation falls back to a descriptor-relative destination check followed by rename. That fallback preserves ordinary collision rejection but does not eliminate a concurrent destination-creation race.
+- Added a regression test for the fallback path in addition to existing file/directory collision tests. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
+## 2026-10-16 — Atomic write-file replacement (tests NOT RUN)
+
+- `FileSystemManager.write_text` now stages replacement content in a same-directory temporary file, flushes and fsyncs it, then atomically replaces the destination. A failed write leaves an existing target untouched and removes the temporary name.
+- Existing regular-file permission bits are preserved when replacing content; symlink targets are rejected and non-regular targets fail closed.
+- Added regression coverage for fsync failure preserving original content and for preserving existing file mode. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
+## 2026-10-16 — Atomic create-file cleanup and permissions (tests NOT RUN)
+
+- `FileSystemManager.create_file` writes to a same-directory temporary file and publishes it only after flush/fsync; hard-link publication preserves exclusive-create behavior. Cleanup removes the temporary name when writing or publication fails.
+- Restored the usual `0o644`-subject-to-umask creation mode for the temporary inode so the final hard-linked file does not unintentionally become owner-only.
+- Added a regression test for publication-link failure cleanup and clarified the contract. Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN; validation remains pending.
+
+## 2026-10-16 — ActionValidator create_file content contract aligned (tests NOT RUN)
+
+- `ActionValidator` now rejects missing or null `create_file.content` before execution, matching `CreateFileAction`; explicit empty-string content remains valid.
+- Added focused regression cases for missing and null content and clarified the requirement in `docs/protocols/ACTION_PROTOCOL.md`.
+- Tests, analyzer, formatter, build, and Desktop E2E were NOT RUN. This is an implementation change with validation pending, not a PASS. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Narrow Markdown/plain-text artifact extraction slice transferred to main (tests NOT RUN)
+
+- Applied only the artifact-generation changes needed for `.md` and `.txt` provider outputs; no PR or branch was merged or closed.
+- `.md` requests now receive a document-specific prompt; `.txt` requests receive a plain-text prompt. Extraction receives the requested path and original task, strips preface before a Markdown heading, validates requested heading/bullet structure, and rejects known refusal/error text for plain text.
+- Added focused regression tests while preserving existing main-branch tests. These tests are NOT RUN.
+- The canonical `create_file` Action and existing ActionProtocol/ActionValidator/ActionExecutor boundary remain in place.
+- No tests, analyzer, formatter, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
+## 2026-10-15 — Targeted provider capability-alias slice transferred to main (tests NOT RUN)
+
+- Applied a narrow, cohesive slice from PR #305 directly to `main`; no branch or PR was merged or closed.
+- Added immutable alias mapping `code-generation → coding` and `matching_capability_confidence` in `backend/agent/providers/capabilities.py`. Routing now compares canonicalized capability IDs while leaving provider-declared metadata unchanged.
+- Added focused regression cases in `backend/tests/test_provider_routing.py` for both alias directions and a negative case ensuring `code-execution` does not satisfy a `coding` requirement.
+- Files changed: `backend/agent/providers/capabilities.py`, `backend/agent/providers/routing.py`, `backend/tests/test_provider_routing.py`. This is only the provider-routing alias slice; PR #305's artifact-generation changes were NOT transferred in this step because the execution call sites and current-main behavior need a separate end-to-end source review.
+- Commits created directly on `main`: `c1b3a7d279327cd6d32c670f3f31110652343e5e`, `df0b7b55a684e02472da47f666d6df5f8c02193c`, `5951270b123c0326cf8417beb866bf5ed278478a`.
+- Tests, analyzer, formatter, build and Desktop E2E were NOT RUN by instruction. The added tests are unexecuted and provide no validation result. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked; Phase 28 remains RESERVED / NOT ACTIVE.
+
+---
+
+## 2026-10-15 — Refreshed branch consolidation audit (GitHub live state; no merge)
+
+- Rechecked PRs #298–#305 against the live repository. Audit snapshot (before the documentation-only refresh commits) used `main` head `47c9ac652429ce71f83a3a2612f7dd0fb8804087`. PR #305 head: `0a24773588e9f27931ad4626ae06b675a9392592`; comparison at that snapshot was diverged, 369 commits ahead / 102 behind, merge base `e7b21f2c3861d96d501c3af6f8fcbf13b2c8f252`. GitHub reports #305 `mergeable=false`; do not merge wholesale.
+- #305 contains #298's ancestry (the #298 head is an ancestor of #305), but not all sibling work. Against #305, #299 has 6 unique commits, #300 has 27, #301 has 29, and #302 has 517 according to GitHub compare results; these counts are ancestry metadata, not proof that every change is needed or absent from `main`.
+- #299 has a distinct Desktop WorkspaceExplorer refresh-token change; #300 has semantic-admission diagnostics/verification handling; #302 has adaptive SSE capture/terminal handling, fallback extraction and Workspace visibility-verification changes. Their broad branches must be reviewed as architectural slices, not merged wholesale.
+- #301's documented 256 KiB cap is stale against the 1 MiB cap recorded for current `main`; do not port that old limit over current behavior without source-level reconciliation.
+- #304 is a separate documentation-only Phase 28 contract proposal. It is 7 commits ahead / 648 behind `main` by current compare metadata and GitHub reports it non-mergeable as-is. Preserve its unique contract/roadmap content for a targeted documentation reconciliation; Phase 28 remains RESERVED / NOT ACTIVE.
+- Current PR states: #298–#305 remain open and draft; #301 and #302 show mergeable metadata against their declared non-main bases, which does not establish safety against `main`. No PR was merged or closed.
+- Disposition: retain all PRs/branches. Next safe implementation slice is to compare #305's provider capability alias and extension-aware artifact extraction against current `main` at function/contract level, then transfer only the necessary cohesive changes and direct regressions. Reconcile #299/#300/#302 and #304 independently before any closure decision.
+- Structural GitHub review only. No tests, analyzer, formatter, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
+## 2026-10-15 — Branch consolidation audit (no merge performed)
+
+- Structural audit of PRs #298–#305 completed. PR #305 is a cumulative descendant of the #298 existing-workspace branch and adds provider capability alias routing plus extension-aware artifact generation, but GitHub reports it `mergeable=false`; its head is 369 commits ahead and 98 behind current `main`.
+- The latest branch does not subsume all sibling work. PR #299 (Workspace UI refresh), #300 (semantic verification admission), and #302 (SSE capture/fallback diagnostics) contain distinct changes; bounded portions are already ported to `main`, while the broad PRs are not merged wholesale.
+- PR #301's 256 KiB capture budget is stale versus the current 1 MiB `main` limit. PR #304 is a separate docs-only Phase 28 acceptance proposal and is non-mergeable as-is; Phase 28 remains gated.
+- Safe disposition: no broad merge and no PR closure yet. Next, reconcile PR #305's unique architectural slice against current `main`, then confirm each sibling's unique features before closing redundant PRs.
+- This was a Git ancestry/metadata audit only. No tests, formatters, analyzers, or real Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+---
+
+## 2026-10-15 — Semantic verification admission implementation transferred to main (validation pending)
+
+- Commits: `8e88a7f873adb93cbed8691d757c4f02d3411d6a` (resolver) and `e741176a6a362a7f386bce30845519bb91e8f895` (focused tests); validation/changelog recorded in commits `693b82fd51b971daffa4f499c0650ce2ae6efc4a` and `808177c4265a2469917d2c10131608ccee7b4543`.
+- Semantic admission recognizes read-back, exact-content verification, Workspace UI visibility, and verified-result reporting steps; dependency indexes emitted as non-negative JSON integers are normalized to strings. This is planning/canonicalization only, not execution evidence.
+- Next: from `backend/`, run `python -m unittest tests.test_semantic_admission_verification_operations -v` plus relevant semantic resolver/provider regression tests. Tests have not been run here.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop E2E proves both required files are created, read back exactly, and visible without restart. Phase 26 remains blocked.
+
+---
+
+
+
+## 2026-10-15 — ProviderBridge legacy signature compatibility checkpoint
+
+- Latest developer-provided focused run: `python -m pytest tests/test_provider_action_validation_e2e.py tests/test_execution_engine_local_actions.py tests/test_task_scheduler.py -q` resulted in **1 failed, 11 passed**. The path-traversal test now proceeds past local semantic-resolution failure, but provider actions were empty.
+- Main now contains a targeted compatibility change at `24696c226c4932b76eec2dd8543c9e628d4f8917`: `ProviderBridge` checks whether the provider's `send` signature supports `interaction_kind` before passing that keyword. Regression coverage was added at `ab076d671086ba1372631aca0b328b0c67fd7816`.
+- These changes have **not yet been validated locally**. Rerun the focused provider/action/scheduler tests and `tests/test_provider_bridge.py`; do not claim success until the developer supplies actual output.
+- Security invariant remains: the provider's `../escaped.txt` action must pass through ActionProtocol and ActionValidator and be rejected before Workspace write. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+## 2026-10-11 — Phase 25.7 — repeated macOS reproduction
+- A second developer-provided macOS run reproduces the 22,953-character installer evaluation failure (`FWFEvaluateJavaScriptError`) despite successful bridge smoke, preflight, and inert 4–32 KiB comment payloads. Post-failure state: `iframeCount=2`, `installerEntered=false`, `probePresent=false`, zero captured records, observer timeout, empty non-JSON response.
+- The available host-engine parse of extracted installer source does not establish WebKit compatibility or byte-for-byte identity with the generated runtime string. Root cause remains unknown; no source fix is justified without complete native NSError details and the exact generated script from the current branch.
+- Latest prompt again uses `PROJECT_EE_OK`, while acceptance requires exact `PROJECT_E2E_OK`. No successful execution or exact-content Workspace read-back is evidenced. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 — macOS payload-size ladder results (NOT ACCEPTED)
+- User's latest macOS log shows all inert comment-only WebKit evaluations (4, 8, 16, 24, 32 KiB) pass, while the generated 22,953-character Network Probe installer still fails with `FWFEvaluateJavaScriptError`.
+- The small preflight and post-failure diagnostic pass, but `installerEntered=false`, `probePresent=false`, and records remain zero. This weakens a simple payload-size-limit hypothesis but does not distinguish installer-specific parse/evaluation failure from another WebKit error.
+- No application-code change is justified from these results alone. Next discriminator is an exact-current-installer evaluation on the same developer Mac WebView with native error detail, followed by controlled section isolation if reproducible. Do not use `eval` or `new Function`.
+- The request prompt used `PROJECT_EE_OK`, not the acceptance value `PROJECT_E2E_OK`; there is still no evidence of successful task execution or exact-content Workspace file read-back. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — inert WebKit payload-size diagnostic
+
+Commit `2c1a0b7357498e367a15028f5171e4c3e9f84063` adds an inert comment-only payload-size ladder after a failed Network Probe installer evaluation (approximately 4, 8, 16, 24, and 32 KiB). It records bounded PASS/FAIL lines to help distinguish a general WebKit source-size limit from an installer-specific failure. This diagnostic does not execute or parse the installer and does not establish a root cause. No `eval` or `new Function` workaround was introduced. Local formatting, tests, analysis, macOS runtime, and acceptance are pending. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — direct WebKit preflight instrumentation (NOT ACCEPTED)
+- Commit `7d5b9605437bda2a39f207d6a8688ba36c9eacec` adds a tiny `runJavaScriptReturningResult` preflight immediately before the generated ChatGPT Network Probe installer; follow-up commit `c6f5cbba14edebf60ecc228556f18a4be7429471` corrects whitespace normalization in its bounded error log. It logs `CHATGPT WEBKIT PREFLIGHT PASS` with a marker/readiness/fetch-type result, or `CHATGPT WEBKIT PREFLIGHT FAIL`.
+- A preflight failure does not prevent the installer attempt. Compare preflight outcome with the installer error and post-failure diagnostic to distinguish general WebKit evaluation failure from an installer-specific failure.
+- This is diagnostic instrumentation only; no root cause or fix is established. Remote source edit has not been locally formatted, analyzed, tested, or run on macOS. The next required evidence is a developer-Mac rerun on this branch.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; required Workspace files still need exact-content creation and read-back. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — latest macOS installer failure evidence (NOT ACCEPTED)
+- Developer run reports `script_chars=22953` and `FWFEvaluateJavaScriptError`; the immediate follow-up JavaScript diagnostic succeeds, but `installerEntered=false`, `probePresent=false`, and probe records remain `0`. This confirms the bridge can still execute the small diagnostic after the installer failure; it does not establish whether the cause is script syntax, WebKit evaluation limits, or another evaluation failure.
+- The request text used `PROJECT_EE_OK`, which does not match the acceptance contract `PROJECT_E2E_OK`. No successful response or Workspace file read-back was shown. HTTP `POST /send` status 200 is not E2E acceptance evidence.
+- No production-code change is justified by this log alone. Next diagnostic must isolate the generated installer failure without relying on CSP-blocked `eval`/`new Function`; then rerun on macOS with the exact acceptance contents and read back both files.
+- Local validation was not run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — add bounded installer-size diagnostic (REMOTE SOURCE EDIT; LOCAL VALIDATION PENDING)
+- Source commit `d07cc35f634ea20793915da9000ac94e65c7a1ab` adds the generated installer script character count to the existing bounded WebView evaluation-error log. This is a low-risk diagnostic to test whether installer size correlates with the native evaluation failure; it is not a fix or evidence of a root cause.
+- The current source still directly evaluates `installerScript`. Supplied macOS evidence reports `FWFEvaluateJavaScriptError`, `installerEntered=false`, no install error metadata, and zero probe records; this does not identify the exact cause.
+- This remote edit has not been locally formatted, analyzed, tested, or run on macOS. Do not treat CI as project validation. Local formatter/no-change check, focused Flutter tests, `flutter analyze`, and real Desktop E2E remain required.
+- Next: inspect the new `script_chars` log from the developer Mac, then make a source change only when runtime evidence supports it. Acceptance task must use exact contents: `README.md` = `Batch 25.7 acceptance artifact.`; `acceptance.txt` = `PROJECT_E2E_OK`, then read back both files from the intended workspace. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+- Repository inspection at PR head `94d13f2fcf7953029b6722b940f7549a960f5276` found a mismatch: this context and validation log describe a guarded installer wrapper that returns bounded parse/evaluation errors, but the current `desktop/lib/services/webview_bridge_service.dart` still directly evaluates `installerScript` with `runJavaScriptReturningResult(installerScript)`. The claimed wrapper is therefore not present in the inspected source at this branch head.
+- The current installer also contains existing stage markers, but the supplied macOS evidence still reports `installerEntered=false`, no install error metadata, and zero records. This remains consistent with a failure before the first JavaScript statement, but does not identify the cause.
+- No production code fix is claimed in this update. Do not treat Node/static parsing, old 35/35 tests, analyzer output, or CI as proof of WebKit runtime success. The container has no repository checkout and cannot run macOS Flutter/WebKit, so local format/analyze/tests and real Desktop E2E remain required on the developer Mac.
+- Next: reconcile the source implementation with the intended diagnostic design, validate locally, then run the exact acceptance request and read back both workspace files. Required content: `README.md` = `Batch 25.7 acceptance artifact.`; `acceptance.txt` = `PROJECT_E2E_OK`. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7: capture JavaScript parse/evaluation error from probe installer (REMOTE EDIT / LOCAL VALIDATION PENDING)
+- The latest local run reports `installerEntered=false`, both inner/top-level installer errors are null, and the follow-up WebKit JavaScript evaluation succeeds. This narrows the observed failure to before the installer marker executes, but does not prove the exact cause.
+- Source commit: `7626ee80d46ae94f55bf85ccb76d42cf4a8b49ef`. The installer source is now evaluated inside a small outer JavaScript wrapper so a caught parse/evaluation exception can be returned as bounded `error_name` / `error_message` metadata. Successful installation still requires the inner result to report `installed=true`.
+- This is diagnostic instrumentation, not a confirmed fix. It has not been locally formatted, analyzed, tested, or run on macOS. No workspace file creation/read-back evidence exists. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7: top-level WebKit installer error capture (LOCAL VALIDATION PENDING)
+- Latest developer-machine run: source formatting and no-change format check passed, focused semantic extraction tests passed **35/35**, and `flutter analyze` reported 62 info/warning diagnostics with no errors shown. The macOS app built, but the Network Probe install still throws `FWFEvaluateJavaScriptError`; follow-up JS evaluation succeeds, `probePresent=false`, and probe records remain zero.
+- The task text used `PROJECT_EE_OK`; acceptance requires `PROJECT_E2E_OK`. No created-file/read-back evidence was supplied.
+- Source commit: `d2f2fe168c08815262c8883fd35f409d7c6accaf`. Added a top-level installer-entry marker and bounded capture for exceptions thrown outside the inner per-window catch; the follow-up diagnostic exposes both. Remote source edit is not yet locally validated and is not claimed as a fix.
+- Next: locally validate the latest branch revision, then repeat real macOS E2E with the exact acceptance task. Use `installerEntered`, `probeInstallError`, and `probeTopLevelError` to determine whether failure is parse/evaluation-level or a caught runtime exception. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7: swallowed probe installer exception instrumentation (LOCAL VALIDATION PENDING)
+
+- Local focused WebView tests passed (35 tests). `flutter analyze` emitted 59 info/warning diagnostics in the supplied output, with no errors shown. The formatter reported the source file needs formatting; the developer must run `dart format lib/services/webview_bridge_service.dart` and repeat the no-change format check.
+- The new runtime diagnostic proves JavaScript evaluation still works after the failed installer, browser APIs are available, there is one top-level iframe, and the root probe global is absent. The exact failure remains unknown because the installer catches and discards exceptions.
+- Added stage labels and bounded error-name capture around the installer’s existing catch; the follow-up diagnostic includes the captured stage/name, without logging page or response content.
+- Source commit: `f1bc733fb0be2e3f22b61c2e42e4174c51c9426b`. This remote source edit has not been locally validated; no GitHub Actions run is to be used as project test evidence.
+- Next: pull the change, format locally, repeat format check, analyze and run focused tests, then repeat Desktop E2E with the exact `PROJECT_E2E_OK` task text. Acceptance is still pending until both expected files are created and read back from the intended workspace.
+
+## 2026-10-11 — Phase 25.7: follow-up diagnostic based on developer-machine output (LOCAL VALIDATION PENDING)
+
+- New developer-machine evidence supersedes the earlier absence of runtime output: the app builds, the basic JavaScript smoke probe passes, the network-probe evaluation throws `PlatformException(FWFEvaluateJavaScriptError)`, and a tiny post-failure evaluation succeeds. This suggests the WebView bridge remains responsive immediately after the failed installer evaluation, but does not identify the precise installer failure.
+- Added a bounded post-failure metadata probe for document readiness, fetch/XHR/TextDecoder/URL availability, top-level iframe count, and whether the probe global exists. It excludes page and response content and does not claim to fix installation.
+- Source commits: `db9258b4377c81ed62f6a37a7fc2c5d5e5f94e61` (diagnostic) and `2d49461d16921aadbe15719b3c879b5a4e7b3622` (whitespace normalization). Validation log commit: `be875b4e1461c7bd1ef145813f2e57240b8d91f7`.
+- Local format/analyze/focused Flutter tests have not been run after this diagnostic; run them on the developer Mac before the next E2E attempt. Do not use GitHub Actions as project test/acceptance evidence.
+- The shown task used `PROJECT_EE_OK`, but the acceptance contract requires exact `PROJECT_E2E_OK`. Correct the task text before the next run.
+- No acceptance evidence exists yet for creating and reading back both expected files. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7: CI failed after bridge diagnostic (LOCAL VALIDATION REQUIRED)
+
+- CI checked code head: `8ee06452621b0e5c5da10bf8cd612901be326947`. The subsequent documentation-only commits record the failure and validation gate; they do not represent code validation.
+- GitHub Actions reports Desktop CI and Backend CI failed for code head `8ee06452621b0e5c5da10bf8cd612901be326947`; jobs completed unusually quickly (about 9 seconds and 2 seconds). Available connector output did not expose job steps or logs (`BlobNotFound`), so the actual failure cause is unknown.
+- Do not infer these checks failed because of the Dart diagnostic change without the missing annotations/logs. Do not rerun blindly or add more code until the failure is understood.
+- Next: obtain actual failed-step output, then run local `dart format`, `flutter analyze`, focused Flutter tests and backend tests; after that, rerun the real macOS Batch25Acceptance scenario.
+- Phase 25.7 remains OPEN / NOT ACCEPTED, PR #295 remains open/draft/unmerged, and Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7: probe-failure follow-up bridge diagnostic (REMOTE EDIT / LOCAL VALIDATION PENDING)
+
+- Static JavaScript syntax parsing passed for the current network-probe installer and response-snapshot scripts after resolving Dart interpolation; this does not establish WebKit runtime success.
+- Added a tiny JavaScript bridge check immediately after a probe-install evaluation failure, with a two-second timeout. Its bounded log distinguishes a still-responsive bridge from a bridge that fails/unresponsive after installation failure.
+- Source commit: `54dfb3dc4b4227ed8a7c714135953e47cd08bff3`; validation log commit: `50191c6cddae9dc1a20f83b0afec24bcebc613f6`.
+- No local formatting, focused Flutter tests, or real macOS Desktop E2E has been run after this edit. Run formatting + the focused test, then the real Batch25Acceptance task and inspect both new and existing probe markers.
+- Acceptance remains pending until the exact files are created and read back from the expected workspace. PR #295 remains open/draft/unmerged; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: bounded probe-install diagnostics
+
+- Latest local validation evidence: Dart formatting completed and the focused semantic extraction suite passed all 35 tests, but the real macOS run still fails. Basic JS smoke passes; separate probe installation throws PlatformException; diagnostics remain at zero records; Flutter disconnects.
+- Added a one-attempt-per-controller guard and bounded native/JS error logging (up to 240 characters, no page/response content) so the next local run can reveal the underlying error. This latest source change has not yet been locally formatted or tested.
+- The latest task text used `PROJECT_EE_OK`; acceptance requires exact `PROJECT_E2E_OK`. PR #295 stays open/draft/unmerged, Phase 25.7 stays OPEN / NOT ACCEPTED, and Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: isolate network probe installation
+
+- Latest local macOS evidence: the basic JS smoke check passes; the response snapshot still fails with a WebView JavaScript evaluation error; probe diagnostics report zero records; backend semantic admission rejects the provider response.
+- The existing Fetch/XHR probe installer was moved into a separate evaluation before the DOM snapshot. This isolates probe setup from snapshot failure but does not prove the snapshot root cause is fixed.
+- Source commit: 46873fdb28efe58bc806d5da31e2d75acf324dde. Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: bounded WebView snapshot traversal
+
+- Latest local log showed repeated `FWFEvaluateJavaScriptError` with `records=0`, before SSE extraction could run. The response snapshot was traversing the entire DOM repeatedly across candidate, marker, text-node, render-semantic, and topology diagnostics.
+- Replaced that work with bounded selector-first candidate extraction (assistant message, conversation turn, and main selectors; up to 12 nodes each; iframe depth 1 and at most 3 frames). Existing bridge payload limits remain; no response file is introduced.
+- This is a targeted workload reduction, not a confirmed root-cause resolution. Local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: compact ChatGPT SSE capture
+
+- Updated the WebView network probe to preserve replayable assistant content/status/end-turn patch lines rather than only the raw stream's last 64 KiB, and to stop after a recognized terminal patch. The WebKit bridge payload remains bounded; no response file is created.
+- Fixed JavaScript-side checks that used Dart-only `isNotEmpty`.
+- Source edit committed remotely. Formatting, focused Flutter tests, and real macOS Desktop E2E are still pending; this is not acceptance evidence.
+- PR #295 remains open/draft/unmerged. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: nested SSE patch-batch extraction fix
+
+- Updated the existing ChatGPT SSE extraction path to replay nested patch arrays in order even when the outer envelope operation is replace; covered both planning/execution response extraction and semantic JSON extraction.
+- Added focused regression coverage for the nested-patch envelope shape. This source-level fix is consistent with the empty bridge response in the latest log, but its causal role is not confirmed until local validation.
+- Dart formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: fail fast after WebKit JavaScript bridge failure
+
+- Updated the ChatGPT SSE observation path to propagate a bounded failure reason when WebKit JavaScript evaluation fails. The observer now stops before attempting further DOM probes against a potentially terminated content process.
+- This is a reliability mitigation based on the latest log, not a confirmed root-cause fix. Local Dart formatting, focused Flutter tests, and real macOS Desktop E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: metadata-only SSE capture trace
+
+- Added metadata-only diagnostics around the captured ChatGPT SSE snapshot for planning and semantic admission. The trace records capture length and 64 KiB boundary status, completion/terminal markers, SSE line and JSON parse counts, final data payload length, line-boundary state, and extracted response length without logging response contents.
+- Added a regression test that verifies the trace does not expose a sentinel response fragment. This is instrumentation only and does not change extraction decisions or write response data to a new file.
+- Remote edit only: local formatting, focused Flutter tests, and real macOS Desktop E2E remain pending. PR #295 stays open/draft/unmerged; Phase 25.7 stays OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: wait for terminal SSE before extraction failure
+
+- Fixed an observer timing flaw: a non-terminal SSE snapshot that cannot yet be parsed no longer immediately fails planning/semantic admission. The observer keeps polling while the stream is incomplete and only returns the extraction failure after the capture is marked complete.
+- Implementation commit: `80b7830687a3c254ea6f1040379498b082120bfc`.
+- Validation-log commit: `9d167c11560dd07b69d57d766e35a6d5dc0f4da6`.
+- No local Flutter tests or real macOS Desktop E2E were run by the remote editor. Local validation remains pending.
+- PR #295 remains open/draft/unmerged; Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — Nested ChatGPT planning patch extraction fix
+
+- The latest real macOS log showed ChatGPT planning SSE events where `v` contained nested patch records but the outer event omitted its operation. The extractor has been updated to process the nested records and preserve their operation/path semantics.
+- Added a focused regression test for complete planning JSON reconstruction from an operation-less outer patch-array event.
+- Added fail-fast handling for a completed, non-empty planning stream that cannot be extracted, avoiding the full observer timeout and reporting `planning_extraction_failed`.
+- Source and test changes are committed remotely; developer-machine Dart formatting, Flutter regression tests, and real macOS Desktop E2E remain **PENDING**. No test PASS or workspace mutation/read-back success is claimed.
+- PR #295 remains open/draft and unmerged. Phase 25.7 remains **OPEN / NOT ACCEPTED** until real Desktop E2E and workspace file read-back evidence are supplied. Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 — WebKit bridge payload failure follow-up
+
+- Latest macOS Desktop log showed repeated `FWFEvaluateJavaScriptError` during ChatGPT semantic/SSE and DOM snapshot reads, then an empty response after observer timeout.
+- Remote branch bounds returned ChatGPT network/SSE payload fields to 64 KiB and page body text to 24 KiB. Flutter regression assertion and Desktop bridge documentation were added.
+- Root-cause attribution is provisional: the local macOS Flutter test and real Desktop E2E must confirm the fix. No success, file creation, or read-back is claimed.
+- PR #295 remains open/draft; Phase 25.7 remains **OPEN / NOT ACCEPTED**. Phase 26 remains blocked until Phase 25 is closed.
+
+## 2026-10-08 — Phase 25.7 — Authoritative Remaining Work Snapshot
+
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 is open/draft and the canonical branch head after documentation synchronization is `d1a786556d71a96b71fd6ac8b38cdf3615bd5d15`. The last implementation fix is `6ad5e0d374fdadaf67145d565e0ec18e8ef5a093`.
+- The current implementation composition includes provider-backed structured Architecture Plan handling, durable Documentation Intent round-trip, canonical Task Output Contract binding through the existing ActionExecutor, and the minimal `_ProjectTaskDispatcher._logger` fix.
+- The pre-fix focused composition run produced **4 failed / 2 passed** because the local checkout exercised the missing `_logger`; the remote branch now contains the fix, but the post-fix suite has not yet been run locally.
+- The required real developer-machine Desktop E2E has not yet been executed. No Phase 25.7 acceptance, completion, or Phase 25 closure is claimed.
+- Remaining work is bounded to post-fix local validation, real Desktop E2E evidence, checkpoint/resume and duplicate-safety evidence where applicable, provider-isolation/domain-independence evidence, and the final acceptance audit.
+- Phase 26 remains undefined until Phase 25 is fully closed.
+
+## 2026-10-08 — Phase 25.7 — Durable Documentation Intent round-trip (partial)
+
+- Added a negative composition regression test proving a prebound Action path that conflicts with the durable Task output contract is blocked before provider content generation; it asserts no provider call, no workspace output, and no Task verification. The test has not been run locally, and is not acceptance evidence.
+
+- `ProjectControlPlaneMaterializer` now persists and restores Documentation Intent using the existing `ProjectManager` control-plane seam.
+- Restore revalidates phase/batch/task ownership and the complete-file Task output contract path; structured architecture-plan selections and architecture rules are preserved too.
+- `GenericProjectExecutionComposition` now optionally routes provider-produced Task content through the durable `TaskOutputContract` and existing `ActionExecutor`, while retaining the existing `ProjectExecutionLoop` as execution authority.
+- A focused integration test asserts that the declared README path receives the content through `ActionExecutor`; the adapter explicitly implements `ProjectTaskExecutor`, checks Task/operation/routing/project identity before producing content, and rejects conflicting prebound action names/paths before provider invocation. The test has not been run locally. Checkpoint/resume acceptance and real Desktop E2E remain open. Phase 25.7 is not accepted or closed.
+
+## 2026-10-08 — Phase 25.7 — Provider-backed structured architecture plan (implementation in progress)
+
+- PR #295, branch `phase25-batch25-7-real-desktop-e2e-acceptance-2026-10-05`.
+- Added optional structured `architecture_plan` normalization in `ProviderProjectPlanningAdapter`, reusing the canonical `ProjectArchitecturePlan` domain types and attaching the validated object to the existing `ProjectPlan`.
+- Identity mismatch and conflicts with caller-supplied architecture plans/rules fail closed.
+- Added focused provider-planning tests. They have not been run locally in this environment; no test PASS is claimed.
+- Structured Documentation Intent, end-to-end durable binding, batch checkpoint/resume acceptance, and real Desktop E2E remain pending. Phase 25.7 is not accepted or closed.
+
+## 2026-10-04 — Provider Management — Grok deterministic text-generation probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) now has developer-machine acceptance evidence for the deterministic Grok `text-generation` probe.
+- After relaunch, the Grok Capability Profile exposed **Run text-generation probe**.
+- The probe submitted successfully, the runtime returned the exact required token **`CAPABILITY_PROBE_OK`**, execution completed, and backend `/send` returned **HTTP 200**.
+- This verifies Grok **text-generation** only; other bundled catalog capabilities remain declaration-only until independently runtime-verified.
+- The preceding stale/empty bundled Web catalog marker recovery was implemented in `d5e02c2572c934fdcb7ae465acdadde22e100ed9` and was confirmed working locally.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Real Gemini Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) current implementation head: `f99b92053ad76a176aec3a62e23ca7ab2707ec97`.
+- Developer-machine regression: `flutter test test/webviews/ai_webview_manager_test.dart` — **6/6 PASS**.
+- Real Gemini WebView loaded successfully at `https://gemini.google.com/` and finished at `https://gemini.google.com/app`.
+- Real `Say hello` request: send succeeded, response stability reached **3/3**, Gemini response was extracted, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: probe request send succeeded, response stability reached **3/3**, Gemini response was observed, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The probe run did not produce the literal `CAPABILITY_PROBE_OK` token in the extracted response shown in the developer log, so this evidence establishes the real Gemini text-generation request/response path but does **not** claim deterministic probe-token verification for Gemini.
+- This evidence is runtime evidence for Gemini **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- The launch log included `Failed to foreground app; open returned 1`, but the WebView loaded and both requests completed successfully; it is not treated as a provider execution failure.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Real Claude Web E2E + text-generation Probe — LOCALLY VALIDATED
+
+- PR #292 (`phase26-provider-catalog-recovery`) branch head at the time of this validation was `ac354093459c09005cdfcb1a9d72db695bc83b7f` before this documentation-only validation record.
+- Developer-machine Claude WebView loaded successfully from `https://claude.ai/` to `https://claude.ai/new`.
+- Real `say hello` request: SEND success, response stability **3/3**, Claude response extracted, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- Real `text-generation` capability probe: response contained **`CAPABILITY_PROBE_OK`**, response stability **3/3**, execution completion event sent, backend `POST /send` returned **HTTP 200**.
+- This is real external-provider runtime evidence for Claude **text-generation** only; other catalog capabilities remain declaration-only until capability-specific probes are implemented/exercised.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog v2 Reconciliation + Real ChatGPT Probe — LOCALLY VALIDATED
+
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated for the bounded catalog-reconciliation/probe slice at implementation head `38586507907a938d3f3aaee7c9c01f861e450473`.
+
+- Existing Web providers with explicit `catalog_provider_id` and `catalog_schema_version < 2` are reconciled to the current bundled catalog v2 declarations.
+- Reconciliation updates persisted provider capabilities and bundled capability-profile metadata only; it does not create runtime verification evidence.
+- Developer-machine focused Desktop regression: **1/1 PASS** for the previously failing bundled-catalog provider-creation test.
+- Developer-machine focused Desktop capability/catalog/provider/WebView suite: **28/28 PASS**.
+- `git diff --check`: **PASS**.
+- Real ChatGPT developer-machine probe: `flutter run -d macos`; ChatGPT WebView loaded, deterministic text-generation probe was sent, extracted response contained `CAPABILITY_PROBE_OK`, response stability reached **3/3**, execution completion event was sent, and backend `POST /send` returned **HTTP 200**.
+- The real runtime evidence verifies `text-generation`; other catalog capabilities remain declaration-only until capability-specific runtime probes exist.
+- Developer confirmed the restarted existing ChatGPT Capability Profile now exposes the bundled catalog v2 capabilities.
+- Validation history: `docs/history/VALIDATION_LOG.md`.
+- No broad provider operational/readiness claim is made. This provider-management slice does not close Phase 25 or define/close Phase 26.
+
+## 2026-10-03 — Capability Probe Framework — LOCALLY VALIDATED
+
+- PR #292 validated at implementation/test head `8d2a6e16e90ea558998ac65d3b8d25a6bf5eca0f`.
+- Backend focused provider/capability suite: **37/37 PASS in 0.12s**.
+- Desktop focused capability/catalog/provider/WebView suite: **26/26 PASS; 00:01 +26: All tests passed!**.
+- `git diff --check`: **PASS** on both backend and Desktop validation runs.
+- The validated slice covers the runtime `text-generation` probe boundary, capability-profile API/service behavior, ProviderBridge evidence recording, bundled Web catalog/provider-definition regressions, and Desktop probe/profile UI behavior.
+- The focused tests do **not** constitute real external-provider probe evidence; a developer-machine real ChatGPT probe remains the next acceptance step.
+- No broad provider operational/readiness claim is made, and this provider-management slice does not define or close Phase 25/26.
+
+## 2026-10-03 — Capability Probe Framework — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Added a real runtime probe path for `text-generation` through `ProviderBridge.probe_capability()`.
+- Added `POST /api/v1/provider-definitions/{provider_id}/capability-profile/probe` with explicit `capability` and `request_id`.
+- Successful probes append `EvidenceSource.PROBE`; the normal execution path separately records the exercised `TASK_OUTCOME`.
+- Unsupported capabilities return a controlled "No runtime probe is defined" result and cannot be marked verified.
+- Desktop Capability Profile now exposes **Run text-generation probe**, calls the backend probe endpoint, refreshes the profile, and reports verification success.
+- Desktop probe service/test coverage added.
+- This is the extensible probe boundary for future `vision`, `file-analysis`, `web-browsing`, `image-generation`, voice, and other modality/tool probes. Those capabilities are **not** marked verified by the generic text probe.
+- **Local Flutter/Python validation has not been executed in this environment**; no new PASS/closure claim is made.
+
+## 2026-10-03 — Provider Capability Taxonomy / Catalog Expansion — IMPLEMENTED, LOCAL VALIDATION PENDING
+
+- Bundled Web catalog schema advanced to **v2** and now carries provider-specific service-level capability declarations instead of a single `text-generation` capability.
+- Added canonical capability taxonomy: `text-generation`, `reasoning`, `vision`, `image-input`, `file-input`, `file-analysis`, `web-browsing`, `deep-research`, `image-generation`, `video-generation`, `code-generation`, `code-execution`, `structured-output`, `voice-input`, `voice-output`, `multimodal-input`.
+- Capability Profile UI now labels capabilities as **declared**, **verified**, **declared + verified**, or **manual** from the persisted evidence sources.
+- ProviderBridge task-outcome evidence is explicitly constrained to the capability actually exercised by the current text-prompt bridge (`text-generation`); broad catalog declarations are not promoted to runtime evidence.
+- ChatGPT's current bundled declaration includes its documented service-level multimodal/tool capabilities; this does not claim that the current generic Desktop WebView bridge can exercise every mode.
+- Structural catalog validation through the repository connector passes: 16 providers, schema/profile version 2, unique capability lists, and exact top-level/profile capability parity.
+- **Local Flutter/Python validation has not yet been executed in this environment**; no new PASS/closure claim is made.
+
+## 2026-10-03 — Provider Management / Capability Evidence Runtime Validation
+
+- Current PR head: `99985aad21614dd7b6ee4ae9e63ce04f9a0199d6`.
+- Current implementation/test head: `83b141dcdd110e2c5cb07c7363670a428c27329b`; the later PR-head commit is documentation-only.
+- Developer-machine focused backend provider/capability suite: **35/35 PASS** in `0.13s`.
+- `git diff --check`: **PASS**.
+- Scope now includes persisted capability-profile state, manual capability override/automatic-update controls, and task-outcome capability evidence recording in `ProviderBridge`.
+- Runtime evidence recording is fail-open and does not establish broad provider operational/readiness status.
+- Existing real ChatGPT WebView E2E evidence remains separately recorded; this update does not claim new manual E2E evidence.
+- Phase 25 remains open and Phase 26 is not defined/closed by this provider-management slice.
+
+## 2026-10-03 — Provider Management / ChatGPT Capability Validation Update
+
+- Current branch validation head: `a9e7b40107f877364060b1f574ac7bf61054bfdc` (documentation sync after test commit `37f8afbeb2a7f57c17a90831d3bae31c7a2a4f95`).
+- Developer-machine focused backend provider suite: **14/14 PASS** in `0.04s`.
+- `git diff --check`: **PASS**.
+- The ChatGPT capability/profile registry test now uses `ProviderAdapterRegistry.get()` because the adapter is intentionally non-ready; `require()` remains readiness-enforcing and production code was unchanged.
+- Existing real ChatGPT WebView E2E evidence remains recorded: WebView load, `say hello` send, stable response `Hello! 👋`, execution completion, and `POST /send` HTTP 200.
+- Acceptance remains bounded: no automatic runtime capability-evidence recording claim, no broad provider operational/readiness claim, and no Phase 25/26 closure claim.
+
+## 2026-10-03 — Provider Management — Bundled Web Catalog Recovery — Locally Validated
+
+PR #292 (`phase26-provider-catalog-recovery`) is locally validated at current implementation/test head `bcd409229f11a35bbacedf263a7a5169e1614f96`.
+
+- Backend provider adapter regression: **12/12 PASS**.
+- Desktop full suite: **187/187 PASS** via `cd desktop && flutter test`.
+- `git diff --check`: **PASS**.
+- Follow-up corrections removed the mandatory Web-provider login gate and stale authentication arguments from Desktop WebView/runtime call sites.
+- Manual WebSocket client moved to `backend/scripts/ws_client.py` to keep it outside pytest collection.
+- Validation record: `docs/history/PROVIDER_MANAGEMENT_WEB_CATALOG_RECOVERY_VALIDATION_2026-10-03.md`.
+- Full repository `pytest` observation: **1474 passed, 4 skipped, 5 failed**; the five failures are outside the provider-catalog branch diff and are not treated as provider-catalog acceptance failures.
+- No provider operational/readiness claim is made.
+- This provider-management slice does not define or close Phase 26; the canonical Phase 25 roadmap still requires Phase 25 closure before Phase 26 is defined.
+
+## 2026-10-03 — Phase 25 Batch A — Provider Adapter Foundation — CLOSED LOCALLY VALIDATED
+
+Batch A is **CLOSED — LOCALLY VALIDATED** on the developer machine.
+
+- Implementation commit: `ccc454325122fe592bcfa81ce9f64f5122d45916`.
+- Scope: established the generic `ProviderRuntimeAdapter` contract and `ProviderAdapterRegistry` binding boundary, aligned the base provider lifecycle with the adapter contract, and added focused fail-closed regression coverage.
+- Local validation:
+  - `python -m unittest tests.test_provider_adapter_foundation -v`: **PASS — 6/6**.
+  - `python -m compileall agent tests`: **PASS**.
+  - `git diff --check`: **PASS**.
+  - `git diff main...HEAD --check`: **PASS**.
+  - `git status --short`: **clean**.
+- No GitHub Actions/CI result is used as acceptance evidence.
+- No provider is declared operational by this foundation batch; operational status still requires a dedicated provider adapter, matching capability profile, and real operational evidence.
+- PR: #290. Dedicated ChatGPT implementation is the next bounded provider batch.
+
+## 2026-09-29 — Phase 25.6 Closed — Batch 25.7 Ready
+
+Batch 25.7 is **CLOSED — LOCALLY VALIDATED**. The domain-specific Flutter/Android Studio/counter recognizer is no longer a production generic Project admission dependency. Validation: 54 tests passed; compileall PASS; diff checks PASS; clean tree. Batch 25.7 — Real Desktop E2E Acceptance — is now the next implementation batch.
+
+## 2026-09-29 — Phase 25.6 Implementation Started
+
+Batch 25.6 is **CLOSED — LOCALLY VALIDATED** under Issue #275.
+
+- Audit found the remaining domain-specific admission dependency in the synchronous `ApplicationIntentIntegrationBoundary.evaluate()` path.
+- The default `DeterministicProjectWorkflowIntent` Flutter/Android Studio/counter recognizer is no longer consulted by production admission.
+- Unprefixed natural-language Project admission remains on the canonical async semantic/provider-backed path.
+- Explicit `project:` / `mission:` compatibility remains supported.
+- Focused tests prove unrelated-domain admission, Flutter/counter content through generic semantics, legacy recognizer isolation and explicit-prefix compatibility.
+- Local validation is complete: 54 focused/regression tests passed; compileall, diff checks and clean-tree validation passed.
+
+## 2026-09-29 — Phase 25.5 Closed — Batch 25.6 Ready
+
+Batch 25.5 is **CLOSED — LOCALLY VALIDATED** under Issue #273 / PR #274.
+
+- Developer-machine validation: **91/91 tests PASS** across focused execution composition plus Project execution, restart/resume, materialization and routing regressions.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean.
+- `GenericProjectExecutionComposition` now connects the durable generic Project plan to the existing `ProjectExecutionLoop` without introducing duplicate execution/scheduling/verification/recovery/mutation authority.
+- Validation evidence: `docs/history/PHASE25_BATCH25_5_VALIDATION_2026-09-29.md`.
+- Batch 25.6 is now the next bounded slice: remove/isolate remaining domain-specific production admission dependencies without removing generic capability.
+
+## 2026-09-29 — Phase 25.5 Implementation Started
+
+Batch 25.5 is now **IMPLEMENTED — LOCAL VALIDATION PENDING** under Issue #273 / PR #274.
+
+- Added `GenericProjectExecutionComposition` as a thin durable Project → existing `ProjectExecutionLoop` composition seam.
+- The seam loads the already-materialized plan through `ProjectControlPlaneMaterializer`, validates exact Project/Workspace/Plan identity and explicit `ProjectExecutableOperationBinding`, then delegates directly to the existing loop.
+- Added focused acceptance coverage for successful execution, terminal re-entry protection, identity fail-closed behavior and missing durable Project behavior.
+- No second scheduler, ProjectExecutionLoop, Task executor/verifier, recovery engine or Workspace mutation authority was introduced.
+- Local validation is pending and has not been claimed.
+
+## 2026-09-29 — Phase 25.4 Closed — Batch 25.5 Ready
+
+Batch 25.4 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
+
+- PR #269 implements the generic Project-plan-to-routing composition seam and is merged to `main` at `b9ea264112a356e2d2c34ed0ff26e9422e258f4c`.
+- Validated implementation/test head: `e235b8e539ed62b5e532393d8f268f597989ed8f`.
+- Focused + relevant routing/provider/Project execution validation: **91/91 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean on the developer machine.
+- Validation record: `docs/history/PHASE25_BATCH25_4_VALIDATION_2026-09-29.md`.
+- Canonical routing path remains `ValidatedProviderProjectPlan → GenericProjectTaskRoutingBoundary → Existing ProjectTaskCapabilityRoutingBoundary → Existing ProviderRoutingCoordinator / TaskRouter`.
+- No second routing authority, scheduler, executor, ProjectExecutionLoop, ActionExecutor path or Workspace mutation authority was introduced.
+- Documentation closure merged in PR #271 at `f69d04db6f0d7f4019db9b8c8cf5c222373667bd`.
+- Issue #269 is closed as completed.
+- Batch 25.5 — Generic Project Execution Composition — is now the next bounded Phase 25 slice.
+
+## 2026-09-29 — Phase 25.3 Closed — Batch 25.4 Ready
+
+Batch 25.3 is now **CLOSED — LOCALLY VALIDATED** after developer-machine acceptance.
+
+- PR #268 merged to `main` at `85167d3c4d75349aab1bae76fa51d70fd5d25c45`.
+- Issue #266 is closed as completed.
+- Focused Batch 25.3 validation: **5/5 PASS**.
+- Project lifecycle/preparation/restart-resume regressions: **36/36 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Working tree: clean.
+- Validation record: `docs/history/PHASE25_BATCH25_3_VALIDATION_2026-09-29.md`.
+- Batch 25.4 is now **DEFINED — READY TO START** under Issue #269.
+- Batch 25.4 boundary: Validated TaskGraph → Existing Task Routing → Provider Assignment.
+- Phase 25 remains OPEN until Batches 25.4–25.7 are closed with local evidence and the required real unprefixed Desktop PROJECT E2E is recorded.
+
+## 2026-09-29 — Phase 25.2 Reconciled — Batch 25.3 Ready
+
+Batch 25.2 is now **CLOSED — LOCALLY VALIDATED** through 25.2A + 25.2B.
+
+- PR #264 (25.2A) is merged to main and contains the provider-planning boundary.
+- PR #265 (25.2B) is merged to main and composes the provider-backed planner into generic PROJECT production admission.
+- 25.2A must not be treated as a separate pending merge or implementation branch for Phase 25 progression.
+- Batch 25.3 is now **DEFINED — READY TO START** under Issue #266.
+- Definition: docs/history/PHASE25_BATCH25_3_MATERIALIZATION_DEFINITION_2026-09-29.md
+- Boundary: Validated Project Plan → Existing Project Control Plane → Durable Project State.
+- Batch 25.3 must reuse existing durable Project/control-plane and execution-state authorities and must not introduce new execution, routing, verification, recovery or Workspace mutation authority.
+- Phase 25 remains OPEN until Batches 25.3–25.7 are closed with local evidence and the required real unprefixed Desktop PROJECT E2E is recorded.
+
+# Canonical Current State — 2026-09-29
+
+## Phase 25 — Generic Autonomous Project Orchestration
+
+**Current milestone: Batch 25.6 — Removal of Domain-specific Production Admission Dependencies — READY TO START.**
+
+- Main merge commit containing Batch 25.8: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
+- PR #258: merged on 2026-09-29.
+- Batch 25.8 implementation head before merge: `e51eda88b217c20438d44fe9b973529ffcff54c7`.
+- Local validation: **53/53 backend + 11/11 Desktop PASS (64/64 targeted tests total)**.
+- Repository integrity: compileall PASS; `git diff --check` PASS; `git diff main...HEAD --check` PASS; working tree clean.
+- Batch 25.8 is CLOSED and is a read-only Desktop presentation/observability slice. It does not add execution, verification, revision, workspace mutation, scheduler, or provider-routing authority.
+- Phase 25 remains OPEN because Batches 25.5–25.7 are not yet closed and the required real unprefixed Desktop PROJECT E2E evidence is not recorded in the canonical Phase 25 history.
+- Canonical presentation model: `Mission → Project → Plan → TaskGraph → Task Execution → Verification → Result`.
+- Historical sections below remain historical records and are superseded by this canonical current-state section.
+- Audit: `docs/history/PHASE25_FINAL_ACCEPTANCE_AUDIT_2026-09-29.md`.
+
+## 2026-09-28 — Phase 25 Batch 25.8 Defined — Desktop Project-Orchestration UX & Lifecycle Observability
+
+A fresh repository/code/UX audit after Phase 24.5 and the Phase 25 definition identified a bounded presentation gap: the backend now has generic Project intent/planning/materialization/routing/execution concepts, while the Desktop remains primarily task-oriented.
+
+Batch 25.8 is now **DEFINED — READY TO IMPLEMENT**.
+
+- Issue: #257
+- Branch: `phase25-batch25-8-desktop-project-orchestration-ux`
+- Definition: `docs/history/PHASE25_BATCH25_8_DEFINITION_2026-09-28.md`
+- Presentation contract: `docs/desktop/PHASE25_BATCH25_8_PROJECT_ORCHESTRATION_UX_CONTRACT.md`
+- ADR: ADR-044 in `docs/03_ARCHITECTURE_DECISIONS.md`
+- Scope: Mission → Project → Plan/TaskGraph → Execution → Verification/Result presentation, provider/session observability, project-aware activity, adaptive/accessibility states and read-only presentation adapters.
+- Boundary: Stable backend/API contracts → read-only presentation projection → Desktop screen models → design system → user interaction.
+- No new ProjectExecutionLoop, scheduler, executor, verifier, recovery engine, Workspace mutation authority or provider authority.
+- Local implementation validation has **not** yet been performed or claimed.
+
+Phase 25 now contains Batches 25.1–25.8. Batch 25.8 is presentation-only and does not imply Phase 25 closure.
+
+---
+
+\n## 2026-09-28 — Phase 25 Defined — Generic Autonomous Project Orchestration & Provider-Backed Project Intake\n\nPhase 25 is now **DEFINED — READY TO START**. It addresses the remaining generic product/orchestration gap above the completed durable/revisable Project execution foundation.\n\nCanonical documents:\n- Roadmap: `docs/roadmap/PHASE25_GENERIC_AUTONOMOUS_PROJECT_ORCHESTRATION.md`\n- Architecture: `docs/backend/GENERIC_PROJECT_ORCHESTRATION_ARCHITECTURE.md`\n- Protocol: `docs/protocols/GENERIC_PROJECT_INTENT_AND_PLANNING_CONTRACT.md`\n- Definition: `docs/history/PHASE25_DEFINITION_2026-09-28.md`\n- Acceptance checklist: `docs/history/PHASE25_ACCEPTANCE_CHECKLIST_2026-09-28.md`\n\nPhase 25 Batches:\n25.1 Generic Intent Resolution → 25.2 Provider-backed Project Planning → 25.3 Durable Project Materialization → 25.4 Capability/Modality Routing → 25.5 Generic Project Execution Composition → 25.6 Removal of Domain-specific Admission Dependencies → 25.7 Real Desktop E2E Acceptance.\n\nArchitectural invariant: Provider remains reasoning/planning-only; ProjectExecutionLoop remains the sole Project execution authority; ActionProtocol → ActionValidator → ActionExecutor remains the sole Workspace mutation boundary; existing Verification/Recovery/Revision authorities remain unchanged.\n\nPhase 25 is not yet implementation-closed and no local validation result is claimed by this definition-only change.\n## 2026-09-28 — Canonical Current State — Phase 24.5 Final Acceptance
+
+Phase 24 — **Project Revision Control Plane** remains active at the phase level, while **Phase 24.5 — Revision Verification, History & Arbitrary Editing Acceptance — is CLOSED**.
+
+Final acceptance was completed through the existing execution/mutation/reconciliation/verification authorities.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Final lifecycle acceptance: **40/40 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Final acceptance history: `docs/history/PHASE24_5_FINAL_END_TO_END_LIFECYCLE_ACCEPTANCE_2026-09-28.md`.
+- Final acceptance proves User Change → Resolve → Impact → Preview → Conflict → Transaction → Commit + History → Durable Activation → Workspace Mutation → TaskGraph Reconciliation → ProjectExecutionLoop → Verification → Revision-aware Verification.
+- All nine canonical arbitrary-editing target kinds are covered by the dedicated planning acceptance suite.
+- Persistent history, durable activation, operation outcome recovery and filesystem reconciliation are covered by dedicated acceptance suites.
+- No second execution, workspace mutation, reconciliation or verification authority was introduced.
+
+**Phase 24.5 is CLOSED.**
+
+## 2026-09-28 — Previous Milestone — Phase 24.5.3.7
+
+Batch 24.5.3.7 was the final pre-acceptance integration milestone and is closed. The subsequent final lifecycle acceptance is recorded above in the canonical current-state section.
+
+
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.5
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `0518c67a7b311bf0fe632899f085b516bfd53282`
+- Local validation: **115/115 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Integrated committed-revision activation with the existing durable execution-state persistence path.
+- Exact project/workspace/plan/model/version/revision/lineage and operation binding are enforced.
+- Exact activation retry is idempotent; conflicting pending activation and stale current-version activation fail closed.
+- Pending activation recovery is covered across a fresh execution-state store instance.
+- The existing `ProjectExecutionLoop` consumes the durable activation and remains the sole execution authority.
+- No parallel scheduler, task executor, verification executor or workspace mutation authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_5_DURABLE_REVISION_ACTIVATION_EXECUTION_PERSISTENCE_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.6 — Revision Workspace Mutation / Reconciliation Integration.**
+
+---
+
+## 2026-09-28 — Canonical Current State — Phase 24.5.3.4
+
+Phase 24 — **Project Revision Control Plane** remains active.
+
+Current milestone: **Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract — CLOSED** after developer-machine validation.
+
+- Branch: `phase24-batch24-5-revision-verification-history-arbitrary-editing`
+- Validated implementation/test head: `6f0af6455a38171822eba878b2b75f95063a3051`
+- Local validation: **98/98 PASS; compileall PASS; git diff --check PASS; git diff main...HEAD --check PASS**
+- Batch 24.5.3.4 added a side-effect-free orchestration boundary from COMMITTED revision state into the existing paused execution state.
+- Exact project/workspace/plan/model/version/revision/lineage identity is enforced, including committed-parent-version continuity.
+- Existing `ProjectExecutionLoop` remains the execution authority; no parallel scheduler, executor, workspace mutation or verification authority was introduced.
+- Unrelated pre-existing working-tree changes remain untouched.
+- History: `docs/history/PHASE24_BATCH24_5_3_4_COMMITTED_REVISION_EXECUTION_ORCHESTRATION_DEFINITION_2026-09-28.md`
+
+**Next bounded slice: Batch 24.5.3.5 — Durable Revision Activation Integration with Existing Execution Persistence / ProjectExecutionLoop.**
+
+---
+
+## 2026-09-28 — Batch 24.5.3.3 Closed — Durable Revision Commit + Persistent Audit History
+
+Batch 24.5.3.3 is **CLOSED** after final developer-machine validation and documentation synchronization.
+
+Implemented:
+- durable VERIFIED → COMMITTED revision commit;
+- persistent append-only revision history;
+- exact revision/change-request/project/workspace/version lineage binding;
+- idempotent exact duplicate history retry and fail-closed conflicting duplicate handling;
+- immutable version snapshot preservation and active-pointer ordering;
+- stale current-version rejection;
+- no workspace/filesystem mutation authority introduced.
+
+Validation evidence:
+- **91/91 tests PASS**;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Validated implementation head: `ed0357bb03cddf3928ed8346397db9a904845d4f`.
+
+**Status: Phase 24 ACTIVE — Batch 24.5 ACTIVE; Batches 24.5.1, 24.5.2, 24.5.3.1, 24.5.3.2 and 24.5.3.3 CLOSED. Next: Batch 24.5.3.4 — Committed Revision → Execution Orchestration Contract.**
+
+---
+
+## 2026-09-28 — Batch 24.4 Closed — Transactional Revision & In-Execution Revision
+
+Batch 24.4 — Transactional Revision & In-Execution Revision is **CLOSED** after final developer-machine validation and architecture audit.
+
+Implemented and integrated:
+- durable STAGED → APPLIED → VERIFIED → COMMITTED revision transaction;
+- old active project state remains authoritative until commit;
+- idempotent commit with partial-commit recovery;
+- durable pending revised-execution activation and restart recovery;
+- durable PAUSED lifecycle checkpoint requirement for in-execution revision;
+- exact project version/revision binding and execution-lineage preservation across resume;
+- integration with existing TaskGraph reconciliation and ProjectExecutionLoop/replan authority;
+- selective task invalidation/replan composition without parallel execution authority;
+- atomic state replacement directory fsync hardening.
+
+Final validation:
+- **91/91 PASS**;
+- compileall PASS;
+- git diff checks PASS;
+- unrelated local working-tree changes preserved untouched.
+
+Crash-recovery acceptance:
+- activation interruption leaves a recoverable pending revision;
+- partial commit retry completes the active pointer idempotently;
+- revised execution resumes only against the exact committed project version/revision.
+
+**Status: Phase 24 ACTIVE — Batch 24.4 CLOSED. Next: Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance.**
+
+---
+
+## 2026-09-27 — Phase 24.2 Closed — Project Dependency Graph & Impact Planning
+
+Batch 24.2 is **CLOSED** after developer-machine validation and documentation synchronization.
+
+Implemented:
+- independent ProjectDependencyGraph across canonical PROJECT/MISSION/ARCHITECTURE/PHASE/BATCH/TASK/ARTIFACT/FILE/VERIFICATION levels;
+- deterministic semantic traversal and project/workspace/version boundary validation;
+- bounded graph size and duplicate relationship protection;
+- deterministic Impact Analysis and LOCAL/DOWNSTREAM/PROJECT scope;
+- immutable RevisionPlan with exact Impact Analysis consistency;
+- immutable pre-apply RevisionPreview;
+- explicit preservation consequences for unaffected targets.
+
+Validation:
+- **60/60 PASS**;
+- compileall PASS;
+- git diff checks PASS;
+- unrelated pre-existing local working-tree changes preserved untouched.
+
+Validated head: `cc31d39070c12d0d8582fcb893d818ccd2bbf55d`.
+
+History: `docs/history/PHASE24_BATCH24_2_PROJECT_DEPENDENCY_GRAPH_IMPACT_PLANNING_2026-09-27.md`.
+
+**Next: Batch 24.3 — Versioning, Ownership & Conflict Control.**
+
+---
+
+## 2026-09-28 — Phase 24 Defined — Project Revision Control Plane
+
+Phase 24 is now the canonical next implementation phase for the remaining project-level revision capabilities from the original 40-item Phase 23 contract.
+
+Phase 23 is not being reopened. Existing Phase 23.1–23.7 capabilities remain authoritative, including durable preparation, resumable execution, durable task-level replan/revised execution, restart/resume identity invariants and crash-safe side-effect reconciliation.
+
+The remaining bounded gap is the **Project Revision Control Plane**:
+- ProjectChangeRequest and canonical target resolution;
+- independent ProjectDependencyGraph;
+- deterministic Impact Analysis / Revision Scope / Revision Plan / Revision Preview;
+- Versioned Project State;
+- user-owned Artifact Protection;
+- Conflict Detection / Resolution;
+- Transactional Revision;
+- Revision During Execution;
+- Selective Regeneration;
+- Revision History / Audit Trail;
+- Arbitrary-point Project Editing.
+
+Existing selective task invalidation, replanning and revision-aware verification are reused and integrated rather than reimplemented as parallel authorities.
+
+Canonical documents:
+- Contract: docs/backend/PROJECT_REVISION_CONTROL_PLANE_CONTRACT.md
+- Roadmap: docs/roadmap/PHASE24_PROJECT_REVISION_CONTROL_PLANE.md
+- Definition: docs/history/PHASE24_PROJECT_REVISION_CONTROL_PLANE_DEFINITION_2026-09-28.md
+- ADR: ADR-036 in docs/03_ARCHITECTURE_DECISIONS.md
+
+Phase 24 batches:
+1. Batch 24.1 — Change Request & Target Resolution
+2. Batch 24.2 — Project Dependency Graph & Impact Planning
+3. Batch 24.3 — Versioning, Ownership & Conflict Control
+4. Batch 24.4 — Transactional Revision & In-Execution Revision
+5. Batch 24.5 — Revision Verification, History & Arbitrary Editing Acceptance
+
+A separate provider-routing architectural gap identified after Batch 228 remains outside Phase 24 and must not be mixed into these batches.
+
+**Status: Phase 24 ACTIVE — Batch 24.1 CLOSED after local acceptance. Next: Batch 24.2 — Project Dependency Graph & Impact Planning.**
+
+---
+
+## 2026-09-28 — Batch 228 Closed — Post-Acceptance Repository / Architecture Audit
+
+Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.
+
+Developer-machine MPA-05 acceptance passed through the real Desktop → provider/NLU → backend → canonical Action path:
+- request ID: `2ccf171a-a11b-4945-86bb-01f510396679`;
+- task terminal state: `completed`;
+- canonical action: `create_file`;
+- workspace: `/Users/milad/Documents/Develop/test`;
+- artifact: `acceptance_probe.txt`;
+- exact content verified: `MYAGENT_ACCEPTANCE_OK`.
+
+A fresh post-closure inspection of the canonical project context, system architecture, roadmap/current-phase records, Batch 228 contract and the Phase 23.7 crash-recovery contracts confirms:
+- the canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`;
+- `ProjectExecutionLoop` remains the sole project orchestration authority;
+- Batch 228 adds no execution/planner/scheduler/recovery authority;
+- Phase 23.7 remains closed after Batch 23.7.7;
+- no subsequent Phase is defined by the current roadmap/context;
+- the next architectural Phase must not be invented until another bounded gap is established by fresh repository/code/contract evidence.
+
+**Status: Batch 228 CLOSED. Phase 23.7 CLOSED. Next Phase: NOT DEFINED — bounded target selection requires a subsequent evidence-based audit.**
+
+---
+
+## 2026-09-27 — Batch 23.7.7 Closed — Command Filesystem-Effect Reconciliation
+
+Batch 23.7.7 is implemented, locally validated and documentation-closed.
+
+- Scope: `command: touch` and `command: mkdir` only.
+- Durable absent-target preconditions are captured before execution.
+- Authoritative filesystem evidence is observed through the existing `FileSystemManager`.
+- `EFFECT_PRESENT` prevents duplicate execution; `EFFECT_ABSENT` follows existing bounded recovery policy; `EFFECT_UNKNOWN` remains fail-closed.
+- Process actions and unsupported commands remain fail-closed.
+- Validation: **42/42 PASS**; literal production command crash/recreation acceptance PASS; compileall PASS; diff checks PASS; clean working tree.
+- Contract: `docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+- Definition: `docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md`.
+- ADR: **ADR-040**.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 complete after closure of the post-audit bounded gap.**
+
+---
+
+## 2026-09-27 — Batch 23.7.7 Audit Narrowed
+
+The implementation audit narrowed the previously defined process/command gap.
+
+- ProcessAction (flutter/dart via ProcessManager): no authoritative durable historical postcondition exists after crash; generic process reconciliation remains EFFECT_UNKNOWN and fail-closed.
+- CommandAction: the allow-list includes filesystem-mutating touch and mkdir. These are the only currently identified command effects whose postcondition can be authoritatively observed through FileSystemManager, provided an absent target precondition is durably captured before execution.
+
+Therefore Batch 23.7.7 is narrowed to:
+Command Filesystem-Effect Reconciliation & Production Crash Acceptance
+
+Issue: #244
+Definition: docs/history/PHASE23_BATCH23_7_7_PROCESS_COMMAND_RECONCILIATION_DEFINITION_2026-09-27.md
+Contract: docs/backend/PROCESS_COMMAND_SIDE_EFFECT_RECONCILIATION_CONTRACT.md
+
+All process actions and all command actions other than touch/mkdir remain fail-closed after crash unless a separate authoritative postcondition contract is later established.
+
+Status: DEFINED — implementation pending.
+
+## 2026-09-27 — Phase 23.7 Closure Audit — CLOSED
+
+Fresh repository/code/contract audit completed after Batch 23.7.6 closure.
+
+All six Phase 23.7 bounded batches are complete:
+- 23.7.1 Durable Operation Intent & Identity — CLOSED
+- 23.7.2 Action Side-Effect Classification — CLOSED
+- 23.7.3 Durable Outcome & Crash Recovery Boundary — CLOSED
+- 23.7.4 Filesystem / Process Side-Effect Reconciliation — CLOSED
+- 23.7.5 Canonical ExecutionLoop Crash Recovery — CLOSED
+- 23.7.6 Production Crash Acceptance — CLOSED
+
+The Phase 23.7 scope defined in issue/PR #239 is therefore fully implemented and accepted. No open Phase 23.7 batch issue remains.
+
+Final production acceptance evidence:
+- literal spawned-process crash/recreation: **1/1 PASS**;
+- focused + relevant regression: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- developer-machine working tree: **clean**.
+
+Architectural boundary achieved:
+`real production application → durable IN_PROGRESS → real side effect → process crash → fresh process/application recreation → durable unresolved operation → authoritative side-effect reconciliation → canonical ProjectExecutionLoop → verification/terminal handling`.
+
+Safety contract remains:
+- `EFFECT_PRESENT` prevents duplicate execution;
+- `EFFECT_ABSENT` follows existing bounded recovery policy;
+- `EFFECT_UNKNOWN` fails closed;
+- operation identity/attempt survive process recreation;
+- reconciliation is evidence-only;
+- no arbitrary exactly-once guarantee is claimed;
+- no parallel recovery/executor/scheduler/verifier authority is introduced.
+
+ADR-039 records the final production crash acceptance boundary.
+
+**Status: CLOSED — Phase 23.7 complete.**
+
+Next phase must begin only after a fresh repository/architecture audit establishes its bounded target.
+
+---
+
+## 2026-09-27 — Canonical Project State Updated — Batch 23.7.6 Closed
+
+Phase 23.7.6 — Production Crash Acceptance is **CLOSED** on the current branch after local developer-machine acceptance.
+
+- literal spawned-process crash/recreation acceptance: **1/1 PASS**;
+- focused + relevant regression suite: **42/42 PASS**;
+- `python -m compileall agent tests`: **PASS**;
+- `git diff --check`: **PASS**;
+- `git diff main...HEAD --check`: **PASS**;
+- `git status --short`: **clean**.
+- Closure evidence: real production filesystem mutation, durable `IN_PROGRESS`, literal process termination, fresh application recreation, unresolved-operation discovery, authoritative filesystem reconciliation and canonical `ProjectExecutionLoop` completion without duplicate execution.
+- Architecture decision: **ADR-039** records the production crash acceptance boundary.
+
+Current Phase: **Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery** remains active for a fresh repository/code/contract audit before the next bounded slice.
+
+Batch 23.7.6 documents:
+- `docs/backend/PRODUCTION_CRASH_ACCEPTANCE_CONTRACT.md`
+- `docs/history/PHASE23_BATCH23_7_6_PRODUCTION_CRASH_ACCEPTANCE_DEFINITION_2026-09-27.md`
+- `docs/history/PHASE23_BATCH23_7_6_IMPLEMENTATION_DESIGN_2026-09-27.md`
+- `docs/history/VALIDATION_LOG.md`
+
+---
+
+## 2026-09-27 — Phase 23.7.5 Defined — Canonical ExecutionLoop Crash Recovery
+
+Fresh repository/code/contract audit after Phase 23.7.4 merge confirmed the next bounded production gap.
+
+Phase 23.7.3 durably records UNKNOWN and Phase 23.7.4 can classify filesystem/process side effects, but the canonical `ProjectExecutionLoop` currently stops unresolved operations as BLOCKED and does not compose the reconciliation boundary into its recovery path.
+
+Bounded target:
+`durable UNKNOWN → operation-specific reconciliation → recovery classification → canonical ProjectExecutionLoop continuation or fail-closed stop`
+
+Definition: `docs/history/PHASE23_BATCH23_7_5_CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/CANONICAL_EXECUTION_LOOP_CRASH_RECOVERY_CONTRACT.md`.
+
+Constraints:
+- `ProjectExecutionLoop` remains the sole orchestration authority.
+- `ActionProtocol → ActionValidator → ActionExecutor` remains the mutation boundary.
+- No new recovery engine, scheduler, executor or verifier.
+- `EFFECT_PRESENT` must prevent duplicate execution.
+- `EFFECT_ABSENT` may continue only under existing canonical policy without implicit identity reset.
+- `EFFECT_UNKNOWN` remains fail-closed.
+- Verification remains separate from reconciliation.
+- Revision and execution-lineage identity must survive restart.
+
+**Status: CLOSED — Batch 23.7.5 implementation and local validation complete.**
+
+Implementation:
+- canonical ProjectExecutionLoop consumption of durable UNKNOWN reconciliation;
+- EFFECT_PRESENT duplicate-execution prevention;
+- EFFECT_ABSENT routing through existing bounded recovery policy;
+- EFFECT_UNKNOWN fail-closed handling;
+- stale reconciliation identity rejection;
+- single-pass reconciliation invocation coverage.
+
+Validated local evidence on developer machine:
+- **40/40 tests PASS** across durable operation execution, ProjectExecutionLoop, side-effect reconciliation, operation outcome and durable operation intent;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**;
+- validated implementation/test head: `b47b02bd1a780509019594586ac07cfd53404396`.
+
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.4 Closed — Filesystem / Process Side-Effect Reconciliation
+
+Batch 23.7.4 is implemented and locally validated.
+
+Implementation:
+- `backend/agent/domain/side_effect_reconciliation.py`
+- `backend/tests/test_side_effect_reconciliation.py`
+
+Validated local evidence:
+- focused reconciliation + durable outcome suite: **15/15 PASS**;
+- Phase 23.7 intent/classification/outcome/execution/loop/application regression: **51/51 PASS**;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**.
+
+The reconciliation boundary is evidence-only and classifies unresolved filesystem/process side effects as `EFFECT_PRESENT`, `EFFECT_ABSENT` or `EFFECT_UNKNOWN`. Durable filesystem preconditions are required for attribution where final state alone is ambiguous. Process/command historical execution remains UNKNOWN without an explicit authoritative postcondition. Reconciliation does not execute, retry or mutate.
+
+Validated implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.4 Defined — Filesystem / Process Side-Effect Reconciliation
+
+Fresh repository/code/contract audit was completed against `main` after Phase 23.7.3 merge `1a2712cd25a44179b02e3c60be0581aaf03d3011`.
+
+Confirmed remaining bounded gap:
+- `OperationOutcome.UNKNOWN` is durable and fail-closed, but it does not itself establish whether a filesystem or local-process side effect occurred.
+- `FileSystemManager` exposes safe file metadata/content evidence, but current create/write/delete/move actions do not persist sufficient precondition evidence for unambiguous post-crash attribution in every case.
+- `create_file` currently delegates to `write_text`, so reconciliation follows actual overwrite/create runtime semantics rather than the action name.
+- `ProcessManager` keeps process objects only in memory; historical process execution is not durably reconstructable from PID/process-list state after process recreation.
+- `ProjectLifecycleCheckpointStore` is not a side-effect evidence ledger.
+
+Defined bounded target:
+`Durable UNKNOWN → Operation-specific Evidence → EFFECT_PRESENT / EFFECT_ABSENT / EFFECT_UNKNOWN → existing recovery handling`
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`.
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`.
+
+The reconciler is evidence-only: it must not execute, retry, mutate, terminate processes, change OperationOutcome directly or create a new recovery/execution authority. Missing or conflicting evidence remains `EFFECT_UNKNOWN`.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 is **DEFINED — implementation pending** after a fresh repository/code/contract audit.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Boundary: `OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`.
+- `IN_PROGRESS` is durable before external side-effect execution.
+- Restart never resets `IN_PROGRESS` to `NOT_STARTED`.
+- Ambiguous execution becomes `UNKNOWN`; UNKNOWN is never silently retried.
+- Batch 23.7.4 owns actual filesystem/process reconciliation.
+- No new executor, scheduler, verifier, recovery engine or execution loop is introduced.
+
+Validation: **5/5 production application tests + 39/39 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.\n\n- Implementation: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_IMPLEMENTATION_2026-09-27.md`.\n- Validated implementation head: `ac4d3323d829266c6ce65e6777e05f23fcb2b635`.\n- Actual filesystem/process reconciliation remains Batch 23.7.4.\n- No exactly-once arbitrary external execution claim is introduced.\n\n**Status: CLOSED — Batch 23.7.3 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.2 Closed — Action Side-Effect Classification
+
+Batch 23.7.2 is **implemented, locally validated and documentation-closed**.
+
+- Classification: `backend/agent/side_effect_classification.py`.
+- Tests: `backend/tests/test_action_side_effect_classification.py`.
+- Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+- Validation: **10/10 focused + 48/48 relevant regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Classification is deterministic and fail-closed for unknown canonical or nested actions.
+- Policy flags cannot weaken the baseline safety classification.
+- Batch 23.7.1 durable operation identity remains unchanged.
+- Durable outcomes, UNKNOWN recovery and reconciliation remain later Phase 23.7 scope.
+
+**Status: CLOSED — Batch 23.7.2 complete; Phase 23.7 remains active.**
+
+Next: fresh repository/code/contract audit before defining Batch 23.7.3.
+
+---
+
+
+## 2026-09-27 — Phase 23.7.1 Closed — Durable Operation Intent & Identity
+
+Batch 23.7.1 is **implemented, locally validated and documentation-closed**.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Validation: **6/6 focused + 42/42 regression PASS; compileall PASS; diff-check PASS; working tree clean**.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- Outcome, reconciliation and crash-recovery guarantees remain outside this Batch.
+
+**Status: CLOSED — Batch 23.7.1 complete; Phase 23.7 remains active.**
+
+---
+
+## Next Batch — Phase 23.7.2
+
+**Action Side-Effect Classification Contract — DEFINED**
+
+Next step: fresh repository/code/contract audit against the canonical Action pipeline, then bounded implementation of deterministic side-effect classification. Durable outcome and crash recovery remain later Phase 23.7 slices.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Implementation Prepared — Validation Pending
+
+Batch 23.7.1 implementation is now present on the Phase 23.7 branch.
+
+- Domain: `backend/agent/domain/operation_intent.py`.
+- Persistence: `backend/agent/project/operation_intent_persistence.py`.
+- Tests: `backend/tests/test_durable_operation_intent.py`.
+- Implementation history: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+- Scope remains limited to stable operation identity, immutable canonical parameter fingerprint and durable `INTENDED` evidence.
+- No outcome, reconciliation or crash-recovery guarantee is claimed yet.
+- Developer-machine validation is pending; no PASS is recorded until actual local output is supplied.
+
+---
+
+## 2026-09-27 — Phase 23.7.1 Defined — Durable Operation Intent & Identity Contract
+
+Batch 23.7.1 is now **DEFINED — implementation pending**.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+- Boundary: stable operation identity, immutable action payload fingerprint and durable `INTENDED` intent before side-effect execution.
+- Conflict/stale identity must fail closed.
+- Outcome states, reconciliation and crash injection remain outside this Batch.
+
+---
+
+## Current Phase — Phase 23.7
+
+Phase 23.6.11 is the final validated slice of Durable Replan & Revisable Project Execution. A fresh repository/code/contract audit identified the next distinct architectural boundary: crash recovery when an external side effect may have occurred but its outcome is not durably known.
+
+Phase 23.7 is **DEFINED** as the next architectural phase.
+
+- Goal: durable operation intent/identity, explicit side-effect classification, durable outcome, crash recovery classification and bounded filesystem/process reconciliation.
+- Canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`.
+- `ProjectExecutionLoop` remains the sole project orchestration authority.
+- Exactly-once for arbitrary external systems is not claimed; target is **no unsafe duplicate + explicit UNKNOWN + reconciliation/fail-closed**.
+- Issue: #239.
+- Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`.
+- Batches: 23.7.1 through 23.7.6.
+- Implementation must begin only after the bounded contract for each batch is audited against the current repository.
+
+---
+
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
+
+Batch 23.6.11 is implemented, locally validated and documentation-closed.
+
+Target achieved:
+durable active Revision N → production rehydration → canonical ProjectExecutionLoop → REPLAN → existing planner → revision admission/reconciliation → durable Revision N+1 activation → canonical ProjectExecutionLoop
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+Local validation:
+- `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance tests.test_phase23_6_11_production_multi_generation_restart_acceptance` — **9/9 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Acceptance proves real Revision 1 admission and durable activation, recreation of the application boundary from the durable Revision 1 checkpoint, rehydration of the active revised generation, REPLAN from that active generation, real Revision 2 admission/activation, canonical execution of newly admitted work, preservation of unaffected COMPLETED + VERIFIED evidence, and durable Revision 2 consistency.
+
+The process-recreation boundary in the acceptance test is represented by a valid paused checkpoint derived from the actual durably activated Revision 1 state and a fresh application boundary. It does not claim literal crash-level checkpointing or step-level checkpointing, which remain outside this batch.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation, local acceptance and documentation closure complete.**
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
+
+Batch 23.6.10 is now implemented, locally validated and documentation-closed.
+
+Target achieved:
+persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop
+
+Validation:
+- 8/8 focused tests PASS
+- 38/38 restart/replan regression tests PASS
+- 41/41 production/routing/Action regression tests PASS
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Status: CLOSED — implementation and local acceptance validated.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Post-23.6.9 fresh audit found a production restart gap: durable revised state and revision-aware canonical loop support exist, but the production application boundary still reconstructs from the original five-task plan and does not rehydrate a durably activated revised TaskGraph/model after process recreation.
+
+Target: `persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`.
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+Phase 23.6.9 remains CLOSED; 23.6.10 is the active bounded slice.
+
+---
+
+## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
+
+Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks.
+
+Implemented:
+- explicit canonical `ActionRequest` binding for revised `ACTION_EXECUTION` operations;
+- deterministic resolver wiring through the existing operation composer and production application boundary;
+- fail-closed missing/invalid Action binding;
+- verification continuity from actual Action execution results;
+- failure-atomic revised-state acceptance;
+- restart/resume reconstruction of the executable binding;
+- production-path acceptance through the canonical `ProjectExecutionLoop` and existing ActionExecutor.
+
+Validation:
+- **50/50 focused tests PASS**
+- **68/68 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+Phase 23.6.8 is implemented and locally validated. The production replan composition now wires the canonical `TaskReplanRequest` through the existing planner, admission, reconciliation, revised-state materialization/context activation and canonical `ProjectExecutionLoop` without introducing a second execution authority.
+
+The durable execution-state store round-trips the complete active-revision lineage needed for restart-safe admission and preserves genuine legacy initial payload compatibility. Failed composition does not falsely advance the parent revised execution state.
+
+Validation: **40/40 focused PASS; 55/55 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Fresh audit after Phase 23.6.7 identified the next bounded gap: the repository contains the validated replan/revision/activation primitives and the canonical ProjectExecutionLoop handler contract, but production composition still needs one explicit boundary wiring the canonical TaskReplanRequest through those existing authorities.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Scope: concrete production ProjectExecutionReplanHandler composition, durable activation ordering, exactly-once planner/admission/activation composition, real canonical-loop integration and production-path acceptance coverage.
+
+No new planner, scheduler, executor, verifier, recovery engine or execution loop is permitted.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+---
+
+## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
+
+Phase 23.6.7 is implemented and locally validated. The domain execution-state model now requires explicit non-empty revision and execution-lineage identity whenever replan_attempts > 0, and revised matches_model() requires an explicit exact revision. Genuine legacy initial state remains backward-compatible.
+
+Validation: **37/37 focused PASS; 52/52 regression PASS; compileall PASS; diff-check PASS; clean working tree**.
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
+
+Phase 23.6.6 is implemented and locally validated. Revised persisted execution state now requires explicit non-empty `plan_revision_id` and `execution_lineage_id`; malformed/null revised identity fails closed before execution. Initial/legacy state with `replan_attempts == 0` remains backward-compatible.
+
+Validation: **32/32 focused PASS; 47/47 regression PASS; compileall PASS; diff-check PASS; final working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening — CLOSED
+
+Batch 23.6.5 is implemented, locally validated and documentation-closed.
+
+- Exact active plan_revision_id is required for revised restart/resume.
+- Stale or missing revision identity fails closed before execution.
+- Revised PAUSED resume requires exact revision identity.
+- Old-plan restart/resume is rejected.
+- Process-recreation regression proves continuation from persisted revised state through the canonical ProjectExecutionLoop.
+- Validation: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; clean working tree in the supplied validation output**.
+- History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+- Next: fresh repository/code/contract audit before the next bounded Phase 23.6 slice.
+
+---
+
+## Current Phase — Phase 23.6
+
+### Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+- Durable revised execution state is materialized and activated from admitted revision + reconciliation output.
+- Execution lineage is preserved while new plan/revision identity becomes active.
+- Replan budget consumption is persisted exactly once for the admitted revision.
+- Unchanged completed+verified evidence is preserved; modified/dependency-changed work is invalidated; added work starts pending; removed work is not executable.
+- Revised operation binding and routing requirements are validated before state persistence.
+- Explicit TaskReplanRequest now returns control to the existing canonical ProjectExecutionLoop.
+- Local validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+- No second planner, scheduler, executor, verifier or recovery authority was introduced.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — CLOSED.
+- 23.6.2 — CLOSED.
+- 23.6.3 — CLOSED.
+- 23.6.4 — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next Phase 23.6 batch.
+
+---
+
+## Current Phase — Phase 23.6
+
+Phase 23.5 is closed and merged. Phase 23.6 — **Durable Replan & Revisable Project Execution** is the active architectural phase.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+- Validated implementation head: `6be9b542ab24f081d8045a0e1dba750359bb2651`.
+- Scope: explicit replan-request admission, existing-planner delegation, bounded candidate validation, immutable revision lineage and deterministic TaskGraph reconciliation.
+- Local regression: **37/37 PASS**.
+- `python -m compileall agent tests`: **PASS**.
+- `git diff main...HEAD --check`: **PASS**.
+- `git status --short`: **clean**.
+- History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- No durable revised execution-state mutation or ProjectExecutionLoop revised-plan execution integration is included in this batch.
+
+### Phase 23.6 completed slices
+
+- 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED.
+- 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED.
+- 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED.
+
+### Next architectural gate
+
+Perform a fresh repository/code/contract audit before defining the next 23.6 batch. The audit must establish the bounded design for durable revised execution-state activation and canonical ProjectExecutionLoop re-entry against the admitted revision.
+
+# MYAGENT Project Context — Canonical Entry Point
+
+- Branch-to-main migration ledger: `docs/history/BRANCH_MIGRATION_REGISTER.md` — source PR/branch, transferred component, exact files/commits, validation state, known gaps and next migration order.
+
+## Current Project State — Phase 23.6
+
+Phase 23.6.1 — **Durable Plan Revision Identity & Lineage** is closed and locally validated.
+
+Phase 23.6.2 — **Durable TaskGraph Revision Reconciliation** is closed and locally validated.
+
+- Local validation: **7/7 PASS; compileall PASS; git diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`.
+- Next: **Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition**.
+- GitHub Actions is not acceptance evidence.
+
+## 2026-09-26 — Phase 23.6 Definition — Durable Replan & Revisable Project Execution
+
+Phase 23.6 is now **defined**, following a fresh repository/code/contract inspection after the successful closure of Phase 23.5.
+
+### Confirmed gap
+
+The repository has:
+- bounded `TaskReplanRequest` emission;
+- `REPLAN` recovery decisions;
+- bounded replan counters/policy;
+- immutable ProjectPlan / ProjectExecutionModel / TaskGraph;
+- durable ProjectExecutionState;
+- canonical resumable ProjectExecutionLoop.
+
+But it does not yet have:
+- durable plan-revision identity/lineage;
+- deterministic old/new TaskGraph reconciliation;
+- durable admission of a revised plan;
+- canonical continuation of execution against the revised plan.
+
+### Phase 23.6 target
+
+`Diagnosis/Recovery → TaskReplanRequest → Revision Admission → Durable Reconciliation → ProjectExecutionLoop`
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Status: ACTIVE — Batch 23.6.1 closed; Batch 23.6.2 next.**
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+The first implementation slice is complete and locally validated.
+
+- Immutable `ProjectPlanRevision` with deterministic identity and explicit lineage.
+- Mission/project/workspace/execution lineage preserved across revisions.
+- Previous plan, parent revision, triggering task/request, revision number and replan attempt are explicit.
+- `ProjectExecutionState` durably records `plan_revision_id` and `execution_lineage_id`.
+- Persistence and focused regression coverage are in place.
+- Final implementation head: `8099e707a4314124618d2f82647cecbfcfd30285`.
+- Local validation: **17/17 PASS; compileall PASS; diff-check PASS; working tree clean**.
+- History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`.
+
+### Next Batch — Phase 23.6.2 — Durable TaskGraph Revision Reconciliation
+
+Before implementation, inspect the actual TaskGraph/task identity/dependency/evidence contracts and existing reconciliation-adjacent tests. The target is deterministic classification of unchanged, modified, removed, added and dependency-changed tasks, followed by explicit evidence preservation/invalidation semantics.
+
+---
+
+## 2026-09-26 — Phase 23.5 — Merge Closure
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is **closed and merged to `main`**.
+
+- PR #236 squash merge: `e685fa8c04b8ead35c26947c4b6f48a787cd857f`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+
+**Phase 23 remains active. Batch 23.5 is closed. The next step is a fresh repository/code/contract inspection before defining Phase 23.6.**
+
+# Phase 23.5 — Current Validated State — 2026-09-26
+
+Phase 23.5 — **Resumable Project Execution Loop Composition** is locally validated and documentation-closed; PR #236 is ready for squash merge.
+
+- PR #236.
+- Validated implementation head: `8ca686622c4a66148b62ea92d0863e519b85a5a9`.
+- Local validation: **92/92 tests PASS; compileall PASS; git diff-check PASS**.
+- Fresh `INITIALIZED` execution remains unchanged.
+- Durable `PAUSED` resume requires explicit `resume_task_id` and canonical next-runnable-task admission.
+- Already `COMPLETED + VERIFIED` tasks are not re-executed.
+- Resume bridges to the existing `ProjectExecutionRestartResumeComposer → ProjectLifecycleExecutor` path without introducing a second execution authority.
+- Lifecycle operation and resume token are explicitly validated against the durable checkpoint before resumed process execution.
+- Successful resume returns through the existing verification/recovery/terminal-admission path; cancellation retains durable `PAUSED` semantics.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_RESUME_CONTRACT.md`.
+- ADR: **ADR-034 — Resumable Project Execution Loop Composition**.
+- History: `docs/history/PHASE23_BATCH23_5_RESUMABLE_PROJECT_EXECUTION_LOOP_COMPOSITION_2026-09-26.md`.
+- Validation log: `docs/history/VALIDATION_LOG.md`.
+- Changelog: `docs/history/CHANGELOG.md`.
+
+## Canonical Current State — 2026-09-26
+
+Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active architectural phase.
+
+Completed:
+- Phase 23.1 — Project Preparation Transaction — merged.
+- Phase 23.2 — Resumable Project Lifecycle Operation Execution — merged.
+- Phase 23.3 — Durable Project Execution Restart & Resume Composition — merged.
+- Phase 23.4 — Durable Execution-State Resume Integration — merged.
+- Phase 23.5 — Resumable Project Execution Loop Composition — locally validated and documentation-closed; PR #236 ready for merge.
+
+## 2026-09-26 — Phase 23.4 Current State — Durable Execution-State Resume Integration
+
+- Batch 23.4 — **Durable Execution-State Resume Integration** is locally validated on the real developer machine, squash-merged to main, and documentation closed.
+- Validated implementation head: `e1fbb78efeba542a6f481cbedf85e366e37a6053`.
+- Local validation: **78/78 PASS; compileall PASS; git diff-check PASS**.
+- Scope: durable ProjectExecutionState integration with restart/resume, explicit task binding, persisted RUNNING-before-execution, durable PAUSED/FAILED/READY outcomes and fail-closed required persistence.
+- Contract: `docs/backend/PROJECT_EXECUTION_STATE_RESUME_INTEGRATION_CONTRACT.md`.
+- ADR: **ADR-033 — Durable Project Execution-State Resume Integration**.
+- History: `docs/history/PHASE23_BATCH23_4_DURABLE_EXECUTION_STATE_RESUME_INTEGRATION_2026-09-26.md`.
+- PR #235 was squash-merged to main at `21feaf03b5f4020692b6ebb5c9a2ce68f7efef5e`.
+- Batch 23.4 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection before defining Batch 23.5.
+
+## 2026-09-26 — Phase 23.3 Current State — Durable Project Execution Restart & Resume Composition
+
+- Batch 23.3 — **Durable Project Execution Restart & Resume Composition** is locally validated on the real developer machine and merged to main.
+- Validated implementation head: 51d534d56fa8664ac3e2483f55d87b7d0ca92837.
+- Local validation: **73/73 PASS; compileall PASS; git diff-check PASS**.
+- Contract: docs/backend/PROJECT_EXECUTION_RESTART_RESUME_CONTRACT.md.
+- ADR: **ADR-032 — Durable Project Execution Restart & Resume Composition**.
+- History: docs/history/PHASE23_BATCH23_3_DURABLE_PROJECT_EXECUTION_RESTART_RESUME_2026-09-26.md.
+- PR #234 was squash-merged to main at 7b8c4c22146a4a03e2489e5da04d8bcfe03136fb.
+- Batch 23.3 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.4.
+
+## 2026-09-26 — Phase 23.2 Current State — Resumable Project Lifecycle Operation Execution
+
+- Batch 23.2 — **Resumable Project Lifecycle Operation Execution** is locally validated on the real developer machine.
+- Validated implementation head: `1e6fe400166d2be47da143004ccf13fd528bbd5a`.
+- Local validation: **51/51 PASS; compileall PASS; git diff-check PASS**.
+- Scope: checkpoint-aware bounded BUILD / TEST / LINT / FORMAT lifecycle execution with cancellation/interruption persistence and identity-safe resume.
+- Contract: `docs/backend/PROJECT_LIFECYCLE_CONTRACT.md`.
+- ADR: **ADR-031 — Resumable Project Lifecycle Operation Execution**.
+- History: `docs/history/PHASE23_BATCH23_2_RESUMABLE_PROJECT_LIFECYCLE_OPERATION_2026-09-26.md`.
+- PR #233 was squash-merged to `main` at `926972147da3d0804771dc89beb12bf07d835301`.
+- Batch 23.2 is closed; Phase 23 remains active.
+- Batch 23.2 does not claim full restart acceptance across higher-level ProjectExecutionState.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.3.
+
+## 2026-09-26 — Phase 23.1 Current State — Project Preparation Transaction
+
+- Phase 23 — **Resumable & Revisable Autonomous Project Lifecycle** is the active phase.
+- Batch 23.1 — **Project Preparation Transaction** is implemented and locally validated on PR #231.
+- Validated implementation head: `9d406ef4867ac509987d35238a7f0d5dfd30297c`.
+- Local validation: **41/41 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_PREPARATION_TRANSACTION_CONTRACT.md`.
+- ADR: **ADR-030 — Atomic Project Preparation Transaction**.
+- History: `docs/history/PHASE23_BATCH23_1_PROJECT_PREPARATION_TRANSACTION_2026-09-26.md`.
+- PR #231 was squash-merged to `main` at `11438574c2635b87ab34813812f78101957aed65`.
+- Batch 23.1 is closed; Phase 23 remains active.
+- Next step: fresh repository/code/contract inspection and bounded definition of Batch 23.2; GitHub Actions is not part of acceptance.
+## 2026-09-24 — MPA-05 PASS / Batch #228 Ready for Closure
+
+- Manual Product Acceptance MPA-05 is **PASS** on the real developer machine.
+- Real Provider-backed natural-language execution was verified for English and Persian requests.
+- Selected Workspace execution was verified with the Persian request producing `ai.txt` in the scanned Workspace `/Users/milad/Documents/Develop/test`.
+- Task `f33483bd-7f15-4b0e-a130-db70f6503a47` reached terminal `completed` with successful `create_file` action: `Created file: ai.txt`.
+- Workspace scan verified `acceptance_probe.txt`, `mxm.txt`, and `ai.txt` as real artifacts.
+- Final local validation: **12/12 PASS** for semantic NLU, resolver, execution-engine routing and Provider-required coverage.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #229 / Batch #228 is ready for merge; no further implementation changes are required for MPA-05.
+- History: `docs/history/PHASE22_BATCH228_PROVIDER_NLU_MPA05_2026-09-24.md`.
+
+## 2026-09-24 — Manual Product Acceptance MPA-05 / Batch #228 In Progress
+
+- MPA-01..04 are PASS; MPA-05 exposed a semantic-resolution gap for natural-language literal-file requests.
+- Batch #228 is a bounded architectural correction inside Phase 22 / Manual Product Acceptance; it does not create a new phase.
+- Production natural-language understanding now uses the existing user-managed Provider system; no default NLU provider and no local Ollama/model sidecar are introduced.
+- The provider-backed resolver accepts arbitrary language/wording and canonicalizes goal, entities, requirements, constraints, operations and dependencies.
+- Provider output remains untrusted semantic data and must pass SemanticAnalyzer / IntentConverter and the existing ActionProtocol / Validator / Executor boundary.
+- If no connected user-managed Provider exists, execution fails closed with an explicit Provider-required state.
+- Contract: docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md.
+- ADR: ADR-029 — Existing Provider-backed Natural-Language Understanding.
+- Local validation and unchanged MPA-05 rerun are still required before this batch can be declared PASS.
+
+## 2026-09-24 — Manual Product Acceptance MPA-03 PASS
+
+- MPA-01 Startup: PASS from real backend health/info and Desktop launch evidence.
+- MPA-02 Agent Shell: PASS; all eight operator checks passed.
+- MPA-03 Provider Runtime initially exposed a real request identity contract defect: Backend used request.request_id while Desktop read request.id.
+- PR #225 fixed the contract and squash-merged to main at 4b51f05511d6aff2ae623ab4d31a73a1faede7a7.
+- Local validation: 25/25 provider service tests PASS; flutter analyze PASS; git diff-check PASS.
+- Real OpenAI request returned a stable 532-character response across 3/3 samples; completion event sent; /send returned HTTP 200.
+- MPA-03 is PASS. Manual Product Acceptance remains in progress; MPA-04 and subsequent gates are still required.
+- History: docs/history/PHASE22_MPA03_PROVIDER_RUNTIME_2026-09-24.md.
+
+## 2026-09-24 — Manual Product Acceptance Gate Added
+
+- Backend Phase 22 acceptance remains CLOSED after Batch 22.4.
+- A distinct post-closure Manual Product Acceptance Gate is now defined because Desktop/user-facing E2E has not yet been executed on the real developer machine.
+- Gate scope includes Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary and a critical complex-project scenario.
+- The complex-project scenario must test the product goal of accepting one user instruction and autonomously producing, executing and verifying a real software product. A silent fallback to the fixed counter workflow is a FAIL, not a passing simplification.
+- Plan/evidence template: docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
+- Phase 23 selection is blocked until this manual gate has real local evidence and any failure has been classified.
+
+## 2026-09-24 — Phase 22 Closed — Full Product Acceptance
+
+- Phase 22 is CLOSED after Batch 22.4.
+- Batch 22.3 real product construction acceptance: 1/1 PASS; PR #221 merge f39a9a015e09b06660995e09cfd6f275dcda78ae.
+- Batch 22.4 real verification/failure-recovery acceptance: 1/1 PASS; PR #222 merge cbea06d109f5f7633d2da91eda6b2d882af660ec.
+- The supported production path now has real positive and deterministic negative acceptance evidence through the canonical task entry boundary.
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+- Closure record: docs/history/PHASE22_CLOSURE_2026-09-24.md.
+- Next: fresh repository/code/contract inspection before defining Phase 23.
+
+## 2026-09-24 — Phase 22.2 Production Composition Gap Closure
+
+- Batch 22.2 completed and PR #220 squash-merged to `main` at `29913eab669af99e5b4f3c70784fa292557e802f`.
+- Implementation head: `e862f2109ac31d6f07f900f063f947596c55b047`.
+- Local focused validation: **5/5 PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- Production `TaskRunner` now composes the admitted project plan into the canonical ProjectExecutionLoop boundary with deterministic executable-operation binding, capability routing, real Action/Workspace/Process/IDE authorities, persistent ProjectExecutionState and verification.
+- Batch 22.2 does not claim real developer-machine Flutter/Android Studio acceptance; that is Batch 22.3.
+- GitHub Actions is not acceptance evidence; local developer-machine validation is authoritative.
+- Next: **Batch 22.3 — Real Product Construction / Execution Acceptance**.
+
+## 2026-09-23 — Phase 21.9 Verification / Recovery / Replan Integration
+
+- Batch 21.9 local validation: **44/44 PASS; compileall PASS; git diff-check PASS**.
+- PR #217 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Validated implementation head before documentation closure: `8c42e4726165bcc55d12ae920c9274164b80b5de`.
+- Scope: bounded integration of Verification → Diagnosis → Recovery/Replan into `ProjectExecutionLoop`.
+- Retry re-enters the same Task execution boundary under the existing `RecoveryPolicy`.
+- Recovery/replan counters persist in `ProjectExecutionState`, including successful terminal completion.
+- Recovery-budget exhaustion emits the existing immutable `TaskReplanRequest`; planner replan execution remains outside Batch 21.9.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_9_VERIFICATION_RECOVERY_REPLAN_2026-09-23.md`.
+- Next: **Batch 21.10 — Real Product Construction Acceptance**.
+
+## 2026-09-23 — Phase 21.8 Project Execution Loop
+
+- Batch 21.8 local validation: **32/32 PASS; compileall PASS; git diff-check PASS**.
+- PR #216 implementation head: `c290e41fa94d80a2cec612b1a221b5cbfb105c40`.
+- PR #216 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
+- Scope: bounded composition of deterministic scheduling, executable-operation binding, capability routing, injected execution, injected verification and persistent project execution state.
+- Boundary: orchestration-only; provider/Action/Workspace/verification behavior remains injected.
+- Safety constraint: requires TaskGraph `max_parallelism=1` until ProjectExecutionState supports multiple active tasks.
+- Retry, recovery and replan remain Batch 21.9 scope.
+- Contract: `docs/backend/PROJECT_EXECUTION_LOOP_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_8_PROJECT_EXECUTION_LOOP_2026-09-23.md`.
+
+## 2026-09-23 — Phase 22.1 Runtime Probe & Acceptance Boundary Audit
+
+- Phase 21 is closed after Batch 21.10 / PR #218 merge.
+- Batch 22.1 audit completed without production code changes.- Production `POST /api/v1/task` currently reaches project mission/workspace initialization but does not invoke the canonical ProjectExecutionLoop / Software Factory application submission boundary.
+- Persistent ProjectExecutionState, production project verification/recovery and terminal product completion are therefore not yet reachable from the real application entry path.
+- The supported Flutter + Android Studio counter workflow also requires create/open/run semantics; the current concrete ProjectLifecycleExecutor implements build/test/analyze/format only.
+- Audit: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- History: `docs/history/PHASE22_BATCH22_1_RUNTIME_PROBE_2026-09-23.md`.
+- Next: **Batch 22.2 — Production Composition Gap Closure**.
+
+# MYAGENT Project Context — Canonical Entry Point
+
+## Current Project State — Phase 22 Batch 22.1
+
+Phase 21 Batch 21.10 — Real Product Construction Acceptance is **closed and merged to `main`**.
+
+Phase 22 Batch 22.1 — Runtime Probe & Acceptance Boundary Audit is **completed on the current repository state**.
+
+- Issue #218; branch: `phase21-batch21-10-real-product-construction-acceptance`.
+- Validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Acceptance traverses the canonical Phase 21 execution loop through real `WriteFileAction` / `FileSystemManager` execution, temporary project workspace verification and persisted `COMPLETED + VERIFIED` project state.
+- PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- History: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+
+Batch 21.7 — Capability-based Task Routing remains **completed and merged**.
+
+- PR #215: Phase 21.7 — Capability-based Task Routing.
+- Merge commit: `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Validation: **25/25 focused tests PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- History: `docs/history/PHASE21_BATCH21_7_CAPABILITY_TASK_ROUTING_2026-09-23.md`.
+- Next: **Batch 21.8 — Project Execution Loop**.
+
+
+## Canonical Current State — 2026-09-23
+
+Phase 22 — **Full Product Acceptance** is the active implementation phase.
+
+Current milestone: **Phase 22 Batch 22.1 COMPLETED — runtime acceptance boundary audit recorded; no production code changed.**
+
+Phase 21 — **Autonomous Project Execution & Product Construction** is CLOSED after Batch 21.10 / PR #218 merge at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+
+- Batch 21.1 merged to `main` via PR #209 at `09e829ab037f4a1604f6658ddb92fe2638fd69bb`.
+- Batch 21.2 squash-merged to `main` at `63bd14cd698a6debe83857adb6b4dd8ee4bbc5ab`.
+- Batch 21.3 squash-merged to `main` at `d8002d1afdb712b3a23c89b17c2b79dee6713819`.
+- Batch 21.4 squash-merged to `main` at `0ff315eef5cccc0c0a49c9e881ea6c9aa72d5d09`.
+- Batch 21.5 squash-merged to `main` at `d1643a4fae80bead26e535dc6df40420993772d6`.
+- Batch 21.6 squash-merged to `main` at `8bea74b540737a33791d3c7a039a676bda816c44`.
+- Batch 21.7 squash-merged to `main` at `ba53f4cd546e7573e78b072530d0d12e437b4a19`.
+- Batch 21.7 validated implementation head: `3f87045d6d927b034bcd5cc12464065f93df04dc`.
+- Batch 21.7 local validation: **25/25 PASS; compileall PASS; git diff-check PASS**.
+- Contract: `docs/backend/PROJECT_TASK_CAPABILITY_ROUTING_CONTRACT.md`.
+- Batch 21.8 squash-merged to `main` at `21f535d89f799a88761ec561fe8405509c86bfc1`.
+- Batch 21.9 squash-merged to `main` at `f376d0108612d03b66f16044d394f964ef287d7a`.
+- Batch 21.10 validated implementation head: `8de72cbc5e7cd1951cb66aaef75f30a0398effa9`.
+- Batch 21.10 local validation: **45/45 PASS; compileall PASS; git diff-check PASS**.
+- Batch 21.10 acceptance history: `docs/history/PHASE21_BATCH21_10_REAL_PRODUCT_CONSTRUCTION_ACCEPTANCE_2026-09-23.md`.
+- Phase 21 merge closure: PR #218 merged to `main` at `cb2d20e9ece46d278c697199bd459385db7118c5`.
+- Phase 21 is now closed; next milestone: **Phase 22 planning / next bounded architectural gap**.
+- Roadmap: `docs/roadmap/PHASE22_FULL_PRODUCT_ACCEPTANCE.md`.
+- Phase 21 historical roadmap: `docs/roadmap/PHASE21_AUTONOMOUS_PROJECT_EXECUTION.md`.
+
+## Phase 18 — Batch 33: Negative-Path Application E2E Acceptance — Completed
+
+Batch 33 closes the negative-path acceptance gap left after Batch 32's happy-path integrated application E2E.
+
+Acceptance coverage:
+- provider execution failure remains terminal `failed` at `PROVIDER_EXECUTION` and produces no artifact/completion;
+- blocked routing remains terminal `blocked` at `ROUTING` and does not enter provider/action/lifecycle/artifact/completion;
+- recoverable verification enters bounded `RECOVERY` with diagnosis/recovery evidence and produces no artifact/completion.
+
+Production composition was corrected only where negative TaskGraph outcomes were incorrectly forced into Mission/Project completion admission. Mission and Project E2E composition now short-circuit completion admission/finalization when the TaskGraph path is stopped, while completed-path semantics remain intact.
+
+Validation:
+- **34/34 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+- PR #175 squash-merged at `ae23386291cab65953dfdd7b8d67cb14c491cc70`
+- History: `docs/history/PHASE18_BATCH33_NEGATIVE_PATH_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 is formally CLOSED. Batch 33 was the final defined implementation/acceptance batch.**
+
+Closure record: `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+The Phase 18 roadmap terminated at Batch 33. Phase 19 was subsequently established as the bounded product/UI workstream under docs/roadmap/PHASE19_UI_UX.md and Issue #75.
+
+## Phase 18 Closure — Completed
+
+Phase 18 is formally closed after Batch 32 happy-path and Batch 33 negative-path integrated application E2E acceptance. Final closure evidence is recorded in `docs/history/PHASE18_CLOSURE_2026-09-21.md`.
+
+## Phase 18 — Batch 32: Integrated Application E2E Acceptance — Completed
+
+Batch 32 closes the integrated application acceptance gap with a test-only acceptance slice that traverses the canonical Software Factory application submission path from admitted Mission / Project / ProjectPlan / TaskGraph through terminal completion.
+
+Acceptance path:
+`Mission / Project / ProjectPlan / TaskGraph → TaskInputBinding → ApplicationSubmission → Preparation / Invocation / UseCase / Caller / EntryPoint → Runtime → Project E2E → Mission E2E → TaskGraph E2E → Routing → Provider Execution → Action Execution → Project Lifecycle → Verification → Artifact → Completion`.
+
+Validation:
+- **47/47 tests PASS**.
+- `python -m compileall -q agent api core main.py`: **PASS**.
+- `git diff --check`: **PASS**.
+- PR #173 squash-merged at `0750f4fcb6775212effcb687505495176e612047`.
+- Validated implementation head: `11fc1bbb0f360de35281eccf0126cd32c788f54`.
+- History: `docs/history/PHASE18_BATCH32_INTEGRATED_APPLICATION_E2E_ACCEPTANCE_2026-09-21.md`.
+
+The acceptance preserves Mission / ProjectPlan / task identity, verifies the ordered terminal stage sequence, and reaches terminal `completed`. External provider transport and deterministic lifecycle execution are test doubles; application/domain composition boundaries are real.
+
+The initial test-only routing field mismatch was corrected from `capabilities` to the repository's canonical `required_capabilities`. No production code changed for the correction.
+
+No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: **Phase 18 remains active; Batch 32 is closed. The next batch must be selected only after fresh repository/code/contract inspection.**
+
+## Phase 18 — Batch 31: Application TaskGraph Input Binding — Completed
+
+Batch 31 closes the application-to-runtime input binding gap by introducing one bounded Software Factory boundary that deterministically binds admitted TaskGraph tasks to canonical application runtime inputs before the existing submission path.
+
+Implemented:
+- `SoftwareFactoryApplicationTaskInputBindingBoundary`
+- deterministic TaskGraph topological traversal
+- exactly-once invocation of the supplied per-task input factory
+- Mission / Project / ProjectPlan / Task identity preservation checks
+- exact TaskGraph task-id coverage
+- `SoftwareFactoryApplicationSubmissionBoundary.submit_project(...)`
+- AgentContainer composition-root wiring
+- focused binding, submission, and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph → SoftwareFactoryApplicationTaskInputBindingBoundary → SoftwareFactoryApplicationSubmissionBoundary.submit_project(...) → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → existing application invocation chain → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 31 + related Phase 18 application regression: **35/35 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS; no errors reported**
+- `git diff --check`: **PASS; no errors reported**
+- GitHub combined status for the implementation head had no registered status checks; local developer validation is the authoritative evidence.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_TASK_INPUT_BINDING_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH31_APPLICATION_TASK_INPUT_BINDING_2026-09-21.md`
+
+Status: **implementation merged via PR #170 at `33b46435accb7861ad2a71b3fb0d8c93c3acbb79`. Documentation closure follows this implementation merge.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. Batch 31 is closed. The next batch must be selected only after fresh repository/code/contract inspection.
+
+## Phase 18 — Batch 30: Application Submission Boundary — Completed
+
+Batch 30 closes the remaining application-facing consumer gap by exposing the existing Batch 29 preparation-to-invocation composition through one bounded Software Factory submission boundary.
+
+Implemented:
+- `SoftwareFactoryApplicationSubmissionBoundary`
+- exactly-once delegation to the existing Batch 29 preparation/invocation composition
+- preservation of Mission / Project / ProjectPlan and task-input propagation
+- exact `SoftwareFactoryApplicationResult` identity preservation
+- AgentContainer composition-root wiring
+- focused submission and composition-root regression coverage
+
+Canonical application path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationSubmissionBoundary → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Focused Batch 30 + related Phase 18 regression: **30/30 PASS**
+- `python -m compileall -q agent api core main.py`: **no errors reported in supplied local validation output**
+- `git diff --check`: **no errors reported in supplied local validation output**
+- The supplied shell output included a harmless `cd backend` error because validation was already running from `backend`; the test suite then executed successfully.
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_SUBMISSION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH30_APPLICATION_SUBMISSION_2026-09-21.md`
+
+Status: **merged via PR #168 at `c87094daad76a80d1156109848e7bc07d82d5d9b`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+## Phase 18 — Batch 29: Preparation-to-Invocation Composition Boundary — Completed
+
+Batch 29 adds the bounded composition seam that canonically composes Batch 28 evidence preparation with the existing Batch 27 application invocation adapter.
+
+Implemented:
+- `SoftwareFactoryApplicationPreparationInvocationBoundary`
+- exactly-once preparation delegation
+- fail-closed short-circuit when preparation fails
+- canonical `SoftwareFactoryApplicationUseCaseInput` type enforcement
+- exact prepared-input identity preservation into the invocation adapter
+- exact invocation-result identity preservation
+- AgentContainer composition-root wiring
+- focused composition-boundary and composition-root regression coverage
+
+Canonical path:
+`Mission / Project / ProjectPlan / TaskGraph evidence → SoftwareFactoryApplicationPreparationInvocationBoundary → SoftwareFactoryApplicationPreparationBoundary → SoftwareFactoryApplicationUseCaseInput → SoftwareFactoryApplicationInvocationAdapter → SoftwareFactoryApplicationInvocationBoundary → SoftwareFactoryApplicationUseCase → SoftwareFactoryApplicationCaller → SoftwareFactoryApplicationEntryPoint → SoftwareFactoryApplicationIntegrationBoundary → SoftwareFactoryRuntimeBoundary → Project E2E`.
+
+Validation:
+- Batch 29 focused + composition-root + preparation/invocation regression: **27/27 PASS**
+- `python -m compileall -q agent api core main.py`: **PASS**
+- `git diff --check`: **PASS**
+
+Contract:
+- `docs/backend/SOFTWARE_FACTORY_APPLICATION_PREPARATION_INVOCATION_CONTRACT.md`
+
+History:
+- `docs/history/PHASE18_BATCH29_PREPARATION_INVOCATION_2026-09-21.md`
+
+Status: **merged via PR #166 at `9ac77edf53deb01aaf5ef0103f48a232306543cb`.**
+
+The existing `/api/v1/task → TaskRunner → RequestWorker → ExecutionEngine` path remains unchanged. No new planner, raw-task interpreter, provider, Action, scheduler, retry/failover, verification, diagnosis, recovery, artifact, completion, persistence, Workspace, HTTP or Desktop authority was introduced.
+
+Current state: Phase 18 remains active. The next batch must be selected only after fresh repository/code/contract inspection.
+
+## Phase 18 — Batch 28 Current Validated State — 2026-09-21
+
+Phase 18 Batch 28 — Application Input Preparation Boundary — is implemented, locally validated and merged to main.
+
+- PR #163 squash-merged as `ff75d2c1103527b1dfb0bf660d338b46f55ca08d`.
+- Focused Batch 28 tests: **7/7 PASS**.
+- Phase 18 application preparation/invocation regression: **23/23 PASS**.
+
+## 2026-09-27 — Phase 24 Batch 24.3: Versioning, Ownership & Conflict Control — Closed
+
+- Developer-machine validation: **73/73 PASS**.
+- `python -m compileall agent tests`: PASS.
+- `git diff --check`: PASS.
+- `git diff main...HEAD --check`: PASS.
+- Implemented immutable versioned project-state/revision-lineage admission, stale-version and idempotency guards, user-owned artifact metadata/protection, deterministic conflict detection/resolution, and explicit production artifact ownership registration.
+- Durable persistence and transactional activation remain Batch 24.4 scope.
+- Final validated implementation head: `3b95d222c14f41be42d0b9995b7aa281ec3e9857`.
+- History: `docs/history/PHASE24_BATCH24_3_VERSIONING_OWNERSHIP_CONFLICT_2026-09-27.md`.
+- Batch 24.3 is closed and will be merged to `main` before Batch 24.4 starts.
+
+## 2026-10-10 — Phase 25.7 follow-up: interaction-scoped WebKit SSE payload
+
+- Follow-up inspection found that every poll serialized both ChatGPT SSE buffers even though only one is relevant for a given interaction. The bridge now returns only semantic SSE for semantic admission and latest-response SSE for planning/execution.
+- Commit: `11cc27146b64103e50f9a8878052e5194d9b7a2c`.
+- This is a payload-size mitigation, not a verified root-cause fix. Local focused Flutter test and real macOS Desktop E2E must be rerun. Phase 25.7 remains **OPEN / NOT ACCEPTED**; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 SSE completion follow-up
+
+- The ChatGPT WebView bridge now derives stream completion from explicit terminal SSE markers (`[DONE]`, `/message/status = finished_successfully`, `/message/end_turn = true`) as well as Fetch reader completion.
+- Four focused regression cases cover nested terminal patches, CRLF framing, false-positive avoidance, and extraction from an open SSE snapshot.
+- Implementation/test commits: `cf6549a4736e81b8d838b5a86102a99c5bdf55f7`, `97f45091a7bd4d8121a1a0d0a773a1bb86500291`, `391b28f5a4ed7d0e96567cd0a0c1027cf622bd03`, `88b3ca65377eede7df6410537619ed6ac008dd82`, `499a3a30a3350d8f6290641cbc882bd1e2d44a03`.
+- Validation-log update: `9993c2576ef9647340d71eba387efbcd5111ff0a`.
+- Local formatting/focused Flutter tests and real macOS Desktop E2E have not yet been run after these changes. Phase 25.7 remains **OPEN / NOT ACCEPTED**; PR #295 remains draft and unmerged; Phase 26 remains blocked.
+
+## 2026-10-10 — Phase 25.7 follow-up: provider SSE ownership boundary inspection
+
+- Repository inspection confirms ChatGPT SSE is observed directly from the WebView's /backend-api/f/conversation Fetch response by desktop/lib/services/webview_bridge_service.dart. FastAPI's project and internal event routes do not generate this provider stream.
+- The current WebView clone reader stops at 64 chunks or 256 KiB; only a 64 KiB tail is returned over the Dart bridge. The supplied log's missing terminal marker and 65,536-character capture are consistent with an incomplete Flutter/WebView observation, but do not conclusively prove the provider never emitted a terminal event.
+- No FastAPI code change is warranted from current evidence. The next local Desktop trace should establish whether the WebView reader bound is reached before terminal SSE. Real E2E, workspace file read-back, and local regression validation remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+Latest Phase 25.7 diagnostic update (2026-10-10): local evidence still shows repeated WebKit JavaScript-evaluation errors and `records=0`. Commit `7212e0a6b065ec26f55d2fca49ab8d4392a2df31` bounds recursive iframe instrumentation. This has not been locally validated; real Desktop E2E and workspace file read-back remain required. Phase 25.7 is OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+### Phase 25.7 status update — 2026-10-11
+- The user reported `flutter test` passing all 265 tests before the latest source edit.
+- Commit `bedd76d2bc8cd0e35b59ca7c588686658562b1a4` restores bounded Network Probe installer-size logging with a variable declared outside the catch scope. This is a diagnostic change, not a confirmed fix, and local validation after the edit is pending.
+- Acceptance remains OPEN / NOT ACCEPTED: the real Desktop path has not yet been shown creating and reading back `README.md` = `Batch 25.7 acceptance artifact.` and `acceptance.txt` = `PROJECT_E2E_OK`. PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 third reported macOS run
+
+- New user-provided trace repeats the same unresolved installer boundary: `script_chars=22953` evaluation fails with `FWFEvaluateJavaScriptError`, while inert 4–32 KiB comment scripts, bridge smoke, and WebKit preflight pass.
+- Diagnostics: `iframeCount=1`, installer entry/probe absent, zero network records, semantic-admission observer timeout, empty non-JSON bridge response. HTTP 200 on `/send` is not task-success evidence.
+- The task prompt again has `PROJECT_EE_OK`, but acceptance requires exactly `PROJECT_E2E_OK`. Desktop-driven artifact creation plus exact-content read-back remains unproven.
+- No code change or root-cause claim from this trace. Next diagnostic: capture the exact generated installer and complete native NSError details on the same live WebView, then isolate only if reproduced. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+## 2026-10-11 — Phase 25.7 — exact installer capture added (NOT ACCEPTED)
+- Commit `f4e6f20548e85959201cb3700fc27ecf94eeb603` adds debug-only logging of the exact runtime-generated installer in indexed JSON-string chunks after evaluation failure, plus bounded structured Flutter `PlatformException` fields. This is intended to expose the actual input and native channel error for the next macOS reproduction; it does not prove a root cause.
+- No local formatting, tests, analysis, build, or macOS runtime was available for this remote edit. The developer must run local validation and provide the native-error line and complete ordered source chunks before further code changes.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; exact Workspace artifact creation/read-back remains outstanding, PR #295 remains draft/unmerged, and Phase 26 remains blocked.
+
+### Diagnostic follow-up
+- Commit `680199a81c400f85d899dfa41ce218c20b9b1aa6` makes structured native error logging resilient to non-JSON platform detail objects. This remains an unvalidated diagnostic-only edit; Phase 25.7 acceptance status is unchanged.
+
+
+### Compile-fix follow-up — installer source capture scope
+- Developer macOS build reported `Undefined name 'installerScript'` in the catch block that emits diagnostic chunks. The variable had been declared inside the `try`, so it was out of scope in `catch`.
+- Commit `ac87ff271e701869c76b67355c6500aaf2913b3d` declares the string before `try` and assigns the generated installer inside `try`, making the same value available to the failure logger. This fixes the reported scope error by source inspection only; formatting, analysis, tests, and a macOS build are still pending.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; Workspace exact-content creation/read-back is still outstanding and Phase 26 remains blocked.
+
+
+## 2026-10-11 — Phase 25.7 newline-escape defect identified (runtime confirmation pending)
+
+- The latest macOS log fails at `FWFEvaluateJavaScriptError` before the installer-entry marker. Reviewing the exact installer template exposed three newline escapes inside a non-raw Dart triple-quoted string that were not doubled for Dart; Dart would turn them into physical line feeds inside JavaScript single-quoted literals, explaining the pre-entry syntax failure.
+- Commit `ebc240d184ef99de929c6497697e0a2c7f048b51` corrects the two appended separators and the line-boundary lookup. This diagnosis is source-based and needs a new macOS run to confirm.
+- Acceptance still requires desktop-driven creation in `Batch25Acceptance` and read-back verifying `README.md` exactly `Batch 25.7 acceptance artifact.` and `acceptance.txt` exactly `PROJECT_E2E_OK`. The prompt's `PROJECT_EE_OK` is incorrect. Phase 25.7 remains OPEN / NOT ACCEPTED; PR #295 remains draft/unmerged; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Current integration status on main
+
+- PR #295 has been merged into `main` at `e0e741a635fe43942ef0eb925faf5a5aa2f1c339`; PR #296 at `3c915718e174e09205acd63853b836990883928e`; and PR #297 at `363da9171f109351c539104220d60f2c26972913`.
+- These merges transfer implementation to `main` for continued work; they do **not** mean the code is accepted or validated.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**. Real developer-machine Desktop E2E, exact Workspace artifact creation/read-back, local tests/format/analyze, and verification of UI freshness remain outstanding unless separately evidenced.
+- PR #298 (existing-workspace task admission), #299 (Workspace UI refresh), #300 (semantic verification admission), #304 (Phase 28 acceptance definition), and #305 (provider routing/Markdown artifact generation) are not yet integrated into `main`. Current PR conflict/mergeability status must be rechecked before continuing. PR #301 and #302 are alternative SSE-capture approaches on the same file and must not be merged blindly together.
+- Continue all new work directly on `main`; do not create new branches. Record each code-transfer checkpoint in `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`, keeping implementation transfer separate from validation/acceptance.
+
+
+## 2026-10-15 — PR #299 Workspace refresh slice transferred to main (validation deferred)
+
+- Transferred the independent Desktop refresh behavior and widget test directly to `main`, avoiding PR #299's diverged ancestry. Commits: `0d1e0abfe55ac1db651280b6135b675d0770fe88`, `2b335932a080b3c7e729c3290f76885d96208ad1`, `19bcfbef4977793658170154ee25e260160b885a`.
+- No tests were run, by current user direction. PR #299 is not considered fully integrated; the main execution path and remaining branch differences still need reconciliation. Branch transfer is not acceptance.
+
+
+## 2026-10-15 — PR #298 provider-planning correction slice transferred to main (validation deferred)
+
+- Added one bounded correction attempt for malformed Provider Project Planning response shape, retaining strict normalization and content-safe lifecycle logs; added focused regression cases. Commits: `0961ada8955a8c4094c36cc3c0dfc4c8633ad7c3`, `e3eeb56d1905f17e147937d29617337e8ad67dbb`.
+- Tests intentionally not run. This is an isolated transfer, not a merge of PR #298. Existing-workspace task admission/routing remains the next dependency slice; branch transfer is not acceptance.
+
+
+## 2026-10-15 — PR #298 existing-workspace task routing slice transferred to main (validation deferred)
+
+- Added canonical `execution_intent` adaptation for supported local NLU operations and bounded routing for existing-workspace artifact tasks; TaskRunner now prefers this canonical intent when submitting the request. Focused integration regression cases were added.
+- Commits: `bb9c18abcfada900a0a23afe9879cb04b06e3e4f`, `abbd9d8dcc0d8fc53aaffcafb60f7fd30f0b3a48`, `d883855b7cfd298178700c5d1982c510a3e308ca`. Tests intentionally not run. PR #298 remains partially transferred, not merged/accepted.
+
+
+## 2026-10-15 — PR #298 canonical execution path slice transferred to main (validation deferred)
+
+- `ExecutionEngine` now routes a pre-admitted canonical `StructuredIntent` through the local `ActionMapper` and existing `_execute_actions` boundary before attempting new NLU/provider planning. Explanation-only provider results remain non-executable for non-coding capabilities, while coding capability keeps its artifact path.
+- `IntentConverter` now preserves explicitly supplied canonical file paths and content (including empty content) instead of overwriting them with raw-text heuristics. Project artifact verification path matching now normalizes separators and avoids duplicating the project directory prefix. Added a focused test for routing a pre-admitted intent through the local action boundary.
+- Commits: `1ebe6b9df1ae83af731775d4f2ca1f8bd9504009`, `3071b2daf5bb5e85bd453ea3c318fb0c103ded17`, `79df10c6dae633125f65ae4d8a5c5222b62540dd`, `29f7fc2e2437e195714cf3a6a856b98741736a84`.
+- Tests intentionally not run per user direction. This remains an isolated transfer from open PR #298; no acceptance is implied.
+
+
+## 2026-10-15 — PR #298 multi-file semantic parameter regression coverage transferred (validation deferred)
+
+- Added a focused regression test proving explicit paths/content for two file operations survive `IntentConverter` and `ActionMapper` unchanged when the user request contains a version-like token (`25.7`). This protects the canonical-parameter precedence fix transferred in the prior slice.
+- Commit: `4a9d7b9344c22878a2441c2f14fd7571bedd274e`.
+- Tests intentionally not run per user direction. PR #298 remains open and only partially transferred; Desktop SSE/capture changes are deferred until comparison with overlapping PRs #301/#302 to avoid merging competing approaches.
+
+
+## 2026-10-15 — PR #298 fixture correction and SSE comparison
+
+- `backend/tests/test_project_execution_application.py` now registers `CreateFileAction(FileSystemManager(execution_workspace))` in the test registry, matching the production action boundary. Commit: `b4ba8dc85fc65d3add6a15a8041f448178fc3d0c`.
+- Compared PR #301 (small 128→256 KiB capture limit adjustment) and PR #302 (adaptive capture budget, terminal-marker detection, and DOM/body-delta fallback). Main does not yet include the PR #298 bridge foundation, so neither patch is a safe standalone transfer. Defer SSE changes until the dependency slice is ported and reviewed; tests not run, Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-15 — PR #298 bounded ChatGPT SSE bridge foundation transferred
+
+- Ported the Desktop WebView bridge foundation from PR #298 directly to `main`: bounded 1 MiB ChatGPT conversation-stream capture, generation-scoped capture to avoid mixing requests, bounded chunked WebKit-to-Dart transfer, explicit incomplete-transfer rejection, terminal-stream checks, and strict planning-envelope extraction before normal backend validation. The bridge remains a transport boundary; this does not accept provider output or bypass backend validation.
+- Removed the branch's raw semantic-candidate diagnostic before transfer; logs retain bounded metadata rather than printing provider response content.
+- Commit: `88ce5f8ad12a909cfecc739de3bb88e8fec1ea65`.
+- Tests/analyzer/formatting and real Desktop E2E were not run per user direction. This is an unvalidated code transfer only; Phase 25.7 remains OPEN / NOT ACCEPTED and Phase 26 remains blocked.
+
+
+## 2026-10-15 — WebView SSE regression tests transferred (validation deferred)
+
+- Ported the PR #298 bridge test coverage matching the newly transferred implementation: bounded capture/chunk-transfer diagnostics without leaking provider content; planning SSE reconstruction and terminal detection; strict versioned planning-envelope extraction, malformed/ambiguous candidate rejection, and forwarding of complete invalid planning candidates to backend correction only when the stream is complete.
+- Commits: semantic extraction tests `00a9a7be58a434cf37c4edc1dca25e6c380c1c18`; WebView bridge service tests `74bfbd4d40e59d04041170609908404e2f00eeab`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. These are transferred regression assertions, not evidence that they pass. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Fresh Semantic DOM/body-delta fallback isolated from PR #302 (validation deferred)
+
+- Ported a narrow part of PR #302's semantic fallback to `main`: when a complete ChatGPT SSE stream has no extractable semantic payload, the observer now checks the current assistant DOM response and body delta rather than immediately failing. A candidate is considered only if it passes the existing semantic JSON/template checks, a new assistant message is observed, and the candidate differs from the submitted prompt and any non-empty baseline response. DOM is preferred over body delta. No adaptive 4 MiB capture-budget change or broad PR #302 merge was taken.
+- Commits: bridge implementation `b76bcbadc16e0abd47cdc7c578934a260b8f5d65`; focused regression tests `efa9a76a4440858f225dbf1ab114fa940173175a`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This is not evidence of passing tests or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-15 — Explicit ChatGPT SSE terminal marker handling (validation deferred)
+
+- Ported a narrow, request-safe part of PR #302's stream-terminal handling to `main`: while capturing the cloned ChatGPT conversation stream, an explicit SSE `data: [DONE]` marker now marks the capture complete and requests reader cancellation, even if the cloned reader otherwise stays open. State publication remains generation-scoped; the existing byte cap remains in force. Did not port status/end-turn patch heuristics because this capture hook does not currently establish request-scoped proof that such events belong to the current assistant response.
+- Commit: `5e44cb51dcc0afcfc499bdd805f133c358fa6202`.
+- Tests, formatter, analyzer, and real Desktop E2E were not run per user direction. This does not establish test success or Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains blocked.
+
+
+## 2026-10-16 — PR #298 residual-slice reconciliation (no duplicate code)
+
+- Compared source head `7b14f04bcd34ea92fc9ab8302512925cdf448ea4` with current `main` for `application_intent_integration.py` and `execution_engine.py`. The canonical intent adaptation, existing-workspace routing, and guarded local ActionProtocol path are already present on `main`; no duplicate code transfer was needed.
+- Updated the migration register and changelog. PR #298 remains open/Draft and the flow remains unaccepted. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #300 residual-slice reconciliation (no duplicate code)
+
+- Rechecked open Draft PR #300 at source head `18da74cae6436f1a354657f6683b8abc7e91a390`. The remaining semantic resolver diagnostics, provider failure metadata, verification-operation vocabulary, regression test, and bounded WebView native-error logging are already present on `main`; no additional code change was warranted.
+- PR #300 remains open/Draft/unmerged. This comparison does not establish validation. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 artifact-capability cluster safely deferred
+
+- Reconciled PR #305 at source head `0a24773588e9f27931ad4626ae06b675a9392592` against main. Previously ported routing aliases, Markdown/plain-text extraction, defensive routing/provider diagnostics and bounded provider-planning correction are already present; no duplicate changes were copied.
+- The remaining Batch 25.8 artifact-capability registry is coupled to output contract fields, production execution, secure Workspace read-back, ArtifactManager registration/rollback and tests. Because the registry module is not on main, this cluster was deferred rather than partially transferred. Binary production remains fail-closed pending canonical binary read-back.
+- No tests, formatter, analyzer, build, or Desktop E2E were run. PR #305 remains open/Draft/unmerged. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #299 and #301 residual reconciliation (no stale overwrite)
+
+- Compared PR #299 source head 1d378bb4c699c5d94c5be7c15fd3705731ff8816 against current main. Workspace refresh-token handling and desktop/test/screens/workspace_explorer_refresh_test.dart already exist on main; the test file is byte-identical. The current WorkspaceExplorer is substantially evolved beyond the source branch, so the older file was not copied over it.
+- Compared PR #301 source head d143a5f8dcb175b663663cf112fdc4e38510d9da. Its 256 KiB SSE capture cap is stale: current main keeps a 1 MiB bounded capture cap, 12 KiB transfer chunks, and a separate 64 KiB network/WebKit payload limit. The PR's diagnostic changes target an older bridge shape; no partial transplant was justified without reconciling current request-generation isolation, completeness checks, and diagnostic flow.
+- PR #299 and PR #301 remain OPEN / Draft / NOT MERGED. No tests, formatter, analyzer, build, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #305 Markdown extraction review checkpoint
+
+- Main already has the PR's Markdown/plain-text generation checks and adds a literal-content-request guard plus preservation of fenced examples in document artifacts. The PR source globally strips fences, so no code was ported.
+- Selected scheduler/execution/semantic files are identical between main and source. No tests or validation commands were run. PR #305 remains open/draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+## 2026-10-16 — PR #305 provider capability-reader review checkpoint
+
+- Did not port the source's missing/malformed capability-reader fallback in semantic NLU: it can mask a provider contract failure and still select the provider. Capability alias matching is already on main.
+- No tests or validation commands were run. PR #305 remains open/Draft/unmerged; Phase 25.7 OPEN / NOT ACCEPTED, Phase 26 BLOCKED, Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+## 2026-10-16 — PR #298/#299 live residual review checkpoint
+
+- Re-read the project rules, canonical root context, migration register, and live PR metadata from `main`. PR #298 remains OPEN / Draft / NOT MERGED at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`; PR #299 remains OPEN / Draft / NOT MERGED at `1d378bb4c699c5d94c5be7c15fd3705731ff8816`.
+- PR #299's Workspace refresh-token flow and widget regression test are already present on main. Its older WorkspaceExplorer file was not copied over the evolved implementation.
+- PR #298's remaining changes cross semantic admission, explicit-provider fallback, provider planning, canonical Action execution, secure Workspace path boundaries, and verification evidence. Exception-text logging is not established as privacy-safe. No isolated code hunk was justified and no code was transferred.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #304/#305 final residual review
+
+- Rechecked the live open Draft PR inventory: #298, #299, #300, #301, #302, #304 and #305; none was merged at the checked heads.
+- PR #304's Phase 28 contract, definition, roadmap registration and NOT RUN validation entry are already on main; no duplicate documentation was copied. Phase 28 remains RESERVED / NOT ACTIVE.
+- PR #305's remaining artifact-capability cluster spans registry, output format contract, production executor, secure Workspace read-back/hash checks, artifact metadata/rollback and regression tests. No isolated complete safe slice was established. Main's Markdown/text artifact handling preserves fenced examples; the source's global fence removal remains unsuitable.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Static review only; Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See docs/history/BRANCH_MIGRATION_REGISTER.md.
+
+## 2026-10-16 — PR #302 terminal-status and SSE boundary recheck
+
+- Re-read canonical project rules/context and migration register from main and reviewed the live PR #302 patch at head `b37533d2c4a7930f6d138ddc7c150f63105609d7`; PR remains OPEN / Draft / NOT MERGED.
+- Main already recognizes `intelligence_proposed`, `clarify`, and `rejected` terminal request states. Main's WebView bridge already uses a bounded 1 MiB capture limit and explicit SSE `[DONE]` detection. No duplicate changes were copied.
+- Adaptive capture/terminal heuristics and cancellation-reason rename were deferred because request-generation correlation, cancellation, late-result handling and consumer compatibility remain coupled. No additional code hunk was transferred.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298 scheduler and provider-planning residual audit
+
+- Re-read canonical project rules/context and migration register from main and refreshed live PR #298 metadata/patch. PR #298 remains OPEN / Draft / NOT MERGED at `7b14f04bcd34ea92fc9ab8302512925cdf448ea4`; GitHub currently reports it non-mergeable.
+- `backend/agent/domain/task_scheduler.py` and `backend/tests/test_task_scheduler.py` are byte-identical between main and the PR source head; scheduler resume/checkpoint behavior is already present on main.
+- Did not port the remaining provider-planning correction, broad explicit-provider fallback, admitted-intent execution or semantic path/content changes. The correction forwards raw exception text (bounded to 240 characters) to the provider, and the fallback logs exception text; neither is proven free of sensitive/user content. The other changes cross semantic admission, Action validation, Workspace boundaries and verification.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #300/#301 semantic diagnostics and capture-cap audit
+
+- Re-read canonical project rules/context and migration register from main, then refreshed live PR #300/#301 metadata and patches. Both remain OPEN / Draft / NOT MERGED.
+- `backend/agent/semantic/nlu.py` is byte-identical on main and PR #300; the semantic admission/verification operation names and the regression-test path already exist on main.
+- Did not port PR #300's native `PlatformException` details logging because code/message/details are not proven free of sensitive or page-derived content. Did not port PR #301's 256 KiB capture cap because main already has a 1 MiB cap and explicit `[DONE]` detection.
+- No code was transferred. No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302/#305 bounded residual review
+
+- Re-read project rules/context/register from `main` and refreshed live PR #302/#305 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports #305 non-mergeable at its checked head.
+- PR #302's residual changes remain coupled across deferred task lifecycle/cancellation, semantic admission, Workspace verification evidence, terminal-state guards and WebView lifecycle. No additional isolated safe hunk was justified; previously ported defensive behavior must not be overwritten.
+- PR #305's artifact-capability work remains a cross-file implementation spanning registry, output contract, production executor, canonical Workspace read-back/hash verification, artifact registration/rollback and regression coverage. No partial transfer was made; binary production remains fail-closed and fenced Markdown literals remain protected.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #299/#304 refresh-path and Phase 28 audit
+
+- Re-read canonical rules/context/register from main and refreshed live PR #299/#304 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports both non-mergeable at the checked heads.
+- PR #299's `desktop/test/screens/workspace_explorer_refresh_test.dart` is byte-identical on main and source (SHA `e5fb59b1bf287d4feae159de86e8c0df4d91643f`). Main already has the refresh-token path and additional WorkspaceExplorer load-generation/race protections; no older source file was copied over it.
+- PR #304's Phase 28 contract and definition are already byte-identical on main. No duplicate docs were copied; Phase 28 remains RESERVED / NOT ACTIVE.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #298/#300 execution and semantic-boundary audit
+
+- Re-read canonical rules/context/register from main and refreshed live PR #298/#300 metadata and patches. Both remain OPEN / Draft / NOT MERGED; GitHub reports both non-mergeable at their checked heads.
+- PR #298 scheduler and scheduler test are byte-identical on main (`bf933a8212c7560bf87468b9df8cdc2d3714f7f3`, `fa03845916e43942e222f8821189afc8d63d00dd`); ActionExecutor's defensive validation log is also identical on main (`6eb9dec55382d7b7d94b8e49eec73695d43dec90`). Main's provider-planning correction only passes bounded exception-type metadata, not raw exception text. Remaining semantic execution/path/action changes are coupled to admission, Action validation, Workspace boundaries and verification, so no partial code port was made.
+- PR #300's semantic verification operation guidance is already on main. Native WebKit `PlatformException` details were not ported because code/message/details are not proven free of sensitive/page-derived data; this is not a demonstrated process-termination fix.
+- No tests, formatter, analyzer, build, link checker, CI, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+## 2026-10-16 — PR #302 WebKit process-recovery follow-up
+
+- Compared live PR #302 with `main`: main has no `webContentProcessTerminated` recovery handler. PR #302's proposed recovery spans `ai_webview.dart`, `ai_webview_manager.dart`, and `provider_runtime.dart`, using controller identity plus lifecycle generation to avoid invalidating a replacement controller.
+- Follow-up static tracing resolves the earlier initial-load concern: `buildView()` synchronously marks the provider created before returning the view and does not notify listeners on ordinary initial loading. The remaining gap is missing full ProviderRuntime/widget lifecycle and real WebKit recovery evidence; local Flutter validation remains pending, so no code port was accepted.
+- Deferred backend cancellation and SSE/semantic fallback remain coupled changes. No PR merge/closure, branch creation/deletion, or destructive Git operation was performed.
+- Migration register updated and read back: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `d0c39940b7deeaaaf16deeff2a44561713c29fdb`, blob SHA `7dd7d82adc47c60c7e5c849425adae4db42343d7`.
+- No tests, formatter, analyzer, build, link checker, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — PR #301 safe SSE diagnostic subset port
+
+- Compared PR #301 with main. Kept main's 1 MiB SSE capture limit; did not port the PR's 256 KiB cap. Ported the bounded diagnostics correction only: semantic-admission diagnostics use `semantic_sse` plus `semantic_sse_complete`, and the summary now reports `at_capture_limit`.
+- Commits on main: implementation `5a2986e6c37dad4b5d59c25df2bb3b5c4e97074b`; regression assertion `193c10fb5978ad19534c60554e53445eb1b5628a`; migration-register entry `a1bc6e80a3e8965ec0d9d0288b9f8ba365a9eef7`.
+- Files were read back from main and the expected markers/blobs were confirmed. Static review only: the new assertion and all other tests remain NOT RUN; no formatter, analyzer, build, CI, or Desktop E2E was run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE. See `docs/history/BRANCH_MIGRATION_REGISTER.md`.
+
+
+
+## 2026-10-16 — PR #302 cancellation response contract mismatch
+
+Static review found that PR #302 renames the inactive-request response reason for `POST /cancel` from `request_not_active` to `cancellation_not_registered`, while the current Desktop WebView Bridge contract still specifies `request_not_active`. The one-line change was not ported because changing the wire-level reason without reconciling the contract and consumers would be inconsistent. No code was changed for this finding. Static inspection only; no tests, formatter, analyzer, build, CI/GitHub Actions, or Desktop E2E were run. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 remains BLOCKED; Phase 28 remains RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Live branch migration reconciliation
+
+- Current audit baseline before documentation updates: `b7cb344ae728605ca6436a41cbf4a24096af394a`. Fresh GitHub comparisons: #298 207 ahead / 490 behind, #302 593 / 490 (stacked on a non-main base), #305 369 / 490. These counts measure history divergence, not capability completion.
+- #298/#302/#305 remain OPEN, Partially migrated / Unresolved. Candidate tests inspected depend on runtime contract or request-lifecycle changes not independently present on main; no additional safe slice was transferred and no whole branch was merged.
+- #306 is merged into #305's branch, not proven merged into main. #307/#308/#309/#310 are merged to main for bounded slices only. #299/#300/#301/#304 are closed/unmerged per live metadata; #301's merge SHA metadata is inconsistent with `merged=false` and needs ancestry/content proof before classification.
+- Migration Register refreshed and committed: `81dc236a662ecbf538865f34af434ee4596af9aa`. Changelog refreshed in commit `7b3e830d682258de68a47bc618604bf53f7fc840`.
+- No runtime code changed, no open PR closed, and no branch ref deleted. Tests, formatter, analyzer/linter, build, link checker, CI/GitHub Actions, and Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Final branch migration disposition
+
+- The canonical feature-level status is in `docs/history/BRANCH_MIGRATION_REGISTER.md`; latest reconciliation commit: `6b459b2f20a67cb4f1143b28d4a42b11af4bd43e`. Changelog follow-up: `4174961e1bfa368e8db6e3d1484dcf13e1adf2eb`.
+- Keep PRs #298, #302 and #305 open: the remaining feature scopes are coupled and not proven fully transferred/superseded. Do not merge divergent branch histories wholesale.
+- PR-specific #306 behavior is confirmed present on main by source-content inspection (canonical Action envelope validation, DOM fallback guard, and equivalent regression test); this does not imply its merge commit is an ancestor of main. #299 and #304 are superseded at their scoped feature/documentation level. #301's diagnostic slice is present but its 256 KiB limit was not adopted. See the register for the exact per-PR evidence and limitations.
+- No runtime code changed in this reconciliation; no branch ref deletion is claimed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-16 — Follow-up source/blob audit
+
+- Latest Migration Register follow-up: `docs/history/BRANCH_MIGRATION_REGISTER.md`, commit `95f3f38a667e827a627de3b3d344a18dd273c2f2`; changelog follow-up commit `086473e700f09f346d2049082e7282c3bae2957f`.
+- #298 scheduler code/tests and semantic intent converter are byte-identical between the live PR head and main; bounded planning correction and execution-intent handoff are also already represented on main. Main retains a safer exception-type-only correction feedback policy. Remaining execution/application changes are divergent and not safe to replace.
+- #302's DOM canonical-response guard is on main; remaining SSE/request-lifecycle/bridge changes are coupled. #305's capability alias mapping is already on main, but its format-aware executor/read-back/registration changes are not equivalent and complete transaction safety remains unproven.
+- Keep #298, #302 and #305 open. No new runtime code was transferred because the independent safe slices are already present and remaining changes are not proven safe as isolated patches. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration status update — 2026-10-16 (artifact publication source review; NOT VALIDATED)
+
+Re-read the canonical Provider, Request Lifecycle, Action Protocol and ADR contracts, then compared the open PR heads and execution-response branches with current main. No safe missing runtime/test slice was established: the branch capability-registry module is identical to main, and branch task-output/artifact-boundary code is older or duplicates current centralized checks without solving transactional publication. No broad transplant was made.
+
+Current main already performs registered-text format validation and exact Workspace read-back (content, byte size, SHA-256, format) in production and generic Task-output paths; `ArtifactManager.register` centralizes registered-format validation. These are source-level findings only, not runtime acceptance. Remaining P0 gaps are expected-prior-state/ownership-aware Workspace publication and automatic ArtifactManager registration after exact read-back in production and generic paths. Never blindly roll back concurrent user edits.
+
+Live PR disposition remains #298 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED; #302 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED (retain ADR-048's fixed 1 MiB capture cap); #305 OPEN / PARTIALLY MIGRATED / NOT ACCEPTED. No PR qualifies for closure; remote branch deletion is unavailable. The Migration Register contains the branch-by-branch evidence and updated implementation-first queue.
+
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## 2026-10-16 — Consolidated disposition of remaining capabilities in open PRs #298, #302 and #305
+
+- Live source comparison found no safe isolated runtime/test slice to transfer from the three current heads in this pass; do not wholesale merge any diverged branch.
+- #298: scheduler checkpoint/resume code is byte-identical to main; do not transfer raw `str(first_error)` correction feedback because it can disclose untrusted provider/user content. Keep the remaining admission → provider → canonical Action → exact Workspace read-back chain open for real Desktop acceptance.
+- #302: reject adaptive 1–8 MiB SSE capture because ADR-048 fixes the cap at 1 MiB. Verification-operation adaptation and Workspace UI visibility evidence remain coupled to freshness/correlation, operation outcomes, lifecycle terminal state and cancellation; require real Desktop evidence.
+- #305: `artifact_capability.py` is byte-identical to main; its TaskOutputContractExecutor snapshot is weaker than main's WorkspaceManager identity/constructor guards. The branch-only SoftwareFactory read-back checks do not make mutation/read-back/registration transactional.
+- P0: implement expected-prior-state/ownership-safe Workspace publication and reconciliation; then wire verified Artifact registration through the existing ArtifactManager only after exact secure read-back, preserving request/project/task/operation identity.
+- All three PRs remain OPEN / DRAFT / PARTIALLY MIGRATED / NOT ACCEPTED. No closure or remote branch deletion is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint).
+
+## Migration continuation — 2026-10-16 (source verified; NOT VALIDATED)
+
+A bounded lifecycle-safety improvement from open PR #302 is now on `main` at commit `3e03d00fa84a1c5879176c30c707703b40e5c5ae`: initial Provider response snapshot acquisition is inside the Desktop Bridge request `try/finally`, ensuring the existing request cleanup runs if snapshot acquisition throws. The fetched `desktop/lib/services/webview_bridge_service.dart` blob is `ca31565320335a5743a8ffd2c8e1e61269da2a1f`; the fixed 1 MiB SSE cap remains. Migration Register source verification was finalized in commit `3b138d88d7c0791124154dacec6c19b453203f0b`.
+
+Open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED; no branch is eligible for closure. First implementation priorities remain ownership/expected-prior-state-safe Workspace publication and verified ArtifactManager registration only after exact secure read-back. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (closure-gate refresh; NOT VALIDATED)
+
+Re-read main's TaskOutputContractExecutor and PR #305's branch snapshot. The branch snapshot does not preserve main's ActionExecutor/WorkspaceManager identity guards and does not close the ownership-safe publication or post-read-back ArtifactManager registration gaps. No additional runtime slice was transferred. The Migration Register records the source blob SHAs and explicit closure decisions for #298/#302/#305.
+
+All three PRs remain OPEN / PARTIALLY MIGRATED / NOT ACCEPTED. No branch qualifies for closure while unresolved capabilities remain; no remote branch deletion was performed or claimed. First implementation work remains ownership/expected-prior-state-safe Workspace publication, then ArtifactManager registration only after exact secure read-back, followed by the outstanding Desktop acceptance and request lifecycle evidence. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (standalone branch audit; NOT VALIDATED)
+
+Compared four standalone migration branches with current main. The scoped files in `migration/existing-workspace-real-action-readback-test-2026-10-16`, `migration/phase25-7-visibility-verifier-regressions-2026-10-16`, and `migration/phase25-7-webkit-process-recovery-2026-10-16` are already byte-identical to main. `migration/provider-planning-repair-regression-tests-2026-10-16` contains an older test-file snapshot than main and was not copied over it. The Migration Register records exact blob SHAs and dispositions.
+
+These four refs do not have open PRs in the current search results and are classified ALREADY IN MAIN / SUPERSEDED or SUPERSEDED BY MAIN / NO TRANSFER. They are eligible for remote deletion after maintainer confirmation, but the connected GitHub actions in this session do not expose branch-ref deletion, so no deletion is claimed. Open PRs #298, #302 and #305 remain PARTIAL / NOT ACCEPTED. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (execution-response/SSE branch audit; NOT VALIDATED)
+
+A source-only audit classified fix/execution-response-success-contract, fix/provider-bridge-preserve-provider-failure-reason, and fix/phase25-7-semantic-sse-capture-main as SUPERSEDED BY MAIN / ALREADY IN MAIN with no transfer needed. Their branch refs remain present because remote branch deletion is not exposed by the connected GitHub operations. fix/phase25-7-semantic-sse-capture-limit and the two broad execution-response branches remain preserved as NEEDS EVIDENCE because their cross-layer capability inventory is incomplete. See docs/history/BRANCH_MIGRATION_REGISTER.md.
+
+No runtime code changed. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN (project constraint). Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (artifact-production definition transfer; NOT VALIDATED)
+
+Transferred the normative Phase 25 Batch 25.8 general artifact-production definition from `fix/execution-response-contract-2026-10-15` into `docs/history/PHASE25_BATCH25_8_GENERAL_ARTIFACT_PRODUCTION_CAPABILITY_DEFINITION_2026-10-15.md`. Only the target contract, architecture, non-goals, and acceptance criteria were transferred; branch implementation-progress claims were excluded. This is a design-specification transfer, not evidence that the capability is complete.
+
+The next main implementation priorities remain: (1) ownership- and expected-prior-state-safe Workspace publication/reconciliation, (2) automatic ArtifactManager registration only after exact secure read-back, preserving request/operation identity and failure semantics, and (3) keep binary artifact production fail-closed until a byte-oriented canonical Action and verification path exists. Active-provider cancellation in PR #302 remains unproven; the 1 MiB SSE cap and ADR-048 bounded fallback are preserved. PRs #298, #302 and #305 remain open because their unique capabilities are unresolved. Remote branch deletion is unavailable through the connected GitHub operations; no refs were deleted. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## Migration continuation — 2026-10-16 (literal-content routing hunk; NOT VALIDATED)
+
+A narrow literal-content extraction improvement from `fix/mpa05-literal-file-content-routing` was transferred into the current `IntentConverter` and `ActionMapper`: English requests phrased as `containing exactly the text ...` or `with the text ...` now have a dedicated extraction pattern. Two focused regression test files were added. Main's newer decomposer and execution-engine implementations were preserved; older branch snapshots were not copied. The existing Persian file-content test was already in main. This is a parsing-only improvement, marked `TRANSFERRED — INCOMPLETE`; tests and canonical Workspace execution were not validated.
+
+The request-identity branch's scoped contract/tests were already present in main. The command-recovery branch was an older snapshot than main. Provider runtime lifecycle branches remain `NEEDS EVIDENCE`. See `docs/history/BRANCH_MIGRATION_REGISTER.md` for branch-by-branch disposition. PRs #298, #302, and #305 remain open and unresolved. Remote branch deletion is unavailable through the connected GitHub operations. Tests / formatter / analyzer / linter / build / link checker / CI / Desktop E2E: NOT RUN. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration follow-up — 2026-10-16 (literal-content and Desktop provider-runtime branches; SOURCE-ONLY)
+
+Current main was compared against the remaining literal-content/Persian-content, command-recovery, provider-identity and Desktop provider-runtime branches. Main already contains the inspected literal-content behavior and regression coverage, while the provider-runtime branches are older than the current lifecycle-generation, disposal and controller-reconciliation implementation. No further independent safe code hunk was accepted; broad branch history was not merged.
+
+See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for scoped disposition and limitations. Branch refs were not deleted because the available GitHub connector has no remote branch-ref deletion action; no PR was closed in this pass. No tests, formatter, analyzer, linter, build, link checker, CI or Desktop E2E were run.
+
+Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+## Migration disposition follow-up — PRs #298 / #302 / #305 (2026-10-16; source-only)
+
+The four-step live review refreshed project rules/context/contracts and PR metadata, compared changed-file scope against main, defined acceptance evidence, and recorded the disposition. PR #298 remains open/draft for existing-workspace Desktop acceptance; PR #302 remains open/draft and stacked on #300 for freshness/correlation and active-provider cancellation evidence; PR #305 remains open/draft for safe Workspace publication and ArtifactManager registration after exact secure read-back. Per-PR action comments were posted (IDs 6230638018, 6230638328, 6230638827). None was closed or merged. The main 1 MiB SSE cap and ADR-048 bounded fallback remain protected. See [Migration Register](docs/history/BRANCH_MIGRATION_REGISTER.md) for the detailed capability matrix and required evidence.
+
+No tests, formatter, analyzer, linter, build, link checker, CI, or Desktop E2E were run. Phase 25.7 OPEN / NOT ACCEPTED; Phase 26 BLOCKED; Phase 28 RESERVED / NOT ACTIVE.
+
+
+## 2026-10-17 — Owner clarified universal portability target for ADR-049
+
+The product owner requires support for Linux, Windows, and macOS, any filesystem type, and any deployment environment; external Workspace editing must remain permitted. This requirement is recorded in [Issue #311](https://github.com/MiladShzDev/workflow/issues/311#issuecomment-6233527286). It is a target, not evidence that every combination supports atomic expected-SHA-256 replacement. Existing-target replacement remains fail-closed wherever CAS cannot be proven; never replace that guarantee with hash-then-replace, advisory locks, or post-write read-back. New-file no-replace is a separate capability with environment-specific limits. Runtime code unchanged; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Portable conditional-publication adapter feasibility gate
+
+The source review found that a portable adapter could standardize provider selection and explicit unsupported results, but cannot create the missing atomic expected-SHA-256 replacement primitive. Existing FileSystemManager.publish_text intentionally fails closed for existing targets even when the prior digest matches. With external editing permitted, only a concrete provider whose documented operation is atomic against non-cooperating writers may enable replacement for a validated target environment; ordinary hash-then-replace, advisory locks, and read-back are not substitutes. No interface-only runtime refactor was made. Existing-target replacement remains fail-closed; tests and validation NOT RUN; ADR-049 remains BLOCKED / NOT ACCEPTED. See docs/03_ARCHITECTURE_DECISIONS.md.
+
+
+## 2026-10-17 — Native primitive feasibility check (OFFICIAL API DOCS; BLOCKED)
+
+**Question checked:** is there a concrete standard OS primitive to atomically replace a pathname only if the target's current bytes hash to an expected SHA-256, while arbitrary external writers remain permitted?
+
+**Evidence reviewed:**
+
+- Linux `renameat2(2)`: the documented `RENAME_NOREPLACE` rejects an already-existing destination and requires support from the underlying filesystem; `RENAME_EXCHANGE` swaps two existing pathnames. Neither operation accepts an expected content digest or conditionally replaces based on bytes. [Linux man-pages: rename(2)](https://man7.org/linux/man-pages/man2/renameat2.2.html)
+- macOS: Apple's documented volume capability flags describe support for exclusive rename (`RENAME_EXCL`) and swap rename (`RENAME_SWAP`), i.e. destination existence or path swapping, not expected-content comparison. [Apple: volumeSupportsExclusiveRenaming](https://developer.apple.com/documentation/foundation/urlresourcevalues/volumesupportsexclusiverenaming) · [Apple: volumeSupportsSwapRenaming](https://developer.apple.com/documentation/foundation/urlresourcevalues/volumesupportsswaprenaming)
+- Windows `ReplaceFileW`: the documented operation replaces one file with another and preserves selected metadata; its documented parameters do not include an expected prior digest or a content-conditioned precondition. [Microsoft Learn: ReplaceFileW](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-replacefilew)
+- Repository dependency inspection: `backend/requirements.txt` does not declare a specialized conditional-replacement provider. The project implements a Linux `renameat2(RENAME_NOREPLACE)` path for no-replace rename, but that is not content CAS; the fallback is not a general cross-process atomic no-replace guarantee.
+
+**Result / scope:** no concrete standard OS primitive or existing project dependency was found that satisfies the required content-CAS contract across Linux, Windows, macOS and arbitrary filesystem/mount/deployment types. This is a bounded API/dependency review, not proof that no specialized storage server or filesystem-specific extension could ever offer conditional updates. No such provider is currently identified or evidenced in this repository.
+
+**Decision:** do not add a nominal adapter or enable replacement without a real provider. Existing-target replacement remains fail-closed. A future provider must identify the actual storage backend and prove linearizable expected-digest comparison and publication against non-cooperating writers, plus target identity, crash/durability and failure semantics. Any unknown/unverified backend must return unsupported. The owner's universal portability target remains recorded; it cannot be interpreted as universal availability of every mutation capability.
+
+No runtime code changed. Tests, formatter, analyzer, linter, build, link checker, CI and Desktop E2E were NOT RUN. ADR-049 remains BLOCKED / NOT ACCEPTED.
+
+
+## 2026-10-17 — Conditional object-storage provider research (RESEARCH ONLY; NOT VALIDATED)
+
+Reviewed official conditional-write documentation for S3, Google Cloud Storage, and Azure Blob Storage. These APIs provide conditional mutations within the service boundary, but do not protect local files changed directly by external editors or establish CAS across arbitrary filesystems/deployments. No runtime adapter was added; an interface alone cannot create atomic CAS. Existing-target replacement remains fail-closed; unknown backends must report `UNSUPPORTED_ATOMIC_CAS`. No tests or runtime validation were run. ADR-049 remains BLOCKED / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Execution-engine regression test updates (NOT VALIDATED)
+
+User-local run: `tests.test_execution_engine_coding_routing` passed (1 test). The broader `test_execution_engine*` group ran 39 tests with 2 failures (37 passed): one false-positive coding-response test used legacy router setup and reached `no_provider_available`; one NLU test expected the old three-argument bridge call and omitted `interaction_kind="execution"`. Updated those test fixtures/assertions only; production code unchanged. Re-run targeted tests and the grouped suite before claiming validation. Details: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Execution-engine regression validation (PASS)
+
+User-local evidence: both targeted regression tests passed (`Ran 2 tests in 0.006s`, `OK`); `python -m unittest discover -s tests -p 'test_execution_engine*'` passed all 39 tests (`Ran 39 tests in 0.339s`, `OK`). This validates the execution-engine test group only, not the full backend suite. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Provider project planning output-contract validation (PASS)
+
+User-local evidence: `python -m unittest tests.test_provider_project_planning` passed all 44 tests (`Ran 44 tests in 0.005s`, `OK`). Provider output-contract normalization now preserves `expected_prior_sha256`, the response shape and planning guidance include the field, and the bounded repair prompt matches the regression assertion. This validates only the provider project planning module, not the entire backend suite. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Generic project routing and execution composition validation (PASS)
+
+User-local evidence from the backend directory: `python -m unittest tests.test_generic_project_task_routing` passed 6 tests, and `python -m unittest tests.test_generic_project_execution_composition` passed 7 tests. The batch aligns test fixtures with the current validated-plan output-contract fields and the filesystem manager required for secure read-back; production runtime code was unchanged. This is module-scoped validation only, not a full backend-suite pass. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Phase 23.6.9 production revised-execution acceptance (PASS)
+
+User-local evidence: from `backend`, `python -m unittest tests.test_phase23_6_9_production_revised_execution_acceptance` passed all 4 tests (`Ran 4 tests in 0.086s`, `OK`). This confirms only that acceptance module; the full backend suite remains unverified. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Combined production execution lifecycle acceptance (PASS)
+
+User-local evidence from `backend`: `python -m unittest tests.test_project_execution_application tests.test_phase23_6_9_production_revised_execution_acceptance` passed 21 tests in 0.537s (`OK`). This jointly validates the project execution application module and Phase 23.6.9 revised-execution acceptance module only; it does not establish full backend-suite success. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-17 — Project execution test discovery (PASS)
+
+User-local evidence from `backend`: `python -m unittest discover -s tests -p 'test_project_execution*'` passed 81 tests in 0.566s (`OK`). This covers the test files matching `test_project_execution*`, not the entire backend suite. No runtime code changed in this step. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Targeted project materialization and execution validation (PASS)
+
+User-local validation passed for the 12-module regression command covering natural-language intent resolution, project mission initialization, Phase 25 materialization, project artifacts, actions, application intent integration, execution flow, Phase 25 intent resolution, provider project execution, provider text-result lifecycle, request-worker engine failure handling, and task-runner composition. Result: `Ran 98 tests in 0.325s`, `OK`, on macOS / Python 3.14.6. Local `main` and `origin/main` were both at `48ba651b`, and pull reported up to date. The two previously reported failures were not reproduced after commits `479473ec397fba1344254aa9a9acb78f78e18141` and `48ba651b444d4f46a5796139c92d258bed85458d`. This is targeted 12-module evidence only, not a full backend-suite pass; broader backend validation remains outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-17 — Coding execution regression and full backend suite (PASS)
+
+User-local validation on macOS / Python 3.14.6 passed all three focused coding-routing/completion regression tests (`Ran 3 tests in 0.005s`, `OK`) and the full discovered backend unittest suite: `python -m unittest discover -s tests -p "test*.py"` — `Ran 1606 tests in 6.262s`, `OK (skipped=4)`. Commit `268a2999aa374d938686efc3e471a7d46903e069` distinguishes genuine coding-artifact requests from legacy coding-capability explanation-only requests. The discovered backend unittest suite is PASS; formatter, analyzer, linter, build, Desktop E2E and other platform environments were not validated here. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+## 2026-10-17 — Desktop Workspace Explorer corrections (IMPLEMENTED; NOT VALIDATED)
+
+Current main includes flexible header sizing, a corrected parent-directory widget assertion, batched visibility evidence for rows confirmed to intersect the viewport, and a production-visible Task terminal-status predicate. Local Flutter validation and real Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. Details are recorded in docs/00_PROJECT_CONTEXT.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-17 — Desktop validation feedback and follow-up (NOT VALIDATED)
+
+User-local targeted Flutter tests failed on a duplicate directory-label assertion; `flutter analyze` reported 61 issues. The assertion was corrected in commit `45b952d8895de258eb72ec48a4f6c92497088002`; local rerun is pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+## 2026-10-17 — Desktop targeted validation result
+
+User-local rerun passed all 37 tests across `test/services/task_service_test.dart` and `test/screens/workspace_explorer_test.dart`. The parent-navigation assertion failure is resolved. `flutter analyze` still reports 60 issues (infos/warnings), including actionable diagnostics in `workspace_explorer.dart`; analyzer is not clean. This is targeted test evidence only, not full Desktop or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+## 2026-10-17 — Desktop analyzer follow-up (NOT VALIDATED)
+
+Applied narrow fixes for the Workspace Explorer async mounted guard and unnecessary null check, replaced deprecated `withOpacity` calls with `withValues`, and removed an unused private diagnostic helper. These edits were made after the last local run, so the earlier 37-test PASS / 60 analyzer findings does not validate this new revision. Re-run targeted tests and `flutter analyze`; real Desktop E2E remains outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-17 — Desktop context guard compile regression
+
+User-local validation failed to compile because `ScrollContext.mounted` is undefined. Corrected the guard to use the owning State's `mounted` check and active request predicate before accessing the storage context. Fix commit: `140fb58a9582503f10ebec132d5dacfdabfb50fe`. Local validation of the correction is pending. Phase 25.7 remains OPEN / NOT ACCEPTED; real Desktop E2E evidence remains outstanding.
+
+## 2026-10-18 — Desktop targeted validation result
+
+User-local targeted Flutter tests passed all 37 tests in `task_service_test.dart` and `workspace_explorer_test.dart`, confirming the `ScrollContext.mounted` compile regression is resolved for this tested revision. `flutter analyze` completed with 54 info/warning findings and no errors; two unnecessary-cast warnings remain and the analyzer is not clean. Full Desktop and real Desktop E2E acceptance remain outstanding. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-18 — Desktop targeted re-validation
+
+User-local validation after commit `a27617f9fdb82b537173ac5ac54158530fcd3b77` passed all 37 tests across `task_service_test.dart` and `workspace_explorer_test.dart`. The subsequent `flutter analyze` output contains 52 info-level diagnostics and shows no errors or warnings; the analyzer is not clean. This is targeted validation only, not a full Desktop suite, build/format validation, or real Desktop E2E acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+## Desktop validation update — 2026-10-18
+
+The user reran the targeted Flutter suite after the ChatGPT SSE capture limit was restored to 1 MiB in commit `c74b757f721a8a49f9c3916508c3200f2766c17a`. All tests passed across `task_service_test.dart`, `workspace_explorer_test.dart`, and `webview_bridge_service_semantic_extraction_test.dart` (80 tests reported). `flutter analyze` completed with 35 info-level diagnostics and no errors or warnings shown; analyzer is still not clean. This does not establish full Desktop acceptance or the required real Desktop E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Canonical plan-first Project Creation contract recorded (DOCUMENTED; IMPLEMENTATION CONFORMANCE NOT YET AUDITED)
+
+The user-visible target is now explicitly documented: a generic natural-language PROJECT request must produce a durable, reviewable plan under `myagentworkspace` and stop at `PLANNING_REVIEW_REQUIRED`; implementation begins only after explicit **Resume Build**. The plan separates MYAGENT control-plane records from technology-specific implementation roots, records phases/batches/tasks/dependencies and verification criteria, and routes eligible tasks by evidenced provider capabilities through the existing `ProjectExecutionLoop → ActionProtocol → ActionValidator → ActionExecutor → Workspace` path. Desktop must reflect durable state.
+
+Canonical documents:
+- `docs/01_PRODUCT_VISION.md` — product requirement.
+- `docs/02_SYSTEM_ARCHITECTURE.md` — component ownership, lifecycle, data boundaries and architecture conformance gate.
+- `docs/protocols/PRODUCT_CAPABILITY_ACCEPTANCE_CONTRACT.md` — normative plan-first, review/resume, routing, idempotency and acceptance contract.
+
+**Important status boundary:** these commits record the target contract only. The source-to-contract gap audit and implementation work are still pending; this is not evidence that the runtime already follows the desired behavior. Phase 25.7 remains OPEN / NOT ACCEPTED until real Desktop/provider E2E evidence is recorded. The implementation sequence is: source audit and gap matrix → durable schemas/state transitions → plan-only materialization → Desktop review gate → explicit dependency-aware Resume Build → capability-aware routing → independent artifact/state/UI verification → regression and real Desktop acceptance.
+
+
+## 2026-10-18 — Plan-first Project Creation implementation checkpoint (SOURCE IMPLEMENTED; NOT VALIDATED)
+
+The generic provider-backed natural-language PROJECT path now has a plan-review barrier: after initialization, the validated plan and review files are materialized under the configured project Workspace and the request ends at `planning_review_required`; implementation execution is delegated only after explicit Resume Build. The project control plane and `.myagent/state/project-lifecycle.json` persist lifecycle, and the Project API/Desktop expose plan phases, batches, tasks, dependencies and execution state. Resume validates review files against the canonical plan and delegates to the existing ProjectExecutionApplication; no parallel executor was added.
+
+Implementation commits are on `main`; see `docs/history/CHANGELOG.md` and `docs/history/PROJECT_CREATION_CONFORMANCE_AUDIT_2026-10-18.md`. New tests exist but tests/format/analyze/Desktop E2E have NOT RUN. Phase 25.7 remains OPEN / NOT ACCEPTED. This is not acceptance evidence.
+
+
+## 2026-10-18 — Provider planning correction feedback (implemented; local validation pending)
+
+- Provider planning retry now receives bounded, allowlisted structural feedback for known validation failures; unknown failures receive a generic instruction. Raw provider payloads and dynamic validation details are not echoed into correction feedback.
+- Added regression assertions for the correction feedback and for suppressing private error details.
+- Implementation commits on `main`: `70747b1e7c0dbbbaff64594f22f9a8206b9ad870`, `ece703c29d068b2b387328241cc0c9c75e5b8c90`.
+- Local test suite and Desktop/provider E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and diagnosis of the real provider response shape.
+
+
+## 2026-10-18 — Desktop ChatGPT SSE capture budget alignment (IMPLEMENTED; NOT VALIDATED)
+
+- The real Desktop failure log showed `response_capture_limit` at the 1 MiB threshold before provider planning could proceed. Aligned `chatGPTSseCaptureByteLimit` to the existing 4 MiB bounded capture contract already described by the page-side observer.
+- Updated focused Flutter regression coverage and Validation Log/Changelog. Incomplete streams still fail closed; no terminal inference or unbounded buffering was introduced.
+- Commits on `main`: implementation `d46b600248f6dedde4a08282f52e348f4f7fa807`, test `b578cd123e86f324b340d1d5553efc5b56a44cd7`, Validation Log `270332e6ebb57ade85a080ae99ac3891e7a5bf6e`, Changelog `268789ecc9a0d3a751ecff5c04d338c31d558008`.
+- Assistant could not run Flutter tests or real Desktop E2E. Required next step: `cd desktop && flutter test test/webviews/webview_bridge_service_semantic_extraction_test.dart`, then reproduce the real PROJECT request. If the capture again reaches 4 MiB, investigate stream size/terminal framing from privacy-safe diagnostics rather than increasing the cap blindly. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Root-cause correction after Desktop E2E log review
+
+- The latest log disproved the earlier 1 MiB capture-limit diagnosis as the active failure: semantic admission completed at 540,294 characters; planning then timed out with a 1,783,087-character latest SSE snapshot marked incomplete, below the 4 MiB cap. Backend received an empty response and emitted `response_not_object` twice after its bounded correction attempt.
+- Commit `75ec70b87ae36ea4b7bd3fc574e905d0a78e3adb` updates the WebView SSE reader to recognize structured terminal status/end-turn events, consistent with the existing Dart terminal parser, rather than waiting solely for `[DONE]`/EOF. This is a targeted hypothesis-driven fix, not yet validated.
+- Local Flutter and real Desktop E2E tests remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Typed provider transport boundary implementation (VALIDATION PENDING)
+
+- Runtime commit 317be5f8a55b17194d6aba676b4e92b04eeb9cc6 adds ProviderTransportOutcome, ProviderTransportResult and ProviderTransportError. ProviderProjectPlanningAdapter rejects typed stale request IDs, non-completed outcomes and completed responses without payload before normalization.
+- Test commit a9982e7ddd1a0303ec9e377445b01a938b6948b1 adds coverage for completed, incomplete and stale typed transport results.
+- Contract/docs commits: 09a039c3db8f1a9f66f65efa76d313f143c474db, e454aaeffb0fc64b25a4673ce773cf9c3ccf42eb, 193ac5850fb8e0a51b801af75b0d699e81d09027.
+- Legacy raw payloads remain accepted temporarily; this first slice does not yet enforce typed outcomes on all provider adapters. Tests have NOT been run by the assistant. Durable plan lifecycle, alternative API transport and Desktop E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — Current ChatGPT SSE terminal-detection follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+- Latest user-provided E2E log shows 14,174 captured characters / 12 valid SSE data events, `terminal_marker_seen=true`, `done_marker_count=0`, and zero extracted semantic response characters. The captured tail contains context envelopes rather than a current assistant answer; backend correctly rejected the missing semantic payload and no Workspace plan was persisted.
+- Updated terminal detection so generic `status` / `end_turn` metadata only completes the stream at the event root or direct `message` envelope; explicit terminal patch paths still work when nested in patch batches. Added a regression test for historical context metadata.
+- Commits: source `1611cb791e6678974df5cfb7cef7aaceb34a6d2c`, test `a66d257742ca215afdb12ed4ae9e6e385318d42d`. Flutter test and live Desktop E2E are not yet validated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-18 — SSE wrapped assistant event regression correction (VALIDATION PENDING)
+
+- User-reported focused Flutter test failure exposed an unreachable condition: the current assistant message is wrapped as `v.message` in a top-level `p: ''`, `o: 'add'` event.
+- The detector now recognizes that explicit event shape, while generic terminal metadata remains restricted to known current-event/message paths; recursive context traversal only recognizes explicit terminal patch paths. SSE line framing handles both LF and CRLF.
+- Source commits: `af5c396387926dda5cec8aab74109a09a2a8c6b2`, `dda347235590ad40a95775905231ba751b22d468`; validation record: `8b85085d26b790a93a24c82eddb12dd917b1b3e3`.
+- Focused Flutter test and real Desktop E2E have not yet been rerun. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Resume Build interrupted-state recovery (implemented; validation pending)
+
+Resume Build can re-enter execution from persisted `building` or `verifying` lifecycle states after interruption, using the existing durable execution recovery path. The `verifying → building` lifecycle transition is now allowed. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — Resume Build duplicate-request guard (implemented; validation pending)
+
+Duplicate Resume Build requests for the same project are rejected while an in-process worker is queued or running. The guard is not distributed across multiple backend processes. Tests have NOT RUN; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-19 — ChatGPT WebView send fallback hardening (VALIDATION PENDING)
+
+The latest user-provided Desktop trace showed 10 send-button lookup attempts followed by synthetic Enter, no captured conversation SSE, and a response timeout. On `main`, the send fallback now tries the composer form's native `requestSubmit()` before synthetic Enter and records privacy-safe form/input/send-target diagnostics. Commit: `3aeef9e1d65de61ee9f23897c97fa1cd6e00414e`. Source was re-fetched after commit. Flutter tests and real macOS Desktop E2E have not been run by the assistant; the fix is provisional until the developer's local CHAT retest. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT composer detection follow-up (VALIDATION PENDING)
+
+The developer reports the focused Flutter bridge and conversation endpoint tests passed (17 and 1 tests respectively), but Desktop CHAT failed immediately with backend `input_not_found`. The bridge now uses ChatGPT-specific composer selectors and emits bounded diagnostic metadata if no visible composer is found. Commit: `00119c68475cde5401388ae4d0bd0b9e7d41866e`, source re-fetched and verified. Tests were not rerun after this latest commit; real Desktop E2E remains unaccepted. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT WebView composer still absent (DIAGNOSTICS PENDING)
+
+The latest user-provided Desktop trace shows that ChatGPT's expected composer selectors do not match an actual usable input. The sole contenteditable candidate has zero width and an implausible height (80,522 px), so it is correctly rejected as invisible. The request fails at `input_not_found` before provider submission. A diagnostic-only source update adds WebView visibility/focus/viewport and candidate computed-layout metadata while deliberately avoiding prompt or body-text logging. Source commit: `19dff21e5557356f6143cea12bf5628beea53078`. Local Flutter validation and Desktop retest remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — CHAT/QUESTION response-only lifecycle contract (IMPLEMENTED; VALIDATION PENDING)
+
+The observed `Invalid execution response` came from a lifecycle contract mismatch: ExecutionEngine correctly emits `response_completed` for a successful response-only CHAT/QUESTION, while RequestStateManager accepted only execution-oriented terminal statuses. The manager now accepts this status only with a successful nested provider response, non-empty text, `actions: []`, and explicit `chat`/`question` interaction kind; it maps the outer request state to `completed` and preserves the text response. Added regression tests for valid CHAT/QUESTION and malformed/action-bearing envelopes. Commits: `9fbad95601458b573409c4b7f11ac5fe19cbd0ec`, `5074ce7194d58559c0f9f531004b7f19b366e0a6`. Local tests and real macOS Desktop retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Desktop CHAT result display fix (IMPLEMENTED; VALIDATION PENDING)
+
+The user-provided macOS trace confirms the CHAT response was captured (23 bytes) and accepted, while the UI reached `completed` without showing the answer. The response was stored in the backend request envelope at `data.response.result`; TaskExecutionViewer had only checked `data.execution.result` and `data.result`. The viewer now supports the response-only envelope and a widget regression test covers the `response_completed` shape with empty Actions. Commits: `77d5b91541b8d9d7a4a68740149c02d2a80b3428`, `e754d7e87bc77b3119d05bc87bab8134174a4c0d`. Local Flutter validation and a real macOS display retest are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT composer submit confirmation follow-up (IMPLEMENTED; VALIDATION PENDING)
+
+The latest user-provided Desktop trace shows semantic admission succeeds, but the separate CHAT submission is not confirmed. The bridge reports `CHATGPT SEND NOT CONFIRMED`, attempts keyboard Enter fallback, and receives an empty response (`response_length: 0`). This is a provider-send failure, not evidence of a viewer-rendering failure; the focused viewer widget test passing does not prove live WebView send behavior.
+
+On `main`, commit `d68634c9eb1a27e08cb890fd8c930a7ccc4ab8fd` expands composer submit selectors, captures bounded composer-form button diagnostics without prompt/response content, and moves the conversation request baseline before `form.requestSubmit()` to avoid missing a synchronously created request. The new change has not been tested by the assistant. Re-run focused bridge tests and real macOS CHAT E2E; require a non-empty captured provider response and visible UI result. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — ChatGPT macOS CHAT retest succeeds (USER-REPORTED; PHASE ACCEPTANCE OPEN)
+
+The developer reports 17 bridge tests and 11 TaskExecutionViewer tests passed, and the real macOS Desktop returned the expected Persian answer for «یک جمله در مورد هوش مصنوعی بگو». Request `602ed98c-02d7-4b91-bc3a-f0617b475b5e` shows successful CHAT semantic admission (fa, confidence 0.99, ops=0), completed network response capture (`sseLength=6876`, extracted=true, 81 response bytes), and HTTP 200 on `POST /send`. The assistant did not run the tests or app; this evidence is user-reported. Phase 25.7 remains OPEN / NOT ACCEPTED pending all acceptance criteria. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-19 — Rich provider response rendering (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+Desktop now uses `RichResponseRenderer` for Markdown/HTML-bearing results, with allowlisted HTML, blocked active content, safe URL handling, HTTP(S) images and readable fallbacks for unresolved provider-specific tags. Plain text remains selectable. Focused tests were added but not run by the assistant; `desktop/pubspec.lock` must be regenerated with `flutter pub get`, and focused tests plus macOS E2E remain pending. See ADR-051 and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — Rich renderer compile-error follow-up (IMPLEMENTED; RETEST REQUIRED)
+
+User-local test output found an Object-key typing error in `RichResponseRenderer` and a missing `matches` method inside `flutter_html 3.0.0`. The key conversion was corrected and `html` was pinned to `0.15.6` pending compatibility verification. Commits: `dc94dd1964a56f7d24d87b5d4b3287c67175da6d`, `a059a34ebb31a98d6a26764c4e0d19cb0392b088`. The reported focused tests failed to compile before these fixes; no post-fix test evidence exists. Run `flutter pub get`, focused tests, analyzer, and macOS rich-response E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — DIL layout response normalization (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+A user-reported live answer exposed custom DIL wrappers such as `<box flex="1" gap={1}>` despite the rich renderer. The renderer now removes a narrow allowlist of known presentation wrappers before Markdown conversion, preserving their children, and omits icon metadata tags. Regression coverage was added using the reported response shape. This does not resolve image-search query components into real images or identify orphan image-description/dimension text. Local tests, analyzer and macOS E2E are still required; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-19 — ChatGPT composer diagnostics (IMPLEMENTED; LOCAL RETEST PENDING)
+
+The latest user-provided macOS trace shows provider submission failed before any conversation SSE was captured: no usable send target, no form, and an empty response after timeout. The bridge now records privacy-safe composer state and geometry, input length and requested-text match as a boolean, disabled candidate count, form metadata, and page visibility/focus. This is diagnostic-only; no send-safety checks are bypassed. Source commit: 9a403347c3768d171c8c88bd4b9cf613bd38182d. User-local macOS retest is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — Rich response DIL normalization (validation pending)
+
+Updated the Desktop rich-response renderer to convert the observed DIL ingredient/checklist pattern into readable Markdown without executing provider-generated code, remove residual known DIL syntax, normalize escaped newlines, and suppress orphaned image aspect-ratio/size metadata. Added focused widget regression tests. This is not validated yet: local Flutter tests, `dart format`, `flutter analyze`, and real macOS E2E remain pending. `AsyncImage query` is still a descriptive fallback unless an image resolver is available. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-19 — CHAT response envelope fallback guard (validation pending)
+
+Added a fail-closed guard to prevent invalid semantic-admission payloads from reappearing through the legacy `execution.result` fallback in TaskExecutionViewer. Focused Flutter tests, formatting/analyzer, and real macOS E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Rich renderer focused validation update (USER-REPORTED)
+
+The developer reports successful local runs of `flutter test test/widgets/rich_response_renderer_test.dart` (7 tests) and `flutter test test/screens/task_execution_viewer_test.dart` (13 tests). The formatter changed the renderer file. `flutter analyze` reports 41 remaining issues (1 warning, 40 info diagnostics); this is not a clean analysis. Real macOS E2E for live rich responses and actual image resolution remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED; details are in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — ChatGPT placeholder rejection and focused validation (USER-REPORTED PASS)
+
+The response-only validator now rejects the composer placeholder `Please enter your message` as transient UI state. The developer reports the targeted regression test passes, `webview_bridge_service_semantic_extraction_test.dart` passes (57 tests), and `webview_bridge_service_test.dart` passes (18 tests). These focused tests do not prove live macOS rich-response E2E or actual image-query resolution. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-20 — Semantic admission capture isolation (VALIDATION PENDING)
+
+The Desktop WebView capture now promotes only ChatGPT streams containing both semantic contract markers (intent_class, operations), preventing context-only events and image metadata from overwriting/finishing semantic admission. Regression coverage was added for context-only SSE. Local focused tests and real macOS E2E have not been run by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED. Details: docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-20 — Rich response image-query resolution (LOCAL VALIDATION PENDING)
+
+`RichResponseRenderer` now attempts bounded Wikimedia Commons image lookup for DIL `AsyncImage` and `AsyncImageGroup` query terms, renders resolved HTTPS image URLs, and preserves a readable fallback for lookup failures. An injectable resolver and regression test were added. Flutter tests, formatting/analyzer, and real macOS E2E have not been run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Semantic-admission SSE fallback (LOCAL VALIDATION PENDING)
+
+The ChatGPT bridge now falls back to the completed generic `latest_sse` buffer when the dedicated semantic buffer is empty, including bounded chunk transfer, so completed streams can be inspected instead of ending in a generic timeout. Semantic schema validation remains fail-closed; ordinary prose cannot authorize execution. A regression test was added. Flutter tests, formatter/analyzer and real macOS E2E have not run for this change. It is not yet established that the intended NLU prompt was received or that the recipe request succeeds. Phase 25.7 remains OPEN / NOT ACCEPTED; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE test fixture correction (LOCAL VALIDATION PENDING)
+
+The generic-SSE semantic extraction regression now uses real newline separators and a trailing newline; its prior literal `\\n` separators did not represent valid SSE framing. This is a test-fixture correction only. Focused Flutter validation and live macOS E2E remain pending; Phase 25.7 is OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE completion fallback (LOCAL VALIDATION PENDING)
+
+The semantic observer now derives semantic stream completion from `latest_sse` when the dedicated semantic buffer is empty, and emits diagnostics from the same fallback capture. This aligns completion tracking with extraction. No local Flutter test or live macOS E2E result is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Generic SSE fallback focused validation (USER-REPORTED PASS)
+
+User-reported macOS validation: semantic extraction suite passed (58 tests), bridge service suite passed (18 tests), and `dart format` completed for the two targeted Dart files. `flutter analyze` still reports 52 warning/info diagnostics, so static analysis is not clean. These focused results do not establish live provider success, real image resolution, or full macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — CHAT SSE diagnostics fixture correction
+
+The CHAT SSE diagnostics test fixture was corrected to use actual newline delimiters instead of literal `\\n`. The user must rerun focused local Flutter tests and macOS E2E; no validation pass is claimed. See `docs/00_PROJECT_CONTEXT.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md`. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Provider composer verification guard (LOCAL RETEST REQUIRED)
+
+Implemented a fail-closed composer check in desktop/lib/services/webview_bridge_service.dart: set composer text through the native input setter where applicable, dispatch composed input/change events, verify the exact prompt before sending, and attempt bounded repair if state diverges. This responds to user-reported E2E evidence that semantic admission classified the recipe request as CHAT but the subsequent CHAT candidate was only 25 characters and rejected. The candidate text was not logged, so the placeholder explanation remains a hypothesis. No local validation was run for this change. Phase 25.7 remains OPEN / NOT ACCEPTED; details are in docs/history/VALIDATION_LOG.md.
+
+## 2026-10-20 — Composer repair control-flow correction (LOCAL RETEST REQUIRED)
+
+User-provided macOS diagnostics show `composer_matches_requested_text=true` with equal composer/requested lengths (3349), but the bridge timed out with `composer-text-mismatch-timeout` and captured no conversation SSE. The previous branch unconditionally returned even when `writeComposerText()` confirmed successful repair. Commit `3de8515ed05c1b982ad3e396b2a8575b30441588` now continues to provider-idle/send checks after successful repair. The user-reported focused tests passed before this latest change; formatting reported three files need formatting. No post-fix tests, formatter, analyzer, or live E2E have run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Project Creation admission regressions (USER-REPORTED PASS)
+
+User ran the focused backend test file from `backend/` with `python -m unittest discover -s tests -p 'test_project_creation_admission.py' -v`. All 3 tests passed (0.013s): durable plan/control-plane and review-required gate, idempotent identical retry, and compensation after injected materialization failure. This is focused validation only; it does not close Phase 25.7. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Full local backend suite (USER-REPORTED PASS)
+
+The user provided the complete terminal output for `python -m unittest discover -s tests -v` from `backend/`: 1,651 tests ran in 5.620s, `OK (skipped=4)`, with no failures/errors in the output. The reasons for the four skips are not included. This is backend unit/integration test evidence only and does not independently prove Desktop E2E acceptance or close Phase 25.7.
+
+
+## 2026-10-20 — Live CHAT E2E failure (USER-REPORTED; FIX PENDING)
+
+The macOS test reached semantic admission (`CHAT`, confidence 0.99) and completed SSE capture, but the subsequent CHAT submission did not create a new conversation request (`request_count=0`, no SSE response). The composer contained the exact requested prompt, but the Send button was disabled/not visible after 10 attempts. The semantic `goal` unexpectedly described a chocolate-cake recipe/image rather than the simple greeting test, so prompt/context isolation also needs investigation. This is a failure before provider response extraction, not evidence of an extractor bug. No fix or validation pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-20 — CHAT one-character response regression guard (FIX ADDED; VALIDATION PENDING)
+
+Latest user-reported macOS E2E: semantic admission correctly described the Persian acknowledgment, and CHAT SSE capture completed, but response extraction yielded only one punctuation character. The UI nevertheless showed completed. Added a source guard in `desktop/lib/services/webview_bridge_service.dart` to reject punctuation-only answers and a regression test in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. The source/test changes have not yet been run locally. Next: run the targeted Flutter test and rerun the same live CHAT prompt; verify that punctuation-only fragments fail rather than complete and a real answer is displayed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Follow-up fix for punctuation-only CHAT response test (VALIDATION PENDING)
+
+User-reported focused Flutter test failed because the main `isAcceptableChatGPTNetworkResponse` method still accepted `.`; the earlier guard was present only in other candidate-validation paths. Added the missing check to the main validator, committed as `ff66902be39650fe4cfb247bbe0b541d6a9502f6`. Rerun the targeted test, then repeat the live CHAT prompt and verify actual answer text rather than a punctuation fragment. No test pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Arabic question mark false positive fixed in response guard (VALIDATION PENDING)
+
+The targeted Flutter test still failed for `؟`; the broad Arabic block included U+061F, incorrectly treating punctuation as answer text. Refined `_containsUserVisibleAnswerText` to exclude Arabic punctuation before checking for letters/digits. Commit `72f2a1790ee96565d9ea2bba4a823229502a56ad`. Rerun focused test and then live CHAT E2E. No pass is claimed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Latest user-reported Desktop validation and unresolved semantic mismatch
+
+The user reports Dart formatting completed and both focused Flutter suites passed: `webview_bridge_service_semantic_extraction_test.dart` (59 tests) and `webview_bridge_service_test.dart` (19 tests). The subsequent macOS run successfully captured complete terminal SSE for semantic admission and CHAT, but the semantic goal was a chocolate-cake recipe unrelated to the user's simple acknowledgement request. CHAT extraction returned 1,476 characters; because CHAT is plain text, `json_parseable=false` is not automatically a failure. The unresolved acceptance issue is whether the captured answer and semantic classification correspond to the current user request rather than stale provider conversation context. Investigate request/context isolation and correlation next; defer HTML/CSS rendering cleanup to UI/UX. This is user-reported evidence, not assistant-run validation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Semantic admission context-isolation follow-up (IMPLEMENTED; LOCAL VALIDATION REQUIRED)
+
+The semantic NLU prompt now explicitly scopes classification to the current request only, tells the provider to ignore prior conversation/history/context, and encodes the request using `json.dumps(..., ensure_ascii=False)` rather than raw interpolation. Added `backend/tests/test_semantic_prompt_isolation.py` with regression checks for context isolation and safe data encoding. This targets the latest live mismatch (simple request classified as an unrelated cake recipe), but provider behavior is not proven until local tests and a fresh macOS E2E pass. No assistant-run tests are claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Preserve CHAT/QUESTION provider response content (LOCAL VALIDATION REQUIRED)
+
+TaskExecutionViewer now avoids normalizing response-only CHAT/QUESTION strings, and RichResponseRenderer has a `preserveProviderContent` mode that skips DIL-specific rewriting and image-query resolution. Markdown is rendered for presentation and HTML is sanitized for safety; active content is not executed. Added regression tests for exact response-string preservation. Local Flutter tests, formatter/analyzer, and live macOS E2E remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-20 — Semantic-admission session isolation (VALIDATION PENDING)
+
+`WebViewBridgeService` now requests a fresh ChatGPT conversation before the next user-facing CHAT/QUESTION after semantic admission. It fails closed if the New Chat control/composer cannot be confirmed. This is a UI-dependent mitigation pending Flutter validation and live macOS E2E; it is not yet accepted as the root-cause fix. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-10-20 — Full Flutter regression retest (USER-REPORTED PASS)
+
+User pulled the latest `main`, formatted the WebView manager test, bridge server test, and bridge server source, then ran both focused tests and the complete Flutter suite. Results: `ai_webview_manager_test.dart` passed 12 tests; `bridge_server_test.dart` passed 12 tests; full `flutter test` ended at `+339: All tests passed!`. Expected diagnostic logs from negative-path tests and some workspace HTTP 400 logs appeared without failing tests. This is local user-reported test evidence; it does not establish live provider/chat E2E correctness, and earlier analyzer findings have not been rechecked. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-20 — Live CHAT returned malformed image-prompt tail (GUARD ADDED; NOT VALIDATED)
+
+User-reported macOS E2E captured complete terminal SSE for semantic admission and CHAT, but the visible response was only `{", appetizing, elegant, uncluttered composition, no text, no letters, no watermark."}`. The bridge accepted this 86-character fragment. Added a targeted fail-closed validator and regression test in commits `683df81c09aea8655c5b3208e6ab2cf084bb23d8` and `e43d2dad67589b26a2575a8aac56f893884f9c2d`. The trace proves transport completion but not answer correctness; it does not establish why the extractor produced the fragment. Run focused Flutter suites and repeat live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 2026-10-20 — CHAT SSE extraction remains incorrect; diagnostics added (VALIDATION PENDING)
+
+User reports the semantic extraction suite passed 60 tests and the bridge service suite passed 19 tests. In live macOS E2E, semantic admission extracted a 1,141-character candidate, but the subsequent completed CHAT stream (16,011 characters; 24 valid JSON data lines) yielded only a 93-character response. The bridge now rejects this candidate and returns an empty response; the recipe request remains unsatisfied. Added metadata-only event/patch diagnostics for CHAT/QUESTION and a test that ensures provider text is not leaked by those diagnostics. Commits: 23eb09698663d99f9053ffa55fc463b952c05001, b9ce14b29e0a13ae6aff408212aae31315935fb4, 35c5396c972126a96144544a657db07c47c003f6. New local validation and another live E2E are pending. Root cause is not established. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## Semantic-admission completion fallback — 2026-10-20
+
+The latest user-provided macOS run failed in `semantic_admission`: the observer waited for stream completion, extracted no response, and returned `response_timeout` with `response_length: 0`. The final timeout diagnostic showed `latest_sse_length: 2143` and `latest_sse_complete: true`, but did not expose semantic-buffer completion metadata. Code review found that semantic admission preferred a non-empty semantic-specific buffer even when only the generic request buffer had reached completion, which can leave the observer waiting on the wrong completion flag. Updated stream selection to prefer the completed generic SSE in that case and added a focused decision-contract test. Commits: `0c04dd919a1fad000c8745a51a7057a48b226d03`, `ca127fe36f6bb66883738d8b5b72b70acc00c402`, `11f88cf4f35c7368cf6fba4534320e12e370ed1c`, `26b52bb8ef39e2c0af8df09cfb0ddb3afe5ff685`. Formatter, focused tests, broader tests, and a new live macOS E2E run remain required. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## Framed semantic test fixture correction — 2026-10-21
+
+The user reported the focused bridge test suite had 70 passing tests and one failure: `accepts framed semantic JSON while preserving request markers`. Inspection showed the fixture used literal backslash-`n` text where the framing contract requires actual newline characters. Both framed fixtures were corrected in commit `7767cd2d013ff0752b8bc87c68b7ab7e47aee08c`. No post-fix test run has been observed. Re-run formatting and the focused Flutter test, then validate with live macOS E2E. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Informational-request classification rejection (PROMPT FIX; VALIDATION PENDING)
+
+Task API evidence for request `44057bb2-a1fd-4eb9-b4ea-1c5eb15dc1fb` confirms backend semantic admission rejected a clear Persian information request as `Natural-language intent is ambiguous or below the admission confidence threshold`. The Desktop semantic frame was accepted, but the user-facing response-only interaction was not reached. The generic classifier prompt now distinguishes intent certainty from factual freshness and has a topic-neutral regression test. Commits: `bd5ddc8651393ba39fa667b78d2059ec1533ee57` and `27d9cc723139e9f84eeb4b2f9fd2397cf63696f3`. Focused backend test, broader validation, and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Latest update — 2026-10-22
+
+- User-reported focused backend tests on commit `894273c8b35c5a9c019430bbc0f28e6c42cf1323`: 42 passed, 3 failed, and 3 subtests passed. Failures exposed prompt/test contract mismatches.
+- On `main`, clarified that first-stage CHAT/QUESTION classifications require an empty operations array unless a concrete operation is explicitly requested; updated the related assertions to match the intended prompt contract.
+- Follow-up commits: `4960c5114b72614d6f7be4b702008ec58019c0ef` and `51f46ee20b92b1218c439f43e58235d5e1e5e44c`.
+- Validation is pending a fresh local run. Do not claim the Tesla E2E is fixed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-22 — Backend focused validation update
+
+User-reported local command `python -m pytest -q tests/test_semantic_prompt_isolation.py tests/test_application_intent_integration.py` passed: 48 tests and 3 subtests in 0.33s. Flutter's full local test suite was also reported passing earlier in this conversation (372 tests). These results do not establish successful live macOS Desktop/Provider E2E or full Phase 25.7 acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED pending the live Stage A → Stage B informational-request flow and remaining checklist.
+
+
+## 2026-10-22 — Desktop shell responsive navigation UX (IMPLEMENTED / VALIDATION PENDING)
+
+The shell navigation now uses compact icon-only controls on narrow windows, retains labels at larger widths, and uses a shared route guard to prevent competing navigation pushes between Projects, Providers and Task History. Added a narrow-window widget regression test. Implementation commit: `ef85794bfa880803de80b80e6f7666feda238369`; test commit: `03ee822f750683c0ed8224058f4737697e37e309`. Flutter formatting, focused widget tests, analyzer and visual desktop acceptance are not yet run. This bounded UI-only change does not validate or alter Provider implementation. Phase 25.7 remains OPEN / NOT ACCEPTED; Provider-backed E2E is deferred until Provider integration is implemented and validated.
+
+
+## 2026-10-23 — Native inference focused regression (USER-REPORTED PASS)
+
+The user reran the eight focused backend unittest modules after fixing the macOS shell fixture: **62 tests passed in 2.716s**. This is focused regression evidence only, not real GGUF inference, runtime package installation/rollback, or Desktop/Provider E2E acceptance. See `docs/history/VALIDATION_LOG.md`; native inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Native inference focused regression update
+
+User-reported local command from `backend/`:
+```bash
+python -m unittest \
+  tests.test_native_inference_foundation \
+  tests.test_intelligence_runtime_contracts \
+  tests.test_runtime_packages \
+  tests.test_runtime_manifest_loader \
+  tests.test_runtime_manifest_signatures \
+  tests.test_runtime_manifest_trust
+```
+Reported result: **59 tests in 0.026s — OK**. This is user-reported local evidence, not independently executed by the assistant. It covers only the six named test modules; real llama.cpp/GGUF generation, accelerator behavior, runtime acquisition/activation/rollback, and Desktop/Provider E2E remain unvalidated. Native Inference acceptance and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Runtime updater path-symlink security review (VALIDATION PENDING)
+
+The explicit runtime updater now fails closed for a symlinked `.staging` directory and for symlink/non-directory existing version targets; the staging path must resolve inside the managed install root. Two focused regression tests were added. The developer must run `python -m unittest tests.test_runtime_update` from `backend/`; no PASS is claimed. Production downloader, redirect/time/streaming controls, product consent UI, trust-root provisioning and rollback E2E remain outstanding. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Bounded runtime downloader (VALIDATION PENDING)
+
+A new explicit downloader primitive enforces HTTPS, refuses redirects, uses a finite timeout, validates Content-Length when present, and caps reads to the exact expected package size. Regression tests were authored; run the command recorded in `docs/history/VALIDATION_LOG.md` from `backend/`. The component is not wired into acquisition or startup. Production trust-root provisioning, artifact provenance, consent UI and install/rollback E2E remain outstanding; runtime acquisition stays disabled and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Focused native inference regression result recorded
+
+The developer reports the four-module llama.cpp/GGUF regression command passed locally: 29 tests in 2.006s, OK (skipped=1). This is user-reported evidence; the skipped test's reason was not included. The result is focused unit-test evidence, not proof of real-model generation, accelerator support, runtime acquisition/rollback, or Desktop/Provider E2E. See docs/history/VALIDATION_LOG.md and docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md. Next: identify the skip reason and run the opt-in real-runtime smoke test when explicit local runtime/model inputs are available. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED; no startup download/install was enabled.
+
+
+## 2026-10-23 — Local AI readiness UI implementation (VALIDATION PENDING)
+
+The Settings screen now has a Local AI setup route backed by the existing read-only `GET /api/v1/native-inference/status` endpoint. It displays runtime resolution, OS/architecture/RAM facts, and the backend's generation/acquisition flags; a typed HTTP client and focused tests were added. It intentionally does not claim that runtime/model setup is complete: trusted production runtime catalog, trust-root provisioning, candidate-bound consent, model catalog/download, activation/rollback, and Provider Router integration remain outstanding. No Flutter tests or analyzer were run by the assistant. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and the appended entry in `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Explicit trusted runtime catalog check (VALIDATION PENDING)
+
+Added a user-triggered FastAPI endpoint to fetch and verify a configured signed runtime manifest, require an existing private application state root and durable replay checkpoint, and return compatible runtime candidates with an immutable SHA-256 fingerprint. The endpoint does not provision anti-replay state, download/install artifacts, or activate runtimes. Missing configuration/state fails closed. Added focused endpoint tests and a Dart HTTP client method; Flutter action wiring is not yet complete. No tests were run by the assistant. See docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-23 — Runtime candidate review UI (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The Local AI setup screen now displays the verified manifest sequence and digest plus each compatible runtime candidate's ID, version, platform target, declared size, minimum app version, package SHA-256, and candidate fingerprint. Candidate metadata is rendered only after the explicit catalog check returns a valid response; the Flutter client now validates manifest and candidate identity fields before exposing the result. This is review-only: no consent, download, install, or activation action is available. Those remain blocked until license/provenance metadata, exact fingerprint-bound consent, and the staging/health-check/rollback lifecycle are implemented. No tests, Flutter analysis, or builds were run by the assistant. Runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/roadmap/NATIVE_INFERENCE_DELIVERY_PLAN.md`.
+
+## 2026-10-24 — Runtime candidate license/provenance review metadata (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added optional signed runtime package metadata for license identifier, upstream source, provenance reference, and source revision. The backend includes these fields in the candidate fingerprint and the Local AI screen displays them or flags missing values. This does not approve a candidate or enable download/install; production trust/endpoint configuration, replay-state lifecycle, candidate-bound consent, and updater health-check integration remain open. Focused tests were authored but not run by the assistant. Details: `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+
+## 2026-10-24 — Candidate-bound runtime consent contract (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The backend runtime updater now requires an explicit consent value bound to the verified manifest sequence/digest and exact candidate fingerprint. Candidate review metadata is required; mismatched consent fails closed before download and decline performs no download/install-root creation. Regression tests were authored but not run by the assistant. This does not yet connect Flutter consent UI to the updater or enable acquisition. Production trust/endpoint config, app-owned replay-state lifecycle, fresh manifest revalidation, and executable health-check policy remain open. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Post-consent candidate revalidation guard (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The runtime updater now requires a fresh trusted-manifest callback after explicit approval and before download, and rejects refresh failure or any candidate-fingerprint change. Regression tests were authored but not run by the assistant. The callback is not yet wired into a live endpoint or Flutter approval flow, and runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`.
