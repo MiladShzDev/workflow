@@ -1,3 +1,9 @@
+## 2026-10-24 — llama.cpp output overflow supervision
+
+- The adapter now monitors bounded-output capture while the child process is running and terminates the child promptly when stdout/stderr exceeds the capture limit.
+- Added a regression fixture that remains alive after overflowing output, so the test proves overflow detection preempts the generation timeout.
+- Validation is pending local execution; no test pass is asserted. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-24 — Fix llama.cpp pipe-reader SIGPIPE regression (VALIDATION PENDING)
 
 - Corrected a malformed pipe-reader line that prevented the read statement from executing, causing the reader thread to close the child pipe and the test process to exit with -13 (SIGPIPE).
