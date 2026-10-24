@@ -98,7 +98,7 @@ class LlamaCppAdapterTests(unittest.TestCase):
             model.write_bytes(_gguf())
             executable = Path(temp) / "llama-cli"
             executable.write_text(
-                "#!/bin/sh\nexec /usr/bin/head -c 128 /dev/zero\n",
+                "#!/bin/sh\nprintf '%s' 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'\n",
                 encoding="utf-8",
             )
             executable.chmod(0o700)
