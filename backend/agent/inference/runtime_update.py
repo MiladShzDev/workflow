@@ -35,7 +35,14 @@ class RuntimeUpdateCoordinator:
         executable_relative_path: str, max_archive_entries: int = 20_000,
         max_unpacked_bytes: int = 4 * 1024**3,
     ) -> None:
-        self.install_root = Path(install_root).expanduser().resolve()
+        requested_install_root = Path(install_root).expanduser()
+        # Check the caller-supplied leaf before resolve(), which would erase
+        # evidence that the configured install root itself is a symlink.
+        if requested_install_root.is_symlink():
+            raise ValueError("unsafe_runtime_install_root")
+        self.install_root = requested_install_root.resolve()
+        if self.install_root.exists() and not self.install_root.is_dir():
+            raise ValueError("unsafe_runtime_install_root")
         if not runtime_id or len(runtime_id) > 128:
             raise ValueError("invalid_runtime_id")
         relative = PurePosixPath(executable_relative_path)
