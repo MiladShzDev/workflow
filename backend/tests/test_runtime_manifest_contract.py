@@ -216,6 +216,16 @@ class RuntimeManifestContractTests(unittest.TestCase):
         ):
             self.assertEqual(contract.compatible_packages(**args), ())
 
+    def test_semver_compatibility_respects_prerelease_precedence(self):
+        contract = self.parse(self.manifest(self.package(minimum_app_version="1.0.0-rc.2")))
+        common = dict(
+            os_name="darwin", architecture="arm64", backend="cpu", abi="macos-arm64",
+            capabilities=set(),
+        )
+        self.assertEqual(contract.compatible_packages(app_version="1.0.0-rc.1", **common), ())
+        self.assertEqual(len(contract.compatible_packages(app_version="1.0.0-rc.3", **common)), 1)
+        self.assertEqual(len(contract.compatible_packages(app_version="1.0.0", **common)), 1)
+
     def test_rejects_target_backend_mismatch_and_duplicate_capability(self):
         with self.assertRaises(RuntimeManifestContractError):
             self.parse(self.manifest(self.package(os="windows", backend="metal")))
