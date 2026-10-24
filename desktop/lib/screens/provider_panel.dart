@@ -566,6 +566,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         icon: const Icon(Icons.apps_outlined),
                       ),
                       IconButton(
+                        key: const ValueKey<String>('add-local-ai-provider'),
+                        tooltip: 'Add Local AI Provider',
+                        onPressed: addLocalProvider,
+                        icon: const Icon(Icons.memory_outlined),
+                      ),
+                      IconButton(
                         onPressed: addProvider,
                         icon: const Icon(Icons.add),
                       ),
@@ -682,13 +688,24 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
-    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
-      return Center(
-        child: Text(
-          'Runtime adapter for $type providers is not available in this slice.',
-          style: const TextStyle(color: Colors.white54),
-        ),
+    if (type == 'local') {
+      final configuration = provider['configuration'] is Map ? Map<String, dynamic>.from(provider['configuration'] as Map) : const <String, dynamic>{};
+      final isGguf = configuration['model_kind'] == 'gguf';
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(provider['display_name']?.toString() ?? 'Local AI Provider', style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          const Text('This local provider is available in the main chat provider selector. Select it there to send prompts directly to this model.'),
+          const SizedBox(height: 18),
+          ListTile(leading: const Icon(Icons.memory_outlined), title: Text(isGguf ? 'GGUF model file' : 'Ollama model'), subtitle: SelectableText(isGguf ? (configuration['model_path']?.toString() ?? 'Missing model path') : (configuration['model_id']?.toString() ?? 'Missing model ID'))),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst), icon: const Icon(Icons.chat_bubble_outline), label: const Text('Return to chat')),
+        ]),
       );
+    }
+    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
+      return Center(child: Text('Runtime adapter for $type providers is not available in this slice.', style: const TextStyle(color: Colors.white54)));
     }
 
     return Column(
