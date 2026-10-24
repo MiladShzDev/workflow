@@ -3302,7 +3302,7 @@ Added an opt-in backend test that runs one bounded generation against an explici
 ## 2026-10-24 — Local AI provider UX and main-chat routing (VALIDATION PENDING)
 
 - Removed standalone Ollama/GGUF prompt runners from Local AI setup. The screen remains focused on readiness, managed storage, runtime catalog review, and model-source download/review.
-- Added `Add Local AI Provider` to Settings → Providers. It lists detected Ollama models and allows selecting a local `.gguf` file; each selection is stored as a local provider definition with its model identity/path.
+- Added `Add Local AI Provider` to Settings → Providers. It lists detected Ollama models and downloaded GGUF files from the managed model store, and allows selecting another local `.gguf` file; each selection is stored as a local provider definition with its model identity/path. Added a read-only backend inventory endpoint that excludes symlinks and non-GGUF files.
 - Added a compact active-provider selector to the main chat composer. Web/API task requests now pass the selected provider ID through the existing `provider_names` task contract. Local provider selections invoke the existing Ollama or GGUF generation endpoints directly and show the result in the chat transcript.
 - Added a focused Flutter widget test for the composer provider selector.
 - Direct local-inference user and assistant messages are appended through the existing conversation-store API. Persistence is covered by a focused service test; local execution has not been validated. Downloaded GGUF files must be selected through the local-provider picker after download.
