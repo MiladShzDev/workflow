@@ -66,6 +66,25 @@ async def list_local_ollama_models():
     }
 
 
+@router.post("/ollama/generate")
+async def generate_with_local_ollama(request: dict):
+    """Run one explicit prompt on a model already installed in loopback Ollama."""
+    from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
+
+    if not isinstance(request, dict) or set(request) != {"model", "prompt"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
+    try:
+        return await OllamaInferenceService().generate(
+            model=request["model"], prompt=request["prompt"]
+        )
+    except OllamaInferenceError as exc:
+        code = str(exc).upper()
+        status_code = 504 if str(exc) == "inference_timeout" else 400
+        if str(exc) == "ollama_inference_unavailable":
+            status_code = 503
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+
+
 @router.get("/hugging-face/review")
 async def review_hugging_face_model(
     repo_id: str = Query(..., min_length=3, max_length=193),
