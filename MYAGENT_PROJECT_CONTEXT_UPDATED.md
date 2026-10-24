@@ -8,6 +8,8 @@ The macOS launcher now reads a bounded strict-UTF-8 configuration resource from 
 
 ADR-060 records the intended release-owned configuration handoff for runtime catalog checks. This remains a design decision, not implementation: macOS AppDelegate does not yet pass `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and no reviewed bundle resource or verified packaging inclusion rule exists. Catalog checks must fail closed; do not fabricate production endpoint/key/trust-domain/replay values. No local tests or packaged-app validation were run in this documentation step. Runtime acquisition, install, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-060) and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
 
+
+This older design-only entry is superseded by the implementation status at the top of this index. The bounded macOS resource handoff and test sources have since been added; validation and reviewed release trust configuration remain pending.
 ---
 
 ## 2026-10-23 — Bounded metadata streaming validated (USER-REPORTED)
