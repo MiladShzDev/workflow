@@ -8531,3 +8531,11 @@ python -m compileall -q agent/inference api tests
 - `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
 - Attribution: user-reported local results; not independently run by the assistant.
 - Scope remains focused validation only. It does not prove packaged runtime acquisition, production trust configuration, installer lifecycle, activation/rollback, or real model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Reject symlinked runtime install root (VALIDATION PENDING)
+
+- RuntimeUpdateCoordinator now checks the configured install-root path for a leaf symlink before resolving it, and rejects an existing non-directory root. This prevents a configured symlink target from being silently canonicalized and then used as the runtime installation destination.
+- Added test_symlinked_install_root_is_rejected_at_construction to tests.test_runtime_update.
+- Source commit: 5821c3045d1778b7ddd2ea003588921ab08b0610; test commit: e9e6b65720c7f58266e0cc5a116b7ad5e5aff0b3.
+- Validation: not run by the assistant. From backend/, run python -m unittest tests.test_runtime_update -v, python -m compileall -q api agent/inference tests, and git diff --check.
+- Limitation: this guards the configured leaf path at coordinator construction; it is not a complete defense against all ancestor-path races or filesystem TOCTOU attacks. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
