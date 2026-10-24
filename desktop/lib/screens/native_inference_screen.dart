@@ -213,7 +213,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _artifactMessage = 'Download completed and SHA-256 verified. Saved '
             '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
-            'You can now add this downloaded file from Settings → Providers → Add Local AI Provider → Choose GGUF model file.';
+            'You can now add this downloaded file from Settings → Providers → Add Local AI Providers → Choose GGUF model file.';
         _downloadConsent = false;
       });
     } catch (exception) {
@@ -229,7 +229,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final reviewComplete = review?['review_metadata_complete'] == true;
     return _section('Download a model artifact', [
       const Text(
-        'Downloads one selected file from a pinned Hugging Face commit. After digest verification, add the downloaded GGUF through Settings → Providers → Add Local AI Provider, then select it in the main chat composer. A configured compatible llama.cpp executable is still required.',
+        'Downloads one selected file from a pinned Hugging Face commit. After digest verification, add the downloaded GGUF through Settings → Providers → Add Local AI Providers, then select it in the main chat composer. A configured compatible llama.cpp executable is still required.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
       ),
       const SizedBox(height: 12),
