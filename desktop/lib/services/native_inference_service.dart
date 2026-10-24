@@ -102,6 +102,97 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> reviewHuggingFaceArtifact({
+    required String repoId,
+    required String revision,
+    required String filename,
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/review')
+          .replace(queryParameters: {
+        'repo_id': repoId.trim(),
+        'revision': revision.trim(),
+        'filename': filename.trim(),
+      });
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Hugging Face review response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Hugging Face review failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['model_id'] != repoId.trim() ||
+          decoded['revision'] != revision.trim() ||
+          decoded['artifact_filename'] != filename.trim() ||
+          decoded['expected_sha256'] is! String ||
+          !_sha256Pattern.hasMatch(decoded['expected_sha256'] as String) ||
+          decoded['review_metadata_complete'] is! bool) {
+        throw const FormatException('Hugging Face review did not satisfy the pinned artifact contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> downloadHuggingFaceArtifact({
+    required String repoId,
+    required String revision,
+    required String filename,
+    required String expectedSha256,
+    required bool consentGranted,
+    http.Client? client,
+  }) async {
+    if (!consentGranted) {
+      throw ArgumentError('Explicit download consent is required.');
+    }
+    if (!_sha256Pattern.hasMatch(expectedSha256)) {
+      throw const FormatException('A reviewed SHA-256 digest is required before download.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/download'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({
+              'repo_id': repoId.trim(),
+              'revision': revision.trim(),
+              'filename': filename.trim(),
+              'expected_sha256': expectedSha256,
+              'consent_granted': true,
+            }),
+          )
+          .timeout(const Duration(minutes: 30));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Model download response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Model download failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'downloaded_and_digest_verified' ||
+          decoded['sha256'] != expectedSha256 ||
+          decoded['generation_enabled'] != false ||
+          decoded['model_loaded'] != false ||
+          decoded['installation_enabled'] != false) {
+        throw const FormatException('Model download response did not satisfy the verified-download contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getStatus({
     http.Client? client,
   }) async {
