@@ -4088,3 +4088,14 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Developer-reported focused backend run exposed two errors in `ManagedInferenceStorage` root validation and one setup API failure (`503` instead of `200`). The root cause was rejecting any canonical path that differed textually from the configured path, which incorrectly rejects valid macOS paths when an ancestor such as `/var` resolves through `/private/var`.
 - Committed a correction to `backend/agent/inference/managed_storage.py` that checks the configured root itself with `lstat()` and still rejects a symlink or non-directory at that root, while allowing canonicalization of valid parent components. Managed child-directory symlink checks are unchanged.
 - Commit: `be9ad2ca2562b2991c592328622ccbbd2308ea22`. The assistant has not executed backend tests; rerun the focused tests and compile check locally before marking validation PASS. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Managed storage focused backend validation (USER-REPORTED PASS)
+
+- Developer-reported local run from `backend/`:
+  ```bash
+python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_native_inference_api -v
+python -m compileall -q agent/inference api tests
+```
+- Result: 17 tests passed (`Ran 17 tests in 0.040s; OK`). The compileall command returned without reported errors.
+- Attribution: executed locally by the developer; the assistant did not independently execute these commands. This validates the focused storage/API tests and Python compilation only. It does not validate full backend suite, real GGUF generation, runtime acquisition/installation/activation, Desktop E2E, or Phase 25.7 acceptance. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
