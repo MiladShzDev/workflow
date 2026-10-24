@@ -1,0 +1,73 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+from agent.inference.runtime import RuntimeRegistry
+
+
+class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.executable = root / "llama-cli"
+        self.executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        self.executable.chmod(0o755)
+        self.model = root / "model.gguf"
+        self.model.write_bytes(b"GGUF-test-fixture")
+        self.registry = RuntimeRegistry(str(self.executable))
+
+    async def asyncTearDown(self):
+        self.temp.cleanup()
+
+    async def test_generates_prompt_with_selected_model_using_argument_list(self):
+        process = AsyncMock()
+        process.communicate.return_value = (b"model answer", b"")
+        process.returncode = 0
+        with patch("agent.inference.gguf_inference.asyncio.create_subprocess_exec", new=AsyncMock(return_value=process)) as spawn:
+            result = await GGUFInferenceService(self.registry).generate(
+                model_path=str(self.model), prompt="Say hello", max_tokens=128
+            )
+        self.assertEqual(result["response"], "model answer")
+        self.assertTrue(result["generation_enabled"])
+        self.assertTrue(result["model_loaded"])
+        args = spawn.await_args.args
+        self.assertEqual(args[0], str(self.executable.resolve()))
+        self.assertIn(str(self.model.resolve()), args)
+        self.assertNotIn("shell", spawn.await_args.kwargs)
+
+    async def test_rejects_non_gguf_and_non_absolute_paths(self):
+        service = GGUFInferenceService(self.registry)
+        with self.assertRaisesRegex(GGUFInferenceError, "model_path_must_be_absolute"):
+            await service.generate(model_path="relative/model.gguf", prompt="hello")
+        with self.assertRaisesRegex(GGUFInferenceError, "unsupported_model_format"):
+            await service.generate(model_path=str(self.executable), prompt="hello")
+
+    async def test_requires_configured_runtime(self):
+        with self.assertRaisesRegex(GGUFInferenceError, "llama_cpp_runtime_not_configured"):
+            await GGUFInferenceService(RuntimeRegistry()).generate(
+                model_path=str(self.model), prompt="hello"
+            )
+
+    async def test_rejects_invalid_prompt(self):
+        with self.assertRaisesRegex(GGUFInferenceError, "invalid_prompt"):
+            await GGUFInferenceService(self.registry).generate(
+                model_path=str(self.model), prompt="  "
+            )
+
+    async def test_times_out_and_kills_process(self):
+        process = AsyncMock()
+        process.communicate.side_effect = [__import__("asyncio").TimeoutError(), (b"", b"")]
+        process.kill = unittest.mock.Mock()
+        with patch("agent.inference.gguf_inference.asyncio.create_subprocess_exec", new=AsyncMock(return_value=process)):
+            with self.assertRaisesRegex(GGUFInferenceError, "inference_timeout"):
+                await GGUFInferenceService(self.registry, timeout_seconds=1).generate(
+                    model_path=str(self.model), prompt="hello"
+                )
+        process.kill.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()
