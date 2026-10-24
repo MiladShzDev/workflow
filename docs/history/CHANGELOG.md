@@ -1,3 +1,11 @@
+## 2026-10-24 — Add bounded macOS Runtime acquisition-config handoff
+
+- Added strict UTF-8, non-symlink regular-file, 64 KiB-bounded bundle resource reading and conditional child environment handoff.
+- Included the resource and reader in the Xcode project; the checked-in `{}` placeholder is intentionally rejected, so production trust configuration is not fabricated.
+- Added seven native XCTest cases. Local tests/build and packaged-app validation remain pending; runtime acquisition stays fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — ADR-060 release-owned acquisition configuration design
 
 - Documented the signed-bundle configuration ownership boundary and bounded launcher-to-backend handoff contract.
