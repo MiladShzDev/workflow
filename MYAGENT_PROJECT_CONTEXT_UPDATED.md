@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest v2 catalog regression added
+
+Added an API regression test that checks v2 candidate dependency and rollback-resource metadata are preserved while installation/download remain disabled. The accepted v2 loader is mocked; cryptographic trust and install lifecycle are not covered. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime integrity tests reported passing
 
 Developer reports local PASS from `backend/`: `tests.test_runtime_update` (15 tests), the combined Runtime/Manifest unit suite (73 tests), `python -m compileall -q api agent/inference tests`, and `git diff --check`. This is user-provided evidence; assistant did not execute the commands. It does not prove real release acquisition, app-integrated installation/rollback, or real-model inference. Phase 25.7 remains OPEN / NOT ACCEPTED.
