@@ -23,9 +23,9 @@ A signed release bundle provides a reviewable ownership boundary for trust polic
 
 ### Consequences and acceptance
 
-- The current source still does not contain the release configuration resource or a verified packaging inclusion rule; therefore this ADR records the selected contract, not completed implementation.
-- The next code batch must add the bounded bundle-resource handoff, packaging inclusion, and tests for absent, symlinked, non-regular, oversized, invalid-UTF-8, and valid configuration. It must not add fake production values.
-- Local macOS tests, packaged app verification, backend configuration tests, and a real release-owned trust artifact review are required before enabling acquisition.
+- The macOS launcher now reads the bundled `runtime-acquisition-config.json` through a bounded strict-UTF-8 reader and passes it only when it is a non-symlink regular file, at most 64 KiB, and a non-empty JSON object. The Xcode project includes the resource and reader; the checked-in resource is deliberately `{}` and therefore fails closed rather than fabricating trust values.
+- Native XCTest cases now cover missing, valid JSON, symlink, directory/non-regular, oversized, invalid UTF-8, malformed JSON, and empty JSON inputs. These tests have been added but have not been run in this environment.
+- Local macOS tests, packaged app verification, backend configuration tests, release packaging replacement with a reviewed real trust artifact, replay-state provisioning review, and real release-owned trust artifact review are required before enabling acquisition.
 - Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
