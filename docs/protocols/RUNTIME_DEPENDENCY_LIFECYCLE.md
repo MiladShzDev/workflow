@@ -1,3 +1,15 @@
+## Product invariant — self-managed dependencies (2026-10-24)
+
+**Normative requirement:** A MYAGENT user must not be required to open a terminal, install Homebrew/another package manager, or separately download/install an application dependency to use a supported in-app capability. MYAGENT owns the dependency lifecycle through its Desktop UI and trusted backend: discover/check compatibility, explain the exact candidate and license, preflight disk/RAM, obtain explicit consent, download with bounded transfer, verify trusted provenance and exact size/digest, stage safely, health-check, atomically activate, and retain rollback capability. Progress, cancellation, and deterministic failure/retry states must be exposed in the UI.
+
+This applies to llama.cpp and its complete runtime dependency closure, and separately to model artifacts. A model is data and must never be treated as executable runtime code. The app must create its own private model/runtime storage through an explicit, permission-restricted setup operation; requiring the user to pre-create `MYAGENT_MODEL_STORE_ROOT` is not an acceptable end-user setup flow. Do not modify global PATH or install into system directories.
+
+The lifecycle is explicit and user-initiated, not an implicit startup side effect. Missing or invalid release-owned trust configuration, an incomplete signed dependency closure, failed verification, insufficient resources, or an unhealthy candidate must fail closed. Do not replace these gates with an unpinned download, a checksum fetched from the same untrusted artifact source, guessed endpoints/keys, or a terminal-based workaround.
+
+**Current gap:** the GGUF prompt path still requires `MYAGENT_LLAMA_CPP_EXECUTABLE` or a pre-existing managed runtime, and HF download requires an existing configured model-store directory. The runtime catalog is review-only, the packaged acquisition config remains `{}`, and schema-v2 is not yet integrated into the trusted loader/catalog. Therefore in-app dependency installation is a required but currently incomplete capability; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md`.
+
+---
+
 ## 2026-10-24 — Catalog installability gate (validation pending)
 
 The catalog-check response now labels candidates non-installable while schema v1 lacks dependency closure, archive format, executable entrypoint, and resource requirements. The endpoint is explicitly review-only; installation remains disabled. Focused API tests were updated but have not been run locally.
