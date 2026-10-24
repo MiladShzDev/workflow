@@ -4132,3 +4132,8 @@ The runtime updater now requires a fresh trusted-manifest callback after explici
 ## 2026-10-24 — macOS Debug backend state-root handoff (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
 
 Debug `AppDelegate` now discovers the backend in a source checkout and launches its existing `.venv/bin/python`/uvicorn process with explicit app-managed state, runtime and model roots. XCTest coverage was added for checkout discovery and unsafe/missing Python targets. The assistant did not run local macOS/XCTest/Flutter validation. This does not enable runtime acquisition or model installation/generation acceptance; Windows launcher integration remains open. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Local AI provider UX slice (VALIDATION PENDING)
+
+Local AI setup is now model/runtime management only. Settings → Providers includes `Add Local AI Provider` for detected Ollama models and user-selected GGUF files. The main chat composer lists enabled provider definitions; selected Web provider IDs flow through the existing task request contract, while Local selections use the existing Ollama/GGUF generation APIs. Local user/assistant messages are written through the conversation-store API. Focused Flutter tests were added but have not been run by the assistant. Run `flutter test test/screens/agent_home_provider_selector_test.dart test/services/task_service_test.dart`, then `flutter test` and `flutter analyze` from `desktop/`. Real Desktop/provider inference E2E remains unverified; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
