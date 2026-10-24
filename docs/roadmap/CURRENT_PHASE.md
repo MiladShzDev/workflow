@@ -1,3 +1,11 @@
+## 2026-10-24 — ADR-060 acquisition-config delivery decision (IMPLEMENTATION OPEN)
+
+ADR-060 records the release-owned configuration boundary for Runtime catalog checks: the signed application bundle is to carry `runtime-acquisition-config.json`; the trusted launcher must pass at most 64 KiB of strict UTF-8 JSON via `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only after regular-file/non-symlink checks. The backend must validate schema and trust policy. No inherited-environment fallback or fabricated production trust values are allowed.
+
+This is design-only. The current macOS launcher has not implemented the handoff and no reviewed resource/packaging inclusion rule is present. Keep catalog checks fail-closed; no download, installation, activation, model loading or generation. No local tests or packaged build were run. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Current source status correction: macOS Backend Supervisor exists
 
 A fresh source review supersedes older historical notes below that say the repository has no backend process supervisor. Current source includes desktop/lib/services/backend_supervisor.dart; desktop/lib/main.dart invokes it before starting the UI; and desktop/macos/Runner/AppDelegate.swift launches the packaged backend/myagent-backend, resolves the macOS Application Support directory, and injects MYAGENT_APP_STATE_ROOT plus MYAGENT_MANAGED_RUNTIME_ROOT. This is source-level evidence only. Local Flutter tests, analyzer, packaged-app readiness/termination tests and release packaging were not run in this turn. The Dart supervisor currently reports unsupported platforms outside macOS, and startup does not stop the UI when the supervisor result is not ready. Windows lifecycle remains open.
