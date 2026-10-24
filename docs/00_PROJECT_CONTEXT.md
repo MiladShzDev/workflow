@@ -1,3 +1,9 @@
+## Latest Backend regression — llama.cpp output-overflow termination (RETEST PENDING, 2026-10-24)
+
+The developer reported that the capture-limit test still timed out while normal stdout now passes. The adapter now polls the overflow signal during process supervision and terminates the child when the bounded capture limit is exceeded; the regression fixture keeps the child alive after emitting excess output. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Local focused/full validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Backend regression — llama.cpp pipe-reader SIGPIPE (RETEST PENDING, 2026-10-24)
 
 The developer reported two adapter test failures with exit status -13. Inspection found the previous pipe-reader line was swallowed by a malformed newline embedded in a comment, causing the reader thread to close the child pipe without draining it. Replaced the read operation with `stream.read1()`. Commit: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`. Focused and full local validation are still pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
