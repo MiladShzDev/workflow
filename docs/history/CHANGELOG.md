@@ -1,3 +1,9 @@
+## 2026-10-24 — Guard in-app model downloads on managed storage readiness
+
+The Native Inference screen now disables the Hugging Face artifact download action until the app-managed model directory is confirmed ready, and explains that the user must explicitly set up private storage first. This avoids a predictable backend 503 path and makes the setup prerequisite visible. Runtime download/install/activation remains unavailable; this change does not alter trust policy. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`. Local focused UI tests, full Flutter tests, analyzer and `git diff --check` are pending.
+
+---
+
 ## 2026-10-24 — Local AI provider empty-state guidance (SOURCE/TEST COMMITTED; VALIDATION PENDING)
 
 - Added inline composer guidance when no enabled providers are available: “No active providers. Add or enable one in Settings → Providers.”
