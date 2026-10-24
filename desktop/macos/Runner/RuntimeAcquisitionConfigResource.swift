@@ -20,8 +20,12 @@ enum RuntimeAcquisitionConfigResource {
         return nil
       }
 
-      let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-      guard data.count <= maximumSizeBytes,
+      // Bound the read itself, not only the metadata check, so a changed or
+      // unexpectedly large resource cannot force an unbounded allocation.
+      let handle = try FileHandle(forReadingFrom: url)
+      defer { try? handle.close() }
+      guard let data = try handle.read(upToCount: maximumSizeBytes + 1),
+            data.count <= maximumSizeBytes,
             let text = String(data: data, encoding: .utf8),
             let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
             !json.isEmpty else {
