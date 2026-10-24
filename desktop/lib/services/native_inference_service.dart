@@ -318,6 +318,45 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> getManagedStorageStatus({
+    http.Client? client,
+  }) async {
+    return _managedStorageRequest('GET', '/storage/status', client: client);
+  }
+
+  static Future<Map<String, dynamic>> setupManagedStorage({
+    http.Client? client,
+  }) async {
+    return _managedStorageRequest('POST', '/storage/setup', client: client);
+  }
+
+  static Future<Map<String, dynamic>> _managedStorageRequest(
+    String method,
+    String path, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference$path');
+      final response = method == 'POST'
+          ? await requestClient.post(uri).timeout(const Duration(seconds: 15))
+          : await requestClient.get(uri).timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Managed storage response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Managed storage operation failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getStatus({
     http.Client? client,
   }) async {
