@@ -253,4 +253,80 @@ void main() {
       throwsA(isA<Exception>()),
     );
   });
+
+  test('reads managed storage status without mutating it', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/storage/status');
+      return http.Response(
+        jsonEncode({
+          'storage_configured': true,
+          'runtime_root_ready': false,
+          'model_root_ready': false,
+          'setup_required': true,
+          'runtime_downloaded': false,
+          'runtime_installed': false,
+          'runtime_activated': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final result = await NativeInferenceService.getManagedStorageStatus(
+      client: client,
+    );
+    expect(result['storage_configured'], isTrue);
+    expect(result['setup_required'], isTrue);
+    expect(result['runtime_installed'], isFalse);
+  });
+
+  test('requests managed storage setup only through explicit POST', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/storage/setup');
+      return http.Response(
+        jsonEncode({
+          'status': 'storage_ready',
+          'storage_configured': true,
+          'runtime_root_ready': true,
+          'model_root_ready': true,
+          'setup_required': false,
+          'runtime_downloaded': false,
+          'runtime_installed': false,
+          'runtime_activated': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    final result = await NativeInferenceService.setupManagedStorage(
+      client: client,
+    );
+    expect(result['status'], 'storage_ready');
+    expect(result['setup_required'], isFalse);
+    expect(result['runtime_downloaded'], isFalse);
+    expect(result['runtime_installed'], isFalse);
+    expect(result['runtime_activated'], isFalse);
+  });
+
+  test('reports managed storage setup failures without masking backend code', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'detail': {'code': 'APPLICATION_STATE_ROOT_UNAVAILABLE'},
+          }),
+          503,
+          headers: {'content-type': 'application/json'},
+        ));
+
+    await expectLater(
+      NativeInferenceService.setupManagedStorage(client: client),
+      throwsA(
+        predicate((error) =>
+            error.toString().contains('APPLICATION_STATE_ROOT_UNAVAILABLE')),
+      ),
+    );
+  });
+
 }
