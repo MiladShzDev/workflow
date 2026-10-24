@@ -10,3 +10,890 @@ The macOS resource reader now bounds actual reads at 64 KiB + 1 byte; backend AP
 
 ---
 
+## 2026-10-24 — Bounded macOS acquisition-config handoff (SOURCE ADDED; VALIDATION PENDING)
+
+The macOS launcher now reads the bundled `runtime-acquisition-config.json` through a 64 KiB strict-UTF-8/non-symlink/regular-file reader and conditionally passes it as `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The Xcode project includes the reader and resource. The checked-in resource is `{}` and is intentionally rejected, so there are no fabricated production trust values and catalog checks remain unavailable by default. Seven XCTest cases were added but not run. macOS build/test, packaged bundle inspection, backend config validation, release-owned trust artifact review, and replay-state provisioning review remain open. Do not enable acquisition, download, install, activation, model loading or generation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — ADR-060 acquisition-config delivery decision (IMPLEMENTATION OPEN)
+
+ADR-060 records the release-owned configuration boundary for Runtime catalog checks: the signed application bundle is to carry `runtime-acquisition-config.json`; the trusted launcher must pass at most 64 KiB of strict UTF-8 JSON via `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only after regular-file/non-symlink checks. The backend must validate schema and trust policy. No inherited-environment fallback or fabricated production trust values are allowed.
+
+This is design-only. The current macOS launcher has not implemented the handoff and no reviewed resource/packaging inclusion rule is present. Keep catalog checks fail-closed; no download, installation, activation, model loading or generation. No local tests or packaged build were run. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+The implementation status above supersedes this older design-only note. The bounded bundle handoff and XCTest source have since been added; validation, reviewed release trust configuration, and replay-state provisioning remain open.
+---
+
+## 2026-10-23 — Current source status correction: macOS Backend Supervisor exists
+
+A fresh source review supersedes older historical notes below that say the repository has no backend process supervisor. Current source includes desktop/lib/services/backend_supervisor.dart; desktop/lib/main.dart invokes it before starting the UI; and desktop/macos/Runner/AppDelegate.swift launches the packaged backend/myagent-backend, resolves the macOS Application Support directory, and injects MYAGENT_APP_STATE_ROOT plus MYAGENT_MANAGED_RUNTIME_ROOT. This is source-level evidence only. Local Flutter tests, analyzer, packaged-app readiness/termination tests and release packaging were not run in this turn. The Dart supervisor currently reports unsupported platforms outside macOS, and startup does not stop the UI when the supervisor result is not ready. Windows lifecycle remains open.
+
+The developer also reports `python -m unittest tests.test_runtime_catalog_check_api` passed 5/5. That validates the focused API test module only; successful manifest verification is mocked. Production trust/endpoint configuration, consent-bound acquisition, model catalog/lifecycle and real Provider Router generation remain blockers. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Development backend launch command confirmed (PRODUCTION LAUNCHER STILL UNVERIFIED)
+
+The developer confirms that the local development backend is launched from the `backend/` directory with the project virtual environment active, using `python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`. This matches the Desktop health-check address `http://127.0.0.1:8765/health`. The development launch path is therefore known; the remaining launcher question is specifically how the packaged Desktop application starts/manages the backend and supplies its environment. This user-provided command does not by itself establish production process ownership or an application-support directory contract. Do not guess the packaged launcher, provision replay state at ordinary startup, or enable runtime downloads. No code changed and no tests were run in this documentation update. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Expanded backend-launcher audit (BLOCKED; DOCUMENTATION ONLY)
+
+The repository tree was rechecked on `main`. The root contains only `.gitignore`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, and `MYAGENT_PROJECT_RULES.md`; no repository-owned launch/deploy/packaging script or directory was found. The only GitHub Actions workflows are `.github/workflows/backend-ci.yml` (compile + Python unit tests) and `.github/workflows/desktop-ci.yml` (Flutter analyze + tests); neither launches or packages the app/backend. `desktop/lib/main.dart` starts the Flutter `BridgeServer` and UI, and `desktop/macos/Runner/AppDelegate.swift` contains no backend process management. `backend/main.py` defines the FastAPI app and runtime registry but does not invoke Uvicorn or supervise a process. The repository therefore does not identify the actual development or packaged-production backend launcher. No platform application-support API or path-transfer contract can safely be wired until that external/omitted launch owner is identified. No code, dependencies, environment contracts, or tests were changed/run. Runtime acquisition remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; CLEANED REVISION)
+
+The developer reran the focused trust suite (19/19) and the seven-module runtime regression suite (78/78) after duplicate-definition cleanup. This closes the local unit-test recheck for this slice, based on developer-reported output. It does not close Desktop integration or production release gates. App state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Replay-state lifecycle owner (USER-REPORTED PASS; RECHECK REQUIRED)
+
+The developer reports 19/19 focused trust tests and 78/78 tests across the seven runtime regression modules passing. This was before removal of a duplicate class definition, so rerun both commands against the cleaned revision. Do not wire replay state into startup yet: app state-root composition, reviewed production trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Replay-state lifecycle owner implemented (VALIDATION PENDING)
+
+Added an explicit lifecycle primitive for the durable replay checkpoint and four focused security tests. Run the trust/replay suite and seven-module runtime regression suite before considering this slice validated. Do not wire it into startup: application state-root composition, approved release trust/endpoint configuration, and candidate-identity-bound Desktop consent remain incomplete. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Config-bound manifest transport (USER-REPORTED PASS; 74 TESTS)
+
+The developer reports 13/13 focused fetcher tests and 74/74 combined runtime regression tests passing; see `docs/history/VALIDATION_LOG.md`. These results cover the config-bound transport seam and the seven named unittest modules only. The next gate remains application-owned replay-state provisioning and candidate-identity-bound Desktop consent, alongside reviewed production trust-root/endpoint configuration. Do not enable startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+
+## 2026-10-24 — Runtime acquisition config validation (USER-REPORTED PASS; 73 TESTS)
+
+The developer reports 12/12 focused tests and 73/73 combined runtime regression tests passing; see `docs/history/VALIDATION_LOG.md`. The config parser and negative-path tests are now implemented. Remaining work is not merely schema validation: establish reviewed release-owned key/endpoint configuration, define safe application-owned replay-state provisioning, and implement candidate-identity-bound user consent in Desktop. Do not activate startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Runtime acquisition config validation (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+A strict `RuntimeAcquisitionConfig` parser now validates a release-owned manifest endpoint, a duplicate-free canonical hostname allowlist and the trust-store schema. Focused tests were added but have not yet been run. This is configuration validation only; it does not establish that the config came from a signed application release, provide production key/endpoint values, provision replay state, or activate network acquisition. Next: run focused and combined runtime tests, then design application-owned replay-state provisioning and candidate-bound desktop consent. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Runtime acquisition gate review (69 TESTS USER-REPORTED PASS; PRODUCTION ACQUISITION BLOCKED)
+
+The developer reports 69/69 passing across the runtime manifest fetcher, downloader, loader, signatures, trust, updater and package suites; see `docs/history/VALIDATION_LOG.md`. Source review confirms that trust-store parsing and durable replay storage primitives exist, but no approved production trust-root artifact, release endpoint contract, application-owned replay-state provisioning lifecycle, or candidate-bound desktop consent UI has been established. The updater's consent callback is only a backend seam. Next: define the release-owned trust/endpoint configuration and replay-state lifecycle, then implement candidate-identity-bound consent UI/integration and fail-closed tests. Do not enable startup acquisition. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Signed-manifest fetch transport (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added a standalone bounded HTTPS transport for detached-signed runtime manifest responses, with host allowlisting, redirect rejection, timeout and response-size limits, strict JSON parsing, duplicate-key rejection, and exact payload-byte decoding. Eight focused tests were added but not run locally. This transport is not wired into startup and does not establish trust. Next: run the focused tests locally, then review the production trust-root artifact, endpoint/host allowlist, replay-state provisioning and candidate-bound consent UI before implementing any acquisition orchestration. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-24 — Production runtime trust and consent gate (AUDIT COMPLETE; ACQUISITION BLOCKED)
+
+Audit of the trust store, durable replay state, signed manifest loader, updater, downloader and startup boundary is recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`. The source has trust/replay and bounded transport primitives, but no approved production public key/trust-root artifact, signed-manifest endpoint/transport contract, replay-state provisioning lifecycle, or user-facing consent UI was found. Therefore the downloader must not be wired into startup or production acquisition yet. No production key was invented, no acquisition code was enabled, and no tests were run for this documentation-only audit. Next gate: define/review those release-controlled inputs and consent identity contract, then implement the acquisition service with fail-closed tests. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Runtime updater existing-version integrity (USER-REPORTED PASS)
+
+The developer reports **10/10** tests passing in `tests.test_runtime_update` and **61/61** passing across the downloader, updater, package, manifest-loader, manifest-signature, and manifest-trust suites. The updater now verifies that an existing version directory's regular-file contents match the verified archive before reuse/activation, with regression coverage for modified-content rejection and matching-version reuse. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`. This is user-reported local validation, not assistant-run validation. Runtime acquisition is not wired into startup; no automatic download or production inference activation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Runtime downloader refused-redirect response cleanup (USER-REPORTED PASS)
+
+The developer reports **8/8** tests passing in `tests.test_runtime_downloader` and **59/59** passing across downloader, updater, runtime packages, manifest loader, manifest signatures, and manifest trust modules. The focused regression confirms that the response body for a refused HTTP 302 redirect is closed; the combined rerun did not show the earlier ResourceWarning. Details and exact command: `docs/history/VALIDATION_LOG.md`. This is user-reported unit-test evidence, not assistant-run validation. No runtime download/startup acquisition path was enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Typed Native Inference registry dependency (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added `api.native_inference_dependencies.get_native_runtime_registry` and focused tests for configured, missing, and invalid application state. This makes the startup-composed registry injectable into future routes, but does not add an inference endpoint or Provider Router integration. The new tests have not been run locally; use `python -m unittest tests.test_native_inference_dependencies tests.test_runtime_bootstrap tests.test_native_inference_foundation tests.test_runtime_update` from `backend/`. No runtime download or installation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — FastAPI runtime-registry startup composition (VALIDATION PENDING)
+
+Implemented environment-driven registry construction and stored it on `app.state.native_runtime_registry`. The startup path only resolves an existing explicit executable or managed active pointer; it does not perform network activity or acquisition. Added focused bootstrap tests; local execution is still required. Next bounded slice after validation: introduce a typed service/API dependency that consumes this registry, without triggering downloads or bypassing explicit consent. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Managed runtime registry pointer validation (USER-REPORTED PASS)
+
+The developer reports 18 passing tests for Native Inference Foundation + runtime updater and 68 passing tests across seven runtime/inference modules. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This validates the focused pointer-resolution tests within the reported suites, not application startup integration. Audit of `backend/main.py` found no Native Inference service composition or RuntimeRegistry configuration, so the next bounded implementation task is to identify the intended service/API integration boundary before wiring it; do not add automatic acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Managed runtime registry pointer integration (VALIDATION PENDING)
+
+The RuntimeRegistry source now supports a configured managed install root and resolves its active runtime pointer fail-closed. Focused tests were added but not run. This does not complete startup orchestration or enable downloads; the next implementation slice must integrate the runtime location/configuration into application startup and preserve explicit user consent before acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-23 — Host OS/CPU target detection slice (VALIDATION PENDING)
+
+Implemented `PlatformCapabilityDetector.detect_host()` on `main` and added focused tests. The helper normalizes host OS/CPU architecture and intentionally uses `cpu`/`generic` defaults; accelerator and ABI detection remain unimplemented. Tests were not executed by this change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disabled.
+
+---
+
+## 2026-09-28 — Batch 228 Closure & Fresh Audit
+
+Batch 228 — Canonical Natural-Language Intent Resolution Integration is merged to `main` via PR #248 at `72d39e51cfd926de928285f5dbfe6f6a09de4250` and Issue #228 is completed.
+
+Developer-machine MPA-05 acceptance passed through the real Desktop → provider/NLU → backend → canonical Action path:
+- request ID: `2ccf171a-a11b-4945-86bb-01f510396679`;
+- task terminal state: `completed`;
+- canonical action: `create_file`;
+- workspace: `/Users/milad/Documents/Develop/test`;
+- artifact: `acceptance_probe.txt`;
+- exact content verified: `MYAGENT_ACCEPTANCE_OK`.
+
+A fresh post-closure inspection of the canonical project context, system architecture, roadmap/current-phase records, Batch 228 contract and the Phase 23.7 crash-recovery contracts confirms:
+- the canonical mutation boundary remains `ActionProtocol → ActionValidator → ActionExecutor`;
+- `ProjectExecutionLoop` remains the sole project orchestration authority;
+- Batch 228 adds no execution/planner/scheduler/recovery authority;
+- Phase 23.7 remains closed after Batch 23.7.7;
+- no subsequent Phase is defined by the current roadmap/context;
+- the next architectural Phase must not be invented until another bounded gap is established by fresh repository/code/contract evidence.
+
+**Status: Batch 228 CLOSED. Phase 23.7 CLOSED. Next Phase: NOT DEFINED — bounded target selection requires a subsequent evidence-based audit.**
+
+---
+
+## 2026-09-27 — Phase 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance — CLOSED
+
+Batch 23.7.7 closes the bounded post-Phase-23.7 audit gap.
+
+Delivered:
+- durable absent-target preconditions for `touch` and `mkdir`;
+- authoritative filesystem reconciliation through the existing `FileSystemManager`;
+- fail-closed ambiguity handling;
+- literal production command crash/recreation acceptance through the canonical `ProjectExecutionLoop`;
+- no new recovery/execution authority.
+
+Validation:
+- **42/42 tests PASS**;
+- literal production command crash/recreation acceptance PASS;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- working tree clean.
+
+**Status: CLOSED — Batch 23.7.7 complete; Phase 23.7 complete after the post-closure audit gap was closed.**
+
+---
+
+## 2026-09-27 — Phase 23.7.5 — Canonical ExecutionLoop Crash Recovery — CLOSED
+
+Batch 23.7.5 is implemented and locally validated.
+
+Validation:
+- **40/40 tests PASS**;
+- `python -m compileall agent tests` — PASS;
+- `git diff --check` — PASS;
+- `git diff main...HEAD --check` — PASS;
+- clean working tree;
+- validated head: `b47b02bd1a780509019594586ac07cfd53404396`.
+
+The canonical `ProjectExecutionLoop` now consumes evidence-only reconciliation for durable UNKNOWN operations. EFFECT_PRESENT prevents duplicate execution, EFFECT_ABSENT routes through existing bounded recovery policy, EFFECT_UNKNOWN remains fail-closed, and stale reconciliation identity is rejected.
+
+Production crash acceptance and authoritative real-world side-effect evidence remain the explicit boundary of Batch 23.7.6.
+
+**Status: CLOSED — Batch 23.7.5 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — CLOSED
+
+Batch 23.7.4 is implemented and locally validated.
+
+Validation:
+- focused reconciliation + durable outcome suite: **15/15 PASS**;
+- Phase 23.7 intent/classification/outcome/execution/loop/application regression: **51/51 PASS**;
+- `python -m compileall agent tests` — **PASS**;
+- `git diff --check` — **PASS**;
+- `git diff main...HEAD --check` — **PASS**;
+- `git status --short` — **clean**.
+
+Implementation head: `eaf613ee9b591f25b5bad08e441c0ab2cb306169`.
+
+The batch establishes evidence-only filesystem reconciliation for create/write/delete/move with durable precondition-aware attribution, plus bounded process/command postcondition evidence and fail-closed UNKNOWN semantics. It introduces no retry, mutation, recovery or execution authority.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.4 — Filesystem / Process Side-Effect Reconciliation — DEFINED
+
+A fresh repository/code/contract audit was completed after Phase 23.7.3 closure and merge.
+
+### Confirmed gap
+
+Durable `OperationOutcome.UNKNOWN` now prevents unsafe automatic retry, but the repository still lacks an operation-specific evidence boundary that can distinguish whether filesystem/process side effects definitely occurred.
+
+### Current repository evidence
+
+- `FileSystemManager` provides symlink-safe workspace access and file metadata/content hashing.
+- `create_file` currently delegates to `write_text`; reconciliation therefore follows actual runtime semantics.
+- `delete_file` and `move_file` expose observable source/destination state but require durable precondition evidence for unambiguous attribution after a crash.
+- `ProcessManager` tracks live processes in memory only; process identity does not survive process recreation.
+- Current process/command results are known when execution returns normally; post-crash historical execution cannot be inferred from a PID/process-list observation alone.
+- `OperationOutcomeStore` records UNKNOWN but is not itself an evidence collector.
+- `ProjectLifecycleCheckpointStore` is checkpoint persistence, not side-effect reconciliation.
+
+### Bounded target
+
+`Durable UNKNOWN → Operation-specific Evidence → EFFECT_PRESENT / EFFECT_ABSENT / EFFECT_UNKNOWN → existing recovery handling`
+
+Definition: `docs/history/PHASE23_BATCH23_7_4_FILESYSTEM_PROCESS_RECONCILIATION_DEFINITION_2026-09-27.md`
+
+Contract: `docs/backend/FILESYSTEM_PROCESS_SIDE_EFFECT_RECONCILIATION_CONTRACT.md`
+
+### Scope
+
+- operation-specific filesystem evidence for create/write/delete/move;
+- precondition-aware attribution where required;
+- bounded process/command postcondition evidence;
+- explicit unknown when historical process execution cannot be proven;
+- stale identity and malformed evidence rejection;
+- proof that reconciliation performs no execution and no mutation.
+
+### Non-goals
+
+rollback, transactional filesystem, distributed transactions/locks, process resurrection/checkpointing, automatic retry policy, new recovery/execution authority, concurrent reconciliation and unrelated Desktop/API changes.
+
+**Status: CLOSED — Batch 23.7.4 complete; Phase 23.7 remains active.**
+
+---
+
+## 2026-09-27 — Phase 23.7.3 Defined — Durable Outcome & Crash Recovery Boundary
+
+Batch 23.7.3 is now **DEFINED — implementation pending** after a fresh repository/code/contract audit.
+
+- Definition: `docs/history/PHASE23_BATCH23_7_3_DURABLE_OUTCOME_CRASH_RECOVERY_DEFINITION_2026-09-27.md`.
+- Contract: `docs/backend/DURABLE_OPERATION_OUTCOME_CRASH_RECOVERY_CONTRACT.md`.
+- Boundary: `OperationIntent + SideEffectClassification → DurableOperationOutcome → RecoveryClassification → ProjectExecutionLoop`.
+- Durable `IN_PROGRESS` must be persisted before external side effects.
+- Restart must not reset `IN_PROGRESS` to `NOT_STARTED`; ambiguous execution becomes explicit `UNKNOWN`.
+- `UNKNOWN` is never silently retried; reconciliation/fail-closed handling is Batch 23.7.4.
+- `SUCCEEDED` is not re-executed; verification remains a separate authority.
+- No exactly-once claim or new recovery/execution authority is introduced.
+
+**Status: ACTIVE — Batches 23.7.1 and 23.7.2 closed; Batch 23.7.3 defined.**
+
+---
+
+## Phase 23.7.1 — Durable Operation Intent & Identity Contract — CLOSED
+
+Batch 23.7.1 is implemented, locally validated and ready for documentation closure.
+
+Validation:
+- `python -m unittest tests.test_durable_operation_intent` — **6/6 PASS**
+- `python -m unittest tests.test_action_protocol tests.test_action_executor_contract tests.test_action_executor_failure tests.test_action_validator_identity tests.test_action_validator_parameter_types tests.test_project_lifecycle_executor` — **42/42 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Implementation: `docs/history/PHASE23_BATCH23_7_1_DURABLE_OPERATION_INTENT_IDENTITY_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/DURABLE_OPERATION_INTENT_IDENTITY_CONTRACT.md`.
+
+**Status: CLOSED — stable operation identity and durable `INTENDED` evidence validated.**
+
+---
+
+## Phase 23.7.2 — Action Side-Effect Classification — CLOSED
+
+Batch 23.7.2 is implemented, locally validated and documentation-closed.
+
+Validation:
+- `python -m unittest tests.test_action_side_effect_classification` — **10/10 PASS**
+- relevant Action/OperationIntent/ProjectLifecycle regression suite — **48/48 PASS**
+- `python -m compileall agent tests` — **PASS**
+- `git diff main...HEAD --check` — **PASS**
+- `git status --short` — **clean**
+
+Implementation: `docs/history/PHASE23_BATCH23_7_2_ACTION_SIDE_EFFECT_CLASSIFICATION_IMPLEMENTATION_2026-09-27.md`.
+Contract: `docs/backend/ACTION_SIDE_EFFECT_CLASSIFICATION_CONTRACT.md`.
+
+**Status: CLOSED — deterministic, fail-closed Action side-effect classification validated.**
+
+---
+
+## Next Batch — Phase 23.7.3
+
+**Durable Outcome & Crash Recovery Boundary — DEFINITION REQUIRED**
+
+Next step: perform a fresh repository/code/contract audit for durable operation outcomes and crash recovery before defining the bounded 23.7.3 contract. No implementation is claimed yet.
+
+---
+
+# Current Phase — Phase 23.7
+
+**Completed architectural phase:** Phase 23.7 — Crash-Safe & Side-Effect-Aware Autonomous Execution Recovery.
+
+Phase 23.6.11 is closed. A fresh repository/code/contract audit identified the next distinct gap: durable knowledge of external side-effect outcome across process crash.
+
+## Definition
+
+Target:
+`Durable Operation Intent → ActionProtocol → ActionValidator → ActionExecutor → Durable Outcome → Reconciliation/Recovery → ProjectExecutionLoop`
+
+Contract: `docs/backend/CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_CONTRACT.md`
+Definition: `docs/history/PHASE23_7_CRASH_SAFE_SIDE_EFFECT_AWARE_EXECUTION_RECOVERY_DEFINITION_2026-09-27.md`
+Issue: #239
+
+### Bounded batches
+
+1. 23.7.1 — Durable Operation Intent & Identity Contract
+2. 23.7.2 — Action Side-Effect Classification Contract
+3. 23.7.3 — Durable Outcome & Crash Recovery Boundary
+4. 23.7.4 — Filesystem / Process Side-Effect Reconciliation
+5. 23.7.5 — Canonical ExecutionLoop Crash Recovery
+6. 23.7.6 — Production Crash Acceptance
+7. 23.7.7 — Command Filesystem-Effect Reconciliation & Production Crash Acceptance
+
+### Acceptance principles
+
+- stable operation identity across restart;
+- durable intent before external execution;
+- known success is not duplicated;
+- UNKNOWN is explicit and cannot silently retry;
+- stale identity fails closed;
+- existing recovery/replan budgets remain authoritative;
+- mutation remains inside ActionProtocol/Validator/Executor;
+- ProjectExecutionLoop remains the sole orchestration authority;
+- exactly-once for arbitrary external systems is not claimed.
+
+### Non-goals
+
+distributed transactions/2PC, provider failover, distributed locks, parallel execution, generic step checkpointing, filesystem rollback/transactional filesystem, exactly-once arbitrary external systems, new execution/recovery authorities and unrelated Desktop/API changes.
+
+**Definition status:** ACTIVE — Batch 23.7.1 and Batch 23.7.2 are closed; Batch 23.7.3 requires a fresh repository/code/contract audit and definition before implementation.
+
+---
+
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — CLOSED
+
+Batch 23.6.11 closes the production multi-generation restart/replan continuation gap identified after Phase 23.6.10.
+
+Validation:
+- 9/9 focused production/restart acceptance tests PASS
+- python -m compileall agent tests — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+Validated implementation head: `52794a84ce838c366fcc2ebc9f3ec4c1412bdfd1`.
+
+The acceptance proves real Revision 1 admission/activation, fresh application-boundary rehydration from durable Revision 1 state, REPLAN from the active revised generation, real Revision 2 admission/activation and canonical execution of newly admitted work. The process-recreation boundary is represented by a valid paused checkpoint derived from actual durable Revision 1 state; literal crash-level checkpointing and step-level checkpointing are not claimed.
+
+Implementation: `docs/history/PHASE23_BATCH23_6_11_PRODUCTION_MULTI_GENERATION_RESTART_SAFE_REPLAN_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — Phase 23.6.11 complete; Phase 23.6 remains active.**
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.11 — Production Multi-Generation Revised Execution & Restart-Safe Replan Continuation — DEFINED
+
+### Context
+
+A fresh post-23.6.10 repository/code/contract audit confirmed that production can now rehydrate an already-active revised execution after process recreation, including its revised execution model and executable operation binding. However, the production application boundary suppresses production replan composition when resuming a revised execution, so a later REPLAN cannot admit the next revision after restart. The current production replan composition also assumes its source plan is the original parent plan rather than the durably active revised plan.
+
+This leaves one lifecycle gap:
+
+Revision N → process restart → rehydrate Revision N → REPLAN → Revision N+1 → durable activation → canonical ProjectExecutionLoop
+
+### Target
+
+Make the durably active revised generation the authoritative source for subsequent production replanning, including after process recreation, while preserving the existing planner, admission, reconciliation, activation, ProjectExecutionLoop and Action execution authorities.
+
+### Architectural boundary
+
+durable active Revision N → production rehydration → canonical ProjectExecutionLoop → REPLAN → existing planner → revision admission/reconciliation → durable Revision N+1 activation → canonical ProjectExecutionLoop
+
+The batch owns only the composition and state-source correction required to continue production replanning across generations. It does not introduce a planner, scheduler, executor, verifier, recovery engine or second execution loop.
+
+### Required invariants
+
+1. After restart, the active durable revision is the source of truth for the next replan; the original parent plan is not silently substituted.
+2. A production REPLAN emitted from active Revision N can be admitted as Revision N+1 without requiring a fresh initial execution.
+3. parent_revision_id / revision lineage remains exact across generations.
+4. execution_lineage_id remains unchanged for the lifetime of the execution lineage.
+5. plan_revision_id, plan_id, execution model and executable operation binding remain mutually consistent after each activation.
+6. Replan budget is consumed exactly once per admitted generation and never bypassed by process recreation.
+7. Already COMPLETED + VERIFIED unaffected tasks remain admitted and are not re-executed.
+8. Modified/dependency-changed evidence is invalidated only according to the existing deterministic reconciliation contract; added tasks enter normal canonical execution.
+9. A failed N+1 admission/activation cannot corrupt or falsely activate Revision N.
+10. Stale parent-plan or stale-revision resume/replan requests fail closed.
+11. The canonical ProjectExecutionLoop remains the sole orchestration authority.
+12. Existing ActionProtocol/ActionValidator/ActionExecutor remain the only mutation/execution boundary.
+
+### Acceptance path
+
+The acceptance evidence must demonstrate the real production lifecycle, not manually seeded revised state:
+
+real Revision N admission → durable activation → process recreation → Revision N rehydration → canonical execution → REPLAN → real Revision N+1 admission → durable activation → canonical execution of newly admitted work → verification/terminal handling
+
+At minimum, one test must prove that the second generation is created after the process-recreation boundary and that the second generation's source plan is the active Revision N rather than the original parent plan.
+
+### Failure semantics
+
+Fail closed for:
+
+- missing or ambiguous active revision during resumed replan;
+- mismatch between active revision, plan, execution model or operation binding;
+- stale parent plan or revision identity;
+- invalid lineage transition;
+- exhausted or inconsistently consumed replan budget;
+- invalid candidate/reconciliation output;
+- persistence or activation failure for N+1;
+- any attempt to mutate N after N+1 activation failure.
+
+### Non-goals
+
+- new planner;
+- new scheduler;
+- new executor;
+- new verifier;
+- new recovery engine;
+- provider failover;
+- concurrent replanning;
+- concurrent multi-task resume;
+- step-level checkpointing;
+- filesystem/artifact rollback;
+- distributed cross-store transaction semantics;
+- Desktop/API changes unless a concrete existing production composition requires them;
+- GitHub Actions as acceptance evidence.
+
+### Expected validation
+
+Local developer-machine validation only:
+
+- focused Phase 23.6.11 tests;
+- real production multi-generation restart/replan acceptance;
+- Phase 23.6 regression suite covering prior revision/restart/replan behavior;
+- python -m compileall agent tests;
+- git diff main...HEAD --check;
+- clean working tree before closure.
+
+GitHub Actions is not acceptance evidence.
+
+Status: **DEFINED — implementation pending local validation.**
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — CLOSED
+
+Batch 23.6.10 closes the production process-recreation gap after 23.6.9. The application boundary now rehydrates durable revised execution context, including the active revised model and executable operation binding, and returns control to the existing ProjectExecutionLoop without rebuilding the parent five-task graph.
+
+Validation: 8/8 focused; 38/38 restart/replan regression; 41/41 production/routing/Action regression; compileall PASS; diff-check PASS; working tree clean.
+
+Implementation: docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Status: CLOSED — Phase 23.6.10 complete; Phase 23.6 remains active.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.10 — Production Revised Execution Rehydration & Resume — DEFINED
+
+Fresh post-23.6.9 repository/code/contract audit identified the next bounded production gap: domain-level revised execution state and restart/resume identity are durable, but `ProjectExecutionApplicationBoundary` still reconstructs its model/binding from the original caller-supplied five-task production plan. A process-recreated execution with a durably activated revised TaskGraph therefore cannot re-enter the revised production graph through the same application boundary.
+
+Target:
+`persisted revised execution state + active revision → production rehydration → revised executable context → existing ProjectExecutionLoop`
+
+Definition: `docs/history/PHASE23_BATCH23_6_10_PRODUCTION_REVISED_EXECUTION_REHYDRATION_RESUME_DEFINITION_2026-09-26.md`.
+
+Status: **DEFINED — implementation pending local validation**.
+
+Next: implement the bounded production rehydration seam and validate real process-recreation continuation locally.
+
+---
+
+## Phase 23.6.9 — Production Revised-Task Execution Binding — CLOSED
+
+Batch 23.6.9 closes the production execution-binding gap for genuinely added or invalidated revised tasks. Revised `ACTION_EXECUTION` operations now carry an explicit canonical `ActionRequest` through the existing operation binding and production ActionExecutor boundary, with fail-closed behavior when no valid binding exists.
+
+Validation:
+- **50/50 focused tests PASS**
+- **68/68 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+Production acceptance proves added revised-task execution, Action-bound verification continuity, failure atomicity and restart/resume binding reconstruction.
+
+Definition: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_DEFINITION_2026-09-26.md`.
+Implementation: `docs/history/PHASE23_BATCH23_6_9_PRODUCTION_REVISED_TASK_EXECUTION_BINDING_IMPLEMENTATION_2026-09-26.md`.
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — CLOSED
+
+Batch 23.6.8 closes the production composition gap identified after Phase 23.6.7.
+
+Implemented:
+- concrete production `ProjectExecutionReplanHandler` composition through `ProjectProductionReplanComposition`;
+- canonical `TaskReplanRequest` binding to the existing planner/admission/reconciliation/activation authorities;
+- durable revised-state persistence before revised-context continuation;
+- restart-safe active-revision lineage reconstruction through the existing execution-state store;
+- failure-atomic parent replan-attempt handling;
+- production-path acceptance coverage through the existing `ProjectExecutionLoop`;
+- no second planner, scheduler, executor, verifier, recovery engine or execution loop.
+
+Validation:
+- **40/40 focused tests PASS**
+- **55/55 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+
+History: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.8 — Production Replan Composition & Canonical Loop Wiring — DEFINED
+
+Fresh audit after Phase 23.6.7 found that the existing replan admission, reconciliation, durable activation, context validation and canonical loop are individually present, but the production composition that wires them through the existing `ProjectExecutionReplanHandler` contract is not yet established as a verified real execution path.
+
+Definition: `docs/history/PHASE23_BATCH23_6_8_PRODUCTION_REPLAN_COMPOSITION_CANONICAL_LOOP_WIRING_DEFINITION_2026-09-26.md`.
+
+Target:
+`TaskReplanRequest → Production Replan Composition → existing Planner/Admission/Reconciliation/Activation → durable revised state → ProjectExecutionLoop`
+
+Status: **CLOSED — implementation and local acceptance validated**.
+
+Next: implement the bounded production composition and validate the real canonical-loop replan path locally.
+
+---
+
+## Phase 23.6.7 — Domain Revised-Execution Identity Invariant Hardening — CLOSED
+
+Batch 23.6.7 closes the remaining bounded domain-state identity gap after persistence schema hardening.
+
+Implemented:
+- revised ProjectExecutionState requires explicit non-empty plan_revision_id and execution_lineage_id;
+- missing/null/empty/malformed revised identity fails closed;
+- revised matches_model() requires an explicit exact requested revision;
+- initial/legacy state with replan_attempts == 0 remains backward-compatible;
+- no new lifecycle authority was introduced.
+
+Validation:
+- **37/37 focused tests PASS**
+- **52/52 regression tests PASS**
+- compileall — PASS
+- git diff main...HEAD --check — PASS
+- git status --short — clean
+
+History: docs/history/PHASE23_BATCH23_6_7_DOMAIN_REVISED_EXECUTION_IDENTITY_INVARIANT_IMPLEMENTATION_2026-09-26.md.
+
+Next: fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+## Phase 23.6.6 — Durable Revised Execution-State Schema & Legacy Identity Hardening — CLOSED
+
+Batch 23.6.6 hardens the persistence boundary so revised execution state cannot be reconstructed with synthetic revision/lineage identity.
+
+Implemented:
+- revised persisted state requires explicit non-empty `plan_revision_id` and `execution_lineage_id`;
+- malformed/null revised identity fails closed before execution;
+- `replan_attempts` is schema-validated as an integer;
+- genuine legacy initial state with `replan_attempts == 0` remains backward-compatible.
+
+Validation:
+- **32/32 focused tests PASS**
+- **47/47 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean after final validation
+
+History: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_IMPLEMENTATION_2026-09-26.md`.
+
+Next: perform a fresh repository/code/contract audit before defining the next bounded Phase 23.6 slice.
+
+---
+
+ze-limit protections;
+- perform only bounded documentation/code hygiene for the duplicate 23.6.5 contract section and duplicate decorator.
+
+Definition: `docs/history/PHASE23_BATCH23_6_6_DURABLE_REVISED_EXECUTION_STATE_SCHEMA_DEFINITION_2026-09-26.md`.
+
+No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+Next: implement the narrow persistence/schema hardening and its regression coverage, then validate locally before closure.
+
+---
+
+## Phase 23.6.5 — Durable Revised Execution Restart/Resume & Revision Identity Hardening
+**Status: CLOSED — locally validated and documentation-closed**
+
+Batch 23.6.5 closes the restart/resume boundary for durably persisted revised execution state.
+
+Implemented:
+- exact active plan_revision_id required for revised restart/resume;
+- stale revision and missing revision fail closed before execution;
+- fresh initial execution remains backward-compatible;
+- revised PAUSED resume requires exact revision identity;
+- old-plan restart/resume is rejected;
+- process-recreation regression proves persisted revised state drives canonical continuation without duplicate verified work.
+
+Validation: **58/58 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean in the supplied validation output**.
+
+History: docs/history/PHASE23_BATCH23_6_5_DURABLE_REVISED_EXECUTION_RESTART_RESUME_IMPLEMENTATION_2026-09-26.md.
+
+Next: fresh repository/code/contract audit for the next Phase 23.6 bounded slice.
+---
+
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+Batch 23.6.4 is implemented, locally validated and documentation-closed.
+
+Validation: **53/53 directly reported tests PASS; compileall PASS; diff-check PASS; working tree clean**.
+
+History: `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_IMPLEMENTATION_2026-09-26.md`.
+
+Next: fresh repository/code/contract audit for the next Phase 23.6 batch. No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+---
+
+## Phase 23.6.4 — Durable Revised Execution-State Activation & Canonical Loop Integration — CLOSED
+
+The fresh architectural audit after Phase 23.6.3 identified the remaining bounded gap: the admitted immutable plan revision and deterministic reconciliation result are not yet materialized into durable active execution state and re-entered through the canonical ProjectExecutionLoop.
+
+Definition:
+- `docs/history/PHASE23_BATCH23_6_4_DURABLE_REVISED_EXECUTION_STATE_ACTIVATION_DEFINITION_2026-09-26.md`
+
+Scope:
+- materialize revised durable ProjectExecutionState;
+- preserve execution lineage and activate new plan/revision identity;
+- consume exactly one bounded replan attempt;
+- preserve valid unchanged COMPLETED + VERIFIED evidence;
+- invalidate MODIFIED / DEPENDENCY_CHANGED verification admission;
+- admit ADDED tasks as canonical nonterminal work;
+- prevent REMOVED tasks from dispatch;
+- construct the revised execution model;
+- return control to the existing ProjectExecutionLoop;
+- fail closed on stale identity, invalid transitions, persistence failure or stale old-plan resume.
+
+No new planner, scheduler, executor, verifier or recovery authority is permitted.
+
+Status: **CLOSED — locally validated and documentation-closed.**
+
+---
+
+# Current Phase — Phase 23.6
+
+**Active architectural phase:** Phase 23.6 — Durable Replan & Revisable Project Execution.
+
+Phase 23.6.1, 23.6.2 and 23.6.3 are now implemented, locally validated and documentation-closed. Phase 23.6.3 closes the planner-candidate revision admission gap; it does not yet materialize durable revised execution state or integrate revised-plan execution into `ProjectExecutionLoop`.
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — CLOSED
+
+Implemented:
+- explicit `TaskReplanRequest` admission;
+- active mission/project/workspace/execution-lineage and plan-revision validation;
+- single delegation to the existing planner authority;
+- bounded candidate-plan validation;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` lineage;
+- deterministic TaskGraph reconciliation through the existing 23.6.2 boundary;
+- fail-closed admission without durable revised-state mutation or task execution.
+
+Validation:
+- **37/37 regression tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+- Local developer-machine validation is authoritative; GitHub Actions is not acceptance evidence.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_IMPLEMENTATION_2026-09-26.md`
+
+### Next architectural gate
+
+Before defining or implementing the next Phase 23.6 batch, perform a fresh repository/code/contract audit focused on durable revised `ProjectExecutionState` materialization, replan-budget persistence and lineage activation, stale old-plan resume rejection, canonical `ProjectExecutionLoop` integration against the revised plan, evidence preservation/invalidation under revision, and restart/resume semantics after revision.
+
+No new planner, scheduler, executor, verifier or recovery authority may be introduced.
+
+# Current Phase — Phase 23.6
+
+**Active architectural definition:** Phase 23.6 — Durable Replan & Revisable Project Execution.
+
+Phase 23.5 is closed and merged to main. Fresh repository/code/contract inspection identified the remaining Phase 23 gap: the repository can emit a bounded REPLAN intent but cannot yet durably admit a new plan revision, reconcile it with existing execution evidence, and resume canonical execution against the revised plan.
+
+### Phase 23.6 Scope
+
+- Consume explicit TaskReplanRequest; do not infer replan intent.
+- Delegate plan generation to the existing planner authority.
+- Admit an immutable plan revision with explicit lineage.
+- Deterministically reconcile unchanged, modified, removed, added and dependency-changed tasks.
+- Preserve valid COMPLETED + VERIFIED evidence unless an explicit revision-impact rule invalidates it.
+- Persist revised execution state and replan budget before execution resumes.
+- Return control to the existing ProjectExecutionLoop.
+- Fail closed on stale plan identity, ambiguous reconciliation, malformed plan output and persistence failure.
+- Do not introduce a second planner, scheduler, executor, verifier or recovery authority.
+
+Contract: `docs/backend/PROJECT_REPLAN_REVISION_CONTRACT.md`
+ADR: `ADR-035 — Durable Replan & Revisable Project Execution`
+
+**Definition status:** Phase 23.6.1 CLOSED — locally validated and documentation-closed. Phase 23.6.2 CLOSED — locally validated and documentation-closed. Phase 23.6.3 is the next defined implementation batch.
+
+### Phase 23.6.1 — Durable Plan Revision Identity & Lineage — CLOSED
+
+Implemented and locally validated:
+- immutable `ProjectPlanRevision` with deterministic revision identity;
+- durable mission/project/workspace/execution-lineage binding;
+- parent revision and previous-plan identity;
+- triggering task/request identity;
+- bounded revision number and replan attempt;
+- `ProjectExecutionState.plan_revision_id` and `execution_lineage_id`;
+- durable persistence and legacy-payload compatibility.
+
+Validation evidence:
+- **17/17 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- working tree clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_1_DURABLE_PLAN_REVISION_IDENTITY_AND_LINEAGE_2026-09-26.md`
+
+### Phase 23.6.2 — Durable TaskGraph Revision Reconciliation — CLOSED
+
+Implemented and locally validated:
+- deterministic old/new TaskGraph reconciliation;
+- mutually exclusive UNCHANGED, MODIFIED, REMOVED, ADDED and DEPENDENCY_CHANGED classification;
+- execution-status exclusion from semantic fingerprinting;
+- explicit evidence preservation/invalidation semantics;
+- canonical PENDING admission for added tasks;
+- mission/project identity preservation and fail-closed validation.
+
+Validation evidence:
+- **7/7 tests PASS**
+- `python -m compileall agent tests` — PASS
+- `git diff main...HEAD --check` — PASS
+- `git status --short` — clean
+- local developer-machine validation is authoritative.
+
+History: `docs/history/PHASE23_BATCH23_6_2_DURABLE_TASKGRAPH_REVISION_RECONCILIATION_IMPLEMENTATION_2026-09-26.md`
+
+### Phase 23.6.3 — Planner Candidate Revision Admission & Replan Composition — IMPLEMENTED / LOCAL VALIDATION PENDING
+
+Implemented:
+- explicit `TaskReplanRequest` admission;
+- active execution/project/mission/workspace/revision lineage validation;
+- single delegation to the existing `SemanticPlanner` authority;
+- bounded candidate validation through the existing `BoundedReplanValidator`;
+- deterministic candidate plan identity;
+- immutable `ProjectPlanRevision` lineage;
+- composition with the existing TaskGraph reconciliation boundary;
+- no durable state mutation or task execution.
+
+Local developer-machine validation remains the acceptance gate.
+
+History: `docs/history/PHASE23_BATCH23_6_3_PLANNER_CANDIDATE_REVISION_ADMISSION_DEFINITION_2026-09-26.md`
+
+Production ProjectExecutionLoop integration and durable revised execution-state materialization remain later Phase 23.6 scope.
+
+---
+
+# Current Phase — Phase 22
+
+**Active post-closure implementation batch:** Batch #228 — Natural-Language Understanding / Intent Resolution architectural correction.
+
+Status: **IN PROGRESS**. This is a bounded batch inside the Manual Product Acceptance Gate, not a new Phase.
+
+Current acceptance blocker: MPA-05 Workspace/Action simple coding request. The canonical user request must resolve semantically before execution; arbitrary human-language requests and equivalent phrasings must resolve through one language-independent canonical intent boundary.
+
+Contract: `docs/backend/NATURAL_LANGUAGE_INTENT_RESOLUTION_CONTRACT.md`
+ADR: `ADR-029 — Existing Provider-backed Natural-Language Understanding`
+Issue: #228
+Branch: `batch/nlu-intent-resolution-multilingual`
+
+Batch completion requires local developer-machine validation, documentation evidence and an unchanged rerun of MPA-05. Until that evidence exists, MPA-05 remains FAIL and the Manual Product Acceptance Gate remains IN PROGRESS.
+
+---
+
+**Status:** Phase 22 — Full Product Acceptance — CLOSED.
+
+## Final implementation state
+
+Backend production acceptance is closed after the positive and negative real developer-machine evidence:
+
+- Batch 22.1 — Runtime Probe & Acceptance Boundary Audit: COMPLETED — PR #219, merge b9d17a83781d8e02ffebf28cf65ff632db51b6f8
+- Batch 22.2 — Production Composition Gap Closure: COMPLETED — PR #220, merge 29913eab669af99e5b4f3c70784fa292557e802f
+- Batch 22.3 — Real Product Construction / Execution Acceptance: PASS — PR #221, merge f39a9a015e09b06660995e09cfd6f275dcda78ae
+- Batch 22.4 — Real Verification + Failure / Recovery Acceptance: PASS — PR #222, merge cbea06d109f5f7633d2da91eda6b2d882af660ec
+
+## Post-closure product gate
+
+The implementation phase is closed, and the **Manual Product Acceptance Gate** is now in progress on the real developer machine.
+
+Completed gate items:
+- MPA-01 — Startup: PASS
+- MPA-02 — Agent Shell: PASS
+- MPA-03 — Provider Runtime: PASS after fixing and locally validating the real Desktop ↔ Backend request identity contract.
+
+Remaining gate items continue through Provider Bridge, Workspace, task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary and the critical complex-project scenario.
+
+Plan and evidence template:
+docs/history/PHASE22_MANUAL_PRODUCT_ACCEPTANCE_GATE_2026-09-24.md
+
+The gate must cover Desktop startup, Provider WebView/Bridge, Workspace, real task lifecycle, Action execution, cancellation, failure/recovery, history/persistence, security boundary, and especially autonomous complex-project construction.
+
+**Do not mark the Manual Product Acceptance Gate PASS until all 22 gate items have real local evidence.**
+
+## Acceptance authority
+
+Local developer-machine execution is authoritative. GitHub Actions is not acceptance evidence.
+
+## Next planning gate
+
+Phase 23 must not be selected from assumption or from backend-only acceptance. First complete the Manual Product Acceptance Gate, record the actual evidence in docs/history/VALIDATION_LOG.md, classify any failure, and then perform fresh repository/architecture/contract/implementation inspection before selecting the next phase.
+
+## 2026-10-18 — Phase 25.7 remediation target: plan-first Project Creation
+
+A fresh source audit established a concrete Phase 25.7 conformance gap: the generic provider-backed Project submission path initialized the Project and immediately invoked `ProjectExecutionApplicationBoundary.run()`, without a user review/Resume Build boundary. A first implementation slice is now on `main`: validated plan/control-plane files and lifecycle are persisted, the generic request stops at `planning_review_required`, the Project API/Desktop expose the plan and Resume Build, and resume delegates to the existing execution application after plan-file reconciliation.
+
+**Status: IMPLEMENTED IN SOURCE / NOT VALIDATED.** New regression tests have been added but have NOT RUN. Do not mark Phase 25.7 accepted. Next gate: run focused backend tests, the full relevant backend suite, Dart format/analyze and Desktop tests on the developer machine; fix all failures; then execute the real unprefixed PROJECT request through Desktop and collect artifact/read-back, task/dependency/routing, terminal-state, verification and refreshed UI evidence. Phase 28 remains RESERVED / NOT ACTIVE under its existing activation gate.
+
+
+## Proposed Workstream — Native Inference Engine (NOT ACTIVE)
+
+**Status: DESIGN BASELINE RECORDED — NOT ACTIVE; implementation gate not yet passed.**
+
+A separate workstream is recommended because native inference spans backend provider routing, model lifecycle, native dependencies, packaging, system resource planning, and Windows/macOS validation. It must not be folded into the unresolved Phase 25.7 remediation or treated as evidence that the Manual Product Acceptance Gate is complete.
+
+- Contract: `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
+- Architecture decision: ADR-054 in `docs/03_ARCHITECTURE_DECISIONS.md`
+- First proposed vertical slice: in-process GGUF runtime through llama.cpp.
+- Follow-on formats: Safetensors and ONNX, each gated by compatibility and platform evidence.
+- Non-goal: any WebView or bridge changes.
+
+### Activation gate
+Before implementation, inspect current source and repository state, map the existing Provider Router/ProviderDefinition lifecycle and API contracts, confirm dependency licensing and packaging approach for Windows/macOS, define stable errors and lifecycle/cancellation semantics, and add focused test plans. Do not start by adding broad heavyweight dependencies or claiming all formats are supported.
+
+The workstream remains proposed until this gate is completed. Phase 25.7 remains OPEN / NOT ACCEPTED; the Manual Product Acceptance Gate remains in its recorded state.
+
+
+## 2026-10-24 — Runtime updater security review (VALIDATION PENDING)
+
+The bounded security review found and patched two filesystem path-redirection cases: symlinked `.staging` and symlink/non-directory existing version targets. Regression tests were added but have not yet been run locally. Next gate: run `python -m unittest tests.test_runtime_update` from `backend/`, then continue with downloader redirect/deadline/streaming design and production trust-root/consent integration only after the focused suite passes. No runtime acquisition or generation was enabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime downloader transport slice (VALIDATION PENDING)
+
+Added a standalone HTTPS-only package downloader with redirect refusal, finite timeout, exact-size bounded reads and optional Content-Length validation, plus focused tests. Next gate is local validation of downloader + updater + signed-manifest suites. Do not wire the downloader into acquisition until these pass and production trust-root/provenance and explicit consent integration are resolved. Runtime acquisition/generation remain disabled; Phase 25.7 stays OPEN / NOT ACCEPTED.
