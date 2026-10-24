@@ -173,6 +173,29 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
 
         self.assertEqual(list(outside.iterdir()), [])
 
+    @unittest.skipIf(__import__("os").name == "nt", "POSIX mode bits do not model Windows ACLs")
+    def test_group_writable_install_root_is_rejected(self):
+        self.root.mkdir(parents=True)
+        self.root.chmod(0o770)
+        with self.assertRaisesRegex(ValueError, "unsafe_runtime_install_root"):
+            RuntimeUpdateCoordinator(
+                install_root=self.root,
+                runtime_id="llama.cpp-cli",
+                target=PlatformTarget("darwin", "arm64"),
+                executable_relative_path="bin/llama-cli",
+            )
+
+    @unittest.skipIf(__import__("os").name == "nt", "POSIX mode bits do not model Windows ACLs")
+    def test_group_writable_staging_directory_is_rejected(self):
+        self.root.mkdir(parents=True)
+        staging = self.root / ".staging"
+        staging.mkdir()
+        staging.chmod(0o770)
+        with self.assertRaisesRegex(RuntimeUpdateError, "runtime_staging_permissions_rejected"):
+            self._update()
+        self.assertEqual(list(staging.iterdir()), [])
+        self.assertFalse((self.root / "active-runtime.txt").exists())
+
     def test_symlinked_staging_directory_is_rejected(self):
         self.root.mkdir(parents=True)
         outside = Path(self.temp.name) / "outside-staging"
