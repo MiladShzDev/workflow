@@ -163,6 +163,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ]);
   }
 
+  void _invalidateArtifactReview() {
+    if (_reviewedArtifact == null && !_downloadConsent) return;
+    setState(() {
+      _reviewedArtifact = null;
+      _downloadConsent = false;
+      _artifactMessage = 'Artifact inputs changed. Review the source metadata again before downloading.';
+      _artifactError = null;
+    });
+  }
+
   Future<void> _reviewArtifact() async {
     FocusScope.of(context).unfocus();
     setState(() {
@@ -244,6 +254,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       TextField(
         key: const ValueKey<String>('hf-model-repo-id'),
         controller: _repoController,
+        enabled: !_reviewingArtifact && !_downloadingArtifact,
+        onChanged: (_) => _invalidateArtifactReview(),
         decoration: const InputDecoration(labelText: 'Repository ID', hintText: 'organization/model'),
         autocorrect: false,
       ),
@@ -251,6 +263,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       TextField(
         key: const ValueKey<String>('hf-model-revision'),
         controller: _revisionController,
+        enabled: !_reviewingArtifact && !_downloadingArtifact,
+        onChanged: (_) => _invalidateArtifactReview(),
         decoration: const InputDecoration(labelText: 'Immutable commit SHA', hintText: '40-character commit SHA'),
         autocorrect: false,
       ),
@@ -258,6 +272,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       TextField(
         key: const ValueKey<String>('hf-model-filename'),
         controller: _filenameController,
+        enabled: !_reviewingArtifact && !_downloadingArtifact,
+        onChanged: (_) => _invalidateArtifactReview(),
         decoration: const InputDecoration(labelText: 'Exact artifact filename', hintText: 'model.gguf'),
         autocorrect: false,
       ),
