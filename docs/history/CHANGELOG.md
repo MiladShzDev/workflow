@@ -1,3 +1,12 @@
+## 2026-10-24 — Fix llama.cpp bounded-output regression (VALIDATION PENDING)
+
+- Changed stdout/stderr draining to use `os.read()` for responsive pipe consumption while retaining bounded capture behavior.
+- Replaced the output-overflow test's `/usr/bin/head` subprocess with deterministic shell-builtin output.
+- Commits: `49de9476cd29b0f17b4806f7086a05c4e0c160dd` (adapter), `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236` (test).
+- Focused adapter tests, full Backend suite, compileall and `git diff --check` remain pending; no PASS is claimed.
+
+---
+
 ## 2026-10-24 — Fix Hugging Face download API storage fixtures
 
 - Updated download API tests to use `MYAGENT_APP_STATE_ROOT` and create the managed `models/` directory required by the current storage contract.
