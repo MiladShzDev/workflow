@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest v2 readiness audit corrected
+
+The Phase 25.7 audit now reflects the current source: the runtime catalog endpoint already routes schema-v2 manifests through `TrustedRuntimeManifestV2Loader` and returns candidate dependency/resource metadata, while explicitly marking candidates non-installable because the v2 installer is not wired. Local focused v2/catalog validation remains pending. Audit commit: `d9c712c4302094e90fa97e6c11220b97c81ca870`.
+
+---
+
 ## 2026-10-24 — Guard in-app model downloads on managed storage readiness
 
 The Native Inference screen now disables the Hugging Face artifact download action until the app-managed model directory is confirmed ready, and explains that the user must explicitly set up private storage first. This avoids a predictable backend 503 path and makes the setup prerequisite visible. Runtime download/install/activation remains unavailable; this change does not alter trust policy. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`. Local focused UI tests, full Flutter tests, analyzer and `git diff --check` are pending.
