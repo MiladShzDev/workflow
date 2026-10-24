@@ -329,4 +329,19 @@ void main() {
     );
   });
 
+  test('lists verified downloaded GGUF models from managed storage', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/models');
+      return http.Response(jsonEncode({
+        'source_kind': 'managed_model_store',
+        'generation_enabled': false,
+        'models': [{'model_id': 'downloaded.gguf', 'path': '/app/models/downloaded.gguf', 'size_bytes': 4096}],
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final models = await NativeInferenceService.listManagedGgufModels(client: client);
+    expect(models, hasLength(1));
+    expect(models.single['model_id'], 'downloaded.gguf');
+    expect(models.single['path'], '/app/models/downloaded.gguf');
+  });
 }
