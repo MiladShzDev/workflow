@@ -3296,3 +3296,14 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - When found, it starts `uvicorn main:app` without a shell and explicitly passes `MYAGENT_APP_STATE_ROOT`, `MYAGENT_MANAGED_RUNTIME_ROOT`, and `MYAGENT_MODEL_STORE_ROOT`. It does not install dependencies or download runtime assets.
 - Added XCTest coverage for checkout discovery, incomplete checkouts, and a symlinked Python executable.
 - Local macOS/XCTest and Flutter validation have not been run by the assistant. Existing backend processes that are already healthy are still reused by the Flutter supervisor; Windows launcher integration remains open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+
+## 2026-10-24 — Local AI provider UX and main-chat routing (VALIDATION PENDING)
+
+- Removed standalone Ollama/GGUF prompt runners from Local AI setup. The screen remains focused on readiness, managed storage, runtime catalog review, and model-source download/review.
+- Added `Add Local AI Provider` to Settings → Providers. It lists detected Ollama models and allows selecting a local `.gguf` file; each selection is stored as a local provider definition with its model identity/path.
+- Added a compact active-provider selector to the main chat composer. Web/API task requests now pass the selected provider ID through the existing `provider_names` task contract. Local provider selections invoke the existing Ollama or GGUF generation endpoints directly and show the result in the chat transcript.
+- Added a focused Flutter widget test for the composer provider selector.
+- Important limitation: direct local-inference messages currently update the open transcript in memory; durable transcript persistence is not yet verified/implemented in this slice. Downloaded GGUF files must be selected through the local-provider picker after download.
+- Validation has not been run by the assistant. Run the focused widget test, the full Flutter suite, and `flutter analyze` locally. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disabled.
