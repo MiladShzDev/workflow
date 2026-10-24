@@ -37,13 +37,19 @@ def _allowed_download_url(value: str) -> bool:
     try:
         parsed = urlsplit(value)
         host = (parsed.hostname or "").lower().rstrip(".")
+        is_allowed_host = (
+            host in _ALLOWED_EXACT_HOSTS
+            or any(host.endswith(suffix) for suffix in _ALLOWED_REDIRECT_SUFFIXES)
+            or host == "cdn.hf.co"
+            or host.endswith(".cdn.hf.co")
+        )
         return (
             parsed.scheme == "https"
             and parsed.username is None
             and parsed.password is None
             and parsed.port in (None, 443)
             and not parsed.fragment
-            and (host in _ALLOWED_EXACT_HOSTS or any(host.endswith(suffix) for suffix in _ALLOWED_REDIRECT_SUFFIXES))
+            and is_allowed_host
         )
     except ValueError:
         return False
