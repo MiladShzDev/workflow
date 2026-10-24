@@ -1,3 +1,15 @@
+## 2026-10-24 — Runtime Manifest Contract v2 parser source review (NOT LOCALLY VALIDATED)
+
+**Scope:** additive parser and tests on branch codex/runtime-manifest-contract-v2.
+
+**Source checks performed:** repository files and current schema-v1 package/loader/signature contracts were inspected through GitHub. The new parser source and test source were committed to the working branch. The local environment could not clone the repository because DNS/network access to github.com failed (git clone --depth 1 --branch main https://github.com/MiladShzDev/workflow.git /tmp/workflow returned Could not resolve host: github.com).
+
+**Commands:** local test command not run; local compile command not run. GitHub Actions, if triggered, is not accepted as substitute for required local validation.
+
+**Result:** NOT VALIDATED. Do not count tests as passing. The parser is not yet wired to the signature verifier, trusted loader, or catalog. Schema-v1 candidates remain non-installable; runtime acquisition remains disabled. The macOS acquisition config remains {} and no trust/replay provisioning was added. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Reconciliation: acquisition trust, replay state, and packaged environment handoff
 
 **Source review outcome: all three release gates remain OPEN; runtime acquisition stays fail-closed.**

@@ -1,3 +1,11 @@
+## 2026-10-24 — Additive Runtime Manifest Contract v2 parser (VALIDATION PENDING)
+
+- Added a side-effect-free typed schema-v2 parser with strict SemVer, release/target identity, bounded archive metadata, digest, relative entrypoint, resource requirements, exact dependency edges, capability requirements, duplicate/cycle checks, and bounded duplicate-key-rejecting JSON decoding.
+- Added focused positive, negative, and compatibility tests. Tests have not been run locally; no pass is claimed.
+- The parser is not wired into signature verification, trusted loading, or catalog. Schema v1 remains the active trust-loader contract, catalog candidates remain non-installable, and runtime acquisition remains disabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime catalog installability gate (validation pending)
 
 - Catalog candidates are explicitly marked non-installable while signed schema v1 lacks dependency closure, archive format, executable entrypoint, and resource requirements.
