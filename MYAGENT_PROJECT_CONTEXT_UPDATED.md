@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime lifecycle Batch A (validation pending)
+
+Added `backend/agent/inference/runtime_resource_preflight.py` and focused unit tests. Added `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md` to define dependency closure, app-managed storage, separate model lifecycle, preflight, consent, verification, staging and rollback. This is not wired to UI/API and enables no download or install. Local test execution remains pending; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — macOS acquisition-config handoff validation update
 
 The developer reports `flutter run -d macos` built and opened `desktop.app`; focused backend API tests passed **7/7**; and `xcodebuild test -project Runner.xcodeproj -scheme Runner` completed with **TEST SUCCEEDED**, with all seven `RunnerTests` passing after changing the test import to `@testable import desktop`. The developer inspected the built bundle and confirmed `Contents/Resources/runtime-acquisition-config.json` exists, contains `{}`, and parses as valid JSON. These are user-reported local results; the assistant did not execute them.
