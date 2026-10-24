@@ -17,6 +17,15 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
+    guard let appDelegate = NSApplication.shared.delegate as? AppDelegate else {
+      assertionFailure("AppDelegate is unavailable; backend channel was not registered.")
+      super.awakeFromNib()
+      return
+    }
+    appDelegate.registerBackendChannel(
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+
     super.awakeFromNib()
   }
 }
