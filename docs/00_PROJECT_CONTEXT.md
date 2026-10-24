@@ -2125,3 +2125,7 @@ Local AI setup no longer contains prompt/chat controls. Settings → Providers o
 ## 2026-10-24 — Native model review consent invalidation (VALIDATION PENDING)
 
 The Native Inference screen now clears the reviewed artifact and explicit download consent if the repository ID, pinned revision, or filename changes, and locks these inputs while review/download is active. This prevents stale review details from appearing to authorize modified inputs; it does not enable Runtime installation or generation. Source commit: d99837e5770e7cffc1ef9e930cfc8f8837bb2905. Local Flutter validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; see docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
+
+## 2026-10-24 — Runtime install-root symlink guard (VALIDATION PENDING)
+
+The updater constructor now rejects a configured install-root leaf symlink before path resolution and rejects an existing non-directory root. Regression test added; local execution remains pending. This is a narrow path-hardening measure and not a complete TOCTOU defense. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: docs/history/VALIDATION_LOG.md.
