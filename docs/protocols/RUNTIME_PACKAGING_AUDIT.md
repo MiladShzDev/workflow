@@ -204,3 +204,7 @@ The callback must return a `RuntimeCandidateConsent` that matches the request's 
 ## Post-consent manifest revalidation (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The runtime updater now requires a `refresh_trusted_manifest` callback and invokes it after approval but before downloading. The callback contract requires a new fetch through the release-configured `RuntimeManifestFetcher` and `TrustedRuntimePackageManifestLoader`, backed by the durable replay checkpoint; returning an old cached object is not a valid integration. The updater rejects refresh failure, a disappeared candidate, incomplete review metadata, or any fingerprint change before download. The updater uses the refreshed package object for download and verification. Focused tests were authored for changed-manifest and offline-refresh failures, but were not run by the assistant. The API/UI lifecycle is not yet connected to this updater.
+
+## 2026-10-24 — Install-root path hardening (VALIDATION PENDING)
+
+The updater constructor now rejects an install-root leaf that is already a symlink before calling resolve(), and rejects an existing non-directory root. This prevents silent canonicalization of the configured leaf symlink. A focused regression test was added but has not yet been run by the assistant. The check does not claim protection against all ancestor symlinks, path replacement races, or filesystem TOCTOU conditions. Production acquisition remains blocked on release-owned trust configuration and end-to-end lifecycle integration.
