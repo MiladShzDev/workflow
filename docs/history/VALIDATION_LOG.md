@@ -1,3 +1,13 @@
+## 2026-10-24 — ADR-060 acquisition-config delivery (DESIGN ONLY)
+
+- Recorded the release-owned bundle-resource contract for `runtime-acquisition-config.json`, bounded to 64 KiB, strict UTF-8, regular non-symlink file, explicit child-environment handoff, and fail-closed behavior.
+- Source review still shows `desktop/macos/Runner/AppDelegate.swift` does not pass `MYAGENT_RUNTIME_ACQUISITION_CONFIG`; no reviewed release resource or verified packaging inclusion rule exists.
+- No code changed and no tests, macOS build, or packaged-app checks were run in this documentation step.
+- Do not infer production trust from a placeholder or fabricate endpoint/key/trust-domain/replay values. Runtime acquisition remains unavailable; download/install/activation/model loading/generation remain disabled.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Hugging Face metadata review (VALIDATION PENDING)
 
 - Added mocked unit tests for pinned revision confirmation, explicit-file matching, optional LFS digest/license metadata, path-injection rejection, and HTTP failure handling.
