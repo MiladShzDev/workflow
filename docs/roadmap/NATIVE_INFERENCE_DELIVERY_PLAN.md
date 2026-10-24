@@ -70,8 +70,9 @@ Reconcile ADR-057/058/059, Native Inference contract and current phase. Define s
 ### B — Desktop backend supervisor (macOS SOURCE PRESENT; VALIDATION/PORTABILITY OPEN)
 The macOS implementation exists: Dart checks health and polls readiness; AppDelegate starts the packaged backend and passes the macOS Application Support root through environment variables. Do not mark this batch accepted yet. Locally test readiness timeout, occupied port, unrelated HTTP 200 service, early child exit, duplicate starts, safe/unsafe support roots, graceful shutdown and the packaged-app path. The Dart startup currently continues into UI initialization even if the supervisor result is not ready; decide and test the intended degraded-startup UX. No Windows supervisor has been established.
 
-### C — Trusted manifest orchestration
-Compose release config, fetcher, signature/freshness/replay verification, package policy and candidate fingerprint. Check is user-initiated; no startup acquisition. Test invalid signature, expiry, replay, wrong/ambiguous target and network failure.
+### C — Trusted manifest orchestration (V2 TRUSTED REVIEW WIRED; VALIDATION OPEN)
+The signed catalog-check route now detects schema v2 and routes it through `TrustedRuntimeManifestV2Loader`, which verifies the detached signature, freshness, durable replay sequence, and v2 package contract before exposing target-matched review candidates. Candidate fingerprints cover the v2 package identity and security-relevant metadata. V2 candidates remain explicitly non-installable because the v2 installer/dependency activation path is not wired. Schema v1 retains its existing trusted loader path. Release configuration and replay checkpoint remain externally provisioned and fail-closed.
+Local validation is still required for invalid signature, expiry, replay, wrong/ambiguous target, network failure, API route behavior, and regressions. This source change does not accept Native Inference or enable downloads/installation.
 
 ### D — Setup and consent UI
 Add Local AI / Runtime & Models UI: status, candidates, exact consent, progress, cancel, retry and errors. Test decline, stale fingerprint, candidate changes and operation failures.
