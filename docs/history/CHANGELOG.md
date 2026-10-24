@@ -1,8 +1,10 @@
-## 2026-10-24 — Clarify Local AI provider labels (LOCAL VALIDATION PENDING)
+## 2026-10-24 — Clarify Local AI provider labels (USER-REPORTED TEST PASS; ANALYZER HAS DIAGNOSTICS)
 
 - On `main`, standardized four user-facing labels in `desktop/lib/screens/native_inference_screen.dart` and `desktop/lib/screens/provider_panel.dart` from `Add Local AI Provider` to `Add Local AI Providers`.
 - Main commits: `ce7ae5eaf226c8ad355863a77d5efce908b432c8` and `02a1708ff3f85b25b508d5fcfe50116fd2296178`.
-- Local Flutter tests and analyzer have not been rerun after this edit. Do not mark this batch validated until the developer reports local results.
+- Developer reports the focused provider-selector test passed and full `flutter test` passed all 395 tests.
+- `flutter analyze` reports 116 issues, mostly info-level lint diagnostics, including one warning (`unused_shown_name`, `test/screens/agent_shell_navigation_test.dart:8:41)); analyzer is not clean.
+- Evidence is developer-provided local execution; the assistant did not run these commands. `git diff --check` was not included in the supplied latest output.
 
 ---
 
