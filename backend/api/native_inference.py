@@ -177,5 +177,7 @@ async def check_runtime_catalog():
         "candidates": candidates,
         "download_started": False,
         "installation_started": False,
-        "consent_required": True,
+        "installation_enabled": False,
+        "consent_required": False,
+        "catalog_review_only": True,
     }
