@@ -4246,3 +4246,7 @@ The developer reports 6 runtime catalog API tests and 4 trusted manifest v2 load
 ## 2026-10-24 — Strict Runtime Manifest schema dispatch (VALIDATION PENDING)
 
 Runtime catalog JSON dispatch now rejects duplicate keys and non-finite numbers before choosing the v1/v2 trust loader. Added a regression test that duplicate `schema_version` values are rejected before either loader runs. Source commit: `351994afaf68fba8f4caca632121c4d79673e835`; test commit: `d92102c72bf7ad09ffc36c129963cf10f6ed4c94`. Local validation is pending; installer lifecycle and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-24 — Strict Runtime Manifest dispatch validation (USER-REPORTED PASS)
+
+The developer reports 7/7 runtime catalog API tests and 4/4 trusted manifest v2 loader tests passed locally, with backend inference compilation and `git diff --check` also clean. The new duplicate-schema-key regression is covered. Production release trust, runtime installer lifecycle, activation/rollback and real inference remain unverified; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: `docs/history/VALIDATION_LOG.md`.
