@@ -1,5 +1,7 @@
 # Local GGUF inference contract (development path)
 
+**Required follow-up:** this is a transitional adapter, not the accepted user setup flow. MYAGENT must acquire/install its runtime and create managed storage from the Desktop UI; users must not be instructed to install llama.cpp separately or pre-create/configure model directories. Follow `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md` and `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md`.
+
 ## Status
 
 Implementation source is committed on `main`; local validation is pending. This path is for explicit developer-selected local files and an already-installed `llama.cpp` CLI. It does not make runtime acquisition or installation available and does not change Phase 25.7 acceptance.
@@ -17,7 +19,7 @@ The CLI loads the selected GGUF for the request. This first implementation does 
 
 ## Download-to-inference connection
 
-After the existing Hugging Face download endpoint verifies the pinned commit metadata and SHA-256, the Desktop selects the returned local artifact path in the GGUF runner. The download store must already exist and be configured through `MYAGENT_MODEL_STORE_ROOT`; this feature does not create directories implicitly. The user must still have a configured, compatible llama.cpp executable.
+After the existing Hugging Face download endpoint verifies the pinned commit metadata and SHA-256, the Desktop selects the returned local artifact path in the GGUF runner. The current implementation still requires an existing store configured through `MYAGENT_MODEL_STORE_ROOT` and a compatible preconfigured llama.cpp executable. These are known implementation gaps, not acceptable end-user requirements; the app-managed setup contract supersedes them.
 
 ## API contract
 
