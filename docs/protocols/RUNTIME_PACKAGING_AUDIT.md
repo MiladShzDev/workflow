@@ -12,6 +12,8 @@ ADR-060 selects a release-owned public JSON resource named `runtime-acquisition-
 
 This is a design decision, not implemented behavior. Current `AppDelegate.swift` still omits the variable and no reviewed release-owned resource or verified packaging inclusion rule exists. Do not add fabricated endpoint/key/trust-domain/replay values. No tests or packaged-app validation were run for this documentation update. Acquisition, install, activation, model loading and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
+
+The implementation status below supersedes this older design-only note. The launcher, Xcode resource inclusion, bounded reader, and tests have since been added; validation and real release trust configuration remain pending.
 ---
 
 ## 2026-10-23 — Packaged acquisition-config handoff gap
