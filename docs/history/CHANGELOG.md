@@ -1,3 +1,12 @@
+## 2026-10-24 — Fix llama.cpp pipe-reader SIGPIPE regression (VALIDATION PENDING)
+
+- Corrected a malformed pipe-reader line that prevented the read statement from executing, causing the reader thread to close the child pipe and the test process to exit with -13 (SIGPIPE).
+- Use `stream.read1()` to consume short output bursts without requiring a full-size buffered read.
+- Commit: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`.
+- Focused adapter tests, full Backend suite, compileall and `git diff --check` remain pending; no PASS is claimed.
+
+---
+
 ## 2026-10-24 — Fix llama.cpp bounded-output regression (VALIDATION PENDING)
 
 - Changed stdout/stderr draining to use `os.read()` for responsive pipe consumption while retaining bounded capture behavior.
