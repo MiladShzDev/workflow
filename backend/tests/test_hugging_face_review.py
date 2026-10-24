@@ -21,7 +21,7 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             headers=headers,
             request=httpx.Request(
                 "GET",
-                f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
+                f"https://huggingface.co/api/models/org/model/revision/{REVISION}?blobs=true",
             ),
         )
         stream_manager = AsyncMock()
@@ -54,7 +54,7 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result["generation_enabled"])
         client.stream.assert_called_once_with(
             "GET",
-            f"https://huggingface.co/api/models/org/model/revision/{REVISION}",
+            f"https://huggingface.co/api/models/org/model/revision/{REVISION}?blobs=true",
             headers={"Accept": "application/json"},
         )
 
