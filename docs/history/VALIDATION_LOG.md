@@ -1,3 +1,12 @@
+## 2026-10-24 — Runtime consent identity validation hardening (VALIDATION PENDING)
+
+- Hardened `RuntimeCandidateConsent.matches()` to reject boolean/non-positive manifest sequence values, malformed SHA-256 identity fields, and non-boolean approval values. This specifically closes Python's `bool`/integer equality edge case.
+- Added `test_consent_rejects_boolean_sequence_identity` to `tests/test_runtime_update.py`.
+- Implementation commit: `d40132f866d2455927b9dd7f638da54f5c78fda7`; regression-test commit: `905ba654fe101249f8f3e673f6e4b574b7423409`.
+- **Validation not run by the assistant**: focused tests, full Backend suite, compileall, and `git diff --check` remain pending. This is not evidence of a passing test suite. Runtime acquisition remains disconnected; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime Manifest v2 catalog gate test (VALIDATION PENDING)
 
 - Added `test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` in `tests/test_runtime_catalog_check_api.py`.
