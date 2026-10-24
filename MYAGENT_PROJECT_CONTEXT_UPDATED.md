@@ -1,3 +1,9 @@
+## 2026-10-24 — Local AI provider label consistency (LOCAL VALIDATION PENDING)
+
+Four user-facing strings were standardized on `main` to `Add Local AI Providers` in `desktop/lib/screens/native_inference_screen.dart` and `desktop/lib/screens/provider_panel.dart`. Commits: `ce7ae5eaf226c8ad355863a77d5efce908b432c8`, `02a1708ff3f85b25b508d5fcfe50116fd2296178`. Local Flutter validation has not yet been rerun; this UI-only batch remains pending local confirmation. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — Full Backend validation passed (USER-REPORTED)
 
 The developer reports `python -m unittest discover -s tests -v` from `backend/`: **1,913 tests in 8.381s — OK (skipped=5)**, i.e. 1,908 executed passes, 5 skipped, and no failures/errors. `python -m compileall -q api agent/inference tests` and `git diff --check` completed with no errors shown. These are user-reported local results; the assistant did not execute the commands. The focused adapter's opt-in real-runtime smoke test remains skipped, so actual GGUF generation is not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
