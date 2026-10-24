@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime resource preflight added (validation pending)
+
+Added a read-only disk/RAM preflight helper, focused unit tests, and the runtime dependency lifecycle contract. The tests have not been run locally in this change. No acquisition endpoint is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — App-managed runtime/dependency lifecycle direction
 
 - Recorded the product owner's requirement that MYAGENT manages the native runtime and all required dependencies itself, with model artifacts handled as a separate lifecycle.
