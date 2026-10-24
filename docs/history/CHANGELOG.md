@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime integrity regression validation recorded
+
+Developer-reported local validation passed: `tests.test_runtime_update` (15 tests), combined Runtime/Manifest suite (73 tests), `compileall`, and `git diff --check`. These results are recorded as user-provided evidence, not assistant-executed tests; end-to-end Runtime installation and real-model inference remain unverified. Validation-log commit: `9fe7b56163a1f9574749193c20ed2bef472fcaab`.
+
+---
+
 ## 2026-10-24 — Runtime version tree integrity check
 
 The runtime updater now includes directory entries in its existing-version integrity comparison, so unexpected empty directories no longer pass reuse checks. Added a regression test for the altered tree. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local backend validation is pending.
