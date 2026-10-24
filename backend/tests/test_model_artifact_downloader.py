@@ -100,6 +100,27 @@ class HuggingFaceModelArtifactDownloaderTests(unittest.IsolatedAsyncioTestCase):
                     )
             self.assertFalse((Path(temp) / "model.gguf").exists())
 
+    async def test_accepts_https_hugging_face_cdn_redirect(self):
+        redirect = _response(
+            302,
+            headers={"location": "https://us.aws.cdn.hf.co/xet-bridge/signed-artifact"},
+        )
+        final = _response(
+            200,
+            body=BODY,
+            headers={"content-length": str(len(BODY))},
+            url="https://us.aws.cdn.hf.co/xet-bridge/signed-artifact",
+        )
+        _, manager = self._client_manager([redirect, final])
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("agent.inference.model_artifact_downloader.httpx.AsyncClient", return_value=manager):
+                result = await HuggingFaceModelArtifactDownloader().download(
+                    repo_id="org/model", revision=REVISION, filename="model.gguf",
+                    expected_sha256=DIGEST, model_store_root=temp, consent_granted=True,
+                )
+            self.assertEqual(result["sha256"], DIGEST)
+            self.assertEqual((Path(temp) / "model.gguf").read_bytes(), BODY)
+
     async def test_concurrent_destination_creation_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
