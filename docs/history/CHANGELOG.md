@@ -1,3 +1,11 @@
+## 2026-10-24 — App-managed runtime/dependency lifecycle direction
+
+- Recorded the product owner's requirement that MYAGENT manages the native runtime and all required dependencies itself, with model artifacts handled as a separate lifecycle.
+- Added ADR-061 for target-specific signed dependency closure, explicit candidate-bound consent, bounded download and digest verification, staged install, health checks, activation/rollback, and separate model acquisition.
+- Documentation-only change. No download/install/activation/inference was enabled and no tests were run. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Fix macOS backend MethodChannel registration (PARTIAL LOCAL VALIDATION)
 
 - Removed the invalid `registrar(forPlugin:)` call from `AppDelegate`.
