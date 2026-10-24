@@ -57,3 +57,10 @@
 **Evidence limits:** developer-reported local results, not independently executed by the assistant. This evidence validates backend regression tests and syntax only; it does not demonstrate a real Hugging Face download, Flutter UI integration, cancellation, packaged Desktop E2E, model loading, or generation.
 
 **Acceptance status:** atomic no-overwrite publication has passing local backend regression evidence. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Live Hugging Face download smoke-test harness — 2026-10-24
+
+Added `backend/scripts/smoke_test_hugging_face_download.py` (commit `a22846218ffafeaedbecf3251f40f48849757019`) as an **opt-in, not-yet-executed** live integration check. It resolves the current Hub commit SHA, reviews the exact selected file at that immutable revision, requires a Hub-provided SHA-256, downloads with a 16 MiB test cap, verifies the digest, never loads or executes the artifact, and removes the temporary directory on exit. It requires explicit environment consent `MYAGENT_HF_LIVE_DOWNLOAD_CONSENT=YES`; repository and filename can be overridden with environment variables.
+
+**Status:** harness source added; no claim of live network success or local syntax/test validation for this new script. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
