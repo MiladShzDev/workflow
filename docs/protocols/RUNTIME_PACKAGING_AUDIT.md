@@ -222,3 +222,18 @@ The updater now creates the managed install root with restrictive mode intent (0
 ## 2026-10-24 — Runtime directory permission hardening validation (USER-REPORTED PASS)
 
 The developer reports all 18 `tests.test_runtime_update` tests passed, including rejection of group/world-writable install-root and staging directories; `compileall` and `git diff --check` reported no errors. This is user-reported focused validation, not independently executed by the assistant. POSIX permission checks do not assess Windows ACLs or close all path-replacement/TOCTOU risks. Production trust configuration, UI consent wiring, packaged acquisition/rollback and real inference remain outstanding; runtime acquisition remains disabled.
+
+
+## 2026-10-24 — Runtime catalog-to-installer integration trace (SOURCE AUDIT; NO TESTS RUN)
+
+A source trace across `backend/api/native_inference.py`, `desktop/lib/services/native_inference_service.dart`, and `desktop/lib/screens/native_inference_screen.dart` confirms the following boundary:
+
+- `POST /api/v1/native-inference/runtime-catalog/check` is the runtime-catalog entry point. It reads `MYAGENT_RUNTIME_ACQUISITION_CONFIG` and `MYAGENT_APP_STATE_ROOT`, opens an existing replay checkpoint, fetches the configured manifest, and dispatches to the trusted v1/v2 loader. Missing configuration or replay state fails closed. The endpoint returns catalog/review data; it is not an installer endpoint.
+- The Flutter service has a catalog-check client and validates manifest/candidate identity fields. The screen can display candidate metadata/fingerprints, but source inspection did not find a runtime-specific consent submission or an invocation of `RuntimeUpdateCoordinator` through this service/API path.
+- The `consent_granted` field on `POST /api/v1/native-inference/hugging-face/download` applies to a pinned Hugging Face model artifact after metadata/digest revalidation. It is not consent for installing a native runtime and must not be reused as such.
+- The current API source exposes no runtime install/activate/rollback route. The updater remains a separate backend primitive whose consent and fresh-manifest callbacks have not been composed into the desktop catalog flow.
+- The checked-in `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}`; therefore production catalog acquisition remains unconfigured. No trust key, endpoint, trust domain, or replay checkpoint was invented or substituted.
+
+**Gate decision:** keep runtime download/install/activation disconnected from startup and keep Native Inference / Phase 25.7 **OPEN / NOT ACCEPTED**. The next implementation slice must define a typed runtime-consent request/response at the API boundary and a single explicit orchestration entry point that re-fetches and verifies the manifest, checks the exact candidate fingerprint, and invokes the updater only after valid consent. That orchestration must still fail closed when release-owned trust configuration or provisioned replay state is unavailable.
+
+This entry records source inspection only. No test suite, local build, packaged app, or end-to-end runtime inference was executed by the assistant.
