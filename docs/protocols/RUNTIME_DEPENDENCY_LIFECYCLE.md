@@ -1,3 +1,9 @@
+## 2026-10-24 — Catalog installability gate (validation pending)
+
+The catalog-check response now labels candidates non-installable while schema v1 lacks dependency closure, archive format, executable entrypoint, and resource requirements. The endpoint is explicitly review-only; installation remains disabled. Focused API tests were updated but have not been run locally.
+
+---
+
 # Runtime and Model Dependency Lifecycle Contract
 
 **Status:** Batch A contract draft; implementation and local validation open  
