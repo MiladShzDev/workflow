@@ -208,12 +208,16 @@ class _AgentShellState extends State<AgentShell> {
     if (text.isEmpty || taskRunning) return;
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
+    if (selectedProvider == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add or enable a provider in Settings before sending a prompt.')));
+      return;
+    }
     controller.clear();
-    if (selectedProvider != null && selectedProvider['provider_type'] == 'local') {
+    if (selectedProvider['provider_type'] == 'local') {
       await _sendLocalPrompt(selectedProvider, text, submittedConversationId);
       return;
     }
-    final queued = await TaskService.queueTask(text, providerNames: selectedProvider == null ? null : [selectedProvider['id'] as String], conversationId: submittedConversationId);
+    final queued = await TaskService.queueTask(text, providerNames: [selectedProvider['id'] as String], conversationId: submittedConversationId);
     if (!mounted) return;
     if (queued == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
