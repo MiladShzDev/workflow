@@ -1,3 +1,9 @@
+## 2026-10-24 — Bounded read and backend fail-closed coverage (VALIDATION PENDING)
+
+The macOS resource reader now bounds actual reads at 64 KiB + 1 byte; backend API regression tests cover absent and invalid acquisition configuration. These test sources are committed but unrun. The bundled config remains `{}` and is rejected, preserving fail-closed behavior without fabricated production trust values. Run backend unit tests and macOS XCTest/build, inspect the packaged app resource, then review release trust artifact and replay-state provisioning. Runtime acquisition and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Bounded macOS acquisition-config handoff (SOURCE ADDED; VALIDATION PENDING)
 
 The macOS launcher now reads the bundled `runtime-acquisition-config.json` through a 64 KiB strict-UTF-8/non-symlink/regular-file reader and conditionally passes it as `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The Xcode project includes the reader and resource. The checked-in resource is `{}` and is intentionally rejected, so there are no fabricated production trust values and catalog checks remain unavailable by default. Seven XCTest cases were added but not run. macOS build/test, packaged bundle inspection, backend config validation, release-owned trust artifact review, and replay-state provisioning review remain open. Do not enable acquisition, download, install, activation, model loading or generation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
