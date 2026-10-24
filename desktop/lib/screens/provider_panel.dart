@@ -350,6 +350,17 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
+    if (type == 'local') {
+      final config = provider['configuration'] is Map ? Map<String, dynamic>.from(provider['configuration'] as Map) : const <String, dynamic>{};
+      final gguf = config['model_kind'] == 'gguf';
+      return Padding(padding: const EdgeInsets.all(24), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(provider['display_name']?.toString() ?? 'Local AI Provider', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        const Text('This model is available in the provider selector above the main chat composer.'),
+        const SizedBox(height: 16),
+        ListTile(leading: const Icon(Icons.memory_outlined), title: Text(gguf ? 'GGUF model file' : 'Ollama model'), subtitle: SelectableText(gguf ? (config['model_path']?.toString() ?? 'Missing path') : (config['model_id']?.toString() ?? 'Missing model ID'))),
+      ]));
+    }
     if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
       setState(() => currentView = null);
       return;
