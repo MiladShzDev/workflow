@@ -2,8 +2,8 @@
 
 - Removed the invalid `registrar(forPlugin:)` call from `AppDelegate`.
 - Registered the backend channel with the binary messenger of the actual `FlutterViewController` created in `MainFlutterWindow`; retained the channel for the engine lifetime.
-- Developer-reported local `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also reports `Failed to foreground app; open returned 1`; visible-window smoke validation remains unconfirmed.
-- Developer-reported `python3 -m pytest tests/test_native_inference_api.py -q`: **7 passed in 0.19s**. macOS RunnerTests and packaged-resource inspection remain pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Developer-reported local `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also reports `Failed to foreground app; open returned 1`; the developer subsequently confirmed that the application window did open.
+- Developer-reported `python3 -m pytest tests/test_native_inference_api.py -q`: **7 passed in 0.19s**. macOS RunnerTests initially failed to compile because the test imported `Runner` while the app module is named `desktop`; the import was corrected in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4` and requires retesting. Packaged-resource inspection remains pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
