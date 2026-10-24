@@ -1,3 +1,13 @@
+## 2026-10-24 — Runtime Manifest v2 catalog gate test (VALIDATION PENDING)
+
+- Added `test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` in `tests/test_runtime_catalog_check_api.py`.
+- The test mocks a trusted v2 loader result and asserts required dependency metadata and rollback reserve are returned, while candidate installability and download/installation flags remain false.
+- Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`.
+- Required local validation from `backend/`: `python -m unittest tests.test_runtime_catalog_check_api -v`, the runtime manifest/catalog test group, full Backend suite, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Result: **NOT RUN by the assistant**. The test does not validate signature verification because the accepted-loader result is mocked, and does not validate installation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime version tree integrity regression (USER-REPORTED PASS)
 
 The developer reports these local commands completed successfully from `backend/`:
