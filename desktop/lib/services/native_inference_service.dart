@@ -102,6 +102,82 @@ class NativeInferenceService {
     }
   }
 
+  static Future<List<Map<String, dynamic>>> listLocalOllamaModels({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/models'))
+          .timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Local model response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Local model discovery failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      final models = decoded['models'];
+      if (models is! List) {
+        throw const FormatException('Local model response omitted models.');
+      }
+      return models.map((value) {
+        if (value is! Map) {
+          throw const FormatException('Local model entry is malformed.');
+        }
+        final model = Map<String, dynamic>.from(value);
+        if (model['model_id'] is! String || (model['model_id'] as String).trim().isEmpty) {
+          throw const FormatException('Local model identifier is missing.');
+        }
+        return model;
+      }).toList(growable: false);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> generateWithLocalOllama({
+    required String model,
+    required String prompt,
+    http.Client? client,
+  }) async {
+    if (model.trim().isEmpty || prompt.trim().isEmpty || prompt.length > 100000) {
+      throw ArgumentError('Choose a model and enter a prompt of at most 100,000 characters.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/generate'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({'model': model.trim(), 'prompt': prompt}),
+          )
+          .timeout(const Duration(seconds: 125));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Inference response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Local inference failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'completed' ||
+          decoded['model_id'] != model.trim() ||
+          decoded['response'] is! String ||
+          decoded['generation_enabled'] != true) {
+        throw const FormatException('Inference response did not satisfy the generation contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> reviewHuggingFaceArtifact({
     required String repoId,
     required String revision,
