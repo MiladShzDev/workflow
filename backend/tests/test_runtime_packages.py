@@ -88,6 +88,19 @@ if __name__ == "__main__":
 
 
 class RuntimeTargetDimensionsTests(unittest.TestCase):
+    def _manifest(self, **overrides):
+        package = {
+            "runtime_id": "llama.cpp-cli",
+            "version": "1.0.0",
+            "os": "darwin",
+            "architecture": "arm64",
+            "url": "https://downloads.example.test/llama.zip",
+            "sha256": "a" * 64,
+            "size_bytes": 1024,
+        }
+        package.update(overrides)
+        return {"schema_version": 1, "packages": [package]}
+
     def test_backend_and_abi_are_exact_selection_dimensions(self):
         manifest = RuntimePackageManifest.from_dict(
             {
