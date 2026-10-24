@@ -3453,3 +3453,7 @@ The developer reports all 16 runtime updater tests passed, including the install
 - Add regression coverage for insecure install-root and staging-directory modes.
 - Validation pending; Windows ACL enforcement and complete path-race/TOCTOU defense are not claimed. Runtime acquisition remains disabled.
 - Commits: `6c28e0081005090408162be0d8246c32288bca21`, `a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c`.
+
+## 2026-10-24 — Runtime catalog-to-installer source audit
+
+Documented the verified boundary between catalog review and installation: the catalog endpoint is not an installer; Flutter has no runtime-consent submission/updater invocation in the traced service path; the Hugging Face model-download consent is a separate contract; and the packaged acquisition config remains empty. No runtime acquisition was enabled. Source audit only; no tests or packaged lifecycle checks were run. Audit commit: `354dd120f02b2c71cc1173c6d4888b6d6f5b2fb4`.
