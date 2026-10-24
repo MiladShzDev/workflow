@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime integrity tests reported passing
+
+Developer reports local PASS from `backend/`: `tests.test_runtime_update` (15 tests), the combined Runtime/Manifest unit suite (73 tests), `python -m compileall -q api agent/inference tests`, and `git diff --check`. This is user-provided evidence; assistant did not execute the commands. It does not prove real release acquisition, app-integrated installation/rollback, or real-model inference. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime version tree integrity hardening
 
 The updater's existing-version comparison now accounts for directories as well as regular-file digests, preventing an altered installation with an extra empty directory from being reused as equivalent to the verified archive. Regression test added. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local backend validation is pending; no test pass is claimed. Runtime acquisition and Phase 25.7 remain OPEN / NOT ACCEPTED.
