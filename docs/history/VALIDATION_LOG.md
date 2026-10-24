@@ -1,3 +1,20 @@
+## 2026-10-24 — llama.cpp bounded pipe capture regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
+
+The developer reported that `test_rejects_output_larger_than_capture_limit` failed after 5 seconds with `llama.cpp generation timed out` instead of the expected capture-limit error. Updated the pipe drain loop to use `os.read()` so it consumes currently available bytes without depending on a large buffered read request, and replaced the test's external `/usr/bin/head` fixture with deterministic shell-builtin output.
+
+Source commits on `main`: `49de9476cd29b0f17b4806f7086a05c4e0c160dd`; test commit: `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236`.
+
+Validation has not been run by the assistant. Run from `backend/`:
+```bash
+python -m unittest tests.test_llama_cpp_adapter -v
+python -m unittest discover -s tests -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+Status: fix committed; focused and full Backend retest pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Hugging Face download API managed-storage regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
 
 The developer reported the full Backend suite ran 1,912 tests with 5 skipped and 5 failures, all in `tests.test_native_inference_download_api`. Four test paths configured the retired `MYAGENT_MODEL_STORE_ROOT` and did not create the current app-managed `models/` directory, so the endpoint returned `503 MODEL_STORE_NOT_READY` before reaching mocked metadata/download behavior. The missing-store case also expected the older `MODEL_STORE_NOT_CONFIGURED` code.
