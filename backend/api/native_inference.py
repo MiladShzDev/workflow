@@ -188,8 +188,10 @@ async def download_hugging_face_model_artifact(
     request: dict,
 ):
     """Explicitly download one pinned HF artifact after consent and SHA-256 confirmation."""
-    import os
-    from pathlib import Path
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
     from agent.inference.model_artifact_downloader import (
         HuggingFaceModelArtifactDownloader,
         ModelArtifactDownloadError,
@@ -200,18 +202,13 @@ async def download_hugging_face_model_artifact(
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_DOWNLOAD_REQUEST"})
     if request.get("consent_granted") is not True:
         raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
-    root_raw = os.environ.get("MYAGENT_MODEL_STORE_ROOT", "").strip()
-    if not root_raw:
-        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_CONFIGURED"})
     try:
-        root_input = Path(root_raw).expanduser()
-        if not root_input.is_absolute() or root_input.is_symlink():
-            raise ValueError("unsafe_model_store_root")
-        root = root_input.resolve(strict=True)
-        if not root.is_dir():
-            raise ValueError("unsafe_model_store_root")
-    except (OSError, TypeError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_UNAVAILABLE"}) from exc
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root.resolve(strict=True)
+        if not root.is_dir() or root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+    except (OSError, TypeError, ValueError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
     from agent.inference.hugging_face_review import (
         HuggingFaceMetadataReviewService,
         HuggingFaceReviewError,
