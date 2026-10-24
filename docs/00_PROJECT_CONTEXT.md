@@ -2032,3 +2032,9 @@ The runtime updater now requires a fresh trusted-manifest callback after candida
 ## 2026-10-24 — macOS Debug backend state-root handoff (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
 
 In Debug builds, macOS `AppDelegate` searches for a source checkout and launches its existing Python virtualenv backend with explicit app-managed state/runtime/model roots. Locator XCTest cases cover valid ancestor discovery, incomplete checkout and symlink rejection. Local validation remains pending; this is not evidence of real Desktop E2E or model generation. Windows launcher support and Native Inference / Phase 25.7 acceptance remain open.
+
+
+
+## 2026-10-24 — Local AI provider UX slice (VALIDATION PENDING)
+
+Local AI setup no longer contains prompt/chat controls. Settings → Providers now offers `Add Local AI Provider` for detected Ollama models and a user-selected GGUF file. The main chat composer has a compact selector of enabled provider definitions; Web task requests receive the selected provider ID, and Local selections use the existing Ollama/GGUF inference endpoints. Focused Flutter test added; local tests/analyzer and Desktop E2E remain pending. Direct local transcript persistence remains an open gap. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
