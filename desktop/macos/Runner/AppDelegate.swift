@@ -54,13 +54,19 @@ class AppDelegate: FlutterAppDelegate {
       let process = Process()
       process.executableURL = executable
       process.currentDirectoryURL = executable.deletingLastPathComponent()
-      process.environment = [
+      var childEnvironment = [
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
         "HOME": NSHomeDirectory(),
         "TMPDIR": NSTemporaryDirectory(),
         "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
         "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path
       ]
+      // A missing or invalid release-owned resource intentionally leaves the variable
+      // unset so the backend catalog endpoint fails closed. Never inherit this setting.
+      if let acquisitionConfig = runtimeAcquisitionConfigJSON() {
+        childEnvironment["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = acquisitionConfig
+      }
+      process.environment = childEnvironment
       process.standardInput = FileHandle.nullDevice
       process.standardOutput = FileHandle.nullDevice
       process.standardError = FileHandle.nullDevice
@@ -78,6 +84,41 @@ class AppDelegate: FlutterAppDelegate {
       result(FlutterError(code: "backend_launch_failed",
                           message: "The packaged backend could not be started.",
                           details: nil))
+    }
+  }
+
+  private func runtimeAcquisitionConfigJSON() -> String? {
+    guard let url = Bundle.main.resourceURL?.appendingPathComponent(
+      "runtime-acquisition-config.json",
+      isDirectory: false
+    ) else {
+      return nil
+    }
+
+    // The trust policy is release-owned bundle data, never an inherited environment
+    // variable or user-writable application state. Reject links and non-regular files.
+    guard !isSymbolicLink(url) else {
+      return nil
+    }
+    do {
+      let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+      guard values.isRegularFile == true,
+            let fileSize = values.fileSize,
+            fileSize >= 0,
+            fileSize <= 64 * 1024 else {
+        return nil
+      }
+
+      let data = try Data(contentsOf: url, options: [.mappedIfSafe])
+      guard data.count <= 64 * 1024,
+            let text = String(data: data, encoding: .utf8),
+            let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+            !json.isEmpty else {
+        return nil
+      }
+      return text
+    } catch {
+      return nil
     }
   }
 
