@@ -212,3 +212,8 @@ The updater constructor now rejects an install-root leaf that is already a symli
 ## 2026-10-24 — Install-root guard validation (USER-REPORTED PASS)
 
 The developer reports `tests.test_runtime_update` passed 16/16 tests, including rejection of a symlinked configured install root; backend inference compilation and `git diff --check` completed without reported errors. This validates the focused unit behavior only. It does not cover all ancestor symlink/path replacement races, production trust configuration, end-to-end packaging, UI consent wiring, or actual runtime inference. Acquisition remains blocked.
+
+
+## 2026-10-24 — Reject shared-writable runtime directories (VALIDATION PENDING)
+
+The updater now creates the managed install root with restrictive mode intent (0700) and rejects POSIX install-root or staging directories that are group/world writable. This reduces risk from other local users modifying staged or activated runtime files. Windows ACLs are explicitly not assessed by POSIX mode-bit checks, and this is not a complete defense against path replacement races or TOCTOU attacks. Added focused tests for group-writable install-root and staging-directory rejection. Source commit: 6c28e0081005090408162be0d8246c32288bca21; test commit: a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c. Validation is pending; runtime acquisition remains disabled and Native Inference acceptance remains OPEN / NOT ACCEPTED.
