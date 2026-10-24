@@ -1,3 +1,13 @@
+## 2026-10-24 — Phase 25.7 readiness audit (NOT READY / NOT ACCEPTED)
+
+The developer reports both focused Desktop race tests and the complete `flutter test` suite pass. The exact evidence and attribution are recorded in `docs/history/VALIDATION_LOG.md`. Readiness review: `docs/roadmap/PHASE_25_7_READINESS_AUDIT.md`.
+
+**Blocking gates:** `desktop/macos/Runner/runtime-acquisition-config.json` remains exactly `{}`; release-owned trust configuration and approved replay-state provisioning are not available; ADR-062 schema-v2 parser is not integrated into verifier/loader/catalog and its tests remain unvalidated; packaged runtime acquisition, installation/rollback, real model load/generation, and Provider Router integration are not accepted. Keep acquisition, installation, activation, model loading and generation disabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+**Next:** complete the reviewed release trust + replay-state contract, then integrate schema v2 across verifier, loader, catalog and compatibility tests; run focused and full backend validation locally before any runtime lifecycle is enabled.
+
+---
+
 ## 2026-10-24 — Runtime regression test fixtures locally validated
 
 The developer reports the complete backend suite passed (**1873 tests; 5 skipped**) after the runtime regression test fixture fixes in commit `b815eb3db86af5851f76339c1665cdae44c1d7ec`. `compileall` and `git diff --check` showed no errors. The tests were run on a local working tree with other unrelated/generated changes present; this is not a pristine-checkout validation. See `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition and activation remain disabled.
