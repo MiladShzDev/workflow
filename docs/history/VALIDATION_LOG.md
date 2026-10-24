@@ -1,3 +1,12 @@
+## 2026-10-24 — macOS acquisition-config bundle handoff (VALIDATION PENDING)
+
+- Added a bounded bundle-resource reader, explicit child-environment handoff, Xcode resource/source inclusion, and seven XCTest cases.
+- The packaged resource currently contains only `{}`, which the reader rejects; this preserves fail-closed behavior without inventing endpoint, key, trust-domain or replay-state values.
+- Tests/build were **not run** in this environment. Required next validation: run RunnerTests on macOS, build the app, inspect the packaged resource and environment behavior, run backend config tests, and review the release-owned trust artifact and replay-state provisioning.
+- Runtime acquisition, download, installation, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — ADR-060 acquisition-config delivery (DESIGN ONLY)
 
 - Recorded the release-owned bundle-resource contract for `runtime-acquisition-config.json`, bounded to 64 KiB, strict UTF-8, regular non-symlink file, explicit child-environment handoff, and fail-closed behavior.
