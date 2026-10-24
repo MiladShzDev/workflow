@@ -79,6 +79,14 @@ class RuntimeManifestContractTests(unittest.TestCase):
                         raw, allowed_hosts={"downloads.example.test"}, **kwargs
                     )
 
+    def test_rejects_missing_required_fields_and_boolean_schema_version(self):
+        incomplete = self.package()
+        del incomplete["entrypoint"]
+        with self.assertRaises(RuntimeManifestContractError):
+            self.parse(self.manifest(incomplete))
+        with self.assertRaises(RuntimeManifestContractError):
+            self.parse({"schema_version": True, "packages": [self.package()]})
+
     def test_rejects_unsupported_schema_and_unknown_fields(self):
         with self.assertRaises(RuntimeManifestContractError):
             self.parse({"schema_version": 3, "packages": [self.package()]})
@@ -97,6 +105,14 @@ class RuntimeManifestContractTests(unittest.TestCase):
                         archive={**self.package()["archive"], "size_bytes": value},
                         resources={**self.package()["resources"], "download_bytes": value},
                     )))
+
+    def test_parser_rejects_attempt_to_raise_hard_payload_limit(self):
+        with self.assertRaises(ValueError):
+            RuntimeManifestContract.from_json_bytes(
+                b'{"schema_version":2,"packages":[]}',
+                allowed_hosts={"downloads.example.test"},
+                max_payload_bytes=2 * 1024 * 1024 + 1,
+            )
 
     def test_rejects_bad_digest_archive_and_symlinks(self):
         variants = (
