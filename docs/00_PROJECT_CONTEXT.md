@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime version tree integrity hardening
+
+Existing runtime reuse now compares directory entries as well as regular-file SHA-256 digests, so unexpected empty directories cause a fail-closed mismatch. A focused regression test was added. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local validation is pending; runtime acquisition remains unwired and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — In-app model download storage prerequisite guard (VALIDATION PENDING)
 
 The Native Inference screen now disables model artifact downloads until the managed model directory is reported ready, and directs the user to the explicit private-storage setup action. This improves the existing model-download flow only; it does not install the llama.cpp runtime. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`. Local Flutter validation is pending. Runtime acquisition/install/activation and real-model inference remain OPEN / NOT ACCEPTED.
