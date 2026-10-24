@@ -1,3 +1,13 @@
+## 2026-10-24 — Explicit app-managed inference storage (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added `ManagedInferenceStorage` with read-only status and explicit provisioning of private `runtimes/` and `models/` directories under the launcher-provided application state root; rejects missing/unsafe roots and symlinked children.
+- Added `GET /api/v1/native-inference/storage/status` and explicit `POST /api/v1/native-inference/storage/setup`; status/startup remain read-only and setup does not download, install, or activate a runtime.
+- Added Desktop storage readiness UI and a user-triggered setup action. Hugging Face downloads now target the app-managed model directory instead of requiring `MYAGENT_MODEL_STORE_ROOT`.
+- Added focused storage manager/API tests. Tests and Flutter validation have not been run by the assistant; no pass is claimed.
+- Remaining hard blocker: the signed runtime catalog is not installable, release-owned acquisition config remains `{}`, and runtime dependency download/extraction/health-check/atomic activation/rollback are not wired. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Fix file_picker v12 API compile failure
 
 - Replaced removed `FilePicker.platform.pickFiles()` / `FilePickerResult.files` usage with `FilePicker.pickFile()`, which returns a nullable `PlatformFile` in file_picker 12.x.
