@@ -55,4 +55,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(selected, 'local-model');
   });
+
+  testWidgets('main chat explains how to add a provider when none are active', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AgentHome(
+          connected: true,
+          conversationMessages: const [],
+          conversationLoading: false,
+          conversationError: null,
+          onRetryConversation: null,
+          controller: controller,
+          onSend: () {},
+          onCancel: () {},
+          taskRunning: false,
+          activeProgress: const [],
+          providers: const [],
+          selectedProviderId: null,
+          providersLoading: false,
+          onProviderChanged: (_) {},
+          onRefreshProviders: () {},
+        ),
+      ),
+    ));
+
+    expect(find.byKey(const ValueKey<String>('chat-provider-empty-guidance')), findsOneWidget);
+    expect(find.text('No active providers. Add or enable one in Settings → Providers.'), findsOneWidget);
+  });
 }
