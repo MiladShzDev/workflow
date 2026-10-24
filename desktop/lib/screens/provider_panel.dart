@@ -290,7 +290,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 final stem = filename.toLowerCase().endsWith('.gguf') ? filename.substring(0, filename.length - 5) : filename;
                 final slug = stem.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
                 final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-                if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-' + (slug.isEmpty ? 'model' : slug), 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
+                if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-' + (providerSlug.isEmpty ? 'model' : providerSlug), 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
               } catch (error) { if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Could not choose model file: ' + error.toString()))); }
             },
           )),
