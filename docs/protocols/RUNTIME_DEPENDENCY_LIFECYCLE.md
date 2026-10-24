@@ -52,3 +52,10 @@ At minimum: `unsafe_managed_root`, `managed_root_or_disk_usage_unavailable`, `in
 - Preflight unit tests cover success, insufficient disk/RAM, unsafe roots and invalid requirements.
 - No endpoint or UI invokes preflight yet; no download or installation is enabled.
 - Record validation in `docs/history/VALIDATION_LOG.md` only after actual local execution.
+
+
+## Schema-v2 parser slice (2026-10-24; validation pending)
+
+backend/agent/inference/runtime_manifest_contract.py adds an additive, pure schema-v2 parser. It describes exact SemVer versions, release identity, target dimensions, bounded ZIP/tar.gz metadata, SHA-256, relative typed entrypoint, byte/RAM requirements, exact dependency edges, capability requirements, duplicate/cycle checks, and bounded duplicate-key-rejecting JSON decoding. The parser returns frozen typed dataclasses and performs no I/O.
+
+This parser is not yet connected to RuntimeManifestSignatureVerifier, TrustedRuntimePackageManifestLoader, or the catalog endpoint. Schema v1 remains the only trusted-loader path; candidates remain non-installable. Archive extraction policy is declared but no extractor is enabled. Focused tests were added but have not been executed locally. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
