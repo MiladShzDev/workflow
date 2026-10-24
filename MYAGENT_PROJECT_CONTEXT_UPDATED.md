@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime version tree integrity hardening
+
+The updater's existing-version comparison now accounts for directories as well as regular-file digests, preventing an altered installation with an extra empty directory from being reused as equivalent to the verified archive. Regression test added. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local backend validation is pending; no test pass is claimed. Runtime acquisition and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Analyzer warning cleanup pending validation
 
 Removed the unused `AgentShell` symbol from the import show-list in `desktop/test/screens/agent_shell_navigation_test.dart`, addressing the analyzer warning reported by the user. This is not yet locally revalidated. Run `flutter analyze` and `flutter test test/screens/agent_shell_navigation_test.dart`; the prior 396-test PASS occurred before this edit. Code commit: `72215a546378228af840b0faefff5abeaf35e4cf`.
