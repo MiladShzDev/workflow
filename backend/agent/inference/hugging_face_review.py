@@ -50,7 +50,7 @@ class HuggingFaceMetadataReviewService:
         except ModelSourceValidationError as exc:
             raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
 
-        url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}"
+        url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False) as client:
                 async with client.stream(
