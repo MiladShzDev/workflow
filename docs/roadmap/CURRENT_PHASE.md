@@ -1,6 +1,6 @@
 ## 2026-10-24 — macOS backend channel registration compile fix (PARTIAL VALIDATION)
 
-The developer-reported `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after the channel was moved to the actual Flutter engine binary messenger in `MainFlutterWindow`. The command also printed `Failed to foreground app; open returned 1`, so visible-window smoke validation is still unconfirmed. The developer reports `python3 -m pytest tests/test_native_inference_api.py -q` passed **7 tests in 0.19s**. macOS RunnerTests and packaged-resource inspection remain open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+The developer-reported `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after the channel was moved to the actual Flutter engine binary messenger in `MainFlutterWindow`. The command also printed `Failed to foreground app; open returned 1`, but the developer subsequently confirmed that the application window did open. The developer reports `python3 -m pytest tests/test_native_inference_api.py -q` passed **7 tests in 0.19s**. macOS RunnerTests failed to compile because the test imported `Runner` but the app module is `desktop`; the import was corrected in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4` and awaits rerun. Packaged-resource inspection remains open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
