@@ -2129,3 +2129,7 @@ The Native Inference screen now clears the reviewed artifact and explicit downlo
 ## 2026-10-24 — Runtime install-root symlink guard (VALIDATION PENDING)
 
 The updater constructor now rejects a configured install-root leaf symlink before path resolution and rejects an existing non-directory root. Regression test added; local execution remains pending. This is a narrow path-hardening measure and not a complete TOCTOU defense. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: docs/history/VALIDATION_LOG.md.
+
+## 2026-10-24 — Runtime install-root guard validation (USER-REPORTED PASS)
+
+Developer-reported local checks passed: 16/16 runtime updater tests, backend inference compilation, and `git diff --check`. The symlinked-install-root regression is covered. These results do not establish production acquisition, complete TOCTOU resistance, packaged macOS readiness, or real model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
