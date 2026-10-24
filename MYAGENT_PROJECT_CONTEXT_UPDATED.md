@@ -1,6 +1,10 @@
-## 2026-10-24 — macOS channel fix and partial local validation
+## 2026-10-24 — macOS acquisition-config handoff validation update
 
-The developer reports `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also printed `Failed to foreground app; open returned 1`, but the developer subsequently confirmed that the application window did open. Focused backend API tests passed locally: **7 passed in 0.19s**. macOS RunnerTests failed to compile because `RunnerTests.swift` imported `Runner` while the app module is `desktop`; the test import was corrected in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4` and awaits rerun. Packaged-resource inspection remains pending. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+The developer reports `flutter run -d macos` built and opened `desktop.app`; focused backend API tests passed **7/7**; and `xcodebuild test -project Runner.xcodeproj -scheme Runner` completed with **TEST SUCCEEDED**, with all seven `RunnerTests` passing after changing the test import to `@testable import desktop`. The developer inspected the built bundle and confirmed `Contents/Resources/runtime-acquisition-config.json` exists, contains `{}`, and parses as valid JSON. These are user-reported local results; the assistant did not execute them.
+
+The packaged empty object is intentionally rejected by the bounded resource reader, so the environment handoff remains fail-closed for this placeholder. This does not validate a production trust artifact, release endpoint, replay-state provisioning, or full packaged backend behavior. Keep runtime acquisition, installation, activation, model loading and generation disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
 
 ---
 
