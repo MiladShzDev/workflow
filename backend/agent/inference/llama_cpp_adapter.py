@@ -162,7 +162,9 @@ class LlamaCppCliAdapter:
         retained = 0
         try:
             while True:
-                # os.read() returns currently available pipe bytes instead of relying on\n                # BufferedReader.read(size) filling a large requested buffer. This keeps\n                # short bursts and bounded-output detection responsive across platforms.\n                chunk = os.read(stream.fileno(), cls._READ_CHUNK_BYTES)
+                # os.read() returns currently available pipe bytes instead of relying on
+                # BufferedReader.read(size) filling a large requested buffer. This keeps
+                # short bursts and bounded-output detection responsive across platforms.\n                chunk = os.read(stream.fileno(), cls._READ_CHUNK_BYTES)
                 if not chunk:
                     return
                 remaining = limit + 1 - retained
