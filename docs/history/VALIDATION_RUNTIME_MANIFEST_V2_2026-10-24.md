@@ -73,3 +73,12 @@ The developer's first opt-in live run stopped before downloading because the met
 The smoke-test default target is now `mradermacher/Tiny-LLM-GGUF` / `Tiny-LLM.Q2_K.gguf`, a publicly listed small Xet-backed GGUF file (commit `c27ff257d64a17ff0aac99db4d1851900277c6be`). The harness remains capped at 16 MiB and requires the same explicit consent environment variable.
 
 **Status:** fix and test source committed; local regression tests and the live network smoke test have not yet been rerun. Do not treat the download path as live-validated until the developer supplies successful output. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Second live smoke-test failure — LFS digest field compatibility — 2026-10-24
+
+The developer reran the focused suite (19 tests passed) and the live smoke test still failed closed because the review response did not yield a usable SHA-256. The review parser previously read only `lfs.oid`; it now also accepts the explicit `lfs.sha256` field when it is a valid 64-hex digest, while deliberately refusing to treat `xetHash` as a SHA-256 content digest. A regression test covers the `lfs.sha256` representation.
+
+Commits: `9440ad3fc491307574f6bb6ee1f676274b428793` and `b1416059a973d2763cfb572011ee352afe896667`.
+
+**Validation status:** source committed; tests and live smoke test must be rerun by the developer. The previous 19-test result predates this change. If the live run still lacks a digest, next step is to inspect a redacted metadata shape locally (field names and types only, no tokens/URLs with credentials), not to bypass digest verification. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
