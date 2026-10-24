@@ -4099,3 +4099,12 @@ python -m compileall -q agent/inference api tests
 ```
 - Result: 17 tests passed (`Ran 17 tests in 0.040s; OK`). The compileall command returned without reported errors.
 - Attribution: executed locally by the developer; the assistant did not independently execute these commands. This validates the focused storage/API tests and Python compilation only. It does not validate full backend suite, real GGUF generation, runtime acquisition/installation/activation, Desktop E2E, or Phase 25.7 acceptance. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — macOS Debug backend source-checkout launcher (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
+
+- Changed `desktop/macos/Runner/AppDelegate.swift` so Debug builds can locate a source checkout containing `backend/main.py` plus executable, regular, non-symlink `backend/.venv/bin/python`, then launch `uvicorn main:app` without a shell.
+- The child process receives the launcher-owned application state root and explicit managed runtime/model roots. No dependency installation, runtime acquisition, or model download is performed.
+- Added `RunnerTests` for ancestor discovery, incomplete checkout fail-closed behavior, and rejection of a symlinked Python executable.
+- Required local validation on macOS: `cd desktop && flutter test test/backend_supervisor_test.dart && flutter analyze`; then run `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner` from `desktop/` (or the project's canonical Xcode test command) and `flutter run -d macos` to verify backend health and managed-storage status.
+- Result: **NOT RUN by the assistant**. No PASS is claimed. The tests validate locator behavior only; they do not prove a real app launch or managed-storage API success. Windows support and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
