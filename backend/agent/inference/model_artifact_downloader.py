@@ -124,7 +124,14 @@ class HuggingFaceModelArtifactDownloader:
                                 raise ModelArtifactDownloadError("download_redirect_missing_location")
                             next_url = urljoin(str(response.url), location)
                             if not _allowed_download_url(next_url):
-                                raise ModelArtifactDownloadError("download_redirect_host_rejected")
+                                # Include only the normalized hostname to support
+                                # diagnosing legitimate CDN changes. Never emit
+                                # the full redirect URL, which may contain a
+                                # time-limited signed query string.
+                                rejected_host = (urlsplit(next_url).hostname or "<missing>").lower().rstrip(".")
+                                raise ModelArtifactDownloadError(
+                                    f"download_redirect_host_rejected:{rejected_host}"
+                                )
                             url = next_url
                             continue
                         response.raise_for_status()
