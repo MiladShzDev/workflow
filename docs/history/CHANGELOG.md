@@ -3445,3 +3445,11 @@ The runtime updater now rejects a configured install-root leaf that is a symlink
 ## 2026-10-24 — Runtime install-root guard validation (USER-REPORTED PASS)
 
 The developer reports all 16 runtime updater tests passed, including the install-root symlink regression; backend inference compilation and `git diff --check` also completed without reported errors. This does not establish production acquisition or packaged inference readiness. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime updater directory permission hardening
+
+- Reject POSIX install-root and staging directories with group/world write permission; request mode 0700 for a newly created install root.
+- Add regression coverage for insecure install-root and staging-directory modes.
+- Validation pending; Windows ACL enforcement and complete path-race/TOCTOU defense are not claimed. Runtime acquisition remains disabled.
+- Commits: `6c28e0081005090408162be0d8246c32288bca21`, `a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c`.
