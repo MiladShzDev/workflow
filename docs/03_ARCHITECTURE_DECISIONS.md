@@ -1910,3 +1910,42 @@ Signing exact payload bytes avoids inventing canonical JSON rules and ensures an
 
 ### Validation
 The side-effect-free verifier and focused tests are now present in source. This repository-only session could not run the local test suite; validation remains pending. No downloader, installer, durable replay-state store, trust-store rotation service, consent flow, activation, or rollback implementation was added.
+
+## ADR-061 — App-managed native runtime and dependency lifecycle
+
+**Date:** 2026-10-24  
+**Status:** PRODUCT DIRECTION ACCEPTED; IMPLEMENTATION AND RELEASE VALIDATION OPEN  
+**Related:** ADR-054, ADR-055, ADR-060; `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
+
+### Context
+
+The product owner has confirmed that MYAGENT itself must download and manage the native inference runtime and all dependencies from the beginning, rather than requiring users to install a runtime manually. Existing source contains bounded manifest/download/update primitives, but they are not wired into a complete user-approved lifecycle. The checked-in acquisition configuration is an intentionally rejected `{}` placeholder; production trust roots, endpoint, and replay-state provisioning are not available to invent.
+
+### Decision
+
+1. MYAGENT owns runtime lifecycle and its files beneath a platform-specific application-managed data directory. It must not install into system directories, mutate PATH globally, or overwrite a user-managed runtime.
+2. The runtime release manifest describes a complete, target-specific dependency closure. A selected runtime candidate is installable only when every required runtime/library/helper dependency is either included in the exact reviewed package or independently pinned with version, target/ABI, size, digest, license, source and provenance. Optional accelerators are separate candidates and must not be required for the CPU baseline.
+3. The user reviews and explicitly approves the exact candidate/dependency closure before network artifact downloads. Consent is bound to the signed manifest identity and all package identities; any manifest or dependency change requires renewed review.
+4. Downloads are HTTPS-only, bounded, redirect-rejecting, and verified against signed metadata and SHA-256. Archive extraction rejects traversal, symlinks and resource-limit violations. Installation is staged, health-checked, and activated atomically; the previous known-good version is retained for rollback.
+5. Model artifacts are a separate lifecycle from runtime binaries. A model candidate must be pinned to an immutable source revision and digest, display license/provenance and size, use explicit user consent, download into managed model storage, verify the completed bytes, and be revalidated before loading. A model file is never treated as executable runtime code.
+6. Startup performs discovery/status only; it must not provision trust/replay state or download/install/activate a runtime or model implicitly. First-time setup and updates are explicit user-triggered operations. Existing installed versions remain usable offline when compatible.
+7. The native runtime is exposed through the existing Native Inference service and, only after verified load/generation integration, through the existing Provider Router. It does not create a parallel Agent Core or execution path. Provider output remains untrusted and all Workspace changes remain behind ActionProtocol → ActionValidator → ActionExecutor.
+8. The first supported format remains GGUF through llama.cpp. Windows and macOS require separately pinned and validated CPU baseline artifacts. Metal/other acceleration, Safetensors, and ONNX remain optional follow-on targets until each dependency closure and platform behavior are evidenced.
+9. The application reports deterministic setup states and actionable failures: unavailable catalog, unsupported target, insufficient disk/RAM, download interruption, digest/signature rejection, extraction/health-check failure, activation/rollback result, missing model, and offline availability. It must never report a dependency as installed merely because metadata was discovered.
+
+### Rationale
+
+A complete dependency closure prevents a nominally installed executable from failing at runtime due to missing dynamic libraries or helpers. Separate runtime and model trust/lifecycles keep executable supply-chain trust distinct from large model-data acquisition. Candidate-bound consent, staging, health checks and rollback make the app-managed flow reviewable and recoverable.
+
+### Implementation sequence
+
+- **Batch A — lifecycle contracts and inventory:** define signed runtime dependency closure, managed storage layout, platform/ABI selection, disk-space preflight, status/error states, and model artifact lifecycle contracts.
+- **Batch B — runtime acquisition orchestration:** connect existing signed catalog, replay owner, candidate-bound consent, bounded downloader and updater to explicit API operations; add a real Desktop review/consent UI. Keep blocked without reviewed release trust configuration.
+- **Batch C — model acquisition:** implement immutable-revision model catalog/review, consent, bounded download, digest verification, cancellation/resume policy, storage quota and cleanup.
+- **Batch D — runtime health and inference:** validate executable and linked dependency closure, load a pinned GGUF model, perform bounded real generation, and connect to the existing Provider Router.
+- **Batch E — platform/release acceptance:** test clean install, interrupted transfer, tampering, insufficient disk/RAM, rollback, offline use and updates on macOS and Windows, then record local evidence.
+
+### Acceptance constraints
+
+This ADR records the product direction and implementation plan only. It does **not** enable downloading or inference. The checked-in empty acquisition configuration must remain fail-closed until release-owned trust material, endpoint/host allowlist and replay-state lifecycle receive explicit review. Every batch needs focused local validation and evidence in `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
