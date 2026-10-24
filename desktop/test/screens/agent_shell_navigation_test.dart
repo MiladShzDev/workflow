@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:desktop/main.dart' show AgentShell, AgentSidebar;
+import 'package:desktop/main.dart' show AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
 import 'package:desktop/screens/task_history_viewer.dart';
 import 'package:desktop/services/task_service.dart';
