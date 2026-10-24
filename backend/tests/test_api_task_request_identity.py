@@ -91,7 +91,13 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
 
         original_run = runner.run
 
-        async def fake_run(task, provider_name=None, provider_names=None):
+        async def fake_run(
+            task,
+            provider_name=None,
+            provider_names=None,
+            _request_id=None,
+            conversation_id=None,
+        ):
             return {
                 "success": True,
                 "status": "queued",

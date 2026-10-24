@@ -26,14 +26,14 @@ class RuntimeResourcePreflightTests(unittest.TestCase):
 
     def test_ready_when_disk_and_ram_requirements_are_met(self):
         with tempfile.TemporaryDirectory() as raw:
-            result = self.evaluate(Path(raw))
+            result = self.evaluate(Path(raw).resolve(strict=True))
         self.assertTrue(result.ready)
         self.assertEqual(result.required_disk_bytes, 3_100)
         self.assertEqual(result.reason_codes, ())
 
     def test_reports_disk_and_memory_shortfalls_deterministically(self):
         with tempfile.TemporaryDirectory() as raw:
-            result = self.evaluate(Path(raw), free=3_099, ram=3_999)
+            result = self.evaluate(Path(raw).resolve(strict=True), free=3_099, ram=3_999)
         self.assertFalse(result.ready)
         self.assertEqual(result.reason_codes, ("insufficient_disk_space", "insufficient_memory"))
 

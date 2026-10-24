@@ -1,3 +1,22 @@
+## 2026-10-24 — Runtime regression test fixture fixes (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+**Scope:** commit `b815eb3db86af5851f76339c1665cdae44c1d7ec` (parent `fb347d117b5858cf7a9d0603a67323830fd8c37a`); three test files:
+- `backend/tests/test_api_task_request_identity.py`
+- `backend/tests/test_runtime_packages.py`
+- `backend/tests/test_runtime_resource_preflight.py`
+
+**Local commands and results reported by the developer:**
+- `python -m unittest discover -s tests` — **Ran 1873 tests in 8.770s; OK (skipped=5)**.
+- Focused regression suite — **26 tests passed**.
+- `python -m compileall agent tests` — completed with no compile errors shown.
+- `git diff --check` — completed with no errors shown.
+
+**Evidence boundary:** these commands were run by the developer on the local working tree; the assistant did not execute them. The three target test files matched commit `b815eb3db86af5851f76339c1665cdae44c1d7ec` exactly (`git diff --quiet` exit code 0). The working tree also contained unrelated/generated changes in `backend/data/` and `desktop/`, so this is not evidence from a pristine checkout. No desktop validation is implied by the backend suite.
+
+**Safety status:** runtime acquisition configuration remains `{}`; acquisition, installation, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-24 — Runtime Manifest Contract v2 parser source review (NOT LOCALLY VALIDATED)
 
 **Scope:** additive parser and tests on branch codex/runtime-manifest-contract-v2.
