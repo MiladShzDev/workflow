@@ -1,3 +1,9 @@
+## 2026-10-24 — Managed storage Desktop service tests and launcher audit (VALIDATION PENDING)
+
+Added service-level Flutter regressions for managed storage status/setup and failure-code propagation. The macOS launcher passes `MYAGENT_APP_STATE_ROOT`; a Windows launcher/root handoff is still unverified and must not be replaced with a guessed path. Tests are committed but not run by the assistant. Runtime installer, activation/rollback, trusted acquisition configuration, real model generation and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — App-managed storage slice committed (VALIDATION PENDING)
 
 The Native Inference screen now has an explicit setup action for private per-user `runtimes/` and `models/` directories; the backend exposes read-only status and explicit storage setup, and verified HF downloads use the managed model directory. Focused tests are committed but have not been run here. This is **storage provisioning only**, not Runtime installation: the trusted catalog remains review-only, release acquisition config remains `{}`, and runtime download/extraction/health-check/atomic activation/rollback are still OPEN. See [App-Managed Dependency Setup Contract](docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md) and [Validation Log](docs/history/VALIDATION_LOG.md). Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
