@@ -1,3 +1,11 @@
+## 2026-10-24 — ADR-060 release-owned acquisition configuration design
+
+- Documented the signed-bundle configuration ownership boundary and bounded launcher-to-backend handoff contract.
+- This is a documentation/architecture decision only; implementation, release packaging, local tests and packaged-app verification remain pending.
+- Runtime acquisition and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Record 24-test metadata streaming validation
 
 - Recorded developer-reported 24/24 passing focused tests and successful `compileall` after bounded Hugging Face metadata streaming hardening.
