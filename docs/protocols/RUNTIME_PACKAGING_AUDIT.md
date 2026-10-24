@@ -1,3 +1,7 @@
+## Existing runtime tree integrity — 2026-10-24
+
+`RuntimeUpdateCoordinator` now includes directory entries (including empty directories) in the existing-version tree comparison, alongside regular-file SHA-256 digests. This prevents an installed version with extra empty directories from being treated as byte-tree-equivalent to the verified archive. Regression coverage was added for an unexpected empty directory. Source and test changes are committed on `main`; local validation is pending. This does not wire the coordinator into runtime acquisition or unblock release trust configuration.
+
 ## 2026-10-24 — Bounded macOS bundle-resource handoff (SOURCE ADDED; VALIDATION PENDING)
 
 `AppDelegate.swift` now asks `RuntimeAcquisitionConfigResource` to read `runtime-acquisition-config.json` from the signed app bundle and passes `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only when the reader accepts a non-symlink regular file of at most 64 KiB containing strict UTF-8, non-empty JSON object data. Missing/invalid resources leave the environment variable unset; the launcher does not inherit a caller-supplied value. The Xcode project includes both the reader source and resource. The checked-in resource is deliberately `{}`, rejected by the reader, so this revision does not contain or imply production trust values.
