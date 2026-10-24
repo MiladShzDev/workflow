@@ -37,6 +37,11 @@ This applies to development and packaged use. A Release build is not a prerequis
 
 ## 4. Current implementation gap
 
+### Launcher integration audit (2026-10-24)
+
+The macOS packaged launcher explicitly passes `MYAGENT_APP_STATE_ROOT`; the Windows equivalent has not been located or implemented in the current repository. Flutter service regression tests now cover the managed-storage API contract but are not yet locally validated. Until Windows launch ownership is implemented and tested, do not claim cross-platform app-managed storage. No fallback path or user-managed environment variable should be introduced as a workaround.
+
+
 The first storage slice now provisions private `runtimes/` and `models/` directories under the launcher-provided application state root through an explicit Desktop action, and the HF downloader uses the app-managed model directory. This slice has focused tests committed but local validation is pending. The current GGUF generation endpoint still invokes an already-configured `MYAGENT_LLAMA_CPP_EXECUTABLE` or existing managed-runtime pointer. Runtime catalog candidates remain non-installable, the installer/activation/rollback lifecycle is not wired, and packaged acquisition configuration remains empty. Consequently this is still not a self-contained supported setup experience.
 
 Do not ask users to work around these gaps by installing llama.cpp through a terminal. Implement the app-managed lifecycle under the trust constraints above.
