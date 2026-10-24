@@ -1,3 +1,9 @@
+## 2026-10-24 — Local AI provider compile fix (RETEST PENDING)
+
+Fixed the Local provider selection compile error in `desktop/lib/screens/provider_panel.dart`. `selectProvider()` now assigns the local provider details widget to `currentView` with `setState` and exits normally. Commit: `caa2f4e4c3208f723a2f132ea72253039865855f`. User's pre-fix Flutter tests and analyzer identified this compile error; post-fix validation remains pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — Managed storage Flutter validation (USER-REPORTED PASS)
 
 User ran from `desktop/`: `flutter test test/native_inference_service_test.dart` passed 14 tests; `flutter analyze` completed with 103 issues (mostly infos, one unused `AgentShell` shown-member warning); full `flutter test` passed at +391. These are user-reported results, not independently executed by the assistant. Backend validation, Windows launcher integration, trusted runtime installer/activation/rollback, and real model generation remain unverified/open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
