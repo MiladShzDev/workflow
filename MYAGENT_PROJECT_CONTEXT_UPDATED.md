@@ -1,3 +1,9 @@
+## 2026-10-24 — llama.cpp output-overflow termination (VALIDATION PENDING)
+
+The developer reported that the bounded-output regression still timed out after the normal-output SIGPIPE issue was fixed. Updated the adapter to monitor the overflow signal while waiting for the child and terminate it promptly once the capture limit is exceeded. Updated the test fixture so the child remains alive after writing too much output, proving overflow detection must preempt the generation timeout. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Local focused and full Backend validation remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — llama.cpp pipe-reader SIGPIPE regression fix (VALIDATION PENDING)
 
 The developer reported two failures in `test_llama_cpp_adapter`: normal stdout and output-overflow cases exited with -13 (SIGPIPE). Repository inspection identified a malformed literal newline that had commented out the pipe read statement, so the reader thread closed the pipe prematurely. Changed the reader to `stream.read1()`. Commit: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`. Tests have not been run by the assistant; focused and full Backend validation remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
