@@ -1,3 +1,13 @@
+## 2026-10-24 — llama.cpp output-overflow termination (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
+
+The focused adapter suite now passes normal stdout generation but still times out in `test_rejects_output_larger_than_capture_limit`. Updated generation supervision to poll the overflow signal while waiting for the child, terminate the child as soon as the capture limit is exceeded, and report the stable capture-limit error rather than waiting for the generation timeout. The regression fixture now keeps the process alive after writing over the configured limit, verifying early termination rather than accidental success when a child exits quickly.
+
+Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`.
+
+Validation is pending the user's local focused test run. Do not claim PASS until the focused test and then the full Backend suite succeed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — llama.cpp pipe-reader SIGPIPE regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
 
 After the previous output-capture adjustment, the developer reported two adapter test problems: normal stdout generation and the output-limit test received exit status -13 (SIGPIPE). Repository inspection found the pipe-reader statement had been swallowed by a malformed literal newline in a comment, so the reader thread exited before consuming output and closed the pipe. Replaced that code with `stream.read1()`, which performs one buffered raw read without waiting to fill the entire requested buffer.
