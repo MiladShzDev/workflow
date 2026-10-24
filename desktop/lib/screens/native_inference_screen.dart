@@ -31,18 +31,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _downloadConsent = false;
   String? _artifactMessage;
   String? _artifactError;
-  List<Map<String, dynamic>> _localModels = const [];
-  String? _selectedLocalModel;
-  bool _loadingLocalModels = false;
-  bool _generating = false;
-  final TextEditingController _promptController = TextEditingController();
-  String? _generationResponse;
-  String? _generationError;
-  String? _selectedGgufPath;
-  bool _ggufGenerating = false;
-  final TextEditingController _ggufPromptController = TextEditingController();
-  String? _ggufResponse;
-  String? _ggufError;
   Map<String, dynamic>? _managedStorage;
   bool _settingUpStorage = false;
   String? _storageError;
@@ -52,7 +40,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   void initState() {
     super.initState();
     _refresh();
-    _refreshLocalModels();
     _refreshManagedStorage();
   }
 
@@ -82,8 +69,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
-    _promptController.dispose();
-    _ggufPromptController.dispose();
     super.dispose();
   }
 
@@ -179,271 +164,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ]);
   }
 
-  Future<void> _refreshLocalModels() async {
-    setState(() {
-      _loadingLocalModels = true;
-      _generationError = null;
-    });
-    try {
-      final models = await NativeInferenceService.listLocalOllamaModels();
-      if (!mounted) return;
-      setState(() {
-        _localModels = models;
-        if (_selectedLocalModel == null ||
-            !models.any((model) => model['model_id'] == _selectedLocalModel)) {
-          _selectedLocalModel = models.isEmpty ? null : models.first['model_id'] as String;
-        }
-      });
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() {
-        _localModels = const [];
-        _selectedLocalModel = null;
-        _generationError = exception.toString();
-      });
-    } finally {
-      if (mounted) setState(() => _loadingLocalModels = false);
-    }
-  }
-
-  Future<void> _generateLocalPrompt() async {
-    final model = _selectedLocalModel;
-    final prompt = _promptController.text.trim();
-    if (model == null || prompt.isEmpty || _generating) return;
-    setState(() {
-      _generating = true;
-      _generationError = null;
-      _generationResponse = null;
-    });
-    try {
-      final result = await NativeInferenceService.generateWithLocalOllama(
-        model: model,
-        prompt: prompt,
-      );
-      if (!mounted) return;
-      setState(() => _generationResponse = result['response'] as String);
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() => _generationError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _generating = false);
-    }
-  }
-
-  Widget _localInferenceSection() {
-    return _section('Run a local model', [
-      const Text(
-        'Runs a prompt against an already-installed Ollama model on this machine. This does not download or install a model or Runtime.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: DropdownButtonFormField<String>(
-              key: const ValueKey<String>('native-inference-local-model'),
-              initialValue: _selectedLocalModel,
-              decoration: const InputDecoration(labelText: 'Installed local model'),
-              items: _localModels.map((model) {
-                final id = model['model_id'] as String;
-                return DropdownMenuItem<String>(value: id, child: Text(id));
-              }).toList(growable: false),
-              onChanged: _generating ? null : (value) => setState(() => _selectedLocalModel = value),
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            key: const ValueKey<String>('native-inference-refresh-local-models'),
-            tooltip: 'Refresh local models',
-            onPressed: _loadingLocalModels || _generating ? null : _refreshLocalModels,
-            icon: _loadingLocalModels
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      if (_localModels.isEmpty)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'No local Ollama models found. Start Ollama and install a model, then refresh this list.',
-            style: TextStyle(color: MyAgentTokens.textSecondary),
-          ),
-        ),
-      const SizedBox(height: 12),
-      TextField(
-        key: const ValueKey<String>('native-inference-prompt'),
-        controller: _promptController,
-        minLines: 3,
-        maxLines: 8,
-        maxLength: 100000,
-        onChanged: (_) => setState(() {}),
-        enabled: !_generating,
-        decoration: const InputDecoration(
-          labelText: 'Prompt',
-          hintText: 'Enter a prompt to run locally…',
-          alignLabelWithHint: true,
-          border: OutlineInputBorder(),
-        ),
-      ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
-          key: const ValueKey<String>('native-inference-run-prompt'),
-          onPressed: _selectedLocalModel != null && _promptController.text.trim().isNotEmpty && !_generating
-              ? _generateLocalPrompt
-              : null,
-          icon: _generating
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.play_arrow),
-          label: Text(_generating ? 'Generating…' : 'Run prompt'),
-        ),
-      ),
-      if (_generationError != null) ...[
-        const SizedBox(height: 8),
-        Text(_generationError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      ],
-      if (_generationResponse != null) ...[
-        const SizedBox(height: 12),
-        const Text('Model response', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        SelectableText(_generationResponse!),
-      ],
-    ]);
-  }
-
-  Future<void> _pickGgufModel() async {
-    try {
-      final result = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const ['gguf'],
-      );
-      if (!mounted || result == null) return;
-      final path = result.path;
-      if (path == null || path.trim().isEmpty) {
-        setState(() => _ggufError = 'The selected file did not expose a local filesystem path.');
-        return;
-      }
-      setState(() {
-        _selectedGgufPath = path;
-        _ggufError = null;
-        _ggufResponse = null;
-      });
-    } catch (exception) {
-      if (mounted) setState(() => _ggufError = exception.toString());
-    }
-  }
-
-  Future<void> _generateGgufPrompt() async {
-    final path = _selectedGgufPath;
-    final prompt = _ggufPromptController.text.trim();
-    if (path == null || prompt.isEmpty || _ggufGenerating) return;
-    setState(() {
-      _ggufGenerating = true;
-      _ggufError = null;
-      _ggufResponse = null;
-    });
-    try {
-      final result = await NativeInferenceService.generateWithLocalGGUF(
-        modelPath: path,
-        prompt: prompt,
-      );
-      if (!mounted) return;
-      setState(() => _ggufResponse = result['response'] as String);
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() => _ggufError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _ggufGenerating = false);
-    }
-  }
-
-  Widget _localGgufSection() {
-    return _section('Load and run a local GGUF model', [
-      const Text(
-        'Choose a .gguf file from this computer. When you run a prompt, the configured llama.cpp CLI loads that file and generates a response. No Release build or runtime download is required; a compatible llama.cpp executable must already be configured for the development backend.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          OutlinedButton.icon(
-            key: const ValueKey<String>('native-inference-pick-gguf'),
-            onPressed: _ggufGenerating ? null : _pickGgufModel,
-            icon: const Icon(Icons.folder_open_outlined),
-            label: const Text('Choose GGUF file'),
-          ),
-          if (_selectedGgufPath != null)
-            OutlinedButton(
-              onPressed: _ggufGenerating ? null : () => setState(() {
-                _selectedGgufPath = null;
-                _ggufResponse = null;
-                _ggufError = null;
-              }),
-              child: const Text('Clear selection'),
-            ),
-        ],
-      ),
-      if (_selectedGgufPath != null) ...[
-        const SizedBox(height: 8),
-        SelectableText(_selectedGgufPath!, key: const ValueKey<String>('native-inference-selected-gguf-path')),
-      ] else
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text('No GGUF file selected.', style: TextStyle(color: MyAgentTokens.textSecondary)),
-        ),
-      const SizedBox(height: 12),
-      TextField(
-        key: const ValueKey<String>('native-inference-gguf-prompt'),
-        controller: _ggufPromptController,
-        minLines: 3,
-        maxLines: 8,
-        maxLength: 100000,
-        enabled: !_ggufGenerating,
-        onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(
-          labelText: 'Prompt for GGUF model',
-          hintText: 'Ask the selected local model…',
-          alignLabelWithHint: true,
-          border: OutlineInputBorder(),
-        ),
-      ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
-          key: const ValueKey<String>('native-inference-run-gguf-prompt'),
-          onPressed: _selectedGgufPath != null &&
-                  _ggufPromptController.text.trim().isNotEmpty &&
-                  !_ggufGenerating
-              ? _generateGgufPrompt
-              : null,
-          icon: _ggufGenerating
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.play_arrow),
-          label: Text(_ggufGenerating ? 'Loading model and generating…' : 'Load model and run prompt'),
-        ),
-      ),
-      if (_ggufGenerating)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text('The model is loaded by the local runtime for this generation request. Large models may take several minutes.', style: TextStyle(color: MyAgentTokens.textSecondary)),
-        ),
-      if (_ggufError != null) ...[
-        const SizedBox(height: 8),
-        Text(_ggufError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      ],
-      if (_ggufResponse != null) ...[
-        const SizedBox(height: 12),
-        const Text('GGUF model response', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        SelectableText(_ggufResponse!),
-      ],
-    ]);
-  }
-
   Future<void> _reviewArtifact() async {
     FocusScope.of(context).unfocus();
     setState(() {
@@ -494,10 +214,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _artifactMessage = 'Download completed and SHA-256 verified. Saved '
             '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
-            'The downloaded file is now selected in the local GGUF runner.';
-        _selectedGgufPath = result['path'] as String;
-        _ggufError = null;
-        _ggufResponse = null;
+            'You can now add this downloaded file from Settings → Providers → Add Local AI Provider → Choose GGUF model file.';
         _downloadConsent = false;
       });
     } catch (exception) {
@@ -825,8 +542,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
                     _managedStorageSection(),
-                    _localGgufSection(),
-                    _localInferenceSection(),
                     _huggingFaceDownloadSection(),
                     _section('Setup status', [
                       const Text(
