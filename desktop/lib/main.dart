@@ -289,6 +289,14 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
       return;
     }
+    final priorTurns = conversationMessages.where((message) => (message['role'] == 'user' || message['role'] == 'assistant') && message['content'] is String).toList(growable: false);
+    final boundedTurns = priorTurns.length > 8 ? priorTurns.sublist(priorTurns.length - 8) : priorTurns;
+    final promptWithContext = [...boundedTurns, {'role': 'user', 'content': prompt}].map((message) {
+      final role = message['role'] == 'assistant' ? 'Assistant' : 'User';
+      var content = message['content']?.toString() ?? '';
+      if (content.length > 3000) content = content.substring(content.length - 3000);
+      return role + ': ' + content;
+    }).join('\n\n');
     setState(() {
       taskRunning = true;
       conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
@@ -299,8 +307,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     try {
       final result = configuration['model_kind'] == 'gguf'
-          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: prompt)
-          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: prompt);
+          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext)
+          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext);
       if (!mounted) return;
       final responseText = result['response'] as String;
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);
