@@ -208,3 +208,7 @@ The runtime updater now requires a `refresh_trusted_manifest` callback and invok
 ## 2026-10-24 — Install-root path hardening (VALIDATION PENDING)
 
 The updater constructor now rejects an install-root leaf that is already a symlink before calling resolve(), and rejects an existing non-directory root. This prevents silent canonicalization of the configured leaf symlink. A focused regression test was added but has not yet been run by the assistant. The check does not claim protection against all ancestor symlinks, path replacement races, or filesystem TOCTOU conditions. Production acquisition remains blocked on release-owned trust configuration and end-to-end lifecycle integration.
+
+## 2026-10-24 — Install-root guard validation (USER-REPORTED PASS)
+
+The developer reports `tests.test_runtime_update` passed 16/16 tests, including rejection of a symlinked configured install root; backend inference compilation and `git diff --check` completed without reported errors. This validates the focused unit behavior only. It does not cover all ancestor symlink/path replacement races, production trust configuration, end-to-end packaging, UI consent wiring, or actual runtime inference. Acquisition remains blocked.
