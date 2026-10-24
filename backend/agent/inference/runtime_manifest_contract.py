@@ -6,8 +6,8 @@ semantic validity only; it does not establish signature trust or installability.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import re
-from types import MappingProxyType
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlparse, unquote
 from pathlib import PurePosixPath
@@ -59,6 +59,19 @@ def _integer(value: Any, field: str, *, minimum: int = 0, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
         raise RuntimeManifestContractError(f"invalid_{field}")
     return value
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise RuntimeManifestContractError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
+def _reject_nonfinite_number(value: str) -> None:
+    raise RuntimeManifestContractError("non_finite_json_number")
 
 
 def _semver(value: Any, field: str) -> str:
@@ -158,12 +171,37 @@ class RuntimeManifestContract:
     packages: tuple[RuntimeContractPackage, ...]
 
     @classmethod
+    def from_json_bytes(
+        cls,
+        payload: bytes,
+        *,
+        allowed_hosts: Iterable[str],
+        max_payload_bytes: int = 2 * 1024 * 1024,
+        **kwargs: Any,
+    ) -> "RuntimeManifestContract":
+        """Decode bounded UTF-8 JSON and validate it without I/O or other side effects."""
+        if isinstance(max_payload_bytes, bool) or not isinstance(max_payload_bytes, int) or max_payload_bytes < 1:
+            raise ValueError("invalid_max_payload_bytes")
+        if not isinstance(payload, bytes) or not payload or len(payload) > max_payload_bytes:
+            raise RuntimeManifestContractError("invalid_or_oversized_manifest_payload")
+        try:
+            document = json.loads(
+                payload.decode("utf-8", errors="strict"),
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_nonfinite_number,
+            )
+        except RuntimeManifestContractError:
+            raise
+        except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            raise RuntimeManifestContractError("invalid_manifest_json") from exc
+        return cls.from_dict(document, allowed_hosts=allowed_hosts, **kwargs)
+
+    @classmethod
     def from_dict(
         cls,
         document: Any,
         *,
         allowed_hosts: Iterable[str],
-        supported_capabilities: Iterable[str] | None = None,
         max_manifest_packages: int = MAX_PACKAGES,
         max_artifact_bytes: int = MAX_ARTIFACT_BYTES,
         max_unpacked_bytes: int = MAX_UNPACKED_BYTES,
@@ -337,13 +375,6 @@ class RuntimeManifestContract:
             visited.add(node)
         for node in graph:
             visit(node)
-
-        if supported_capabilities is not None:
-            supported = set(supported_capabilities)
-            for package in packages:
-                if not set(package.required_capabilities).issubset(supported):
-                    # Compatibility is a separate result; parsing does not silently drop packages.
-                    continue
 
         return cls(schema_version=2, packages=tuple(packages))
 
