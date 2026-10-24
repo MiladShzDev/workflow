@@ -167,6 +167,81 @@ void main() {
     );
   });
 
+  test('reviews a pinned Hugging Face artifact and validates returned identity', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/review');
+      expect(request.url.queryParameters['repo_id'], 'org/model');
+      expect(request.url.queryParameters['revision'], 'a' * 40);
+      expect(request.url.queryParameters['filename'], 'model.gguf');
+      return http.Response(jsonEncode({
+        'model_id': 'org/model',
+        'revision': 'a' * 40,
+        'artifact_filename': 'model.gguf',
+        'expected_sha256': 'b' * 64,
+        'license_id': 'mit',
+        'source_url': 'https://huggingface.co/org/model',
+        'provenance_url': 'https://huggingface.co/org/model/commit/${'a' * 40}',
+        'review_metadata_complete': true,
+        'download_started': false,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.reviewHuggingFaceArtifact(
+      repoId: 'org/model',
+      revision: 'a' * 40,
+      filename: 'model.gguf',
+      client: client,
+    );
+    expect(result['expected_sha256'], 'b' * 64);
+    expect(result['review_metadata_complete'], isTrue);
+  });
+
+  test('downloads only with explicit consent and enforces verified response contract', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/download');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['consent_granted'], isTrue);
+      expect(body['expected_sha256'], 'b' * 64);
+      return http.Response(jsonEncode({
+        'status': 'downloaded_and_digest_verified',
+        'artifact_filename': 'model.gguf',
+        'sha256': 'b' * 64,
+        'generation_enabled': false,
+        'model_loaded': false,
+        'installation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.downloadHuggingFaceArtifact(
+      repoId: 'org/model',
+      revision: 'a' * 40,
+      filename: 'model.gguf',
+      expectedSha256: 'b' * 64,
+      consentGranted: true,
+      client: client,
+    );
+    expect(result['status'], 'downloaded_and_digest_verified');
+    expect(result['model_loaded'], isFalse);
+  });
+
+  test('rejects download without consent before sending a request', () async {
+    final client = MockClient((_) async {
+      fail('A request must not be sent without consent.');
+    });
+    await expectLater(
+      NativeInferenceService.downloadHuggingFaceArtifact(
+        repoId: 'org/model',
+        revision: 'a' * 40,
+        filename: 'model.gguf',
+        expectedSha256: 'b' * 64,
+        consentGranted: false,
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('reports a stable configuration error when catalog check is unavailable', () async {
     final client = MockClient((_) async => http.Response(
       jsonEncode({'detail': {'code': 'RUNTIME_CATALOG_NOT_CONFIGURED'}}),
