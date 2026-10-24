@@ -21,6 +21,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   int? manifestSequence;
   String? manifestSha256;
   List<Map<String, dynamic>> catalogCandidates = const [];
+  final TextEditingController _repoController = TextEditingController();
+  final TextEditingController _revisionController = TextEditingController();
+  final TextEditingController _filenameController = TextEditingController();
+  Map<String, dynamic>? _reviewedArtifact;
+  bool _reviewingArtifact = false;
+  bool _downloadingArtifact = false;
+  bool _downloadConsent = false;
+  String? _artifactMessage;
+  String? _artifactError;
 
   @override
   void initState() {
@@ -47,6 +56,165 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         loading = false;
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _repoController.dispose();
+    _revisionController.dispose();
+    _filenameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reviewArtifact() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _reviewingArtifact = true;
+      _reviewedArtifact = null;
+      _downloadConsent = false;
+      _artifactMessage = null;
+      _artifactError = null;
+    });
+    try {
+      final result = await NativeInferenceService.reviewHuggingFaceArtifact(
+        repoId: _repoController.text,
+        revision: _revisionController.text,
+        filename: _filenameController.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        _reviewedArtifact = result;
+        _artifactMessage = result['review_metadata_complete'] == true
+            ? 'Pinned source metadata verified. Review the digest and license before consenting.'
+            : 'Source metadata is incomplete; download is disabled.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _artifactError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _reviewingArtifact = false);
+    }
+  }
+
+  Future<void> _downloadReviewedArtifact() async {
+    final review = _reviewedArtifact;
+    if (review == null || review['review_metadata_complete'] != true || !_downloadConsent) return;
+    setState(() {
+      _downloadingArtifact = true;
+      _artifactError = null;
+      _artifactMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.downloadHuggingFaceArtifact(
+        repoId: review['model_id'] as String,
+        revision: review['revision'] as String,
+        filename: review['artifact_filename'] as String,
+        expectedSha256: review['expected_sha256'] as String,
+        consentGranted: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _artifactMessage = 'Download completed and SHA-256 verified. Saved '
+            '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
+            'Model loading and generation remain disabled.';
+        _downloadConsent = false;
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _artifactError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _downloadingArtifact = false);
+    }
+  }
+
+  Widget _huggingFaceDownloadSection() {
+    final review = _reviewedArtifact;
+    final reviewComplete = review?['review_metadata_complete'] == true;
+    return _section('Download a model artifact', [
+      const Text(
+        'Downloads one selected file from a pinned Hugging Face commit. It does not install a runtime, load the model, or enable generation.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        key: const ValueKey<String>('hf-model-repo-id'),
+        controller: _repoController,
+        decoration: const InputDecoration(labelText: 'Repository ID', hintText: 'organization/model'),
+        autocorrect: false,
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        key: const ValueKey<String>('hf-model-revision'),
+        controller: _revisionController,
+        decoration: const InputDecoration(labelText: 'Immutable commit SHA', hintText: '40-character commit SHA'),
+        autocorrect: false,
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        key: const ValueKey<String>('hf-model-filename'),
+        controller: _filenameController,
+        decoration: const InputDecoration(labelText: 'Exact artifact filename', hintText: 'model.gguf'),
+        autocorrect: false,
+      ),
+      const SizedBox(height: 12),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          key: const ValueKey<String>('hf-model-review-button'),
+          onPressed: _reviewingArtifact || _downloadingArtifact ? null : _reviewArtifact,
+          icon: _reviewingArtifact
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.fact_check_outlined),
+          label: Text(_reviewingArtifact ? 'Reviewing source…' : 'Review source metadata'),
+        ),
+      ),
+      if (review != null) ...[
+        const Divider(height: 24),
+        _statusRow('Pinned repository', '${review['model_id']}'),
+        _statusRow('Commit SHA', '${review['revision']}'),
+        _statusRow('Filename', '${review['artifact_filename']}'),
+        _statusRow('Expected SHA-256', '${review['expected_sha256'] ?? 'Unavailable'}'),
+        _statusRow('License', '${review['license_id'] ?? 'Not provided'}'),
+        _statusRow('Source', '${review['source_url'] ?? 'Unavailable'}'),
+        _statusRow('Provenance', '${review['provenance_url'] ?? 'Unavailable'}'),
+        if (reviewComplete)
+          CheckboxListTile(
+            key: const ValueKey<String>('hf-model-download-consent'),
+            contentPadding: EdgeInsets.zero,
+            value: _downloadConsent,
+            onChanged: _downloadingArtifact ? null : (value) => setState(() => _downloadConsent = value == true),
+            title: const Text('I reviewed this exact artifact and explicitly consent to downloading it.'),
+            subtitle: const Text('The backend rechecks the pinned source metadata and digest before saving.'),
+            controlAffinity: ListTileControlAffinity.leading,
+          )
+        else
+          const Text(
+            'Source review is incomplete. Download is disabled because a verified SHA-256 or required metadata is missing.',
+            style: TextStyle(color: MyAgentTokens.warning),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey<String>('hf-model-download-button'),
+            onPressed: reviewComplete && _downloadConsent && !_downloadingArtifact
+                ? _downloadReviewedArtifact
+                : null,
+            icon: _downloadingArtifact
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.download_outlined),
+            label: Text(_downloadingArtifact ? 'Downloading and verifying…' : 'Download reviewed artifact'),
+          ),
+        ),
+      ],
+      if (_artifactMessage != null) ...[
+        const SizedBox(height: 8),
+        Text(_artifactMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+      ],
+      if (_artifactError != null) ...[
+        const SizedBox(height: 8),
+        Text(_artifactError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+    ]);
   }
 
   Future<void> _checkCatalog() async {
@@ -276,6 +444,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available accelerator memory',
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
+                    _huggingFaceDownloadSection(),
                     _section('Setup status', [
                       const Text(
                         'Startup remains read-only: MyAgent does not fetch a catalog, download a runtime, or install anything automatically.',
