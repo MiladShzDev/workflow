@@ -1,3 +1,9 @@
+## 2026-10-24 — Analyzer warning remediation (local revalidation pending)
+
+Removed the unused `AgentShell` name from the `show` import in `desktop/test/screens/agent_shell_navigation_test.dart`, targeting the warning reported by the user's `flutter analyze` output at line 8. This source edit has not been locally rerun in this environment; rerun `flutter analyze` and the focused navigation test before marking the warning resolved. Code commit: `72215a546378228af840b0faefff5abeaf35e4cf`. Existing 396-test PASS evidence predates this edit.
+
+---
+
 ## 2026-10-24 — User-reported Native Inference Flutter validation
 
 - User-reported command `flutter test test/native_inference_service_test.dart`: PASS, 15 tests.
