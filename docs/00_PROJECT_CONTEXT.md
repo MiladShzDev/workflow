@@ -1,3 +1,9 @@
+## 2026-10-24 — Local AI provider label consistency (LOCAL VALIDATION PENDING)
+
+Four user-facing labels in the Desktop Local AI provider flow were standardized to `Add Local AI Providers`. Implementation commits on `main`: `ce7ae5eaf226c8ad355863a77d5efce908b432c8` and `02a1708ff3f85b25b508d5fcfe50116fd2296178`. Local Flutter validation has not yet been rerun, so this is a source-level change awaiting developer-local confirmation. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Backend validation — full suite passes (USER-REPORTED, 2026-10-24)
 
 The developer reports from `backend/`: `python -m unittest discover -s tests -v` ran 1,913 tests in 8.381s and returned `OK (skipped=5)` (1,908 executed passes, 5 skips, zero failures/errors). `python -m compileall -q api agent/inference tests` and `git diff --check` also completed without errors shown. This is user-reported local evidence. The opt-in real-runtime smoke test was skipped in the prior focused adapter run; real llama.cpp/GGUF generation remains unverified. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
