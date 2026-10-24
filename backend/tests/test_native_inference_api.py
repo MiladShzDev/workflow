@@ -198,5 +198,40 @@ class RuntimeCatalogConfigurationTests(unittest.TestCase):
         )
 
 
+class ManagedGGUFModelInventoryTests(unittest.TestCase):
+    def test_lists_only_regular_gguf_files_from_managed_store(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            models = root / 'models'
+            models.mkdir()
+            (models / 'downloaded.gguf').write_bytes(b'gguf')
+            (models / 'ignore.bin').write_bytes(b'other')
+            try:
+                (models / 'linked.gguf').symlink_to(models / 'downloaded.gguf')
+            except OSError:
+                pass
+            app = FastAPI()
+            app.include_router(router)
+            with patch.dict(os.environ, {'MYAGENT_APP_STATE_ROOT': str(root)}, clear=True):
+                response = TestClient(app).get('/api/v1/native-inference/models')
+            self.assertEqual(response.status_code, 200)
+            payload = response.json()
+            self.assertEqual([item['model_id'] for item in payload['models']], ['downloaded.gguf'])
+            self.assertEqual(payload['models'][0]['size_bytes'], 4)
+            self.assertFalse(payload['generation_enabled'])
+
+    def test_model_inventory_fails_closed_without_storage_root(self):
+        import os
+        app = FastAPI()
+        app.include_router(router)
+        with patch.dict(os.environ, {}, clear=True):
+            response = TestClient(app).get('/api/v1/native-inference/models')
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()['detail']['code'], 'APPLICATION_STATE_ROOT_UNAVAILABLE')
+
 if __name__ == "__main__":
     unittest.main()
