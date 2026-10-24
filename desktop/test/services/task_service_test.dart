@@ -574,4 +574,25 @@ void main() {
     expect(result.tasks.single['status'], 'completed');
     expect(client.requests, hasLength(1));
   });
+  test('persists a local inference message to the active conversation', () async {
+    final client = _FakeHttpClient([_jsonResponse({'success': true, 'conversation': {'conversation_id': 'conversation-local-1'}})]);
+    TaskService.setHttpClient(client);
+    final saved = await TaskService.appendConversationMessage('conversation-local-1', role: 'assistant', content: 'Local response');
+    expect(saved, true);
+    expect(client.requests, hasLength(1));
+    expect(client.requests.single.method, 'POST');
+    expect(client.requests.single.url.path, '/api/v1/conversations/conversation-local-1/messages');
+    final request = client.requests.single as http.Request;
+    final payload = jsonDecode(request.body) as Map<String, dynamic>;
+    expect(payload['role'], 'assistant');
+    expect(payload['content'], 'Local response');
+  });
+
+  test('rejects empty local conversation messages before network access', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+    final saved = await TaskService.appendConversationMessage('conversation-local-1', role: 'assistant', content: '  ');
+    expect(saved, false);
+    expect(client.requests, isEmpty);
+  });
 }
