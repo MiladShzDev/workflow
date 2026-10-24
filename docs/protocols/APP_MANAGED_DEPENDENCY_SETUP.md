@@ -75,3 +75,10 @@ Do not ask users to work around these gaps by installing llama.cpp through a ter
 ## 6. Required evidence
 
 For each batch record changed files, tests/commands and actual results, platform/runtime/model identity, download digest, setup/generation outcome, commit SHA, and known limitations in the validation log and changelog. Source presence or mocked tests alone do not prove real dependency installation or model generation.
+
+
+## Development launcher integration gap (2026-10-24)
+
+The current Flutter BackendSupervisor starts the packaged backend only on macOS. In development it deliberately relies on an independently started backend, but that launch path has not been shown to supply MYAGENT_APP_STATE_ROOT. Consequently, the managed-storage UI can report APPLICATION_STATE_ROOT_UNAVAILABLE in a development session even when Desktop itself is running. The fix must be made in the actual supported development launcher/supervisor and tested locally; do not require users to export an environment variable manually, and do not guess a platform path in Backend. Windows launcher ownership is also unverified.
+
+Before enabling runtime installation, locally validate the storage/API test set recorded in docs/history/VALIDATION_LOG.md. The current catalog is review-only and candidates remain non-installable until the trusted schema/dependency lifecycle is wired end-to-end.
