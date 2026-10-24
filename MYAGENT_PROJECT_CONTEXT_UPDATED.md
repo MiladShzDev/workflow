@@ -4215,3 +4215,8 @@ Debug `AppDelegate` now discovers the backend in a source checkout and launches 
 ## 2026-10-24 — Local AI provider UX slice (USER-REPORTED FLUTTER PASS; DESKTOP E2E OPEN)
 
 Local AI setup covers model/runtime management and selection, not full Native Inference acceptance. Settings → Providers includes `Add Local AI Providers` for detected Ollama models, downloaded GGUF files inventoried through a read-only managed-store endpoint, and user-selected GGUF files. The main chat composer lists enabled provider definitions; selected Web provider IDs flow through the existing task request contract, while Local selections use the existing Ollama/GGUF generation APIs. Local user/assistant messages use the conversation-store API. The developer reports the focused provider-selector test and full Flutter suite (395 tests) passed. `flutter analyze` reports 116 issues, mostly informational, including one `unused_shown_name` warning; analyzer is not clean. These are user-reported local results, not assistant-executed. Real Desktop/provider inference E2E remains unverified; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Native model review consent invalidation (VALIDATION PENDING)
+
+Editing the Hugging Face repository ID, pinned revision, or filename now invalidates the displayed review and download consent; those fields are locked during active review/download requests. This is a UI consent-state correction only and does not enable Runtime installation or model generation. Source commit: d99837e5770e7cffc1ef9e930cfc8f8837bb2905; local Flutter validation remains pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Details: docs/desktop/LOCAL_AI_SETUP_SCREEN.md; evidence status: docs/history/VALIDATION_LOG.md.
