@@ -8589,3 +8589,11 @@ python -m compileall -q agent/inference api tests
 - Test commit: `699c4a6b57fa189997f6752c598b04380ac6364a`.
 - Validation: not run by the assistant. No local checkout is available in this execution environment, and GitHub reports no associated workflow runs or status checks for the current main HEAD. Run from `backend/`: `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
 - Scope: regression coverage only; this is not evidence of runtime acquisition, rollback, packaged installation, or real inference. Production trust configuration and consent UI integration remain unresolved; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime consent malformed-identity regression validation (USER-REPORTED PASS)
+
+- The developer ran `python -m unittest tests.test_runtime_update -v` from `backend/`; the pasted output reports **19 tests passed** (`Ran 19 tests in 0.014s; OK`), including `test_consent_rejects_malformed_identity_fields`.
+- The developer also ran `python -m compileall -q api agent/inference tests` and `git diff --check`; the pasted terminal output shows no errors from either command.
+- Attribution: these commands were run by the developer locally and their output was provided in chat; the assistant did not execute them independently.
+- Scope: focused runtime updater unit tests, Python bytecode compilation, and Git whitespace/conflict-marker checks. This does not validate production trust provisioning, runtime consent UI integration, packaged installation, rollback end-to-end, or real inference. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
