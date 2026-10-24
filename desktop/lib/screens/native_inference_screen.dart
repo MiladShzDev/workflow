@@ -145,7 +145,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           Expanded(
             child: DropdownButtonFormField<String>(
               key: const ValueKey<String>('native-inference-local-model'),
-              value: _selectedLocalModel,
+              initialValue: _selectedLocalModel,
               decoration: const InputDecoration(labelText: 'Installed local model'),
               items: _localModels.map((model) {
                 final id = model['model_id'] as String;
@@ -217,14 +217,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _pickGgufModel() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['gguf'],
-        allowMultiple: false,
-        withData: false,
       );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      final path = result.files.single.path;
+      if (!mounted || result == null) return;
+      final path = result.path;
       if (path == null || path.trim().isEmpty) {
         setState(() => _ggufError = 'The selected file did not expose a local filesystem path.');
         return;
