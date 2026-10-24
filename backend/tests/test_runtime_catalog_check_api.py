@@ -95,9 +95,30 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                     return_value=SimpleNamespace(payload=b"{}", envelope={})
                 ),
             )
+            from agent.inference.runtime_packages import PlatformTarget
+
+            target = PlatformTarget("darwin", "arm64", "cpu", "generic")
+            package = SimpleNamespace(
+                target=target,
+                runtime_id="llama-cpp",
+                version="1.0.0",
+                os_name="darwin",
+                architecture="arm64",
+                backend="cpu",
+                abi="generic",
+                url="https://runtime.example/llama.tar.gz",
+                size_bytes=1024,
+                sha256="b" * 64,
+                minimum_app_version=None,
+                license_id="MIT",
+                source_url="https://runtime.example/source",
+                provenance_url="https://runtime.example/provenance",
+                source_revision="a" * 40,
+                has_review_metadata=True,
+            )
             accepted = SimpleNamespace(
                 verified=SimpleNamespace(manifest_sequence=1, payload_sha256="a" * 64),
-                packages=SimpleNamespace(packages=[]),
+                packages=SimpleNamespace(packages=[package]),
             )
             with patch.dict(os.environ, {
                 "MYAGENT_RUNTIME_ACQUISITION_CONFIG": '{"schema_version":1}',
@@ -108,11 +129,21 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             ), patch(
                 "agent.inference.runtime_manifest_loader.TrustedRuntimePackageManifestLoader.load_and_verify",
                 return_value=accepted,
+            ), patch(
+                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect",
+                return_value=target,
             ):
                 response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
 
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json()["status"], "verified")
+            self.assertFalse(response.json()["installation_enabled"])
+            self.assertTrue(response.json()["catalog_review_only"])
+            self.assertFalse(response.json()["candidates"][0]["installable"])
+            self.assertIn(
+                "runtime_dependency_schema_incomplete",
+                response.json()["candidates"][0]["installability_reason_codes"],
+            )
             self.assertTrue(owner.store_path.is_file())
             self.assertFalse(os.path.exists(os.path.join(root, "native-runtime-manifest-replay.json")))
             config.fetch_manifest.assert_called_once_with()
