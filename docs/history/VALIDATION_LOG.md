@@ -1,3 +1,27 @@
+## 2026-10-24 — App-managed inference storage setup (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Scope:** explicit private runtime/model directory provisioning, read-only storage status API, Desktop setup action, and routing verified Hugging Face model downloads into app-owned model storage.
+
+**Added tests:**
+- `backend/tests/test_managed_inference_storage.py`
+- `backend/tests/test_native_inference_storage_api.py`
+
+**Required local validation from `backend/`:**
+```bash
+python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_native_inference_api -v
+python -m compileall -q agent/inference api tests
+```
+
+**Required Desktop validation from `desktop/`:**
+```bash
+flutter analyze
+flutter test
+```
+
+**Evidence boundary:** these commands were not run by the assistant in this environment. Directory setup is not runtime installation. No trusted runtime download, extraction, activation, rollback, or real-model generation is proven by this change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Local GGUF inference path (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Scope:** local GGUF file selection, llama.cpp CLI prompt execution, API wiring, and connecting verified Hugging Face download output to the runner.
