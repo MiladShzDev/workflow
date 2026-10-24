@@ -178,6 +178,55 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> generateWithLocalGGUF({
+    required String modelPath,
+    required String prompt,
+    int maxTokens = 512,
+    http.Client? client,
+  }) async {
+    if (modelPath.trim().isEmpty ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000 ||
+        maxTokens < 1 ||
+        maxTokens > 2048) {
+      throw ArgumentError('Choose a GGUF file and enter a prompt; max tokens must be 1–2048.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/gguf/generate'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({
+              'model_path': modelPath.trim(),
+              'prompt': prompt,
+              'max_tokens': maxTokens,
+            }),
+          )
+          .timeout(const Duration(minutes: 11));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('GGUF inference response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('GGUF inference failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'completed' ||
+          decoded['model_path'] != modelPath.trim() ||
+          decoded['response'] is! String ||
+          decoded['generation_enabled'] != true ||
+          decoded['model_loaded'] != true) {
+        throw const FormatException('GGUF inference response did not satisfy the generation contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> reviewHuggingFaceArtifact({
     required String repoId,
     required String revision,
