@@ -93,7 +93,7 @@ class HuggingFaceModelArtifactDownloaderTests(unittest.IsolatedAsyncioTestCase):
             )
             _, manager = self._client_manager([response])
             with patch("agent.inference.model_artifact_downloader.httpx.AsyncClient", return_value=manager):
-                with self.assertRaisesRegex(ModelArtifactDownloadError, "redirect_host_rejected"):
+                with self.assertRaisesRegex(ModelArtifactDownloadError, "redirect_host_rejected:attacker\\.example"):
                     await HuggingFaceModelArtifactDownloader().download(
                         repo_id="org/model", revision=REVISION, filename="model.gguf",
                         expected_sha256=DIGEST, model_store_root=temp, consent_granted=True,
