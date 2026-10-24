@@ -1,3 +1,13 @@
+## 2026-10-24 — Fix runtime regression test fixtures (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Updated the task API runner mock to accept the current `_request_id` and `conversation_id` keyword arguments.
+- Added a reusable manifest fixture helper for runtime target-dimension tests.
+- Resolved existing temporary directory paths before runtime resource preflight evaluation, avoiding the macOS temporary-path symlink alias mismatch.
+- Developer-reported local validation: **1873 backend tests passed with 5 skipped**, 26 focused regression tests passed, `compileall` completed without reported errors, and `git diff --check` reported no errors. The full suite ran on a working tree that also contained unrelated/generated changes; see `docs/history/VALIDATION_LOG.md`.
+- No runtime acquisition or activation capability was enabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Additive Runtime Manifest Contract v2 parser (VALIDATION PENDING)
 
 - Added a side-effect-free typed schema-v2 parser with strict SemVer, release/target identity, bounded archive metadata, digest, relative entrypoint, resource requirements, exact dependency edges, capability requirements, duplicate/cycle checks, and bounded duplicate-key-rejecting JSON decoding.
