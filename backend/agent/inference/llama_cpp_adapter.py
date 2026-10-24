@@ -6,6 +6,7 @@ import math
 import os
 import subprocess
 import threading
+import time
 from pathlib import Path
 from typing import BinaryIO
 
@@ -120,11 +121,22 @@ class LlamaCppCliAdapter:
         stderr_reader.start()
 
         try:
-            try:
-                return_code = process.wait(timeout=self._timeout_seconds)
-            except subprocess.TimeoutExpired as exc:
-                self._stop_process(process)
-                raise RuntimeAdapterError("llama.cpp generation timed out") from exc
+            deadline = time.monotonic() + self._timeout_seconds
+            while True:
+                if output_exceeded.is_set():
+                    self._stop_process(process)
+                    process.wait()
+                    raise RuntimeAdapterError("llama.cpp output exceeded the capture limit")
+
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    self._stop_process(process)
+                    raise RuntimeAdapterError("llama.cpp generation timed out")
+                try:
+                    return_code = process.wait(timeout=min(0.05, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
 
             stdout_reader.join()
             stderr_reader.join()
