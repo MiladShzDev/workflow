@@ -248,7 +248,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
   Future<void> addLocalProvider() async {
     List<Map<String, dynamic>> models;
+    List<Map<String, dynamic>> downloadedModels;
     try { models = await NativeInferenceService.listLocalOllamaModels(); } catch (_) { models = const []; }
+    try { downloadedModels = await NativeInferenceService.listManagedGgufModels(); } catch (_) { downloadedModels = const []; }
     if (!mounted) return;
     final choice = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -262,6 +264,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
             final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
             return ListTile(leading: const Icon(Icons.memory_outlined), title: Text(modelId), subtitle: const Text('Ollama · installed on this device'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-ollama-' + (slug.isEmpty ? 'model' : slug), 'display_name': modelId, 'configuration': {'model_kind': 'ollama', 'model_id': modelId}}));
           }).toList(growable: false))),
+          if (downloadedModels.isNotEmpty) ...[
+            const Divider(),
+            const Align(alignment: Alignment.centerLeft, child: Text('Downloaded GGUF models')),
+            Flexible(child: ListView(shrinkWrap: true, children: downloadedModels.map((model) {
+              final modelPath = model['path'] as String;
+              final modelId = model['model_id'] as String;
+              final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+              return ListTile(leading: const Icon(Icons.download_done_outlined), title: Text(modelId), subtitle: Text('Downloaded · ' + (model['size_bytes']?.toString() ?? 'size unknown') + ' bytes'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-gguf-' + (slug.isEmpty ? 'model' : slug), 'display_name': modelId, 'configuration': {'model_kind': 'gguf', 'model_path': modelPath}}));
+            }).toList(growable: false))),
+          ],
           const Divider(),
           Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
             key: const ValueKey<String>('add-local-provider-choose-gguf'), icon: const Icon(Icons.folder_open_outlined), label: const Text('Choose GGUF model file'),
