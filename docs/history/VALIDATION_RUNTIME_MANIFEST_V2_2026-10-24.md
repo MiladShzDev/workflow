@@ -82,3 +82,12 @@ The developer reran the focused suite (19 tests passed) and the live smoke test 
 Commits: `9440ad3fc491307574f6bb6ee1f676274b428793` and `b1416059a973d2763cfb572011ee352afe896667`.
 
 **Validation status:** source committed; tests and live smoke test must be rerun by the developer. The previous 19-test result predates this change. If the live run still lacks a digest, next step is to inspect a redacted metadata shape locally (field names and types only, no tokens/URLs with credentials), not to bypass digest verification. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Live download stopped at redirect-host policy — 2026-10-24
+
+Developer-reported focused tests passed (20 tests), but the opt-in live smoke test failed closed with `download_redirect_host_rejected`. This means the request reached a redirect whose destination hostname is not in the downloader's explicit HTTPS allowlist; no artifact was published. The downloader now reports only the rejected hostname (never the full URL or potentially signed query string) to make the next diagnosis evidence-based, and the regression test asserts that diagnostic behavior.
+
+Commits: `303f4056b367a9417550c1e7e5ce5bccb446afab` and `d8b7588ce16e4927ab65d7d24d45b4d1c5cb4893`.
+
+**Next validation:** rerun the focused downloader/review/API tests, then rerun the opted-in smoke test and share the hostname-only error. Do not broaden the redirect allowlist until the actual hostname is identified and verified as an official Hugging Face download/CDN domain. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
