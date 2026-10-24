@@ -1,3 +1,14 @@
+## 2026-10-24 — Provider selector widget test timeout (USER-REPORTED FAIL; TEST FIX COMMITTED)
+
+Command from `desktop/`:
+`flutter test test/screens/agent_home_provider_selector_test.dart test/services/task_service_test.dart test/native_inference_service_test.dart`
+
+Result: service tests progressed, but `main chat exposes active providers in its compact selector` failed at line 50 with `pumpAndSettle timed out`. Source inspection found the home screen's `MyAgentOrb` uses a repeating `AnimationController`, so the whole widget tree cannot become idle. Replaced the two `pumpAndSettle()` calls in this test with a frame pump plus a bounded 300 ms pump to complete the dropdown transition without requiring unrelated perpetual animation to stop.
+
+Status: **FIX COMMITTED; RETEST PENDING**. The focused command must be rerun locally. Full Flutter suite and analyzer have not yet been rerun. This is user-provided failure evidence; no tests were executed by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Local AI provider compile failure and correction (RETEST PENDING)
 
 User-reported local validation on the prior main revision found a Dart compile error in `desktop/lib/screens/provider_panel.dart:382`: `selectProvider()` returned a `Padding` widget despite declaring `Future<void>`. This blocked focused tests and caused dependent tests in the full suite to fail loading; analyzer reported the same compile error. Fixed by assigning the local-provider details widget to `currentView` inside `setState` and returning normally from the async method. Fix committed directly to `main` as `caa2f4e4c3208f723a2f132ea72253039865855f`.
