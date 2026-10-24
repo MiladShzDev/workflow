@@ -87,6 +87,54 @@ async def review_hugging_face_model(
         ) from exc
 
 
+@router.post("/hugging-face/download")
+async def download_hugging_face_model_artifact(
+    request: dict,
+):
+    """Explicitly download one pinned HF artifact after consent and SHA-256 confirmation."""
+    import os
+    from pathlib import Path
+    from agent.inference.model_artifact_downloader import (
+        HuggingFaceModelArtifactDownloader,
+        ModelArtifactDownloadError,
+    )
+
+    required = {"repo_id", "revision", "filename", "expected_sha256", "consent_granted"}
+    if not isinstance(request, dict) or set(request) != required:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_DOWNLOAD_REQUEST"})
+    if request.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
+    root_raw = os.environ.get("MYAGENT_MODEL_STORE_ROOT", "").strip()
+    if not root_raw:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_CONFIGURED"})
+    try:
+        root_input = Path(root_raw).expanduser()
+        if not root_input.is_absolute() or root_input.is_symlink():
+            raise ValueError("unsafe_model_store_root")
+        root = root_input.resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("unsafe_model_store_root")
+    except (OSError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_UNAVAILABLE"}) from exc
+    try:
+        return await HuggingFaceModelArtifactDownloader().download(
+            repo_id=request["repo_id"],
+            revision=request["revision"],
+            filename=request["filename"],
+            expected_sha256=request["expected_sha256"],
+            model_store_root=root,
+            consent_granted=True,
+        )
+    except ModelArtifactDownloadError as exc:
+        message = str(exc)
+        if message.startswith("invalid_") or message in {
+            "explicit_download_consent_required",
+            "model_store_unavailable_or_destination_exists",
+        }:
+            raise HTTPException(status_code=400, detail={"code": message.upper()}) from exc
+        raise HTTPException(status_code=502, detail={"code": message.upper()}) from exc
+
+
 @router.post("/runtime-catalog/check")
 async def check_runtime_catalog():
     """Explicitly fetch and verify a configured signed runtime catalog; never install."""
