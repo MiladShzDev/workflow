@@ -1,9 +1,9 @@
 ## 2026-10-24 — macOS channel fix and partial local validation
 
 - The developer reports `flutter run -d macos` now builds `build/macos/Build/Products/Debug/desktop.app` and starts a Dart VM Service after channel registration was corrected to use the actual Flutter engine binary messenger.
-- The command also printed `Failed to foreground app; open returned 1`; whether the application window is visible remains unconfirmed.
+- The command also printed `Failed to foreground app; open returned 1`; the developer subsequently confirmed that the application window did open.
 - The developer ran `python3 -m pytest tests/test_native_inference_api.py -q`: **7 passed in 0.19s**.
-- These are developer-reported local results; the assistant did not execute local commands. macOS RunnerTests and packaged-resource inspection remain open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+- These are developer-reported local results; the assistant did not execute local commands. macOS RunnerTests now have a reported build failure because `RunnerTests.swift` imports `Runner` while the app module is named `desktop`; the test import was corrected to `desktop` in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4`. Rerunning XCTest is pending; packaged-resource inspection remains open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
