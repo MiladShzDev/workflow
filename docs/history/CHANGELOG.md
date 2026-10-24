@@ -3282,3 +3282,9 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Fixed macOS path canonicalization handling for managed inference storage: a valid configured directory is no longer rejected solely because a parent component resolves through a symlink.
 - The configured root itself is still checked with `lstat()` and must be a real directory, not a symlink. Existing managed child-directory symlink checks remain in place.
 - Focused backend tests previously exposed this issue; rerun validation is pending and no test PASS is claimed. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Record managed storage focused backend tests (USER-REPORTED PASS)
+
+- Developer-reported focused storage and native-inference API validation passed: 17 tests, `OK`; `python -m compileall -q agent/inference api tests` also completed without reported errors.
+- This is not full-suite or real runtime E2E evidence. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
