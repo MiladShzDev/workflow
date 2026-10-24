@@ -1,3 +1,10 @@
+## 2026-10-24 — Flutter validation evidence received
+
+- User-reported: managed-storage service tests passed (14); full Flutter suite passed (391); `flutter analyze` completed with 103 lint issues (mostly infos, one unused `AgentShell` shown-member warning).
+- This does not validate Backend tests or runtime installation, activation, or actual local model generation.
+
+---
+
 ## 2026-10-24 — Managed storage Desktop service regression coverage (VALIDATION PENDING)
 
 - Added Flutter tests for the managed-storage status GET, explicit setup POST, and deterministic propagation of a missing application-state-root error.
