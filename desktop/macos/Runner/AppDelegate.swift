@@ -42,6 +42,55 @@ class AppDelegate: FlutterAppDelegate {
       return
     }
 
+    #if DEBUG
+    // In a source checkout, run the existing backend virtualenv directly. This
+    // keeps Flutter development self-contained and passes the same private
+    // application-state root used by packaged macOS builds. No dependency is
+    // installed or downloaded here.
+    if let development = developmentBackendConfiguration() {
+      do {
+        let appStateRoot = try applicationStateRoot()
+        let process = Process()
+        process.executableURL = development.python
+        process.arguments = [
+          "-m", "uvicorn", "main:app",
+          "--host", "127.0.0.1", "--port", "8765"
+        ]
+        process.currentDirectoryURL = development.backendRoot
+        process.environment = [
+          "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "HOME": NSHomeDirectory(),
+          "TMPDIR": NSTemporaryDirectory(),
+          "PYTHONPATH": development.backendRoot.path,
+          "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
+          "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
+          "MYAGENT_MODEL_STORE_ROOT": appStateRoot.appendingPathComponent("models").path
+        ]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        process.terminationHandler = { [weak self] terminated in
+          DispatchQueue.main.async {
+            if self?.backendProcess === terminated {
+              self?.backendProcess = nil
+            }
+          }
+        }
+        try process.run()
+        backendProcess = process
+        result(nil)
+        return
+      } catch {
+        result(FlutterError(
+          code: "development_backend_launch_failed",
+          message: "The source-checkout backend could not be started.",
+          details: nil
+        ))
+        return
+      }
+    }
+    #endif
+
     guard let resources = Bundle.main.resourceURL else {
       result(FlutterError(code: "backend_bundle_unavailable",
                           message: "Application resources are unavailable.",
@@ -101,6 +150,47 @@ class AppDelegate: FlutterAppDelegate {
                           details: nil))
     }
   }
+
+  #if DEBUG
+  private func developmentBackendConfiguration() -> (backendRoot: URL, python: URL)? {
+    let fileManager = FileManager.default
+    var candidateDirectories = [Bundle.main.bundleURL, URL(fileURLWithPath: fileManager.currentDirectoryPath)]
+    var visited = Set<String>()
+
+    // Flutter/Xcode may launch the debug app with different working
+    // directories. Walk ancestors rather than assuming a fixed build path.
+    while let candidate = candidateDirectories.first {
+      candidateDirectories.removeFirst()
+      let standardized = candidate.standardizedFileURL
+      guard visited.insert(standardized.path).inserted else { continue }
+
+      let backendRoot = standardized.appendingPathComponent("backend", isDirectory: true)
+      let mainModule = backendRoot.appendingPathComponent("main.py")
+      let python = backendRoot.appendingPathComponent(".venv/bin/python")
+      if fileManager.fileExists(atPath: mainModule.path),
+         isRegularNonSymlinkFile(mainModule),
+         isRegularNonSymlinkFile(python),
+         fileManager.isExecutableFile(atPath: python.path) {
+        return (backendRoot, python)
+      }
+
+      let parent = standardized.deletingLastPathComponent()
+      if parent.path != standardized.path {
+        candidateDirectories.append(parent)
+      }
+    }
+    return nil
+  }
+
+  private func isRegularNonSymlinkFile(_ url: URL) -> Bool {
+    do {
+      let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+      return values.isRegularFile == true && values.isSymbolicLink != true
+    } catch {
+      return false
+    }
+  }
+  #endif
 
   private func applicationStateRoot() throws -> URL {
     guard let supportDirectory = FileManager.default.urls(
