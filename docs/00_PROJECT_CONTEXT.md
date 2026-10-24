@@ -1,3 +1,9 @@
+## Latest Backend regression — llama.cpp output-overflow termination (FOCUSED TESTS PASS; FULL SUITE PENDING, 2026-10-24)
+
+The developer reports `python -m unittest tests.test_llama_cpp_adapter -v` completed successfully: 7 tests ran, 1 skipped (opt-in real-runtime smoke test requiring explicit local executable, GGUF and RAM variables). This is focused fake-runtime test evidence only; full Backend suite and real-model generation remain unverified. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Backend regression — llama.cpp output-overflow termination (RETEST PENDING, 2026-10-24)
 
 The developer reported that the capture-limit test still timed out while normal stdout now passes. The adapter now polls the overflow signal during process supervision and terminates the child when the bounded capture limit is exceeded; the regression fixture keeps the child alive after emitting excess output. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Local focused/full validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
