@@ -8515,3 +8515,11 @@ python -m compileall -q agent/inference api tests
 - Attribution: user-reported local results; the assistant did not independently run these commands.
 - Scope: focused catalog endpoint and manifest-loader tests plus Python compilation and whitespace validation only. The catalog test mocks trusted-loader acceptance; loader unit tests do not prove packaged macOS acquisition, release-owned production trust configuration, replay-state provisioning in a packaged app, installer lifecycle, activation/rollback, or real model inference.
 - Status: focused validation PASS (user-reported); Runtime v2 installer, production trust configuration and Native Inference / Phase 25.7 acceptance remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Strict JSON parsing before Runtime Manifest schema dispatch (VALIDATION PENDING)
+
+- Hardened `POST /api/v1/native-inference/runtime-catalog/check`: the response payload is now parsed with duplicate-key and non-finite-number rejection before `schema_version` selects a trusted loader. This avoids ambiguous JSON such as duplicate `schema_version` keys choosing a different trust path than the strict v2 contract parser.
+- Added `test_check_rejects_duplicate_schema_version_before_loader_dispatch`, which verifies a duplicate schema key fails closed and neither legacy nor v2 loader is invoked.
+- Source commit: `351994afaf68fba8f4caca632121c4d79673e835`; test commit: `d92102c72bf7ad09ffc36c129963cf10f6ed4c94`.
+- Validation: **NOT RUN by the assistant; pending developer execution**. From `backend/`, run `python -m unittest tests.test_runtime_catalog_check_api -v`, `python -m unittest tests.test_runtime_manifest_v2_loader -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- This change does not implement or enable the v2 installer. Production trust configuration, dependency-aware installation, health-check, atomic activation/rollback, packaged macOS E2E, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
