@@ -1,3 +1,9 @@
+## 2026-10-24 — In-app model download storage prerequisite guard (VALIDATION PENDING)
+
+The Native Inference screen now disables Hugging Face artifact downloads until the app-managed model directory is confirmed ready, and shows the explicit storage-setup prerequisite. This is a UI guard for the existing model download path only; it does not download/install runtime dependencies. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`; changelog commit: `c9974862e968aca5db6e8bcb26a553447741647b`; validation log commit: `d474fdbb0c32d342f70f86402a13e827d1bd39c0`; project context commit: `55bcff8320baf03227f146472c85d1e38a1b9bc9`. Local focused/full Flutter tests, analyzer and diff check are pending. Runtime acquisition/install/activation, trusted release configuration, replay-state provisioning workflow, and real-model end-to-end inference remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Local AI provider empty-state guidance (VALIDATION PENDING)
 
 The main chat composer now explains how to recover when no enabled providers exist, instead of relying only on a submit-time snackbar. Added a widget regression for the empty/non-loading state. Source commit: `f69e013b8453b9ba0d1c7db3443a5ab5f0784d0d`; test commit: `8457d8201bec19b715986413319c75f56b90d924`. Focused/full Flutter tests, analyzer and diff check are pending local execution. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
