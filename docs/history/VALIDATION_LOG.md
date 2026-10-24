@@ -1,3 +1,19 @@
+## 2026-10-24 — Backend storage/runtime integration audit (SOURCE REVIEW; LOCAL VALIDATION PENDING)
+
+Repository-source review after the user-reported Desktop test pass:
+
+- backend/agent/inference/managed_storage.py requires MYAGENT_APP_STATE_ROOT; explicit setup creates private runtimes/ and models/ directories only.
+- desktop/macos/Runner/AppDelegate.swift supplies that variable for the packaged macOS backend.
+- desktop/lib/services/backend_supervisor.dart only starts the packaged macOS backend; development mode expects an independently started backend and does not establish an application-owned root itself. No Windows runner/launcher path was found at the inspected conventional paths.
+- The runtime catalog endpoint remains review-only: schema-v2 candidates report runtime_v2_installer_not_wired; schema-v1 candidates report runtime_dependency_schema_incomplete. desktop/macos/Runner/runtime-acquisition-config.json remains exactly {} (empty JSON object; no trust values were invented).
+- No backend commands were run by the assistant. Required local validation from backend:
+  python -m unittest tests.test_managed_inference_storage tests.test_native_inference_storage_api tests.test_native_inference_api -v
+  python -m compileall -q agent/inference api tests
+
+Outcome: no runtime installer or platform root fallback was added because verified release trust configuration and development launcher ownership are not established. Adding a guessed root or untrusted runtime URL would violate the project contract. Runtime acquisition/install/activation and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Managed storage Flutter validation (USER-REPORTED PASS)
 
 The user ran the following commands from `desktop/` and reported these results:
