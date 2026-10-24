@@ -3401,3 +3401,8 @@ Added an opt-in backend test that runs one bounded generation against an explici
 - Added a focused Flutter widget test for the composer provider selector.
 - Direct local-inference user and assistant messages are appended through the existing conversation-store API. Persistence is covered by a focused service test; local execution has not been validated. Downloaded GGUF files must be selected through the local-provider picker after download.
 - Validation has not been run by the assistant. Run the focused widget test, the full Flutter suite, and `flutter analyze` locally. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition remains disabled.
+
+
+## 2026-10-24 — Invalidate stale model artifact review consent
+
+Updated the Native Inference screen so editing the repository ID, immutable revision, or artifact filename clears the reviewed candidate and download consent. The input fields are disabled while review/download operations are in progress. This closes a stale-review presentation gap without enabling Runtime acquisition or inference. Source commit: d99837e5770e7cffc1ef9e930cfc8f8837bb2905. Local Flutter validation is pending; see Validation Log.
