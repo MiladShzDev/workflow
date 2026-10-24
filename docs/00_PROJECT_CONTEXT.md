@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime integrity tests reported passing
+
+Developer-reported local validation passed: 15 focused runtime-update tests and 73 combined Runtime/Manifest tests; compileall and `git diff --check` showed no errors. Evidence is user-provided, not assistant-executed. Runtime acquisition integration and real-model end-to-end validation remain open; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime version tree integrity hardening
 
 Existing runtime reuse now compares directory entries as well as regular-file SHA-256 digests, so unexpected empty directories cause a fail-closed mismatch. A focused regression test was added. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local validation is pending; runtime acquisition remains unwired and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
