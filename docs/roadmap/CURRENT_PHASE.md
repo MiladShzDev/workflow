@@ -1,3 +1,9 @@
+## 2026-10-24 — Bounded macOS acquisition-config handoff (SOURCE ADDED; VALIDATION PENDING)
+
+The macOS launcher now reads the bundled `runtime-acquisition-config.json` through a 64 KiB strict-UTF-8/non-symlink/regular-file reader and conditionally passes it as `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The Xcode project includes the reader and resource. The checked-in resource is `{}` and is intentionally rejected, so there are no fabricated production trust values and catalog checks remain unavailable by default. Seven XCTest cases were added but not run. macOS build/test, packaged bundle inspection, backend config validation, release-owned trust artifact review, and replay-state provisioning review remain open. Do not enable acquisition, download, install, activation, model loading or generation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — ADR-060 acquisition-config delivery decision (IMPLEMENTATION OPEN)
 
 ADR-060 records the release-owned configuration boundary for Runtime catalog checks: the signed application bundle is to carry `runtime-acquisition-config.json`; the trusted launcher must pass at most 64 KiB of strict UTF-8 JSON via `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only after regular-file/non-symlink checks. The backend must validate schema and trust policy. No inherited-environment fallback or fabricated production trust values are allowed.
