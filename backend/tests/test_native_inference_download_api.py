@@ -48,7 +48,7 @@ class NativeInferenceModelDownloadApiTests(unittest.TestCase):
             self.assertEqual(response.json(), expected)
             download.assert_awaited_once_with(
                 repo_id="org/model", revision="a" * 40, filename="model.gguf",
-                expected_sha256="b" * 64, model_store_root=Path(temp), consent_granted=True)
+                expected_sha256="b" * 64, model_store_root=Path(temp).resolve(strict=True), consent_granted=True)
 
     def test_maps_download_rejection(self):
         with tempfile.TemporaryDirectory() as temp:
