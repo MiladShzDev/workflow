@@ -1,3 +1,11 @@
+## 2026-10-24 — Local GGUF prompt path added (VALIDATION PENDING)
+
+Added an explicit Desktop GGUF file picker and prompt UI, backend `POST /api/v1/native-inference/gguf/generate`, and a no-shell `llama.cpp` CLI adapter using the already-configured executable. A successfully verified Hugging Face download is now selected automatically in the same GGUF runner. The model store must already exist and be configured through `MYAGENT_MODEL_STORE_ROOT`; `MYAGENT_LLAMA_CPP_EXECUTABLE` (or a validated managed runtime) must identify an installed compatible CLI. This implementation starts a CLI process per prompt and does not keep the model resident.
+
+New/updated tests are committed but have **not** been run locally. Real-model loading/generation is not yet proven. This development path does not enable runtime acquisition/install/activation or close Provider Router, packaged E2E, production trust/replay-state, or Phase 25.7 gates. Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**. Contract: `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+---
+
 ## 2026-10-24 — Phase 25.7 readiness audit (NOT READY / NOT ACCEPTED)
 
 The developer reports both focused Desktop race tests and the complete `flutter test` suite pass; the evidence is recorded in `docs/history/VALIDATION_LOG.md`. This validates the Desktop test suite only. The evidence-based gate review is `docs/roadmap/PHASE_25_7_READINESS_AUDIT.md`.
