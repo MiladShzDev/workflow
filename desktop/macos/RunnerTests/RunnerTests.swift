@@ -73,4 +73,56 @@ class RunnerTests: XCTestCase {
     try Data("{}".utf8).write(to: file)
     XCTAssertNil(RuntimeAcquisitionConfigResource.read(from: file))
   }
+
+  func testDevelopmentBackendLocatorFindsExistingCheckoutVirtualenv() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let backend = directory.appendingPathComponent("backend", isDirectory: true)
+    let bin = backend.appendingPathComponent(".venv/bin", isDirectory: true)
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    let mainModule = backend.appendingPathComponent("main.py")
+    let python = bin.appendingPathComponent("python")
+    try Data("app = None\n".utf8).write(to: mainModule)
+    try Data("#!/bin/sh\nexit 0\n".utf8).write(to: python)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: python.path)
+
+    let nestedWorkingDirectory = directory.appendingPathComponent("desktop/build", isDirectory: true)
+    try FileManager.default.createDirectory(at: nestedWorkingDirectory, withIntermediateDirectories: true)
+
+    let located = DevelopmentBackendLocator.locate(startingAt: [nestedWorkingDirectory])
+
+    XCTAssertEqual(located?.backendRoot.standardizedFileURL, backend.standardizedFileURL)
+    XCTAssertEqual(located?.python.standardizedFileURL, python.standardizedFileURL)
+  }
+
+  func testDevelopmentBackendLocatorRejectsSymlinkedPython() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let backend = directory.appendingPathComponent("backend", isDirectory: true)
+    let bin = backend.appendingPathComponent(".venv/bin", isDirectory: true)
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    try Data("app = None\n".utf8).write(to: backend.appendingPathComponent("main.py"))
+    let target = directory.appendingPathComponent("python-target")
+    try Data("#!/bin/sh\nexit 0\n".utf8).write(to: target)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: target.path)
+    try FileManager.default.createSymbolicLink(
+      at: bin.appendingPathComponent("python"),
+      withDestinationURL: target
+    )
+
+    XCTAssertNil(DevelopmentBackendLocator.locate(startingAt: [directory]))
+  }
+
+  func testDevelopmentBackendLocatorFailsClosedWhenCheckoutIsIncomplete() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    try FileManager.default.createDirectory(
+      at: directory.appendingPathComponent("backend", isDirectory: true),
+      withIntermediateDirectories: true
+    )
+    XCTAssertNil(DevelopmentBackendLocator.locate(startingAt: [directory]))
+  }
 }
