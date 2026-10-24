@@ -62,3 +62,7 @@ Developer-reported local validation from `backend/` passed: `tests.test_runtime_
 ## 2026-10-24 — Strict runtime manifest schema dispatch (SOURCE/TEST COMMITTED; VALIDATION PENDING)
 
 The runtime catalog endpoint now rejects duplicate JSON object keys and non-finite numbers before schema dispatch, preventing ambiguous payloads from selecting a loader based on permissive JSON parsing. A regression test verifies duplicate `schema_version` keys fail closed before either legacy or v2 loader is called. Source commit: `351994afaf68fba8f4caca632121c4d79673e835`; test commit: `d92102c72bf7ad09ffc36c129963cf10f6ed4c94`. Local validation is pending. This is a parser-dispatch hardening only; it does not close the installer, release-trust, or packaged E2E gates.
+
+## 2026-10-24 — Strict dispatch regression validation (USER-REPORTED PASS)
+
+Developer-reported validation passed: runtime catalog API 7/7 tests, trusted manifest v2 loader 4/4 tests, backend `compileall`, and `git diff --check`. The duplicate-schema-key regression confirms both trust loaders remain uncalled for ambiguous JSON. This is focused unit validation only; production trust provisioning, installer lifecycle, atomic activation/rollback, packaged macOS E2E and real model inference remain open.
