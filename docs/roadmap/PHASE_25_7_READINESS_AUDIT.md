@@ -21,7 +21,7 @@ This audit separates verified local test evidence from source-level or still-ope
 | Gate | Current evidence | Status |
 |---|---|---|
 | Desktop regression suite | Developer-reported pass for both focused race tests and full `flutter test` suite; full run ended with `All tests passed!` and progress `+388`. Recorded in Validation Log. | PASS — test suite only |
-| Backend baseline | Developer-reported `python -m unittest discover -s tests`: 1873 passed, 5 skipped; compileall and diff check clean, on a working tree containing unrelated/generated changes. | PASS — not pristine-checkout evidence |
+| Backend baseline | Developer-reported local `python -m unittest discover -s tests -v`: 1,913 tests ran in 8.381s, OK (5 skipped; 1,908 executed passes, 0 failures/errors); `python -m compileall -q api agent/inference tests` and `git diff --check` completed cleanly. This is user-reported local evidence, not an independently run pristine-checkout test. | PASS — Backend suite only |
 | Runtime acquisition configuration | Checked-in `desktop/macos/Runner/runtime-acquisition-config.json` is exactly `{}`; no reviewed production endpoint, allowed-host list, trust domain, or active public key is supplied. | BLOCKED |
 | Replay-state lifecycle | Catalog check requires an existing canonical private checkpoint; ordinary startup must not provision it. Approved release/setup provisioning workflow and packaged evidence remain open. | BLOCKED |
 | Manifest v2 integration | ADR-062 is PROPOSED. The parser is additive and isolated; signed verifier, trusted loader, catalog and compatibility tests still use schema v1. Parser tests are marked not locally validated. | OPEN |
