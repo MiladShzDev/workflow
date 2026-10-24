@@ -58,3 +58,7 @@ The recent Desktop regression suite is green, but it resolves only the test regr
 ## 2026-10-24 — Focused Runtime v2/catalog validation (USER-REPORTED PASS)
 
 Developer-reported local validation from `backend/` passed: `tests.test_runtime_catalog_check_api` (6 tests), `tests.test_runtime_manifest_v2_loader` (4 tests), `python -m compileall -q api agent/inference tests`, and `git diff --check`. The API regression preserves v2 dependency/resource metadata while forcing review-only/non-installable output; its trusted-loader acceptance is mocked. Loader tests cover signature, replay and host trust rejection. These are focused tests, not evidence of packaged runtime acquisition or install/activation/rollback. Release-owned trust config is still empty, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Strict runtime manifest schema dispatch (SOURCE/TEST COMMITTED; VALIDATION PENDING)
+
+The runtime catalog endpoint now rejects duplicate JSON object keys and non-finite numbers before schema dispatch, preventing ambiguous payloads from selecting a loader based on permissive JSON parsing. A regression test verifies duplicate `schema_version` keys fail closed before either legacy or v2 loader is called. Source commit: `351994afaf68fba8f4caca632121c4d79673e835`; test commit: `d92102c72bf7ad09ffc36c129963cf10f6ed4c94`. Local validation is pending. This is a parser-dispatch hardening only; it does not close the installer, release-trust, or packaged E2E gates.
