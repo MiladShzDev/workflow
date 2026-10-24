@@ -1,3 +1,10 @@
+## 2026-10-24 — Fix Hugging Face download API storage fixtures
+
+- Updated download API tests to use `MYAGENT_APP_STATE_ROOT` and create the managed `models/` directory required by the current storage contract.
+- Distinguished missing app-state configuration (`MODEL_STORE_NOT_CONFIGURED`) from an existing but unready model store (`MODEL_STORE_NOT_READY`).
+- Added a regression for a configured root whose `models/` directory has not been provisioned.
+- Validation pending: focused download API tests, full Backend unittest suite, compileall, and `git diff --check`. No PASS is claimed.
+
 ## 2026-10-24 — Provider selector widget test animation fix (VALIDATION PENDING)
 
 The user-reported focused Flutter run now compiles and reaches the new composer selector test, but fails because `pumpAndSettle()` times out. Source inspection confirms `MyAgentOrb` owns an `AnimationController.repeat()`, so the home widget tree intentionally never settles. Updated the widget test to advance the finite dropdown transition with explicit pumps rather than waiting for all animations to stop. This is a test-harness correction; no production behavior changed. Local rerun is pending; do not treat the selector test or full suite as passing. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
