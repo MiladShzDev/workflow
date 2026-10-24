@@ -17,6 +17,7 @@ class RuntimeManifestContractError(ValueError):
     """A Runtime Manifest Contract document is structurally or semantically invalid."""
 
 
+MAX_MANIFEST_PAYLOAD_BYTES = 2 * 1024 * 1024
 MAX_PACKAGES = 256
 MAX_DEPENDENCIES_PER_PACKAGE = 128
 MAX_CAPABILITIES = 64
@@ -217,7 +218,11 @@ class RuntimeManifestContract:
         **kwargs: Any,
     ) -> "RuntimeManifestContract":
         """Decode bounded UTF-8 JSON and validate it without I/O or other side effects."""
-        if isinstance(max_payload_bytes, bool) or not isinstance(max_payload_bytes, int) or max_payload_bytes < 1:
+        if (
+            isinstance(max_payload_bytes, bool)
+            or not isinstance(max_payload_bytes, int)
+            or not 1 <= max_payload_bytes <= MAX_MANIFEST_PAYLOAD_BYTES
+        ):
             raise ValueError("invalid_max_payload_bytes")
         if not isinstance(payload, bytes) or not payload or len(payload) > max_payload_bytes:
             raise RuntimeManifestContractError("invalid_or_oversized_manifest_payload")
