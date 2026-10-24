@@ -48,6 +48,10 @@ This audit separates verified local test evidence from source-level or still-ope
 - No provider-originated direct Workspace mutation.
 - No claim of Phase 25.7 acceptance based solely on unit tests.
 
+## 2026-10-24 — v2 catalog non-installability regression added
+
+Added an API regression test asserting that schema-v2 catalog results preserve required dependency and rollback-resource metadata while remaining review-only and explicitly non-installable. The test mocks trusted-loader acceptance and does not prove signature verification or real acquisition. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation is pending.
+
 ## Current conclusion
 
 The recent Desktop regression suite is green, but it resolves only the test regressions. The release-trust, replay-state, manifest integration, installer lifecycle, packaged E2E and model/provider integration gates remain open. The next engineering work is trust/replay release-contract completion and the reviewed schema-v2 integration—not enabling runtime acquisition prematurely.
