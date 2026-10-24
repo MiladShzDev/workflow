@@ -1,3 +1,12 @@
+## 2026-10-24 — Bounded-read hardening and backend catalog fail-closed tests (VALIDATION PENDING)
+
+- Changed the macOS resource reader to read at most 64 KiB + 1 byte rather than loading the whole resource before checking its length.
+- Added backend API tests asserting that missing acquisition configuration and the empty-object configuration return HTTP 503 with fail-closed error codes.
+- These test sources have been committed but **have not been executed** in this environment. No macOS build or packaged-app inspection has been performed.
+- Runtime acquisition remains disabled; the bundled configuration remains an intentionally invalid empty object. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — macOS acquisition-config bundle handoff (VALIDATION PENDING)
 
 - Added a bounded bundle-resource reader, explicit child-environment handoff, Xcode resource/source inclusion, and seven XCTest cases.
