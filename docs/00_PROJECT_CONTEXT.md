@@ -1,3 +1,9 @@
+## 2026-10-24 — Local AI provider compile fix (RETEST PENDING)
+
+Fixed the Local provider selection compile error in `desktop/lib/screens/provider_panel.dart`. `selectProvider()` now assigns the local provider details widget to `currentView` with `setState` and exits normally. Commit: `caa2f4e4c3208f723a2f132ea72253039865855f`. User's pre-fix Flutter tests and analyzer identified this compile error; post-fix validation remains pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — Managed storage Desktop service tests and launcher audit (VALIDATION PENDING)
 
 Added service-level Flutter regressions for managed storage status/setup and failure-code propagation. The macOS launcher passes `MYAGENT_APP_STATE_ROOT`; a Windows launcher/root handoff is still unverified and must not be replaced with a guessed path. Tests are committed but not run by the assistant. Runtime installer, activation/rollback, trusted acquisition configuration, real model generation and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md` and `docs/history/VALIDATION_LOG.md`.
