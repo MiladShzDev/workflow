@@ -1,3 +1,12 @@
+## 2026-10-24 — Local AI provider label consistency (VALIDATION PENDING)
+
+- Change under review: four visible labels updated on `main` to consistently read `Add Local AI Providers` in the local model setup guidance, provider dialog title, and provider action tooltip.
+- Source commits: `ce7ae5eaf226c8ad355863a77d5efce908b432c8`, `02a1708ff3f85b25b508d5fcfe50116fd2296178`.
+- Validation has not been executed by the assistant. Developer-local validation requested: `git diff --check`, focused provider-selector widget test, full `flutter test`, and `flutter analyze` from `desktop/`.
+- Status: PENDING local validation; no PASS claimed.
+
+---
+
 ## 2026-10-24 — Full Backend validation after llama.cpp output-overflow fix (USER-REPORTED PASS)
 
 From `backend/`, the developer reports:
