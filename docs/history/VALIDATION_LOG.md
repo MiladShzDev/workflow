@@ -4081,3 +4081,10 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - The assistant did not execute local Flutter commands; no PASS is claimed.
 - Launcher audit: macOS `AppDelegate.swift` resolves the per-user Application Support root and passes `MYAGENT_APP_STATE_ROOT`. No equivalent Windows launcher/root handoff was established in the current repository source. Do not invent a fallback path; Windows managed-storage setup remains blocked until its actual backend launch owner is identified/implemented.
 - Runtime acquisition, install, activation, model generation from an app-installed runtime, and Phase 25.7 acceptance remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Managed storage canonical-root validation correction (VALIDATION PENDING)
+
+- Developer-reported focused backend run exposed two errors in `ManagedInferenceStorage` root validation and one setup API failure (`503` instead of `200`). The root cause was rejecting any canonical path that differed textually from the configured path, which incorrectly rejects valid macOS paths when an ancestor such as `/var` resolves through `/private/var`.
+- Committed a correction to `backend/agent/inference/managed_storage.py` that checks the configured root itself with `lstat()` and still rejects a symlink or non-directory at that root, while allowing canonicalization of valid parent components. Managed child-directory symlink checks are unchanged.
+- Commit: `be9ad2ca2562b2991c592328622ccbbd2308ea22`. The assistant has not executed backend tests; rerun the focused tests and compile check locally before marking validation PASS. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
