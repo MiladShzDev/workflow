@@ -1,3 +1,11 @@
+## 2026-10-24 — Fix file_picker v12 API compile failure
+
+- Replaced removed `FilePicker.platform.pickFiles()` / `FilePickerResult.files` usage with `FilePicker.pickFile()`, which returns a nullable `PlatformFile` in file_picker 12.x.
+- Replaced deprecated `DropdownButtonFormField.value` with `initialValue`.
+- Validation pending: rerun `flutter analyze` and `flutter test` locally.
+
+---
+
 ## 2026-10-24 — Local GGUF inference development path (VALIDATION PENDING)
 
 - Added `GGUFInferenceService` to validate an explicit local GGUF path and run prompts through an already-configured llama.cpp CLI using `create_subprocess_exec` (no shell), bounded generation tokens and a timeout that kills the child process.
