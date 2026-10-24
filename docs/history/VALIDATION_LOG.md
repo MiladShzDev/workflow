@@ -1,3 +1,19 @@
+## 2026-10-24 — Reconciliation: acquisition trust, replay state, and packaged environment handoff
+
+**Source review outcome: all three release gates remain OPEN; runtime acquisition stays fail-closed.**
+
+1. **Release trust and endpoint:** `desktop/macos/Runner/runtime-acquisition-config.json` is currently `{}`. The macOS reader rejects empty JSON objects, so `AppDelegate` does not set `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. Backend schema requires `schema_version`, an HTTPS `manifest_endpoint`, non-empty `allowed_hosts`, and a valid `trust_store` containing a stable `trust_domain`, active Ed25519 public key(s), and revoked-key IDs. No reviewed production endpoint, allowlist, trust domain, or public-key artifact is present in the checked-in placeholder. Do not invent these values; they must come from release/security ownership and be reviewed before a release resource is substituted.
+
+2. **Replay-state provisioning:** the macOS launcher passes `MYAGENT_APP_STATE_ROOT` under the per-user Application Support directory. The catalog-check endpoint derives the replay checkpoint from that root and configured trust domain, then calls `RuntimeManifestReplayStateOwner.open_existing()`. The owner requires an existing private `runtime-security/runtime-manifest-replay.json` checkpoint and does not create it. Missing state fails closed. `provision()` is a separate explicit operation and must not be added to ordinary startup or silently run during catalog check. The repository does not yet define an approved release/setup workflow that provisions the initial checkpoint after trust policy review, nor evidence that the packaged app can complete that lifecycle.
+
+3. **Packaged environment behavior:** source review confirms the launcher constructs a fresh child environment, does not inherit `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and only sets it when the bundled resource passes the bounded reader. The developer reports that `flutter run -d macos` built/opened the app, the resource exists in the built bundle and contains `{}`, all seven RunnerTests passed, and the focused backend API tests passed 7/7. This validates the reader/resource and API fail-closed tests, but does **not** directly prove the environment observed by the packaged backend process or the full packaged catalog-check response. The next proof should inspect the child process contract in a controlled local test or add a deterministic launcher integration test; do not use a real production endpoint until the trust artifact is reviewed.
+
+**User-reported local evidence:** `flutter run -d macos` built and opened `desktop.app` (the command also printed `Failed to foreground app; open returned 1`); `python3 -m pytest tests/test_native_inference_api.py -q` reported `7 passed in 0.19s`; `xcodebuild test -project Runner.xcodeproj -scheme Runner` reported `TEST SUCCEEDED` with seven RunnerTests; bundle inspection confirmed the resource exists and is valid JSON `{}`. The assistant did not execute these local commands.
+
+**Acceptance:** Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**. Keep catalog acquisition, download, installation, activation, model loading, and generation disabled. This reconciliation supersedes older entries in this log that still say these focused tests or the bundle inspection are pending; it does not close the three release gates above.
+
+---
+
 ## 2026-10-24 — macOS channel fix and partial local validation
 
 - The developer reports `flutter run -d macos` now builds `build/macos/Build/Products/Debug/desktop.app` and starts a Dart VM Service after channel registration was corrected to use the actual Flutter engine binary messenger.
