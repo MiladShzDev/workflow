@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest v2 catalog gate regression
+
+Added an API regression test confirming v2 candidates expose required dependency/resource metadata while `installable`, `installation_enabled`, `download_started`, and `installation_started` remain false. The test uses a mocked accepted manifest and does not validate cryptographic verification or installation. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation pending.
+
+---
+
 ## 2026-10-24 — Runtime integrity regression validation recorded
 
 Developer-reported local validation passed: `tests.test_runtime_update` (15 tests), combined Runtime/Manifest suite (73 tests), `compileall`, and `git diff --check`. These results are recorded as user-provided evidence, not assistant-executed tests; end-to-end Runtime installation and real-model inference remain unverified. Validation-log commit: `9fe7b56163a1f9574749193c20ed2bef472fcaab`.
