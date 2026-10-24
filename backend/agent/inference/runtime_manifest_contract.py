@@ -1,0 +1,371 @@
+"""Pure, side-effect-free parser for the versioned Runtime Manifest Contract v2.
+
+Schema v1 remains a legacy review format. Parsing v2 establishes structural and
+semantic validity only; it does not establish signature trust or installability.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+from types import MappingProxyType
+from typing import Any, Iterable, Mapping
+from urllib.parse import urlparse, unquote
+from pathlib import PurePosixPath
+
+
+class RuntimeManifestContractError(ValueError):
+    """A Runtime Manifest Contract document is structurally or semantically invalid."""
+
+
+MAX_PACKAGES = 256
+MAX_DEPENDENCIES_PER_PACKAGE = 128
+MAX_CAPABILITIES = 64
+MAX_ARTIFACT_BYTES = 8 * 1024**3
+MAX_UNPACKED_BYTES = 16 * 1024**3
+MAX_ARCHIVE_ENTRIES = 100_000
+MAX_PATH_LENGTH = 1024
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_SEMVER_RE = re.compile(
+    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
+    r"(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
+)
+_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
+_ARCHIVE_FORMATS = frozenset({"zip", "tar.gz"})
+_ENTRYPOINT_KINDS = frozenset({"native_executable", "platform_launcher"})
+_TARGET_OS = frozenset({"darwin", "windows"})
+_TARGET_ARCH = frozenset({"arm64", "x86_64"})
+_TARGET_BACKENDS = frozenset({"cpu", "metal", "cuda", "vulkan"})
+
+
+def _object(value: Any, field: str, allowed: set[str], required: set[str]) -> Mapping[str, Any]:
+    if not isinstance(value, dict):
+        raise RuntimeManifestContractError(f"invalid_{field}")
+    keys = set(value)
+    if keys - allowed:
+        raise RuntimeManifestContractError(f"unknown_{field}_fields")
+    if required - keys:
+        raise RuntimeManifestContractError(f"missing_{field}_fields")
+    return value
+
+
+def _string(value: Any, field: str, *, max_length: int = 256) -> str:
+    if not isinstance(value, str) or not value or value != value.strip() or len(value) > max_length:
+        raise RuntimeManifestContractError(f"invalid_{field}")
+    return value
+
+
+def _integer(value: Any, field: str, *, minimum: int = 0, maximum: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+        raise RuntimeManifestContractError(f"invalid_{field}")
+    return value
+
+
+def _semver(value: Any, field: str) -> str:
+    result = _string(value, field, max_length=128)
+    if not _SEMVER_RE.fullmatch(result):
+        raise RuntimeManifestContractError(f"invalid_{field}")
+    return result
+
+
+def _safe_relative_path(value: Any, field: str) -> str:
+    raw = _string(value, field, max_length=MAX_PATH_LENGTH)
+    if "\\" in raw or raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
+        raise RuntimeManifestContractError(f"unsafe_{field}")
+    # Reject encoded separators/traversal as well as literal traversal.
+    decoded = unquote(raw)
+    if decoded != raw and ("/" in decoded or "\\" in decoded or decoded.startswith("/")):
+        raise RuntimeManifestContractError(f"unsafe_{field}")
+    path = PurePosixPath(raw)
+    if path.is_absolute() or any(part in {"", ".", ".."} for part in raw.split("/")):
+        raise RuntimeManifestContractError(f"unsafe_{field}")
+    if not path.parts:
+        raise RuntimeManifestContractError(f"unsafe_{field}")
+    return raw
+
+
+def _https_url(value: Any, field: str) -> str:
+    raw = _string(value, field, max_length=2048)
+    try:
+        parsed = urlparse(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise RuntimeManifestContractError(f"invalid_{field}") from exc
+    if (
+        parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+        or parsed.password is not None or parsed.fragment or port not in (None, 443)
+    ):
+        raise RuntimeManifestContractError(f"invalid_{field}")
+    return raw
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeDependency:
+    runtime_id: str
+    version: str
+    required: bool
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeArchiveContract:
+    format: str
+    size_bytes: int
+    unpacked_size_bytes: int
+    sha256: str
+    max_entries: int
+    allow_symlinks: bool
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeEntrypoint:
+    path: str
+    kind: str
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeResourceRequirements:
+    minimum_ram_bytes: int
+    download_bytes: int
+    unpacked_bytes: int
+    rollback_reserve_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeContractPackage:
+    runtime_id: str
+    version: str
+    release_id: str
+    os_name: str
+    architecture: str
+    backend: str
+    abi: str
+    minimum_app_version: str
+    artifact_url: str
+    archive: RuntimeArchiveContract
+    entrypoint: RuntimeEntrypoint
+    resources: RuntimeResourceRequirements
+    dependencies: tuple[RuntimeDependency, ...]
+    required_capabilities: tuple[str, ...]
+
+    @property
+    def target(self) -> tuple[str, str, str, str]:
+        return (self.os_name, self.architecture, self.backend, self.abi)
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeManifestContract:
+    schema_version: int
+    packages: tuple[RuntimeContractPackage, ...]
+
+    @classmethod
+    def from_dict(
+        cls,
+        document: Any,
+        *,
+        allowed_hosts: Iterable[str],
+        supported_capabilities: Iterable[str] | None = None,
+        max_manifest_packages: int = MAX_PACKAGES,
+        max_artifact_bytes: int = MAX_ARTIFACT_BYTES,
+        max_unpacked_bytes: int = MAX_UNPACKED_BYTES,
+    ) -> "RuntimeManifestContract":
+        top = _object(document, "manifest", {"schema_version", "packages"}, {"schema_version", "packages"})
+        version = top["schema_version"]
+        if isinstance(version, bool) or not isinstance(version, int) or version != 2:
+            raise RuntimeManifestContractError("unsupported_manifest_schema")
+        if isinstance(max_manifest_packages, bool) or not isinstance(max_manifest_packages, int) or not 1 <= max_manifest_packages <= MAX_PACKAGES:
+            raise ValueError("invalid_max_manifest_packages")
+        if isinstance(max_artifact_bytes, bool) or not isinstance(max_artifact_bytes, int) or not 1 <= max_artifact_bytes <= MAX_ARTIFACT_BYTES:
+            raise ValueError("invalid_max_artifact_bytes")
+        if isinstance(max_unpacked_bytes, bool) or not isinstance(max_unpacked_bytes, int) or not 1 <= max_unpacked_bytes <= MAX_UNPACKED_BYTES:
+            raise ValueError("invalid_max_unpacked_bytes")
+
+        hosts = set()
+        for host in allowed_hosts:
+            if not isinstance(host, str) or not host or host != host.strip():
+                continue
+            hosts.add(host.lower().rstrip("."))
+        if not hosts:
+            raise ValueError("allowed_hosts_must_not_be_empty")
+
+        raw_packages = top["packages"]
+        if not isinstance(raw_packages, list) or not raw_packages or len(raw_packages) > max_manifest_packages:
+            raise RuntimeManifestContractError("invalid_manifest_packages")
+
+        packages: list[RuntimeContractPackage] = []
+        identity_to_package: dict[tuple[str, str, tuple[str, str, str, str]], RuntimeContractPackage] = {}
+        for raw in raw_packages:
+            item = _object(raw, "package", {
+                "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
+                "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
+                "dependencies", "required_capabilities",
+            }, {
+                "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
+                "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
+                "dependencies", "required_capabilities",
+            })
+            runtime_id = _string(item["runtime_id"], "runtime_id", max_length=128)
+            if not _ID_RE.fullmatch(runtime_id):
+                raise RuntimeManifestContractError("invalid_runtime_id")
+            version_text = _semver(item["version"], "runtime_version")
+            release_id = _string(item["release_id"], "release_id", max_length=128)
+            if not _ID_RE.fullmatch(release_id):
+                raise RuntimeManifestContractError("invalid_release_id")
+            os_name = _string(item["os"], "os", max_length=32).lower()
+            architecture = _string(item["architecture"], "architecture", max_length=32).lower()
+            backend = _string(item["backend"], "backend", max_length=32).lower()
+            abi = _string(item["abi"], "abi", max_length=64).lower()
+            if os_name not in _TARGET_OS or architecture not in _TARGET_ARCH or backend not in _TARGET_BACKENDS:
+                raise RuntimeManifestContractError("unsupported_target")
+            if not _ID_RE.fullmatch(abi):
+                raise RuntimeManifestContractError("invalid_abi")
+            if backend == "metal" and os_name != "darwin":
+                raise RuntimeManifestContractError("target_backend_mismatch")
+            if backend == "cuda" and os_name != "windows":
+                raise RuntimeManifestContractError("target_backend_mismatch")
+            minimum_app_version = _semver(item["minimum_app_version"], "minimum_app_version")
+            artifact_url = _https_url(item["artifact_url"], "artifact_url")
+            try:
+                parsed_url = urlparse(artifact_url)
+            except ValueError as exc:
+                raise RuntimeManifestContractError("invalid_artifact_url") from exc
+            host = (parsed_url.hostname or "").lower().rstrip(".")
+            if host not in hosts:
+                raise RuntimeManifestContractError("artifact_host_not_allowed")
+
+            archive_raw = _object(item["archive"], "archive", {
+                "format", "size_bytes", "unpacked_size_bytes", "sha256", "max_entries", "allow_symlinks",
+            }, {"format", "size_bytes", "unpacked_size_bytes", "sha256", "max_entries", "allow_symlinks"})
+            archive_format = _string(archive_raw["format"], "archive_format", max_length=32)
+            if archive_format not in _ARCHIVE_FORMATS:
+                raise RuntimeManifestContractError("unsupported_archive_format")
+            size_bytes = _integer(archive_raw["size_bytes"], "archive_size_bytes", minimum=1, maximum=max_artifact_bytes)
+            unpacked_size = _integer(archive_raw["unpacked_size_bytes"], "unpacked_size_bytes", minimum=1, maximum=max_unpacked_bytes)
+            digest = _string(archive_raw["sha256"], "archive_sha256", max_length=64)
+            if not _SHA256_RE.fullmatch(digest):
+                raise RuntimeManifestContractError("invalid_archive_sha256")
+            max_entries = _integer(archive_raw["max_entries"], "archive_max_entries", minimum=1, maximum=MAX_ARCHIVE_ENTRIES)
+            allow_symlinks = archive_raw["allow_symlinks"]
+            if not isinstance(allow_symlinks, bool) or allow_symlinks:
+                raise RuntimeManifestContractError("archive_symlinks_forbidden")
+
+            entry_raw = _object(item["entrypoint"], "entrypoint", {"path", "kind"}, {"path", "kind"})
+            entry_path = _safe_relative_path(entry_raw["path"], "entrypoint_path")
+            entry_kind = _string(entry_raw["kind"], "entrypoint_kind", max_length=64)
+            if entry_kind not in _ENTRYPOINT_KINDS:
+                raise RuntimeManifestContractError("unsupported_entrypoint_kind")
+
+            resources_raw = _object(item["resources"], "resources", {
+                "minimum_ram_bytes", "download_bytes", "unpacked_bytes", "rollback_reserve_bytes",
+            }, {"minimum_ram_bytes", "download_bytes", "unpacked_bytes", "rollback_reserve_bytes"})
+            resources = RuntimeResourceRequirements(
+                minimum_ram_bytes=_integer(resources_raw["minimum_ram_bytes"], "minimum_ram_bytes", minimum=1, maximum=2**63-1),
+                download_bytes=_integer(resources_raw["download_bytes"], "download_bytes", minimum=1, maximum=max_artifact_bytes),
+                unpacked_bytes=_integer(resources_raw["unpacked_bytes"], "resource_unpacked_bytes", minimum=1, maximum=max_unpacked_bytes),
+                rollback_reserve_bytes=_integer(resources_raw["rollback_reserve_bytes"], "rollback_reserve_bytes", minimum=0, maximum=2**63-1),
+            )
+            if resources.download_bytes != size_bytes or resources.unpacked_bytes != unpacked_size:
+                raise RuntimeManifestContractError("resource_archive_size_mismatch")
+
+            raw_dependencies = item["dependencies"]
+            if not isinstance(raw_dependencies, list) or len(raw_dependencies) > MAX_DEPENDENCIES_PER_PACKAGE:
+                raise RuntimeManifestContractError("invalid_dependencies")
+            dependencies: list[RuntimeDependency] = []
+            seen_dependencies: set[tuple[str, str]] = set()
+            for raw_dep in raw_dependencies:
+                dep = _object(raw_dep, "dependency", {"runtime_id", "version", "required"}, {"runtime_id", "version", "required"})
+                dep_id = _string(dep["runtime_id"], "dependency_runtime_id", max_length=128)
+                if not _ID_RE.fullmatch(dep_id):
+                    raise RuntimeManifestContractError("invalid_dependency_runtime_id")
+                dep_version = _semver(dep["version"], "dependency_version")
+                required = dep["required"]
+                if not isinstance(required, bool):
+                    raise RuntimeManifestContractError("invalid_dependency_required")
+                dep_key = (dep_id, dep_version)
+                if dep_key in seen_dependencies or (dep_id == runtime_id and dep_version == version_text):
+                    raise RuntimeManifestContractError("duplicate_or_self_dependency")
+                seen_dependencies.add(dep_key)
+                dependencies.append(RuntimeDependency(dep_id, dep_version, required))
+
+            raw_capabilities = item["required_capabilities"]
+            if not isinstance(raw_capabilities, list) or len(raw_capabilities) > MAX_CAPABILITIES:
+                raise RuntimeManifestContractError("invalid_required_capabilities")
+            capabilities: list[str] = []
+            for capability in raw_capabilities:
+                cap = _string(capability, "capability", max_length=128)
+                if not _ID_RE.fullmatch(cap) or cap in capabilities:
+                    raise RuntimeManifestContractError("invalid_or_duplicate_capability")
+                capabilities.append(cap)
+
+            package = RuntimeContractPackage(
+                runtime_id=runtime_id, version=version_text, release_id=release_id,
+                os_name=os_name, architecture=architecture, backend=backend, abi=abi,
+                minimum_app_version=minimum_app_version, artifact_url=artifact_url,
+                archive=RuntimeArchiveContract(archive_format, size_bytes, unpacked_size, digest, max_entries, allow_symlinks),
+                entrypoint=RuntimeEntrypoint(entry_path, entry_kind), resources=resources,
+                dependencies=tuple(dependencies), required_capabilities=tuple(capabilities),
+            )
+            key = (runtime_id, version_text, package.target)
+            if key in identity_to_package:
+                raise RuntimeManifestContractError("duplicate_package_identity")
+            identity_to_package[key] = package
+            packages.append(package)
+
+        # Resolve every dependency against an exact release and compatible target.
+        graph: dict[tuple[str, str, tuple[str, str, str, str]], list[tuple[str, str, tuple[str, str, str, str]]]] = {}
+        for package in packages:
+            key = (package.runtime_id, package.version, package.target)
+            graph[key] = []
+            for dep in package.dependencies:
+                dep_key = (dep.runtime_id, dep.version, package.target)
+                if dep_key not in identity_to_package:
+                    if dep.required:
+                        raise RuntimeManifestContractError("required_dependency_missing_or_incompatible")
+                    continue
+                graph[key].append(dep_key)
+
+        visiting: set[tuple[str, str, tuple[str, str, str, str]]] = set()
+        visited: set[tuple[str, str, tuple[str, str, str, str]]] = set()
+        def visit(node: tuple[str, str, tuple[str, str, str, str]]) -> None:
+            if node in visiting:
+                raise RuntimeManifestContractError("dependency_cycle")
+            if node in visited:
+                return
+            visiting.add(node)
+            for child in graph[node]:
+                visit(child)
+            visiting.remove(node)
+            visited.add(node)
+        for node in graph:
+            visit(node)
+
+        if supported_capabilities is not None:
+            supported = set(supported_capabilities)
+            for package in packages:
+                if not set(package.required_capabilities).issubset(supported):
+                    # Compatibility is a separate result; parsing does not silently drop packages.
+                    continue
+
+        return cls(schema_version=2, packages=tuple(packages))
+
+    def compatible_packages(
+        self,
+        *,
+        os_name: str,
+        architecture: str,
+        backend: str,
+        abi: str,
+        app_version: str,
+        capabilities: Iterable[str],
+    ) -> tuple[RuntimeContractPackage, ...]:
+        app = _semver(app_version, "app_version")
+        app_tuple = tuple(int(part) for part in app.split("+", 1)[0].split("-", 1)[0].split("."))
+        supported = set(capabilities)
+        result = []
+        for package in self.packages:
+            required_tuple = tuple(int(part) for part in package.minimum_app_version.split("+", 1)[0].split("-", 1)[0].split("."))
+            if package.target != (os_name, architecture, backend, abi):
+                continue
+            if app_tuple < required_tuple or not set(package.required_capabilities).issubset(supported):
+                continue
+            result.append(package)
+        return tuple(result)
