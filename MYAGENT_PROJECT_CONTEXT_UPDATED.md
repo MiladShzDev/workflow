@@ -4254,3 +4254,7 @@ The developer reports 7/7 runtime catalog API tests and 4/4 trusted manifest v2 
 ## 2026-10-24 — Runtime install-root symlink guard (VALIDATION PENDING)
 
 RuntimeUpdateCoordinator now rejects a symlink at the configured install-root leaf before resolving the path, and rejects an existing non-directory root. Added test_symlinked_install_root_is_rejected_at_construction. Validation has not yet been run by the assistant. This does not address every ancestor-path race and does not enable runtime acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
+
+## 2026-10-24 — Runtime install-root guard validation (USER-REPORTED PASS)
+
+The developer reports all 16 runtime updater tests passed, including the new symlinked-install-root regression; backend inference compilation and `git diff --check` also completed without reported errors. This is focused unit validation, not packaged runtime acceptance. Production trust, full path-race hardening, consent UI integration and real inference remain open. Evidence: docs/history/VALIDATION_LOG.md.
