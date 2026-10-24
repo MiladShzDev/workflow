@@ -1,3 +1,12 @@
+## 2026-10-24 — Local AI provider empty-state guidance (SOURCE/TEST COMMITTED; VALIDATION PENDING)
+
+- Added inline composer guidance when no enabled providers are available: “No active providers. Add or enable one in Settings → Providers.”
+- Added a widget regression asserting the guidance appears only for the empty, non-loading provider state.
+- Implementation commit: `f69e013b8453b9ba0d1c7db3443a5ab5f0784d0d`; test commit: `8457d8201bec19b715986413319c75f56b90d924`.
+- Local focused test, full Flutter suite, analyzer and `git diff --check` are pending. Do not treat this new slice as validated.
+
+---
+
 ## 2026-10-24 — Clarify Local AI provider labels (USER-REPORTED TEST PASS; ANALYZER HAS DIAGNOSTICS)
 
 - On `main`, standardized four user-facing labels in `desktop/lib/screens/native_inference_screen.dart` and `desktop/lib/screens/provider_panel.dart` from `Add Local AI Provider` to `Add Local AI Providers`.
