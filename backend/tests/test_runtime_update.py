@@ -157,6 +157,22 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
             self._update(download=lambda _package, _limit: malicious)
         self.assertFalse((Path(self.temp.name) / "escape").exists())
 
+    def test_symlinked_install_root_is_rejected_at_construction(self):
+        outside = Path(self.temp.name) / "outside-install-root"
+        outside.mkdir()
+        linked_root = Path(self.temp.name) / "linked-runtimes"
+        linked_root.symlink_to(outside, target_is_directory=True)
+
+        with self.assertRaisesRegex(ValueError, "unsafe_runtime_install_root"):
+            RuntimeUpdateCoordinator(
+                install_root=linked_root,
+                runtime_id="llama.cpp-cli",
+                target=PlatformTarget("darwin", "arm64"),
+                executable_relative_path="bin/llama-cli",
+            )
+
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_symlinked_staging_directory_is_rejected(self):
         self.root.mkdir(parents=True)
         outside = Path(self.temp.name) / "outside-staging"
