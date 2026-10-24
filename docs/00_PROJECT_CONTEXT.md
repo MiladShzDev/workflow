@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime lifecycle Batch A (validation pending)
+
+Added a read-only disk/RAM preflight helper and focused unit tests, plus `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md`. The helper requires an existing absolute non-symlink managed root and explicit byte/RAM requirements; it does not create directories or access the network. It is not connected to UI/API. Local test execution remains pending. Runtime acquisition, install, activation, model loading and generation remain disabled.
+
+---
+
 ## 2026-10-24 — macOS channel fix and partial local validation
 
 The developer reports that `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after channel registration was moved to the `FlutterViewController` engine messenger. The command also printed `Failed to foreground app; open returned 1`, so visible-window smoke validation remains unconfirmed. The focused backend API suite passed locally: **7 passed in 0.19s**. macOS RunnerTests and packaged-resource inspection remain pending. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
