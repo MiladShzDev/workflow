@@ -156,9 +156,14 @@ class HuggingFaceModelArtifactDownloader:
             actual_sha256 = digest.hexdigest()
             if actual_sha256 != expected_sha256:
                 raise ModelArtifactDownloadError("model_artifact_digest_mismatch")
-            if destination.exists() or destination.is_symlink():
-                raise ModelArtifactDownloadError("model_artifact_destination_changed")
-            os.replace(temp_path, destination)
+            # Publish with an atomic no-overwrite operation. os.replace() would
+            # overwrite a destination created by a concurrent download/process
+            # after the earlier existence checks.
+            try:
+                os.link(temp_path, destination)
+            except FileExistsError as exc:
+                raise ModelArtifactDownloadError("model_artifact_destination_changed") from exc
+            temp_path.unlink()
             temp_path = None
             return {
                 "status": "downloaded_and_digest_verified",
