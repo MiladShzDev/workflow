@@ -1,6 +1,6 @@
 ## 2026-10-24 — macOS channel fix and partial local validation
 
-The developer reports `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also printed `Failed to foreground app; open returned 1`, so visible-window smoke validation remains unconfirmed. Focused backend API tests passed locally: **7 passed in 0.19s**. macOS RunnerTests and packaged-resource inspection remain pending. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+The developer reports `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also printed `Failed to foreground app; open returned 1`, but the developer subsequently confirmed that the application window did open. Focused backend API tests passed locally: **7 passed in 0.19s**. macOS RunnerTests failed to compile because `RunnerTests.swift` imported `Runner` while the app module is `desktop`; the test import was corrected in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4` and awaits rerun. Packaged-resource inspection remains pending. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
