@@ -1,3 +1,11 @@
+## 2026-10-24 — Local AI provider compile failure and correction (RETEST PENDING)
+
+User-reported local validation on the prior main revision found a Dart compile error in `desktop/lib/screens/provider_panel.dart:382`: `selectProvider()` returned a `Padding` widget despite declaring `Future<void>`. This blocked focused tests and caused dependent tests in the full suite to fail loading; analyzer reported the same compile error. Fixed by assigning the local-provider details widget to `currentView` inside `setState` and returning normally from the async method. Fix committed directly to `main` as `caa2f4e4c3208f723a2f132ea72253039865855f`.
+
+The user's reported run had 117 analyzer diagnostics (one error, infos and one warning) and full `flutter test` failed because of the compile error. No post-fix test/analyzer run is available yet. Retest the focused three-file command, full `flutter test`, and `flutter analyze`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Backend storage/runtime integration audit (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 Repository-source review after the user-reported Desktop test pass:
