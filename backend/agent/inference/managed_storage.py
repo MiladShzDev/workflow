@@ -27,11 +27,21 @@ class ManagedInferenceStorage:
         if not candidate.is_absolute() or candidate.is_symlink():
             raise ManagedInferenceStorageError("unsafe_application_state_root")
         try:
+            # lstat checks the configured root itself without following a final
+            # symlink. Parent components may legitimately be symlinked on macOS
+            # (for example /var -> /private/var), so use the canonical root after
+            # verifying that the configured root is an actual directory.
+            candidate_info = candidate.lstat()
             resolved = candidate.resolve(strict=True)
             info = resolved.stat()
         except (OSError, RuntimeError, ValueError) as exc:
             raise ManagedInferenceStorageError("application_state_root_unavailable") from exc
-        if not resolved.is_dir() or stat.S_ISLNK(info.st_mode) or resolved != candidate:
+        if (
+            not stat.S_ISDIR(candidate_info.st_mode)
+            or stat.S_ISLNK(candidate_info.st_mode)
+            or not resolved.is_dir()
+            or stat.S_ISLNK(info.st_mode)
+        ):
             raise ManagedInferenceStorageError("unsafe_application_state_root")
         return cls(
             app_state_root=resolved,
