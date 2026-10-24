@@ -1,3 +1,9 @@
+## 2026-10-24 — Native Inference local validation evidence
+
+User-reported local results: `flutter test test/native_inference_service_test.dart` PASS (15 tests); full `flutter test` PASS (396 tests); `flutter analyze` NOT CLEAN (116 issues; includes `unused_shown_name` warning at `test/screens/agent_shell_navigation_test.dart:8:41`). The user included `git diff --check` but no output is visible in the supplied transcript, so this is not claimed as independently verified. These results do not validate backend catalog/manifest-v2 tests, secure Runtime install/activation/rollback, or native model end-to-end inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Validation-log commit: `afa832cfac17a4ea2d325266e0b486aa9e50aed3`.
+
+---
+
 ## 2026-10-24 — Runtime Manifest v2 source audit correction (VALIDATION PENDING)
 
 The readiness audit now accurately records that `backend/api/native_inference.py` has schema-v2 routing through `TrustedRuntimeManifestV2Loader` and returns v2 candidate dependency/resource metadata, but sets `installable=false` because the v2 installer lifecycle is not wired. This was a source/documentation audit, not local test evidence. Audit commit: `d9c712c4302094e90fa97e6c11220b97c81ca870`; changelog commit is recorded in `docs/history/CHANGELOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
