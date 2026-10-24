@@ -76,9 +76,46 @@ def _reject_nonfinite_number(value: str) -> None:
 
 def _semver(value: Any, field: str) -> str:
     result = _string(value, field, max_length=128)
-    if not _SEMVER_RE.fullmatch(result):
+    match = _SEMVER_RE.fullmatch(result)
+    if not match:
         raise RuntimeManifestContractError(f"invalid_{field}")
+    prerelease = match.group(4)
+    if prerelease is not None:
+        for identifier in prerelease.split("."):
+            if not identifier or (identifier.isdigit() and len(identifier) > 1 and identifier.startswith("0")):
+                raise RuntimeManifestContractError(f"invalid_{field}")
     return result
+
+
+def _compare_semver(left: str, right: str) -> int:
+    """Compare SemVer precedence; build metadata is intentionally ignored."""
+    lm = _SEMVER_RE.fullmatch(left)
+    rm = _SEMVER_RE.fullmatch(right)
+    assert lm is not None and rm is not None
+    left_core = tuple(int(lm.group(index)) for index in (1, 2, 3))
+    right_core = tuple(int(rm.group(index)) for index in (1, 2, 3))
+    if left_core != right_core:
+        return 1 if left_core > right_core else -1
+    lp, rp = lm.group(4), rm.group(4)
+    if lp == rp:
+        return 0
+    if lp is None:
+        return 1
+    if rp is None:
+        return -1
+    li, ri = lp.split("."), rp.split(".")
+    for lpart, rpart in zip(li, ri):
+        if lpart == rpart:
+            continue
+        lnum, rnum = lpart.isdigit(), rpart.isdigit()
+        if lnum and rnum:
+            return 1 if int(lpart) > int(rpart) else -1
+        if lnum != rnum:
+            return -1 if lnum else 1
+        return 1 if lpart > rpart else -1
+    if len(li) == len(ri):
+        return 0
+    return 1 if len(li) > len(ri) else -1
 
 
 def _safe_relative_path(value: Any, field: str) -> str:
@@ -389,14 +426,14 @@ class RuntimeManifestContract:
         capabilities: Iterable[str],
     ) -> tuple[RuntimeContractPackage, ...]:
         app = _semver(app_version, "app_version")
-        app_tuple = tuple(int(part) for part in app.split("+", 1)[0].split("-", 1)[0].split("."))
         supported = set(capabilities)
         result = []
         for package in self.packages:
-            required_tuple = tuple(int(part) for part in package.minimum_app_version.split("+", 1)[0].split("-", 1)[0].split("."))
             if package.target != (os_name, architecture, backend, abi):
                 continue
-            if app_tuple < required_tuple or not set(package.required_capabilities).issubset(supported):
+            if _compare_semver(app, package.minimum_app_version) < 0:
+                continue
+            if not set(package.required_capabilities).issubset(supported):
                 continue
             result.append(package)
         return tuple(result)
