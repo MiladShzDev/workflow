@@ -1,3 +1,20 @@
+## 2026-10-24 — llama.cpp pipe-reader SIGPIPE regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
+
+After the previous output-capture adjustment, the developer reported two adapter test problems: normal stdout generation and the output-limit test received exit status -13 (SIGPIPE). Repository inspection found the pipe-reader statement had been swallowed by a malformed literal newline in a comment, so the reader thread exited before consuming output and closed the pipe. Replaced that code with `stream.read1()`, which performs one buffered raw read without waiting to fill the entire requested buffer.
+
+Fix commit on `main`: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`. Previous fixture commit: `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236`.
+
+Validation has not been run by the assistant. From `backend/`, run:
+```bash
+python -m unittest tests.test_llama_cpp_adapter -v
+python -m unittest discover -s tests -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+Status: source fix committed; focused/full local retest pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — llama.cpp bounded pipe capture regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
 
 The developer reported that `test_rejects_output_larger_than_capture_limit` failed after 5 seconds with `llama.cpp generation timed out` instead of the expected capture-limit error. Updated the pipe drain loop to use `os.read()` so it consumes currently available bytes without depending on a large buffered read request, and replaced the test's external `/usr/bin/head` fixture with deterministic shell-builtin output.
