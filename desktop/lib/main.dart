@@ -209,6 +209,10 @@ class _AgentShellState extends State<AgentShell> {
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
     controller.clear();
+    if (selectedProvider != null && selectedProvider['provider_type'] == 'local') {
+      await _sendLocalPrompt(selectedProvider, text);
+      return;
+    }
     final queued = await TaskService.queueTask(text, providerNames: selectedProvider == null ? null : [selectedProvider['id'] as String], conversationId: submittedConversationId);
     if (!mounted) return;
     if (queued == null) {
@@ -277,6 +281,30 @@ class _AgentShellState extends State<AgentShell> {
       _ => 'Task ended with status: $status',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt) async {
+    final configuration = provider['configuration'];
+    if (configuration is! Map) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
+      return;
+    }
+    setState(() {
+      taskRunning = true;
+      conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
+    });
+    try {
+      final result = configuration['model_kind'] == 'gguf'
+          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: prompt)
+          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: prompt);
+      if (!mounted) return;
+      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': result['response'] as String}]);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: ' + error.toString()}]);
+    } finally {
+      if (mounted) setState(() => taskRunning = false);
+    }
   }
 
   void _applyTaskProgress(Map<String, dynamic> status) {
