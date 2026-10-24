@@ -4238,3 +4238,7 @@ Local AI setup covers model/runtime management and selection, not full Native In
 ## 2026-10-24 — Native model review consent invalidation (VALIDATION PENDING)
 
 Editing the Hugging Face repository ID, pinned revision, or filename now invalidates the displayed review and download consent; those fields are locked during active review/download requests. This is a UI consent-state correction only and does not enable Runtime installation or model generation. Source commit: d99837e5770e7cffc1ef9e930cfc8f8837bb2905; local Flutter validation remains pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Details: docs/desktop/LOCAL_AI_SETUP_SCREEN.md; evidence status: docs/history/VALIDATION_LOG.md.
+
+## 2026-10-24 — Runtime v2/catalog focused tests (USER-REPORTED PASS)
+
+The developer reports 6 runtime catalog API tests and 4 trusted manifest v2 loader tests passed locally; backend inference compilation and `git diff --check` also completed without reported errors. The catalog regression verifies dependency/rollback metadata is preserved while candidates remain non-installable; loader acceptance is mocked in that API test, with separate loader tests for signature, replay and host validation. This does not close production trust configuration, replay-state packaging, installer lifecycle, activation/rollback, or real-model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: `docs/history/VALIDATION_LOG.md`.
