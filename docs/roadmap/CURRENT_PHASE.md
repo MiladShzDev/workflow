@@ -1,6 +1,10 @@
-## 2026-10-24 — macOS backend channel registration compile fix (PARTIAL VALIDATION)
+## 2026-10-24 — macOS acquisition-config handoff validation update (USER-REPORTED PASS; ACCEPTANCE STILL OPEN)
 
-The developer-reported `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after the channel was moved to the actual Flutter engine binary messenger in `MainFlutterWindow`. The command also printed `Failed to foreground app; open returned 1`, but the developer subsequently confirmed that the application window did open. The developer reports `python3 -m pytest tests/test_native_inference_api.py -q` passed **7 tests in 0.19s**. macOS RunnerTests failed to compile because the test imported `Runner` but the app module is `desktop`; the import was corrected in commit `d3c20036cbb0ef3f9d218d005c283abb2950feb4` and awaits rerun. Packaged-resource inspection remains open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+The developer reports that `flutter run -d macos` built and launched `desktop.app`, the focused backend API suite passed **7/7**, and `xcodebuild test -project Runner.xcodeproj -scheme Runner` completed with **TEST SUCCEEDED** and all seven `RunnerTests` passing after the test target import was corrected from `Runner` to `desktop`. The seven cases cover directory, invalid UTF-8, malformed/empty JSON, missing resource, oversized resource, symlink, and valid bounded UTF-8 JSON behavior. The developer also inspected the built app and confirmed `Contents/Resources/runtime-acquisition-config.json` exists, contains `{}`, and parses as valid JSON. These are developer-reported local results; the assistant did not run the commands.
+
+This establishes the packaged resource's presence/content and focused reader/API tests only. Since the empty object is intentionally rejected by the reader, this does not establish valid production trust configuration or enable catalog acquisition. Remaining gates: review release-owned trust/endpoint configuration and replay-state provisioning, verify the backend remains fail-closed in the packaged launch path, and complete broader Native Inference / Phase 25.7 acceptance. Runtime acquisition, download, installation, activation, model loading and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
 
 ---
 
