@@ -95,15 +95,23 @@ class HuggingFaceMetadataReviewService:
 
         expected_sha256 = None
         lfs = matches[0].get("lfs")
-        if isinstance(lfs, dict) and isinstance(lfs.get("oid"), str):
-            oid = lfs["oid"]
-            if oid.startswith("sha256:"):
+        if isinstance(lfs, dict):
+            # Hub API representations vary: Git-LFS pointer metadata may expose
+            # the content digest as "sha256", while older responses expose
+            # "oid" (sometimes prefixed with "sha256:"). Never treat xet_hash
+            # itself as a SHA-256 content digest.
+            raw_digests = [lfs.get("sha256"), lfs.get("oid")]
+            for raw_digest in raw_digests:
+                if not isinstance(raw_digest, str):
+                    continue
+                digest = raw_digest.removeprefix("sha256:")
+                if not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+                    continue
                 try:
-                    expected_sha256 = validate_sha256(oid.removeprefix("sha256:"))
+                    expected_sha256 = validate_sha256(digest)
                 except ModelSourceValidationError:
-                    expected_sha256 = None
-            elif re.fullmatch(r"[0-9a-fA-F]{64}", oid):
-                expected_sha256 = validate_sha256(oid)
+                    continue
+                break
 
         card_data = payload.get("cardData")
         if not isinstance(card_data, dict):
