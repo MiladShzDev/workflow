@@ -1,3 +1,7 @@
+## 2026-10-24 — llama.cpp pipe-reader SIGPIPE regression fix (VALIDATION PENDING)
+
+The developer reported two failures in `test_llama_cpp_adapter`: normal stdout and output-overflow cases exited with -13 (SIGPIPE). Repository inspection identified a malformed literal newline that had commented out the pipe read statement, so the reader thread closed the pipe prematurely. Changed the reader to `stream.read1()`. Commit: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`. Tests have not been run by the assistant; focused and full Backend validation remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-24 — llama.cpp bounded output capture regression fix (VALIDATION PENDING)
 
 User-reported Backend suite result: 1,913 tests, 5 skipped, 1 failure in `test_rejects_output_larger_than_capture_limit`; the test timed out before observing the expected capture-limit error. Updated adapter pipe draining to use `os.read()` and made the fixture deterministic without `/usr/bin/head`. Commits: `49de9476cd29b0f17b4806f7086a05c4e0c160dd` and `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236`. Assistant has not run tests; focused/full Backend validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
