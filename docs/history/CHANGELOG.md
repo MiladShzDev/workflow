@@ -3424,3 +3424,8 @@ Added an opt-in backend test that runs one bounded generation against an explici
 ## 2026-10-24 — Invalidate stale model artifact review consent
 
 Updated the Native Inference screen so editing the repository ID, immutable revision, or artifact filename clears the reviewed candidate and download consent. The input fields are disabled while review/download operations are in progress. This closes a stale-review presentation gap without enabling Runtime acquisition or inference. Source commit: d99837e5770e7cffc1ef9e930cfc8f8837bb2905. Local Flutter validation is pending; see Validation Log.
+## 2026-10-24 — Record runtime schema-v2 catalog validation (USER-REPORTED PASS)
+
+- Developer-reported focused validation passed: 6 runtime catalog API tests and 4 trusted manifest v2 loader tests; Python `compileall` and `git diff --check` completed without reported errors.
+- The catalog regression asserts v2 candidates remain review-only/non-installable while dependency and rollback metadata are preserved. Its loader acceptance is mocked; the separate loader tests cover signature rejection, replay rejection and untrusted artifact hosts.
+- These results do not prove packaged acquisition, production trust configuration, installer/activation/rollback, or real inference. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
