@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime catalog installability gate (validation pending)
+
+The signed-catalog review response now marks candidates non-installable while schema v1 lacks dependency-closure, archive-format, executable-entrypoint, and resource-requirement fields. Catalog review remains read-only and installation disabled. Focused API regression tests were updated but not run locally. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime lifecycle Batch A (validation pending)
 
 Added a read-only disk/RAM preflight helper and focused unit tests, plus `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md`. The helper requires an existing absolute non-symlink managed root and explicit byte/RAM requirements; it does not create directories or access the network. It is not connected to UI/API. Local test execution remains pending. Runtime acquisition, install, activation, model loading and generation remain disabled.
