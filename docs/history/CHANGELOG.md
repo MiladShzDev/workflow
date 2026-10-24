@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime version tree integrity check
+
+The runtime updater now includes directory entries in its existing-version integrity comparison, so unexpected empty directories no longer pass reuse checks. Added a regression test for the altered tree. Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`. Local backend validation is pending.
+
+---
+
 ## 2026-10-24 — Analyzer warning cleanup
 
 Removed the unused `AgentShell` entry from the `show` import in `desktop/test/screens/agent_shell_navigation_test.dart`. Local revalidation is pending; see Validation Log. Code commit: `72215a546378228af840b0faefff5abeaf35e4cf`.
