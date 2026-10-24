@@ -3433,3 +3433,7 @@ Updated the Native Inference screen so editing the repository ID, immutable revi
 ## 2026-10-24 — Reject ambiguous manifest JSON before runtime schema dispatch
 
 Runtime catalog response parsing now rejects duplicate JSON object keys and non-finite numbers before choosing the legacy or v2 trust loader. Added a regression test asserting duplicate `schema_version` keys fail closed without invoking either loader. Validation is pending; runtime installation remains disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Strict Runtime Manifest dispatch validation (USER-REPORTED PASS)
+
+The developer reports all 7 runtime catalog API tests and all 4 trusted manifest v2 loader tests passed locally; backend inference compilation and `git diff --check` also completed without reported errors. The new duplicate-key dispatch regression is included. These results do not validate packaged install/activation/rollback or real inference; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
