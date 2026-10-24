@@ -4044,3 +4044,12 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Result: both focused test files passed, and the complete Flutter test suite passed (`All tests passed!`; progress reached `+388`).
 - Scope: stale task-history refresh/filter responses and stale task-detail selection responses, plus the existing Desktop Flutter test suite.
 - Attribution: executed locally by the developer on 2026-10-24; the assistant did not independently execute Flutter tests. This is test-suite evidence only; it does not establish a successful real Desktop E2E, native inference, runtime installation/activation, or Phase 25.7 acceptance. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Managed storage Desktop service regression coverage (SOURCE ADDED; VALIDATION PENDING)
+
+- Added Flutter service tests for `GET /api/v1/native-inference/storage/status`, explicit `POST /api/v1/native-inference/storage/setup`, and propagation of `APPLICATION_STATE_ROOT_UNAVAILABLE`.
+- Required local validation from `desktop/`: `flutter test test/native_inference_service_test.dart` followed by `flutter analyze` and `flutter test`.
+- The assistant did not execute local Flutter commands; no PASS is claimed.
+- Launcher audit: macOS `AppDelegate.swift` resolves the per-user Application Support root and passes `MYAGENT_APP_STATE_ROOT`. No equivalent Windows launcher/root handoff was established in the current repository source. Do not invent a fallback path; Windows managed-storage setup remains blocked until its actual backend launch owner is identified/implemented.
+- Runtime acquisition, install, activation, model generation from an app-installed runtime, and Phase 25.7 acceptance remain OPEN / NOT ACCEPTED.
