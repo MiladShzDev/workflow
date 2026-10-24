@@ -4127,3 +4127,8 @@ The backend runtime updater now requires an explicit consent value bound to the 
 ## 2026-10-24 — Post-consent candidate revalidation guard (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The runtime updater now requires a fresh trusted-manifest callback after explicit approval and before download, and rejects refresh failure or any candidate-fingerprint change. Regression tests were authored but not run by the assistant. The callback is not yet wired into a live endpoint or Flutter approval flow, and runtime acquisition remains disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — macOS Debug backend state-root handoff (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
+
+Debug `AppDelegate` now discovers the backend in a source checkout and launches its existing `.venv/bin/python`/uvicorn process with explicit app-managed state, runtime and model roots. XCTest coverage was added for checkout discovery and unsafe/missing Python targets. The assistant did not run local macOS/XCTest/Flutter validation. This does not enable runtime acquisition or model installation/generation acceptance; Windows launcher integration remains open. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
