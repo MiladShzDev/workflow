@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime catalog installability gate (validation pending)
+
+Catalog-check responses now mark schema-v1 runtime candidates non-installable and expose a review-only state. Focused API regression coverage was updated; local execution remains required. No download, installation, activation, model loading, or generation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Batch A: runtime resource preflight (validation pending)
 
 Added a read-only resource preflight helper and focused unit tests. Added the runtime dependency lifecycle contract. No API/UI wiring or acquisition is enabled. Local tests have not been run by the assistant; acceptance awaits developer-run focused tests. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
