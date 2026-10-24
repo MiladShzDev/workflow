@@ -11,6 +11,8 @@ import 'design_system/myagent_tokens.dart';
 import 'services/bridge_server.dart';
 import 'services/backend_supervisor.dart';
 import 'services/task_service.dart';
+import 'services/provider_definition_service.dart';
+import 'services/native_inference_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
@@ -65,18 +67,46 @@ class _AgentShellState extends State<AgentShell> {
   TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
   List<Map<String, dynamic>> activeProgress = const [];
+  List<Map<String, dynamic>> chatProviders = const [];
+  String? selectedChatProviderId;
+  bool loadingChatProviders = true;
 
   @override
   void initState() {
     super.initState();
     checkBackend();
     loadConversations();
+    loadChatProviders();
   }
 
   @override
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  Future<void> loadChatProviders() async {
+    try {
+      final loaded = await ProviderDefinitionService.list(includeDisabled: false);
+      if (!mounted) return;
+      final enabled = loaded.where((provider) => provider['enabled'] == true).toList(growable: false);
+      setState(() {
+        chatProviders = enabled;
+        if (selectedChatProviderId == null || !enabled.any((provider) => provider['id'] == selectedChatProviderId)) {
+          selectedChatProviderId = enabled.isEmpty ? null : enabled.first['id'] as String;
+        }
+        loadingChatProviders = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { chatProviders = const []; selectedChatProviderId = null; loadingChatProviders = false; });
+      debugPrint('CHAT PROVIDER LIST ERROR: ' + error.runtimeType.toString());
+    }
+  }
+
+  Map<String, dynamic>? _selectedChatProvider() {
+    for (final provider in chatProviders) { if (provider['id'] == selectedChatProviderId) return provider; }
+    return null;
   }
 
   Future<void> loadConversations() async {
