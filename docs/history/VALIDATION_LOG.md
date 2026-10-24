@@ -1,3 +1,21 @@
+## 2026-10-24 — Hugging Face download API managed-storage regression (USER-REPORTED FAIL; FIX COMMITTED, RETEST PENDING)
+
+The developer reported the full Backend suite ran 1,912 tests with 5 skipped and 5 failures, all in `tests.test_native_inference_download_api`. Four test paths configured the retired `MYAGENT_MODEL_STORE_ROOT` and did not create the current app-managed `models/` directory, so the endpoint returned `503 MODEL_STORE_NOT_READY` before reaching mocked metadata/download behavior. The missing-store case also expected the older `MODEL_STORE_NOT_CONFIGURED` code.
+
+Changes committed directly to `main`:
+- Updated route fixtures to use `MYAGENT_APP_STATE_ROOT` and create the managed `models/` directory.
+- Preserved deterministic error semantics: a missing application-state root maps to `MODEL_STORE_NOT_CONFIGURED`; a configured root without a ready model directory maps to `MODEL_STORE_NOT_READY`.
+- Added a regression for the configured-but-unready model store.
+
+Validation has **not** been run by the assistant. Run from `backend/`:
+```bash
+python -m unittest tests.test_native_inference_download_api -v
+python -m unittest discover -s tests -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+Status: source/test fix committed; validation pending. Do not infer a passing full suite from the source change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-24 — Provider selector widget test timeout (USER-REPORTED FAIL; TEST FIX COMMITTED)
 
 Command from `desktop/`:
