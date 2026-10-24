@@ -207,8 +207,9 @@ class _AgentShellState extends State<AgentShell> {
     final text = controller.text.trim();
     if (text.isEmpty || taskRunning) return;
     final submittedConversationId = activeConversationId;
+    final selectedProvider = _selectedChatProvider();
     controller.clear();
-    final queued = await TaskService.queueTask(text, conversationId: submittedConversationId);
+    final queued = await TaskService.queueTask(text, providerNames: selectedProvider == null ? null : [selectedProvider['id'] as String], conversationId: submittedConversationId);
     if (!mounted) return;
     if (queued == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
