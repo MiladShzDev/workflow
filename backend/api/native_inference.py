@@ -96,6 +96,32 @@ async def setup_managed_inference_storage():
         ) from exc
 
 
+@router.get("/models")
+async def list_managed_gguf_models():
+    """List regular GGUF files already in the managed model store without loading them."""
+    from pathlib import Path
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root
+        if root.is_symlink() or not root.is_dir():
+            return {"source_kind": "managed_model_store", "models": [], "generation_enabled": False}
+        models = []
+        for path in sorted(root.iterdir(), key=lambda item: item.name.lower()):
+            try:
+                if path.suffix.lower() != ".gguf" or path.is_symlink() or not path.is_file():
+                    continue
+                resolved = path.resolve(strict=True)
+                if resolved.parent != root or not resolved.is_file():
+                    continue
+                models.append({"model_id": path.name, "path": str(resolved), "size_bytes": resolved.stat().st_size, "source_kind": "managed_model_store"})
+            except (OSError, RuntimeError, ValueError):
+                continue
+        return {"source_kind": "managed_model_store", "models": models, "generation_enabled": False}
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
+
 @router.get("/ollama/models")
 async def list_local_ollama_models():
     """List models already present in a loopback Ollama service; never pull or generate."""
