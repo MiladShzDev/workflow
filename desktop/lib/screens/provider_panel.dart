@@ -254,7 +254,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Add Local AI Provider'),
-        content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: SizedBox(width: 440, height: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Align(alignment: Alignment.centerLeft, child: Text('Installed Ollama models')),
           if (models.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('No Ollama models detected. You can still choose a GGUF file.')),
           Flexible(child: ListView(shrinkWrap: true, children: models.map((model) {
