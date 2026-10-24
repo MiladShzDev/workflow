@@ -1,9 +1,10 @@
-## 2026-10-24 — Local AI provider label consistency (VALIDATION PENDING)
+## 2026-10-24 — Local AI provider label consistency (USER-REPORTED FLUTTER TEST PASS; ANALYZER HAS DIAGNOSTICS)
 
 - Change under review: four visible labels updated on `main` to consistently read `Add Local AI Providers` in the local model setup guidance, provider dialog title, and provider action tooltip.
 - Source commits: `ce7ae5eaf226c8ad355863a77d5efce908b432c8`, `02a1708ff3f85b25b508d5fcfe50116fd2296178`.
-- Validation has not been executed by the assistant. Developer-local validation requested: `git diff --check`, focused provider-selector widget test, full `flutter test`, and `flutter analyze` from `desktop/`.
-- Status: PENDING local validation; no PASS claimed.
+- Developer-reported local results from `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart` — **1 test passed**; full `flutter test` — **395 tests passed**.
+- `flutter analyze` completed with **116 issues**, primarily informational lint diagnostics, including one warning: `unused_shown_name` for `AgentShell` at `test/screens/agent_shell_navigation_test.dart:8:41`. Analyzer is not clean. The supplied output does not report a post-change `git diff --check` result.
+- Evidence is user-provided local output; the assistant did not execute these commands. UI label tests pass according to the developer; analyzer diagnostics remain.
 
 ---
 
