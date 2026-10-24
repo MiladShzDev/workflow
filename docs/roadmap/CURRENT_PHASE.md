@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest Contract v2 parser (VALIDATION PENDING)
+
+Added an additive, side-effect-free schema-v2 parser and focused positive/negative/compatibility test sources. Local execution is unavailable in this environment. The v2 parser is not yet integrated into signature verification, the trusted loader, or catalog responses; schema-v1 candidates remain non-installable. No download, extraction, installation, activation, model loading or generation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime catalog installability gate (validation pending)
 
 Catalog-check responses now mark schema-v1 runtime candidates non-installable and expose a review-only state. Focused API regression coverage was updated; local execution remains required. No download, installation, activation, model loading, or generation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
