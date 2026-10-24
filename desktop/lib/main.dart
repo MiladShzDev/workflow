@@ -369,6 +369,11 @@ class _AgentShellState extends State<AgentShell> {
                     onCancel: cancelActiveTask,
                     taskRunning: taskRunning,
                     activeProgress: activeProgress,
+                    providers: chatProviders,
+                    selectedProviderId: selectedChatProviderId,
+                    providersLoading: loadingChatProviders,
+                    onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
+                    onRefreshProviders: loadChatProviders,
                   ),
                 ),
               ],
@@ -392,6 +397,11 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onCancel;
   final bool taskRunning;
   final List<Map<String, dynamic>> activeProgress;
+  final List<Map<String, dynamic>> providers;
+  final String? selectedProviderId;
+  final bool providersLoading;
+  final ValueChanged<String?> onProviderChanged;
+  final VoidCallback onRefreshProviders;
 
   const AgentHome({
     super.key,
@@ -405,6 +415,11 @@ class AgentHome extends StatelessWidget {
     required this.onCancel,
     required this.taskRunning,
     required this.activeProgress,
+    required this.providers,
+    required this.selectedProviderId,
+    required this.providersLoading,
+    required this.onProviderChanged,
+    required this.onRefreshProviders,
   });
 
   @override
@@ -469,20 +484,22 @@ class AgentHome extends StatelessWidget {
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      'MYAGENT access to many powerful chatbots',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: MyAgentTokens.textPrimary),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              child: Row(children: [
+                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                const SizedBox(width: 8),
+                                const Text('Chat with', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12)),
+                                const SizedBox(width: 8),
+                                Flexible(child: DropdownButtonHideUnderline(child: DropdownButton<String>(
+                                  key: const ValueKey<String>('chat-provider-selector'),
+                                  value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                  hint: Text(providersLoading ? 'Loading providers…' : 'Choose provider'),
+                                  isDense: true,
+                                  dropdownColor: MyAgentTokens.surfaceRaised,
+                                  items: providers.map((provider) => DropdownMenuItem<String>(value: provider['id'] as String, child: Text(provider['display_name']?.toString() ?? provider['id'].toString(), overflow: TextOverflow.ellipsis))).toList(growable: false),
+                                  onChanged: providersLoading ? null : onProviderChanged,
+                                ))),
+                                IconButton(key: const ValueKey<String>('chat-provider-refresh'), tooltip: 'Refresh active providers', onPressed: providersLoading ? null : onRefreshProviders, visualDensity: VisualDensity.compact, icon: const Icon(Icons.refresh, size: 16)),
+                              ]),
                             ),
                             Container(
                           padding: const EdgeInsets.all(8),
