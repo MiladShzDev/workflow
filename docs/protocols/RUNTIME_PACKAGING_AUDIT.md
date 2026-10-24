@@ -1,3 +1,11 @@
+## 2026-10-24 — Bounded macOS bundle-resource handoff (SOURCE ADDED; VALIDATION PENDING)
+
+`AppDelegate.swift` now asks `RuntimeAcquisitionConfigResource` to read `runtime-acquisition-config.json` from the signed app bundle and passes `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only when the reader accepts a non-symlink regular file of at most 64 KiB containing strict UTF-8, non-empty JSON object data. Missing/invalid resources leave the environment variable unset; the launcher does not inherit a caller-supplied value. The Xcode project includes both the reader source and resource. The checked-in resource is deliberately `{}`, rejected by the reader, so this revision does not contain or imply production trust values.
+
+Seven XCTest cases were added for missing, valid, symlink, directory, oversized, invalid UTF-8, malformed JSON and empty-object inputs. They have **not** been run here. macOS build/test, packaged app inspection, backend config tests, and release replacement with reviewed trust configuration remain pending. Runtime acquisition remains unavailable until those checks and replay-state provisioning are reviewed; no download, install, activation, model loading or generation is enabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — ADR-060: release-owned acquisition configuration delivery (IMPLEMENTATION OPEN)
 
 ADR-060 selects a release-owned public JSON resource named `runtime-acquisition-config.json` inside the signed macOS application bundle as the only source for `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The trusted platform launcher must validate that the resource is a regular non-symlink file, no larger than 64 KiB, and strict UTF-8 before passing its content to the backend. The backend remains responsible for schema and trust-policy validation. Missing, unreadable, oversized, malformed, or invalid configuration must leave catalog checks unavailable; never fall back to inherited environment or mutable user state.
