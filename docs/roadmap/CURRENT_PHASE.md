@@ -1,6 +1,6 @@
-## 2026-10-24 — macOS backend channel registration compile fix (LOCAL RETEST REQUIRED)
+## 2026-10-24 — macOS backend channel registration compile fix (PARTIAL VALIDATION)
 
-The developer's usual `flutter run -d macos` workflow exposed a Swift compile error: `registrar(forPlugin:)` was not in scope in `AppDelegate`. The channel now registers against the actual Flutter engine binary messenger supplied by `MainFlutterWindow`. This is a source-level correction only; the developer must rerun the local macOS debug build before the fix can be considered validated. Backend API tests, RunnerTests, and packaged-resource inspection remain open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+The developer-reported `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service after the channel was moved to the actual Flutter engine binary messenger in `MainFlutterWindow`. The command also printed `Failed to foreground app; open returned 1`, so visible-window smoke validation is still unconfirmed. The developer reports `python3 -m pytest tests/test_native_inference_api.py -q` passed **7 tests in 0.19s**. macOS RunnerTests and packaged-resource inspection remain open. Runtime acquisition remains fail-closed; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
