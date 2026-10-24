@@ -55,3 +55,8 @@ The updater now requires a fresh trusted-manifest callback after consent and bef
 ## Replay-state path alignment (SOURCE UPDATED; VALIDATION PENDING)
 
 The catalog-check endpoint now opens replay state through the application-owned `RuntimeManifestReplayStateOwner` and its canonical `runtime-security/runtime-manifest-replay.json` path. Missing or unsafe state fails before manifest network access; the endpoint does not create the directory or checkpoint. Regression tests cover fail-closed behavior and the canonical path. Local tests have not been run by the assistant. This aligns backend path ownership only; it does not resolve the still-open desktop/backend state-root handoff or authorize replay-state provisioning.
+
+
+## Artifact review invalidation (SOURCE UPDATED; VALIDATION PENDING)
+
+Editing the repository ID, immutable revision, or artifact filename now clears the displayed review and explicit download consent. The user must review the newly specified artifact again before the download action can be enabled. These inputs are disabled while review/download requests are active. This prevents the screen from presenting a stale reviewed candidate alongside modified input fields; it does not enable Runtime acquisition or model generation.
