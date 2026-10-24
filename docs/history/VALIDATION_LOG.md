@@ -1,3 +1,14 @@
+## 2026-10-24 — Full Backend validation after llama.cpp output-overflow fix (USER-REPORTED PASS)
+
+From `backend/`, the developer reports:
+- `python -m unittest discover -s tests -v` — **1,913 tests ran in 8.381s; OK (skipped=5)**. This corresponds to 1,908 executed passes, 5 skipped tests, and 0 failures/errors.
+- `python -m compileall -q api agent/inference tests` — completed with no errors shown.
+- `git diff --check` — completed with no errors shown.
+
+This is developer-provided local evidence; the assistant did not execute these commands. The five skipped tests are not counted as executed passes. The focused adapter run previously reported 7 tests, OK (skipped=1), i.e. 6 executed passes and one opt-in real-runtime smoke skip. Full Backend validation is now reported passing; actual llama.cpp/GGUF model generation and Native Inference / Phase 25.7 acceptance remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — llama.cpp output-overflow termination (FOCUSED TESTS PASS; FULL SUITE PENDING)
 
 The developer reran `python -m unittest tests.test_llama_cpp_adapter -v` from `backend/`: **7 tests ran, OK, 1 skipped**. The skipped case is the opt-in real-runtime smoke test because explicit local llama.cpp, GGUF, and RAM environment variables were not provided. This validates the focused fake-runtime adapter tests only; full Backend validation and real-model generation remain unverified. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
