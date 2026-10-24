@@ -8546,3 +8546,12 @@ python -m compileall -q agent/inference api tests
 - The developer reports `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
 - Attribution: results were run locally by the developer and relayed in chat; the assistant did not independently execute them.
 - Scope: unit tests validate the updater primitive, not production trust provisioning, ancestor-path race/TOCTOU resistance, packaged macOS acquisition, UI consent integration, or actual inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime directory permission hardening (VALIDATION PENDING)
+
+- RuntimeUpdateCoordinator now rejects POSIX install-root and staging directories that are group/world writable; a newly created install root requests mode 0700. On Windows, POSIX mode-bit checks are skipped because they do not model ACLs.
+- Added `test_group_writable_install_root_is_rejected` and `test_group_writable_staging_directory_is_rejected`.
+- Source commit: `6c28e0081005090408162be0d8246c32288bca21`; test commit: `a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c`.
+- Validation: not run by the assistant. From `backend/`, run `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Scope limitation: this is a POSIX permission-mode check, not Windows ACL validation and not a complete defense against ancestor-path replacement or filesystem TOCTOU races. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
