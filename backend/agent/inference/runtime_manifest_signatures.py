@@ -204,7 +204,7 @@ class RuntimeManifestSignatureVerifier:
         if (
             isinstance(document["schema_version"], bool)
             or not isinstance(document["schema_version"], int)
-            or document["schema_version"] != 1
+            or document["schema_version"] not in (1, 2)
         ):
             raise RuntimeManifestVerificationError("unsupported_manifest_schema")
         sequence = document["manifest_sequence"]
