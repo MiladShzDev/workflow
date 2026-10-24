@@ -315,7 +315,25 @@ async def check_runtime_catalog():
         )
         replay = replay_owner.open_existing()
         fetched = config.fetch_manifest()
-        signed_document = json.loads(fetched.payload.decode("utf-8", errors="strict"))
+
+        def reject_duplicate_json_keys(pairs):
+            document = {}
+            for key, value in pairs:
+                if key in document:
+                    raise ValueError("duplicate_manifest_json_key")
+                document[key] = value
+            return document
+
+        def reject_nonfinite_json_number(_value):
+            raise ValueError("non_finite_manifest_json_number")
+
+        # Schema dispatch is security-sensitive: use the same strict JSON rules
+        # as the v2 contract parser before deciding which trust loader to invoke.
+        signed_document = json.loads(
+            fetched.payload.decode("utf-8", errors="strict"),
+            object_pairs_hook=reject_duplicate_json_keys,
+            parse_constant=reject_nonfinite_json_number,
+        )
         if isinstance(signed_document, dict) and signed_document.get("schema_version") == 2:
             from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
 
