@@ -64,3 +64,12 @@
 Added `backend/scripts/smoke_test_hugging_face_download.py` (commit `a22846218ffafeaedbecf3251f40f48849757019`) as an **opt-in, not-yet-executed** live integration check. It resolves the current Hub commit SHA, reviews the exact selected file at that immutable revision, requires a Hub-provided SHA-256, downloads with a 16 MiB test cap, verifies the digest, never loads or executes the artifact, and removes the temporary directory on exit. It requires explicit environment consent `MYAGENT_HF_LIVE_DOWNLOAD_CONSENT=YES`; repository and filename can be overridden with environment variables.
 
 **Status:** harness source added; no claim of live network success or local syntax/test validation for this new script. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Live smoke-test fail-closed diagnosis and harness correction — 2026-10-24
+
+The developer's first opt-in live run stopped before downloading because the metadata response did not contain a usable file SHA-256. Review found that the Hub metadata request did not ask for blob/file metadata; Hugging Face documents that file LFS metadata is only populated when file metadata is requested. The review URL now requests `?blobs=true`, and its unit test asserts this query parameter (commits `e59a1ff0031dfbc63bba7b9d19499770b52f0644`, `1d10fa2870ecaa00f00389fe7efb56f28843a294`).
+
+The smoke-test default target is now `mradermacher/Tiny-LLM-GGUF` / `Tiny-LLM.Q2_K.gguf`, a publicly listed small Xet-backed GGUF file (commit `c27ff257d64a17ff0aac99db4d1851900277c6be`). The harness remains capped at 16 MiB and requires the same explicit consent environment variable.
+
+**Status:** fix and test source committed; local regression tests and the live network smoke test have not yet been rerun. Do not treat the download path as live-validated until the developer supplies successful output. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
