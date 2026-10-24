@@ -177,6 +177,9 @@ class RuntimeUpdateCoordinator:
                 path = current_path / name
                 if path.is_symlink() or not path.is_dir():
                     raise RuntimeUpdateError("existing_runtime_content_invalid")
+                # Empty directories are part of the installed tree too: ignoring
+                # them would allow an altered version directory to be reused.
+                result[path.relative_to(root).as_posix() + "/"] = "directory"
             for name in filenames:
                 path = current_path / name
                 if path.is_symlink() or not path.is_file():
