@@ -100,3 +100,18 @@ The latest developer smoke-test output identified the redirect destination as `u
 Commits: `fdc616274b435a69d7fef2b88c8a1d0603a841dc` and `881a41c999798b633efd59aba25992046076406a`.
 
 **Validation status:** source committed, but the new test and live smoke test have not yet been run. Re-run focused tests and the opt-in smoke test before considering the network download path validated. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Successful live Hugging Face artifact download — 2026-10-24
+
+**Source:** developer-provided terminal output after commits `fdc616274b435a69d7fef2b88c8a1d0603a841dc` and `881a41c999798b633efd59aba25992046076406a`.
+
+**Commands reported from `backend/`:**
+- `python -m unittest tests.test_hugging_face_review tests.test_model_artifact_downloader tests.test_native_inference_download_api` — **21 tests passed**.
+- `MYAGENT_HF_LIVE_DOWNLOAD_CONSENT=YES python -m scripts.smoke_test_hugging_face_download` — **successful**.
+
+**Live result:** repo `mradermacher/Tiny-LLM-GGUF`, immutable revision `0572b4a71be82815d9d8c6f3901149db680fab79`, file `Tiny-LLM.Q2_K.gguf`, downloaded size **11,079,680 bytes**, SHA-256 `0fe8c04e876d7f775f5f71e0db389f523923fd23160d5dd9d809fe99ac945f8f`; `digest_matches_review_metadata=true`, status `downloaded_and_digest_verified`, temporary artifact removed on exit. The output explicitly reports `generation_enabled=false` and `model_loaded=false`.
+
+**Evidence limits:** this is a successful live download plus digest comparison for this specific public artifact. It does not validate Flutter UI integration, progress/cancellation, persistent model-store UX, model loading, inference/generation, packaged Desktop E2E, runtime installation/activation, or Windows parity.
+
+**Next implementation scope:** connect the existing consent-gated download operation to the Native Inference UI with clear review/consent and status/error feedback, while keeping model loading and generation disabled. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
