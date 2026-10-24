@@ -47,10 +47,12 @@ void main() {
     expect(selector, findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
     await tester.tap(selector);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Local Model').last, findsOneWidget);
     await tester.tap(find.text('Local Model').last);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(selected, 'local-model');
   });
 }
