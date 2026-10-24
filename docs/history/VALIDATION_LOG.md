@@ -8504,3 +8504,14 @@ python -m compileall -q agent/inference api tests
 **Validation:** Not run by the assistant. From `desktop/`, run `flutter test test/native_inference_service_test.dart`, the relevant screen/widget tests (if added), full `flutter test`, `flutter analyze`, and `git diff --check` on a local checkout of the resulting `main`.
 
 **Status:** PENDING LOCAL VALIDATION. Runtime acquisition remains blocked by release-owned trust configuration and installer lifecycle. Native model loading, Provider routing and real inference E2E remain unverified; Native Inference / Phase 25.7 stay OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Runtime schema-v2 catalog and trusted-loader focused validation (USER-REPORTED PASS)
+
+- The developer reports these commands were run from `backend/`:
+  - `python -m unittest tests.test_runtime_catalog_check_api -v` — 6 tests passed, including `test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` (`Ran 6 tests in 0.021s; OK`).
+  - `python -m unittest tests.test_runtime_manifest_v2_loader -v` — 4 tests passed (`Ran 4 tests in 0.011s; OK`), covering signed contract loading/replay sequence, invalid signature, replay rejection, and untrusted artifact host.
+  - `python -m compileall -q api agent/inference tests` — completed without reported errors.
+  - `git diff --check` — completed without reported errors.
+- Attribution: user-reported local results; the assistant did not independently run these commands.
+- Scope: focused catalog endpoint and manifest-loader tests plus Python compilation and whitespace validation only. The catalog test mocks trusted-loader acceptance; loader unit tests do not prove packaged macOS acquisition, release-owned production trust configuration, replay-state provisioning in a packaged app, installer lifecycle, activation/rollback, or real model inference.
+- Status: focused validation PASS (user-reported); Runtime v2 installer, production trust configuration and Native Inference / Phase 25.7 acceptance remain OPEN / NOT ACCEPTED.
