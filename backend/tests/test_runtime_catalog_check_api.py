@@ -148,5 +148,94 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(root, "native-runtime-manifest-replay.json")))
             config.fetch_manifest.assert_called_once_with()
 
+
+    def test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable(self):
+        from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+
+        with tempfile.TemporaryDirectory() as root:
+            owner = RuntimeManifestReplayStateOwner(root, trust_domain="test-domain")
+            owner.provision()
+            trust_store = RuntimeManifestTrustStore.from_mapping({
+                "schema_version": 1,
+                "trust_domain": "test-domain",
+                "keys": [{
+                    "key_id": "unit-test-key",
+                    "algorithm": "Ed25519",
+                    "public_key": base64.urlsafe_b64encode(bytes(range(32))).decode("ascii").rstrip("="),
+                }],
+                "revoked_key_ids": [],
+            })
+            target = SimpleNamespace(
+                os_name="darwin", architecture="arm64", backend="cpu", abi="generic"
+            )
+            dependency = SimpleNamespace(
+                runtime_id="runtime-base", version="2.0.0", required=True
+            )
+            package = SimpleNamespace(
+                target=("darwin", "arm64", "cpu", "generic"),
+                runtime_id="runtime-main",
+                version="3.1.0",
+                release_id="release-test",
+                os_name="darwin",
+                architecture="arm64",
+                backend="cpu",
+                abi="generic",
+                minimum_app_version="1.0.0",
+                artifact_url="https://runtime.example/runtime.zip",
+                archive=SimpleNamespace(
+                    format="zip", size_bytes=1024, sha256="a" * 64,
+                    unpacked_size_bytes=2048, max_entries=100, allow_symlinks=False,
+                ),
+                entrypoint=SimpleNamespace(path="bin/runtime", kind="executable"),
+                resources=SimpleNamespace(
+                    minimum_ram_bytes=1024, download_bytes=1024,
+                    unpacked_bytes=2048, rollback_reserve_bytes=1024,
+                ),
+                dependencies=[dependency],
+                required_capabilities=["cpu"],
+            )
+            accepted = SimpleNamespace(
+                verified=SimpleNamespace(manifest_sequence=7, payload_sha256="b" * 64),
+                contract=SimpleNamespace(packages=[package]),
+            )
+            config = SimpleNamespace(
+                trust_store=trust_store,
+                allowed_hosts=frozenset({"runtime.example"}),
+                fetch_manifest=Mock(
+                    return_value=SimpleNamespace(payload=b'{"schema_version":2}', envelope={})
+                ),
+            )
+            with patch.dict(os.environ, {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": '{"schema_version":1}',
+                "MYAGENT_APP_STATE_ROOT": root,
+            }, clear=True), patch(
+                "agent.inference.runtime_manifest_fetcher.RuntimeAcquisitionConfig.from_mapping",
+                return_value=config,
+            ), patch(
+                "agent.inference.runtime_manifest_v2_loader.TrustedRuntimeManifestV2Loader.load_and_verify",
+                return_value=accepted,
+            ), patch(
+                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect",
+                return_value=target,
+            ):
+                response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
+
+            self.assertEqual(response.status_code, 200)
+            body = response.json()
+            self.assertEqual(body["manifest_schema_version"], 2)
+            self.assertFalse(body["installation_enabled"])
+            self.assertTrue(body["catalog_review_only"])
+            self.assertFalse(body["download_started"])
+            self.assertFalse(body["installation_started"])
+            self.assertEqual(len(body["candidates"]), 1)
+            candidate = body["candidates"][0]
+            self.assertFalse(candidate["installable"])
+            self.assertIn("runtime_v2_installer_not_wired", candidate["installability_reason_codes"])
+            self.assertEqual(candidate["dependencies"], [
+                {"runtime_id": "runtime-base", "version": "2.0.0", "required": True}
+            ])
+            self.assertEqual(candidate["resources"]["rollback_reserve_bytes"], 1024)
+            config.fetch_manifest.assert_called_once_with()
+
 if __name__ == "__main__":
     unittest.main()
