@@ -1,3 +1,11 @@
+## 2026-10-24 — Managed storage Desktop service regression coverage (VALIDATION PENDING)
+
+- Added Flutter tests for the managed-storage status GET, explicit setup POST, and deterministic propagation of a missing application-state-root error.
+- Source audit confirms macOS AppDelegate passes `MYAGENT_APP_STATE_ROOT`; no Windows-equivalent launcher handoff was found. Cross-platform setup is not complete.
+- Local Flutter tests have not been run by the assistant. Runtime installation/activation and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Explicit app-managed inference storage (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added `ManagedInferenceStorage` with read-only status and explicit provisioning of private `runtimes/` and `models/` directories under the launcher-provided application state root; rejects missing/unsafe roots and symlinked children.
