@@ -3981,3 +3981,16 @@ Updated `RuntimeUpdateCoordinator` to require a post-consent trusted-manifest re
 - Result: **24 tests passed** (`Ran 24 tests in 0.034s — OK`); `compileall` completed without reported errors.
 - The updated suite includes a regression that rejects a declared metadata content length above the 2 MiB cap.
 - Attribution: executed locally by the developer; the assistant did not independently run it. This validates mocked metadata/API behavior, not model artifact download, loading, generation, Desktop integration, or Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Desktop task-history race regression validation (USER-REPORTED PASS)
+
+- Developer-reported local validation from `desktop/` after the task-history race-test updates:
+  ```bash
+  flutter test test/screens/agent_shell_task_history_race_test.dart
+  flutter test test/screens/agent_shell_navigation_test.dart
+  flutter test
+  ```
+- Result: both focused test files passed, and the complete Flutter test suite passed (`All tests passed!`; progress reached `+388`).
+- Scope: stale task-history refresh/filter responses and stale task-detail selection responses, plus the existing Desktop Flutter test suite.
+- Attribution: executed locally by the developer on 2026-10-24; the assistant did not independently execute Flutter tests. This is test-suite evidence only; it does not establish a successful real Desktop E2E, native inference, runtime installation/activation, or Phase 25.7 acceptance. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
