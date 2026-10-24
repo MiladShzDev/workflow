@@ -50,8 +50,8 @@ async def main() -> int:
         print("Refusing live network download: set MYAGENT_HF_LIVE_DOWNLOAD_CONSENT=YES after reviewing the target.")
         return 2
 
-    repo_id = os.environ.get("MYAGENT_HF_REPO_ID", "tensorblock/tiny-mistral-test-GGUF").strip()
-    filename = os.environ.get("MYAGENT_HF_FILENAME", "tiny-mistral-test-Q2_K.gguf").strip()
+    repo_id = os.environ.get("MYAGENT_HF_REPO_ID", "mradermacher/Tiny-LLM-GGUF").strip()
+    filename = os.environ.get("MYAGENT_HF_FILENAME", "Tiny-LLM.Q2_K.gguf").strip()
     try:
         revision = await _resolve_current_revision(repo_id)
         review = await HuggingFaceMetadataReviewService().review(repo_id, revision, filename)
