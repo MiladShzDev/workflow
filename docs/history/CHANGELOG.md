@@ -1,3 +1,9 @@
+## 2026-10-24 — Native Inference validation results recorded
+
+Recorded user-provided local Flutter results: focused native inference service tests PASS (15 tests), full Flutter suite PASS (396 tests), analyzer NOT CLEAN (116 issues, including one `unused_shown_name` warning), and no visible `git diff --check` output in the supplied transcript. Backend validation and native Runtime installation/model end-to-end validation remain pending. Validation-log commit: `afa832cfac17a4ea2d325266e0b486aa9e50aed3`.
+
+---
+
 ## 2026-10-24 — Runtime Manifest v2 readiness audit corrected
 
 The Phase 25.7 audit now reflects the current source: the runtime catalog endpoint already routes schema-v2 manifests through `TrustedRuntimeManifestV2Loader` and returns candidate dependency/resource metadata, while explicitly marking candidates non-installable because the v2 installer is not wired. Local focused v2/catalog validation remains pending. Audit commit: `d9c712c4302094e90fa97e6c11220b97c81ca870`.
