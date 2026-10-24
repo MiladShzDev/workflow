@@ -1,3 +1,9 @@
+## 2026-10-24 — App-managed storage slice committed (VALIDATION PENDING)
+
+The Native Inference screen now has an explicit setup action for private per-user `runtimes/` and `models/` directories; the backend exposes read-only status and explicit storage setup, and verified HF downloads use the managed model directory. Focused tests are committed but have not been run here. This is **storage provisioning only**, not Runtime installation: the trusted catalog remains review-only, release acquisition config remains `{}`, and runtime download/extraction/health-check/atomic activation/rollback are still OPEN. See [App-Managed Dependency Setup Contract](docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md) and [Validation Log](docs/history/VALIDATION_LOG.md). Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Local GGUF prompt path added (VALIDATION PENDING)
 
 Added an explicit Desktop GGUF file picker and prompt UI, backend `POST /api/v1/native-inference/gguf/generate`, and a no-shell `llama.cpp` CLI adapter using the already-configured executable. A successfully verified Hugging Face download is now selected automatically in the same GGUF runner. The model store must already exist and be configured through `MYAGENT_MODEL_STORE_ROOT`; `MYAGENT_LLAMA_CPP_EXECUTABLE` (or a validated managed runtime) must identify an installed compatible CLI. This implementation starts a CLI process per prompt and does not keep the model resident.
