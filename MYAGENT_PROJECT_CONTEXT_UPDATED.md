@@ -4250,3 +4250,7 @@ Runtime catalog JSON dispatch now rejects duplicate keys and non-finite numbers 
 ## 2026-10-24 — Strict Runtime Manifest dispatch validation (USER-REPORTED PASS)
 
 The developer reports 7/7 runtime catalog API tests and 4/4 trusted manifest v2 loader tests passed locally, with backend inference compilation and `git diff --check` also clean. The new duplicate-schema-key regression is covered. Production release trust, runtime installer lifecycle, activation/rollback and real inference remain unverified; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-24 — Runtime install-root symlink guard (VALIDATION PENDING)
+
+RuntimeUpdateCoordinator now rejects a symlink at the configured install-root leaf before resolving the path, and rejects an existing non-directory root. Added test_symlinked_install_root_is_rejected_at_construction. Validation has not yet been run by the assistant. This does not address every ancestor-path race and does not enable runtime acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
