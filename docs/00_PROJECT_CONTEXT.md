@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest v2 catalog regression added
+
+An API regression test now asserts that v2 catalog responses retain dependency and rollback-reserve metadata but remain explicitly non-installable and review-only. The trusted loader is mocked in this test; real signature verification and installation remain separate gates. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime integrity tests reported passing
 
 Developer-reported local validation passed: 15 focused runtime-update tests and 73 combined Runtime/Manifest tests; compileall and `git diff --check` showed no errors. Evidence is user-provided, not assistant-executed. Runtime acquisition integration and real-model end-to-end validation remain open; Phase 25.7 remains OPEN / NOT ACCEPTED.
