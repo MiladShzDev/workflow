@@ -88,6 +88,20 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
             )
         self.assertFalse(self.root.exists())
 
+    def test_consent_rejects_boolean_sequence_identity(self):
+        from agent.inference.runtime_consent import RuntimeCandidateConsentRequest
+
+        request = RuntimeCandidateConsentRequest.from_trusted_manifest(
+            self.trusted_manifest, self.trusted_manifest.packages.packages[0]
+        )
+        decision = RuntimeCandidateConsent(
+            manifest_sequence=True,
+            manifest_sha256=request.manifest_sha256,
+            candidate_fingerprint=request.candidate_fingerprint,
+            approved=True,
+        )
+        self.assertFalse(decision.matches(request))
+
     def test_legacy_candidate_without_review_metadata_cannot_be_approved(self):
         package = self.trusted_manifest.packages.packages[0]
         legacy = RuntimePackageManifest.from_dict({
