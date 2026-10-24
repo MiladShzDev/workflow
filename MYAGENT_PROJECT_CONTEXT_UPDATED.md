@@ -4283,3 +4283,8 @@ Source audit recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`: the catalo
 ## 2026-10-24 — Runtime consent malformed-identity regression coverage (VALIDATION PENDING)
 
 Expanded `backend/tests/test_runtime_update.py` to reject malformed consent identity fields (boolean/zero/float sequence, malformed or uppercase digests, and non-boolean approval). Test commit: `699c4a6b57fa189997f6752c598b04380ac6364a`. Validation remains pending: no local checkout was available and no associated GitHub workflow/status checks were found for the current HEAD. See `docs/history/VALIDATION_LOG.md` for exact commands and limits. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime consent malformed-identity regression validation (USER-REPORTED PASS)
+
+The developer reports 19/19 tests passed with `python -m unittest tests.test_runtime_update -v`; `python -m compileall -q api agent/inference tests` and `git diff --check` also completed without errors in the pasted terminal session. This is user-reported local evidence, not independently executed by the assistant. Production trust provisioning, consent UI integration, packaged runtime install/rollback E2E and real inference remain unvalidated. Runtime acquisition stays disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
