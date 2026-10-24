@@ -1,3 +1,11 @@
+## 2026-10-24 — ADR-060: release-owned acquisition configuration delivery (IMPLEMENTATION OPEN)
+
+ADR-060 selects a release-owned public JSON resource named `runtime-acquisition-config.json` inside the signed macOS application bundle as the only source for `MYAGENT_RUNTIME_ACQUISITION_CONFIG`. The trusted platform launcher must validate that the resource is a regular non-symlink file, no larger than 64 KiB, and strict UTF-8 before passing its content to the backend. The backend remains responsible for schema and trust-policy validation. Missing, unreadable, oversized, malformed, or invalid configuration must leave catalog checks unavailable; never fall back to inherited environment or mutable user state.
+
+This is a design decision, not implemented behavior. Current `AppDelegate.swift` still omits the variable and no reviewed release-owned resource or verified packaging inclusion rule exists. Do not add fabricated endpoint/key/trust-domain/replay values. No tests or packaged-app validation were run for this documentation update. Acquisition, install, activation, model loading and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-23 — Packaged acquisition-config handoff gap
 
 The macOS AppDelegate sets an explicit environment dictionary for the child backend containing PATH, HOME, TMPDIR, MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. It does not provide MYAGENT_RUNTIME_ACQUISITION_CONFIG, while backend/api/native_inference.py requires that value before it can check a catalog. No reviewed release-owned configuration artifact or secure injection mechanism was established in the reviewed source. Consequently, the packaged catalog check is expected to fail closed as unconfigured until a release-controlled delivery mechanism is implemented. Do not inherit arbitrary user environment values, hardcode production keys/endpoints, or create fake release configuration. Keep acquisition disabled.
