@@ -369,6 +369,7 @@ class _AgentShellState extends State<AgentShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const ProviderPanel()),
     );
+    if (mounted) await loadChatProviders();
   }
 
   @override
