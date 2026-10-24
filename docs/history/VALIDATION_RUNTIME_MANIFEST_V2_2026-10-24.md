@@ -115,3 +115,12 @@ Commits: `fdc616274b435a69d7fef2b88c8a1d0603a841dc` and `881a41c999798b633efd59a
 **Evidence limits:** this is a successful live download plus digest comparison for this specific public artifact. It does not validate Flutter UI integration, progress/cancellation, persistent model-store UX, model loading, inference/generation, packaged Desktop E2E, runtime installation/activation, or Windows parity.
 
 **Next implementation scope:** connect the existing consent-gated download operation to the Native Inference UI with clear review/consent and status/error feedback, while keeping model loading and generation disabled. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Native Inference UI integration — reviewed artifact download — 2026-10-24
+
+After the successful live smoke test, the desktop Native Inference service now exposes explicit methods to review a pinned Hugging Face artifact and request its download with the reviewed SHA-256 plus explicit consent. The screen now has fields for repository ID, immutable commit SHA, and exact filename; it displays digest/license/source/provenance, requires a separate consent checkbox, reports errors/status, and explicitly keeps model loading and generation disabled. The service rejects malformed review identity/digest and any download response that does not report digest verification with loading/generation/installation disabled.
+
+Commits: `c727e2be75892df73ff7bfb0565d696022cb351b`, `acdc872238596c6bad7f158cec69def9e1016e3c`, and `9dd95660a0ec5dd98bcc386d2a58f77d0f010b26`.
+
+**Validation status:** Flutter code and service tests are committed but have not yet been run locally. Run `flutter test test/native_inference_service_test.dart` from `desktop/`, then `flutter analyze` and the desktop test suite. This UI integration does not add progress/cancellation, persistent model lifecycle, model loading, inference/generation, or runtime installation. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
