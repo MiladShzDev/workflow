@@ -8523,3 +8523,11 @@ python -m compileall -q agent/inference api tests
 - Source commit: `351994afaf68fba8f4caca632121c4d79673e835`; test commit: `d92102c72bf7ad09ffc36c129963cf10f6ed4c94`.
 - Validation: **NOT RUN by the assistant; pending developer execution**. From `backend/`, run `python -m unittest tests.test_runtime_catalog_check_api -v`, `python -m unittest tests.test_runtime_manifest_v2_loader -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
 - This change does not implement or enable the v2 installer. Production trust configuration, dependency-aware installation, health-check, atomic activation/rollback, packaged macOS E2E, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Strict Runtime Manifest schema dispatch validation (USER-REPORTED PASS)
+
+- The developer reports `python -m unittest tests.test_runtime_catalog_check_api -v` passed all 7 tests, including the duplicate-`schema_version` regression (`Ran 7 tests in 0.024s; OK`).
+- The developer reports `python -m unittest tests.test_runtime_manifest_v2_loader -v` passed all 4 tests (`Ran 4 tests in 0.007s; OK`).
+- `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- Attribution: user-reported local results; not independently run by the assistant.
+- Scope remains focused validation only. It does not prove packaged runtime acquisition, production trust configuration, installer lifecycle, activation/rollback, or real model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
