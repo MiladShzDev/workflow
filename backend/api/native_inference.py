@@ -160,7 +160,12 @@ async def check_runtime_catalog():
             "review_metadata_complete": package.has_review_metadata,
         }
         canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
-        candidates.append({**identity, "candidate_fingerprint": hashlib.sha256(canonical).hexdigest()})
+        candidates.append({
+            **identity,
+            "candidate_fingerprint": hashlib.sha256(canonical).hexdigest(),
+            "installable": False,
+            "installability_reason_codes": ["runtime_dependency_schema_incomplete"],
+        })
     return {
         "status": "verified",
         "manifest_sequence": accepted.verified.manifest_sequence,
