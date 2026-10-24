@@ -1,8 +1,9 @@
-## 2026-10-24 — Fix macOS backend MethodChannel registration (RETEST REQUIRED)
+## 2026-10-24 — Fix macOS backend MethodChannel registration (PARTIAL LOCAL VALIDATION)
 
 - Removed the invalid `registrar(forPlugin:)` call from `AppDelegate`.
 - Registered the backend channel with the binary messenger of the actual `FlutterViewController` created in `MainFlutterWindow`; retained the channel for the engine lifetime.
-- The developer reported the initial macOS debug build failure. This source fix is committed to `main`, but local rebuild and runtime validation are pending.
+- Developer-reported local `flutter run -d macos` now builds `desktop.app` and starts a Dart VM Service. The terminal also reports `Failed to foreground app; open returned 1`; visible-window smoke validation remains unconfirmed.
+- Developer-reported `python3 -m pytest tests/test_native_inference_api.py -q`: **7 passed in 0.19s**. macOS RunnerTests and packaged-resource inspection remain pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
