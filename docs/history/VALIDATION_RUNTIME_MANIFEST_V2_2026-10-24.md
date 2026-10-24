@@ -39,3 +39,21 @@
 **Evidence limits:** results were reported by the developer and not independently executed by the assistant. These tests do not demonstrate a real network artifact download, Flutter UI integration, cancellation, packaged Desktop E2E, model loading, or generation.
 
 **Acceptance status:** source-metadata binding has passing local backend regression evidence. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Follow-up validation — atomic no-overwrite artifact publication — 2026-10-24
+
+**Source:** developer-provided terminal output in the project conversation, after commits `6ae041c596c0fc2d322de34d63d577f545e63041`, `077d67a7d09bb4af26a7e6fe78980c20d0ac8505`, and `65742c920cf97b65cb14b17d74f7f7368cdad3af`.
+
+**Commands reported from `backend/`:**
+- `python -m unittest tests.test_model_artifact_downloader` — **6 tests passed**.
+- `python -m unittest tests.test_native_inference_download_api tests.test_model_artifact_downloader tests.test_hugging_face_review tests.test_native_inference_api` — **26 tests passed**.
+- `python -m compileall agent tests` — completed; no compile errors shown.
+- `git diff --check` — completed; no errors shown.
+- `python -m unittest discover -s tests` — **Ran 1890 tests in 7.473s; OK (skipped=5)**.
+
+**Change under test:** artifact publication now uses an atomic hard-link creation rather than `os.replace()`, so a destination created concurrently is not overwritten. The regression test verifies that the concurrent destination contents survive and the partial file is cleaned up.
+
+**Evidence limits:** developer-reported local results, not independently executed by the assistant. This evidence validates backend regression tests and syntax only; it does not demonstrate a real Hugging Face download, Flutter UI integration, cancellation, packaged Desktop E2E, model loading, or generation.
+
+**Acceptance status:** atomic no-overwrite publication has passing local backend regression evidence. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
