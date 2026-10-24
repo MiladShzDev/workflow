@@ -1,0 +1,64 @@
+import os
+import tempfile
+import unittest
+from unittest.mock import AsyncMock, patch
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.model_artifact_downloader import ModelArtifactDownloadError, HuggingFaceModelArtifactDownloader
+from api.native_inference import router
+
+
+class NativeInferenceModelDownloadApiTests(unittest.TestCase):
+    def setUp(self):
+        app = FastAPI()
+        app.include_router(router)
+        self.client = TestClient(app)
+        self.payload = {"repo_id": "org/model", "revision": "a" * 40,
+                        "filename": "model.gguf", "expected_sha256": "b" * 64,
+                        "consent_granted": True}
+        self.path = "/api/v1/native-inference/hugging-face/download"
+
+    def test_requires_explicit_consent(self):
+        with patch.dict(os.environ, {"MYAGENT_MODEL_STORE_ROOT": "/tmp"}, clear=True):
+            response = self.client.post(self.path, json={**self.payload, "consent_granted": False})
+        self.assertEqual(response.status_code, 400)
+
+    def test_fails_closed_without_model_store(self):
+        with patch.dict(os.environ, {}, clear=True):
+            response = self.client.post(self.path, json=self.payload)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_STORE_NOT_CONFIGURED")
+
+    def test_rejects_unknown_request_fields(self):
+        with patch.dict(os.environ, {"MYAGENT_MODEL_STORE_ROOT": "/tmp"}, clear=True):
+            response = self.client.post(self.path, json={**self.payload, "extra": "no"})
+        self.assertEqual(response.status_code, 422)
+
+    def test_delegates_explicit_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            expected = {"status": "downloaded_and_digest_verified", "generation_enabled": False}
+            with patch.dict(os.environ, {"MYAGENT_MODEL_STORE_ROOT": temp}, clear=True):
+                with patch.object(HuggingFaceModelArtifactDownloader, "download", new_callable=AsyncMock) as download:
+                    download.return_value = expected
+                    response = self.client.post(self.path, json=self.payload)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), expected)
+            download.assert_awaited_once_with(
+                repo_id="org/model", revision="a" * 40, filename="model.gguf",
+                expected_sha256="b" * 64, model_store_root=Path(temp), consent_granted=True)
+
+    def test_maps_download_rejection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(os.environ, {"MYAGENT_MODEL_STORE_ROOT": temp}, clear=True):
+                with patch.object(HuggingFaceModelArtifactDownloader, "download", new_callable=AsyncMock) as download:
+                    download.side_effect = ModelArtifactDownloadError("model_artifact_digest_mismatch")
+                    response = self.client.post(self.path, json=self.payload)
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_ARTIFACT_DIGEST_MISMATCH")
+
+
+if __name__ == "__main__":
+    unittest.main()
