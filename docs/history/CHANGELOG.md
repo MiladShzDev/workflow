@@ -1,3 +1,10 @@
+## 2026-10-24 — Fix Local AI provider selection compile error
+
+- Fixed `selectProvider()` to place the Local provider details widget in `currentView` using `setState`, rather than returning a Widget from a `Future<void>` method.
+- User-reported pre-fix test/analyzer output confirmed this compile error blocked the focused suite and multiple full-suite tests. Post-fix validation is pending; do not treat the batch as validated until rerun locally.
+
+---
+
 ## 2026-10-24 — Flutter validation evidence received
 
 - User-reported: managed-storage service tests passed (14); full Flutter suite passed (391); `flutter analyze` completed with 103 lint issues (mostly infos, one unused `AgentShell` shown-member warning).
