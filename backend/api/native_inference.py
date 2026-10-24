@@ -116,6 +116,24 @@ async def download_hugging_face_model_artifact(
             raise ValueError("unsafe_model_store_root")
     except (OSError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_UNAVAILABLE"}) from exc
+    from agent.inference.hugging_face_review import (
+        HuggingFaceMetadataReviewService,
+        HuggingFaceReviewError,
+    )
+    try:
+        reviewed = await HuggingFaceMetadataReviewService().review(
+            request["repo_id"], request["revision"], request["filename"]
+        )
+    except HuggingFaceReviewError as exc:
+        raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_REVIEW_FAILED"}) from exc
+    reviewed_digest = reviewed.get("expected_sha256") if isinstance(reviewed, dict) else None
+    if (
+        not isinstance(reviewed, dict)
+        or reviewed.get("review_metadata_complete") is not True
+        or not isinstance(reviewed_digest, str)
+        or reviewed_digest.lower() != str(request["expected_sha256"]).lower()
+    ):
+        raise HTTPException(status_code=400, detail={"code": "MODEL_DIGEST_NOT_CONFIRMED_BY_SOURCE_METADATA"})
     try:
         return await HuggingFaceModelArtifactDownloader().download(
             repo_id=request["repo_id"],
