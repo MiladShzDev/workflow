@@ -1,3 +1,9 @@
+## Latest Backend validation — full suite passes (USER-REPORTED, 2026-10-24)
+
+The developer reports from `backend/`: `python -m unittest discover -s tests -v` ran 1,913 tests in 8.381s and returned `OK (skipped=5)` (1,908 executed passes, 5 skips, zero failures/errors). `python -m compileall -q api agent/inference tests` and `git diff --check` also completed without errors shown. This is user-reported local evidence. The opt-in real-runtime smoke test was skipped in the prior focused adapter run; real llama.cpp/GGUF generation remains unverified. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Backend regression — llama.cpp output-overflow termination (FOCUSED TESTS PASS; FULL SUITE PENDING, 2026-10-24)
 
 The developer reports `python -m unittest tests.test_llama_cpp_adapter -v` completed successfully: 7 tests ran, 1 skipped (opt-in real-runtime smoke test requiring explicit local executable, GGUF and RAM variables). This is focused fake-runtime test evidence only; full Backend suite and real-model generation remain unverified. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
