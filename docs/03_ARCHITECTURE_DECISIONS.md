@@ -1,3 +1,35 @@
+## ADR-060 — Release-owned Runtime acquisition configuration delivery
+
+**Date:** 2026-10-24  
+**Status:** ACCEPTED DESIGN; IMPLEMENTATION AND RELEASE VALIDATION OPEN  
+**Related:** ADR-058, ADR-059; `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`
+
+### Context
+
+`backend/api/native_inference.py` requires `MYAGENT_RUNTIME_ACQUISITION_CONFIG` for an explicit catalog check. The macOS launcher uses an explicit child-process environment but does not pass this setting. Inheriting the parent environment would make trust policy depend on user-controlled process state; embedding fabricated endpoint/key values would falsely imply production trust.
+
+### Decision
+
+1. Production acquisition configuration is a release-owned public configuration artifact delivered inside the signed application bundle. It is not read from arbitrary inherited environment variables, user-writable application state, API parameters, Provider output, or the remote manifest itself.
+2. The platform-owned launcher is the only component allowed to read that bundle resource and pass its bounded UTF-8 JSON content to the backend through `MYAGENT_RUNTIME_ACQUISITION_CONFIG`.
+3. The resource must be a regular non-symlink file, bounded to 64 KiB, and included by the release packaging configuration. Missing, unreadable, oversized, malformed, or schema-invalid configuration leaves catalog acquisition unavailable; it must never trigger a fallback to a weaker trust source.
+4. The backend remains responsible for validating the configuration schema, trust domain, trusted public keys, revoked key IDs, HTTPS endpoint, and host allowlist. The bundled public key is a trust anchor only because it is delivered by the reviewed release artifact; it is not a secret.
+5. No production key, endpoint, trust domain, or replay checkpoint is fabricated by this change. Until a reviewed release artifact supplies valid values and replay state is explicitly provisioned, runtime catalog checks must continue to fail closed.
+6. This decision does not authorize automatic download, installation, activation, model loading, or generation at startup.
+
+### Rationale
+
+A signed release bundle provides a reviewable ownership boundary for trust policy and keeps it separate from mutable user state and untrusted network metadata. The explicit launcher environment prevents accidental inheritance. Backend validation remains defense in depth rather than treating bundle presence as sufficient validation.
+
+### Consequences and acceptance
+
+- The current source still does not contain the release configuration resource or a verified packaging inclusion rule; therefore this ADR records the selected contract, not completed implementation.
+- The next code batch must add the bounded bundle-resource handoff, packaging inclusion, and tests for absent, symlinked, non-regular, oversized, invalid-UTF-8, and valid configuration. It must not add fake production values.
+- Local macOS tests, packaged app verification, backend configuration tests, and a real release-owned trust artifact review are required before enabling acquisition.
+- Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-059 — Explicit application-state-root handoff for runtime replay state
 
 **Date:** 2026-10-23  
