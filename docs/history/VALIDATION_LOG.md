@@ -8563,3 +8563,12 @@ python -m compileall -q agent/inference api tests
 - The developer reports `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
 - Attribution: these commands were run locally by the developer and pasted into chat; the assistant did not independently execute them.
 - Scope: focused updater unit tests and compilation/whitespace checks only. POSIX mode checks do not validate Windows ACLs or eliminate ancestor-path replacement/TOCTOU risks. Production trust provisioning, consent UI integration, packaged acquisition/rollback and real inference remain unvalidated. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Runtime catalog-to-installer source trace (NO TESTS RUN)
+
+- Inspected the current source for `backend/api/native_inference.py`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, and the checked-in macOS acquisition config.
+- Finding: catalog verification is a separate endpoint; the Flutter service path has no runtime-consent submission/updater invocation; Hugging Face model-download consent is not runtime-install consent; no runtime install/activation API route was found; acquisition config remains `{}`.
+- Validation command: source inspection via GitHub repository contents only.
+- Result: source boundary recorded; **no tests, local build, packaged app validation, or end-to-end inference were run by the assistant**.
+- Status: runtime acquisition remains blocked; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Audit commit: `354dd120f02b2c71cc1173c6d4888b6d6f5b2fb4`.
