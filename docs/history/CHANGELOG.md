@@ -3429,3 +3429,7 @@ Updated the Native Inference screen so editing the repository ID, immutable revi
 - Developer-reported focused validation passed: 6 runtime catalog API tests and 4 trusted manifest v2 loader tests; Python `compileall` and `git diff --check` completed without reported errors.
 - The catalog regression asserts v2 candidates remain review-only/non-installable while dependency and rollback metadata are preserved. Its loader acceptance is mocked; the separate loader tests cover signature rejection, replay rejection and untrusted artifact hosts.
 - These results do not prove packaged acquisition, production trust configuration, installer/activation/rollback, or real inference. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Reject ambiguous manifest JSON before runtime schema dispatch
+
+Runtime catalog response parsing now rejects duplicate JSON object keys and non-finite numbers before choosing the legacy or v2 trust loader. Added a regression test asserting duplicate `schema_version` keys fail closed without invoking either loader. Validation is pending; runtime installation remains disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
