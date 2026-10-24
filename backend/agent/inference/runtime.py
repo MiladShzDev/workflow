@@ -73,6 +73,11 @@ class RuntimeRegistry:
         except (OSError, RuntimeError, ValueError):
             return None
 
+    @property
+    def executable_path(self) -> Path | None:
+        """Return the already-resolved executable; never discover or install one here."""
+        return self._executable
+
     def resolve_runtime(self, model: ModelInspection, platform: str) -> RuntimeResolution:
         normalized = platform.strip().lower()
         if normalized not in self.SUPPORTED_PLATFORMS:
