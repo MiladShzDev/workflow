@@ -88,19 +88,33 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
             )
         self.assertFalse(self.root.exists())
 
-    def test_consent_rejects_boolean_sequence_identity(self):
+    def test_consent_rejects_malformed_identity_fields(self):
         from agent.inference.runtime_consent import RuntimeCandidateConsentRequest
 
         request = RuntimeCandidateConsentRequest.from_trusted_manifest(
             self.trusted_manifest, self.trusted_manifest.packages.packages[0]
         )
-        decision = RuntimeCandidateConsent(
-            manifest_sequence=True,
-            manifest_sha256=request.manifest_sha256,
-            candidate_fingerprint=request.candidate_fingerprint,
-            approved=True,
+        malformed_decisions = (
+            {"manifest_sequence": True},
+            {"manifest_sequence": 0},
+            {"manifest_sequence": 1.0},
+            {"manifest_sha256": "not-a-digest"},
+            {"manifest_sha256": "A" * 64},
+            {"candidate_fingerprint": "not-a-digest"},
+            {"candidate_fingerprint": "F" * 64},
+            {"approved": 1},
         )
-        self.assertFalse(decision.matches(request))
+        for overrides in malformed_decisions:
+            with self.subTest(overrides=overrides):
+                fields = {
+                    "manifest_sequence": request.manifest_sequence,
+                    "manifest_sha256": request.manifest_sha256,
+                    "candidate_fingerprint": request.candidate_fingerprint,
+                    "approved": True,
+                }
+                fields.update(overrides)
+                decision = RuntimeCandidateConsent(**fields)
+                self.assertFalse(decision.matches(request))
 
     def test_legacy_candidate_without_review_metadata_cannot_be_approved(self):
         package = self.trusted_manifest.packages.packages[0]
