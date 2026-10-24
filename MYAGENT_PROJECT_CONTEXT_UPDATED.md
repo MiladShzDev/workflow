@@ -1,3 +1,9 @@
+## 2026-10-24 — llama.cpp adapter focused tests pass (FULL VALIDATION PENDING)
+
+The developer reports `python -m unittest tests.test_llama_cpp_adapter -v` completed with **7 tests, OK, 1 skipped**. The skipped test is the opt-in real-runtime smoke test requiring explicit local llama.cpp, GGUF and RAM environment variables. This does not establish full Backend-suite or real-model validation. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — llama.cpp output-overflow termination (VALIDATION PENDING)
 
 The developer reported that the bounded-output regression still timed out after the normal-output SIGPIPE issue was fixed. Updated the adapter to monitor the overflow signal while waiting for the child and terminate it promptly once the capture limit is exceeded. Updated the test fixture so the child remains alive after writing too much output, proving overflow detection must preempt the generation timeout. Source commit: `7bc98d1e09872740f7c894ff9591d8197557ba2a`; test commit: `2574644281c1ff6bc6500a7cc7c018340e2aa5d8`. Local focused and full Backend validation remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
