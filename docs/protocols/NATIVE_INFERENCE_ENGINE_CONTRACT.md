@@ -24,7 +24,7 @@ The backend `RuntimeRegistry` can now optionally resolve the updater-managed act
 
 # Native Inference Engine Contract
 
-**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — a pipe-reader SIGPIPE regression was corrected on 2026-10-24 after the developer reported two failing adapter tests; focused retest is pending. The earlier eight-module regression (62 tests) was user-reported; opt-in real-runtime smoke harness remains unrun; adapter not accepted.  
+**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — developer-reported focused adapter validation passed (7 tests, 1 skipped; 6 executed passes), and full Backend validation passed (1,913 tests, 5 skipped; compileall and diff check clean) on 2026-10-24. The opt-in real-runtime smoke harness remains skipped; actual GGUF generation, runtime acquisition/install lifecycle, Provider Router integration, and packaged cross-platform E2E are not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
