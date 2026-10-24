@@ -45,7 +45,55 @@ async def native_inference_status(
         },
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
+        "managed_storage": _managed_storage_status(),
     }
+
+
+def _managed_storage_status() -> dict[str, object]:
+    """Report storage readiness without creating directories or touching the network."""
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+
+    try:
+        return ManagedInferenceStorage.from_environment().status()
+    except ManagedInferenceStorageError as exc:
+        return {
+            "storage_configured": False,
+            "setup_required": True,
+            "reason_code": str(exc).upper(),
+        }
+
+
+@router.get("/storage/status")
+async def managed_inference_storage_status():
+    """Read-only managed storage status; does not create any files."""
+    return _managed_storage_status()
+
+
+@router.post("/storage/setup")
+async def setup_managed_inference_storage():
+    """Explicit user-triggered creation of private runtime/model storage only."""
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        return {
+            "status": "storage_ready",
+            **storage.provision(),
+            "runtime_downloaded": False,
+            "runtime_installed": False,
+            "runtime_activated": False,
+        }
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": str(exc).upper()},
+        ) from exc
 
 
 @router.get("/ollama/models")
