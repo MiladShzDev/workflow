@@ -99,7 +99,6 @@ async def setup_managed_inference_storage():
 @router.get("/models")
 async def list_managed_gguf_models():
     """List regular GGUF files already in the managed model store without loading them."""
-    from pathlib import Path
     from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
 
     try:
