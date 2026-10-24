@@ -43,12 +43,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _ggufPromptController = TextEditingController();
   String? _ggufResponse;
   String? _ggufError;
+  Map<String, dynamic>? _managedStorage;
+  bool _settingUpStorage = false;
+  String? _storageError;
+  String? _storageMessage;
 
   @override
   void initState() {
     super.initState();
     _refresh();
     _refreshLocalModels();
+    _refreshManagedStorage();
   }
 
   Future<void> _refresh() async {
@@ -80,6 +85,98 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _promptController.dispose();
     _ggufPromptController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshManagedStorage() async {
+    try {
+      final result = await NativeInferenceService.getManagedStorageStatus();
+      if (!mounted) return;
+      setState(() {
+        _managedStorage = result;
+        _storageError = null;
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _storageError = exception.toString());
+    }
+  }
+
+  Future<void> _setupManagedStorage() async {
+    if (_settingUpStorage) return;
+    setState(() {
+      _settingUpStorage = true;
+      _storageError = null;
+      _storageMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.setupManagedStorage();
+      if (!mounted) return;
+      setState(() {
+        _managedStorage = result;
+        _storageMessage = 'Private model and runtime storage is ready.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _storageError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _settingUpStorage = false);
+    }
+  }
+
+  Widget _managedStorageSection() {
+    final configured = _managedStorage?['storage_configured'] == true;
+    final runtimeReady = _managedStorage?['runtime_root_ready'] == true;
+    final modelReady = _managedStorage?['model_root_ready'] == true;
+    final setupRequired = _managedStorage?['setup_required'] != false;
+    return _section('App-managed storage', [
+      const Text(
+        'MYAGENT creates private per-user storage only after you request setup. This step creates folders; it does not yet download or install the Runtime.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 10),
+      _statusRow('Application storage root', configured ? 'Available' : 'Unavailable',
+          color: configured ? MyAgentTokens.success : MyAgentTokens.warning),
+      _statusRow('Runtime storage', runtimeReady ? 'Ready' : 'Not initialized',
+          color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
+      _statusRow('Model storage', modelReady ? 'Ready' : 'Not initialized',
+          color: modelReady ? MyAgentTokens.success : MyAgentTokens.warning),
+      if (_managedStorage?['runtime_root'] is String)
+        _statusRow('Runtime location', _managedStorage!['runtime_root'] as String),
+      if (_managedStorage?['model_root'] is String)
+        _statusRow('Model location', _managedStorage!['model_root'] as String),
+      if (_storageError != null) ...[
+        const SizedBox(height: 8),
+        Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+      if (_storageMessage != null) ...[
+        const SizedBox(height: 8),
+        Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+      ],
+      const SizedBox(height: 12),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton.icon(
+          key: const ValueKey<String>('native-inference-setup-managed-storage'),
+          onPressed: _settingUpStorage || !configured || !setupRequired
+              ? null
+              : _setupManagedStorage,
+          icon: _settingUpStorage
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.folder_open),
+          label: Text(_settingUpStorage
+              ? 'Preparing private storage…'
+              : setupRequired ? 'Set up storage' : 'Storage ready'),
+        ),
+      ),
+      if (!configured)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'The platform launcher has not supplied a safe application storage root. Setup is blocked; no fallback path will be guessed.',
+            style: TextStyle(color: MyAgentTokens.warning),
+          ),
+        ),
+    ]);
   }
 
   Future<void> _refreshLocalModels() async {
@@ -727,6 +824,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available accelerator memory',
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
+                    _managedStorageSection(),
                     _localGgufSection(),
                     _localInferenceSection(),
                     _huggingFaceDownloadSection(),
