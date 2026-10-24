@@ -1,3 +1,15 @@
+## 2026-10-24 — Managed storage Flutter validation (USER-REPORTED PASS)
+
+The user ran the following commands from `desktop/` and reported these results:
+
+- `flutter test test/native_inference_service_test.dart`: **14 tests passed**.
+- `flutter analyze`: completed with **103 issues**, mostly informational lint findings and one warning: unused shown member `AgentShell` at `test/screens/agent_shell_navigation_test.dart:8:41`. No analyzer errors were shown in the supplied output.
+- `flutter test`: **All tests passed!**, ending at `+391`.
+
+This is user-provided validation evidence, not independently executed by the assistant. It validates Flutter tests/analyzer only; it does not establish Backend test status, runtime download/install/activation, or real GGUF generation. Windows launcher integration remains unverified. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — App-managed inference storage setup (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Scope:** explicit private runtime/model directory provisioning, read-only storage status API, Desktop setup action, and routing verified Hugging Face model downloads into app-owned model storage.
