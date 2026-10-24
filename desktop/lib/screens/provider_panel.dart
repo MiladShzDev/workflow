@@ -630,6 +630,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         icon: const Icon(Icons.apps_outlined),
                       ),
                       IconButton(
+                        key: const ValueKey<String>('add-local-ai-provider'),
+                        tooltip: 'Add Local AI Provider',
+                        onPressed: addLocalProvider,
+                        icon: const Icon(Icons.memory_outlined),
+                      ),
+                      IconButton(
                         onPressed: addProvider,
                         icon: const Icon(Icons.add),
                       ),
