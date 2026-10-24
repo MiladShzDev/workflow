@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_components.dart';
@@ -37,6 +38,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _promptController = TextEditingController();
   String? _generationResponse;
   String? _generationError;
+  String? _selectedGgufPath;
+  bool _ggufGenerating = false;
+  final TextEditingController _ggufPromptController = TextEditingController();
+  String? _ggufResponse;
+  String? _ggufError;
 
   @override
   void initState() {
@@ -72,6 +78,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _revisionController.dispose();
     _filenameController.dispose();
     _promptController.dispose();
+    _ggufPromptController.dispose();
     super.dispose();
   }
 
@@ -208,6 +215,140 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ]);
   }
 
+  Future<void> _pickGgufModel() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['gguf'],
+        allowMultiple: false,
+        withData: false,
+      );
+      if (!mounted || result == null || result.files.isEmpty) return;
+      final path = result.files.single.path;
+      if (path == null || path.trim().isEmpty) {
+        setState(() => _ggufError = 'The selected file did not expose a local filesystem path.');
+        return;
+      }
+      setState(() {
+        _selectedGgufPath = path;
+        _ggufError = null;
+        _ggufResponse = null;
+      });
+    } catch (exception) {
+      if (mounted) setState(() => _ggufError = exception.toString());
+    }
+  }
+
+  Future<void> _generateGgufPrompt() async {
+    final path = _selectedGgufPath;
+    final prompt = _ggufPromptController.text.trim();
+    if (path == null || prompt.isEmpty || _ggufGenerating) return;
+    setState(() {
+      _ggufGenerating = true;
+      _ggufError = null;
+      _ggufResponse = null;
+    });
+    try {
+      final result = await NativeInferenceService.generateWithLocalGGUF(
+        modelPath: path,
+        prompt: prompt,
+      );
+      if (!mounted) return;
+      setState(() => _ggufResponse = result['response'] as String);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _ggufError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _ggufGenerating = false);
+    }
+  }
+
+  Widget _localGgufSection() {
+    return _section('Load and run a local GGUF model', [
+      const Text(
+        'Choose a .gguf file from this computer. When you run a prompt, the configured llama.cpp CLI loads that file and generates a response. No Release build or runtime download is required; a compatible llama.cpp executable must already be configured for the development backend.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            key: const ValueKey<String>('native-inference-pick-gguf'),
+            onPressed: _ggufGenerating ? null : _pickGgufModel,
+            icon: const Icon(Icons.folder_open_outlined),
+            label: const Text('Choose GGUF file'),
+          ),
+          if (_selectedGgufPath != null)
+            OutlinedButton(
+              onPressed: _ggufGenerating ? null : () => setState(() {
+                _selectedGgufPath = null;
+                _ggufResponse = null;
+                _ggufError = null;
+              }),
+              child: const Text('Clear selection'),
+            ),
+        ],
+      ),
+      if (_selectedGgufPath != null) ...[
+        const SizedBox(height: 8),
+        SelectableText(_selectedGgufPath!, key: const ValueKey<String>('native-inference-selected-gguf-path')),
+      ] else
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('No GGUF file selected.', style: TextStyle(color: MyAgentTokens.textSecondary)),
+        ),
+      const SizedBox(height: 12),
+      TextField(
+        key: const ValueKey<String>('native-inference-gguf-prompt'),
+        controller: _ggufPromptController,
+        minLines: 3,
+        maxLines: 8,
+        maxLength: 100000,
+        enabled: !_ggufGenerating,
+        onChanged: (_) => setState(() {}),
+        decoration: const InputDecoration(
+          labelText: 'Prompt for GGUF model',
+          hintText: 'Ask the selected local model…',
+          alignLabelWithHint: true,
+          border: OutlineInputBorder(),
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton.icon(
+          key: const ValueKey<String>('native-inference-run-gguf-prompt'),
+          onPressed: _selectedGgufPath != null &&
+                  _ggufPromptController.text.trim().isNotEmpty &&
+                  !_ggufGenerating
+              ? _generateGgufPrompt
+              : null,
+          icon: _ggufGenerating
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.play_arrow),
+          label: Text(_ggufGenerating ? 'Loading model and generating…' : 'Load model and run prompt'),
+        ),
+      ),
+      if (_ggufGenerating)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('The model is loaded by the local runtime for this generation request. Large models may take several minutes.', style: TextStyle(color: MyAgentTokens.textSecondary)),
+        ),
+      if (_ggufError != null) ...[
+        const SizedBox(height: 8),
+        Text(_ggufError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+      if (_ggufResponse != null) ...[
+        const SizedBox(height: 12),
+        const Text('GGUF model response', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        SelectableText(_ggufResponse!),
+      ],
+    ]);
+  }
+
   Future<void> _reviewArtifact() async {
     FocusScope.of(context).unfocus();
     setState(() {
@@ -258,7 +399,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() {
         _artifactMessage = 'Download completed and SHA-256 verified. Saved '
             '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
-            'Model loading and generation remain disabled.';
+            'The downloaded file is now selected in the local GGUF runner.';
+        _selectedGgufPath = result['path'] as String;
+        _ggufError = null;
+        _ggufResponse = null;
         _downloadConsent = false;
       });
     } catch (exception) {
@@ -586,6 +730,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available accelerator memory',
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
+                    _localGgufSection(),
                     _localInferenceSection(),
                     _huggingFaceDownloadSection(),
                     _section('Setup status', [
