@@ -58,6 +58,23 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             headers={"Accept": "application/json"},
         )
 
+    async def test_accepts_lfs_sha256_field_for_xet_backed_file(self):
+        _, manager = self._manager({
+            "sha": REVISION,
+            "cardData": {"license": "mit"},
+            "siblings": [{
+                "rfilename": "model.gguf",
+                "lfs": {"sha256": DIGEST, "size": 1024},
+                "xetHash": "c" * 64,
+            }],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            result = await HuggingFaceMetadataReviewService().review(
+                "org/model", REVISION, "model.gguf"
+            )
+        self.assertEqual(result["expected_sha256"], DIGEST)
+        self.assertTrue(result["review_metadata_complete"])
+
     async def test_missing_license_or_lfs_digest_is_not_review_complete(self):
         _, manager = self._manager({
             "sha": REVISION,
