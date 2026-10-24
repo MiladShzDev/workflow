@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition configuration delivery (DESIGN ONLY)
+
+ADR-060 now defines the intended release-owned configuration handoff for runtime catalog checks. Implementation is not present: the macOS launcher still omits `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and no reviewed bundle resource or packaging inclusion rule has been established. Catalog checks must fail closed. No production trust values may be fabricated; acquisition, installation, activation, model loading and generation remain disabled. No local tests or packaged-app validation were run in this documentation step. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-060) and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-23 — Bounded metadata streaming validated (USER-REPORTED)
 
 The developer reports 24/24 focused tests passing and `compileall` completing without errors after pulling `ff49a98ef5ec4f7113f27d68c61d2455a27dd4b7`. The suite includes a declared oversized metadata-response regression. This is focused mocked-service/API validation only; no model download, loading/generation, Desktop integration, or Provider E2E is established. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
