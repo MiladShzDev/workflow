@@ -4,24 +4,35 @@ import FlutterMacOS
 @main
 class AppDelegate: FlutterAppDelegate {
   private let backendChannelName = "com.myagent/backend-supervisor"
+  private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
+  }
 
-    guard let registrar = registrar(forPlugin: "BackendSupervisor") else {
-      return
-    }
+  // Register against the actual Flutter engine created by MainFlutterWindow.
+  // FlutterAppDelegate is not itself a FlutterPluginRegistry.
+  func registerBackendChannel(binaryMessenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: backendChannelName,
-      binaryMessenger: registrar.messenger
+      binaryMessenger: binaryMessenger
     )
+    backendChannel = channel
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "startBackend" else {
         result(FlutterMethodNotImplemented)
         return
       }
-      self?.startBackend(result: result)
+      guard let self else {
+        result(FlutterError(
+          code: "backend_supervisor_unavailable",
+          message: "The backend supervisor is unavailable.",
+          details: nil
+        ))
+        return
+      }
+      self.startBackend(result: result)
     }
   }
 
