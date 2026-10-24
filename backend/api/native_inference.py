@@ -233,7 +233,14 @@ async def download_hugging_face_model_artifact(
         if not root.is_dir() or root != storage.model_root:
             raise ManagedInferenceStorageError("unsafe_model_store_root")
     except (OSError, TypeError, ValueError, ManagedInferenceStorageError) as exc:
-        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+        # Keep configuration failures distinct from an existing but unready store.
+        code = (
+            "MODEL_STORE_NOT_CONFIGURED"
+            if isinstance(exc, ManagedInferenceStorageError)
+            and str(exc) == "application_state_root_unavailable"
+            else "MODEL_STORE_NOT_READY"
+        )
+        raise HTTPException(status_code=503, detail={"code": code}) from exc
     from agent.inference.hugging_face_review import (
         HuggingFaceMetadataReviewService,
         HuggingFaceReviewError,
