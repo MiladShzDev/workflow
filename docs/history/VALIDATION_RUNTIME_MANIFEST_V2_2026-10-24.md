@@ -91,3 +91,12 @@ Developer-reported focused tests passed (20 tests), but the opt-in live smoke te
 Commits: `303f4056b367a9417550c1e7e5ce5bccb446afab` and `d8b7588ce16e4927ab65d7d24d45b4d1c5cb4893`.
 
 **Next validation:** rerun the focused downloader/review/API tests, then rerun the opted-in smoke test and share the hostname-only error. Do not broaden the redirect allowlist until the actual hostname is identified and verified as an official Hugging Face download/CDN domain. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## Verified redirect hostname: Hugging Face CDN — 2026-10-24
+
+The latest developer smoke-test output identified the redirect destination as `us.aws.cdn.hf.co`. The downloader now allows HTTPS redirects to the `cdn.hf.co` subdomain namespace, while retaining HTTPS-only, no-credentials, port 443/default, no-fragment, bounded-redirect, size-limit, immutable revision, and SHA-256 checks. A regression test exercises the exact observed hostname and digest-verified response.
+
+Commits: `fdc616274b435a69d7fef2b88c8a1d0603a841dc` and `881a41c999798b633efd59aba25992046076406a`.
+
+**Validation status:** source committed, but the new test and live smoke test have not yet been run. Re-run focused tests and the opt-in smoke test before considering the network download path validated. Native Inference and Phase 25.7 remain **OPEN / NOT ACCEPTED**.
