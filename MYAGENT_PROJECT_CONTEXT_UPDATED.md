@@ -4278,3 +4278,8 @@ The developer reports 18/18 runtime updater tests passed, including new shared-w
 ## 2026-10-24 — Runtime catalog-to-installer boundary re-confirmed
 
 Source audit recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`: the catalog-check endpoint verifies/reviews a configured signed manifest but is not an install endpoint; the traced Flutter service does not submit runtime-specific consent or invoke the updater; Hugging Face model artifact consent is a separate contract. The packaged runtime acquisition config remains `{}`. No acquisition was enabled and no tests were run by the assistant for this source-only audit. Details and attribution are in `docs/history/VALIDATION_LOG.md`. Runtime acquisition and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime consent malformed-identity regression coverage (VALIDATION PENDING)
+
+Expanded `backend/tests/test_runtime_update.py` to reject malformed consent identity fields (boolean/zero/float sequence, malformed or uppercase digests, and non-boolean approval). Test commit: `699c4a6b57fa189997f6752c598b04380ac6364a`. Validation remains pending: no local checkout was available and no associated GitHub workflow/status checks were found for the current HEAD. See `docs/history/VALIDATION_LOG.md` for exact commands and limits. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
