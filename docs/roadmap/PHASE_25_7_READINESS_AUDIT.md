@@ -55,3 +55,6 @@ Added an API regression test asserting that schema-v2 catalog results preserve r
 ## Current conclusion
 
 The recent Desktop regression suite is green, but it resolves only the test regressions. The release-trust, replay-state, manifest integration, installer lifecycle, packaged E2E and model/provider integration gates remain open. The next engineering work is trust/replay release-contract completion and the reviewed schema-v2 integration—not enabling runtime acquisition prematurely.
+## 2026-10-24 — Focused Runtime v2/catalog validation (USER-REPORTED PASS)
+
+Developer-reported local validation from `backend/` passed: `tests.test_runtime_catalog_check_api` (6 tests), `tests.test_runtime_manifest_v2_loader` (4 tests), `python -m compileall -q api agent/inference tests`, and `git diff --check`. The API regression preserves v2 dependency/resource metadata while forcing review-only/non-installable output; its trusted-loader acceptance is mocked. Loader tests cover signature, replay and host trust rejection. These are focused tests, not evidence of packaged runtime acquisition or install/activation/rollback. Release-owned trust config is still empty, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
