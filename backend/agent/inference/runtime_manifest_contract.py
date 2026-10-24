@@ -23,6 +23,8 @@ MAX_DEPENDENCIES_PER_PACKAGE = 128
 MAX_CAPABILITIES = 64
 MAX_ARTIFACT_BYTES = 8 * 1024**3
 MAX_UNPACKED_BYTES = 16 * 1024**3
+MAX_RAM_REQUIREMENT_BYTES = 16 * 1024**4
+MAX_ROLLBACK_RESERVE_BYTES = 16 * 1024**3
 MAX_ARCHIVE_ENTRIES = 100_000
 MAX_PATH_LENGTH = 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -338,10 +340,10 @@ class RuntimeManifestContract:
                 "minimum_ram_bytes", "download_bytes", "unpacked_bytes", "rollback_reserve_bytes",
             }, {"minimum_ram_bytes", "download_bytes", "unpacked_bytes", "rollback_reserve_bytes"})
             resources = RuntimeResourceRequirements(
-                minimum_ram_bytes=_integer(resources_raw["minimum_ram_bytes"], "minimum_ram_bytes", minimum=1, maximum=2**63-1),
+                minimum_ram_bytes=_integer(resources_raw["minimum_ram_bytes"], "minimum_ram_bytes", minimum=1, maximum=MAX_RAM_REQUIREMENT_BYTES),
                 download_bytes=_integer(resources_raw["download_bytes"], "download_bytes", minimum=1, maximum=max_artifact_bytes),
                 unpacked_bytes=_integer(resources_raw["unpacked_bytes"], "resource_unpacked_bytes", minimum=1, maximum=max_unpacked_bytes),
-                rollback_reserve_bytes=_integer(resources_raw["rollback_reserve_bytes"], "rollback_reserve_bytes", minimum=0, maximum=2**63-1),
+                rollback_reserve_bytes=_integer(resources_raw["rollback_reserve_bytes"], "rollback_reserve_bytes", minimum=0, maximum=MAX_ROLLBACK_RESERVE_BYTES),
             )
             if resources.download_bytes != size_bytes or resources.unpacked_bytes != unpacked_size:
                 raise RuntimeManifestContractError("resource_archive_size_mismatch")
