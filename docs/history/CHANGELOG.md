@@ -1,3 +1,11 @@
+## 2026-10-24 — Bound config reads and cover backend fail-closed behavior
+
+- The macOS bundle reader now caps the read itself at 64 KiB + 1 byte.
+- Added API regression tests for absent and invalid runtime acquisition configuration.
+- Validation remains pending; no tests/build were run. The bundled empty-object configuration keeps catalog acquisition unavailable.
+
+---
+
 ## 2026-10-24 — Add bounded macOS Runtime acquisition-config handoff
 
 - Added strict UTF-8, non-symlink regular-file, 64 KiB-bounded bundle resource reading and conditional child environment handoff.
