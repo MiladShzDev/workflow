@@ -1,3 +1,13 @@
+## 2026-10-24 — User-reported Native Inference Flutter validation
+
+- User-reported command `flutter test test/native_inference_service_test.dart`: PASS, 15 tests.
+- User-reported full `flutter test`: PASS, 396 tests.
+- User-reported `flutter analyze`: NOT CLEAN, 116 issues; output is predominantly info-level lint diagnostics and includes warning `unused_shown_name` at `test/screens/agent_shell_navigation_test.dart:8:41`.
+- User included `git diff --check` in the command sequence and supplied no visible output for it; record as no reported whitespace errors, not an independently executed check.
+- Evidence is the user's local terminal output, not an assistant-run test. These results validate Flutter tests only; they do not validate backend runtime-catalog/manifest-v2 tests, secure Runtime installation, activation/rollback, or native-model end-to-end inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — In-app model download storage prerequisite guard (VALIDATION PENDING)
 
 **Scope:** `desktop/lib/screens/native_inference_screen.dart` now requires `model_root_ready == true` before enabling the model artifact download button and shows explicit setup guidance while storage is not ready. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`.
