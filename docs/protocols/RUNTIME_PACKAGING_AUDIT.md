@@ -217,3 +217,8 @@ The developer reports `tests.test_runtime_update` passed 16/16 tests, including 
 ## 2026-10-24 — Reject shared-writable runtime directories (VALIDATION PENDING)
 
 The updater now creates the managed install root with restrictive mode intent (0700) and rejects POSIX install-root or staging directories that are group/world writable. This reduces risk from other local users modifying staged or activated runtime files. Windows ACLs are explicitly not assessed by POSIX mode-bit checks, and this is not a complete defense against path replacement races or TOCTOU attacks. Added focused tests for group-writable install-root and staging-directory rejection. Source commit: 6c28e0081005090408162be0d8246c32288bca21; test commit: a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c. Validation is pending; runtime acquisition remains disabled and Native Inference acceptance remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime directory permission hardening validation (USER-REPORTED PASS)
+
+The developer reports all 18 `tests.test_runtime_update` tests passed, including rejection of group/world-writable install-root and staging directories; `compileall` and `git diff --check` reported no errors. This is user-reported focused validation, not independently executed by the assistant. POSIX permission checks do not assess Windows ACLs or close all path-replacement/TOCTOU risks. Production trust configuration, UI consent wiring, packaged acquisition/rollback and real inference remain outstanding; runtime acquisition remains disabled.
