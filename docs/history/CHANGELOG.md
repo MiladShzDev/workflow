@@ -1,3 +1,10 @@
+## 2026-10-24 — Runtime catalog installability gate (validation pending)
+
+- Catalog candidates are explicitly marked non-installable while signed schema v1 lacks dependency closure, archive format, executable entrypoint, and resource requirements.
+- Runtime catalog check is review-only; installation remains disabled. API regression tests were updated but not run in this environment.
+
+---
+
 ## 2026-10-24 — Runtime resource preflight added (validation pending)
 
 Added a read-only disk/RAM preflight helper, focused unit tests, and the runtime dependency lifecycle contract. The tests have not been run locally in this change. No acquisition endpoint is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
