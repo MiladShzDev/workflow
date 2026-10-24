@@ -1,3 +1,9 @@
+## 2026-10-24 — In-app model download storage prerequisite guard (VALIDATION PENDING)
+
+The Native Inference screen now disables model artifact downloads until the managed model directory is reported ready, and directs the user to the explicit private-storage setup action. This improves the existing model-download flow only; it does not install the llama.cpp runtime. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`. Local Flutter validation is pending. Runtime acquisition/install/activation and real-model inference remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Local AI provider empty-state guidance (VALIDATION PENDING)
 
 The main chat composer now shows recovery guidance when provider loading completes with no enabled providers. A widget regression was added; local focused/full Flutter tests, analyzer and diff check remain pending. Implementation/test commits: `f69e013b8453b9ba0d1c7db3443a5ab5f0784d0d`, `8457d8201bec19b715986413319c75f56b90d924`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
