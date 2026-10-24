@@ -43,6 +43,8 @@ class RuntimeUpdateCoordinator:
         self.install_root = requested_install_root.resolve()
         if self.install_root.exists() and not self.install_root.is_dir():
             raise ValueError("unsafe_runtime_install_root")
+        if self.install_root.exists() and self._is_group_or_world_writable(self.install_root):
+            raise ValueError("unsafe_runtime_install_root")
         if not runtime_id or len(runtime_id) > 128:
             raise ValueError("invalid_runtime_id")
         relative = PurePosixPath(executable_relative_path)
@@ -112,7 +114,9 @@ class RuntimeUpdateCoordinator:
         if hashlib.sha256(archive_bytes).hexdigest() != package.sha256:
             raise RuntimeUpdateError("runtime_package_digest_mismatch")
 
-        self.install_root.mkdir(parents=True, exist_ok=True)
+        self.install_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self._is_group_or_world_writable(self.install_root):
+            raise RuntimeUpdateError("runtime_install_root_permissions_rejected")
         version_dir = self.install_root / self._version_dir(package)
         if version_dir.is_symlink():
             raise RuntimeUpdateError("existing_runtime_version_symlink_rejected")
@@ -131,6 +135,8 @@ class RuntimeUpdateCoordinator:
         if staging_root.is_symlink():
             raise RuntimeUpdateError("runtime_staging_symlink_rejected")
         staging_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self._is_group_or_world_writable(staging_root):
+            raise RuntimeUpdateError("runtime_staging_permissions_rejected")
         try:
             if not staging_root.resolve(strict=True).is_relative_to(self.install_root):
                 raise RuntimeUpdateError("runtime_staging_path_rejected")
@@ -154,6 +160,18 @@ class RuntimeUpdateCoordinator:
         finally:
             if staging.exists():
                 shutil.rmtree(staging, ignore_errors=True)
+
+    @staticmethod
+    def _is_group_or_world_writable(path: Path) -> bool:
+        """Fail closed for directories writable by other local users on POSIX."""
+        if os.name == "nt":
+            # POSIX mode bits do not faithfully represent Windows ACLs.
+            return False
+        try:
+            mode = path.stat(follow_symlinks=False).st_mode
+        except OSError:
+            return True
+        return not stat.S_ISDIR(mode) or bool(mode & (stat.S_IWGRP | stat.S_IWOTH))
 
     @staticmethod
     def _version_dir(package: RuntimePackage) -> str:
