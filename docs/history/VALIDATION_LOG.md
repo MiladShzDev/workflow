@@ -4108,3 +4108,14 @@ python -m compileall -q agent/inference api tests
 - Added `RunnerTests` for ancestor discovery, incomplete checkout fail-closed behavior, and rejection of a symlinked Python executable.
 - Required local validation on macOS: `cd desktop && flutter test test/backend_supervisor_test.dart && flutter analyze`; then run `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner` from `desktop/` (or the project's canonical Xcode test command) and `flutter run -d macos` to verify backend health and managed-storage status.
 - Result: **NOT RUN by the assistant**. No PASS is claimed. The tests validate locator behavior only; they do not prove a real app launch or managed-storage API success. Windows support and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+
+## 2026-10-24 — Local AI provider UX and routing (SOURCE/TEST ADDED; VALIDATION PENDING)
+
+- Added `desktop/test/screens/agent_home_provider_selector_test.dart` to verify the main chat composer exposes configured active Web and Local providers and reports a selection change.
+- Changed `desktop/lib/main.dart` to load enabled provider definitions, show a compact provider selector, pass the selected Web provider ID into the existing task request contract, and route Local providers to the existing Ollama/GGUF generation clients.
+- Changed `desktop/lib/screens/provider_panel.dart` to add Ollama models or a user-selected GGUF file as `provider_type=local` definitions. Local provider settings show model details instead of the unsupported runtime placeholder.
+- Changed `desktop/lib/screens/native_inference_screen.dart` to remove its separate prompt/generation forms. Runtime/readiness/storage and Hugging Face source review/download remain available.
+- No Flutter tests, analyzer, backend tests, or Desktop E2E were executed by the assistant. Required local validation from `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart`, then `flutter test`, then `flutter analyze`.
+- Known limitation: local prompt/response messages are currently held in the open Flutter transcript and do not yet have verified durable conversation-store persistence. Provider selection/routing and real model generation still require local E2E validation. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
