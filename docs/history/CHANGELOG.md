@@ -1,3 +1,11 @@
+## 2026-10-24 — Clarify Local AI provider labels (LOCAL VALIDATION PENDING)
+
+- On `main`, standardized four user-facing labels in `desktop/lib/screens/native_inference_screen.dart` and `desktop/lib/screens/provider_panel.dart` from `Add Local AI Provider` to `Add Local AI Providers`.
+- Main commits: `ce7ae5eaf226c8ad355863a77d5efce908b432c8` and `02a1708ff3f85b25b508d5fcfe50116fd2296178`.
+- Local Flutter tests and analyzer have not been rerun after this edit. Do not mark this batch validated until the developer reports local results.
+
+---
+
 ## 2026-10-24 — Full Backend validation after llama.cpp output-overflow fix (USER-REPORTED PASS)
 
 - Full Backend suite: 1,913 tests ran in 8.381s; OK (5 skipped; 0 failures/errors), reported by the developer from `backend/`.
