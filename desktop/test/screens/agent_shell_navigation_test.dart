@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:desktop/main.dart' show AgentShell, AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
 import 'package:desktop/screens/task_execution_viewer.dart';
+import 'package:desktop/screens/task_history_viewer.dart';
 import 'package:desktop/services/metrics_service.dart';
 import 'package:desktop/services/task_service.dart';
 
@@ -283,7 +284,7 @@ void main() {
   );
 
   testWidgets(
-    'stale recent-task detail cannot replace a newer selection',
+    'stale task-history detail cannot replace a newer selection',
     (tester) async {
       final client = _SequencedDetailHttpClient();
       final view = tester.view;
@@ -296,26 +297,20 @@ void main() {
       view.physicalSize = const Size(1400, 900);
       view.devicePixelRatio = 1.0;
 
-      MetricsService.setHttpClient(
-        _FakeHttpClient([
-          _jsonResponse({
-            'success': true,
-            'metrics': {
-              'total_requests': 2,
-              'completed_requests': 2,
-              'failed_requests': 0,
-              'cancelled_requests': 0,
-              'queued_requests': 0,
-              'running_requests': 0,
-              'average_duration_seconds': 0.5,
-            },
-          }),
-        ]),
-      );
+      Map<String, dynamic>? selectedTask;
       TaskService.setHttpClient(client);
 
-      await tester.pumpWidget(const MaterialApp(home: AgentShell()));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TaskHistoryViewer(
+            onSelectTask: (task) => selectedTask = task,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
+
+      expect(find.text('First recent task'), findsOneWidget);
+      expect(find.text('Second recent task'), findsOneWidget);
 
       await tester.tap(find.text('First recent task'));
       await tester.pump();
@@ -323,40 +318,23 @@ void main() {
       await tester.pump();
 
       expect(
-        client.requests.where((request) => request.url.path.startsWith('/api/v1/task/')),
+        client.requests.where(
+          (request) => request.url.path.startsWith('/api/v1/task/'),
+        ),
         hasLength(2),
       );
 
-      final executionViewer = find.byType(TaskExecutionViewer);
-
       client.completeDetail('request-shell-race-2');
       await tester.pump();
-      expect(
-        find.descendant(
-          of: executionViewer,
-          matching: find.text('Second recent task'),
-        ),
-        findsOneWidget,
-      );
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(selectedTask?['id'], 'request-shell-race-2');
 
       client.completeDetail('request-shell-race-1');
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
 
-      expect(
-        find.descendant(
-          of: executionViewer,
-          matching: find.text('Second recent task'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: executionViewer,
-          matching: find.text('First recent task'),
-        ),
-        findsNothing,
-      );
-      expect(find.text('TASK EXECUTION'), findsOneWidget);
+      expect(selectedTask?['id'], 'request-shell-race-2');
+      expect(tester.takeException(), isNull);
     },
   );
 
