@@ -418,7 +418,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final reviewComplete = review?['review_metadata_complete'] == true;
     return _section('Download a model artifact', [
       const Text(
-        'Downloads one selected file from a pinned Hugging Face commit. It does not install a runtime, load the model, or enable generation.',
+        'Downloads one selected file from a pinned Hugging Face commit. After digest verification, the downloaded GGUF is selected in the local runner; a configured compatible llama.cpp executable is still required.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
       ),
       const SizedBox(height: 12),
@@ -666,7 +666,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
     final runtimeReady = runtime['supported'] == true;
-    final generationEnabled = status?['generation_enabled'] == true;
     final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
 
     return MyAgentBackdrop(
@@ -716,8 +715,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
                       if (runtime['reason'] is String)
                         _statusRow('Details', runtime['reason'] as String),
-                      _statusRow('Text generation', generationEnabled ? 'Enabled' : 'Disabled',
-                          color: generationEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
+                      _statusRow('GGUF runtime', runtimeReady ? 'CLI found; model compatibility is checked during generation' : 'Not configured',
+                          color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
                       _statusRow('Runtime acquisition', acquisitionEnabled ? 'Enabled' : 'Disabled',
                           color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
                     ]),
