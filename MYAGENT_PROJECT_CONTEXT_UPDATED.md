@@ -1,3 +1,9 @@
+## 2026-10-24 — Managed storage Flutter validation (USER-REPORTED PASS)
+
+User ran from `desktop/`: `flutter test test/native_inference_service_test.dart` passed 14 tests; `flutter analyze` completed with 103 issues (mostly infos, one unused `AgentShell` shown-member warning); full `flutter test` passed at +391. These are user-reported results, not independently executed by the assistant. Backend validation, Windows launcher integration, trusted runtime installer/activation/rollback, and real model generation remain unverified/open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-24 — Managed storage Desktop service tests and launcher audit (VALIDATION PENDING)
 
 Added service-level Flutter regressions for managed storage status/setup and failure-code propagation. The macOS launcher passes `MYAGENT_APP_STATE_ROOT`; a Windows launcher/root handoff is still unverified and must not be replaced with a guessed path. Tests are committed but not run by the assistant. Runtime installer, activation/rollback, trusted acquisition configuration, real model generation and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md` and `docs/history/VALIDATION_LOG.md`.
