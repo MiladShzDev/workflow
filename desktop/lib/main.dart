@@ -210,7 +210,7 @@ class _AgentShellState extends State<AgentShell> {
     final selectedProvider = _selectedChatProvider();
     controller.clear();
     if (selectedProvider != null && selectedProvider['provider_type'] == 'local') {
-      await _sendLocalPrompt(selectedProvider, text);
+      await _sendLocalPrompt(selectedProvider, text, submittedConversationId);
       return;
     }
     final queued = await TaskService.queueTask(text, providerNames: selectedProvider == null ? null : [selectedProvider['id'] as String], conversationId: submittedConversationId);
@@ -283,7 +283,7 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt) async {
+  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId) async {
     final configuration = provider['configuration'];
     if (configuration is! Map) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
@@ -293,12 +293,21 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = true;
       conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
     });
+    if (conversationId != null) {
+      final saved = await TaskService.appendConversationMessage(conversationId, role: 'user', content: prompt);
+      if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
+    }
     try {
       final result = configuration['model_kind'] == 'gguf'
           ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: prompt)
           : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: prompt);
       if (!mounted) return;
-      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': result['response'] as String}]);
+      final responseText = result['response'] as String;
+      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);
+      if (conversationId != null) {
+        final saved = await TaskService.appendConversationMessage(conversationId, role: 'assistant', content: responseText);
+        if (!saved && mounted) debugPrint('LOCAL CHAT: assistant response was not persisted');
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: ' + error.toString()}]);
