@@ -8581,3 +8581,11 @@ python -m compileall -q agent/inference api tests
 - Result: source boundary recorded; **no tests, local build, packaged app validation, or end-to-end inference were run by the assistant**.
 - Status: runtime acquisition remains blocked; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 - Audit commit: `354dd120f02b2c71cc1173c6d4888b6d6f5b2fb4`.
+
+
+## 2026-10-24 — Runtime consent malformed-identity regression coverage (VALIDATION PENDING)
+
+- Expanded the consent identity regression test to cover boolean, zero, and floating-point manifest sequences; malformed and uppercase manifest/package fingerprint digests; and non-boolean approval values.
+- Test commit: `699c4a6b57fa189997f6752c598b04380ac6364a`.
+- Validation: not run by the assistant. No local checkout is available in this execution environment, and GitHub reports no associated workflow runs or status checks for the current main HEAD. Run from `backend/`: `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Scope: regression coverage only; this is not evidence of runtime acquisition, rollback, packaged installation, or real inference. Production trust configuration and consent UI integration remain unresolved; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
