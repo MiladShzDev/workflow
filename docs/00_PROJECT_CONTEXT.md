@@ -1,6 +1,6 @@
-## 2026-10-24 — Local AI provider label consistency (LOCAL VALIDATION PENDING)
+## 2026-10-24 — Local AI provider label consistency (USER-REPORTED TEST PASS; ANALYZER HAS DIAGNOSTICS)
 
-Four user-facing labels in the Desktop Local AI provider flow were standardized to `Add Local AI Providers`. Implementation commits on `main`: `ce7ae5eaf226c8ad355863a77d5efce908b432c8` and `02a1708ff3f85b25b508d5fcfe50116fd2296178`. Local Flutter validation has not yet been rerun, so this is a source-level change awaiting developer-local confirmation. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+Four user-facing labels in the Desktop Local AI provider flow were standardized to `Add Local AI Providers`. Implementation commits on `main`: `ce7ae5eaf226c8ad355863a77d5efce908b432c8` and `02a1708ff3f85b25b508d5fcfe50116fd2296178`. The developer reports the focused provider-selector test passed and full `flutter test` passed all 395 tests. `flutter analyze` reports 116 issues, mostly informational lint diagnostics, including one warning (`unused_shown_name` at `test/screens/agent_shell_navigation_test.dart:8:41`); analyzer is not clean. These are user-reported local results, not commands executed by the assistant. See `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
