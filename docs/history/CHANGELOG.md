@@ -1,3 +1,9 @@
+## 2026-10-24 — Analyzer warning cleanup
+
+Removed the unused `AgentShell` entry from the `show` import in `desktop/test/screens/agent_shell_navigation_test.dart`. Local revalidation is pending; see Validation Log. Code commit: `72215a546378228af840b0faefff5abeaf35e4cf`.
+
+---
+
 ## 2026-10-24 — Native Inference validation results recorded
 
 Recorded user-provided local Flutter results: focused native inference service tests PASS (15 tests), full Flutter suite PASS (396 tests), analyzer NOT CLEAN (116 issues, including one `unused_shown_name` warning), and no visible `git diff --check` output in the supplied transcript. Backend validation and native Runtime installation/model end-to-end validation remain pending. Validation-log commit: `afa832cfac17a4ea2d325266e0b486aa9e50aed3`.
