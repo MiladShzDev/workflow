@@ -1,0 +1,68 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
+
+
+class ManagedInferenceStorageTests(unittest.TestCase):
+    def test_status_is_read_only_and_provision_creates_private_children(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "app-state"
+            root.mkdir(mode=0o700)
+            storage = ManagedInferenceStorage.from_environment(
+                {"MYAGENT_APP_STATE_ROOT": str(root)}
+            )
+
+            before = storage.status()
+            self.assertTrue(before["setup_required"])
+            self.assertFalse(storage.runtime_root.exists())
+            self.assertFalse(storage.model_root.exists())
+
+            after = storage.provision()
+            self.assertFalse(after["setup_required"])
+            self.assertTrue(after["runtime_root_ready"])
+            self.assertTrue(after["model_root_ready"])
+            self.assertTrue(storage.runtime_root.is_dir())
+            self.assertTrue(storage.model_root.is_dir())
+            if os.name != "nt":
+                self.assertEqual(storage.runtime_root.stat().st_mode & 0o777, 0o700)
+                self.assertEqual(storage.model_root.stat().st_mode & 0o777, 0o700)
+
+    def test_missing_application_root_fails_closed(self):
+        with self.assertRaisesRegex(ManagedInferenceStorageError, "application_state_root_unavailable"):
+            ManagedInferenceStorage.from_environment({})
+
+    def test_symlink_application_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            real = base / "real"
+            real.mkdir()
+            link = base / "linked"
+            link.symlink_to(real, target_is_directory=True)
+            with self.assertRaisesRegex(ManagedInferenceStorageError, "unsafe_application_state_root"):
+                ManagedInferenceStorage.from_environment(
+                    {"MYAGENT_APP_STATE_ROOT": str(link)}
+                )
+
+    def test_existing_symlink_child_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "app-state"
+            root.mkdir()
+            elsewhere = Path(temporary) / "elsewhere"
+            elsewhere.mkdir()
+            (root / "runtimes").symlink_to(elsewhere, target_is_directory=True)
+            storage = ManagedInferenceStorage.from_environment(
+                {"MYAGENT_APP_STATE_ROOT": str(root)}
+            )
+            with self.assertRaisesRegex(ManagedInferenceStorageError, "unsafe_managed_storage_directory"):
+                storage.provision()
+
+
+if __name__ == "__main__":
+    unittest.main()
