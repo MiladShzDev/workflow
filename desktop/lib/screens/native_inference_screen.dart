@@ -173,6 +173,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         minLines: 3,
         maxLines: 8,
         maxLength: 100000,
+        onChanged: (_) => setState(() {}),
         enabled: !_generating,
         decoration: const InputDecoration(
           labelText: 'Prompt',
