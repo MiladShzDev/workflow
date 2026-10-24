@@ -1,3 +1,9 @@
+## 2026-10-24 — Batch A: runtime resource preflight (validation pending)
+
+Added a read-only resource preflight helper and focused unit tests. Added the runtime dependency lifecycle contract. No API/UI wiring or acquisition is enabled. Local tests have not been run by the assistant; acceptance awaits developer-run focused tests. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — App-managed Runtime decision
 
 The product owner requires MYAGENT to download and manage the native Runtime and all required dependencies. ADR-061 defines signed target-specific dependency closure, candidate-bound consent, bounded downloads, verification, staged activation/rollback, and a separate model artifact lifecycle. This is documentation only; the checked-in acquisition config remains an intentionally rejected `{}` and runtime/model acquisition is not enabled. Next: contracts and storage preflight, consent-bound orchestration, model download, real GGUF load/generation, Provider Router integration, then macOS/Windows validation. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
