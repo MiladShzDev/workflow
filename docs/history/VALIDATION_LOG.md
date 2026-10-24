@@ -1,3 +1,29 @@
+## 2026-10-24 — Local GGUF inference path (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Scope:** local GGUF file selection, llama.cpp CLI prompt execution, API wiring, and connecting verified Hugging Face download output to the runner.
+
+**Added validation sources:**
+- `backend/tests/test_gguf_inference.py`
+- GGUF endpoint cases in `backend/tests/test_native_inference_api.py`
+
+**Commands required from `backend/`:**
+```bash
+python -m unittest tests.test_gguf_inference tests.test_native_inference_api -v
+python -m compileall -q agent/inference api tests
+```
+
+**Desktop validation required from `desktop/`:**
+```bash
+flutter analyze
+flutter test
+```
+
+Then run a real local smoke test with an existing compatible `llama.cpp` CLI configured through `MYAGENT_LLAMA_CPP_EXECUTABLE` and a small local `.gguf` file. To validate download-to-run, configure `MYAGENT_MODEL_STORE_ROOT` to an existing absolute directory, download a reviewed pinned artifact, and run a prompt using the returned selected path.
+
+**Result:** NOT VALIDATED in this environment; no tests were executed by the assistant. Real model loading/generation is not yet evidenced. The CLI loads per prompt and is not kept resident. Runtime acquisition/install/activation remains disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime regression test fixture fixes (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 **Scope:** commit `b815eb3db86af5851f76339c1665cdae44c1d7ec` (parent `fb347d117b5858cf7a9d0603a67323830fd8c37a`); three test files:
