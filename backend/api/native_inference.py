@@ -85,6 +85,35 @@ async def generate_with_local_ollama(request: dict):
         raise HTTPException(status_code=status_code, detail={"code": code}) from exc
 
 
+@router.post("/gguf/generate")
+async def generate_with_local_gguf(
+    request: dict,
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+):
+    """Load the explicitly selected local GGUF via llama.cpp and return its prompt response."""
+    from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+
+    if not isinstance(request, dict) or set(request) - {"model_path", "prompt", "max_tokens"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
+    if "model_path" not in request or "prompt" not in request:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
+    try:
+        return await GGUFInferenceService(registry).generate(
+            model_path=request["model_path"],
+            prompt=request["prompt"],
+            max_tokens=request.get("max_tokens", 512),
+        )
+    except GGUFInferenceError as exc:
+        code = str(exc).upper()
+        if str(exc) == "inference_timeout":
+            status_code = 504
+        elif str(exc) in {"llama_cpp_runtime_not_configured", "model_file_unavailable"}:
+            status_code = 503
+        else:
+            status_code = 400
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+
+
 @router.get("/hugging-face/review")
 async def review_hugging_face_model(
     repo_id: str = Query(..., min_length=3, max_length=193),
