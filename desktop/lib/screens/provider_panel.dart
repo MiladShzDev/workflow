@@ -285,7 +285,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final id = choice['id'] as String;
     if (_definition(id) != null) { _showError('This local model is already configured. Remove the existing provider or choose a different model.'); return; }
     try {
-      await ProviderDefinitionService.create(id: id, displayName: choice['display_name'] as String, providerType: 'local', configuration: Map<String, dynamic>.from(choice['configuration'] as Map), capabilities: const ['chat', 'text-generation']);
+      final config = Map<String, dynamic>.from(choice['configuration'] as Map);
+      final isGguf = config['model_kind'] == 'gguf';
+      await ProviderDefinitionService.create(
+        id: id,
+        displayName: choice['display_name'] as String,
+        providerType: 'local',
+        endpoint: isGguf ? 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate' : 'http://127.0.0.1:11434/api/generate',
+        configuration: isGguf ? {...config, 'body': {'model_path': config['model_path'], 'max_tokens': 512}} : {...config, 'body': {'model': config['model_id'], 'stream': false}},
+        capabilities: const ['chat', 'text-generation'],
+      );
       await loadProviders();
       final created = _definition(id);
       if (created != null) await selectProvider(created);
