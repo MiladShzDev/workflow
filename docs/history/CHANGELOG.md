@@ -1,3 +1,10 @@
+## 2026-10-24 — Full Backend validation after llama.cpp output-overflow fix (USER-REPORTED PASS)
+
+- Full Backend suite: 1,913 tests ran in 8.381s; OK (5 skipped; 0 failures/errors), reported by the developer from `backend/`.
+- `python -m compileall -q api agent/inference tests`: completed without errors shown.
+- `git diff --check`: completed without errors shown.
+- Evidence is user-reported local execution, not assistant-executed. The five skipped tests are not counted as passes. Real GGUF generation remains unverified; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-24 — llama.cpp output overflow supervision
 
 - The adapter now monitors bounded-output capture while the child process is running and terminates the child promptly when stdout/stderr exceeds the capture limit.
