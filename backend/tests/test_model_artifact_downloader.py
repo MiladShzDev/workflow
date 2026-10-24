@@ -99,6 +99,30 @@ class HuggingFaceModelArtifactDownloaderTests(unittest.IsolatedAsyncioTestCase):
                     )
             self.assertFalse((Path(temp) / "model.gguf").exists())
 
+    async def test_concurrent_destination_creation_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            destination = root / "model.gguf"
+            _, manager = self._client_manager([_response(200, body=BODY)])
+            real_link = __import__("os").link
+
+            def create_destination_then_link(source, target):
+                destination.write_bytes(b"created by concurrent process")
+                return real_link(source, target)
+
+            with (
+                patch("agent.inference.model_artifact_downloader.httpx.AsyncClient", return_value=manager),
+                patch("agent.inference.model_artifact_downloader.os.link", side_effect=create_destination_then_link),
+            ):
+                with self.assertRaisesRegex(ModelArtifactDownloadError, "destination_changed"):
+                    await HuggingFaceModelArtifactDownloader().download(
+                        repo_id="org/model", revision=REVISION, filename="model.gguf",
+                        expected_sha256=DIGEST, model_store_root=root, consent_granted=True,
+                    )
+
+            self.assertEqual(destination.read_bytes(), b"created by concurrent process")
+            self.assertEqual(list(root.glob(".myagent-model-*.partial")), [])
+
     async def test_rejects_existing_destination_and_path_injection(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
