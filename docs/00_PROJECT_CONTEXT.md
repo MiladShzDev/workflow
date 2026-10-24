@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime regression test fixtures locally validated
+
+The developer reports the complete backend suite passed (**1873 tests; 5 skipped**) after the runtime regression test fixture fixes in commit `b815eb3db86af5851f76339c1665cdae44c1d7ec`. `compileall` and `git diff --check` showed no errors. The tests were run on a local working tree with other unrelated/generated changes present; this is not a pristine-checkout validation. See `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition and activation remain disabled.
+
+---
+
 ## 2026-10-24 — Additive Runtime Manifest Contract v2 parser (validation pending)
 
 An isolated schema-v2 parser and focused tests now describe dependency closure, archive bounds, typed relative entrypoint, resource requirements, strict SemVer and compatibility checks. This is a proposed contract slice only: the signed verifier/loader/catalog still use schema v1, tests have not been run locally, and catalog candidates remain non-installable. Trust configuration remains {} and acquisition stays fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
