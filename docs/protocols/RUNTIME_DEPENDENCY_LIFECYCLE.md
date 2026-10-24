@@ -1,0 +1,48 @@
+# Runtime and Model Dependency Lifecycle Contract
+
+**Status:** Batch A contract draft; implementation and local validation open  
+**Related:** ADR-061, ADR-060, `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`
+
+## Runtime dependency closure
+
+A signed runtime candidate must identify immutable version/candidate identity, OS, architecture, backend, ABI, package URL, exact size and SHA-256, archive format, executable entrypoint, minimum app version, license, source URL, immutable source revision and provenance. Every required shared library, helper and resource must be included in the verified package or separately pinned with equivalent metadata and an explicit dependency edge. Missing or ambiguous dependencies make a candidate non-installable. CPU remains the baseline; accelerators are separate candidates.
+
+The current manifest schema has identity and review metadata but does not yet encode a complete dependency graph, archive format, executable entrypoint or minimum resource requirements. These schema gaps must be closed before production installation.
+
+## Managed storage and lifecycle
+
+- Runtime/model files stay under platform-specific application-owned data roots; never write to system directories or mutate global PATH.
+- Root selection is absolute, existing, non-symlink and validated before use. Provisioning a missing root is a separate explicit operation with restrictive permissions.
+- Runtime versions are immutable staged directories; activation is atomic. Keep the last known-good version for rollback.
+- Models use separate managed storage and trust lifecycle. A model artifact is data, never executable runtime code.
+- Startup may report status but must not provision trust/replay state or implicitly download, install or activate anything.
+
+## Resource preflight
+
+Before consent/download, calculate disk requirements from the exact reviewed dependency closure: download bytes + maximum unpacked bytes + safety reserve. Compare available RAM against a reviewed model/runtime minimum. Unknown requirements must not be treated as readiness. Preflight is read-only, creates no directories and performs no network requests; any failure blocks the operation with deterministic reason codes.
+
+`RuntimeResourcePreflight` checks an existing managed root and caller-supplied disk/RAM requirements. It is not wired to an endpoint/UI and does not infer model requirements.
+
+## Explicit operation lifecycle
+
+1. Fetch and verify a signed catalog.
+2. Show the exact runtime candidate, full dependency closure, target, license/provenance, download/unpacked size and model requirements.
+3. Obtain explicit consent bound to the candidate fingerprint and dependency closure.
+4. Refresh and verify the manifest after consent; reject any candidate/closure change.
+5. Repeat resource preflight immediately before transfer.
+6. Perform bounded HTTPS transfer with timeout/cancellation and redirect rejection; verify size and digest.
+7. Extract into private staging with traversal, symlink, special-file, entry-count and unpacked-size limits.
+8. Verify all dependencies, run bounded health checks, and atomically activate.
+9. Retain known-good versions and report activation/rollback outcomes.
+10. Handle models separately: explicit consent, immutable source revision, bounded download, digest verification and validation before load.
+
+## Failure codes
+
+At minimum: `unsafe_managed_root`, `managed_root_or_disk_usage_unavailable`, `insufficient_disk_space`, `insufficient_memory`, `runtime_candidate_changed_after_consent`, `runtime_dependency_missing`, `runtime_health_check_failed`, `runtime_activation_failed`, `rollback_failed`, `model_revision_unpinned`, `model_digest_mismatch`, `model_load_failed`.
+
+## Batch A exit criteria
+
+- Dependency closure, managed storage, model separation, preflight, consent and failure states are documented.
+- Preflight unit tests cover success, insufficient disk/RAM, unsafe roots and invalid requirements.
+- No endpoint or UI invokes preflight yet; no download or installation is enabled.
+- Record validation in `docs/history/VALIDATION_LOG.md` only after actual local execution.
