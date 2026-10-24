@@ -4268,3 +4268,7 @@ Runtime updater source now rejects POSIX install-root and staging directories wr
 ## 2026-10-24 — Runtime directory permission hardening validation (USER-REPORTED PASS)
 
 The developer reports 18/18 runtime updater tests passed, including new shared-writable install-root and staging-directory regressions; backend inference compilation and `git diff --check` also completed without reported errors. Attribution is user-reported, not assistant-executed. This does not validate Windows ACLs, eliminate all path TOCTOU risks, enable runtime acquisition, or establish real inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-24 — Runtime catalog-to-installer boundary re-confirmed
+
+Source audit recorded in `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`: the catalog-check endpoint verifies/reviews a configured signed manifest but is not an install endpoint; the traced Flutter service does not submit runtime-specific consent or invoke the updater; Hugging Face model artifact consent is a separate contract. The packaged runtime acquisition config remains `{}`. No acquisition was enabled and no tests were run by the assistant for this source-only audit. Details and attribution are in `docs/history/VALIDATION_LOG.md`. Runtime acquisition and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
