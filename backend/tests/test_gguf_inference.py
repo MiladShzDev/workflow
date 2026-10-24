@@ -1,8 +1,7 @@
-import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
 from agent.inference.runtime import RuntimeRegistry
@@ -60,7 +59,7 @@ class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_times_out_and_kills_process(self):
         process = AsyncMock()
         process.communicate.side_effect = [__import__("asyncio").TimeoutError(), (b"", b"")]
-        process.kill = unittest.mock.Mock()
+        process.kill = Mock()
         with patch("agent.inference.gguf_inference.asyncio.create_subprocess_exec", new=AsyncMock(return_value=process)):
             with self.assertRaisesRegex(GGUFInferenceError, "inference_timeout"):
                 await GGUFInferenceService(self.registry, timeout_seconds=1).generate(
