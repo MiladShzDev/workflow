@@ -130,10 +130,24 @@ class RuntimeCandidateConsent:
         )
 
     def matches(self, request: RuntimeCandidateConsentRequest) -> bool:
+        # bool is an int subclass in Python, so equality alone would let True
+        # match manifest sequence 1. Validate the serialized decision's identity
+        # fields before comparing it to the reviewed candidate.
+        if not isinstance(request, RuntimeCandidateConsentRequest):
+            return False
+        if (
+            isinstance(self.manifest_sequence, bool)
+            or not isinstance(self.manifest_sequence, int)
+            or self.manifest_sequence < 1
+            or not isinstance(self.manifest_sha256, str)
+            or not _DIGEST.fullmatch(self.manifest_sha256)
+            or not isinstance(self.candidate_fingerprint, str)
+            or not _DIGEST.fullmatch(self.candidate_fingerprint)
+            or type(self.approved) is not bool
+        ):
+            return False
         return (
-            isinstance(request, RuntimeCandidateConsentRequest)
-            and self.manifest_sequence == request.manifest_sequence
+            self.manifest_sequence == request.manifest_sequence
             and self.manifest_sha256 == request.manifest_sha256
             and self.candidate_fingerprint == request.candidate_fingerprint
-            and type(self.approved) is bool
         )
