@@ -7,9 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:desktop/main.dart' show AgentShell, AgentSidebar;
 import 'package:desktop/screens/agent_shell_navigation.dart';
-import 'package:desktop/screens/task_execution_viewer.dart';
 import 'package:desktop/screens/task_history_viewer.dart';
-import 'package:desktop/services/metrics_service.dart';
 import 'package:desktop/services/task_service.dart';
 
 class _FakeHttpClient extends http.BaseClient {
@@ -129,10 +127,7 @@ http.Response _jsonResponse(
 }
 
 void main() {
-  tearDown(() {
-    MetricsService.resetHttpClient();
-    TaskService.resetHttpClient();
-  });
+  tearDown(TaskService.resetHttpClient);
 
   testWidgets('desktop shell exposes task history entry point', (tester) async {
     await tester.pumpWidget(
