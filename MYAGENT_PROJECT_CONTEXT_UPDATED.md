@@ -1,3 +1,7 @@
+## 2026-10-24 — llama.cpp bounded output capture regression fix (VALIDATION PENDING)
+
+User-reported Backend suite result: 1,913 tests, 5 skipped, 1 failure in `test_rejects_output_larger_than_capture_limit`; the test timed out before observing the expected capture-limit error. Updated adapter pipe draining to use `os.read()` and made the fixture deterministic without `/usr/bin/head`. Commits: `49de9476cd29b0f17b4806f7086a05c4e0c160dd` and `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236`. Assistant has not run tests; focused/full Backend validation is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-24 — Hugging Face download API storage fixture correction (VALIDATION PENDING)
 
 The user-reported full Backend run had 5 failures among 1,912 tests (5 skipped), all in `tests.test_native_inference_download_api`. Tests still configured the retired `MYAGENT_MODEL_STORE_ROOT` instead of the app-managed `MYAGENT_APP_STATE_ROOT` and omitted the managed `models/` directory, causing the request to fail with 503 before mocked review/download behavior. Updated the fixtures and distinguished a missing app-state root (`MODEL_STORE_NOT_CONFIGURED`) from a configured but unready model store (`MODEL_STORE_NOT_READY`). Added a regression for the latter. The assistant did not run the tests; focused and full Backend validation remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
