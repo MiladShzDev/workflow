@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime consent identity hardening (VALIDATION PENDING)
+
+Runtime consent matching now rejects malformed identity fields, including boolean manifest sequence values and malformed SHA-256 strings. A regression test was added for the boolean-sequence edge case. Code: `d40132f866d2455927b9dd7f638da54f5c78fda7`; test: `905ba654fe101249f8f3e673f6e4b574b7423409`. Validation has not been run by the assistant. Runtime acquisition remains disconnected; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime Manifest v2 catalog regression added
 
 Added an API regression test that checks v2 candidate dependency and rollback-resource metadata are preserved while installation/download remain disabled. The accepted v2 loader is mocked; cryptographic trust and install lifecycle are not covered. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
