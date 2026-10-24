@@ -86,7 +86,7 @@ class RuntimeManifestSignatureVerifierTests(unittest.TestCase):
 
     def test_rejects_unsupported_schema_and_invalid_manifest_fields(self):
         for payload in (
-            self._payload(schema_version=2),
+            self._payload(schema_version=3),
             self._payload(schema_version=1.0),
             self._payload(manifest_sequence=True),
             self._payload(packages=[]),
