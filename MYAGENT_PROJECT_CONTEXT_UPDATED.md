@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime Manifest v2 source audit correction (VALIDATION PENDING)
+
+The readiness audit now accurately records that `backend/api/native_inference.py` has schema-v2 routing through `TrustedRuntimeManifestV2Loader` and returns v2 candidate dependency/resource metadata, but sets `installable=false` because the v2 installer lifecycle is not wired. This was a source/documentation audit, not local test evidence. Audit commit: `d9c712c4302094e90fa97e6c11220b97c81ca870`; changelog commit is recorded in `docs/history/CHANGELOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — In-app model download storage prerequisite guard (VALIDATION PENDING)
 
 The Native Inference screen now disables Hugging Face artifact downloads until the app-managed model directory is confirmed ready, and shows the explicit storage-setup prerequisite. This is a UI guard for the existing model download path only; it does not download/install runtime dependencies. Source commit: `d29f0f3e12a8f23610eac093da3f5357a48d0460`; changelog commit: `c9974862e968aca5db6e8bcb26a553447741647b`; validation log commit: `d474fdbb0c32d342f70f86402a13e827d1bd39c0`; project context commit: `55bcff8320baf03227f146472c85d1e38a1b9bc9`. Local focused/full Flutter tests, analyzer and diff check are pending. Runtime acquisition/install/activation, trusted release configuration, replay-state provisioning workflow, and real-model end-to-end inference remain OPEN / NOT ACCEPTED.
