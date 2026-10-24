@@ -1,3 +1,13 @@
+## 2026-10-24 — Runtime version tree integrity regression (VALIDATION PENDING)
+
+- Updated `RuntimeUpdateCoordinator._regular_file_digests` to include directories in the tree snapshot, not only regular-file digests. This makes extra empty directories detectable when comparing an existing installation with a verified archive.
+- Added `test_extra_empty_directory_in_existing_version_is_rejected` in `tests/test_runtime_update.py`.
+- Source commit: `4144225307f9e4d08d30924ecd53e7f771081eec`; test commit: `bc4ac55c77628166943f507781603dda3ddf4441`.
+- Required local validation from `backend/`: `python -m unittest tests.test_runtime_update -v`, then the combined runtime suite and `python -m compileall -q api agent/inference tests`.
+- Result: **NOT RUN by the assistant**. No PASS is claimed. This is a bounded integrity-hardening change only; runtime acquisition remains unwired, release-owned trust configuration remains unavailable, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Analyzer warning remediation (local revalidation pending)
 
 Removed the unused `AgentShell` name from the `show` import in `desktop/test/screens/agent_shell_navigation_test.dart`, targeting the warning reported by the user's `flutter analyze` output at line 8. This source edit has not been locally rerun in this environment; rerun `flutter analyze` and the focused navigation test before marking the warning resolved. Code commit: `72215a546378228af840b0faefff5abeaf35e4cf`. Existing 396-test PASS evidence predates this edit.
