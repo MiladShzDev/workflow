@@ -139,6 +139,28 @@ class NativeInferenceService {
     }
   }
 
+  static Future<List<Map<String, dynamic>>> listManagedGgufModels({http.Client? client}) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models')).timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Managed model response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Managed model discovery failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      final rawModels = decoded['models'];
+      if (rawModels is! List) throw const FormatException('Managed model response omitted models.');
+      return rawModels.map((raw) {
+        if (raw is! Map) throw const FormatException('Managed model entry is malformed.');
+        final model = Map<String, dynamic>.from(raw);
+        if (model['model_id'] is! String || (model['model_id'] as String).trim().isEmpty || model['path'] is! String || (model['path'] as String).trim().isEmpty) throw const FormatException('Managed model identity is missing.');
+        return model;
+      }).toList(growable: false);
+    } finally { if (ownsClient) requestClient.close(); }
+  }
   static Future<Map<String, dynamic>> generateWithLocalOllama({
     required String model,
     required String prompt,
