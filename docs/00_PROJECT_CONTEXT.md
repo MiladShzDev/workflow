@@ -1,3 +1,9 @@
+## 2026-10-24 — Runtime acquisition handoff follow-up (VALIDATION PENDING)
+
+The macOS bundle reader now bounds the actual read to 64 KiB + 1 byte, and backend API regression tests cover missing and invalid acquisition configuration. Test sources are committed but unexecuted. The bundled configuration remains an intentionally rejected empty object; no production trust values are fabricated. macOS test/build, backend tests, packaged app inspection, and release trust/replay-state review remain open. Runtime acquisition and generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — macOS Runtime acquisition-config handoff (VALIDATION PENDING)
 
 The macOS launcher now reads a bounded strict-UTF-8 configuration resource from the app bundle and passes it explicitly to the backend only when basic file/JSON checks pass. Xcode includes the resource and reader; the checked-in empty-object placeholder is rejected, so no production trust values are supplied. Seven XCTest cases are added but unrun. macOS tests/build, packaged bundle verification, backend configuration tests, release trust artifact review and replay-state provisioning review remain open. Runtime acquisition and model generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-060 and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
