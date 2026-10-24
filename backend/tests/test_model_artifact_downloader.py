@@ -1,4 +1,5 @@
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -104,7 +105,7 @@ class HuggingFaceModelArtifactDownloaderTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temp)
             destination = root / "model.gguf"
             _, manager = self._client_manager([_response(200, body=BODY)])
-            real_link = __import__("os").link
+            real_link = os.link
 
             def create_destination_then_link(source, target):
                 destination.write_bytes(b"created by concurrent process")
