@@ -10,6 +10,8 @@ ADR-060 records the release-owned configuration boundary for Runtime catalog che
 
 This is design-only. The current macOS launcher has not implemented the handoff and no reviewed resource/packaging inclusion rule is present. Keep catalog checks fail-closed; no download, installation, activation, model loading or generation. No local tests or packaged build were run. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
+
+The implementation status above supersedes this older design-only note. The bounded bundle handoff and XCTest source have since been added; validation, reviewed release trust configuration, and replay-state provisioning remain open.
 ---
 
 ## 2026-10-23 — Current source status correction: macOS Backend Supervisor exists
