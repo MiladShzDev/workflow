@@ -8555,3 +8555,11 @@ python -m compileall -q agent/inference api tests
 - Source commit: `6c28e0081005090408162be0d8246c32288bca21`; test commit: `a252ead29ffc2dd6da1016b915a6a65f7d3c3e0c`.
 - Validation: not run by the assistant. From `backend/`, run `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
 - Scope limitation: this is a POSIX permission-mode check, not Windows ACL validation and not a complete defense against ancestor-path replacement or filesystem TOCTOU races. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime directory permission hardening validation (USER-REPORTED PASS)
+
+- The developer reports `python -m unittest tests.test_runtime_update -v` passed all 18 tests (`Ran 18 tests in 0.014s; OK`), including both new regressions for group/world-writable install-root and staging directories.
+- The developer reports `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- Attribution: these commands were run locally by the developer and pasted into chat; the assistant did not independently execute them.
+- Scope: focused updater unit tests and compilation/whitespace checks only. POSIX mode checks do not validate Windows ACLs or eliminate ancestor-path replacement/TOCTOU risks. Production trust provisioning, consent UI integration, packaged acquisition/rollback and real inference remain unvalidated. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
