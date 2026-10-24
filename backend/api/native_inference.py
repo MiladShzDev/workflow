@@ -124,6 +124,88 @@ async def check_runtime_catalog():
         )
         replay = replay_owner.open_existing()
         fetched = config.fetch_manifest()
+        signed_document = json.loads(fetched.payload.decode("utf-8", errors="strict"))
+        if isinstance(signed_document, dict) and signed_document.get("schema_version") == 2:
+            from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
+
+            accepted_v2 = TrustedRuntimeManifestV2Loader(
+                trust_store=config.trust_store,
+                replay_store=replay,
+                allowed_hosts=config.allowed_hosts,
+            ).load_and_verify(fetched.payload, fetched.envelope)
+            try:
+                target_v2 = PlatformCapabilityDetector.detect(
+                    system=platform.system(), machine=platform.machine()
+                )
+            except ValueError:
+                target_v2 = None
+            candidates_v2 = []
+            for package in accepted_v2.contract.packages:
+                if target_v2 is None or package.target != (
+                    target_v2.os_name, target_v2.architecture, target_v2.backend, target_v2.abi
+                ):
+                    continue
+                identity_v2 = {
+                    "manifest_sequence": accepted_v2.verified.manifest_sequence,
+                    "manifest_sha256": accepted_v2.verified.payload_sha256,
+                    "runtime_id": package.runtime_id,
+                    "version": package.version,
+                    "release_id": package.release_id,
+                    "os": package.os_name,
+                    "architecture": package.architecture,
+                    "backend": package.backend,
+                    "abi": package.abi,
+                    "minimum_app_version": package.minimum_app_version,
+                    "url": package.artifact_url,
+                    "size_bytes": package.archive.size_bytes,
+                    "sha256": package.archive.sha256,
+                    "archive": {
+                        "format": package.archive.format,
+                        "unpacked_size_bytes": package.archive.unpacked_size_bytes,
+                        "max_entries": package.archive.max_entries,
+                        "allow_symlinks": package.archive.allow_symlinks,
+                    },
+                    "entrypoint": {
+                        "path": package.entrypoint.path,
+                        "kind": package.entrypoint.kind,
+                    },
+                    "resources": {
+                        "minimum_ram_bytes": package.resources.minimum_ram_bytes,
+                        "download_bytes": package.resources.download_bytes,
+                        "unpacked_bytes": package.resources.unpacked_bytes,
+                        "rollback_reserve_bytes": package.resources.rollback_reserve_bytes,
+                    },
+                    "dependencies": [
+                        {"runtime_id": dep.runtime_id, "version": dep.version, "required": dep.required}
+                        for dep in package.dependencies
+                    ],
+                    "required_capabilities": list(package.required_capabilities),
+                }
+                canonical_v2 = json.dumps(
+                    identity_v2, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode("utf-8")
+                candidates_v2.append({
+                    **identity_v2,
+                    "candidate_fingerprint": hashlib.sha256(canonical_v2).hexdigest(),
+                    "installable": False,
+                    "installability_reason_codes": ["runtime_v2_installer_not_wired"],
+                })
+            return {
+                "status": "verified",
+                "manifest_schema_version": 2,
+                "manifest_sequence": accepted_v2.verified.manifest_sequence,
+                "manifest_sha256": accepted_v2.verified.payload_sha256,
+                "target": None if target_v2 is None else {
+                    "os": target_v2.os_name, "architecture": target_v2.architecture,
+                    "backend": target_v2.backend, "abi": target_v2.abi,
+                },
+                "candidates": candidates_v2,
+                "download_started": False,
+                "installation_started": False,
+                "installation_enabled": False,
+                "consent_required": False,
+                "catalog_review_only": True,
+            }
         accepted = TrustedRuntimePackageManifestLoader(
             trust_store=config.trust_store,
             replay_store=replay,
