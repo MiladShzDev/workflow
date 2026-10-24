@@ -200,6 +200,18 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertTrue((self.root / "active-runtime.txt").is_file())
 
+    def test_extra_empty_directory_in_existing_version_is_rejected(self):
+        executable = self._update()
+        version_dir = executable.parents[1]
+        active_pointer = self.root / "active-runtime.txt"
+        active_pointer.unlink()
+        (version_dir / "unexpected-empty-directory").mkdir()
+
+        with self.assertRaisesRegex(RuntimeUpdateError, "existing_runtime_content_mismatch"):
+            self._update()
+
+        self.assertFalse(active_pointer.exists())
+
     def test_missing_executable_is_rejected(self):
         payload = self._zip({"README.txt": b"not a runtime"})
         # Rebuild trusted metadata to bind this package to the test archive digest.
