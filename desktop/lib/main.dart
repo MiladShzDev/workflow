@@ -551,6 +551,21 @@ class AgentHome extends StatelessWidget {
                                 IconButton(key: const ValueKey<String>('chat-provider-refresh'), tooltip: 'Refresh active providers', onPressed: providersLoading ? null : onRefreshProviders, visualDensity: VisualDensity.compact, icon: const Icon(Icons.refresh, size: 16)),
                               ]),
                             ),
+                            if (!providersLoading && providers.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'No active providers. Add or enable one in Settings → Providers.',
+                                    key: ValueKey<String>('chat-provider-empty-guidance'),
+                                    style: TextStyle(
+                                      color: MyAgentTokens.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
