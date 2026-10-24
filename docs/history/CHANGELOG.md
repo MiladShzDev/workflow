@@ -3288,3 +3288,11 @@ Added an opt-in backend test that runs one bounded generation against an explici
 
 - Developer-reported focused storage and native-inference API validation passed: 17 tests, `OK`; `python -m compileall -q agent/inference api tests` also completed without reported errors.
 - This is not full-suite or real runtime E2E evidence. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — macOS Debug backend state-root handoff (VALIDATION PENDING)
+
+- In Debug builds, `AppDelegate` now searches ancestors of the app bundle and current working directory for a source checkout containing `backend/main.py` and an executable, regular, non-symlink `backend/.venv/bin/python`.
+- When found, it starts `uvicorn main:app` without a shell and explicitly passes `MYAGENT_APP_STATE_ROOT`, `MYAGENT_MANAGED_RUNTIME_ROOT`, and `MYAGENT_MODEL_STORE_ROOT`. It does not install dependencies or download runtime assets.
+- Added XCTest coverage for checkout discovery, incomplete checkouts, and a symlinked Python executable.
+- Local macOS/XCTest and Flutter validation have not been run by the assistant. Existing backend processes that are already healthy are still reused by the Flutter supervisor; Windows launcher integration remains open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
