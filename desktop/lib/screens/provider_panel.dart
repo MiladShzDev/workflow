@@ -257,7 +257,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final choice = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Add Local AI Provider'),
+        title: const Text('Add Local AI Providers'),
         content: SizedBox(width: 440, height: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Align(alignment: Alignment.centerLeft, child: Text('Installed Ollama models')),
           if (models.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('No Ollama models detected. You can still choose a GGUF file.')),
@@ -653,7 +653,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                       ),
                       IconButton(
                         key: const ValueKey<String>('add-local-ai-provider'),
-                        tooltip: 'Add Local AI Provider',
+                        tooltip: 'Add Local AI Providers',
                         onPressed: addLocalProvider,
                         icon: const Icon(Icons.memory_outlined),
                       ),
