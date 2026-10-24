@@ -107,5 +107,39 @@ class NativeInferenceStatusTests(unittest.TestCase):
         review.assert_not_awaited()
 
 
+class RuntimeCatalogConfigurationTests(unittest.TestCase):
+    def test_catalog_check_fails_closed_when_config_is_missing(self):
+        import os
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.dict(os.environ, {}, clear=True):
+            response = TestClient(app).post("/api/v1/native-inference/runtime-catalog/check")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
+
+    def test_catalog_check_fails_closed_when_config_is_invalid(self):
+        import os
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.dict(
+            os.environ,
+            {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}",
+                "MYAGENT_APP_STATE_ROOT": "/tmp",
+            },
+            clear=True,
+        ):
+            response = TestClient(app).post("/api/v1/native-inference/runtime-catalog/check")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_CATALOG_CONFIGURATION_INVALID",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
