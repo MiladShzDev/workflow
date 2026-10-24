@@ -1,3 +1,9 @@
+## 2026-10-24 — macOS Runtime acquisition-config handoff (VALIDATION PENDING)
+
+The macOS launcher now reads a bounded strict-UTF-8 configuration resource from the app bundle and passes it explicitly to the backend only when basic file/JSON checks pass. Xcode includes the resource and reader; the checked-in empty-object placeholder is rejected, so no production trust values are supplied. Seven XCTest cases are added but unrun. macOS tests/build, packaged bundle verification, backend configuration tests, release trust artifact review and replay-state provisioning review remain open. Runtime acquisition and model generation remain disabled; Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See ADR-060 and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+---
+
 ## 2026-10-24 — Runtime acquisition configuration delivery (DESIGN ONLY)
 
 ADR-060 now defines the intended release-owned configuration handoff for runtime catalog checks. Implementation is not present: the macOS launcher still omits `MYAGENT_RUNTIME_ACQUISITION_CONFIG`, and no reviewed bundle resource or packaging inclusion rule has been established. Catalog checks must fail closed. No production trust values may be fabricated; acquisition, installation, activation, model loading and generation remain disabled. No local tests or packaged-app validation were run in this documentation step. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-060) and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
