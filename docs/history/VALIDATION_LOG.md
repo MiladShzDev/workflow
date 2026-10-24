@@ -8539,3 +8539,10 @@ python -m compileall -q agent/inference api tests
 - Source commit: 5821c3045d1778b7ddd2ea003588921ab08b0610; test commit: e9e6b65720c7f58266e0cc5a116b7ad5e5aff0b3.
 - Validation: not run by the assistant. From backend/, run python -m unittest tests.test_runtime_update -v, python -m compileall -q api agent/inference tests, and git diff --check.
 - Limitation: this guards the configured leaf path at coordinator construction; it is not a complete defense against all ancestor-path races or filesystem TOCTOU attacks. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-24 — Runtime install-root symlink guard validation (USER-REPORTED PASS)
+
+- The developer reports `python -m unittest tests.test_runtime_update -v` passed all 16 tests (`Ran 16 tests in 0.013s; OK`), including `test_symlinked_install_root_is_rejected_at_construction`.
+- The developer reports `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- Attribution: results were run locally by the developer and relayed in chat; the assistant did not independently execute them.
+- Scope: unit tests validate the updater primitive, not production trust provisioning, ancestor-path race/TOCTOU resistance, packaged macOS acquisition, UI consent integration, or actual inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
