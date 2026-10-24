@@ -74,11 +74,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       expect(find.text('Initial history'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Refresh history'));
+      await tester.tap(find.text('completed').first);
       await tester.pump();
       expect(client.historyRequests, hasLength(2));
 
-      await tester.tap(find.byTooltip('Refresh history'));
+      await tester.tap(find.text('failed').first);
       await tester.pump();
       expect(client.historyRequests, hasLength(3));
 
