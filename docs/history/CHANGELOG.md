@@ -1,3 +1,9 @@
+## 2026-10-24 — Provider selector widget test animation fix (VALIDATION PENDING)
+
+The user-reported focused Flutter run now compiles and reaches the new composer selector test, but fails because `pumpAndSettle()` times out. Source inspection confirms `MyAgentOrb` owns an `AnimationController.repeat()`, so the home widget tree intentionally never settles. Updated the widget test to advance the finite dropdown transition with explicit pumps rather than waiting for all animations to stop. This is a test-harness correction; no production behavior changed. Local rerun is pending; do not treat the selector test or full suite as passing. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Fix Local AI provider selection compile error
 
 - Fixed `selectProvider()` to place the Local provider details widget in `currentView` using `setState`, rather than returning a Widget from a `Future<void>` method.
