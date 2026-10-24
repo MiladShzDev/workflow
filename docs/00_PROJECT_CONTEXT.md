@@ -1,3 +1,9 @@
+## Latest Backend regression — llama.cpp pipe-reader SIGPIPE (RETEST PENDING, 2026-10-24)
+
+The developer reported two adapter test failures with exit status -13. Inspection found the previous pipe-reader line was swallowed by a malformed newline embedded in a comment, causing the reader thread to close the child pipe without draining it. Replaced the read operation with `stream.read1()`. Commit: `c6d0f111af2e2f847deb48f8b439cfcc136c2380`. Focused and full local validation are still pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Latest Backend regression — llama.cpp bounded output capture (RETEST PENDING, 2026-10-24)
 
 The user-reported full suite had one failure in `test_rejects_output_larger_than_capture_limit`: a timeout occurred before the expected capture-limit error. The adapter now drains pipe bytes with `os.read()`, and the test fixture no longer depends on `/usr/bin/head`. Commits: `49de9476cd29b0f17b4806f7086a05c4e0c160dd`, `4728b4eb29e9dc4ee8cc84a2b9b8daeaf4168236`. Local focused/full Backend validation remains pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
