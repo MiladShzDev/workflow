@@ -1,3 +1,9 @@
+## Runtime signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
+
+The signing CLI tests used a 16-character source revision that violates the manifest contract's immutable revision shape. The fixture now uses a 40-character lowercase hexadecimal value (commit `4d65c9212764ce83eb31285bc666daa931e0e764`). Developer-reported companion signature/contract/fetcher tests passed 48/48; the first combined tool suite had 11 passes and 2 failures before the fixture correction. Post-fix focused rerun remains required. This is test data only and does not establish source provenance or enable runtime acquisition.
+
+---
+
 ## Runtime packaging audit tooling — 2026-10-25 (VALIDATION PENDING)
 
 A release-side audit CLI now requires an exact llama.cpp Git revision, an official upstream origin, a clean checkout, and a locally inspected archive. Its JSON report measures source checkout and archive metadata but explicitly does not claim source-to-artifact linkage or provenance. Focused tests are added but not locally executed by the assistant. Runtime acquisition remains disabled until real reviewed artifacts and release-owned trust configuration are available. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
