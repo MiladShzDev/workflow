@@ -264,7 +264,7 @@ async def get_hugging_face_catalog_detail(repo_id: str = Query(..., min_length=3
 
 @router.get("/models/recommendations")
 async def recommend_models_for_device(q: str = Query("instruct", min_length=2, max_length=120), limit: int = Query(8, ge=1, le=8)):
-    """Rank public GGUF candidates by measured RAM fit, then upstream popularity."""
+    """Rank public GGUF candidates by advisory RAM and storage fit, then popularity."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
         from agent.inference.managed_storage import (
