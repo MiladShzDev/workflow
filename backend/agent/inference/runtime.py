@@ -65,8 +65,15 @@ class RuntimeRegistry:
                     not isinstance(document, dict)
                     or document.get("schema_version") != 1
                     or isinstance(document.get("schema_version"), bool)
-                    or not isinstance(document.get("runtime_id"), str)
-                    or not document["runtime_id"]
+                    or document.get("runtime_id") != "llama.cpp-cli"
+                    or not isinstance(document.get("version"), str)
+                    or not document["version"]
+                    or isinstance(document.get("manifest_sequence"), bool)
+                    or not isinstance(document.get("manifest_sequence"), int)
+                    or document["manifest_sequence"] < 1
+                    or not isinstance(document.get("manifest_sha256"), str)
+                    or len(document["manifest_sha256"]) != 64
+                    or any(ch not in "0123456789abcdef" for ch in document["manifest_sha256"])
                     or not isinstance(document.get("packages"), dict)
                     or not isinstance(document.get("entrypoints"), dict)
                 ):
@@ -81,6 +88,7 @@ class RuntimeRegistry:
                 for relative in (package_relative, entrypoint_relative):
                     if (
                         not relative.parts
+                        or (relative is package_relative and len(relative.parts) != 1)
                         or relative.is_absolute()
                         or "\\" in str(relative)
                         or any(part in ("", ".", "..") for part in relative.parts)
