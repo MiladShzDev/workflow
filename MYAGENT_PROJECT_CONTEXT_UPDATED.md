@@ -1,3 +1,9 @@
+## 2026-10-25 — Cross-worker runtime cancellation implemented (VALIDATION PENDING)
+
+The durable runtime-install operation signal now observes cancellation intent stored in SQLite, allowing an active worker to detect a cancel request received by another manager/worker at cooperative checkpoints. A two-manager regression test was added. The assistant did not execute the test, compile check, or diff check; local backend validation remains required. This closes the previously identified multi-worker cancellation signaling gap at source level, but does not provide full installer crash recovery, Desktop navigation/restart recovery, or clean-machine runtime-to-generation E2E. The bundled acquisition config remains `{}`, and runtime acquisition stays fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Runtime operation persistence: macOS path fix committed (REVALIDATION PENDING)
 
 Developer-provided output reports the Native Inference API suite passed 35 tests. The operation-manager suite had 6 passes and 2 errors: valid macOS temporary directories were rejected because a symlinked ancestor made the resolved parent differ from its lexical path. Commit 4b0124c0b12f01328ff6aa8332d9f7051ead9d17 removes that false rejection while preserving checks on the configured state directory itself. The operation-manager tests and full backend validation commands must be rerun; no post-fix PASS is claimed. Desktop validation previously reported by the developer remains 27 passing service tests and a clean targeted analyzer run. Runtime acquisition remains fail-closed; multi-worker cancellation, full crash recovery, clean-machine E2E, and Phase 25.7 acceptance remain open. See docs/history/VALIDATION_LOG.md.
