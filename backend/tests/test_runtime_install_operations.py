@@ -120,6 +120,40 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(recovered["stage"], "complete")
             self.assertEqual(recovered["runtime_id"], self.identity["runtime_id"])
 
+    async def test_nonterminal_operation_is_marked_interrupted_after_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / "operations.sqlite3"
+            first_manager = RuntimeInstallOperationManager(state_path)
+            started = asyncio.Event()
+            release = asyncio.Event()
+
+            async def runner(_operation_id, _cancel_event, report_progress):
+                report_progress({"stage": "downloading", "completed": 1, "total": 2})
+                started.set()
+                await release.wait()
+                return {"status": "installed_and_activated", **self.identity}
+
+            created = first_manager.start(**self.identity, runner=runner)
+            await started.wait()
+            restarted_manager = RuntimeInstallOperationManager(state_path)
+            recovered = restarted_manager.get(created["operation_id"])
+            self.assertEqual(recovered["status"], "failed")
+            self.assertEqual(recovered["stage"], "failed")
+            self.assertEqual(recovered["error_code"], "RUNTIME_INSTALL_INTERRUPTED_BY_RESTART")
+            release.set()
+            await self._task_for(first_manager, created["operation_id"])
+
+    async def test_durable_manager_fails_closed_when_state_directory_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing_path = Path(directory) / "not-created" / "operations.sqlite3"
+            manager = RuntimeInstallOperationManager(missing_path, require_persistence=True)
+
+            async def runner(_operation_id, _cancel_event, _report_progress):
+                return {"status": "installed_and_activated"}
+
+            with self.assertRaisesRegex(RuntimeError, "runtime_operation_state_unavailable"):
+                manager.start(**self.identity, runner=runner)
+
     async def _task_for(self, manager, operation_id):
         operation = manager._operations[operation_id]
         if operation.task is not None:
