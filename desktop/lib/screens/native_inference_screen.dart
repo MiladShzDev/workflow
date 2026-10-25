@@ -1100,7 +1100,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               const SizedBox(height: 6),
               LinearProgressIndicator(
                 value: _runtimeInstallTotal > 0
-                    ? (_runtimeInstallCompleted / _runtimeInstallTotal).clamp(0.0, 1.0)
+                    ? (_runtimeInstallCompleted / _runtimeInstallTotal).clamp(0.0, 1.0).toDouble()
                     : null,
               ),
               const SizedBox(height: 8),
