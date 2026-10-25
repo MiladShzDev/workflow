@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime catalog regression fixture correction (RETEST REQUIRED)
+
+Corrected stale fixtures in the focused catalog API tests to match the current typed legacy package identity contract and schema-v2 review metadata projection. The update changes test fixtures/assertions only and does not weaken trust verification or enable installation. Local retest is pending; no test PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Online model discovery and hardware-aware recommendations (VALIDATION PENDING)
 
 Added read-only Hugging Face GGUF catalog search/detail and Ollama public-library search, a RAM-fit advisory recommendation endpoint, and Desktop catalog browsing/file selection into the existing pinned review/download workflow. macOS system profiling queries bounded system_profiler JSON for GPU identity and reports dedicated VRAM totals separately from free device memory, and does not infer free VRAM from unified RAM. Catalog results never enable runtime acquisition or generation. Tests and real macOS validation have not been run by the assistant. GitHub Actions jobs failed before runner allocation (no steps executed), and local checkout is blocked by DNS in this environment. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
