@@ -95,11 +95,10 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                     return_value=SimpleNamespace(payload=b"{}", envelope={})
                 ),
             )
-            from agent.inference.runtime_packages import PlatformTarget
+            from agent.inference.runtime_packages import PlatformTarget, RuntimePackage
 
             target = PlatformTarget("darwin", "arm64", "cpu", "generic")
-            package = SimpleNamespace(
-                target=target,
+            package = RuntimePackage(
                 runtime_id="llama-cpp",
                 version="1.0.0",
                 os_name="darwin",
@@ -114,7 +113,6 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                 source_url="https://runtime.example/source",
                 provenance_url="https://runtime.example/provenance",
                 source_revision="a" * 40,
-                has_review_metadata=True,
             )
             accepted = SimpleNamespace(
                 verified=SimpleNamespace(manifest_sequence=1, payload_sha256="a" * 64),
@@ -182,6 +180,11 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                 abi="generic",
                 minimum_app_version="1.0.0",
                 artifact_url="https://runtime.example/runtime.zip",
+                license_id="MIT",
+                source_url="https://runtime.example/source",
+                source_revision="a" * 40,
+                provenance_url="https://runtime.example/provenance",
+                review_metadata_complete=True,
                 archive=SimpleNamespace(
                     format="zip", size_bytes=1024, sha256="a" * 64,
                     unpacked_size_bytes=2048, max_entries=100, allow_symlinks=False,
@@ -230,7 +233,8 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             self.assertEqual(len(body["candidates"]), 1)
             candidate = body["candidates"][0]
             self.assertFalse(candidate["installable"])
-            self.assertIn("runtime_v2_installer_not_wired", candidate["installability_reason_codes"])
+            self.assertIn("runtime_entrypoint_kind_not_supported_for_inference", candidate["installability_reason_codes"])
+            self.assertIn("runtime_adapter_not_supported", candidate["installability_reason_codes"])
             self.assertEqual(candidate["dependencies"], [
                 {"runtime_id": "runtime-base", "version": "2.0.0", "required": True}
             ])
