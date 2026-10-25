@@ -1,3 +1,9 @@
+## Desktop Runtime Operation Recovery — 2026-10-25 (VALIDATION PENDING)
+
+The backend now exposes the latest persisted runtime-install operation for Desktop relaunch recovery. Flutter restores active progress or displays terminal completion/failure/cancellation; installer work is never automatically resumed. Regression tests are committed but not locally executed by the assistant. The bundled runtime acquisition config remains empty and fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Cross-worker runtime cancellation implemented (VALIDATION PENDING)
 
 The durable runtime-install operation signal now observes cancellation intent stored in SQLite, allowing an active worker to detect a cancel request received by another manager/worker at cooperative checkpoints. A two-manager regression test was added. The assistant did not execute the test, compile check, or diff check; local backend validation remains required. This closes the previously identified multi-worker cancellation signaling gap at source level, but does not provide full installer crash recovery, Desktop navigation/restart recovery, or clean-machine runtime-to-generation E2E. The bundled acquisition config remains `{}`, and runtime acquisition stays fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
