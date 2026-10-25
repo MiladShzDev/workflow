@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime catalog regression fixture correction (RETEST REQUIRED)
+
+Corrected two stale schema fixtures in `backend/tests/test_runtime_catalog_check_api.py`: legacy identity now uses the production `RuntimePackage` type, and the schema-v2 fixture supplies the review metadata used by the catalog projection and asserts current non-installable reason codes. Focused local backend retest is pending; no PASS is claimed. Packaged trust configuration remains empty and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Explicit runtime security-state setup added (VALIDATION PENDING)
 
 The Desktop now offers a user-confirmed action to provision the private sequence-zero runtime anti-replay checkpoint after valid trusted acquisition config is supplied. Existing checkpoints are never overwritten, and corrupt/partial state fails closed. Runtime catalog review and install remain explicit actions. The bundled config stays empty. Tests are committed but not run; Phase 25.7 remains OPEN / NOT ACCEPTED.
