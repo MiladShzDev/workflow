@@ -1,3 +1,9 @@
+## 2026-10-25 — Durable runtime-install operation persistence (VALIDATION PENDING)
+
+SQLite-backed operation persistence and restart recovery tests have been added. Backend tests have not been executed in this environment; source retrieval for local execution failed due DNS resolution failure. Required local validation from backend/: python -m unittest tests.test_runtime_install_operations -v; python -m unittest tests.test_native_inference_api -v; python -m compileall -q api agent/inference tests; git diff --check. No PASS is claimed. Acquisition remains fail-closed.
+
+---
+
 ## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
 
 Developer-provided macOS terminal output from `desktop/` reports the following post-cleanup validation:
