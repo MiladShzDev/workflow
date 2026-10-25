@@ -8,15 +8,11 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
-import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
 import re
-import shutil
-import stat
 import subprocess
 import sys
 import tarfile
@@ -193,9 +189,9 @@ def build_runtime_archive(
     timeout: int,
 ) -> dict[str, object]:
     """Build native llama-cli, install it to a temporary tree, and normalize archive metadata."""
-    source = source.resolve()
     if source.is_symlink():
         raise RuntimeBuildError("source_must_be_directory_not_symlink")
+    source = source.resolve()
     source_info = _validate_source(source, expected_revision)
     host_os, host_arch = _host_target()
     if (target_os, architecture) != (host_os, host_arch):
