@@ -1,3 +1,16 @@
+## Desktop operation API wiring — 2026-10-25 (VALIDATION PENDING)
+
+- [x] Wire Flutter service start/status/cancel requests to backend operation endpoints.
+- [x] Display current stage and available progress counters in Native Inference UI.
+- [x] Expose user-triggered cooperative cancellation and await terminal backend status.
+- [x] Add service tests for start, poll, cancel, and malformed operation IDs.
+- [ ] Run Flutter tests and analyzer; no validation pass is claimed.
+- [ ] Recover operation status across screen/app restart and backend process restart.
+
+This UI slice does not enable acquisition; release trust configuration and end-to-end installation remain mandatory gates.
+
+---
+
 ## Progress update — 2026-10-25 (BACKEND OPERATION API ADDED; VALIDATION PENDING)
 
 - [x] Add process-scoped operation IDs and independently queryable install status.
