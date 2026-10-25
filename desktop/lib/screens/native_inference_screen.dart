@@ -556,12 +556,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           child: Text(
             'MyAgent will download and install the verified runtime dependency closure.\n\n'
             'Runtime: $runtimeId\nVersion: $version\n'
-            'Download size: ${_humanBytes(candidate['size_bytes'])}\n'
-            'SHA-256: ${candidate['sha256']}\n'
-            'License: ${candidate['license_id']}\n'
-            'Source: ${candidate['source_url']}\n'
-            'Source revision: ${candidate['source_revision']}\n'
-            'Provenance: ${candidate['provenance_url']}\n\n'
+            'Dependency closure download: ${_humanBytes(candidate['closure_download_bytes'] ?? candidate['size_bytes'])}\n'
+            'Unpacked size: ${_humanBytes(candidate['closure_unpacked_bytes'])}\n'
+            'Minimum RAM: ${_humanBytes(candidate['closure_minimum_ram_bytes'])}\n'
+            'Rollback disk reserve: ${_humanBytes(candidate['closure_rollback_reserve_bytes'])}\n'
+            'Dependencies:\n${dependencySummary.isEmpty ? runtimeId : dependencySummary}\n\n'
             'The app will re-verify the signed manifest after consent, verify each package digest, '
             'stage and health-check the dependency closure, and activate it atomically. '
             'The current development installer has a 512 MiB total download limit.',
@@ -653,6 +652,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ? candidate['source_revision'] as String
         : 'Not provided by signed manifest';
     final reviewMetadataComplete = candidate['review_metadata_complete'] == true;
+    final rawClosure = candidate['install_closure'];
+    final installClosure = rawClosure is List
+        ? rawClosure.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+        : const <Map<String, dynamic>>[];
+    final dependencySummary = installClosure.map((item) =>
+        '${item['runtime_id']} ${item['version']} — ${_humanBytes(item['size_bytes'])}, SHA-256 ${item['sha256']}, '
+        'license ${item['license_id']}, source ${item['source_url']}@${item['source_revision']}, provenance ${item['provenance_url']}'
+    ).join('\n');
 
     return Card(
       key: ValueKey<String>('native-inference-candidate-$index'),
@@ -665,7 +672,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             _statusRow('Target', target.isEmpty ? 'Unknown' : target),
-            _statusRow('Package size', _humanBytes(candidate['size_bytes'])),
+            _statusRow('Dependency closure download', _humanBytes(candidate['closure_download_bytes'] ?? candidate['size_bytes'])),
+            _statusRow('Unpacked size', _humanBytes(candidate['closure_unpacked_bytes'])),
+            _statusRow('Minimum RAM', _humanBytes(candidate['closure_minimum_ram_bytes'])),
+            _statusRow('Rollback disk reserve', _humanBytes(candidate['closure_rollback_reserve_bytes'])),
             _statusRow('Minimum app version',
                 '${candidate['minimum_app_version'] ?? 'Not specified'}'),
             _statusRow('SHA-256', digest),
@@ -675,6 +685,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             _statusRow('Upstream source', sourceUrl),
             _statusRow('Build provenance', provenanceUrl),
             _statusRow('Source revision', sourceRevision),
+            if (installClosure.length > 1) ...[
+              const Divider(height: 24),
+              const Text('Required dependency closure',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              SelectableText(dependencySummary),
+            ],
             const SizedBox(height: 8),
             Text(
               reviewMetadataComplete
