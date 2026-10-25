@@ -5,6 +5,18 @@
 - Updated the GPU probe test to assert the implementation's bounded 1.5-second subprocess timeout (rather than the stale 8-second expectation).
 - Changed the digest-mismatch fixture to return different bytes of the exact expected archive length, ensuring the test reaches SHA-256 verification instead of correctly failing the earlier package-size check.
 - Source/test commits: `329df2f76bb1bebe4323f20dae787b9295de9eae`, `43b1ab2427ee910f677d5af92366cae6ca3f2867`, `2b6edb0a870d643e4c58ed6f60cd9ce50ef19374`, `278e1dba315f2c15c6e4cb1b8061ed8bbc01fee9`.
+- Validation: not run by the assistant. Required from `backend/`: `python -m unittest discover -s tests -v`, then the four affected modules individually, `python -m compileall -q api agent tests`, and `git diff --check`. Inspect and preserve unrelated modified backend data JSON files produced by tests; do not commit or revert them blindly.
+- These are test-harness/fixture corrections, not a change to runtime validation order, trust policy, or bounded subprocess execution. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-25 — Repair full backend test-suite failures (VALIDATION PENDING)
+
+- Moved `unittest.main()` in `backend/tests/test_native_inference_api.py` to the module guard so unittest discovery can import the module without parsing the discovery runner's arguments or exiting early.
+- Made the accelerator-unknown profiler test deterministic by mocking the optional accelerator probe; this preserves real macOS GPU identification coverage in `test_system_profiler.py` while avoiding host-dependent expectations.
+- Updated the GPU probe test to assert the implementation's bounded 1.5-second subprocess timeout (rather than the stale 8-second expectation).
+- Changed the digest-mismatch fixture to return different bytes of the exact expected archive length, ensuring the test reaches SHA-256 verification instead of correctly failing the earlier package-size check.
+- Source/test commits: `329df2f76bb1bebe4323f20dae787b9295de9eae`, `43b1ab2427ee910f677d5af92366cae6ca3f2867`, `2b6edb0a870d643e4c58ed6f60cd9ce50ef19374`, `278e1dba315f2c15c6e4cb1b8061ed8bbc01fee9`.
 - Validation: not run by the assistant. Required from `backend/`: `python -m unittest discover -s tests -v`, then the four affected modules individually, `python -m compileall -q api agent tests`, and `git diff --check`. Inspect and preserve unrelated modified `backend/data/projects/*.json` and `backend/data/requests/*.json` test artifacts; do not commit or revert them blindly.
 - These are test-harness/fixture corrections, not a change to runtime validation order, trust policy, or bounded subprocess execution. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
