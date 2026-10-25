@@ -1,3 +1,9 @@
+## 2026-10-25 — Development runtime acquisition API/UI slice (VALIDATION PENDING)
+
+Connected the schema-v2 signed catalog to an explicit consent-bound install API and Desktop UI. The catalog requires complete dependency closure, signed license/source/immutable revision/provenance metadata, and sufficient RAM/disk. The install route re-verifies after consent, checks bounded allowlisted HTTPS downloads, size/SHA-256, safe extraction and health, atomically activates, then refreshes the inference registry. Aggregate download is limited to 512 MiB because the coordinator buffers bytes. Packaged trust config remains empty. Tests have not been run here; progress/cancellation and real runtime/model E2E remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — v2 activation pointer connected to inference registry (VALIDATION PENDING)
 
 The v2 installer now records package entrypoints in `active-runtime.json`; RuntimeRegistry resolves and validates the active package/entrypoint, and bootstrap falls back to the app-owned `MYAGENT_APP_STATE_ROOT/runtimes` without creating directories or networking. Legacy pointer support remains. Added focused regression tests, not run in this environment. This does not yet connect the installer API/UI or prove real runtime download and model generation. Phase 25.7 remains OPEN / NOT ACCEPTED.
