@@ -1,3 +1,23 @@
+## 2026-10-25 — Runtime manifest signing CLI (VALIDATION PENDING)
+
+Commits:
+- `7b584f68d995100a274b7bfb17050830a7831a2e` — add Ed25519 v2 manifest signing CLI.
+- `cc1906a36643c8b5ad1475de4e9b0632c4461af9` — add focused signing tests.
+
+The CLI validates v2 package metadata against the supplied artifact host allowlist, signs exact payload bytes using a supplied Ed25519 private key, verifies its own signature/freshness against the derived public key, and emits the transport envelope expected by the existing fetcher. It rejects non-Ed25519 keys and insecure POSIX key-file permissions, and writes output atomically with restrictive permissions.
+
+**Tests not run by the assistant.** From `backend/`, run:
+```bash
+python -m unittest tests.test_sign_runtime_manifest_v2 -v
+python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_manifest_contract tests.test_runtime_manifest_fetcher -v
+python -m compileall -q scripts/sign_runtime_manifest_v2.py tests/test_sign_runtime_manifest_v2.py
+git diff --check
+```
+
+This tool does not provision the production public key, endpoint, allowed hosts, or verified llama.cpp artifacts. Runtime acquisition remains disabled.
+
+---
+
 ## 2026-10-25 — Debug/package runtime trust-config parity (VALIDATION PENDING)
 
 Implementation commit: `11c3eda30005aaf17468ba27e6c14632ef7b2d99`.
