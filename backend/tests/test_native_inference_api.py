@@ -269,5 +269,37 @@ class RuntimeInstallApiGateTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
 
 
+
+class RuntimeSecuritySetupApiTests(unittest.TestCase):
+    def test_runtime_security_setup_requires_explicit_consent(self):
+        import os
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.dict(os.environ, {}, clear=True):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/runtime/security/setup",
+                json={"consent_granted": False},
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "EXPLICIT_RUNTIME_SECURITY_SETUP_CONSENT_REQUIRED",
+        )
+
+    def test_runtime_security_setup_requires_trusted_configuration(self):
+        import os
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.dict(os.environ, {}, clear=True):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/runtime/security/setup",
+                json={"consent_granted": True},
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
+
+
 if __name__ == "__main__":
     unittest.main()
