@@ -1,3 +1,9 @@
+## 2026-10-25 — Schema-v2 runtime catalog response fix (RETEST REQUIRED)
+
+Fixed the schema-v2 catalog's uninitialized candidate collection, which caused the endpoint to return fail-closed HTTP 503. The change only initializes the response accumulator; trust verification and non-installable candidate gates remain intact. Local retest is required and no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime catalog regression fixture correction (RETEST REQUIRED)
 
 Corrected stale fixtures in the focused catalog API tests to match the current typed legacy package identity contract and schema-v2 review metadata projection. The update changes test fixtures/assertions only and does not weaken trust verification or enable installation. Local retest is pending; no test PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
