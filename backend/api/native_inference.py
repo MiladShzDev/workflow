@@ -663,11 +663,16 @@ async def install_trusted_runtime(request: dict, app_request: Request):
     from agent.inference.runtime_bootstrap import build_runtime_registry
 
     refreshed_registry = build_runtime_registry()
-    if refreshed_registry.executable_path != activated.resolve():
+    registry_matches_activation = refreshed_registry.executable_path == activated.resolve()
+    if (
+        not registry_matches_activation
+        and not os.environ.get("MYAGENT_LLAMA_CPP_EXECUTABLE", "").strip()
+    ):
         raise HTTPException(status_code=500, detail={"code": "ACTIVATED_RUNTIME_REGISTRY_MISMATCH"})
     app_request.app.state.native_runtime_registry = refreshed_registry
     return {
         "status": "installed_and_activated",
+        "runtime_selected_for_inference": registry_matches_activation,
         "runtime_id": request["runtime_id"],
         "version": request["version"],
         "entrypoint": str(activated),
