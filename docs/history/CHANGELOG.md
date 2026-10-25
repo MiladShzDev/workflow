@@ -1,3 +1,12 @@
+## 2026-10-25 — Wire development runtime installation API and Desktop consent flow
+
+- Added schema-v2 signed package metadata for license, upstream source, immutable source revision, and provenance; candidates are installable only when the entire dependency closure has complete metadata and passes RAM/disk preflight.
+- Added POST /api/v1/native-inference/runtime/install with candidate-closure fingerprint consent, post-consent manifest revalidation, allowlisted HTTPS downloads without redirects, size/SHA-256 checks via the existing installer coordinator, bounded entrypoint health checks, atomic activation, and inference-registry refresh.
+- Added Desktop service and consent dialog showing dependency closure, digests, license/provenance, download/unpacked sizes, RAM/disk and rollback reserve. Added backend and Flutter service tests.
+- The current installer buffers package bytes, so aggregate runtime download is capped at 512 MiB; progress/cancellation are not implemented. The packaged trust config remains empty. Validation has not been run; no tests or E2E are claimed as passing.
+
+---
+
 ## 2026-10-25 — Connect v2 runtime activation pointer to inference registry
 
 - The installer activation document now includes manifest-defined entrypoint paths for every installed package.
