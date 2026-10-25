@@ -311,3 +311,11 @@ These are developer-reported local results, not independently executed by the as
 - [x] Native Inference screen attempts to reconnect to the retained operation when the screen is recreated, and resumes stage/progress polling rather than losing the observer on navigation.
 - [ ] Run the new service regression and Flutter analyzer locally. This is process-lifetime navigation recovery only; operation identity is not persisted across a full app restart.
 - [ ] Full backend crash recovery/resumption, UI restoration after app relaunch, release-owned trust inputs, runtime acquisition and real inference remain open. Do not enable acquisition without approved trust configuration.
+
+
+## Progress update — 2026-10-25 (Release artifact inspection CLI; VALIDATION PENDING)
+
+- [x] Added `backend/scripts/inspect_runtime_artifact.py`: inspects a locally obtained ZIP or TAR.GZ without extracting or executing it, validates member paths/types and configured entry-count/unpacked-size limits, verifies the requested entrypoint exists as a regular file, and reports measured SHA-256, archive size, unpacked size, and member count for a manifest draft.
+- [x] Added focused tests for measured metadata, missing entrypoint, unpacked-size limit, and unsafe entrypoint rejection.
+- [ ] Run `python -m unittest tests.test_inspect_runtime_artifact -v` and the related manifest/signing test suite locally.
+- [ ] This tool does not verify upstream provenance or establish trust. Actual reviewed official llama.cpp archives, package metadata, trust root, and signed manifest endpoint remain required; acquisition stays fail-closed.
