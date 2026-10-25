@@ -1,3 +1,9 @@
+## 2026-10-25 — v2 runtime install lifecycle primitive (VALIDATION PENDING; DISABLED)
+
+Added an injectable installer coordinator for trusted v2 manifests: required dependency closure, candidate-bound consent, fresh trust/replay verification after consent, full-closure artifact size/digest verification, safe ZIP/TAR.GZ extraction, per-entrypoint health checks, staged immutable versions, and one atomic active pointer update. Five focused tests were added but not run. Production trust/network/API wiring, resource reservation, platform health checks and packaged E2E remain open; acquisition config stays `{}` and runtime acquisition remains disabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 dependency-closure planning (VALIDATION PENDING)
 
 A pure resolver and six unit tests now cover deterministic dependency-first planning for schema-v2 runtime packages, including exact dependency versions, target identity, missing dependencies, ambiguity, and cycles. The resolver is not yet integrated into download/stage/install/activation; it does not change runtime acquisition flags. Tests were not run by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
