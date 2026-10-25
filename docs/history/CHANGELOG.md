@@ -1,3 +1,11 @@
+## 2026-10-25 — Correct expired-manifest test validity interval
+
+- Updated the signing test fixture so its expiry test has a valid time window wholly in the past; previously `expires_at` preceded/equaled `issued_at`, so validation correctly returned `invalid_manifest_validity_window` before reaching the expiry check.
+- Production verifier logic is unchanged. Commit: `06ad93c98dd1f23548b74f3a07e6aefb3dff186c`.
+- Developer-reported rerun before this fix: focused suite 12/13 passed; companion signature/contract/fetcher suite passed 48/48. Post-fix focused rerun remains pending.
+
+---
+
 ## 2026-10-25 — Correct immutable source revision in signing test fixture
 
 - Fixed `tests.test_sign_runtime_manifest_v2` fixture: its source revision was only 16 hex characters, but the manifest contract requires a 40- or 64-character lowercase hexadecimal Git object ID.
