@@ -1,3 +1,12 @@
+## ADR-063 — Durable Runtime Install Operation Records (IMPLEMENTED; VALIDATION PENDING)
+
+**Date:** 2026-10-25  
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING
+
+The runtime-install operation API now stores sanitized operation status, progress, result/error code, timestamps, and cancellation intent in SQLite under the configured per-user app-state root. The store must already exist and pass private-directory checks; no implicit provisioning occurs. At startup, queued/running records are marked failed with RUNTIME_INSTALL_INTERRUPTED_BY_RESTART rather than resuming an installer whose in-flight trust/download/extraction/activation state cannot be safely reconstructed. This restores status observability, not execution resumption. Multi-worker cancellation delivery and full crash recovery remain open. Focused backend validation is pending; runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-062 implementation note — v2 install lifecycle primitive (2026-10-25; validation pending)
 
 `backend/agent/inference/runtime_manifest_v2_update.py` now provides an injectable lifecycle coordinator consuming `TrustedRuntimeManifestV2`. It plans the required closure, asks for consent bound to the manifest and complete package closure, revalidates trust after consent, downloads and verifies all artifacts before filesystem writes, safely extracts ZIP/TAR.GZ content, health-checks entrypoints, stages immutable package versions, and atomically switches `active-runtime.json` only after all packages pass. A failure before the pointer swap retains the previous active pointer and removes newly committed unactivated directories.
