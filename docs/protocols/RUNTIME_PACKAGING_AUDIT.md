@@ -1,3 +1,11 @@
+## 2026-10-25 — v2 trusted-manifest install lifecycle primitive added (VALIDATION PENDING; NOT ENABLED)
+
+Added `runtime_manifest_v2_update.py` and focused tests. The coordinator accepts only `TrustedRuntimeManifestV2`, resolves the required dependency closure, requests consent bound to manifest sequence/digest plus every package identity, re-verifies the manifest after consent, and rejects any closure fingerprint change. It downloads and SHA-256/size-verifies the full closure before installation writes; extracts ZIP or TAR.GZ entries with path/type/count/size limits; health-checks each entrypoint; commits immutable package directories; and atomically replaces one `active-runtime.json` pointer only after the complete closure passes. Failure before pointer replacement leaves the prior active pointer unchanged and removes newly committed unactivated directories.
+
+This is an injectable lifecycle primitive, not yet a production API/app wiring. No trust root, manifest URL, download implementation, OS-specific health probe, disk-space reservation, or app bundle configuration is invented. `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}`; runtime acquisition stays disabled until release-owned trust config, caller integration, rollback/package E2E and platform validation are proven. Tests have not been run locally; phase remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Pure v2 dependency-closure planner added (VALIDATION PENDING)
 
 Added `runtime_manifest_v2_dependencies.py`, a side-effect-free resolver that produces a deterministic dependency-first closure for a requested runtime and exact target. Required dependencies are matched by exact runtime ID/version/target; missing dependencies, version mismatches, ambiguous roots, duplicate package identities and cycles fail closed. Optional dependencies are excluded. Six unit tests were added. This is planning logic only: it does not download, stage, install, activate, or connect the v2 contract to the installer. Local tests were not run in this environment. Runtime acquisition remains disabled; Phase 25.7 remains OPEN / NOT ACCEPTED.
