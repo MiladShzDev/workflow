@@ -322,7 +322,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       if (!mounted) return;
       setState(() => _ollamaPullMessage =
-          'Downloaded ${result['model_id']} into the local Ollama service. It is available to use when the service responds.');
+          'Downloaded ${result['model_id']} into the local Ollama service. Refreshing the installed-model list.');
+      await _refreshLocalOllamaModels();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _ollamaPullError = exception.toString());
@@ -1403,6 +1404,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ? MyAgentTokens.success
                             : MyAgentTokens.warning,
                       ),
+                      if (_localOllamaModels.isNotEmpty)
+                        _statusRow(
+                          'Installed Ollama models',
+                          _localOllamaModels.map((model) => model['model_id']).join(', '),
+                        ),
                     ]),
                     _section('This device', [
                       _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
