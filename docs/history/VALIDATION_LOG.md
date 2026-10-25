@@ -623,3 +623,22 @@ python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_a
 **Evidence status:** Exact terminal output was supplied by the developer; the assistant did not independently execute this command.
 
 **Scope limits:** This validates focused unit tests for the release-side tooling only. It does not prove a reproducible `llama.cpp` build, binary-to-source linkage, upstream artifact provenance, real GGUF inference, packaged runtime installation/activation/rollback, or Desktop/Provider E2E. The audit intentionally reports source linkage and upstream provenance as unverified. Production runtime trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — llama.cpp runtime build packager added (VALIDATION PENDING)
+
+**Implementation commits:**
+- `cb3fa5c78b78398cc52e1ca0d7b44479dd3e83df` — add native pinned-source CMake/Ninja build and normalized archive packager.
+- `5946815b41ebbda6e16cd7b6b3ebeb9588b4de09`, `106aab5bef763158500c32cd987381d95e1f5da2`, `e93e9c9e3cdd2dca4c78948c5a37c61c899dbb52`, `29cf13bbf1251d415831e52a3c4e74d3f17ced01` — source-origin regex, path validation, and build/output path corrections.
+- `51a3b8dee52948a4dfaa89740243386724515e77`, `1998a981128b6ec1566692665cad9ea2e97682c8` — focused build-packager tests and host-independent test setup.
+
+**Tests added, not yet run:** `backend/tests/test_build_llama_cpp_runtime.py` covers normalized package creation, stable archive bytes for identical staged files, rejection of wrong/dirty source before invoking build commands, and refusal to overwrite existing output. No local build or test result is claimed by the assistant.
+
+**Required local validation from `backend/`:**
+```bash
+python -m unittest tests.test_build_llama_cpp_runtime tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m compileall -q scripts/build_llama_cpp_runtime.py tests/test_build_llama_cpp_runtime.py
+git diff --check
+```
+
+**Scope limits:** This first version only builds natively on macOS/Windows; it does not cross-compile or target Linux. CMake/Ninja/compiler/SDK versions are not pinned, so it normalizes archive metadata but does not claim bit-for-bit reproducible binaries. The generated archive report leaves source/artifact linkage, upstream provenance, and runtime trust false. Acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
