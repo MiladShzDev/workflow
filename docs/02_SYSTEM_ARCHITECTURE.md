@@ -1,3 +1,9 @@
+## 2026-10-25 — Managed Runtime activation-to-inference boundary (VALIDATION PENDING)
+
+Runtime Manifest v2 activation writes an atomic `active-runtime.json` containing the package-directory map and signed-manifest-defined entrypoint paths. At startup, the inference registry validates this pointer and resolves the activated executable; bootstrap may derive the managed runtime root from the launcher-owned `MYAGENT_APP_STATE_ROOT`. Startup remains read-only and never creates storage, fetches manifests, or installs artifacts. The v2 installer is still not connected to an explicit API/UI acquisition flow, and real runtime download-to-generation is not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Native Inference boundary — current source status (2026-10-23; not accepted)
 
 The current implementation separates the read-only Native Inference status/catalog discovery endpoints from runtime acquisition and model generation. Backend startup resolves only already-installed runtime configuration and must not fetch manifests, download/install runtime artifacts, provision replay state, or load a model implicitly. The runtime catalog endpoint is explicitly user-triggered and requires release configuration plus an existing canonical replay checkpoint; its successful endpoint test uses mocked manifest acceptance and therefore does not establish production signature verification.
