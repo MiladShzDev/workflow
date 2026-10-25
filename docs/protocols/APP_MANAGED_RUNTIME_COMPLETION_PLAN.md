@@ -1,3 +1,18 @@
+## Progress update — 2026-10-25 (BACKEND OPERATION API ADDED; VALIDATION PENDING)
+
+- [x] Add process-scoped operation IDs and independently queryable install status.
+- [x] Add explicit cooperative cancellation endpoint and progress stage/counter snapshots.
+- [x] Serialize active runtime installs per backend process and define activation-vs-cancel race behavior.
+- [x] Add focused manager and API gate regression tests.
+- [ ] Run the new backend tests, compile check, and `git diff --check` locally; no validation pass is claimed.
+- [ ] Wire Desktop service/UI progress polling and user cancellation.
+- [ ] Add restart-durable operation recovery if required by the final lifecycle contract.
+- [ ] Validate Windows/Linux, approved trust inputs and artifacts, and clean-machine runtime/model inference.
+
+This backend slice does not enable acquisition. The acquisition config is still empty; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (82-TEST RUNTIME SECURITY BATCH PASS REPORTED)
 
 - [x] Developer-reported local macOS run from `backend/`: manifest fetcher, trust/replay, signature verification, catalog-check API, manifest-v2 updater, native inference foundation, and system-profiler modules — **82 tests passed in 0.395s** (`OK`).
