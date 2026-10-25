@@ -1,3 +1,11 @@
+## 2026-10-25 — Opt-in real model download-to-generation E2E test (NOT RUN)
+
+- Added `backend/tests/test_native_inference_real_model_e2e.py`. It is skipped by default and only runs when `MYAGENT_RUN_REAL_MODEL_E2E=1` is explicitly set. Required inputs: `MYAGENT_E2E_HF_REPO_ID`, immutable 40-character `MYAGENT_E2E_HF_REVISION`, `MYAGENT_E2E_HF_FILENAME`, and an existing executable `MYAGENT_LLAMA_CPP_EXECUTABLE`.
+- Enabled run performs app-managed storage setup, real Hugging Face metadata review, a bounded digest-verified artifact download, and actual GGUF prompt generation. It does not acquire/install the Runtime. It may transfer a large model and requires sufficient disk/RAM and network access.
+- Source commit: `154e662a85cfde1759767a5c6ef3531d3bc3181b`. Local validation has **not** been run by the assistant; no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime consent identity validation hardening (VALIDATION PENDING)
 
 - Hardened `RuntimeCandidateConsent.matches()` to reject boolean/non-positive manifest sequence values, malformed SHA-256 identity fields, and non-boolean approval values. This specifically closes Python's `bool`/integer equality edge case.
