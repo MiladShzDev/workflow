@@ -1,3 +1,11 @@
+## 2026-10-25 — Add release-side runtime manifest signing CLI
+
+- Added a CLI to validate v2 runtime package metadata and sign exact manifest payload bytes with an operator-supplied Ed25519 key.
+- The CLI self-verifies signature/freshness, enforces artifact-host allowlisting, rejects insecure POSIX private-key file permissions, and writes the signed envelope atomically.
+- Added focused tests; validation remains pending. No production trust root or artifact metadata was invented, and runtime acquisition remains fail-closed.
+
+---
+
 ## 2026-10-25 — Align debug and packaged runtime acquisition config
 
 - The macOS debug backend now reads the bounded app-bundled runtime acquisition config just like the packaged backend.
