@@ -365,4 +365,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
         self.assertEqual(response.json()["models"][0]["source_kind"], "ollama_catalog")
         self.assertFalse(response.json()["download_started"])
 
+
+
+if __name__ == "__main__":
     unittest.main()
