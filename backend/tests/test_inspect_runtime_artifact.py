@@ -30,6 +30,8 @@ class InspectRuntimeArtifactTests(unittest.TestCase):
         self.assertEqual(result["sha256"], hashlib.sha256(self.archive.read_bytes()).hexdigest())
         self.assertEqual(result["size_bytes"], self.archive.stat().st_size)
         self.assertEqual(result["unpacked_size_bytes"], len(b"binary") + len(b"MIT"))
+        self.assertEqual(result["max_entries"], 20_000)
+        self.assertEqual(result["entry_count"], 2)
         self.assertTrue(result["entrypoint_present"])
         self.assertFalse(result["trust_established"])
         self.assertFalse(result["provenance_verified"])
