@@ -1,5 +1,7 @@
 import asyncio
+import tempfile
 import unittest
+from pathlib import Path
 
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
 
@@ -101,6 +103,27 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(final["status"], "failed")
         self.assertEqual(final["error_code"], "RUNTIME_INSTALL_FAILED")
         self.assertNotIn("secret-path", str(final))
+
+    async def test_terminal_operation_survives_manager_recreation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / "operations.sqlite3"
+            first_manager = RuntimeInstallOperationManager(state_path)
+
+            async def runner(_operation_id, _cancel_event, _report_progress):
+                return {"status": "installed_and_activated", **self.identity}
+
+            created = first_manager.start(**self.identity, runner=runner)
+            await self._task_for(first_manager, created["operation_id"])
+            second_manager = RuntimeInstallOperationManager(state_path)
+            recovered = second_manager.get(created["operation_id"])
+            self.assertEqual(recovered["status"], "completed")
+            self.assertEqual(recovered["stage"], "complete")
+            self.assertEqual(recovered["runtime_id"], self.identity["runtime_id"])
+
+    async def _task_for(self, manager, operation_id):
+        operation = manager._operations[operation_id]
+        if operation.task is not None:
+            await operation.task
 
     async def _task(self, operation_id):
         operation = self.manager._operations[operation_id]
