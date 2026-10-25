@@ -30,9 +30,36 @@ class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(results[1]["recommended"])
         self.assertTrue(all(item["resource_estimate_advisory"] for item in results))
 
+    async def test_recommendations_reject_artifact_when_storage_is_insufficient(self):
+        service = HuggingFaceModelCatalog()
+        candidate = {"model_id": "org/model", "downloads": 100}
+        detail = {"gguf_files": [{
+            "filename": "model.gguf", "size_bytes": 100 * 1024**2,
+            "sha256": "a" * 64, "downloadable": True,
+        }]}
+        with patch.object(service, "search", new_callable=AsyncMock, return_value=[candidate]), patch.object(
+            service, "detail", new_callable=AsyncMock, return_value=detail
+        ):
+            results = await service.recommendations(
+                "small",
+                total_ram_bytes=16 * 1024**3,
+                available_ram_bytes=12 * 1024**3,
+                available_storage_bytes=200 * 1024**2,
+            )
+        self.assertFalse(results[0]["recommended"])
+        self.assertFalse(results[0]["recommended_artifact"]["fits_available_storage"])
+        self.assertTrue(results[0]["recommended_artifact"]["fits_available_ram"])
+
     async def test_recommendations_reject_invalid_memory(self):
         with self.assertRaises(ValueError):
             await HuggingFaceModelCatalog().recommendations("small", total_ram_bytes=100, available_ram_bytes=101)
+
+    async def test_recommendations_reject_invalid_storage(self):
+        with self.assertRaises(ValueError):
+            await HuggingFaceModelCatalog().recommendations(
+                "small", total_ram_bytes=100, available_ram_bytes=50,
+                available_storage_bytes=-1,
+            )
 
 
 if __name__ == "__main__":
