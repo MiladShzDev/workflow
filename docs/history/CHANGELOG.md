@@ -3763,3 +3763,10 @@ Recorded developer-reported local results: 9/9 runtime install operation tests a
 ## 2026-10-25 — Desktop runtime operation navigation recovery (VALIDATION PENDING)
 
 The Native Inference screen now attempts to restore observation of an active runtime-install operation after screen navigation/recreation, using an in-process retained operation UUID; a service regression was added for retaining/clearing the identifier. This is not persistence across full app restart. Flutter tests/analyzer have not been run for this change. Runtime acquisition remains gated by the empty/fail-closed trust configuration. Details and required commands: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Add runtime artifact inspection CLI (VALIDATION PENDING)
+
+- Added a release-side ZIP/TAR.GZ inspector that reports measured archive SHA-256, compressed size, unpacked size, member count, and entrypoint presence for reviewed manifest preparation.
+- Rejects unsafe member paths, non-regular archive entries, duplicate member names, excessive entry counts, and excessive declared unpacked size. It does not extract or execute the archive.
+- Added focused tests; local execution remains pending. Inspection metadata is not provenance proof, and production runtime acquisition remains disabled pending reviewed artifacts and release trust inputs.
