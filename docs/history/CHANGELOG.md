@@ -3770,3 +3770,10 @@ The Native Inference screen now attempts to restore observation of an active run
 - Added a release-side ZIP/TAR.GZ inspector that reports measured archive SHA-256, compressed size, unpacked size, member count, and entrypoint presence for reviewed manifest preparation.
 - Rejects unsafe member paths, non-regular archive entries, duplicate member names, excessive entry counts, and excessive declared unpacked size. It does not extract or execute the archive.
 - Added focused tests; local execution remains pending. Inspection metadata is not provenance proof, and production runtime acquisition remains disabled pending reviewed artifacts and release trust inputs.
+
+
+## 2026-10-25 — Add unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
+
+- Added a CLI that combines measured archive metadata with explicit platform, release, source, license, provenance, and host allowlist inputs.
+- Validates the resulting payload against the existing v2 manifest contract and emits an unsigned review draft.
+- Added focused tests; local execution remains pending. The tool does not prove provenance, sign manifests, or enable runtime acquisition.
