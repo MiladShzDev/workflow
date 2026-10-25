@@ -159,6 +159,10 @@ class RuntimeManifestV2UpdateCoordinator:
                 "manifest_sequence": refreshed.verified.manifest_sequence,
                 "manifest_sha256": refreshed.verified.payload_sha256,
                 "packages": final_entries,
+                "entrypoints": {
+                    package.runtime_id: package.entrypoint.path
+                    for package in closure
+                },
             }
             root_dir = self.install_root / final_entries[self.runtime_id]
             activated_executable = self._validate_entrypoint(root_dir, root_package)
