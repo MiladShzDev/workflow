@@ -475,6 +475,7 @@ async def check_runtime_catalog():
                         and available_disk_bytes_v2 is not None
                         and profile_v2.available_ram_bytes >= closure_minimum_ram_bytes
                         and available_disk_bytes_v2 >= closure_required_disk_bytes
+                        and closure_download_bytes <= 512 * 1024 * 1024
                     )
                 except Exception:
                     installability_reasons.append("runtime_dependency_closure_unresolved")
@@ -483,7 +484,7 @@ async def check_runtime_catalog():
                 if package.entrypoint.kind != "native_executable":
                     installability_reasons.append("runtime_entrypoint_kind_not_supported_for_inference")
                 if not resource_preflight_passed:
-                    installability_reasons.append("runtime_resource_preflight_failed")
+                    installability_reasons.append("runtime_resource_or_development_download_limit_failed")
                 installable = (
                     install_consent_fingerprint is not None
                     and closure_review_metadata_complete
