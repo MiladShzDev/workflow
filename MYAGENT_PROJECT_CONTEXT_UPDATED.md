@@ -1,3 +1,11 @@
+## Runtime signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
+
+- Developer-provided local output: the first focused tool suite ran 13 tests with 11 passes, one failure, and one error. Both signing-test issues were caused by a 16-character fixture `source_revision` rejected by the contract before the intended signature/freshness checks.
+- Corrected the fixture to a 40-character lowercase hexadecimal revision-shaped value. Commit: `4d65c9212764ce83eb31285bc666daa931e0e764`.
+- The separate signature/contract/fetcher suite passed 48 tests in the same developer-provided output. The focused tool suite must be rerun after the fix; no post-fix PASS is claimed. This is synthetic test data only, not real provenance metadata. Runtime acquisition remains fail-closed.
+
+---
+
 ## llama.cpp pinned source/build audit report — 2026-10-25 (VALIDATION PENDING)
 
 - Added `backend/scripts/audit_llama_cpp_build.py` and `backend/tests/test_audit_llama_cpp_build.py` to record a clean, exact-revision official source checkout alongside measured local artifact metadata.
