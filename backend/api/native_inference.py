@@ -97,7 +97,18 @@ def _download_runtime_artifact_to_file(
 async def native_inference_status(
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
 ):
-    profile = SystemProfiler().profile_system()
+    # Probe free space on the volume that will host app-managed models and runtimes.
+    # The probe remains read-only and tolerates an unavailable/unsafe storage config.
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+    storage_probe_path = None
+    try:
+        storage_probe_path = ManagedInferenceStorage.from_environment().app_state_root.parent
+    except ManagedInferenceStorageError:
+        pass
+    profile = SystemProfiler().profile_system(storage_path=storage_probe_path)
     probe = ModelInspection(
         path="",
         format=ModelFormat.GGUF,
@@ -121,6 +132,7 @@ async def native_inference_status(
             "architecture": profile.architecture,
             "total_ram_bytes": profile.total_ram_bytes,
             "available_ram_bytes": profile.available_ram_bytes,
+            "available_storage_bytes": profile.available_storage_bytes,
             "accelerator": profile.accelerator,
             "available_device_memory_bytes": profile.available_device_memory_bytes,
             "accelerator_memory_bytes": profile.accelerator_memory_bytes,
