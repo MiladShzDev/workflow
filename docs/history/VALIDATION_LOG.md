@@ -519,3 +519,20 @@ git diff --check
 ```
 
 Do not mark this change PASS until actual local output is reviewed. Packaged runtime install/activation/rollback and real GGUF generation remain unvalidated; runtime acquisition config remains empty/fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — Runtime artifact inspector (VALIDATION PENDING)
+
+Implementation commits:
+- `8cf8b957645b9d3471036908d2e567091dd0ee84` — add ZIP/TAR.GZ artifact inspection CLI.
+- `6695d1a4ae4d8fbe1a4d486ded0fb6e5452c3d73` — add focused inspection tests.
+
+The inspector computes SHA-256 and archive size from the local file, validates archive member paths/types, enforces entry-count and declared unpacked-size limits, checks the requested entrypoint is a regular archive file, and emits metadata only. It does not extract or execute the artifact and explicitly reports that trust/provenance are not established.
+
+**Tests not run by the assistant** (the connected repository tools can commit source but do not provide a local project runtime). Run from `backend/`:
+```bash
+python -m unittest tests.test_inspect_runtime_artifact -v
+python -m unittest tests.test_sign_runtime_manifest_v2 tests.test_runtime_manifest_signatures tests.test_runtime_manifest_contract tests.test_runtime_manifest_fetcher -v
+python -m compileall -q scripts/inspect_runtime_artifact.py tests/test_inspect_runtime_artifact.py
+git diff --check
+```
