@@ -60,7 +60,16 @@ class RuntimeRegistry:
                 raw = pointer.read_text(encoding="utf-8")
                 if not raw.endswith("\n"):
                     return None
-                document = json.loads(raw)
+
+                def reject_duplicate_keys(pairs):
+                    document = {}
+                    for key, item in pairs:
+                        if key in document:
+                            raise ValueError("duplicate_active_runtime_pointer_key")
+                        document[key] = item
+                    return document
+
+                document = json.loads(raw, object_pairs_hook=reject_duplicate_keys)
                 if (
                     not isinstance(document, dict)
                     or document.get("schema_version") != 1
