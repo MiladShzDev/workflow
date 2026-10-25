@@ -3476,3 +3476,12 @@ Added a shared canonical identity/fingerprint helper and routed the v1 review-on
 - Contract updated in `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
 - The model is not connected to an install endpoint. Runtime acquisition remains disabled because release trust config is empty and the trusted orchestration, schema-v2 installer lifecycle, replay-state setup, health check/rollback, and packaged E2E gates remain open.
 - Tests have not been run by the assistant or reported by the developer for this new slice. Required local commands: `python -m unittest tests.test_runtime_install_request -v`, `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+
+
+## 2026-10-25 — In-screen local GGUF prompt runner (VALIDATION PENDING)
+
+- Added a prompt/response panel to the Native Inference setup screen for GGUF files already in app-managed storage.
+- The screen refreshes the managed-model list after a verified download and selects the newly downloaded file when it is returned by the backend.
+- The runner uses the existing GGUF generation API and only works when a compatible runtime is already configured. It does not install dependencies or enable runtime acquisition; it is a single-prompt runner, not a persistent multi-turn chat.
+- Local Flutter tests, analyzer, full suite and real GGUF smoke test have not been run for this change.
+- See `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
