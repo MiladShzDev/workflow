@@ -215,6 +215,41 @@ class RuntimeManifestV2UpdateTests(unittest.TestCase):
             )
         self.assertFalse((self.root / "active-runtime.json").exists())
 
+    def test_streamed_short_download_is_rejected_without_activation(self):
+        def download_to_file(package, limit, destination, checkpoint):
+            with destination.open("xb") as stream:
+                stream.write(self.payload[:-1])
+                checkpoint()
+
+        with self.assertRaisesRegex(RuntimeManifestV2UpdateError, "runtime_package_size_mismatch"):
+            self.coordinator.update(
+                trusted_manifest=self.manifest,
+                consent=lambda request: True,
+                refresh_trusted_manifest=lambda: self.manifest,
+                download=lambda package, limit: self.fail("legacy downloader must not be used"),
+                download_to_file=download_to_file,
+                health_check=lambda executable: True,
+            )
+
+        self.assertFalse(self.root.exists())
+
+    def test_streamed_oversized_download_is_rejected_without_activation(self):
+        def download_to_file(package, limit, destination, checkpoint):
+            destination.write_bytes(self.payload + b"x")
+            checkpoint()
+
+        with self.assertRaisesRegex(RuntimeManifestV2UpdateError, "runtime_package_size_mismatch"):
+            self.coordinator.update(
+                trusted_manifest=self.manifest,
+                consent=lambda request: True,
+                refresh_trusted_manifest=lambda: self.manifest,
+                download=lambda package, limit: self.fail("legacy downloader must not be used"),
+                download_to_file=download_to_file,
+                health_check=lambda executable: True,
+            )
+
+        self.assertFalse(self.root.exists())
+
     def test_changed_manifest_after_consent_is_rejected(self):
         changed, _ = trusted_fixture(self.payload)
         verified = changed.verified
