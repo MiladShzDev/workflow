@@ -642,3 +642,19 @@ git diff --check
 ```
 
 **Scope limits:** This first version only builds natively on macOS/Windows; it does not cross-compile or target Linux. CMake/Ninja/compiler/SDK versions are not pinned, so it normalizes archive metadata but does not claim bit-for-bit reproducible binaries. The generated archive report leaves source/artifact linkage, upstream provenance, and runtime trust false. Acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — llama.cpp runtime packager focused validation (USER-REPORTED PASS)
+
+**Command (run locally by the developer from `backend/`):**
+```bash
+python -m unittest tests.test_build_llama_cpp_runtime tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m compileall -q scripts/build_llama_cpp_runtime.py tests/test_build_llama_cpp_runtime.py
+git diff --check
+```
+
+**Reported result:** 18 tests in 0.928s — `OK`. The developer also reports that `compileall` and `git diff --check` completed without errors. The 18 tests cover normalized archive packaging and byte stability for identical staged files, refusal to overwrite output, pre-build rejection of dirty/mismatched source, source audit, archive safety/measurement, unsigned manifest draft validation, and v2 signing checks.
+
+**Evidence status:** This is exact local terminal output supplied by the developer. The assistant did not independently execute these commands. The output demonstrates mocked build-command tests; it is not evidence that a native CMake/Ninja build completed.
+
+**Remaining limits:** No actual native build, real GGUF inference, packaged install/activation/rollback, or clean-machine E2E has been demonstrated. Toolchain versions remain unpinned; archive metadata normalization does not establish bit-for-bit reproducible binaries. Source/artifact linkage, upstream artifact provenance, and runtime trust remain unverified. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
