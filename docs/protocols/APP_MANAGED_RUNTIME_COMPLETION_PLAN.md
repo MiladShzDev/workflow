@@ -1,3 +1,11 @@
+## Progress update — 2026-10-25 (FOCUSED TEST PASS, BROADER VALIDATION PENDING)
+
+- [x] Developer-reported macOS run: `python -m unittest tests.test_managed_storage -v` — 4 tests passed, covering read-only status, explicit provisioning/private permissions, symlink-root rejection, and relative-root rejection.
+- [ ] Run `python -m unittest tests.test_native_inference_api -v` from `backend/` and record the actual output.
+- [ ] Run `python -m compileall -q api agent/inference tests` from `backend/`.
+- [ ] Validate default-root and explicit-provisioning behavior on Windows and Linux; the reported result covers only the developer's Mac environment.
+- [ ] Full dependency acquisition remains blocked until official release trust inputs and verified runtime artifacts are supplied; do not invent them.
+
 ## Progress update — 2026-10-25 (VALIDATION PENDING)
 
 - [x] Added focused storage tests for read-only status, explicit provisioning, private directory permissions on POSIX, symlink-root rejection, and relative-path rejection.
