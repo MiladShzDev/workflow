@@ -1,3 +1,9 @@
+## 2026-10-25 — Default per-user managed storage root (VALIDATION PENDING)
+
+`ManagedInferenceStorage` now derives a private per-user default root when `MYAGENT_APP_STATE_ROOT` is not supplied, while retaining explicit overrides. The root can be absent before setup; read-only model inventory does not create it, and explicit storage provisioning creates the app-owned directories. Added an API regression test for the no-environment-override path. Tests have not been executed; Windows/macOS/Linux behavior remains pending runtime validation. Runtime acquisition is still fail-closed without approved trust configuration; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — App-managed runtime completion tracking (VALIDATION PENDING)
 
 Added `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` as the canonical checklist for the remaining app-managed runtime/model setup work. Tightened the post-activation registry check in `backend/api/native_inference.py` so any active-runtime/registry path mismatch fails closed. The stale comment was corrected to reflect the current streamed-to-temp-file download path.
