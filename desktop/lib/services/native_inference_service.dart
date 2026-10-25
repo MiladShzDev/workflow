@@ -149,7 +149,7 @@ class NativeInferenceService {
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Managed model discovery failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+        throw Exception('Managed model discovery failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
       }
       final rawModels = decoded['models'];
       if (rawModels is! List) throw const FormatException('Managed model response omitted models.');
@@ -359,7 +359,7 @@ class NativeInferenceService {
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Model detail unavailable: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+        throw Exception('Model detail unavailable: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
       }
       if (decoded['model_id'] != repoId.trim() || decoded['revision'] is! String ||
           (decoded['revision'] as String).length != 40 || decoded['gguf_files'] is! List ||
@@ -387,7 +387,7 @@ class NativeInferenceService {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference' + path)
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference$path')
           .replace(queryParameters: query);
       final response = await requestClient.get(uri).timeout(const Duration(seconds: 45));
       final decoded = jsonDecode(response.body);
@@ -395,7 +395,7 @@ class NativeInferenceService {
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Model catalog unavailable: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+        throw Exception('Model catalog unavailable: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
       }
       final models = decoded['models'];
       if (models is! List || decoded['download_started'] != false || decoded['generation_enabled'] != false) {
