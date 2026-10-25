@@ -1,3 +1,13 @@
+## 2026-10-25 — Native inference API tests and Python compile check (USER-REPORTED PASS)
+
+**Commands:** From `backend/`, the developer ran `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests`.
+
+**Observed output:** All 21 native inference API tests passed in 0.219s; `compileall` exited without output, indicating no reported compile errors.
+
+**Scope:** User-provided execution evidence from the developer's macOS environment. This does not establish Windows/Linux behavior, production trust configuration, real runtime artifact acquisition, Desktop progress/cancellation integration, or clean-machine end-to-end model generation. Runtime acquisition remains fail-closed until approved trust inputs and verified artifacts are supplied; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Managed inference storage safety tests (USER-REPORTED PASS)
 
 **Command:** `python -m unittest tests.test_managed_storage -v` from `backend/` on the developer's MacBook Air.
