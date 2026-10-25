@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-10-25 — Fix runtime install confirmation dependency summary (VALIDATION PENDING)
+
+- Fixed the undefined `dependencySummary` reference in `_installRuntimeCandidate` by deriving the dependency summary from the selected candidate's `install_closure` before showing the consent dialog.
+- This keeps the confirmation dialog's dependency details aligned with the candidate being approved. Flutter analyzer and tests have not yet been rerun; no validation pass is claimed.
+
+---
+
 ## 2026-10-25 — Online model catalog, resource-aware recommendations, and macOS GPU identity (VALIDATION PENDING)
 
 - Added read-only Hugging Face GGUF catalog search/detail APIs and Ollama public-library search, separate from local installed-model inventory.
