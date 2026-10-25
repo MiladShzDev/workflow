@@ -16,7 +16,7 @@ class MacAcceleratorProbeTests(unittest.TestCase):
         self.assertEqual(name, "Apple M-series")
         self.assertEqual(memory, 16 * 1024**3)
         self.assertEqual(run.call_args.args[0], ["/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"])
-        self.assertEqual(run.call_args.kwargs["timeout"], 8)
+        self.assertEqual(run.call_args.kwargs["timeout"], 1.5)
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
