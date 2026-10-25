@@ -515,23 +515,61 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final provider = selected;
     final prompt = promptController.text.trim();
     final definition = provider == null ? null : _definition(provider);
+    final isLocal = definition?['provider_type'] == 'local';
     if (provider == null ||
         prompt.isEmpty ||
         sending ||
         definition?['enabled'] != true ||
-        manager.status(provider) != ProviderRuntimeStatus.ready) {
+        (!isLocal && manager.status(provider) != ProviderRuntimeStatus.ready)) {
       return;
     }
 
     setState(() {
       sending = true;
-      requestStatus = 'queued';
+      requestStatus = isLocal ? 'running' : 'queued';
       requestId = null;
       requestResponse = '';
       requestError = null;
     });
 
     try {
+      if (isLocal) {
+        final rawConfiguration = definition?['configuration'];
+        final configuration = rawConfiguration is Map
+            ? Map<String, dynamic>.from(rawConfiguration)
+            : <String, dynamic>{};
+        final modelKind = configuration['model_kind'];
+        final Map<String, dynamic> result;
+        if (modelKind == 'gguf') {
+          final modelPath = configuration['model_path'];
+          if (modelPath is! String || modelPath.trim().isEmpty) {
+            throw Exception('Local GGUF provider has no configured model path.');
+          }
+          result = await NativeInferenceService.generateWithLocalGGUF(
+            modelPath: modelPath,
+            prompt: prompt,
+          );
+        } else if (modelKind == 'ollama') {
+          final modelId = configuration['model_id'];
+          if (modelId is! String || modelId.trim().isEmpty) {
+            throw Exception('Local Ollama provider has no configured model ID.');
+          }
+          result = await NativeInferenceService.generateWithLocalOllama(
+            model: modelId,
+            prompt: prompt,
+          );
+        } else {
+          throw Exception('Unsupported local provider model kind.');
+        }
+        if (!mounted) return;
+        setState(() {
+          requestStatus = 'completed';
+          requestResponse = result['response']?.toString() ?? '';
+          requestError = null;
+        });
+        return;
+      }
+
       final queued = await ProviderService.sendPrompt(provider, prompt);
       final id = queued['request_id'];
       if (id is! String || id.isEmpty) {
