@@ -1,3 +1,15 @@
+## Desktop runtime-operation recovery — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
+
+- [x] Add a read-only backend endpoint for the latest persisted runtime-install operation so Desktop can recover status after app relaunch without a client preference store.
+- [x] Restore active progress and display terminal outcomes; backend startup marks stale active operations interrupted rather than resuming installation.
+- [x] Keep recovery observational only: it never restarts downloads or activation.
+- [ ] Run focused backend and Flutter tests/analyzer locally; no PASS is claimed until output is reviewed.
+- [ ] Validate packaged app relaunch and private state permissions on macOS, Windows, and Linux.
+
+Runtime acquisition remains fail-closed with the bundled configuration empty. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Cross-worker cancellation — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
 
 - [x] Durable operation cancellation intent is now polled by the active worker through the shared SQLite record, so a cancel request handled by another backend worker can reach installer checkpoints.
