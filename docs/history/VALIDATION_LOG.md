@@ -1,3 +1,12 @@
+## 2026-10-25 — Ollama model pull API/UI slice (VALIDATION PENDING)
+
+- Added `backend/agent/inference/ollama_model_pull.py`, an explicit-consent model pull adapter using the already-running loopback Ollama service.
+- Added `POST /api/v1/native-inference/ollama/pull`, Desktop service integration, a Native Inference screen action, and focused backend unit tests.
+- Validation commands still required locally: `python -m unittest tests.test_ollama_model_pull -v`, relevant native-inference API tests, `flutter test` for Native Inference service/screen coverage, targeted `flutter analyze`, and `git diff --check`.
+- No tests were executed by the assistant. The new path downloads Ollama models only if an Ollama daemon is already running; installing Ollama/llama.cpp and clean-machine end-to-end inference remain unresolved. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Desktop focused tests and analyzer pass after style cleanup (USER-REPORTED PASS; E2E OPEN)
 
 **Developer-reported local evidence from `desktop/`:**
