@@ -1,3 +1,9 @@
+## Desktop service source repair — 2026-10-25 (RETEST REQUIRED)
+
+A developer-reported Flutter run exposed a malformed SHA-256 regex and duplicated/misplaced service methods in `desktop/lib/services/native_inference_service.dart`, causing a compile failure and cascading analyzer errors. Commit `9424e3136256189d3dbd529bc73c62049f7f0c17` repairs the source structure. The focused Flutter test and analyzer must be rerun; no post-fix PASS is claimed. Backend results reported alongside the failure were 10/10 runtime-operation tests and 35/35 Native Inference API tests passing. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Desktop Runtime Operation Recovery — 2026-10-25 (VALIDATION PENDING)
 
 The backend now exposes the latest persisted runtime-install operation for Desktop relaunch recovery. Flutter restores active progress or displays terminal completion/failure/cancellation; installer work is never automatically resumed. Regression tests are committed but not locally executed by the assistant. The bundled runtime acquisition config remains empty and fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
