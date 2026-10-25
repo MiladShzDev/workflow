@@ -760,12 +760,7 @@ async def install_trusted_runtime(request: dict, app_request: Request):
     except Exception as exc:
         raise HTTPException(status_code=409, detail={"code": str(exc).upper()[:96]}) from exc
 
-    # The coordinator's current contract accepts bytes, not a file stream. Bound
-    # the total transfer to 512 MiB to avoid unbounded memory use in this initial
-    # API integration; a later streaming installer can raise this limit safely.
-    max_total_download_bytes = 512 * 1024 * 1024
-    if sum(item.archive.size_bytes for item in closure) > max_total_download_bytes:
-        raise HTTPException(status_code=413, detail={"code": "RUNTIME_CLOSURE_EXCEEDS_DEVELOPMENT_DOWNLOAD_LIMIT"})
+    # Artifacts stream to private temporary files; manifest limits and disk checks apply.
 
     class _NoRuntimeRedirects(HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -773,7 +768,7 @@ async def install_trusted_runtime(request: dict, app_request: Request):
 
     opener = build_opener(_NoRuntimeRedirects())
 
-    def download_artifact(item, max_bytes: int) -> bytes:
+    def download_artifact_to_file(item, max_bytes: int, destination: Path, checkpoint) -> None:
         parsed = urlsplit(item.artifact_url)
         if (
             parsed.scheme != "https"
@@ -784,7 +779,6 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             or parsed.fragment
             or parsed.port not in (None, 443)
             or max_bytes < 1
-            or max_bytes > max_total_download_bytes
         ):
             raise ValueError("runtime_artifact_url_or_size_rejected")
         req = Request(
@@ -804,10 +798,20 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             declared = response.headers.get("Content-Length")
             if declared is not None and int(declared) != max_bytes:
                 raise RuntimeError("runtime_artifact_size_mismatch")
-            payload = response.read(max_bytes + 1)
-            if len(payload) != max_bytes:
+            total = 0
+            with destination.open("xb") as output:
+                while True:
+                    checkpoint()
+                    chunk = response.read(min(1024 * 1024, max_bytes - total + 1))
+                    if not chunk:
+                        break
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise RuntimeError("runtime_artifact_size_mismatch")
+                    output.write(chunk)
+                    checkpoint()
+            if total != max_bytes:
                 raise RuntimeError("runtime_artifact_size_mismatch")
-            return payload
         finally:
             response.close()
 
@@ -834,7 +838,8 @@ async def install_trusted_runtime(request: dict, app_request: Request):
                 details.get("candidate_fingerprint") == request["candidate_fingerprint"]
             ),
             refresh_trusted_manifest=load_trusted_manifest,
-            download=download_artifact,
+            download=lambda _item, _limit: b"",
+            download_to_file=download_artifact_to_file,
             health_check=health_check,
         )
     except RuntimeManifestV2UpdateError as exc:
