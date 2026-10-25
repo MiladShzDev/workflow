@@ -1,3 +1,13 @@
+## 2026-10-25 — Native inference API tests after HTTP header hardening (USER-REPORTED PASS)
+
+**Commands:** From `backend/`, the developer ran `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests`.
+
+**Observed output supplied by developer:** All 25 API tests passed in 0.213s, including four new runtime Content-Length validation tests (missing, malformed, mismatched, exact). The compile check emitted no output and the user reported no error.
+
+**Scope:** User-reported local macOS evidence, not independently executed by the assistant. This validates unit-level header parsing, not live HTTP read timeout, redirect handling, partial-download cleanup, Windows/Linux, desktop progress/cancellation wiring, or clean-machine runtime/model inference. Runtime acquisition remains fail-closed pending approved trust inputs and verified release artifacts. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime HTTP Content-Length parsing hardened (VALIDATION PENDING)
 
 **Code:** `backend/api/native_inference.py`; **tests:** `backend/tests/test_native_inference_api.py`.
