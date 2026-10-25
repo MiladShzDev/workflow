@@ -409,4 +409,51 @@ void main() {
     expect(find.text('Grok'), findsOneWidget);
   });
 
+
+  testWidgets('shows the main prompt composer for a configured local GGUF provider', (
+    tester,
+  ) async {
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'providers': [
+            {
+              'id': 'local-gguf-test-model',
+              'display_name': 'Test local GGUF',
+              'provider_type': 'local',
+              'endpoint': 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
+              'enabled': true,
+              'configuration': {
+                'model_kind': 'gguf',
+                'model_path': '/managed/models/test.gguf',
+                'body': {
+                  'model_path': '/managed/models/test.gguf',
+                  'max_tokens': 512,
+                },
+              },
+              'capabilities': ['chat', 'text-generation'],
+            },
+          ],
+        }),
+        200,
+      );
+    }));
+
+    await tester.pumpWidget(_buildPanel());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Test local GGUF').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'This model is available in the provider selector above the main chat composer.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Request lifecycle'), findsOneWidget);
+    expect(find.text('Runtime adapter for local providers is not available in this slice.'), findsNothing);
+    expect(find.text('Run request'), findsOneWidget);
+  });
+
 }
