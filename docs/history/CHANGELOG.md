@@ -1,3 +1,12 @@
+## 2026-10-25 — Independent runtime install operation lifecycle (VALIDATION PENDING)
+
+- Added a process-scoped, single-active-install operation manager with opaque UUIDs, lock-protected status/progress snapshots, cooperative cancellation, stable sanitized errors, and activation-wins cancellation race handling.
+- Added API endpoints to start, inspect, and cancel an operation independently of the initiating HTTP connection. The legacy synchronous endpoint remains for compatibility.
+- Added focused operation-manager tests and API gate tests. Tests have not been run in this environment; no PASS is claimed.
+- Status is retained only for the lifetime of the backend process; restart-durable recovery and Desktop progress/cancel wiring remain incomplete. The empty acquisition config remains a fail-closed gate; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime artifact transport failure handling (VALIDATION PENDING)
 
 - Factored the runtime artifact stream into a directly testable helper while retaining HTTPS/host restrictions, redirect rejection, timeout, exact-size, and manifest digest checks.
