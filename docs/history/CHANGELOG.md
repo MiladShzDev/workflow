@@ -1,3 +1,12 @@
+## 2026-10-25 — Desktop runtime install operation integration (VALIDATION PENDING)
+
+- Added Desktop service calls to start, poll, and cancel backend runtime install operations with response-contract validation.
+- Updated Native Inference screen to poll operation progress, display stages/counters, and offer a cancellation action while installation is active.
+- Added service tests for operation start, progress polling, cancellation, and malformed operation IDs.
+- Flutter tests/analyzer have not been run here. Operation state is process-local; restart recovery and trusted release configuration remain incomplete. Runtime acquisition remains fail-closed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Independent runtime install operation lifecycle (VALIDATION PENDING)
 
 - Added a process-scoped, single-active-install operation manager with opaque UUIDs, lock-protected status/progress snapshots, cooperative cancellation, stable sanitized errors, and activation-wins cancellation race handling.
