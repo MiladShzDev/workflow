@@ -1,3 +1,14 @@
+## Progress update — 2026-10-25 (TRANSPORT FAILURE TESTS PASS REPORTED; PHASE STILL OPEN)
+
+- [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — 28 tests passed in 0.221s, including the three new transport failure/cleanup tests and four Content-Length cases.
+- [x] Developer-reported `python -m compileall -q api agent/inference tests` completed without reported errors.
+- [x] Developer-reported `git diff --check` completed without reported errors.
+- [ ] Still required: socket-level redirect/timeout validation, Windows/Linux validation, Desktop progress/cancellation wiring, clean-machine runtime + model inference, and approved trust inputs/verified artifacts.
+
+This is user-reported evidence, not independent execution by the assistant. Runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (RUNTIME TRANSPORT FAILURE TESTS ADDED; VALIDATION PENDING)
 
 - [x] Factored the runtime artifact downloader into a directly testable helper without relaxing HTTPS host allowlisting, redirect rejection, exact-size checks, or the 60-second open timeout.
