@@ -1,0 +1,86 @@
+# Runtime install consent API contract
+
+**Status: DESIGN GATE — NOT IMPLEMENTED / NOT ENABLED**
+
+This contract defines the next safe integration boundary between the verified runtime catalog, an explicit user decision, and the runtime updater. It does not authorize runtime acquisition and does not provision release trust material.
+
+## Security invariants
+
+1. Catalog review and runtime installation are separate operations. A verified signature is not consent.
+2. The client must submit the exact identity shown to the user: manifest sequence, manifest SHA-256, candidate fingerprint, runtime ID, and an explicit boolean decision.
+3. The backend must not trust client-supplied URLs, digests, package sizes, platform fields, or install paths. These are re-derived from a freshly fetched and verified manifest.
+4. Before any download or filesystem mutation, the backend must:
+   - load the release-owned trust configuration;
+   - open the application-owned durable replay checkpoint using `RuntimeManifestReplayStateOwner`;
+   - fetch and verify the current signed manifest, freshness, replay policy, allowed hosts, and package contract;
+   - select the exact current host-compatible candidate;
+   - recompute its canonical fingerprint using the same versioned canonicalization contract as catalog review;
+   - require exact equality with the submitted manifest sequence, digest, candidate fingerprint, runtime ID, and version;
+   - reject candidates whose signed license/provenance review metadata is incomplete;
+   - reject candidates for which the selected installer schema/lifecycle is not implemented.
+5. Missing configuration, missing replay state, signature/freshness/replay failure, candidate drift, unsupported schema, incomplete review metadata, or unavailable health-check policy must fail closed before download.
+6. User decline must cause no download and no install-root/staging creation.
+7. Approval must be a request-scoped decision, not a persistent blanket authorization. No automatic startup installation is introduced.
+8. Model-artifact consent (including the Hugging Face download endpoint) is a different contract and must never be reused for runtime installation.
+9. A successful response may be returned only after the updater reports a verified, health-checked activation. Catalog verification alone is not installation success.
+10. Runtime acquisition remains disabled until packaged lifecycle tests cover install, activation, failed health check, preservation of the previous active runtime, and rollback.
+
+## Proposed HTTP boundary
+
+### Request
+
+`POST /api/v1/native-inference/runtime/install`
+
+The endpoint is proposed, not present in the current API.
+
+The JSON request must contain exactly these fields:
+
+- `manifest_sequence`: positive integer; booleans are invalid.
+- `manifest_sha256`: 64 lowercase hexadecimal characters.
+- `runtime_id`: non-empty bounded string.
+- `version`: non-empty bounded string.
+- `candidate_fingerprint`: 64 lowercase hexadecimal characters.
+- `approved`: a JSON boolean; integers such as `1` are invalid.
+
+The request must reject unknown fields and malformed identities. It must not accept a package URL, digest, size, install path, executable path, health-check command, or trust-store override from the client.
+
+### Decline
+
+A valid, identity-bound `approved: false` decision returns a non-installation result. It must not call the downloader, create the install root, or invoke the health check.
+
+### Approval
+
+An approval is only permission to attempt the exact reviewed candidate. The backend re-fetches and re-verifies the manifest after approval, then rechecks all identity fields before passing trusted metadata to an installer explicitly supported for that schema. Any identity mismatch returns a conflict/review-required response without downloading.
+
+### Response semantics
+
+Responses must distinguish at least:
+
+- `declined`: explicit refusal; no download/install side effects.
+- `review_required`: candidate or manifest identity changed; user must review again.
+- `unavailable`: release trust, replay state, installer policy, or required configuration is unavailable.
+- `rejected`: malformed request or candidate fails policy.
+- `installed`: only after updater verification, health check, and activation have all succeeded.
+
+Do not expose local filesystem paths, trust-store contents, or detailed signature-verifier internals in API error responses. Emit stable error codes and server-side diagnostic logs.
+
+## Required implementation sequence
+
+1. Add a strict typed request model and unit tests for exact fields, strict boolean/integer handling, lowercase digests, and malformed identity rejection.
+2. Add one backend orchestration service that owns fresh-manifest verification, candidate selection, fingerprint comparison, explicit consent, and updater invocation. Do not duplicate fingerprint canonicalization between catalog and install paths; extract a shared versioned identity helper first.
+3. Keep v2 candidates non-installable until a v2 installer maps its archive, entrypoint, dependency, resource, health-check, and rollback contract into the updater lifecycle. The current v1 updater must not silently accept a v2 package.
+4. Add an API route only when the service can fail closed and all required release-owned configuration is available. The route must not provision trust keys or replay state.
+5. Add Flutter request/response types and explicit candidate-specific approval/decline UI. Clear consent whenever the catalog or selected candidate changes; prevent duplicate submissions while a request is in flight.
+6. Test backend and Flutter contracts, then run packaged end-to-end tests for install, activation, failure, rollback, and real inference.
+7. Update the project context, domain docs, validation log, and changelog with actual test attribution and results.
+
+## Current blockers confirmed by source audit
+
+- The current runtime catalog endpoint is review-only and marks candidates non-installable.
+- The Flutter service has no runtime-specific consent submission or updater invocation.
+- The checked-in macOS runtime acquisition configuration is `{}`.
+- The updater's fresh-manifest callback is a primitive, not a live API orchestration.
+- Production release trust provisioning, replay-state lifecycle, and an executable health-check policy are not established by the current source audit.
+- Manifest v2's package contract is not yet wired to the v1 updater lifecycle.
+
+Until these blockers are resolved and validated, keep runtime download/install/activation disconnected and keep Native Inference / Phase 25.7 **OPEN / NOT ACCEPTED**.
