@@ -82,6 +82,15 @@ class RuntimeInstallOperationManager:
             ]
             if active:
                 raise RuntimeError("runtime_install_already_in_progress")
+            # Bound memory use while keeping a useful recent-operation window.
+            terminal_ids = [
+                key for key, item in self._operations.items()
+                if item.status in _TERMINAL
+            ]
+            while len(self._operations) >= 64 and terminal_ids:
+                del self._operations[terminal_ids.pop(0)]
+            if len(self._operations) >= 64:
+                raise RuntimeError("runtime_operation_capacity_reached")
             operation = RuntimeInstallOperation(
                 operation_id=str(uuid4()),
                 runtime_id=runtime_id,
