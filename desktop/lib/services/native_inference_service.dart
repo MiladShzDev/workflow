@@ -712,6 +712,31 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>?> getLatestRuntimeInstallOperation({http.Client? client}) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime/install/operations/latest')).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Latest runtime operation response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Could not recover runtime operation: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      final raw = decoded['operation'];
+      if (raw == null) return null;
+      if (raw is! Map) throw const FormatException('Latest runtime operation is malformed.');
+      final operation = Map<String, dynamic>.from(raw);
+      final id = operation['operation_id'];
+      const statuses = {'queued', 'running', 'completed', 'failed', 'cancelled'};
+      const stages = {'queued', 'validating', 'downloading', 'staging', 'activating', 'complete', 'failed', 'cancelled'};
+      if (id is! String || !_isUuid(id) || !statuses.contains(operation['status']) || !stages.contains(operation['stage']) || operation['completed'] is! int || operation['total'] is! int || (operation['completed'] as int) < 0 || (operation['total'] as int) < 0) throw const FormatException('Latest runtime operation status is invalid.');
+      if (!const {'completed', 'failed', 'cancelled'}.contains(operation['status'])) _activeRuntimeInstallOperationId = id;
+      return operation;
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
   static Future<Map<String, dynamic>> checkRuntimeCatalog({
     http.Client? client,
   }) async {
