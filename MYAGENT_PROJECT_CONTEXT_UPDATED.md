@@ -1,3 +1,9 @@
+## 2026-10-25 — Native inference transport tests pass reported (USER-REPORTED PASS)
+
+Developer-provided macOS output reports 28 passing tests in `tests.test_native_inference_api` (0.221s), including Content-Length parsing, read timeout cleanup, redirect URL rejection, and mid-stream I/O failure cleanup. The accompanying `compileall` and `git diff --check` commands emitted no output and no errors were reported. This is user-reported local evidence; it does not establish socket-level redirect behavior, Windows/Linux, desktop integration, clean-machine E2E, approved trust inputs, or verified runtime artifacts. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime artifact transport failure handling added (VALIDATION PENDING)
 
 The runtime artifact stream was factored into a module-level helper for direct failure-path tests. Incomplete destination files are removed when response validation, checkpointing, read, or size checks fail. Tests were added for read timeout, changed final URL/redirect rejection, and mid-stream I/O failure cleanup. These changes have not been run locally; no PASS is claimed. Real socket-level redirect behavior, cross-platform validation, desktop integration, clean-machine E2E, approved trust inputs, and verified release artifacts remain outstanding. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
