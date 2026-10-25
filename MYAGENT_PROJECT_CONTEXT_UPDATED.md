@@ -1,3 +1,9 @@
+## 2026-10-25 — Native inference API tests after HTTP header hardening (USER-REPORTED PASS)
+
+Developer-provided macOS output reports 25 tests passing in `tests.test_native_inference_api` (0.213s), including the four Content-Length validation cases. The accompanying `compileall` command completed without output and no reported errors. This is user-reported local evidence; live HTTP transport failure behavior, Windows/Linux, desktop integration, clean-machine E2E, approved trust inputs, and verified runtime artifacts remain outstanding. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime HTTP Content-Length parsing hardened (VALIDATION PENDING)
 
 The native runtime downloader now rejects malformed Content-Length metadata deterministically and accepts a present value only when it is an exact unsigned decimal match for the manifest-declared artifact size. Missing Content-Length remains permitted because streamed byte count and digest verification remain authoritative. Focused unit tests were added but have not been run; live HTTP timeout/redirect/cleanup tests remain outstanding. Runtime acquisition remains fail-closed without approved trust inputs and verified artifacts; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
