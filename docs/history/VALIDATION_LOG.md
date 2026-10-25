@@ -1,3 +1,18 @@
+## 2026-10-25 — Runtime install operation lifecycle (VALIDATION PENDING)
+
+**Implementation:** Added `backend/agent/inference/runtime_install_operations.py`, operation endpoints in `backend/api/native_inference.py`, manager tests in `backend/tests/test_runtime_install_operations.py`, and API gate tests in `backend/tests/test_native_inference_api.py`.
+
+**Validation:** Not executed by the assistant. Required from `backend/`:
+```bash
+python -m unittest tests.test_runtime_install_operations tests.test_native_inference_api -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+
+The operation manager is process-scoped, not restart-durable. Desktop polling/cancellation integration, trusted release configuration, verified artifacts, cross-platform validation, and clean-machine end-to-end inference remain outstanding. Runtime acquisition stays fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime manifest/security and system-profiler regression batch (USER-REPORTED PASS)
 
 **Environment:** Developer-reported local macOS run from `backend/`; the assistant did not independently execute these commands.
