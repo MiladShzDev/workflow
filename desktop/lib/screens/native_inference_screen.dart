@@ -64,6 +64,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _selectedModelPath;
   bool _loadingModels = false;
   bool _generating = false;
+  bool _checkingLocalOllama = false;
+  List<Map<String, dynamic>> _localOllamaModels = const [];
+  String? _localOllamaError;
   final TextEditingController _promptController = TextEditingController();
   String? _generationResponse;
   String? _generationError;
@@ -90,9 +93,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         loading = false;
       });
       // The backend status call profiles this host's OS, architecture, and RAM.
-      // Use that successful startup scan to request compatible model suggestions
-      // immediately instead of making the user discover the separate button.
-      await _loadModelRecommendations();
+      // Use that scan to fetch compatible suggestions and probe the local Ollama
+      // daemon, so users do not have to discover either action manually.
+      await Future.wait([
+        _loadModelRecommendations(),
+        _refreshLocalOllamaModels(),
+      ]);
     } catch (exception) {
       if (!mounted) return;
       setState(() {
@@ -667,6 +673,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         Text(_artifactError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
     ]);
+  }
+
+  Future<void> _refreshLocalOllamaModels() async {
+    if (_checkingLocalOllama) return;
+    setState(() {
+      _checkingLocalOllama = true;
+      _localOllamaError = null;
+    });
+    try {
+      final models = await NativeInferenceService.listLocalOllamaModels();
+      if (!mounted) return;
+      setState(() => _localOllamaModels = models);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        _localOllamaModels = const [];
+        _localOllamaError = exception.toString();
+      });
+    } finally {
+      if (mounted) setState(() => _checkingLocalOllama = false);
+    }
   }
 
   Future<void> _refreshManagedModels({String? preferredPath}) async {
@@ -1365,6 +1392,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
                       _statusRow('Runtime acquisition', acquisitionEnabled ? 'Enabled' : 'Disabled',
                           color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
+                      _statusRow(
+                        'Ollama engine',
+                        _checkingLocalOllama
+                            ? 'Checking local service…'
+                            : _localOllamaError != null
+                                ? 'Not reachable'
+                                : 'Available (${_localOllamaModels.length} model(s))',
+                        color: !_checkingLocalOllama && _localOllamaError == null
+                            ? MyAgentTokens.success
+                            : MyAgentTokens.warning,
+                      ),
                     ]),
                     _section('This device', [
                       _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
