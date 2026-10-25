@@ -1,3 +1,10 @@
+## 2026-10-25 — Runtime manifest and catalog focused regression suite passes (USER-REPORTED PASS)
+
+- Developer reported all 52 tests passing across manifest fetcher, trust/replay, signature verification, and runtime catalog check API modules after the v2 candidate accumulator fix.
+- This is focused unit/API regression evidence only; runtime download-to-generation E2E and Phase 25.7 acceptance remain pending.
+
+---
+
 ## 2026-10-25 — Fix schema-v2 runtime catalog candidate collection (VALIDATION PENDING)
 
 - Initialized the schema-v2 candidate result list before projecting target-compatible packages. The previous uninitialized list raised `NameError`, which the endpoint correctly translated into a fail-closed HTTP 503.
