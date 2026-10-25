@@ -1,3 +1,10 @@
+## 2026-10-25 — Desktop runtime operation recovery (VALIDATION PENDING)
+
+- Added a read-only endpoint for the latest persisted install operation and a Desktop recovery path that restores active progress or shows terminal failure/cancellation/completion after app relaunch.
+- Recovery never resumes installer work. Backend startup still marks stale active operations as interrupted and preserves fail-closed activation behavior.
+- Added focused regression coverage for manager lookup and Desktop service response handling; tests have not been run by the assistant.
+- Runtime acquisition config remains empty; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Cross-worker runtime cancellation (VALIDATION PENDING)
 
 - The active runtime-install worker now checks the durable SQLite cancellation flag at cooperative cancellation checkpoints, including when the cancel request is handled by a different backend worker/manager instance.
