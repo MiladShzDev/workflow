@@ -1,0 +1,112 @@
+import asyncio
+import unittest
+
+from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
+
+
+class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.manager = RuntimeInstallOperationManager()
+        self.identity = {
+            "runtime_id": "llama.cpp-cli",
+            "version": "1.2.3",
+            "candidate_fingerprint": "a" * 64,
+        }
+
+    async def test_operation_id_allows_status_retrieval_and_progress_after_start(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def runner(_operation_id, _cancel_event, report_progress):
+            report_progress({"stage": "downloading", "completed": 1, "total": 3})
+            started.set()
+            await release.wait()
+            return {"status": "installed_and_activated", **self.identity,
+                    "runtime_selected_for_inference": True}
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await started.wait()
+        current = self.manager.get(created["operation_id"])
+        self.assertEqual(current["operation_id"], created["operation_id"])
+        self.assertEqual(current["stage"], "downloading")
+        self.assertEqual(current["completed"], 1)
+        self.assertEqual(current["total"], 3)
+        release.set()
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "completed")
+        self.assertEqual(final["stage"], "complete")
+        self.assertNotIn("entrypoint", final)
+
+    async def test_cancel_is_independent_of_original_request_and_terminal_state(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def runner(_operation_id, cancel_event, _report_progress):
+            started.set()
+            await release.wait()
+            if cancel_event.is_set():
+                raise RuntimeError("runtime_install_cancelled")
+            return {"status": "installed_and_activated"}
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await started.wait()
+        cancel_result = self.manager.request_cancel(created["operation_id"])
+        self.assertTrue(cancel_result["cancellation_requested"])
+        release.set()
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "cancelled")
+        self.assertEqual(final["error_code"], "RUNTIME_INSTALL_CANCELLED")
+        terminal_cancel = self.manager.request_cancel(created["operation_id"])
+        self.assertEqual(terminal_cancel["status"], "cancelled")
+
+    async def test_activation_result_wins_if_cancel_races_after_commit(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def runner(_operation_id, _cancel_event, _report_progress):
+            started.set()
+            await release.wait()
+            return {"status": "installed_and_activated", "runtime_selected_for_inference": True}
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await started.wait()
+        self.manager.request_cancel(created["operation_id"])
+        release.set()
+        await self._task(created["operation_id"])
+        self.assertEqual(self.manager.get(created["operation_id"])["status"], "completed")
+
+    async def test_only_one_nonterminal_install_can_run(self):
+        release = asyncio.Event()
+
+        async def runner(_operation_id, _cancel_event, _report_progress):
+            await release.wait()
+            return {"status": "installed_and_activated"}
+
+        first = self.manager.start(**self.identity, runner=runner)
+        with self.assertRaisesRegex(RuntimeError, "runtime_install_already_in_progress"):
+            self.manager.start(**self.identity, runner=runner)
+        release.set()
+        await self._task(first["operation_id"])
+
+    async def test_progress_payload_is_validated_and_failure_is_sanitized(self):
+        async def runner(_operation_id, _cancel_event, report_progress):
+            report_progress({"stage": "downloaded-from-secret-path", "completed": 0, "total": 1})
+            return {"status": "installed_and_activated"}
+
+        created = self.manager.start(**self.identity, runner=runner)
+        await self._task(created["operation_id"])
+        final = self.manager.get(created["operation_id"])
+        self.assertEqual(final["status"], "failed")
+        self.assertEqual(final["error_code"], "RUNTIME_INSTALL_FAILED")
+        self.assertNotIn("secret-path", str(final))
+
+    async def _task(self, operation_id):
+        operation = self.manager._operations[operation_id]
+        if operation.task is not None:
+            await operation.task
+
+
+if __name__ == "__main__":
+    unittest.main()
