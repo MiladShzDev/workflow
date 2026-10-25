@@ -1,3 +1,14 @@
+## 2026-10-25 — Default per-user managed storage root (VALIDATION PENDING)
+
+**Code:** `backend/agent/inference/managed_storage.py`  
+**Regression coverage:** `backend/tests/test_native_inference_api.py` — default storage resolution without `MYAGENT_APP_STATE_ROOT`.  
+**Commands executed:** None; tests have not been run in this environment.  
+**Result:** PENDING. Cross-platform behavior and explicit provisioning need runtime test execution. Do not claim PASS.
+
+Runtime acquisition remains disabled while approved release trust inputs are absent. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — App-managed runtime completion tracking (VALIDATION PENDING)
 
 **Command:** Not run in this environment.  
