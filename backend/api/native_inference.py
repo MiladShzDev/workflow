@@ -664,10 +664,7 @@ async def install_trusted_runtime(request: dict, app_request: Request):
 
     refreshed_registry = build_runtime_registry()
     registry_matches_activation = refreshed_registry.executable_path == activated.resolve()
-    if (
-        not registry_matches_activation
-        and not os.environ.get("MYAGENT_LLAMA_CPP_EXECUTABLE", "").strip()
-    ):
+    if not registry_matches_activation and refreshed_registry.executable_path is None:
         raise HTTPException(status_code=500, detail={"code": "ACTIVATED_RUNTIME_REGISTRY_MISMATCH"})
     app_request.app.state.native_runtime_registry = refreshed_registry
     return {
