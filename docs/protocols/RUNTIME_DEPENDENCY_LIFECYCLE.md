@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime v2 activation pointer connected to inference bootstrap (IMPLEMENTED; VALIDATION PENDING)
+
+The v2 installer now records each package's manifest-defined entrypoint in `active-runtime.json`. `RuntimeRegistry` resolves the active package and entrypoint from that pointer with containment, symlink, executable, size, and schema checks, while retaining compatibility with the legacy `active-runtime.txt` pointer. Runtime bootstrap falls back to the launcher's `MYAGENT_APP_STATE_ROOT/runtimes` location without creating directories or performing network activity. Regression tests cover pointer resolution, traversal rejection, symlink rejection, and startup non-provisioning.
+
+This closes the pointer-format mismatch between the v2 installer and inference registry; it does not wire the installer API/UI or enable acquisition. Local tests have not been run in this environment. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Product invariant — self-managed dependencies (2026-10-24)
 
 **Normative requirement:** A MYAGENT user must not be required to open a terminal, install Homebrew/another package manager, or separately download/install an application dependency to use a supported in-app capability. MYAGENT owns the dependency lifecycle through its Desktop UI and trusted backend: discover/check compatibility, explain the exact candidate and license, preflight disk/RAM, obtain explicit consent, download with bounded transfer, verify trusted provenance and exact size/digest, stage safely, health-check, atomically activate, and retain rollback capability. Progress, cancellation, and deterministic failure/retry states must be exposed in the UI.
