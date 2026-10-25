@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime artifact opener/redirect tests added (VALIDATION PENDING)
+
+Commit `20cad6f45c8603c20b2c9118a8eaa7056c925016` adds unit tests for opener-level network failure cleanup and direct refusal by the no-redirect handler. Tests have not yet been run; no PASS is claimed. This is not socket-level HTTPS redirect validation. Runtime acquisition remains fail-closed, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Native inference transport tests pass reported (USER-REPORTED PASS)
 
 Developer-provided macOS output reports 28 passing tests in `tests.test_native_inference_api` (0.221s), including Content-Length parsing, read timeout cleanup, redirect URL rejection, and mid-stream I/O failure cleanup. The accompanying `compileall` and `git diff --check` commands emitted no output and no errors were reported. This is user-reported local evidence; it does not establish socket-level redirect behavior, Windows/Linux, desktop integration, clean-machine E2E, approved trust inputs, or verified runtime artifacts. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
