@@ -1,3 +1,9 @@
+## Cross-worker runtime cancellation — 2026-10-25 (VALIDATION PENDING)
+
+The runtime operation manager now polls the shared SQLite cancellation intent at cooperative checkpoints, so a cancel request handled by a different backend worker can be observed by the active installer. A two-manager regression test was added; local execution remains required. This is cancellation signaling, not full crash recovery. The acquisition configuration remains intentionally empty and fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Runtime operation status persistence and managed storage — 2026-10-25 (VALIDATION PENDING)
 
 Runtime-install operation status, progress, terminal result/error, timestamps, and cancellation intent are now persisted in SQLite under the configured private app-state root. On backend startup, stale active records are marked failed rather than resumed from incomplete installer state. Missing or unsafe durable storage fails closed. Focused recovery tests are committed but backend validation has not been run locally. The managed-storage safety tests remain validation-pending as previously recorded. Runtime acquisition stays fail-closed; multi-worker cancellation, full crash recovery, trusted release configuration, clean-machine E2E, and Phase 25.7 acceptance remain open. See ADR-063 and docs/history/VALIDATION_LOG.md.
