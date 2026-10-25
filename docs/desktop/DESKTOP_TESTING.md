@@ -1,4 +1,14 @@
-## Runtime install operation UI/service validation (2026-10-25; CLEANUP COMMITTED, RE-VALIDATION PENDING)
+## Runtime install operation UI/service validation (2026-10-25; TARGETED VALIDATION PASS, USER-REPORTED)
+
+The Native Inference service starts the independent runtime install API, validates the opaque operation UUID, polls sanitized stage/counters, and submits explicit cancellation requests. The screen displays progress/stage and offers cancellation while the backend operation is active. Focused service tests cover start, poll, cancel, and malformed operation IDs in `desktop/test/native_inference_service_test.dart`.
+
+Developer-provided macOS output reports the following post-cleanup checks passed from `desktop/`:
+
+- `flutter test test/native_inference_service_test.dart` — 27 tests passed.
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — `No issues found!` (0.8s).
+
+These are user-reported results; the assistant did not execute the commands. This evidence covers only the named service test file and three analyzed Dart files, not the full Flutter suite or end-to-end install/activation. The operation state remains process-local; screen/app restart recovery and end-to-end install/activation are still outstanding. Runtime acquisition remains fail-closed.
+
 
 The Native Inference service starts the independent runtime install API, validates the opaque operation UUID, polls sanitized stage/counters, and submits explicit cancellation requests. The screen displays progress/stage and offers cancellation while the backend operation is active. Focused service tests cover start, poll, cancel, and malformed operation IDs in `desktop/test/native_inference_service_test.dart`.
 
