@@ -106,6 +106,36 @@ class RuntimeManifestV2UpdateTests(unittest.TestCase):
         self.assertTrue((self.root / ".staging").is_dir())
         self.assertFalse(any((self.root / ".staging").iterdir()))
 
+    def test_cancellation_before_consent_work_does_not_create_install_root(self):
+        with self.assertRaisesRegex(RuntimeManifestV2UpdateError, "runtime_install_cancelled"):
+            self.coordinator.update(
+                trusted_manifest=self.manifest,
+                consent=lambda request: True,
+                refresh_trusted_manifest=lambda: self.manifest,
+                download=lambda package, limit: self.payload,
+                health_check=lambda executable: True,
+                cancelled=lambda: True,
+            )
+        self.assertFalse(self.root.exists())
+
+    def test_progress_reports_stages_and_completion(self):
+        events = []
+        result = self.coordinator.update(
+            trusted_manifest=self.manifest,
+            consent=lambda request: True,
+            refresh_trusted_manifest=lambda: self.manifest,
+            download=lambda package, limit: self.payload,
+            health_check=lambda executable: True,
+            progress=lambda event: events.append(dict(event)),
+        )
+        self.assertIsNotNone(result)
+        stages = [event["stage"] for event in events]
+        self.assertIn("downloading", stages)
+        self.assertIn("staging", stages)
+        self.assertIn("activating", stages)
+        self.assertEqual(stages[-1], "complete")
+        self.assertEqual(events[-1]["completed"], events[-1]["total"])
+
     def test_declined_consent_does_not_download_or_create_install_root(self):
         calls = []
         result = self.coordinator.update(
