@@ -1,3 +1,7 @@
+## Ollama model pull UI/API slice — 2026-10-25 (VALIDATION PENDING; FULL SETUP OPEN)
+
+Added a user-consented model-pull path through the local loopback Ollama daemon: backend adapter, API route, Desktop service/UI, and focused tests. This can download a model only if Ollama is already installed and running. It does not install Ollama or llama.cpp, enable GGUF generation on a clean machine, or bypass the empty trusted runtime acquisition config. Tests have not been run by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## Desktop service repair and focused validation — 2026-10-25 (USER-REPORTED PASS; E2E OPEN)
 
 The developer reports `flutter test test/native_inference_service_test.dart` passed all 29 tests after commit `9424e3136256189d3dbd529bc73c62049f7f0c17`. After the style-only interpolation cleanup in commits `f748aca36696f8a6e32bd65addbad31ea7e46f4a` and `891b8676f6402feb5ba691628d0bdef1841c2eef`, the developer reran the focused test (29 passed), targeted analyzer (`No issues found!`), and `git diff --check` (no error output). These are user-reported results, not independently executed by the assistant. Backend focused results previously reported were 10 runtime-operation tests and 35 Native Inference API tests passing; backend retest after the latest changes remains the next validation step. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
