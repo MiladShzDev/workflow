@@ -416,6 +416,8 @@ async def check_runtime_catalog():
                 closure_unpacked_bytes = None
                 closure_rollback_reserve_bytes = None
                 closure_minimum_ram_bytes = None
+                closure_required_disk_bytes = None
+                resource_preflight_passed = False
                 try:
                     from agent.inference.runtime_manifest_v2_dependencies import (
                         resolve_required_dependency_closure,
@@ -462,16 +464,31 @@ async def check_runtime_catalog():
                     closure_minimum_ram_bytes = max(
                         dependency.resources.minimum_ram_bytes for dependency in closure
                     )
+                    closure_required_disk_bytes = sum(
+                        dependency.archive.size_bytes
+                        + dependency.archive.unpacked_size_bytes
+                        + dependency.resources.rollback_reserve_bytes
+                        for dependency in closure
+                    )
+                    resource_preflight_passed = (
+                        profile_v2 is not None
+                        and available_disk_bytes_v2 is not None
+                        and profile_v2.available_ram_bytes >= closure_minimum_ram_bytes
+                        and available_disk_bytes_v2 >= closure_required_disk_bytes
+                    )
                 except Exception:
                     installability_reasons.append("runtime_dependency_closure_unresolved")
                 if not closure_review_metadata_complete:
                     installability_reasons.append("runtime_review_metadata_incomplete")
                 if package.entrypoint.kind != "native_executable":
                     installability_reasons.append("runtime_entrypoint_kind_not_supported_for_inference")
+                if not resource_preflight_passed:
+                    installability_reasons.append("runtime_resource_preflight_failed")
                 installable = (
                     install_consent_fingerprint is not None
                     and closure_review_metadata_complete
                     and package.entrypoint.kind == "native_executable"
+                    and resource_preflight_passed
                 )
                 candidates_v2.append({
                     **identity_v2,
@@ -482,6 +499,8 @@ async def check_runtime_catalog():
                     "closure_unpacked_bytes": closure_unpacked_bytes,
                     "closure_rollback_reserve_bytes": closure_rollback_reserve_bytes,
                     "closure_minimum_ram_bytes": closure_minimum_ram_bytes,
+                    "closure_required_disk_bytes": closure_required_disk_bytes,
+                    "resource_preflight_passed": resource_preflight_passed,
                     "available_ram_bytes": (
                         profile_v2.available_ram_bytes if profile_v2 is not None else None
                     ),
