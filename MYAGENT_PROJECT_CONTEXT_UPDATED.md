@@ -1,3 +1,12 @@
+## Runtime manifest signing CLI — 2026-10-25 (VALIDATION PENDING)
+
+- Added `backend/scripts/sign_runtime_manifest_v2.py` for release operators to validate a v2 manifest against the reviewed artifact-host allowlist, sign the exact payload with an externally protected Ed25519 private key, self-verify, and emit the expected signed transport envelope.
+- Added `backend/tests/test_sign_runtime_manifest_v2.py` for valid signing, untrusted artifact host rejection, and expired manifest rejection.
+- Commits: `7b584f68d995100a274b7bfb17050830a7831a2e`, `cc1906a36643c8b5ad1475de4e9b0632c4461af9`.
+- Tests have not been run by the assistant. This tool does not generate keys or configure the production public trust root. The checked-in acquisition config remains empty and install stays disabled until reviewed release-owned trust inputs and actual verified llama.cpp artifacts are supplied.
+
+---
+
 ## macOS debug runtime trust-config parity — 2026-10-25 (VALIDATION PENDING)
 
 - The debug backend now reads the same bounded, app-bundled runtime acquisition configuration as the packaged backend and never inherits trust settings from the developer shell.
