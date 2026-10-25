@@ -1,7 +1,7 @@
 """Read-only status and local-model discovery for native inference."""
 import platform
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
@@ -465,7 +465,7 @@ async def check_runtime_catalog():
 
 
 @router.post("/runtime/install")
-async def install_trusted_runtime(request: dict):
+async def install_trusted_runtime(request: dict, app_request: Request):
     """Explicitly install a trusted schema-v2 runtime after fingerprint-bound consent."""
     import json
     import os
@@ -657,6 +657,15 @@ async def install_trusted_runtime(request: dict):
         raise HTTPException(status_code=502, detail={"code": str(exc).upper()[:96]}) from exc
     if activated is None:
         raise HTTPException(status_code=400, detail={"code": "RUNTIME_INSTALL_CONSENT_REJECTED"})
+    # The registry is composed at startup and intentionally performs no
+    # acquisition. Refresh its in-memory snapshot only after the installer has
+    # committed the verified active pointer.
+    from agent.inference.runtime_bootstrap import build_runtime_registry
+
+    refreshed_registry = build_runtime_registry()
+    if refreshed_registry.executable_path != activated.resolve():
+        raise HTTPException(status_code=500, detail={"code": "ACTIVATED_RUNTIME_REGISTRY_MISMATCH"})
+    app_request.app.state.native_runtime_registry = refreshed_registry
     return {
         "status": "installed_and_activated",
         "runtime_id": request["runtime_id"],
