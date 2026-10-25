@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Build and package a pinned local llama.cpp checkout into a normalized TAR.GZ.
+
+Archive metadata is normalized for deterministic packaging. This does not promise
+bit-for-bit reproducible native binaries or establish source/artifact provenance.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+from typing import Sequence
+
+from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
+
+_UPSTREAM_REMOTE = re.compile(
+    r"^(?:https://github\\.com/ggml-org/llama\\.cpp(?:\\.git)?|git@github\\.com:ggml-org/llama\\.cpp(?:\\.git)?)$"
+)
+_REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+
+
+class RuntimeBuildError(ValueError):
+    """The pinned source or build/package inputs violate policy."""
+
+
+def _git(source: Path, *args: str) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(source), *args],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            shell=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeBuildError("git_inspection_failed") from exc
+    return result.stdout.strip()
+
+
+def _validate_source(source: Path, expected_revision: str) -> dict[str, object]:
+    if not _REVISION.fullmatch(expected_revision):
+        raise RuntimeBuildError("expected_revision_must_be_immutable_git_oid")
+    if source.is_symlink() or not source.is_dir():
+        raise RuntimeBuildError("source_must_be_directory_not_symlink")
+    revision = _git(source, "rev-parse", "--verify", "HEAD^{commit}")
+    if revision != expected_revision:
+        raise RuntimeBuildError("source_revision_mismatch")
+    remotes = _git(source, "remote", "-v").splitlines()
+    origins = [line.split()[1] for line in remotes if line.split() and line.split()[0] == "origin"]
+    if not origins or any(not _UPSTREAM_REMOTE.fullmatch(url) for url in origins):
+        raise RuntimeBuildError("source_origin_not_official_llama_cpp")
+    if len(set(origins)) != 1:
+        raise RuntimeBuildError("source_origin_urls_disagree")
+    if _git(source, "status", "--porcelain", "--untracked-files=all"):
+        raise RuntimeBuildError("source_checkout_not_clean")
+    submodules = _git(source, "submodule", "status", "--recursive")
+    if any(line and line[0] in "-+U" for line in submodules.splitlines()):
+        raise RuntimeBuildError("source_submodule_state_invalid")
+    return {
+        "repository": "https://github.com/ggml-org/llama.cpp",
+        "origin_url": origins[0],
+        "revision": revision,
+        "checkout_clean": True,
+        "submodules_initialized": True,
+    }
+
+
+def _host_target() -> tuple[str, str]:
+    system = platform.system().lower()
+    os_name = {"darwin": "darwin", "windows": "windows"}.get(system)
+    machine = platform.machine().lower()
+    architecture = {
+        "arm64": "arm64",
+        "aarch64": "arm64",
+        "x86_64": "x86_64",
+        "amd64": "x86_64",
+    }.get(machine)
+    if os_name is None or architecture is None:
+        raise RuntimeBuildError("host_os_or_architecture_not_supported_by_builder")
+    return os_name, architecture
+
+
+def _validate_backend(target_os: str, architecture: str, backend: str) -> None:
+    if backend == "metal" and target_os != "darwin":
+        raise RuntimeBuildError("metal_backend_requires_macos")
+    if backend == "cuda" and (target_os != "windows" or architecture != "x86_64"):
+        raise RuntimeBuildError("cuda_backend_requires_windows_x86_64")
+    if backend == "vulkan" and target_os != "windows":
+        raise RuntimeBuildError("vulkan_backend_requires_windows")
+    if backend not in {"cpu", "metal", "cuda", "vulkan"}:
+        raise RuntimeBuildError("unsupported_backend")
+
+
+def _run_build_command(command: list[str], timeout: int) -> None:
+    try:
+        subprocess.run(command, check=True, timeout=timeout, shell=False)
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeBuildError(f"build_command_failed_exit_{exc.returncode}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeBuildError("build_command_timed_out") from exc
+    except OSError as exc:
+        raise RuntimeBuildError("build_tool_unavailable") from exc
+
+
+def _inside(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _archive_install_tree(install_root: Path, output_temp: Path, entrypoint: str) -> None:
+    safe_entrypoint = PurePosixPath(entrypoint)
+    if (
+        safe_entrypoint.is_absolute()
+        or not safe_entrypoint.parts
+        or any(part in {"", ".", ".."} for part in safe_entrypoint.parts)
+        or "\\" in entrypoint
+    ):
+        raise RuntimeBuildError("unsafe_entrypoint_path")
+    if install_root.is_symlink() or not install_root.is_dir():
+        raise RuntimeBuildError("install_root_must_be_directory_not_symlink")
+
+    files: list[tuple[str, Path]] = []
+    for item in sorted(install_root.rglob("*"), key=lambda path: path.relative_to(install_root).as_posix()):
+        relative = item.relative_to(install_root).as_posix()
+        if item.is_symlink():
+            try:
+                resolved = item.resolve(strict=True)
+                resolved.relative_to(install_root.resolve())
+            except (OSError, ValueError) as exc:
+                raise RuntimeBuildError("installed_symlink_escapes_or_is_broken") from exc
+            if not resolved.is_file():
+                raise RuntimeBuildError("installed_symlink_target_not_regular_file")
+            files.append((relative, resolved))
+        elif item.is_file():
+            files.append((relative, item))
+        elif not item.is_dir():
+            raise RuntimeBuildError("installed_special_file_rejected")
+
+    names = [name for name, _ in files]
+    if len(names) != len(set(names)):
+        raise RuntimeBuildError("duplicate_installed_path")
+    if safe_entrypoint.as_posix() not in names:
+        raise RuntimeBuildError("runtime_entrypoint_missing_from_install_tree")
+
+    output_temp.parent.mkdir(parents=True, exist_ok=True)
+    with output_temp.open("xb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+                for name, source_file in files:
+                    resolved = source_file.resolve(strict=True)
+                    try:
+                        resolved.relative_to(install_root.resolve())
+                    except ValueError as exc:
+                        raise RuntimeBuildError("installed_file_escapes_install_root") from exc
+                    info = tarfile.TarInfo(name=name)
+                    info.size = source_file.stat().st_size
+                    info.uid = 0
+                    info.gid = 0
+                    info.uname = ""
+                    info.gname = ""
+                    info.mtime = 0
+                    info.mode = 0o755 if (source_file.stat().st_mode & 0o111 or name == entrypoint or name.lower().endswith(".exe")) else 0o644
+                    with source_file.open("rb") as handle:
+                        archive.addfile(info, handle)
+
+
+def build_runtime_archive(
+    source: Path,
+    build_dir: Path,
+    output: Path,
+    *,
+    expected_revision: str,
+    target_os: str,
+    architecture: str,
+    backend: str,
+    jobs: int,
+    timeout: int,
+) -> dict[str, object]:
+    """Build native llama-cli, install it to a temporary tree, and normalize archive metadata."""
+    source = source.resolve()
+    if source.is_symlink():
+        raise RuntimeBuildError("source_must_be_directory_not_symlink")
+    source_info = _validate_source(source, expected_revision)
+    host_os, host_arch = _host_target()
+    if (target_os, architecture) != (host_os, host_arch):
+        raise RuntimeBuildError("cross_compilation_not_supported_by_this_builder")
+    _validate_backend(target_os, architecture, backend)
+    if jobs < 1 or timeout < 1:
+        raise RuntimeBuildError("invalid_build_limits")
+
+    build_dir = build_dir.absolute()
+    output = output.absolute()
+    output_parent = output.parent
+    if _inside(build_dir, source) or _inside(output, source):
+        raise RuntimeBuildError("build_and_output_must_be_outside_source_checkout")
+    if _inside(build_dir, output_parent) or _inside(output, build_dir):
+        raise RuntimeBuildError("build_directory_and_output_paths_overlap")
+    if build_dir.is_symlink():
+        raise RuntimeBuildError("build_directory_must_not_be_symlink")
+    if build_dir.exists() and (not build_dir.is_dir() or any(build_dir.iterdir())):
+        raise RuntimeBuildError("build_directory_must_be_missing_or_empty")
+    if output.is_symlink() or output.exists():
+        raise RuntimeBuildError("output_must_not_already_exist")
+    if output.suffixes[-2:] != [".tar", ".gz"]:
+        raise RuntimeBuildError("output_must_end_in_tar_gz")
+
+    build_dir.mkdir(parents=True, exist_ok=True)
+    output_parent.mkdir(parents=True, exist_ok=True)
+    entrypoint = "bin/llama-cli.exe" if target_os == "windows" else "bin/llama-cli"
+    with tempfile.TemporaryDirectory(prefix="llama-runtime-stage-", dir=output_parent) as stage_name:
+        stage = Path(stage_name) / "install"
+        stage.mkdir()
+        flags = {
+            "GGML_METAL": backend == "metal",
+            "GGML_CUDA": backend == "cuda",
+            "GGML_VULKAN": backend == "vulkan",
+        }
+        configure = [
+            "cmake", "-S", str(source), "-B", str(build_dir), "-G", "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            f"-DCMAKE_INSTALL_PREFIX={stage}",
+            "-DLLAMA_BUILD_TESTS=OFF",
+            "-DLLAMA_BUILD_EXAMPLES=ON",
+            "-DGGML_NATIVE=OFF",
+            "-DGGML_OPENMP=OFF",
+            *[f"-D{key}={'ON' if value else 'OFF'}" for key, value in flags.items()],
+        ]
+        _run_build_command(configure, timeout)
+        _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs), "--target", "llama-cli"], timeout)
+        _run_build_command(["cmake", "--install", str(build_dir), "--config", "Release"], timeout)
+
+        fd, temp_name = tempfile.mkstemp(prefix=".llama-runtime-", suffix=".tar.gz", dir=output_parent)
+        os.close(fd)
+        temporary_archive = Path(temp_name)
+        temporary_archive.unlink()
+        try:
+            _archive_install_tree(stage, temporary_archive, entrypoint)
+            artifact = inspect_runtime_artifact(
+                temporary_archive,
+                archive_format="tar.gz",
+                entrypoint=entrypoint,
+            )
+            try:
+                os.link(temporary_archive, output)
+            except FileExistsError as exc:
+                raise RuntimeBuildError("output_must_not_already_exist") from exc
+        finally:
+            temporary_archive.unlink(missing_ok=True)
+
+    return {
+        "status": "local_runtime_archive_created",
+        "source": source_info,
+        "target": {"os": target_os, "architecture": architecture, "backend": backend},
+        "build": {
+            "configuration": "Release",
+            "generator": "Ninja",
+            "llama_build_tests": False,
+            "llama_build_examples": True,
+            "ggml_native": False,
+            "ggml_openmp": False,
+            "toolchain_versions": "not_pinned; record local CMake/Ninja/compiler versions separately",
+        },
+        "artifact": {**artifact, "path": str(output)},
+        "claims": {
+            "archive_metadata_normalized": True,
+            "binary_bit_for_bit_reproducible": False,
+            "source_artifact_linkage_verified": False,
+            "upstream_provenance_verified": False,
+            "runtime_trust_established": False,
+        },
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--revision", required=True)
+    parser.add_argument("--build-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--os", choices=("darwin", "windows"), required=True)
+    parser.add_argument("--architecture", choices=("arm64", "x86_64"), required=True)
+    parser.add_argument("--backend", choices=("cpu", "metal", "cuda", "vulkan"), required=True)
+    parser.add_argument("--jobs", type=int, default=max(1, os.cpu_count() or 1))
+    parser.add_argument("--timeout", type=int, default=3600)
+    args = parser.parse_args(argv)
+    try:
+        report = build_runtime_archive(
+            args.source, args.build_dir, args.output,
+            expected_revision=args.revision, target_os=args.os,
+            architecture=args.architecture, backend=args.backend,
+            jobs=args.jobs, timeout=args.timeout,
+        )
+    except (ArtifactInspectionError, RuntimeBuildError, OSError) as exc:
+        print(f"llama.cpp runtime build rejected: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
