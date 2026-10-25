@@ -1,3 +1,10 @@
+## 2026-10-25 — Cross-worker runtime cancellation (VALIDATION PENDING)
+
+- The active runtime-install worker now checks the durable SQLite cancellation flag at cooperative cancellation checkpoints, including when the cancel request is handled by a different backend worker/manager instance.
+- Added a two-manager regression test for cross-worker cancellation.
+- Tests were not executed by the assistant; focused backend validation is required.
+- Runtime acquisition configuration remains empty and fail-closed. Restart recovery and Native Inference / Phase 25.7 acceptance remain open.
+
 ## 2026-10-25 — Runtime operation state persistence
 
 Added SQLite-backed operation records and startup handling for interrupted runtime installs. Regression tests were added. Backend validation remains pending; runtime acquisition stays disabled until its existing trust and validation gates pass.
