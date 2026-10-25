@@ -1,3 +1,23 @@
+## 2026-10-25 — Cross-worker runtime cancellation (VALIDATION PENDING)
+
+Implementation commit: `d32b89853288d6a40eee3f1b7f8df60b2ea2f884`  
+Regression-test commit: `713b0f92cd2c8500da1ff58c204eae4fc52d9339`
+
+Added a persisted cancellation-signal adapter and a regression test with two manager instances sharing one SQLite operation database. The active runner checks the persisted cancellation intent through its existing cooperative `is_set()` checkpoints.
+
+**Not executed by the assistant. No PASS is claimed.** Run from `backend/`:
+
+```bash
+python -m unittest tests.test_runtime_install_operations -v
+python -m unittest tests.test_native_inference_api -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+
+This change does not establish crash recovery or clean-machine inference E2E. The acquisition config remains intentionally empty and fail-closed.
+
+---
+
 ## 2026-10-25 — Runtime operation persistence revalidated (USER-REPORTED PASS; E2E OPEN)
 
 Developer-provided local macOS output reports:
