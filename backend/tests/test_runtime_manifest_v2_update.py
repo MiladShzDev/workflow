@@ -99,6 +99,10 @@ class RuntimeManifestV2UpdateTests(unittest.TestCase):
         self.assertTrue(result.is_file())
         active = (self.root / "active-runtime.json").read_text()
         self.assertIn('"llama.cpp-cli"', active)
+        import json
+        pointer = json.loads(active)
+        self.assertEqual(pointer["packages"]["llama.cpp-cli"], self.root.joinpath(pointer["packages"]["llama.cpp-cli"]).name)
+        self.assertEqual(pointer["entrypoints"]["llama.cpp-cli"], "bin/runtime")
         self.assertTrue((self.root / ".staging").is_dir())
         self.assertFalse(any((self.root / ".staging").iterdir()))
 
