@@ -1,3 +1,9 @@
+## 2026-10-25 — Consent-gated runtime API and Desktop flow (VALIDATION PENDING)
+
+The development path now connects the signed v2 catalog to an explicit install API and Desktop confirmation. The signed package schema accepts optional license identifier, HTTPS upstream source, immutable 40/64-character source revision, and HTTPS provenance URL; a candidate is installable only when all required packages provide complete review metadata and pass resource preflight. The API verifies the closure fingerprint, revalidates the signed manifest after consent, rejects redirects, enforces exact package size/SHA-256, stages and health-checks the closure, atomically activates, and refreshes the in-memory inference registry. Aggregate download is capped at 512 MiB because the coordinator currently buffers artifacts in memory. Packaged trust configuration remains empty. Progress/cancellation and local test/E2E validation remain open; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime v2 activation pointer connected to inference bootstrap (IMPLEMENTED; VALIDATION PENDING)
 
 The v2 installer now records each package's manifest-defined entrypoint in `active-runtime.json`. `RuntimeRegistry` resolves the active package and entrypoint from that pointer with containment, symlink, executable, size, and schema checks, while retaining compatibility with the legacy `active-runtime.txt` pointer. Runtime bootstrap falls back to the launcher's `MYAGENT_APP_STATE_ROOT/runtimes` location without creating directories or performing network activity. Regression tests cover pointer resolution, traversal rejection, symlink rejection, and startup non-provisioning.
