@@ -1,4 +1,3 @@
-import os
 import subprocess
 import tempfile
 import unittest
@@ -23,7 +22,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self._git("commit", "-q", "-m", "fixture")
         self._git("remote", "add", "origin", "https://github.com/ggml-org/llama.cpp.git")
         self.revision = self._git("rev-parse", "HEAD")
-        self.target_os, self.architecture = builder._host_target()
+        self.target_os, self.architecture = "darwin", "arm64"
 
     def _git(self, *args):
         result = subprocess.run(
@@ -57,7 +56,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         build_dir = self.root / f"build-{suffix}"
         output_dir = self.root / f"output-{suffix}"
         output = output_dir / "runtime.tar.gz"
-        with patch.object(builder, "_run_build_command", side_effect=self._fake_build()) as run:
+        with patch.object(builder, "_host_target", return_value=(self.target_os, self.architecture)), patch.object(builder, "_run_build_command", side_effect=self._fake_build()) as run:
             report = builder.build_runtime_archive(
                 self.source, build_dir, output,
                 expected_revision=self.revision,
@@ -122,7 +121,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         output_dir.mkdir()
         output = output_dir / "runtime.tar.gz"
         output.write_bytes(b"preserve me")
-        with patch.object(builder, "_run_build_command") as run:
+        with patch.object(builder, "_host_target", return_value=(self.target_os, self.architecture)), patch.object(builder, "_run_build_command") as run:
             with self.assertRaisesRegex(builder.RuntimeBuildError, "output_must_not_already_exist"):
                 builder.build_runtime_archive(
                     self.source, self.root / "build", output,
