@@ -1,3 +1,15 @@
+## 2026-10-25 — Runtime manifest v2 streaming acquisition (VALIDATION PENDING)
+
+**Status:** Source and regression tests updated; validation has not been executed in this environment.
+
+- Runtime artifacts stream to private temporary files in bounded chunks. The coordinator checks cancellation at chunk boundaries and verifies exact size and SHA-256 before extraction.
+- ZIP/TAR.GZ extraction opens the verified archive path directly instead of buffering the complete archive payload in memory.
+- The API downloader streams HTTPS responses to a temporary destination while retaining host allowlisting, redirect rejection, timeout, content-length, and exact-size checks. The aggregate 512 MiB buffering cap is removed; manifest per-package limits and available-disk checks remain.
+- Added coordinator regressions for streamed success, cancellation during transfer, and digest mismatch.
+- Required validation: run focused updater and API install tests, the backend suite, compileall, and git diff check. No PASS is claimed until logs are reviewed. Production trust configuration and real runtime/model E2E remain outstanding; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime installer lifecycle focused tests (USER-REPORTED PASS)
 
 **Status:** PASS for the focused test module based on the developer-provided local output; the assistant did not execute these tests.
