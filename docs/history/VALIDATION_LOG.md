@@ -1,3 +1,21 @@
+## 2026-10-25 — Debug/package runtime trust-config parity (VALIDATION PENDING)
+
+Implementation commit: `11c3eda30005aaf17468ba27e6c14632ef7b2d99`.
+
+The macOS debug backend now reads the bounded bundle resource `runtime-acquisition-config.json` and sets `MYAGENT_RUNTIME_ACQUISITION_CONFIG` only when the resource passes the existing resource checks. It does not inherit this variable from the developer environment. The bundled file remains `{}`, so the feature stays fail-closed.
+
+**Validation not run by the assistant.** Run on macOS:
+```bash
+cd desktop/macos
+xcodebuild test -project Runner.xcodeproj -scheme Runner
+cd ../..
+cd backend
+python -m unittest tests.test_runtime_catalog_check_api -v
+```
+This is an integration-parity fix only; it does not validate production trust inputs, runtime download/activation, or actual GGUF generation.
+
+---
+
 ## 2026-10-25 — Native inference startup/storage recommendation integration (VALIDATION PENDING)
 
 Source changes committed directly to `main`:
