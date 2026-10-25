@@ -232,6 +232,26 @@ class RuntimeManifestContractTests(unittest.TestCase):
         ):
             self.assertEqual(contract.compatible_packages(**args), ())
 
+    def test_signed_review_metadata_is_optional_but_required_for_installability(self):
+        legacy = self.parse(self.manifest(self.package())).packages[0]
+        self.assertFalse(legacy.review_metadata_complete)
+
+        reviewed = self.parse(self.manifest(self.package(
+            license_id="Apache-2.0",
+            source_url="https://github.com/example/llama.cpp",
+            source_revision="a" * 40,
+            provenance_url="https://github.com/example/llama.cpp/attestations/123",
+        ))).packages[0]
+        self.assertTrue(reviewed.review_metadata_complete)
+        self.assertEqual(reviewed.license_id, "Apache-2.0")
+        self.assertEqual(reviewed.source_revision, "a" * 40)
+
+    def test_rejects_non_immutable_review_source_revision(self):
+        with self.assertRaises(RuntimeManifestContractError):
+            self.parse(self.manifest(self.package(
+                source_revision="main",
+            )))
+
     def test_semver_compatibility_respects_prerelease_precedence(self):
         contract = self.parse(self.manifest(self.package(minimum_app_version="1.0.0-rc.2")))
         common = dict(
