@@ -601,6 +601,10 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             runtime_id=package.runtime_id,
             target=package.target,
         )
+        if not all(item.review_metadata_complete for item in closure):
+            raise ValueError("runtime_review_metadata_incomplete")
+        if any(item.entrypoint.kind != "native_executable" for item in closure):
+            raise ValueError("runtime_entrypoint_kind_not_supported_for_inference")
         coordinator = RuntimeManifestV2UpdateCoordinator(
             install_root=storage.runtime_root,
             runtime_id=package.runtime_id,
