@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime installation API/UI integration (NOT RUN)
+
+- Added optional signed schema-v2 license/source/immutable-revision/provenance fields; installability requires complete metadata across the required dependency closure and available RAM/disk.
+- Added POST /api/v1/native-inference/runtime/install, candidate-closure fingerprint consent, post-consent manifest revalidation, allowlisted HTTPS download with redirects rejected, size/SHA-256 validation via the existing coordinator, bounded --version health checks, atomic activation, and runtime registry refresh.
+- Added Desktop runtime-install service, pre-consent confirmation with closure/resource details, and regression tests in tests.test_runtime_manifest_contract, tests.test_native_inference_api, tests.test_runtime_managed_pointer, tests.test_runtime_bootstrap, and the Flutter native-inference service tests.
+- Intended local backend validation from backend/: python -m unittest tests.test_runtime_manifest_contract tests.test_runtime_manifest_v2_update tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_v2_loader tests.test_runtime_managed_pointer tests.test_runtime_bootstrap tests.test_native_inference_api -v; then python -m compileall -q api agent/inference tests and git diff --check. Intended Desktop validation: flutter test test/native_inference_service_test.dart and flutter analyze from desktop/.
+- Result: NOT RUN by the assistant because this environment has repository API access but no local checkout/test runtime. No tests are claimed as passing. Packaged trust configuration remains empty; no real runtime download or model generation is proven. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime v2 activation pointer integration (NOT RUN)
 
 - Added `entrypoints` to the installer activation pointer and taught `RuntimeRegistry` to resolve the v2 JSON pointer safely, preserving legacy text-pointer compatibility.
