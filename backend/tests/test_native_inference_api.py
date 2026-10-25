@@ -186,8 +186,11 @@ class RuntimeArtifactTransportTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as caught:
             opener.open(url, timeout=2)
 
-        self.assertEqual(caught.exception.code, 302)
-        self.assertEqual(hits, {"redirect": 1, "target": 0})
+        try:
+            self.assertEqual(caught.exception.code, 302)
+            self.assertEqual(hits, {"redirect": 1, "target": 0})
+        finally:
+            caught.exception.close()
 
 class NativeInferenceStatusTests(unittest.TestCase):
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
