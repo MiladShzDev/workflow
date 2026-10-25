@@ -93,6 +93,13 @@ class RuntimeManifestV2UpdateCoordinator:
         closure = refreshed_closure
 
         # Fetch and verify the whole closure before creating installation directories.
+        total_download_bytes = sum(package.archive.size_bytes for package in closure)
+        total_unpacked_bytes = sum(package.archive.unpacked_size_bytes for package in closure)
+        if total_download_bytes > sum(package.resources.download_bytes for package in closure):
+            raise RuntimeManifestV2UpdateError("runtime_download_resource_limit")
+        if total_unpacked_bytes > self.max_total_unpacked_bytes:
+            raise RuntimeManifestV2UpdateError("runtime_closure_unpacked_size_limit")
+
         archives: list[tuple[RuntimeContractPackage, bytes]] = []
         for package in closure:
             try:
@@ -248,7 +255,7 @@ class RuntimeManifestV2UpdateCoordinator:
                     raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
                 for item in entries:
                     name = item.filename
-                    relative = self._safe_archive_path(name)
+                    relative = self._safe_archive_path(name, is_dir=item.is_dir())
                     mode = item.external_attr >> 16
                     if stat.S_ISLNK(mode) or (stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
                         raise RuntimeManifestV2UpdateError("runtime_archive_special_file_rejected")
@@ -275,7 +282,7 @@ class RuntimeManifestV2UpdateCoordinator:
             if not members or len(members) > min(package.archive.max_entries, self.max_archive_entries):
                 raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
             for member in members:
-                relative = self._safe_archive_path(member.name)
+                relative = self._safe_archive_path(member.name, is_dir=member.isdir())
                 target = destination.joinpath(*relative.parts)
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)
@@ -294,10 +301,11 @@ class RuntimeManifestV2UpdateCoordinator:
                     raise RuntimeManifestV2UpdateError("runtime_archive_special_file_rejected")
 
     @staticmethod
-    def _safe_archive_path(name: str) -> PurePosixPath:
-        path = PurePosixPath(name)
-        if (not name or "\\" in name or "\0" in name or path.is_absolute()
-                or any(part in ("", ".", "..") for part in name.split("/"))):
+    def _safe_archive_path(name: str, *, is_dir: bool = False) -> PurePosixPath:
+        raw = name[:-1] if is_dir and name.endswith("/") else name
+        path = PurePosixPath(raw)
+        if (not raw or "\\" in raw or "\0" in raw or path.is_absolute()
+                or any(part in ("", ".", "..") for part in raw.split("/"))):
             raise RuntimeManifestV2UpdateError("runtime_archive_path_rejected")
         return path
 
@@ -369,12 +377,18 @@ class RuntimeManifestV2UpdateCoordinator:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self.install_root / "active-runtime.json")
+            # The pointer replacement is the commit point. A directory fsync failure
+            # after that point must not trigger cleanup of directories now referenced
+            # by the active pointer; treat it as durability uncertainty, not rollback.
             if os.name != "nt":
-                directory_fd = os.open(self.install_root, os.O_RDONLY)
                 try:
-                    os.fsync(directory_fd)
-                finally:
-                    os.close(directory_fd)
+                    directory_fd = os.open(self.install_root, os.O_RDONLY)
+                    try:
+                        os.fsync(directory_fd)
+                    finally:
+                        os.close(directory_fd)
+                except OSError:
+                    pass
         except (OSError, ValueError) as exc:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
