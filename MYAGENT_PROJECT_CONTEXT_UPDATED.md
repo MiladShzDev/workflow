@@ -4464,3 +4464,8 @@ Developer-provided local output reports `python -m unittest discover -s tests -v
 ## 2026-10-25 — Runtime install operation persistence/cancellation validation (USER-REPORTED PASS)
 
 The developer reports `tests.test_runtime_install_operations` passed 9/9 (including cross-manager persisted cancellation) and `tests.test_native_inference_api` passed 35/35. The developer also issued `python -m compileall -q api agent/inference tests` and `git diff --check`, with no errors shown/reported in the pasted terminal session. This is user-reported local evidence, not independently executed by the assistant. It does not establish crash-resume, UI restoration after navigation/relaunch, production trust provisioning, packaged runtime installation/activation/rollback, or real GGUF generation through the Provider Router. Runtime acquisition remains disabled by the empty/fail-closed trust config; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Desktop runtime operation navigation recovery (VALIDATION PENDING)
+
+The Native Inference service retains the active runtime-install operation UUID for the app process, and the screen attempts to reconnect to that operation after navigation/recreation. A service regression was added; Flutter tests and analyzer are pending. This does not restore operation state across full app restart, resume backend work after a crash, or enable runtime acquisition. Trust config remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
