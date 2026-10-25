@@ -1,3 +1,9 @@
+## Validation environment note — runtime operation batch
+
+Attempted to obtain a fresh local checkout with `git clone --depth 1 --branch main https://github.com/MiladShzDev/workflow.git /tmp/myagent-workflow-validation`; the environment failed before checkout because DNS resolution for `github.com` was unavailable (`Could not resolve host: github.com`). Consequently the new unittest modules, compileall, and diff-check were not run here. This is an environment limitation, not a passing validation result.
+
+---
+
 ## 2026-10-25 — Runtime install operation lifecycle (VALIDATION PENDING)
 
 **Implementation:** Added `backend/agent/inference/runtime_install_operations.py`, operation endpoints in `backend/api/native_inference.py`, manager tests in `backend/tests/test_runtime_install_operations.py`, and API gate tests in `backend/tests/test_native_inference_api.py`.
