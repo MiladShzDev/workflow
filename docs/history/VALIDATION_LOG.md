@@ -8597,3 +8597,11 @@ python -m compileall -q agent/inference api tests
 - The developer also ran `python -m compileall -q api agent/inference tests` and `git diff --check`; the pasted terminal output shows no errors from either command.
 - Attribution: these commands were run by the developer locally and their output was provided in chat; the assistant did not execute them independently.
 - Scope: focused runtime updater unit tests, Python bytecode compilation, and Git whitespace/conflict-marker checks. This does not validate production trust provisioning, runtime consent UI integration, packaged installation, rollback end-to-end, or real inference. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Runtime install consent API contract (DOCUMENTATION ONLY)
+
+- Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` defining the proposed request identity, fail-closed consent orchestration, response semantics, and ordered backend/Flutter implementation gates.
+- This change modifies documentation only. No tests, compile checks, Flutter analysis/build, or packaged end-to-end validation were run for this change.
+- No install endpoint, consent UI, or runtime acquisition was implemented or enabled. The checked-in release config remains empty; production trust/replay provisioning, shared fingerprint canonicalization, v2 installer lifecycle, and executable health-check/rollback policy remain open.
+- Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
