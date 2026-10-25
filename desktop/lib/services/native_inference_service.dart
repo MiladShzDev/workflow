@@ -340,6 +340,43 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> setupRuntimeSecurityState({
+    required bool consentGranted,
+    http.Client? client,
+  }) async {
+    if (!consentGranted) {
+      throw ArgumentError('Explicit runtime security-state setup consent is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime/security/setup'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({'consent_granted': true}),
+          )
+          .timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Runtime security setup response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Runtime security setup failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'runtime_security_state_ready' ||
+          decoded['trust_domain'] is! String ||
+          decoded['created'] is! bool) {
+        throw const FormatException('Runtime security setup response did not satisfy the contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> installRuntime({
     required String runtimeId,
     required String version,
