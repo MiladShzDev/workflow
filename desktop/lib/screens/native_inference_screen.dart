@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
@@ -395,7 +396,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     onPressed: _loadingOnlineDetail ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline),
                   )
-                : null,
+                : (sourceUrl is String
+                    ? IconButton(
+                        tooltip: 'Copy Ollama library URL',
+                        onPressed: () async {
+                          await Clipboard.setData(ClipboardData(text: sourceUrl));
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Ollama library URL copied.')),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.copy_outlined),
+                      )
+                    : null),
           );
         }),
       ],
@@ -407,6 +421,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
         _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
         _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
+        _statusRow('Source', detail['source_url']?.toString() ?? 'Unavailable'),
+        _statusRow('Provenance', detail['provenance_url']?.toString() ?? 'Unavailable'),
         if (detail['description'] is String)
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
         if (files.isEmpty) const Text('No GGUF files were listed for this revision.'),

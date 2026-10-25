@@ -1,3 +1,10 @@
+## 2026-10-25 — CI execution blocker for model catalog slice (NO TESTS EXECUTED)
+
+- GitHub Actions runs for commit 55c64970cd240a39c25c91c3887310300d526a15 and commit 2e5744fd2e5832887427c0443b14740c148ee594 ended as failures before a runner was allocated. The reported jobs had runner_id=0 and an empty steps list; no test command ran and no test failure can be inferred from these results.
+- Current source commit 8739ab159c54cce578f16fb924b0c33849222e10 triggered Backend CI and Desktop CI, which also failed before runner allocation (runner_id=0, no steps). Local checkout failed because github.com DNS resolution is unavailable in this execution environment. Backend, Flutter, analyzer, and actual macOS hardware/model E2E validation remain pending.
+
+---
+
 ## 2026-10-25 — Online model catalog and hardware-aware recommendation slice (NOT RUN)
 
 - Added backend/agent/inference/model_catalog.py, hardware accelerator identity probing, Hugging Face search/detail, Ollama public-library search, and a RAM-fit advisory recommendation endpoint. Desktop can select a listed GGUF into the existing pinned review/consent/SHA-256 download flow.
