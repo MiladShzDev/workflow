@@ -1,3 +1,11 @@
+## llama.cpp pinned source/build audit report — 2026-10-25 (VALIDATION PENDING)
+
+- Added `backend/scripts/audit_llama_cpp_build.py` and `backend/tests/test_audit_llama_cpp_build.py` to record a clean, exact-revision official source checkout alongside measured local artifact metadata.
+- Commits: `83f40eb082ecef8a2f22f48758a39e632aba2d65`, `20879072ca83a0d56f0fac25397765a1c8c64675`, `9b163729258bcba54a0e2ecdb45447644065dc8d`.
+- Tests have not been run by the assistant. This report does not prove that the archive was built from the source revision or establish provenance/trust. Reproducible rebuild evidence, reviewed platform artifacts, and approved release trust inputs remain outstanding; acquisition stays fail-closed.
+
+---
+
 ## Unsigned Runtime Manifest v2 draft generator — VALIDATION PENDING
 
 - Added `backend/scripts/prepare_runtime_manifest_v2.py` to create an unsigned v2 draft using measured artifact metadata and explicit operator-provided release/provenance fields; added focused tests.
