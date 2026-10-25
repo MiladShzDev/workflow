@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime install operation API added (VALIDATION PENDING)
+
+The backend now exposes start/status/cancel endpoints backed by a process-scoped operation manager. Opaque operation IDs permit polling after the initiating HTTP request ends; progress stages and counters are sanitized, only one active install is allowed per process, and cancellation is cooperative at updater checkpoints. If the atomic activation commit already succeeded, completion wins the cancellation race. The legacy synchronous endpoint remains available.
+
+This operation state is not durable across backend restarts. Desktop service/UI polling and cancel controls are not yet wired. New tests were added but were not executed by the assistant. `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}`; acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime transport unit tests validated (USER-REPORTED PASS)
 
 Developer-provided macOS output reports 30 tests passing in `tests.test_native_inference_api` (0.218s, `OK`), including opener failure cleanup and direct no-redirect handler refusal. `compileall` and `git diff --check` emitted no reported errors. The same `git status --short` output contains numerous modified/untracked backend data files and desktop generated/configuration files; these must be preserved and inspected, not blindly reverted or committed. This validation does not establish socket-level HTTPS behavior, cross-platform compatibility, clean-machine runtime/model E2E, or trusted release configuration. Runtime acquisition remains fail-closed; Phase 25.7 remains OPEN / NOT ACCEPTED.
