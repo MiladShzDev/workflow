@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime Manifest v2 dependency-closure planner (NOT RUN)
+
+- Added `backend/agent/inference/runtime_manifest_v2_dependencies.py` and `backend/tests/test_runtime_manifest_v2_dependencies.py`.
+- Intended focused command from `backend/`: `python -m unittest tests.test_runtime_manifest_v2_dependencies -v`; then run the v2 contract/catalog and runtime regression group, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Result: **NOT RUN**. The assistant could not establish a local checkout/toolchain in this environment. No test pass is claimed. The resolver is pure planning only; installer integration and runtime acquisition remain disabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Local provider prompt composer regression test (NOT RUN)
 
 - Added a widget test verifying a configured local GGUF provider displays the shared main prompt composer and request lifecycle panel.
