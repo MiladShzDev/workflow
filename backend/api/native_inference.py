@@ -767,6 +767,8 @@ async def start_runtime_install_operation(request: dict, app_request: Request):
     except RuntimeError as exc:
         if str(exc) == "runtime_install_already_in_progress":
             raise HTTPException(status_code=409, detail={"code": "RUNTIME_INSTALL_ALREADY_IN_PROGRESS"}) from exc
+        if str(exc) == "runtime_operation_capacity_reached":
+            raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_CAPACITY_REACHED"}) from exc
         raise
 
 
