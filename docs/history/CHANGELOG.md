@@ -3703,3 +3703,8 @@ Added Desktop service tests for the prompt request envelope and local GGUF gener
 ## 2026-10-25 — Runtime operation cancellation regression validation
 
 Recorded developer-reported local results: 9/9 runtime install operation tests and 35/35 native inference API tests passed; compileall and `git diff --check` were issued with no errors shown/reported. The cross-manager persisted cancellation regression is included in the 9-test result. This does not establish full runtime acquisition or end-to-end inference; packaged trust configuration remains empty/fail-closed and Phase 25.7 remains open. Detailed evidence and limitations: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Desktop runtime operation navigation recovery (VALIDATION PENDING)
+
+The Native Inference screen now attempts to restore observation of an active runtime-install operation after screen navigation/recreation, using an in-process retained operation UUID; a service regression was added for retaining/clearing the identifier. This is not persistence across full app restart. Flutter tests/analyzer have not been run for this change. Runtime acquisition remains gated by the empty/fail-closed trust configuration. Details and required commands: `docs/history/VALIDATION_LOG.md`.
