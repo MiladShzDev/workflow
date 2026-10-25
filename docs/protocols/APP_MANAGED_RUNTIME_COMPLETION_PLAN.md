@@ -1,12 +1,14 @@
-## Desktop runtime-operation recovery — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
+## Desktop runtime-operation recovery — 2026-10-25 (FOCUSED FLUTTER VALIDATION USER-REPORTED PASS; BACKEND/PLATFORM VALIDATION OPEN)
 
 - [x] Add a read-only backend endpoint for the latest persisted runtime-install operation so Desktop can recover status after app relaunch without a client preference store.
 - [x] Restore active progress and display terminal outcomes; backend startup marks stale active operations interrupted rather than resuming installation.
 - [x] Keep recovery observational only: it never restarts downloads or activation.
-- [ ] Run focused backend and Flutter tests/analyzer locally; no PASS is claimed until output is reviewed.
+- [x] Developer-reported from `desktop/`: `flutter test test/native_inference_service_test.dart` — 29 tests passed.
+- [x] Developer-reported targeted `flutter analyze` after the string-interpolation cleanup — `No issues found!`; `git diff --check` produced no error output.
+- [ ] Run focused backend tests and compile/diff checks after the latest operation-recovery changes; no new backend PASS is claimed here.
 - [ ] Validate packaged app relaunch and private state permissions on macOS, Windows, and Linux.
 
-Runtime acquisition remains fail-closed with the bundled configuration empty. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+The Flutter results are user-reported and were not independently executed by the assistant. Runtime acquisition remains fail-closed with the bundled configuration empty. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
