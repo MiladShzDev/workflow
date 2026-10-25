@@ -207,6 +207,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertFalse(data["generation_enabled"])
         self.assertFalse(data["runtime_acquisition_enabled"])
         self.assertIn("total_ram_bytes", data["system"])
+        self.assertIn("available_storage_bytes", data["system"])
 
     def test_status_fails_closed_when_registry_missing(self):
         app = FastAPI()
@@ -619,11 +620,16 @@ class PublicModelCatalogApiTests(unittest.TestCase):
             "recommendation_reason": "advisory", "popularity_rank_signal": 100}]
         with patch("api.native_inference.SystemProfiler.profile_system", return_value=SimpleNamespace(
             os_name="darwin", architecture="arm64", total_ram_bytes=4096, available_ram_bytes=2048,
-            available_storage_bytes=None, accelerator="Apple M", available_device_memory_bytes=None, accelerator_memory_bytes=None,
-        )), patch.object(HuggingFaceModelCatalog, "recommendations", new_callable=AsyncMock, return_value=expected):
+            available_storage_bytes=2048, accelerator="Apple M", available_device_memory_bytes=None, accelerator_memory_bytes=None,
+        )), patch.object(HuggingFaceModelCatalog, "recommendations", new_callable=AsyncMock, return_value=expected) as recommendations:
             response = self._client().get("/api/v1/native-inference/models/recommendations", params={"q": "small"})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["resource_estimate_advisory"])
+        self.assertEqual(response.json()["system"]["available_storage_bytes"], 2048)
+        recommendations.assert_awaited_once_with(
+            "small", total_ram_bytes=4096, available_ram_bytes=2048,
+            available_storage_bytes=2048, limit=8,
+        )
         self.assertTrue(response.json()["models"][0]["recommended"])
 
     def test_ollama_public_catalog_is_separate_from_local_model_list(self):
