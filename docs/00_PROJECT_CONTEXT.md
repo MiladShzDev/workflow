@@ -1,3 +1,9 @@
+## 2026-10-25 — Local provider main-chat integration (VALIDATION PENDING)
+
+Fixed a code-level disconnect in Provider Panel: local providers were gated on WebView readiness and did not render the main prompt composer. Local GGUF and Ollama providers now route prompts through the native inference service; a widget regression test covers the local GGUF composer. Flutter validation has not been run by the assistant. This enables the UI path only when a compatible local runtime/model is already available; it does not solve secure in-app Runtime installation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Backend API/runtime validation evidence (USER-REPORTED PASS; REAL E2E SKIPPED)
 
 The developer reports 12/12 Native Inference API tests, 7/7 runtime install request tests, and 21/21 runtime updater tests passed; `compileall` and `git diff --check` reported no errors. The opt-in real-model E2E test was skipped because `MYAGENT_RUN_REAL_MODEL_E2E=1` was not set, so no real download or generation is proven. Evidence is user-provided terminal output, not assistant-executed validation. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
