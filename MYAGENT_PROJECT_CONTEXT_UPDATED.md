@@ -1,3 +1,12 @@
+## Runtime artifact inspection CLI — 2026-10-25 (VALIDATION PENDING)
+
+- Added `backend/scripts/inspect_runtime_artifact.py` to inspect reviewed local ZIP/TAR.GZ runtime archives without extracting or executing them; it reports measured SHA-256/size metadata and verifies archive member safety and expected entrypoint presence.
+- Added focused tests for metadata, missing entrypoint, size limits, and unsafe paths.
+- Commits: `8cf8b957645b9d3471036908d2e567091dd0ee84`, `6695d1a4ae4d8fbe1a4d486ded0fb6e5452c3d73`.
+- Tests have not been run by the assistant. This inspector does not prove provenance or enable trust. Official reviewed llama.cpp artifacts, approved public trust key/config, and signed manifest endpoint remain outstanding; runtime acquisition remains fail-closed.
+
+---
+
 ## Runtime manifest signing CLI — 2026-10-25 (VALIDATION PENDING)
 
 - Added `backend/scripts/sign_runtime_manifest_v2.py` for release operators to validate a v2 manifest against the reviewed artifact-host allowlist, sign the exact payload with an externally protected Ed25519 private key, self-verify, and emit the expected signed transport envelope.
