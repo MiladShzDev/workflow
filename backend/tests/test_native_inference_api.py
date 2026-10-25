@@ -224,14 +224,21 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             self.assertEqual(payload['models'][0]['size_bytes'], 4)
             self.assertFalse(payload['generation_enabled'])
 
-    def test_model_inventory_fails_closed_without_storage_root(self):
+    def test_model_inventory_uses_default_private_app_root_without_environment_override(self):
         import os
-        app = FastAPI()
-        app.include_router(router)
-        with patch.dict(os.environ, {}, clear=True):
-            response = TestClient(app).get('/api/v1/native-inference/models')
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()['detail']['code'], 'APPLICATION_STATE_ROOT_UNAVAILABLE')
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as home:
+            app = FastAPI()
+            app.include_router(router)
+            env = {'HOME': home, 'USERPROFILE': home, 'LOCALAPPDATA': str(Path(home) / 'AppData' / 'Local')}
+            with patch.dict(os.environ, env, clear=True):
+                response = TestClient(app).get('/api/v1/native-inference/models')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()['models'], [])
+            self.assertFalse(response.json()['generation_enabled'])
+            self.assertFalse((Path(home) / '.myagent').exists())
 
 
 class RuntimeInstallApiGateTests(unittest.TestCase):
