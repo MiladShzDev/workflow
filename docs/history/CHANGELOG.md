@@ -1,3 +1,12 @@
+## 2026-10-25 — Add pinned llama.cpp build audit report (VALIDATION PENDING)
+
+- Added `backend/scripts/audit_llama_cpp_build.py` to require a clean checkout of the official `ggml-org/llama.cpp` remote at an exact Git object ID and inspect a local ZIP/TAR.GZ artifact using measured metadata.
+- Added focused tests for clean pinned source, revision mismatch, dirty checkout, and unexpected upstream origin.
+- The report explicitly does **not** claim the archive was built from that checkout, does not verify upstream provenance, and cannot establish runtime trust. Reproducible rebuild comparison, toolchain/configuration evidence, reviewed artifacts, and release trust inputs remain required.
+- Local validation has not been run by the assistant; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Add release-side runtime manifest signing CLI
 
 - Added a CLI to validate v2 runtime package metadata and sign exact manifest payload bytes with an operator-supplied Ed25519 key.
