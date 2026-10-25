@@ -39,7 +39,7 @@ class RuntimeArtifactTransportTests(unittest.TestCase):
 
         class Opener:
             def open(self, _request, timeout):
-                self.assertEqual(timeout, 60)
+                assert timeout == 60
                 return Response()
 
         with self.assertRaises(TimeoutError):
