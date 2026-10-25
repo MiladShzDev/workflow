@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime catalog focused regression failures and fixture correction (RETEST REQUIRED)
+
+- Developer-reported command: `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v`.
+- Result before correction: 52 tests ran; the fetcher, trust, and signature tests passed, while two catalog tests failed (one `runtime_package_identity_invalid` error and one HTTP 503 where schema-v2 catalog review expected HTTP 200).
+- Source review identified stale test doubles: the legacy identity test used `SimpleNamespace` where the production identity helper requires `RuntimePackage`; the v2 package fixture omitted metadata fields read by the endpoint and expected an obsolete reason code. Updated the fixtures/assertions to match the current typed contract without weakening production validation.
+- Retest command: `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v` from `backend/`.
+- Status: RETEST REQUIRED. The assistant cannot run the user's local Python environment; no passing result is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime install dialog analyzer fix (NOT RUN)
 
 - The developer-provided `flutter analyze` output reported two `undefined_identifier` errors for `dependencySummary` at `desktop/lib/screens/native_inference_screen.dart:830`; the remaining 130 findings were informational lint diagnostics, including one deprecated `value` use.
