@@ -868,6 +868,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeInstallCompleted = 0;
       _runtimeInstallTotal = 0;
       _runtimeInstallCancelRequested = false;
+      _runtimeInstallPolling = true;
       _runtimeInstallError = null;
       _runtimeInstallMessage = null;
     });
