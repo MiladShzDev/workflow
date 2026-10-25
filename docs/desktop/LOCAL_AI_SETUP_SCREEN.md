@@ -60,3 +60,8 @@ The catalog-check endpoint now opens replay state through the application-owned 
 ## Artifact review invalidation (SOURCE UPDATED; VALIDATION PENDING)
 
 Editing the repository ID, immutable revision, or artifact filename now clears the displayed review and explicit download consent. The user must review the newly specified artifact again before the download action can be enabled. These inputs are disabled while review/download requests are active. This prevents the screen from presenting a stale reviewed candidate alongside modified input fields; it does not enable Runtime acquisition or model generation.
+
+
+## Runtime installation consent contract (DESIGN ONLY)
+
+The proposed API and UI boundary is specified in `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. The current screen remains review-only: no runtime-specific approval/decline submission or installation action is implemented. Candidate consent must be bound to the exact manifest and fingerprint shown, invalidated when the candidate changes, and revalidated by the backend against a fresh trusted manifest. Do not expose install controls until the backend orchestration, release trust/replay lifecycle, schema-specific installer and health-check/rollback policy are implemented and tested. Runtime acquisition remains disabled.
