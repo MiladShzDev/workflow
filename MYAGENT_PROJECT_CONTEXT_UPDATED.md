@@ -1,7 +1,8 @@
-## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
+## 2026-10-25 — Desktop validation pass and runtime operation persistence (USER-REPORTED PASS / BACKEND VALIDATION PENDING)
 
-Developer-provided macOS output reports that, after the analyzer cleanup, `flutter test test/native_inference_service_test.dart` passed all 27 tests and the targeted `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` returned `No issues found!`. These commands were reported by the developer and were not independently run by the assistant. Scope does not include full-suite or end-to-end validation. See `docs/history/VALIDATION_LOG.md`. Backend operation state remains process-local; restart recovery and clean-machine E2E remain open, runtime acquisition remains fail-closed, and Phase 25.7 remains OPEN / NOT ACCEPTED.
+Developer-provided macOS output reports that the post-cleanup Flutter service test passed all 27 tests and targeted analysis of the three named Dart files returned No issues found. These are user-reported results, not independently executed here.
 
+The backend runtime-install operation manager now persists sanitized operation status, progress, terminal result/error, timestamps, and cancellation intent in SQLite under the configured private app-state root. At startup, records that remained active are marked failed instead of resuming from incomplete installer state. Missing or unsafe storage fails closed. Focused backend tests are committed but have not been executed locally. Runtime acquisition remains fail-closed; multi-worker cancellation, full crash recovery, clean-machine E2E, and Phase 25.7 acceptance remain open. See ADR-063 and docs/history/VALIDATION_LOG.md.
 ---
 
 ## 2026-10-25 — Desktop operation consumer validated locally (USER-REPORTED PASS)
