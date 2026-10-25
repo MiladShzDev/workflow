@@ -370,6 +370,11 @@ async def check_runtime_catalog():
                     "abi": package.abi,
                     "minimum_app_version": package.minimum_app_version,
                     "url": package.artifact_url,
+                    "license_id": package.license_id,
+                    "source_url": package.source_url,
+                    "source_revision": package.source_revision,
+                    "provenance_url": package.provenance_url,
+                    "review_metadata_complete": package.review_metadata_complete,
                     "size_bytes": package.archive.size_bytes,
                     "sha256": package.archive.sha256,
                     "archive": {
@@ -398,6 +403,8 @@ async def check_runtime_catalog():
                     identity_v2, sort_keys=True, separators=(",", ":"), ensure_ascii=True
                 ).encode("utf-8")
                 install_consent_fingerprint = None
+                closure_review_metadata_complete = False
+                installability_reasons = []
                 try:
                     from agent.inference.runtime_manifest_v2_dependencies import (
                         resolve_required_dependency_closure,
@@ -415,17 +422,26 @@ async def check_runtime_catalog():
                         accepted_v2, closure
                     )
                     install_consent_fingerprint = installer_identity["candidate_fingerprint"]
+                    closure_review_metadata_complete = all(
+                        dependency.review_metadata_complete for dependency in closure
+                    )
                 except Exception:
-                    # An unresolved dependency closure must never be installable.
-                    pass
+                    installability_reasons.append("runtime_dependency_closure_unresolved")
+                if not closure_review_metadata_complete:
+                    installability_reasons.append("runtime_review_metadata_incomplete")
+                if package.entrypoint.kind != "native_executable":
+                    installability_reasons.append("runtime_entrypoint_kind_not_supported_for_inference")
+                installable = (
+                    install_consent_fingerprint is not None
+                    and closure_review_metadata_complete
+                    and package.entrypoint.kind == "native_executable"
+                )
                 candidates_v2.append({
                     **identity_v2,
                     "candidate_fingerprint": hashlib.sha256(canonical_v2).hexdigest(),
                     "install_consent_fingerprint": install_consent_fingerprint,
-                    "installable": False,
-                    "installability_reason_codes": [
-                        "runtime_v2_installer_api_requires_reviewed_release_metadata"
-                    ],
+                    "installable": installable,
+                    "installability_reason_codes": installability_reasons,
                 })
             return {
                 "status": "verified",
