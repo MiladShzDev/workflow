@@ -1,3 +1,9 @@
+## 2026-10-25 — Pure v2 dependency-closure planner added (VALIDATION PENDING)
+
+Added `runtime_manifest_v2_dependencies.py`, a side-effect-free resolver that produces a deterministic dependency-first closure for a requested runtime and exact target. Required dependencies are matched by exact runtime ID/version/target; missing dependencies, version mismatches, ambiguous roots, duplicate package identities and cycles fail closed. Optional dependencies are excluded. Six unit tests were added. This is planning logic only: it does not download, stage, install, activate, or connect the v2 contract to the installer. Local tests were not run in this environment. Runtime acquisition remains disabled; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Existing runtime tree integrity — 2026-10-24
 
 `RuntimeUpdateCoordinator` now includes directory entries (including empty directories) in the existing-version tree comparison, alongside regular-file SHA-256 digests. This prevents an installed version with extra empty directories from being treated as byte-tree-equivalent to the verified archive. Regression coverage was added for an unexpected empty directory. Source and test changes are committed on `main`; local validation is pending. This does not wire the coordinator into runtime acquisition or unblock release trust configuration.
