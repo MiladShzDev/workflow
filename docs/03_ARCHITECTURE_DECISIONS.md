@@ -1,7 +1,7 @@
 ## ADR-062 — Declarative Runtime Manifest Contract v2
 
 **Date:** 2026-10-24  
-**Status:** PROPOSED; IMPLEMENTATION AND LOCAL VALIDATION OPEN  
+**Status:** V2 PARSER/LOADER/CATALOG INTEGRATED FOR REVIEW ONLY; INSTALLER INTEGRATION AND LOCAL VALIDATION OPEN  
 **Related:** ADR-058, ADR-060, ADR-061; docs/protocols/RUNTIME_PACKAGING_AUDIT.md
 
 ### Context
@@ -15,7 +15,7 @@ The schema-v1 package model validates target, HTTPS URL, digest, and download si
 3. Resolve required dependency edges against exact package identity and target within the same manifest; reject missing/incompatible required edges, duplicate identities, duplicate dependencies, self-dependencies, and cycles. Optional unresolved dependencies remain explicit and are not counted as a complete required closure.
 4. Restrict archive formats and entrypoint kinds to enumerated values. Symlinks are prohibited by the contract. This is a declaration only: a future extractor must independently enforce archive entry path, file type, count, size, and link policy.
 5. Decode bounded UTF-8 JSON, reject duplicate object keys and non-finite constants, and return frozen typed dataclasses. Parsing performs no network, filesystem, trust-store, replay-state, download, extraction, installation, or execution side effects.
-6. Schema v2 parsing is not signature verification, release trust, artifact digest verification, extraction validation, or activation approval. Until loader/catalog integration and local regression tests pass, catalog candidates remain non-installable and all acquisition remains disabled.
+6. Schema v2 parsing is not signature verification, release trust, artifact digest verification, extraction validation, or activation approval. The v2 parser is now wired to the trusted v2 loader and review-only catalog endpoint. Candidates remain non-installable until the v2 dependency closure is connected to a safe installer/activation lifecycle and local regression validation passes; all acquisition remains disabled.
 
 ### Rationale
 
@@ -25,7 +25,7 @@ An additive parser avoids breaking schema-v1 callers and permits the new contrac
 
 - The new parser and focused positive/negative/compatibility tests are proposed in backend/agent/inference/runtime_manifest_contract.py and backend/tests/test_runtime_manifest_contract.py.
 - These tests have not been run locally in this environment; no validation pass is claimed.
-- Integration with RuntimeManifestSignatureVerifier, TrustedRuntimePackageManifestLoader, and the review-only catalog endpoint remains open. The empty macOS acquisition configuration and replay-state policy remain unchanged.
+- The review-only catalog endpoint now dispatches schema v2 through `TrustedRuntimeManifestV2Loader` (including signature/freshness/replay checks) and returns v2 dependency/resource metadata. The remaining gap is integration from trusted v2 package metadata into the installer/activation lifecycle; no acquisition is enabled. The empty macOS acquisition configuration and replay-state policy remain unchanged.
 - Runtime download, extraction, installation, activation, model loading, and generation remain disabled. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
