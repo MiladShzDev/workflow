@@ -1,3 +1,9 @@
+## 2026-10-25 — Desktop runtime install operation consumer (VALIDATION PENDING)
+
+Added Flutter service methods for operation start/status/cancel, Native Inference UI polling/progress/cancel controls, and service tests covering the new API calls and malformed IDs. **Not executed by the assistant:** `flutter test test/native_inference_service_test.dart` and `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` from `desktop/`. A prior local checkout attempt was blocked by DNS resolution failure for `github.com`; no Flutter PASS is claimed. Process-restart recovery, app/navigation recovery, trusted release configuration and clean-machine E2E remain outstanding. Runtime acquisition stays fail-closed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Validation environment note — runtime operation batch
 
 Attempted to obtain a fresh local checkout with `git clone --depth 1 --branch main https://github.com/MiladShzDev/workflow.git /tmp/myagent-workflow-validation`; the environment failed before checkout because DNS resolution for `github.com` was unavailable (`Could not resolve host: github.com`). Consequently the new unittest modules, compileall, and diff-check were not run here. This is an environment limitation, not a passing validation result.
