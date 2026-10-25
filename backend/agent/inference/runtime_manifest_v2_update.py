@@ -160,9 +160,11 @@ class RuntimeManifestV2UpdateCoordinator:
                 "manifest_sha256": refreshed.verified.payload_sha256,
                 "packages": final_entries,
             }
-            self._atomic_write_active(active_document)
             root_dir = self.install_root / final_entries[self.runtime_id]
-            return self._validate_entrypoint(root_dir, root_package)
+            activated_executable = self._validate_entrypoint(root_dir, root_package)
+            # Do every fallible validation before the active-pointer commit point.
+            self._atomic_write_active(active_document)
+            return activated_executable
         except RuntimeManifestV2UpdateError:
             self._remove_staging_and_unactivated(staging_root, committed_dirs)
             raise
@@ -335,8 +337,11 @@ class RuntimeManifestV2UpdateCoordinator:
                     path = Path(current) / name
                     if path.is_symlink() or not path.is_file():
                         raise RuntimeManifestV2UpdateError("existing_runtime_content_invalid")
-                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                    result[path.relative_to(root).as_posix()] = ("file", digest)
+                    digest = hashlib.sha256()
+                    with path.open("rb") as stream:
+                        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                            digest.update(chunk)
+                    result[path.relative_to(root).as_posix()] = ("file", digest.hexdigest())
             return result
         return snapshot(left) == snapshot(right)
 
