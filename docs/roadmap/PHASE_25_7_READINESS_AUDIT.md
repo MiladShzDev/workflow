@@ -66,3 +66,8 @@ The runtime catalog endpoint now rejects duplicate JSON object keys and non-fini
 ## 2026-10-24 — Strict dispatch regression validation (USER-REPORTED PASS)
 
 Developer-reported validation passed: runtime catalog API 7/7 tests, trusted manifest v2 loader 4/4 tests, backend `compileall`, and `git diff --check`. The duplicate-schema-key regression confirms both trust loaders remain uncalled for ambiguous JSON. This is focused unit validation only; production trust provisioning, installer lifecycle, atomic activation/rollback, packaged macOS E2E and real model inference remain open.
+
+
+## 2026-10-25 — Strict runtime consent wire model added (VALIDATION PENDING)
+
+Added a Pydantic v2 request-envelope model and focused tests for candidate-bound runtime consent. This reduces request-shape ambiguity but does not alter the readiness decision: the model is not wired to an HTTP installation endpoint; the release-owned config remains empty; production trust/replay setup, v2 installer closure, health-check/rollback integration, model/runtime integration, and packaged end-to-end proof remain blocked. The developer's 21/21 runtime-update test result predates this model and does not validate the new request-model tests. Decision remains **NOT READY — OPEN / NOT ACCEPTED**.
