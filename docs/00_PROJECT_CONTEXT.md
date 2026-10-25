@@ -1,3 +1,9 @@
+## 2026-10-25 — Schema-v2 runtime catalog response fix (RETEST REQUIRED)
+
+The schema-v2 catalog endpoint used `candidates_v2` without initializing it, causing a `NameError` that was converted into HTTP 503. Initialized the result list before projecting verified packages. Developer retest is required; no PASS is claimed. Candidate installation remains gated and packaged trust configuration remains empty. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime catalog regression fixture correction (RETEST REQUIRED)
 
 Corrected two stale schema fixtures in `backend/tests/test_runtime_catalog_check_api.py`: legacy identity now uses the production `RuntimePackage` type, and the schema-v2 fixture supplies the review metadata used by the catalog projection and asserts current non-installable reason codes. Focused local backend retest is pending; no PASS is claimed. Packaged trust configuration remains empty and Phase 25.7 remains OPEN / NOT ACCEPTED.
