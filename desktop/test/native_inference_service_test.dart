@@ -344,4 +344,46 @@ void main() {
     expect(models.single['model_id'], 'downloaded.gguf');
     expect(models.single['path'], '/app/models/downloaded.gguf');
   });
+
+
+  test('sends a local GGUF prompt and validates the generated response envelope', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['model_path'], '/app/models/downloaded.gguf');
+      expect(body['prompt'], 'Explain local inference');
+      expect(body['max_tokens'], 512);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_path': '/app/models/downloaded.gguf',
+        'response': 'Local response',
+        'generation_enabled': true,
+        'model_loaded': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.generateWithLocalGGUF(
+      modelPath: '/app/models/downloaded.gguf',
+      prompt: 'Explain local inference',
+      client: client,
+    );
+    expect(result['response'], 'Local response');
+    expect(result['model_loaded'], isTrue);
+  });
+
+  test('rejects local GGUF prompt requests with invalid arguments before network access', () async {
+    final client = MockClient((_) async {
+      fail('Invalid prompt arguments must be rejected before a request is sent.');
+    });
+    await expectLater(
+      NativeInferenceService.generateWithLocalGGUF(
+        modelPath: '/app/models/downloaded.gguf',
+        prompt: '   ',
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
 }
