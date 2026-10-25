@@ -1,3 +1,9 @@
+## 2026-10-25 — v2 activation pointer connected to inference registry (VALIDATION PENDING)
+
+The v2 installer now records package entrypoints in `active-runtime.json`; RuntimeRegistry resolves and validates the active package/entrypoint, and bootstrap falls back to the app-owned `MYAGENT_APP_STATE_ROOT/runtimes` without creating directories or networking. Legacy pointer support remains. Added focused regression tests, not run in this environment. This does not yet connect the installer API/UI or prove real runtime download and model generation. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 install lifecycle primitive (VALIDATION PENDING; DISABLED)
 
 Added an injectable v2 install coordinator with closure planning, candidate-bound consent, fresh manifest trust/replay verification, SHA-256/size checks for every artifact, bounded ZIP/TAR.GZ extraction, entrypoint health checks, staged package versions, and an atomic active-runtime pointer. Five lifecycle tests were added but not run. No production trust configuration, manifest endpoint, or downloader is invented; macOS acquisition config remains `{}` and runtime acquisition remains disabled until app/API integration and packaged rollback E2E pass. Phase 25.7 remains OPEN / NOT ACCEPTED.
