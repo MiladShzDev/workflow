@@ -21,8 +21,17 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_does_not_infer_unified_memory_as_available_gpu_memory(self, run):
-        run.return_value = Mock(stdout=json.dumps({"SPDisplaysDataType": [{"sppci_model": "Apple Silicon"}]}))
+        run.return_value = Mock(stdout=json.dumps({"SPDisplaysDataType": [{"sppci_model": "Apple Silicon", "spdisplays_vram_shared": "16 GB"}]}))
         self.assertEqual(SystemProfiler._accelerator_info(), ("Apple Silicon", None))
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    def test_profile_keeps_total_vram_separate_from_available_device_memory(self):
+        with patch.object(SystemProfiler, "_memory_bytes", return_value=(32 * 1024**3, 8 * 1024**3)), patch.object(
+            SystemProfiler, "_accelerator_info", return_value=("Discrete GPU", 8 * 1024**3)
+        ):
+            profile = SystemProfiler().profile_system()
+        self.assertEqual(profile.accelerator_memory_bytes, 8 * 1024**3)
+        self.assertIsNone(profile.available_device_memory_bytes)
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run", side_effect=TimeoutError("timed out"))

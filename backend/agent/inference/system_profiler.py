@@ -37,12 +37,13 @@ class SystemProfiler:
             available_ram_bytes=min(available_ram, total_ram),
             available_storage_bytes=storage_bytes,
             accelerator=accelerator,
-            available_device_memory_bytes=device_memory,
+            available_device_memory_bytes=None,
+            accelerator_memory_bytes=device_memory,
         )
 
     @staticmethod
     def _accelerator_info() -> tuple[str | None, int | None]:
-        """Report GPU identity and only explicit dedicated VRAM values."""
+        """Report GPU identity and explicitly reported total dedicated VRAM, never free VRAM."""
         if sys.platform != "darwin":
             return None, None
         try:
@@ -65,7 +66,7 @@ class SystemProfiler:
                 name = " ".join(raw_name.split())[:160]
                 if name and name not in names:
                     names.append(name)
-            raw_memory = display.get("spdisplays_vram") or display.get("spdisplays_vram_shared")
+            raw_memory = display.get("spdisplays_vram")
             if isinstance(raw_memory, str):
                 match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|TB)\s*", raw_memory, re.IGNORECASE)
                 if match:

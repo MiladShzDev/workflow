@@ -1107,6 +1107,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
                       _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
                       _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+                      _statusRow('Reported accelerator memory (total)',
+                          _humanBytes(system['accelerator_memory_bytes'])),
                       _statusRow('Available accelerator memory',
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),

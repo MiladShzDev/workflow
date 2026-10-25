@@ -31,6 +31,7 @@ class SystemProfile:
     available_storage_bytes: int | None = None
     accelerator: str | None = None
     available_device_memory_bytes: int | None = None
+    accelerator_memory_bytes: int | None = None
 
     def __post_init__(self) -> None:
         if not self.os_name.strip() or not self.architecture.strip():
@@ -41,7 +42,7 @@ class SystemProfile:
                 raise ValueError(f"{field_name} must be a non-negative integer")
         if self.available_ram_bytes > self.total_ram_bytes:
             raise ValueError("available RAM cannot exceed total RAM")
-        for field_name in ("available_storage_bytes", "available_device_memory_bytes"):
+        for field_name in ("available_storage_bytes", "available_device_memory_bytes", "accelerator_memory_bytes"):
             value = getattr(self, field_name)
             if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
                 raise ValueError(f"{field_name} must be a non-negative integer or None")

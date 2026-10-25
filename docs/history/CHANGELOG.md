@@ -3,7 +3,7 @@
 - Added read-only Hugging Face GGUF catalog search/detail APIs and Ollama public-library search, separate from local installed-model inventory.
 - Added an advisory recommendation endpoint using reported GGUF sizes, measured system RAM, conservative runtime headroom, and upstream popularity. Missing size/digest metadata does not qualify an artifact for download.
 - Added Desktop catalog browsing, model details, artifact selection into the existing pinned review/download flow, and device-aware recommendations.
-- macOS profiling now uses bounded system_profiler JSON to identify GPUs and reports only explicitly exposed device-memory values; unified memory is not treated as free VRAM.
+- macOS profiling now uses bounded system_profiler JSON to identify GPUs and reports only explicitly exposed dedicated VRAM totals separately from available device memory; unified memory is not treated as free VRAM.
 - Tests and actual macOS end-to-end validation are pending; no pass is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---

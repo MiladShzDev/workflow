@@ -1,6 +1,6 @@
 ## 2026-10-25 — Online model discovery and hardware-aware recommendations (VALIDATION PENDING)
 
-Added read-only Hugging Face GGUF catalog search/detail and Ollama public-library search, a RAM-fit advisory recommendation endpoint, and Desktop catalog browsing/file selection into the existing pinned review/download workflow. macOS system profiling queries bounded system_profiler JSON for GPU identity and only reports memory values explicitly exposed by the OS. Catalog results never enable runtime acquisition or generation. Tests and real macOS validation have not been run by the assistant; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+Added read-only Hugging Face GGUF catalog search/detail and Ollama public-library search, a RAM-fit advisory recommendation endpoint, and Desktop catalog browsing/file selection into the existing pinned review/download workflow. macOS system profiling queries bounded system_profiler JSON for GPU identity and reports dedicated VRAM totals separately from free device memory, and does not infer free VRAM from unified RAM. Catalog results never enable runtime acquisition or generation. Tests and real macOS validation have not been run by the assistant; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 

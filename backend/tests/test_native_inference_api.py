@@ -347,7 +347,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
             "recommendation_reason": "advisory", "popularity_rank_signal": 100}]
         with patch("api.native_inference.SystemProfiler.profile_system", return_value=SimpleNamespace(
             os_name="darwin", architecture="arm64", total_ram_bytes=4096, available_ram_bytes=2048,
-            available_storage_bytes=None, accelerator="Apple M", available_device_memory_bytes=None,
+            available_storage_bytes=None, accelerator="Apple M", available_device_memory_bytes=None, accelerator_memory_bytes=None,
         )), patch.object(HuggingFaceModelCatalog, "recommendations", new_callable=AsyncMock, return_value=expected):
             response = self._client().get("/api/v1/native-inference/models/recommendations", params={"q": "small"})
         self.assertEqual(response.status_code, 200)
