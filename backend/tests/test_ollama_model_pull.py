@@ -20,11 +20,17 @@ class OllamaModelPullTests(unittest.IsolatedAsyncioTestCase):
             "raise_for_status": lambda self: None,
             "json": lambda self: {"status": "success"},
         })()
-        client = type("Client", (), {
-            "__aenter__": lambda self: self,
-            "__aexit__": lambda self, *args: None,
-            "post": AsyncMock(return_value=response),
-        })()
+        class Client:
+            def __init__(self):
+                self.post = AsyncMock(return_value=response)
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return None
+
+        client = Client()
         service = OllamaModelPullService(timeout_seconds=30)
         with patch("agent.inference.ollama_model_pull.httpx.AsyncClient", return_value=client):
             result = await service.pull(model="qwen2.5:0.5b", consent_granted=True)
