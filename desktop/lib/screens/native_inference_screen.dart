@@ -900,18 +900,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _resumeRuntimeInstallOperation() async {
-    final operationId = NativeInferenceService.activeRuntimeInstallOperationId;
-    if (operationId == null || _runtimeInstallPolling || !mounted) return;
+    if (_runtimeInstallPolling || !mounted) return;
     setState(() {
       _runtimeInstallPolling = true;
-      _runtimeInstallOperationId = operationId;
       _runtimeInstallError = null;
-      _runtimeInstallMessage = 'Reconnecting to the existing runtime installation…';
+      _runtimeInstallMessage = 'Recovering the latest runtime installation status…';
     });
     try {
-      final operation = await NativeInferenceService.getRuntimeInstallOperation(
-        operationId: operationId,
-      );
+      final knownId = NativeInferenceService.activeRuntimeInstallOperationId;
+      final operation = knownId == null ? await NativeInferenceService.getLatestRuntimeInstallOperation() : await NativeInferenceService.getRuntimeInstallOperation(operationId: knownId);
+      if (operation == null) { if (mounted) setState(() => _runtimeInstallMessage = null); return; }
+      final operationId = operation['operation_id'] as String;
+      if (const {'completed', 'failed', 'cancelled'}.contains(operation['status'])) {
+        await _applyRuntimeInstallTerminalState(operation);
+        return;
+      }
+      if (mounted) setState(() => _runtimeInstallOperationId = operationId);
       if (!mounted) return;
       setState(() {
         _installingRuntimeId = operation['runtime_id'] as String? ?? 'runtime';
@@ -947,33 +951,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
     }
     if (!mounted) return;
+    await _applyRuntimeInstallTerminalState(current);
+  }
+
+  Future<void> _applyRuntimeInstallTerminalState(Map<String, dynamic> current) async {
+    if (!mounted) return;
     setState(() {
       _runtimeInstallStage = current['stage'] as String?;
       _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
       _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
       if (current['status'] == 'completed') {
-        final result = current['result'] is Map
-            ? Map<String, dynamic>.from(current['result'] as Map)
-            : <String, dynamic>{};
-        _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
-            ? 'Runtime installed, activated, and selected for inference.'
-            : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+        final result = current['result'] is Map ? Map<String, dynamic>.from(current['result'] as Map) : <String, dynamic>{};
+        _runtimeInstallMessage = result['runtime_selected_for_inference'] == true ? 'Runtime installed, activated, and selected for inference.' : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+        _runtimeInstallError = null;
       } else if (current['status'] == 'cancelled') {
         _runtimeInstallMessage = 'Runtime installation was cancelled.';
+        _runtimeInstallError = null;
       } else {
-        final code = current['error_code'] is String
-            ? current['error_code'] as String
-            : 'RUNTIME_INSTALL_FAILED';
-        _runtimeInstallError = 'Runtime installation failed: $code';
+        final code = current['error_code'] is String ? current['error_code'] as String : 'RUNTIME_INSTALL_FAILED';
+        _runtimeInstallError = 'Runtime installation failed: ' + code;
+        _runtimeInstallMessage = null;
       }
       _installingRuntimeId = null;
       _runtimeInstallOperationId = null;
       _runtimeInstallCancelRequested = false;
     });
-    if (current['status'] == 'completed') {
-      await _refresh();
-      await _refreshManagedStorage();
-    }
+    if (current['status'] == 'completed') { await _refresh(); await _refreshManagedStorage(); }
   }
 
   Future<void> _cancelRuntimeInstall() async {
