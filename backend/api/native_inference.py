@@ -352,7 +352,13 @@ async def check_runtime_catalog():
                 )
             except ValueError:
                 target_v2 = None
-            candidates_v2 = []
+            import shutil
+            try:
+                profile_v2 = SystemProfiler().profile_system()
+                available_disk_bytes_v2 = shutil.disk_usage(root).free
+            except (OSError, ValueError):
+                profile_v2 = None
+                available_disk_bytes_v2 = None
             for package in accepted_v2.contract.packages:
                 if target_v2 is None or package.target != (
                     target_v2.os_name, target_v2.architecture, target_v2.backend, target_v2.abi
@@ -476,6 +482,10 @@ async def check_runtime_catalog():
                     "closure_unpacked_bytes": closure_unpacked_bytes,
                     "closure_rollback_reserve_bytes": closure_rollback_reserve_bytes,
                     "closure_minimum_ram_bytes": closure_minimum_ram_bytes,
+                    "available_ram_bytes": (
+                        profile_v2.available_ram_bytes if profile_v2 is not None else None
+                    ),
+                    "available_disk_bytes": available_disk_bytes_v2,
                     "installable": installable,
                     "installability_reason_codes": installability_reasons,
                 })
@@ -653,6 +663,20 @@ async def install_trusted_runtime(request: dict, app_request: Request):
         consent_request = coordinator._consent_request(trusted_manifest, closure)
         if consent_request["candidate_fingerprint"] != request["candidate_fingerprint"]:
             raise ValueError("runtime_candidate_fingerprint_mismatch")
+        import shutil
+        profile = SystemProfiler().profile_system()
+        required_disk_bytes = sum(
+            item.archive.size_bytes
+            + item.archive.unpacked_size_bytes
+            + item.resources.rollback_reserve_bytes
+            for item in closure
+        )
+        minimum_ram_bytes = max(item.resources.minimum_ram_bytes for item in closure)
+        available_disk_bytes = shutil.disk_usage(storage.app_state_root).free
+        if profile.available_ram_bytes < minimum_ram_bytes:
+            raise RuntimeError("runtime_insufficient_available_ram")
+        if available_disk_bytes < required_disk_bytes:
+            raise RuntimeError("runtime_insufficient_available_disk")
     except Exception as exc:
         raise HTTPException(status_code=409, detail={"code": str(exc).upper()[:96]}) from exc
 
