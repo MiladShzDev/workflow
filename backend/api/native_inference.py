@@ -418,6 +418,7 @@ async def check_runtime_catalog():
             except (OSError, ValueError):
                 profile_v2 = None
                 available_disk_bytes_v2 = None
+            candidates_v2 = []
             for package in accepted_v2.contract.packages:
                 if target_v2 is None or package.target != (
                     target_v2.os_name, target_v2.architecture, target_v2.backend, target_v2.abi
