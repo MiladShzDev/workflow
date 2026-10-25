@@ -1,3 +1,12 @@
+## 2026-10-25 — Schema-v2 catalog HTTP 503 regression fix (RETEST REQUIRED)
+
+- Developer-reported retest after the fixture correction: 52 tests ran; 51 passed and `tests.test_runtime_catalog_check_api.RuntimeCatalogCheckEndpointTests.test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` still failed because the endpoint returned HTTP 503 instead of 200.
+- Source inspection found `candidates_v2.append(...)` and the response referenced `candidates_v2` without initializing it. The resulting `NameError` was caught by the endpoint's fail-closed trust/state handler. Initialized the list before iterating verified v2 packages; no trust checks or installability gates were weakened.
+- Retest from `backend/`: `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v`.
+- Status: RETEST REQUIRED. This assistant cannot execute the developer's local Python environment; no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime catalog focused regression failures and fixture correction (RETEST REQUIRED)
 
 - Developer-reported command: `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v`.
