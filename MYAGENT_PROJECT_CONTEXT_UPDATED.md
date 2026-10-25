@@ -4563,3 +4563,8 @@ The developer reports `tests.test_runtime_install_operations` passed 9/9 (includ
 ## 2026-10-25 — Desktop runtime operation navigation recovery (VALIDATION PENDING)
 
 The Native Inference service retains the active runtime-install operation UUID for the app process, and the screen attempts to reconnect to that operation after navigation/recreation. A service regression was added; Flutter tests and analyzer are pending. This does not restore operation state across full app restart, resume backend work after a crash, or enable runtime acquisition. Trust config remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — llama.cpp release-tooling focused validation (USER-REPORTED PASS)
+
+The developer reports the focused suite for `test_audit_llama_cpp_build`, `test_inspect_runtime_artifact`, `test_prepare_runtime_manifest_v2`, and `test_sign_runtime_manifest_v2` passed: 13 tests in 0.337s, `OK`. This is user-reported local unit-test evidence. It does not establish reproducible builds, binary-to-source linkage, upstream provenance, real GGUF inference, or packaged runtime install/rollback. Runtime acquisition remains disabled/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
