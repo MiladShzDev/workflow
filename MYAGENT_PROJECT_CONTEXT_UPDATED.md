@@ -1,6 +1,6 @@
-## 2026-10-25 — Desktop analyzer-info cleanup committed (RE-VALIDATION PENDING)
+## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
 
-Cleaned the reported Dart analyzer info findings in the Native Inference screen/service: string concatenation was rewritten as interpolation, and `DropdownButtonFormField.value` was migrated to `initialValue`. The preceding user-reported 27-test pass predates this edit, so the focused test and analyzer commands must be rerun. The assistant has not executed them after the cleanup. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/DESKTOP_TESTING.md`. Runtime operation persistence/restart recovery and clean-machine E2E remain open; acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+Developer-provided macOS output reports that, after the analyzer cleanup, `flutter test test/native_inference_service_test.dart` passed all 27 tests and the targeted `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` returned `No issues found!`. These commands were reported by the developer and were not independently run by the assistant. Scope does not include full-suite or end-to-end validation. See `docs/history/VALIDATION_LOG.md`. Backend operation state remains process-local; restart recovery and clean-machine E2E remain open, runtime acquisition remains fail-closed, and Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
