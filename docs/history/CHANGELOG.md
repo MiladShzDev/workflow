@@ -1,3 +1,10 @@
+## 2026-10-25 — Runtime artifact transport failure handling (VALIDATION PENDING)
+
+- Factored the runtime artifact stream into a directly testable helper while retaining HTTPS/host restrictions, redirect rejection, timeout, exact-size, and manifest digest checks.
+- Ensure incomplete destination files are removed on validation/read/checkpoint/size failures.
+- Added focused API-module regressions for read timeout, redirect URL mismatch, and mid-stream I/O failure cleanup.
+- Validation is pending; no PASS is claimed. Runtime acquisition and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Managed inference storage safety tests added
 
 Added `backend/tests/test_managed_storage.py` covering non-mutating status inspection, explicit private-directory setup, symlink-root rejection, and relative-path rejection. Validation has not been run; runtime acquisition and Phase 25.7 remain OPEN / NOT ACCEPTED.
