@@ -4448,3 +4448,8 @@ The developer reports 19/19 tests passed with `python -m unittest tests.test_run
 ## 2026-10-24 — Runtime install consent API contract (DESIGN ONLY)
 
 Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` defining the proposed typed consent request, exact manifest/candidate identity binding, fail-closed backend orchestration, response semantics, and implementation sequence for backend and Flutter. This is documentation only; no API route, consent UI, installer invocation, or runtime acquisition was implemented or enabled. Release-owned trust/replay lifecycle, shared fingerprint canonicalization, schema-v2 installer lifecycle, executable health-check/rollback policy, and packaged E2E remain open. No tests/builds were run for this documentation change. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Full backend suite reported passing
+
+Developer-provided local output reports `python -m unittest discover -s tests -v` completed with 2,000 tests run in 8.886 seconds and `OK (skipped=6)`. The developer also reports `python -m compileall -q api agent/inference tests` and `git diff --check` completed without output or reported errors. This is user-reported evidence, not a test run independently executed by the assistant. It validates the reported backend suite only; production runtime trust configuration remains empty/fail-closed, and real runtime acquisition, install/activation/rollback, Desktop integration, and GGUF generation through the Provider Router remain unproven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
