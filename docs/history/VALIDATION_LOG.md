@@ -1,3 +1,9 @@
+## CI status observed — 2026-10-25 (NOT VALIDATED)
+
+GitHub Actions check-runs for commit `67ebe565fd0e36f765765fb426fe331eb7414352` reported `failure` for both `backend (3.12)` and `desktop`. The corresponding job records had `runner_id: 0`, empty `steps`, and no downloadable job log (the log endpoint returned `BlobNotFound`), so the available evidence does not show that either test suite actually started. Do not interpret this as a source-test failure or a pass; re-run CI when a runner is available and inspect its annotations/logs.
+
+---
+
 ## 2026-10-25 — Desktop runtime install operation consumer (VALIDATION PENDING)
 
 Added Flutter service methods for operation start/status/cancel, Native Inference UI polling/progress/cancel controls, and service tests covering the new API calls and malformed IDs. **Not executed by the assistant:** `flutter test test/native_inference_service_test.dart` and `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` from `desktop/`. A prior local checkout attempt was blocked by DNS resolution failure for `github.com`; no Flutter PASS is claimed. Process-restart recovery, app/navigation recovery, trusted release configuration and clean-machine E2E remain outstanding. Runtime acquisition stays fail-closed; Phase 25.7 remains OPEN / NOT ACCEPTED.
