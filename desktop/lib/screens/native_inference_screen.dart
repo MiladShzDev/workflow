@@ -23,6 +23,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _installingRuntimeId;
   String? _runtimeInstallMessage;
   String? _runtimeInstallError;
+  String? _runtimeInstallOperationId;
+  String? _runtimeInstallStage;
+  int _runtimeInstallCompleted = 0;
+  int _runtimeInstallTotal = 0;
+  bool _runtimeInstallCancelRequested = false;
   String? catalogMessage;
   String? catalogError;
   int? manifestSequence;
@@ -858,29 +863,100 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
     setState(() {
       _installingRuntimeId = runtimeId;
+      _runtimeInstallOperationId = null;
+      _runtimeInstallStage = 'queued';
+      _runtimeInstallCompleted = 0;
+      _runtimeInstallTotal = 0;
+      _runtimeInstallCancelRequested = false;
       _runtimeInstallError = null;
       _runtimeInstallMessage = null;
     });
     try {
-      final result = await NativeInferenceService.installRuntime(
+      final operation = await NativeInferenceService.startRuntimeInstallOperation(
         runtimeId: runtimeId,
         version: version,
         candidateFingerprint: fingerprint,
         consentGranted: true,
       );
+      final operationId = operation['operation_id'] as String;
+      if (!mounted) return;
+      setState(() => _runtimeInstallOperationId = operationId);
+
+      Map<String, dynamic> current = operation;
+      while (mounted &&
+          !const {'completed', 'failed', 'cancelled'}.contains(current['status'])) {
+        setState(() {
+          _runtimeInstallStage = current['stage'] as String?;
+          _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
+          _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
+        });
+        await Future<void>.delayed(const Duration(seconds: 1));
+        if (!mounted) return;
+        current = await NativeInferenceService.getRuntimeInstallOperation(
+          operationId: operationId,
+        );
+      }
+
       if (!mounted) return;
       setState(() {
-        _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
-            ? 'Runtime installed, activated, and selected for inference.'
-            : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+        _runtimeInstallStage = current['stage'] as String?;
+        _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
+        _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
+        if (current['status'] == 'completed') {
+          final result = current['result'] is Map
+              ? Map<String, dynamic>.from(current['result'] as Map)
+              : <String, dynamic>{};
+          _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
+              ? 'Runtime installed, activated, and selected for inference.'
+              : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+        } else if (current['status'] == 'cancelled') {
+          _runtimeInstallMessage = 'Runtime installation was cancelled.';
+        } else {
+          final code = current['error_code'] is String
+              ? current['error_code'] as String
+              : 'RUNTIME_INSTALL_FAILED';
+          _runtimeInstallError = 'Runtime installation failed: $code';
+        }
       });
-      await _refresh();
-      await _refreshManagedStorage();
+      if (current['status'] == 'completed') {
+        await _refresh();
+        await _refreshManagedStorage();
+      }
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeInstallError = exception.toString());
     } finally {
-      if (mounted) setState(() => _installingRuntimeId = null);
+      if (mounted) {
+        setState(() {
+          _installingRuntimeId = null;
+          _runtimeInstallOperationId = null;
+          _runtimeInstallCancelRequested = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelRuntimeInstall() async {
+    final operationId = _runtimeInstallOperationId;
+    if (operationId == null || _runtimeInstallCancelRequested) return;
+    setState(() => _runtimeInstallCancelRequested = true);
+    try {
+      final operation = await NativeInferenceService.cancelRuntimeInstallOperation(
+        operationId: operationId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _runtimeInstallStage = operation['stage'] as String?;
+        _runtimeInstallMessage = operation['status'] == 'completed'
+            ? 'Runtime activation completed before cancellation could take effect.'
+            : 'Cancellation requested; waiting for a safe installer checkpoint…';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        _runtimeInstallCancelRequested = false;
+        _runtimeInstallError = 'Could not request runtime cancellation: $exception';
+      });
     }
   }
 
@@ -1014,10 +1090,39 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
               ),
             ],
+            if (_installingRuntimeId != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Install stage: ${_runtimeInstallStage ?? 'starting'}'
+                '${_runtimeInstallTotal > 0 ? ' — $_runtimeInstallCompleted / $_runtimeInstallTotal' : ''}',
+                style: const TextStyle(color: MyAgentTokens.textSecondary),
+              ),
+              const SizedBox(height: 6),
+              LinearProgressIndicator(
+                value: _runtimeInstallTotal > 0
+                    ? (_runtimeInstallCompleted / _runtimeInstallTotal).clamp(0.0, 1.0)
+                    : null,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: _runtimeInstallOperationId == null || _runtimeInstallCancelRequested
+                      ? null
+                      : _cancelRuntimeInstall,
+                  icon: const Icon(Icons.cancel_outlined),
+                  label: Text(_runtimeInstallCancelRequested ? 'Cancellation requested…' : 'Cancel installation'),
+                ),
+              ),
+            ],
             if (_runtimeInstallMessage != null) ...[
               const SizedBox(height: 8),
               Text(_runtimeInstallMessage!,
-                  style: const TextStyle(color: MyAgentTokens.success)),
+                  style: TextStyle(
+                    color: _runtimeInstallMessage!.contains('cancelled')
+                        ? MyAgentTokens.textSecondary
+                        : MyAgentTokens.success,
+                  )),
             ],
             if (_runtimeInstallError != null) ...[
               const SizedBox(height: 8),
