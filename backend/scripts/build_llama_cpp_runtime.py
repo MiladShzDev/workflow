@@ -200,8 +200,8 @@ def build_runtime_archive(
     if jobs < 1 or timeout < 1:
         raise RuntimeBuildError("invalid_build_limits")
 
-    build_dir = build_dir.absolute()
-    output = output.absolute()
+    build_dir = build_dir.parent.resolve() / build_dir.name
+    output = output.parent.resolve() / output.name
     output_parent = output.parent
     if _inside(build_dir, source) or _inside(output, source):
         raise RuntimeBuildError("build_and_output_must_be_outside_source_checkout")
