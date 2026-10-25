@@ -830,6 +830,18 @@ async def install_trusted_runtime(request: dict, app_request: Request):
         except (OSError, subprocess.TimeoutExpired, ValueError):
             return False
 
+    import asyncio
+    import threading
+    disconnect_cancelled = threading.Event()
+
+    async def watch_client_disconnect() -> None:
+        while not disconnect_cancelled.is_set():
+            if await app_request.is_disconnected():
+                disconnect_cancelled.set()
+                return
+            await asyncio.sleep(0.2)
+
+    watcher = asyncio.create_task(watch_client_disconnect())
     try:
         activated = await run_in_threadpool(
             coordinator.update,
@@ -841,9 +853,14 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             download=lambda _item, _limit: b"",
             download_to_file=download_artifact_to_file,
             health_check=health_check,
+            cancelled=disconnect_cancelled.is_set,
         )
     except RuntimeManifestV2UpdateError as exc:
-        raise HTTPException(status_code=502, detail={"code": str(exc).upper()[:96]}) from exc
+        status_code = 499 if str(exc) == "runtime_install_cancelled" else 502
+        raise HTTPException(status_code=status_code, detail={"code": str(exc).upper()[:96]}) from exc
+    finally:
+        disconnect_cancelled.set()
+        watcher.cancel()
     if activated is None:
         raise HTTPException(status_code=400, detail={"code": "RUNTIME_INSTALL_CONSENT_REJECTED"})
     # The registry is composed at startup and intentionally performs no
