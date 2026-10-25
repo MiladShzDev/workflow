@@ -1,3 +1,14 @@
+## 2026-10-25 — Desktop runtime operation consumer (USER-REPORTED PASS; analyzer INFO only)
+
+Developer-provided macOS terminal output from `desktop/` reports:
+
+- `flutter test test/native_inference_service_test.dart` — **27 tests passed** (`+27: All tests passed!`).
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — completed in 0.8s with **17 info-level findings** and no reported errors or warnings. Sixteen findings are `prefer_interpolation_to_compose_strings`; one is `deprecated_member_use` for `DropdownButtonFormField.value` at `native_inference_screen.dart:650`, where the analyzer recommends `initialValue`.
+
+This is user-reported local evidence; the assistant did not independently execute these commands. The test result is a PASS for the named service test file only, not the full Flutter suite or runtime install end-to-end flow. The analyzer findings remain cleanup items. Backend operation state is still process-local, restart recovery and clean-machine E2E remain unvalidated, `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}`, runtime acquisition remains fail-closed, and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## CI status observed — 2026-10-25 (NOT VALIDATED)
 
 GitHub Actions check-runs for commit `67ebe565fd0e36f765765fb426fe331eb7414352` reported `failure` for both `backend (3.12)` and `desktop`. The corresponding job records had `runner_id: 0`, empty `steps`, and no downloadable job log (the log endpoint returned `BlobNotFound`), so the available evidence does not show that either test suite actually started. Do not interpret this as a source-test failure or a pass; re-run CI when a runner is available and inspect its annotations/logs.
