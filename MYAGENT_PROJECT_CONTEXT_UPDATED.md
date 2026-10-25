@@ -1,3 +1,9 @@
+## 2026-10-25 — Desktop operation consumer validated locally (USER-REPORTED PASS)
+
+Developer-provided macOS output reports 27 passing tests in `desktop/test/native_inference_service_test.dart`. The targeted `flutter analyze` completed with 17 info-level findings (16 string-interpolation style suggestions and one deprecated `DropdownButtonFormField.value` use); no analyzer errors or warnings were reported. This is user-reported evidence, not independently executed by the assistant. See `docs/history/VALIDATION_LOG.md` for exact commands and scope. Runtime operation state remains process-local, restart recovery and clean-machine E2E are open, acquisition config remains empty/fail-closed, and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Desktop operation polling and cancellation wired (VALIDATION PENDING)
 
 The Native Inference Flutter service now calls the backend operation start/status/cancel endpoints. The screen polls the operation ID, displays public stage/progress counters, and lets the user request cooperative cancellation. Service tests were added for start, poll, cancel, and invalid IDs. Flutter tests and analysis have not been run by the assistant.
