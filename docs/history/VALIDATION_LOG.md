@@ -1,3 +1,12 @@
+## 2026-10-25 — Runtime operation persistence revalidated (USER-REPORTED PASS; E2E OPEN)
+
+Developer-provided local macOS output reports:
+- `python -m unittest tests.test_runtime_install_operations -v` — 8 tests passed.
+- `python -m unittest tests.test_native_inference_api -v` — 35 tests passed.
+- `python -m compileall -q api agent/inference tests` and `git diff --check` were run in the same command sequence; no error output was included.
+
+This is user-reported evidence; the assistant did not execute these commands independently. The focused regression suites pass according to the report. Full backend-suite validation, Desktop/backend integration and clean-machine runtime-download-to-real-generation E2E remain open. The bundled `runtime-acquisition-config.json` remains intentionally empty (`{}`), so runtime acquisition must remain fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Durable runtime-install operation persistence (VALIDATION PENDING)
 
 Developer-provided macOS backend output reports:
