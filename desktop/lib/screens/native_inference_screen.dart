@@ -555,12 +555,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final artifact = model['recommended_artifact'] is Map
               ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
               : const <String, dynamic>{};
+          final storageFits = artifact['fits_available_storage'];
+          final memoryEstimate = _humanBytes(artifact['estimated_required_ram_bytes']);
+          final storageEstimate = _humanBytes(artifact['estimated_required_storage_bytes']);
           return ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(model['recommended'] == true ? Icons.check_circle_outline : Icons.info_outline),
             title: Text(model['model_id'].toString()),
             subtitle: Text(
-              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · ${model['recommended'] == true ? 'estimated fit' : 'fit not established'}',
+              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · RAM est. ${memoryEstimate} · storage est. ${storageEstimate} · ${model['recommended'] == true ? 'fits estimates' : storageFits == false ? 'storage/RAM fit failed' : 'fit not established'}',
             ),
             trailing: IconButton(
               tooltip: 'View details',
