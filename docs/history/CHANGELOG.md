@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime Manifest v2 dependency closure planning
+
+- Added a pure dependency-closure planner for trusted v2 contracts with exact runtime/version/target resolution and deterministic dependency-first order.
+- Missing/version-mismatched dependencies, ambiguous roots, duplicate package identities and dependency cycles fail closed; optional edges are excluded.
+- Added six focused unit tests. Local validation is pending; no pass is claimed. This does not wire dependency planning into install/activation and does not enable runtime acquisition.
+
+---
+
 ## 2026-10-25 — Local model prompt path connected to main Provider Panel
 
 - Local providers are no longer gated on WebView runtime readiness.
