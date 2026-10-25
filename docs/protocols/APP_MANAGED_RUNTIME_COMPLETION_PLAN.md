@@ -319,3 +319,11 @@ These are developer-reported local results, not independently executed by the as
 - [x] Added focused tests for measured metadata, missing entrypoint, unpacked-size limit, and unsafe entrypoint rejection.
 - [ ] Run `python -m unittest tests.test_inspect_runtime_artifact -v` and the related manifest/signing test suite locally.
 - [ ] This tool does not verify upstream provenance or establish trust. Actual reviewed official llama.cpp archives, package metadata, trust root, and signed manifest endpoint remain required; acquisition stays fail-closed.
+
+
+## Progress update — unsigned manifest draft generator (2026-10-25; VALIDATION PENDING)
+
+- [x] Added `backend/scripts/prepare_runtime_manifest_v2.py`. It derives archive digest and sizes from the local artifact inspector, requires explicit target/release/source/license/provenance metadata, validates the resulting v2 payload against the existing contract and caller-supplied HTTPS host allowlist, and emits an **unsigned** draft for review.
+- [x] Added focused tests for a valid draft and an artifact-host mismatch.
+- [ ] Run the draft-generator, artifact-inspector, signing, contract, signature and fetcher tests locally.
+- [ ] A structurally valid draft is not proof of provenance. Only use real reviewed upstream artifact data; signing and acquisition remain blocked until release-owned trust inputs and a signed endpoint are configured.
