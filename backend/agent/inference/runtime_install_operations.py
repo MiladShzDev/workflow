@@ -149,7 +149,12 @@ class RuntimeInstallOperationManager:
             with self._lock:
                 if operation.status in _TERMINAL:
                     return
-                cancelled = operation.cancel_event.is_set() and "runtime_install_cancelled" in str(exc)
+                detail = getattr(exc, "detail", None)
+                reported_code = detail.get("code") if isinstance(detail, dict) else None
+                cancelled = operation.cancel_event.is_set() and (
+                    "runtime_install_cancelled" in str(exc).lower()
+                    or reported_code == "RUNTIME_INSTALL_CANCELLED"
+                )
                 operation.status = "cancelled" if cancelled else "failed"
                 operation.stage = "cancelled" if cancelled else "failed"
                 detail = getattr(exc, "detail", None)
