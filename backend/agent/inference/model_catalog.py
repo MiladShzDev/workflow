@@ -1,5 +1,6 @@
 """Bounded read-only discovery for public Hugging Face and Ollama model catalogs."""
 from __future__ import annotations
+import asyncio
 import json
 import re
 from html.parser import HTMLParser
@@ -70,7 +71,7 @@ def _sha256(item: dict) -> str | None:
 def _size(item: dict) -> int | None:
     lfs = item.get("lfs")
     for value in (item.get("size"), lfs.get("size") if isinstance(lfs, dict) else None):
-        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        if isinstance(value, int) and not isinstance(value, bool) and value > 0:
             return value
     return None
 
@@ -157,11 +158,19 @@ class HuggingFaceModelCatalog:
         candidates = await self.search(query, min(_limit(limit), 8))
         usable = min(available_ram_bytes, int(total_ram_bytes * 0.75))
         reserve = min(2 * 1024**3, max(512 * 1024**2, total_ram_bytes // 8))
-        results = []
-        for candidate in candidates:
+        semaphore = asyncio.Semaphore(3)
+
+        async def load_detail(candidate: dict[str, object]) -> dict[str, object] | None:
             try:
-                detail = await self.detail(str(candidate["model_id"]))
+                async with semaphore:
+                    return await self.detail(str(candidate["model_id"]))
             except (ModelCatalogError, ValueError):
+                return None
+
+        details = await asyncio.gather(*(load_detail(candidate) for candidate in candidates))
+        results = []
+        for candidate, detail in zip(candidates, details):
+            if detail is None:
                 continue
             files = []
             for artifact in detail["gguf_files"]:

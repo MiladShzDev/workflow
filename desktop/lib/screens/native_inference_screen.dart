@@ -395,7 +395,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     onPressed: _loadingOnlineDetail ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline),
                   )
-                : const Icon(Icons.open_in_new),
+                : null,
           );
         }),
       ],

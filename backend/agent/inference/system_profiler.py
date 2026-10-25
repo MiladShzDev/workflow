@@ -49,7 +49,7 @@ class SystemProfiler:
         try:
             result = subprocess.run(
                 ["/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"],
-                check=True, capture_output=True, text=True, timeout=8,
+                check=True, capture_output=True, text=True, timeout=1.5,
             )
             payload = json.loads(result.stdout)
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError, json.JSONDecodeError):
