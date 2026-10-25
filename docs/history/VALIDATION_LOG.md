@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime artifact opener and redirect-handler tests (USER-REPORTED PASS)
+
+Developer-provided macOS output reports `python -m unittest tests.test_native_inference_api -v` passed **30 tests in 0.218s** (`OK`). The output includes the new opener-failure cleanup and direct redirect-handler refusal tests, alongside timeout, changed-final-URL, mid-stream read failure, and Content-Length tests. `python -m compileall -q api agent/inference tests` and `git diff --check` produced no reported errors.
+
+`git status --short` also showed many modified and untracked files under `backend/data/projects`, `backend/data/requests`, `backend/data/conversations`, plus desktop generated/configuration files. These are user-worktree changes and must not be blindly reverted, staged, or committed. The supplied output does not establish the cause or whether they are expected.
+
+This is user-reported local evidence, not independently executed by the assistant. It does not prove socket-level HTTPS redirect behavior, Windows/Linux compatibility, desktop progress/cancellation integration, clean-machine runtime/model E2E, approved trust inputs, or verified release artifacts. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-25 — Runtime artifact opener and redirect-handler coverage (VALIDATION PENDING)
 
 **Status:** CODE COMMITTED; TEST EXECUTION PENDING. No PASS is claimed.
