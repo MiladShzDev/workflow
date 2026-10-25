@@ -2133,3 +2133,8 @@ The updater constructor now rejects a configured install-root leaf symlink befor
 ## 2026-10-24 — Runtime install-root guard validation (USER-REPORTED PASS)
 
 Developer-reported local checks passed: 16/16 runtime updater tests, backend inference compilation, and `git diff --check`. The symlinked-install-root regression is covered. These results do not establish production acquisition, complete TOCTOU resistance, packaged macOS readiness, or real model inference. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; see docs/history/VALIDATION_LOG.md.
+
+
+## 2026-10-25 — Runtime install request schema prerequisite added (VALIDATION PENDING)
+
+Added a strict Pydantic v2 wire model for candidate-bound runtime consent and negative/positive request-schema tests. This is only a prerequisite: no runtime-install HTTP endpoint was added or connected. The runtime catalog remains review-only and the checked-in macOS acquisition config remains `{}`. Production trust configuration, replay-state provisioning, supported schema-v2 installer lifecycle, explicit consent orchestration, health-check/rollback, model/runtime integration and packaged end-to-end evidence remain open. The developer reports the latest pre-change `tests.test_runtime_update` run passed 21/21 with compileall and diff-check clean; the new request-model tests have not yet been run. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
