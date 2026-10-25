@@ -1,3 +1,12 @@
+## 2026-10-25 — Correct immutable source revision in signing test fixture
+
+- Fixed `tests.test_sign_runtime_manifest_v2` fixture: its source revision was only 16 hex characters, but the manifest contract requires a 40- or 64-character lowercase hexadecimal Git object ID.
+- This lets the tests reach the intended signature/freshness checks rather than failing earlier at contract validation.
+- Commit: `4d65c9212764ce83eb31285bc666daa931e0e764`.
+- Developer-reported pre-fix results: first focused suite 11 passed / 2 failed; separate manifest signature/contract/fetcher suite 48 passed. Post-fix rerun is pending; no PASS is claimed.
+
+---
+
 ## 2026-10-25 — Add pinned llama.cpp build audit report (VALIDATION PENDING)
 
 - Added `backend/scripts/audit_llama_cpp_build.py` to require a clean checkout of the official `ggml-org/llama.cpp` remote at an exact Git object ID and inspect a local ZIP/TAR.GZ artifact using measured metadata.
