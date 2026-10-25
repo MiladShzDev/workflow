@@ -7,6 +7,7 @@ failed with a stable public error code rather than being replayed.
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
@@ -138,10 +139,22 @@ class RuntimeInstallOperationManager:
         except (OSError, sqlite3.Error) as exc:
             raise RuntimeError("runtime_operation_state_unavailable") from exc
 
+    @contextmanager
+    def _database(self):
+        connection = self._connect()
+        try:
+            yield connection
+            connection.commit()
+        except BaseException:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
     def _initialize_and_recover(self) -> None:
         if self._state_path is None:
             return
-        with self._connect() as connection:
+        with self._database() as connection:
             connection.execute(_SCHEMA)
             now = _utc_now()
             placeholders = ",".join("?" for _ in _ACTIVE)
@@ -208,7 +221,7 @@ class RuntimeInstallOperationManager:
             return
         self._ensure_persistence()
         try:
-            with self._connect() as connection:
+            with self._database() as connection:
                 connection.execute(
                     """INSERT INTO runtime_install_operations (
                         operation_id, runtime_id, version, candidate_fingerprint,
@@ -255,7 +268,7 @@ class RuntimeInstallOperationManager:
             self._ensure_persistence()
             if self._state_path is not None:
                 try:
-                    with self._connect() as connection:
+                    with self._database() as connection:
                         connection.execute("BEGIN IMMEDIATE")
                         placeholders = ",".join("?" for _ in _ACTIVE)
                         active = connection.execute(
@@ -414,7 +427,7 @@ class RuntimeInstallOperationManager:
             self._ensure_persistence()
             if self._state_path is not None:
                 try:
-                    with self._connect() as connection:
+                    with self._database() as connection:
                         row = connection.execute(
                             "SELECT * FROM runtime_install_operations WHERE operation_id=?",
                             (operation_id,),
