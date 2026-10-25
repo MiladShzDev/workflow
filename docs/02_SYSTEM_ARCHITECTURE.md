@@ -1,3 +1,11 @@
+## 2026-10-25 — Durable runtime-install operation status (IMPLEMENTED; VALIDATION PENDING)
+
+Runtime-install operation metadata is now stored in a SQLite database under the configured per-user application state root, rather than existing only in process memory. The store retains sanitized identity, progress, terminal status, error code, timestamps, and cancellation intent. Existing app-state storage must already exist and pass private-directory checks; the API fails closed with a service-unavailable response if durable state cannot be opened. It does not create storage as a side effect of starting an operation.
+
+At backend startup, persisted operations left queued/running are marked failed with RUNTIME_INSTALL_INTERRUPTED_BY_RESTART; the installer is not resumed automatically because its in-flight trust, download, extraction, and activation state cannot be safely reconstructed from a status record alone. This recovers operation observability, not execution resumption. The implementation still assumes a single active backend process for cooperative cancellation delivery; multi-worker cancellation signaling and full installer crash recovery remain open. Runtime acquisition stays fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Development runtime acquisition API/UI wired (VALIDATION PENDING)
 
 An explicit runtime install API and Desktop consent flow now connect the signed schema-v2 catalog to the existing dependency-closure installer, resource preflight, bounded HTTPS artifact retrieval, digest/size verification, safe extraction, health checks, atomic activation, and post-activation registry refresh. Signed license, upstream source, immutable source revision, and provenance metadata are required for every package. The API currently caps aggregate download size at 512 MiB because the coordinator buffers the closure in memory. The bundled acquisition configuration remains empty; development requires separately supplied trusted configuration and replay state. Progress/cancellation, packaged validation, and real download-to-generation E2E remain open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
