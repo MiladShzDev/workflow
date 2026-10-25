@@ -1,3 +1,11 @@
+## 2026-10-25 — Local provider prompt composer regression test (NOT RUN)
+
+- Added a widget test verifying a configured local GGUF provider displays the shared main prompt composer and request lifecycle panel.
+- The Provider Panel now routes local GGUF/Ollama prompts through `NativeInferenceService`; the new test has not been run by the assistant because the repository could not be cloned into the execution environment and no local Flutter toolchain is available here.
+- No test pass or real inference is claimed. Runtime acquisition remains disabled; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Opt-in real model download-to-generation E2E test (NOT RUN)
 
 - Added `backend/tests/test_native_inference_real_model_e2e.py`. It is skipped by default and only runs when `MYAGENT_RUN_REAL_MODEL_E2E=1` is explicitly set. Required inputs: `MYAGENT_E2E_HF_REPO_ID`, immutable 40-character `MYAGENT_E2E_HF_REVISION`, `MYAGENT_E2E_HF_FILENAME`, and an existing executable `MYAGENT_LLAMA_CPP_EXECUTABLE`.
