@@ -418,6 +418,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _loadModelRecommendations() async {
+    if (_loadingRecommendations) return;
     final query = _catalogQueryController.text.trim().length >= 2
         ? _catalogQueryController.text.trim()
         : 'instruct';
