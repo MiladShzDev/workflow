@@ -84,3 +84,8 @@ Do not expose local filesystem paths, trust-store contents, or detailed signatur
 - Manifest v2's package contract is not yet wired to the v1 updater lifecycle.
 
 Until these blockers are resolved and validated, keep runtime download/install/activation disconnected and keep Native Inference / Phase 25.7 **OPEN / NOT ACCEPTED**.
+
+
+## Implementation progress — canonical v1 identity helper
+
+Implemented the first prerequisite only: `backend/agent/inference/runtime_candidate_identity.py` now owns the v1 candidate identity field set and deterministic SHA-256 canonicalization. The v1 review-only catalog response and `RuntimeCandidateConsentRequest.from_trusted_manifest` both call this helper. `backend/tests/test_runtime_update.py` now includes regression tests asserting the helper fingerprint equals the consent request fingerprint and malformed manifest identities are rejected. The v2 candidate identity remains separate because its signed package contract has different fields and lifecycle semantics. The new tests have not been executed in this environment; do not treat this change as validated until the focused unittest and compile checks pass. No install API, consent UI, or runtime acquisition was added.
