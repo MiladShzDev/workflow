@@ -1,3 +1,11 @@
+## 2026-10-25 — Align debug and packaged runtime acquisition config
+
+- The macOS debug backend now reads the bounded app-bundled runtime acquisition config just like the packaged backend.
+- Trust settings are never inherited from the developer shell; invalid/missing resources still fail closed.
+- Validation is pending. The checked-in config remains empty, so runtime installation and clean-machine inference are not enabled.
+
+---
+
 ## 2026-10-25 — Automatic local inference discovery and storage-aware model recommendations
 
 - Native Inference startup now loads device-aware model recommendations and checks the local Ollama daemon without requiring separate manual actions.
