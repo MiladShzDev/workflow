@@ -1,3 +1,9 @@
+## 2026-10-25 — Focused runtime manifest/catalog tests pass (USER-REPORTED PASS)
+
+The developer reran the four focused backend test modules and reported 52/52 tests passing. This does not prove real runtime acquisition, installation, activation, model generation, or Phase 25.7 end-to-end acceptance. Runtime acquisition remains disabled until approved trust configuration is provided; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Schema-v2 runtime catalog response fix (RETEST REQUIRED)
 
 The schema-v2 catalog endpoint used `candidates_v2` without initializing it, causing a `NameError` that was converted into HTTP 503. Initialized the result list before projecting verified packages. Developer retest is required; no PASS is claimed. Candidate installation remains gated and packaged trust configuration remains empty. Phase 25.7 remains OPEN / NOT ACCEPTED.
