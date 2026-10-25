@@ -2,6 +2,14 @@
 
 - The developer-provided `flutter analyze` output reported two `undefined_identifier` errors for `dependencySummary` at `desktop/lib/screens/native_inference_screen.dart:830`; the remaining 130 findings were informational lint diagnostics, including one deprecated `value` use.
 - Fixed the two errors by deriving `dependencySummary` locally from the selected candidate's `install_closure` before constructing the runtime install confirmation dialog.
+- Validation still required from `desktop/`: `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart`, `flutter analyze`, and the focused Native Inference tests. The assistant has not rerun these commands; no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-25 — Runtime install dialog analyzer fix (NOT RUN)
+
+- The developer-provided `flutter analyze` output reported two `undefined_identifier` errors for `dependencySummary` at `desktop/lib/screens/native_inference_screen.dart:830`; the remaining 130 findings were informational lint diagnostics, including one deprecated `value` use.
+- Fixed the two errors by deriving `dependencySummary` locally from the selected candidate's `install_closure` before constructing the runtime install confirmation dialog.
 - Validation still required from `desktop/`: `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart`, `flutter analyze`, and the focused Native Inference tests. The assistant has no local Flutter toolchain in this session and has not rerun these commands; no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
