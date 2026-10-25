@@ -340,6 +340,59 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> installRuntime({
+    required String runtimeId,
+    required String version,
+    required String candidateFingerprint,
+    required bool consentGranted,
+    http.Client? client,
+  }) async {
+    if (!consentGranted) {
+      throw ArgumentError('Explicit runtime installation consent is required.');
+    }
+    if (runtimeId.trim().isEmpty ||
+        version.trim().isEmpty ||
+        !_sha256Pattern.hasMatch(candidateFingerprint)) {
+      throw const FormatException('A reviewed runtime identity and install fingerprint are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime/install'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({
+              'runtime_id': runtimeId.trim(),
+              'version': version.trim(),
+              'candidate_fingerprint': candidateFingerprint,
+              'consent_granted': true,
+            }),
+          )
+          .timeout(const Duration(minutes: 30));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Runtime install response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Runtime install failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'installed_and_activated' ||
+          decoded['runtime_id'] != runtimeId.trim() ||
+          decoded['version'] != version.trim() ||
+          decoded['candidate_fingerprint'] != candidateFingerprint ||
+          decoded['installation_enabled'] != true ||
+          decoded['download_started'] != true) {
+        throw const FormatException('Runtime install response did not satisfy the activation contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getManagedStorageStatus({
     http.Client? client,
   }) async {
