@@ -41,7 +41,7 @@ This applies to development and packaged use. A Release build is not a prerequis
 - The current bundled `desktop/macos/Runner/runtime-acquisition-config.json` value `{}` must remain unchanged until release/security owners provide reviewed values.
 - Startup may report status but must not download, install, provision replay state, activate a runtime, or load a model implicitly.
 - Invalid trust, incomplete closure, unsupported target, insufficient disk/RAM, transfer/verification/extraction/health-check errors all block activation.
-- Runtime acquisition and activation must remain disabled until trusted loader/catalog integration, release-owned configuration, explicit replay-state provisioning workflow, installer tests and packaged validation are complete.
+- Packaged runtime acquisition must remain disabled while the bundled trust configuration is empty. A development run may use only a separately supplied, reviewed development trust configuration and a provisioned replay checkpoint; it must retain signature, digest, closure, consent, resource and safe-extraction checks. Passing unit tests alone does not establish packaged acceptance.
 
 ## 4. Current implementation gap
 
@@ -50,7 +50,7 @@ This applies to development and packaged use. A Release build is not a prerequis
 The macOS packaged launcher explicitly passes `MYAGENT_APP_STATE_ROOT`; the Windows equivalent has not been located or implemented in the current repository. Flutter service regression tests now cover the managed-storage API contract but are not yet locally validated. Until Windows launch ownership is implemented and tested, do not claim cross-platform app-managed storage. No fallback path or user-managed environment variable should be introduced as a workaround.
 
 
-The first storage slice now provisions private `runtimes/` and `models/` directories under the launcher-provided application state root through an explicit Desktop action, and the HF downloader uses the app-managed model directory. This slice has focused tests committed but local validation is pending. The current GGUF generation endpoint still invokes an already-configured `MYAGENT_LLAMA_CPP_EXECUTABLE` or existing managed-runtime pointer. Runtime catalog candidates remain non-installable, the installer/activation/rollback lifecycle is not wired, and packaged acquisition configuration remains empty. Consequently this is still not a self-contained supported setup experience.
+The first storage slice now provisions private `runtimes/` and `models/` directories under the launcher-provided application state root through an explicit Desktop action, and the HF downloader uses the app-managed model directory. This slice has focused tests committed but local validation is pending. The GGUF generation endpoint resolves an already-configured executable or the v2 active-runtime pointer. The explicit runtime install API/UI is now wired but is usable only when a valid signed schema-v2 manifest, complete dependency closure, reviewed license/provenance metadata, and existing replay checkpoint are supplied. The packaged acquisition configuration remains empty. The current API buffers package bytes and caps the aggregate at 512 MiB; progress streaming, cancellation, packaged validation, and real download-to-generation E2E remain incomplete. This is not yet an accepted self-contained setup experience.
 
 Do not ask users to work around these gaps by installing llama.cpp through a terminal. Implement the app-managed lifecycle under the trust constraints above.
 
