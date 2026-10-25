@@ -2268,3 +2268,8 @@ The developer reports 9/9 runtime install operation tests and 35/35 native infer
 ## 2026-10-25 — Desktop runtime operation observer recovery (VALIDATION PENDING)
 
 Implemented process-lifetime recovery of runtime-install progress observation after screen navigation: the service retains the opaque operation UUID and the recreated screen attempts to resume polling. Added a service regression, not yet run locally. Full app-restart persistence, backend crash-resume, trusted release provisioning, packaged installation and real inference remain open. Runtime acquisition remains fail-closed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Release-side runtime artifact inspector (VALIDATION PENDING)
+
+Added `backend/scripts/inspect_runtime_artifact.py` to inspect a locally downloaded ZIP/TAR.GZ without extraction or execution, reject unsafe archive member paths/types and excessive declared unpacked size/member count, verify the expected entrypoint is present, and report measured SHA-256 and size metadata for a reviewed manifest draft. Focused tests were added but have not been run. This does not prove upstream provenance or enable runtime trust; official reviewed artifacts, public trust configuration, and a signed manifest endpoint remain outstanding. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
