@@ -1,3 +1,10 @@
+## 2026-10-25 — App-managed runtime completion plan and registry guard (VALIDATION PENDING)
+
+- Added a protocol-level checklist for completing app-managed runtime dependencies and model setup, with release trust configuration and clean-machine end-to-end validation explicitly remaining open.
+- Corrected the stale streaming-download comment in `backend/api/native_inference.py`.
+- Tightened post-activation registry verification: any mismatch now fails closed with `ACTIVATED_RUNTIME_REGISTRY_MISMATCH`.
+- Tests have not been run for this change. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Runtime install cancellation and progress hooks
 
 - Added optional cancellation checkpoints during coordinator validation, between package downloads, staging, and immediately before active-pointer activation.
