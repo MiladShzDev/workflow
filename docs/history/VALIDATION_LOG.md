@@ -1,3 +1,18 @@
+## 2026-10-25 — Developer-provided full backend test log (FAIL; not independently reproduced)
+
+The developer-provided `log.txt` records a macOS run from `backend/` with this summary:
+
+- Command initially attempted: `python -m unittest discover -s tests -v`; the recorded interpreter emitted `unrecognized arguments: -s tests`.
+- The subsequent test output reports **1,947 tests run, 3 failures, 1 import error, and 6 skipped**.
+- `test_native_inference_api` failed to import because a nested `unittest.main()` was invoked while the test module was being imported.
+- `test_profiler_reports_memory_and_optional_storage_without_guessing_accelerator` failed because the local host reported `Apple M4` rather than `None`.
+- `test_digest_mismatch_does_not_activate` received `runtime_package_size_mismatch` before the expected `runtime_package_digest_mismatch`.
+- `test_reports_gpu_identity_and_explicit_vram_only` expected subprocess timeout 8 but observed 1.5.
+
+This is user-supplied terminal evidence, not independently executed by the assistant, and it predates the newly added llama.cpp audit tests. It is **FAIL**, not a passing full-suite validation. Fix the nested test entrypoint/import side effect, make hardware-dependent tests deterministic, and align the digest-mismatch fixture with the implementation's validation order before rerunning the affected tests and suite.
+
+---
+
 ## 2026-10-25 — llama.cpp pinned source/build audit tool (VALIDATION PENDING)
 
 Implementation commits:
