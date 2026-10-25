@@ -4288,3 +4288,8 @@ Expanded `backend/tests/test_runtime_update.py` to reject malformed consent iden
 ## 2026-10-24 — Runtime consent malformed-identity regression validation (USER-REPORTED PASS)
 
 The developer reports 19/19 tests passed with `python -m unittest tests.test_runtime_update -v`; `python -m compileall -q api agent/inference tests` and `git diff --check` also completed without errors in the pasted terminal session. This is user-reported local evidence, not independently executed by the assistant. Production trust provisioning, consent UI integration, packaged runtime install/rollback E2E and real inference remain unvalidated. Runtime acquisition stays disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-24 — Runtime install consent API contract (DESIGN ONLY)
+
+Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` defining the proposed typed consent request, exact manifest/candidate identity binding, fail-closed backend orchestration, response semantics, and implementation sequence for backend and Flutter. This is documentation only; no API route, consent UI, installer invocation, or runtime acquisition was implemented or enabled. Release-owned trust/replay lifecycle, shared fingerprint canonicalization, schema-v2 installer lifecycle, executable health-check/rollback policy, and packaged E2E remain open. No tests/builds were run for this documentation change. Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
