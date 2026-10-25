@@ -1,3 +1,15 @@
+## 2026-10-25 — Managed inference storage safety tests added (VALIDATION PENDING)
+
+**Test file:** `backend/tests/test_managed_storage.py`
+
+Added focused unit coverage for read-only status before setup, explicit private-directory provisioning, rejection of a symlink storage root, and rejection of a relative explicit root. These tests have been committed but were **not executed in this environment**; no PASS is claimed.
+
+**Required local command:** from `backend/`, run `python -m unittest tests.test_managed_storage -v`, then run the relevant native-inference API tests and `python -m compileall -q api agent/inference tests`. Record actual output before changing this status.
+
+Runtime acquisition remains disabled without approved release trust inputs. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Default per-user managed storage root (VALIDATION PENDING)
 
 **Code:** `backend/agent/inference/managed_storage.py`  
