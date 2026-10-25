@@ -1,0 +1,141 @@
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import build_llama_cpp_runtime as builder
+
+
+class LlamaCppRuntimeBuildTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.source = self.root / "llama.cpp"
+        self.source.mkdir()
+        self._git("init", "-q")
+        self._git("config", "user.email", "build-test@example.invalid")
+        self._git("config", "user.name", "Build Test")
+        (self.source / "README.md").write_text("fixture\n", encoding="utf-8")
+        self._git("add", "README.md")
+        self._git("commit", "-q", "-m", "fixture")
+        self._git("remote", "add", "origin", "https://github.com/ggml-org/llama.cpp.git")
+        self.revision = self._git("rev-parse", "HEAD")
+        self.target_os, self.architecture = builder._host_target()
+
+    def _git(self, *args):
+        result = subprocess.run(
+            ["git", "-C", str(self.source), *args],
+            check=True, capture_output=True, text=True, shell=False,
+        )
+        return result.stdout.strip()
+
+    def _fake_build(self):
+        stage = {}
+
+        def run(command, timeout):
+            if command[0] != "cmake":
+                self.fail("unexpected build command")
+            if command[1] == "-S":
+                prefix = next(arg.split("=", 1)[1] for arg in command if arg.startswith("-DCMAKE_INSTALL_PREFIX="))
+                stage["root"] = Path(prefix)
+            elif command[1] == "--install":
+                install_root = stage["root"]
+                binary_name = "llama-cli.exe" if self.target_os == "windows" else "llama-cli"
+                binary = install_root / "bin" / binary_name
+                binary.parent.mkdir(parents=True, exist_ok=True)
+                binary.write_bytes(b"deterministic test executable")
+                (install_root / "lib").mkdir()
+                (install_root / "lib" / "libllama.test").write_bytes(b"library fixture")
+            return None
+
+        return run
+
+    def _build(self, suffix):
+        build_dir = self.root / f"build-{suffix}"
+        output_dir = self.root / f"output-{suffix}"
+        output = output_dir / "runtime.tar.gz"
+        with patch.object(builder, "_run_build_command", side_effect=self._fake_build()) as run:
+            report = builder.build_runtime_archive(
+                self.source, build_dir, output,
+                expected_revision=self.revision,
+                target_os=self.target_os,
+                architecture=self.architecture,
+                backend="cpu",
+                jobs=2,
+                timeout=30,
+            )
+        return report, output, run
+
+    def test_builds_normalized_archive_without_claiming_reproducible_binary_or_trust(self):
+        report, output, run = self._build("one")
+        self.assertTrue(output.is_file())
+        self.assertEqual(report["artifact"]["sha256"], builder.inspect_runtime_artifact(
+            output,
+            archive_format="tar.gz",
+            entrypoint="bin/llama-cli.exe" if self.target_os == "windows" else "bin/llama-cli",
+        )["sha256"])
+        self.assertTrue(report["claims"]["archive_metadata_normalized"])
+        self.assertFalse(report["claims"]["binary_bit_for_bit_reproducible"])
+        self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
+        self.assertFalse(report["claims"]["runtime_trust_established"])
+        self.assertEqual(run.call_count, 3)
+
+    def test_archive_bytes_are_stable_for_identical_staged_files(self):
+        _, first, _ = self._build("first")
+        _, second, _ = self._build("second")
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_rejects_wrong_revision_before_invoking_build_tools(self):
+        with patch.object(builder, "_run_build_command") as run:
+            with self.assertRaisesRegex(builder.RuntimeBuildError, "source_revision_mismatch"):
+                builder.build_runtime_archive(
+                    self.source, self.root / "build", self.root / "output" / "runtime.tar.gz",
+                    expected_revision="0" * 40,
+                    target_os=self.target_os,
+                    architecture=self.architecture,
+                    backend="cpu",
+                    jobs=2,
+                    timeout=30,
+                )
+        run.assert_not_called()
+
+    def test_rejects_dirty_source_before_invoking_build_tools(self):
+        (self.source / "untracked.txt").write_text("unexpected\n", encoding="utf-8")
+        with patch.object(builder, "_run_build_command") as run:
+            with self.assertRaisesRegex(builder.RuntimeBuildError, "source_checkout_not_clean"):
+                builder.build_runtime_archive(
+                    self.source, self.root / "build", self.root / "output" / "runtime.tar.gz",
+                    expected_revision=self.revision,
+                    target_os=self.target_os,
+                    architecture=self.architecture,
+                    backend="cpu",
+                    jobs=2,
+                    timeout=30,
+                )
+        run.assert_not_called()
+
+    def test_refuses_to_overwrite_existing_output(self):
+        output_dir = self.root / "output"
+        output_dir.mkdir()
+        output = output_dir / "runtime.tar.gz"
+        output.write_bytes(b"preserve me")
+        with patch.object(builder, "_run_build_command") as run:
+            with self.assertRaisesRegex(builder.RuntimeBuildError, "output_must_not_already_exist"):
+                builder.build_runtime_archive(
+                    self.source, self.root / "build", output,
+                    expected_revision=self.revision,
+                    target_os=self.target_os,
+                    architecture=self.architecture,
+                    backend="cpu",
+                    jobs=2,
+                    timeout=30,
+                )
+        run.assert_not_called()
+        self.assertEqual(output.read_bytes(), b"preserve me")
+
+
+if __name__ == "__main__":
+    unittest.main()
