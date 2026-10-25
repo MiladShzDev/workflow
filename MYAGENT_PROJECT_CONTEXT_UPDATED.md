@@ -1,3 +1,9 @@
+## 2026-10-25 — Explicit runtime security-state setup added (VALIDATION PENDING)
+
+Added a user-confirmed API/Desktop action to initialize the private sequence-zero anti-replay checkpoint only when a valid trusted acquisition config is present. Existing state is validated, never reset; partial/corrupt state fails closed. Packaged config remains empty. Tests have not been run, and real runtime/model E2E is not proven. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Development runtime acquisition API/UI slice (VALIDATION PENDING)
 
 Connected the schema-v2 signed catalog to an explicit consent-bound install API and Desktop UI. The catalog requires complete dependency closure, signed license/source/immutable revision/provenance metadata, and sufficient RAM/disk. The install route re-verifies after consent, checks bounded allowlisted HTTPS downloads, size/SHA-256, safe extraction and health, atomically activates, then refreshes the inference registry. Aggregate download is limited to 512 MiB because the coordinator buffers bytes. Packaged trust config remains empty. Tests have not been run here; progress/cancellation and real runtime/model E2E remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
