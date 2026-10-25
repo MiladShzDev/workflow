@@ -243,6 +243,28 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             self.assertFalse((Path(home) / '.myagent').exists())
 
 
+class RuntimeArtifactHttpHeaderValidationTests(unittest.TestCase):
+    def test_missing_content_length_is_allowed(self):
+        from api.native_inference import _validate_runtime_content_length
+        self.assertIsNone(_validate_runtime_content_length(None, 17))
+
+    def test_malformed_content_length_is_rejected(self):
+        from api.native_inference import _validate_runtime_content_length
+        for value in ("", "abc", "+17", " 17", "17 ", "١٧"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(RuntimeError, "runtime_artifact_content_length_invalid"):
+                    _validate_runtime_content_length(value, 17)
+
+    def test_mismatched_content_length_is_rejected(self):
+        from api.native_inference import _validate_runtime_content_length
+        with self.assertRaisesRegex(RuntimeError, "runtime_artifact_size_mismatch"):
+            _validate_runtime_content_length("18", 17)
+
+    def test_exact_content_length_is_accepted(self):
+        from api.native_inference import _validate_runtime_content_length
+        self.assertIsNone(_validate_runtime_content_length("17", 17))
+
+
 class RuntimeInstallApiGateTests(unittest.TestCase):
     def _client(self):
         app = FastAPI()
