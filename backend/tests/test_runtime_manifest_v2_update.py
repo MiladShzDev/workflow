@@ -160,6 +160,61 @@ class RuntimeManifestV2UpdateTests(unittest.TestCase):
             )
         self.assertFalse((self.root / "active-runtime.json").exists())
 
+
+    def test_streamed_download_is_written_to_disk_and_activated(self):
+        def download_to_file(package, limit, destination, checkpoint):
+            with destination.open("xb") as stream:
+                for offset in range(0, len(self.payload), 4):
+                    stream.write(self.payload[offset:offset + 4])
+                    checkpoint()
+        result = self.coordinator.update(
+            trusted_manifest=self.manifest,
+            consent=lambda request: True,
+            refresh_trusted_manifest=lambda: self.manifest,
+            download=lambda package, limit: self.fail("legacy downloader must not be used"),
+            download_to_file=download_to_file,
+            health_check=lambda executable: executable.is_file(),
+        )
+        self.assertTrue(result.is_file())
+        self.assertTrue((self.root / "active-runtime.json").is_file())
+
+    def test_cancellation_during_streamed_download_does_not_activate(self):
+        checks = {"count": 0}
+        def cancelled():
+            checks["count"] += 1
+            return checks["count"] >= 5
+        def download_to_file(package, limit, destination, checkpoint):
+            with destination.open("xb") as stream:
+                stream.write(self.payload[:4])
+                checkpoint()
+                stream.write(self.payload[4:])
+                checkpoint()
+        with self.assertRaisesRegex(RuntimeManifestV2UpdateError, "runtime_install_cancelled"):
+            self.coordinator.update(
+                trusted_manifest=self.manifest,
+                consent=lambda request: True,
+                refresh_trusted_manifest=lambda: self.manifest,
+                download=lambda package, limit: self.payload,
+                download_to_file=download_to_file,
+                health_check=lambda executable: True,
+                cancelled=cancelled,
+            )
+        self.assertFalse(self.root.exists())
+
+    def test_streamed_digest_mismatch_does_not_activate(self):
+        def download_to_file(package, limit, destination, checkpoint):
+            destination.write_bytes(b"X" * limit)
+        with self.assertRaisesRegex(RuntimeManifestV2UpdateError, "runtime_package_digest_mismatch"):
+            self.coordinator.update(
+                trusted_manifest=self.manifest,
+                consent=lambda request: True,
+                refresh_trusted_manifest=lambda: self.manifest,
+                download=lambda package, limit: self.payload,
+                download_to_file=download_to_file,
+                health_check=lambda executable: True,
+            )
+        self.assertFalse((self.root / "active-runtime.json").exists())
+
     def test_changed_manifest_after_consent_is_rejected(self):
         changed, _ = trusted_fixture(self.payload)
         verified = changed.verified
