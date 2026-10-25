@@ -542,7 +542,7 @@ class NativeInferenceService {
         throw Exception('Runtime install could not start: ${code ?? 'HTTP_${response.statusCode}'}');
       }
       if (decoded['operation_id'] is! String ||
-          (decoded['operation_id'] as String).trim().isEmpty ||
+          !_isUuid(decoded['operation_id'] as String) ||
           decoded['runtime_id'] != runtimeId.trim() ||
           decoded['version'] != version.trim() ||
           decoded['candidate_fingerprint'] != candidateFingerprint ||
@@ -565,6 +565,7 @@ class NativeInferenceService {
     return _runtimeInstallOperationRequest(
       'GET',
       '/runtime/install/operations/$operationId',
+      operationId: operationId,
       client: client,
     );
   }
@@ -579,81 +580,19 @@ class NativeInferenceService {
     return _runtimeInstallOperationRequest(
       'POST',
       '/runtime/install/operations/$operationId/cancel',
+      operationId: operationId,
       client: client,
     );
   }
 
   static bool _isUuid(String value) => RegExp(
-        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}
-    http.Client? client,
-  }) async {
-    return _managedStorageRequest('GET', '/storage/status', client: client);
-  }
-
-  static Future<Map<String, dynamic>> setupManagedStorage({
-    http.Client? client,
-  }) async {
-    return _managedStorageRequest('POST', '/storage/setup', client: client);
-  }
-
-  static Future<Map<String, dynamic>> _managedStorageRequest(
-    String method,
-    String path, {
-    http.Client? client,
-  }) async {
-    final ownsClient = client == null;
-    final requestClient = client ?? http.Client();
-    try {
-      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference$path');
-      final response = method == 'POST'
-          ? await requestClient.post(uri).timeout(const Duration(seconds: 15))
-          : await requestClient.get(uri).timeout(const Duration(seconds: 5));
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Managed storage response must be a JSON object.');
-      }
-      if (response.statusCode != 200) {
-        final detail = decoded['detail'];
-        final code = detail is Map ? detail['code'] : null;
-        throw Exception('Managed storage operation failed: ${code ?? 'HTTP_${response.statusCode}'}');
-      }
-      return decoded;
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
-
-  static Future<Map<String, dynamic>> getStatus({
-    http.Client? client,
-  }) async {
-    final ownsClient = client == null;
-    final requestClient = client ?? http.Client();
-    try {
-      final response = await requestClient
-          .get(_statusUri)
-          .timeout(const Duration(seconds: 5));
-      if (response.statusCode != 200) {
-        throw Exception('Native inference status returned HTTP ${response.statusCode}.');
-      }
-      final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Native inference status response must be a JSON object.');
-      }
-      if (decoded['runtime'] is! Map || decoded['system'] is! Map) {
-        throw const FormatException('Native inference status is missing runtime or system details.');
-      }
-      return decoded;
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
-}
-,
+        r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
       ).hasMatch(value);
 
   static Future<Map<String, dynamic>> _runtimeInstallOperationRequest(
     String method,
     String path, {
+    required String operationId,
     http.Client? client,
   }) async {
     final ownsClient = client == null;
@@ -674,8 +613,7 @@ class NativeInferenceService {
       }
       const validStatuses = {'queued', 'running', 'completed', 'failed', 'cancelled'};
       const validStages = {'queued', 'validating', 'downloading', 'staging', 'activating', 'complete', 'failed', 'cancelled'};
-      if (decoded['operation_id'] is! String ||
-          decoded['operation_id'] != path.split('/')[4] && path.split('/').length > 4 ||
+      if (decoded['operation_id'] != operationId ||
           !validStatuses.contains(decoded['status']) ||
           !validStages.contains(decoded['stage']) ||
           decoded['completed'] is! int ||
