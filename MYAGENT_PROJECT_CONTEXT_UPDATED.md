@@ -1,3 +1,9 @@
+## 2026-10-25 — Managed inference storage safety coverage (VALIDATION PENDING)
+
+Added `backend/tests/test_managed_storage.py` for read-only status, explicit provisioning, private directory permissions on POSIX, symlink-root rejection, and relative-root rejection. Tests have not been executed; no PASS is claimed. Runtime acquisition remains fail-closed without approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Default per-user managed storage root (VALIDATION PENDING)
 
 `ManagedInferenceStorage` now derives a private per-user default root when `MYAGENT_APP_STATE_ROOT` is not supplied, while retaining explicit overrides. The root can be absent before setup; read-only model inventory does not create it, and explicit storage provisioning creates the app-owned directories. Added an API regression test for the no-environment-override path. Tests have not been executed; Windows/macOS/Linux behavior remains pending runtime validation. Runtime acquisition is still fail-closed without approved trust configuration; Phase 25.7 remains OPEN / NOT ACCEPTED.
