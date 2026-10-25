@@ -2301,3 +2301,8 @@ Added `backend/scripts/prepare_runtime_manifest_v2.py` to combine locally measur
 ## 2026-10-25 — Unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
 
 Added `backend/scripts/prepare_runtime_manifest_v2.py` to combine locally measured archive metadata with explicit operator-provided release, platform, source, license, provenance and allowlist inputs; it validates the assembled payload against the existing v2 contract and emits an unsigned draft. Focused tests were added but not run. This tool does not assert provenance, sign manifests, or enable runtime acquisition. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
+
+
+## 2026-10-25 — llama.cpp release-tooling validation update
+
+Developer-reported local focused suite passed: 13 tests in 0.337s, `OK`, covering the source audit, archive inspector, unsigned manifest draft, and Ed25519 signer. This is unit-test evidence only; reproducible binary builds and source linkage/provenance are not yet established. Runtime acquisition remains fail-closed, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
