@@ -405,6 +405,11 @@ async def check_runtime_catalog():
                 install_consent_fingerprint = None
                 closure_review_metadata_complete = False
                 installability_reasons = []
+                install_closure = []
+                closure_download_bytes = None
+                closure_unpacked_bytes = None
+                closure_rollback_reserve_bytes = None
+                closure_minimum_ram_bytes = None
                 try:
                     from agent.inference.runtime_manifest_v2_dependencies import (
                         resolve_required_dependency_closure,
@@ -425,6 +430,32 @@ async def check_runtime_catalog():
                     closure_review_metadata_complete = all(
                         dependency.review_metadata_complete for dependency in closure
                     )
+                    install_closure = [
+                        {
+                            "runtime_id": dependency.runtime_id,
+                            "version": dependency.version,
+                            "size_bytes": dependency.archive.size_bytes,
+                            "unpacked_size_bytes": dependency.archive.unpacked_size_bytes,
+                            "sha256": dependency.archive.sha256,
+                            "license_id": dependency.license_id,
+                            "source_url": dependency.source_url,
+                            "source_revision": dependency.source_revision,
+                            "provenance_url": dependency.provenance_url,
+                        }
+                        for dependency in closure
+                    ]
+                    closure_download_bytes = sum(
+                        dependency.archive.size_bytes for dependency in closure
+                    )
+                    closure_unpacked_bytes = sum(
+                        dependency.archive.unpacked_size_bytes for dependency in closure
+                    )
+                    closure_rollback_reserve_bytes = sum(
+                        dependency.resources.rollback_reserve_bytes for dependency in closure
+                    )
+                    closure_minimum_ram_bytes = max(
+                        dependency.resources.minimum_ram_bytes for dependency in closure
+                    )
                 except Exception:
                     installability_reasons.append("runtime_dependency_closure_unresolved")
                 if not closure_review_metadata_complete:
@@ -440,6 +471,11 @@ async def check_runtime_catalog():
                     **identity_v2,
                     "candidate_fingerprint": hashlib.sha256(canonical_v2).hexdigest(),
                     "install_consent_fingerprint": install_consent_fingerprint,
+                    "install_closure": install_closure,
+                    "closure_download_bytes": closure_download_bytes,
+                    "closure_unpacked_bytes": closure_unpacked_bytes,
+                    "closure_rollback_reserve_bytes": closure_rollback_reserve_bytes,
+                    "closure_minimum_ram_bytes": closure_minimum_ram_bytes,
                     "installable": installable,
                     "installability_reason_codes": installability_reasons,
                 })
