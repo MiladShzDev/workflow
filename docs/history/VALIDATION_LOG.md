@@ -1,3 +1,14 @@
+## 2026-10-25 — Native inference API transport tests (USER-REPORTED PASS)
+
+Developer ran from `backend/`:
+- `python -m unittest tests.test_native_inference_api -v` — **28 tests passed in 0.221s** (`OK`), including Content-Length parsing, read-timeout cleanup, redirect URL rejection, and mid-stream I/O cleanup.
+- `python -m compileall -q api agent/inference tests` — no output or reported error.
+- `git diff --check` — no output or reported error.
+
+This is user-reported local macOS evidence, not independently executed by the assistant. It validates the current unit tests but not socket-level redirects, Windows/Linux, Desktop progress/cancellation, clean-machine runtime/model E2E, or production trust configuration. Runtime acquisition remains fail-closed pending approved trust inputs and verified release artifacts. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime artifact transport failure handling (VALIDATION PENDING)
 
 **Code:** `backend/api/native_inference.py`; **tests:** `backend/tests/test_native_inference_api.py`.
