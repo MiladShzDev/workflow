@@ -3698,3 +3698,8 @@ Added a shared canonical identity/fingerprint helper and routed the v1 review-on
 ## 2026-10-25 — Local GGUF prompt service regressions added (VALIDATION PENDING)
 
 Added Desktop service tests for the prompt request envelope and local GGUF generation response contract, including rejection of blank prompts before network access. Tests are source-only until run locally. The in-screen prompt runner still requires an already-configured runtime; runtime acquisition/install remains disabled.
+
+
+## 2026-10-25 — Runtime operation cancellation regression validation
+
+Recorded developer-reported local results: 9/9 runtime install operation tests and 35/35 native inference API tests passed; compileall and `git diff --check` were issued with no errors shown/reported. The cross-manager persisted cancellation regression is included in the 9-test result. This does not establish full runtime acquisition or end-to-end inference; packaged trust configuration remains empty/fail-closed and Phase 25.7 remains open. Detailed evidence and limitations: `docs/history/VALIDATION_LOG.md`.
