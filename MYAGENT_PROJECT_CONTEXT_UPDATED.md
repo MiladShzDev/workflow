@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime Manifest v2 dependency-closure planning (VALIDATION PENDING)
+
+Added a side-effect-free dependency closure planner and six focused unit tests. It resolves required edges by exact runtime ID/version/target and returns dependency-first order; missing dependencies, version mismatch, ambiguous roots, duplicate identities, and cycles fail closed. This is not installer integration and does not enable acquisition. Local validation has not been run. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Local provider prompt routing fixed (VALIDATION PENDING)
 
 The main Provider Panel previously rejected local providers unless a WebView runtime was ready, and its content view did not expose the prompt composer for local providers. The panel now routes configured local GGUF/Ollama prompts through the native inference service and displays the shared request composer for local providers. A widget regression test covers the local GGUF composer. Flutter tests/analyzer have not been run in this environment; this does not enable Runtime acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
