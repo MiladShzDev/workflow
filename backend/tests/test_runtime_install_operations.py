@@ -16,6 +16,15 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
             "candidate_fingerprint": "a" * 64,
         }
 
+    async def test_latest_returns_most_recent_persisted_operation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / "operations.sqlite3"
+            manager = RuntimeInstallOperationManager(state_path=state_path, require_persistence=True)
+            first = manager.start(**self.identity, runner=self._successful_runner())
+            latest = manager.latest()
+            self.assertEqual(latest["operation_id"], first["operation_id"])
+            self.assertEqual(latest["runtime_id"], self.identity["runtime_id"])
+
     async def test_operation_id_allows_status_retrieval_and_progress_after_start(self):
         started = asyncio.Event()
         release = asyncio.Event()
