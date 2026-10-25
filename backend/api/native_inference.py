@@ -476,6 +476,7 @@ async def check_runtime_catalog():
                         and profile_v2.available_ram_bytes >= closure_minimum_ram_bytes
                         and available_disk_bytes_v2 >= closure_required_disk_bytes
                         and closure_download_bytes <= 512 * 1024 * 1024
+                        and closure_unpacked_bytes <= 8 * 1024**3
                     )
                 except Exception:
                     installability_reasons.append("runtime_dependency_closure_unresolved")
