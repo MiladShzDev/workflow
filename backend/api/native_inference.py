@@ -290,6 +290,10 @@ async def check_runtime_catalog():
     from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifestLoader
     from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
     from agent.inference.runtime_packages import PlatformCapabilityDetector
+    from agent.inference.runtime_candidate_identity import (
+        runtime_candidate_fingerprint,
+        runtime_candidate_identity,
+    )
 
     raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
     root_raw = os.environ.get("MYAGENT_APP_STATE_ROOT", "").strip()
@@ -431,29 +435,15 @@ async def check_runtime_catalog():
     for package in accepted.packages.packages:
         if target is None or package.target != target:
             continue
-        identity = {
-            "manifest_sequence": accepted.verified.manifest_sequence,
-            "manifest_sha256": accepted.verified.payload_sha256,
-            "runtime_id": package.runtime_id,
-            "version": package.version,
-            "os": package.os_name,
-            "architecture": package.architecture,
-            "backend": package.backend,
-            "abi": package.abi,
-            "url": package.url,
-            "size_bytes": package.size_bytes,
-            "sha256": package.sha256,
-            "minimum_app_version": package.minimum_app_version,
-            "license_id": package.license_id,
-            "source_url": package.source_url,
-            "provenance_url": package.provenance_url,
-            "source_revision": package.source_revision,
-            "review_metadata_complete": package.has_review_metadata,
-        }
-        canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        identity = runtime_candidate_identity(
+            accepted.verified.manifest_sequence,
+            accepted.verified.payload_sha256,
+            package,
+        )
+        fingerprint = runtime_candidate_fingerprint(identity)
         candidates.append({
             **identity,
-            "candidate_fingerprint": hashlib.sha256(canonical).hexdigest(),
+            "candidate_fingerprint": fingerprint,
             "installable": False,
             "installability_reason_codes": ["runtime_dependency_schema_incomplete"],
         })
