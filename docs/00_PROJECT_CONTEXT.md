@@ -1,3 +1,9 @@
+## 2026-10-25 — Debug/package runtime trust-config parity (VALIDATION PENDING)
+
+The macOS debug backend launch now reads the bounded app-bundled runtime acquisition config in the same way as packaged builds, without inheriting trust settings from the shell. This makes the reviewed configuration path consistent for development and packaged integration testing. The bundled config is still empty; no runtime acquisition is enabled and no install-to-inference E2E is claimed. Local macOS validation remains pending. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
+
+---
+
 ## 2026-10-25 — Automatic device discovery and storage-aware model fit (VALIDATION PENDING)
 
 Native Inference now automatically requests device-aware Hugging Face GGUF recommendations and probes the local Ollama daemon after the host status scan. The setup UI reports app-volume free space, recommends an available local engine based on the GGUF runtime/Ollama probes, lists installed Ollama models, and refreshes that inventory after a model pull. Backend model recommendations account for estimated RAM and storage requirements when free storage is measurable. Regression coverage was added; local tests/analyzer have not yet been run by the assistant.
