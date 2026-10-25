@@ -1,3 +1,16 @@
+## Progress update — 2026-10-25 (UPDATER REGRESSION PASS REPORTED; PHASE STILL OPEN)
+
+- [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_runtime_manifest_v2_update -v` — all 12 tests passed in 0.011s, including short and oversized streamed-download rejection.
+- [x] Developer-reported `python -m compileall -q api agent/inference tests` — completed without output and no reported compile errors.
+- [x] Results recorded in `docs/history/VALIDATION_LOG.md` as user-reported local evidence.
+- [ ] Validate streamed acquisition against real HTTP transport behavior, including timeout, malformed Content-Length, redirect rejection, and cleanup under failure.
+- [ ] Validate on Windows/Linux, finish desktop progress/cancellation wiring, and demonstrate clean-machine runtime + model end-to-end inference.
+- [ ] Obtain approved release trust inputs and verified artifacts; acquisition remains fail-closed until then.
+
+The tests were run by the developer and were not independently executed by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (STREAMED SIZE-BOUNDARY TESTS ADDED; VALIDATION PENDING)
 
 - [x] Added regression tests for streamed downloads that are shorter or larger than the exact manifest-declared artifact size; both must fail before installation activation.
