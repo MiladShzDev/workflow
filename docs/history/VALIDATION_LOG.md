@@ -1,3 +1,13 @@
+## 2026-10-25 — Streamed runtime download size-boundary regressions added (VALIDATION PENDING)
+
+**Code:** `backend/tests/test_runtime_manifest_v2_update.py`
+
+Added focused regressions asserting that streamed artifacts shorter or larger than the manifest-declared exact size are rejected and do not activate a runtime. These tests have been committed but have **not** been executed by the assistant; no PASS is claimed.
+
+**Required local validation:** from `backend/`, run `python -m unittest tests.test_runtime_manifest_v2_update -v`, then `python -m compileall -q api agent/inference tests`. Review the actual output before marking the tests passed. Runtime acquisition remains fail-closed without approved trust inputs and verified release artifacts; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Native inference API tests and Python compile check (USER-REPORTED PASS)
 
 **Commands:** From `backend/`, the developer ran `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests`.
