@@ -521,10 +521,16 @@ class RuntimeInstallOperationApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "INVALID_RUNTIME_INSTALL_REQUEST")
 
     def test_unknown_operation_id_does_not_disclose_operation_state(self):
-        response = self._client().get(
-            "/api/v1/native-inference/runtime/install/operations/"
-            "00000000-0000-0000-0000-000000000000"
-        )
+        from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
+
+        with patch(
+            "agent.inference.runtime_install_operations.runtime_install_operations",
+            RuntimeInstallOperationManager(),
+        ):
+            response = self._client().get(
+                "/api/v1/native-inference/runtime/install/operations/"
+                "00000000-0000-0000-0000-000000000000"
+            )
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_INSTALL_OPERATION_NOT_FOUND")
 
