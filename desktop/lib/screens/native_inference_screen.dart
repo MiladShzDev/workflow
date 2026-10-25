@@ -38,6 +38,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
+  final TextEditingController _ollamaPullController = TextEditingController(text: 'qwen2.5:0.5b');
+  bool _pullingOllamaModel = false;
+  String? _ollamaPullMessage;
+  String? _ollamaPullError;
   String _catalogSource = 'hugging_face';
   bool _searchingOnlineModels = false;
   bool _loadingOnlineDetail = false;
@@ -100,6 +104,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _revisionController.dispose();
     _filenameController.dispose();
     _catalogQueryController.dispose();
+    _ollamaPullController.dispose();
     _promptController.dispose();
     super.dispose();
   }
@@ -270,6 +275,89 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+
+  Future<void> _pullOllamaModel() async {
+    final model = _ollamaPullController.text.trim();
+    if (_pullingOllamaModel || model.isEmpty) return;
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Download Ollama model?'),
+        content: Text(
+          'Ask the already-running local Ollama service to download "$model". '
+          'The model may be several gigabytes. This does not install the Ollama runtime itself.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Download model'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true || !mounted) return;
+    setState(() {
+      _pullingOllamaModel = true;
+      _ollamaPullMessage = null;
+      _ollamaPullError = null;
+    });
+    try {
+      final result = await NativeInferenceService.pullOllamaModel(
+        model: model,
+        consentGranted: true,
+      );
+      if (!mounted) return;
+      setState(() => _ollamaPullMessage =
+          'Downloaded ${result['model_id']} into the local Ollama service. It is available to use when the service responds.');
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _ollamaPullError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _pullingOllamaModel = false);
+    }
+  }
+
+  Widget _ollamaModelPullSection() => _section('Download an Ollama model', [
+        const Text(
+          'Requests a model download from an already-running Ollama service on this device. This does not install Ollama itself.',
+          style: TextStyle(color: MyAgentTokens.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          key: const ValueKey<String>('native-inference-ollama-pull-model'),
+          controller: _ollamaPullController,
+          enabled: !_pullingOllamaModel,
+          autocorrect: false,
+          decoration: const InputDecoration(
+            labelText: 'Ollama model identifier',
+            hintText: 'qwen2.5:0.5b',
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey<String>('native-inference-ollama-pull-button'),
+            onPressed: _pullingOllamaModel ? null : _pullOllamaModel,
+            icon: _pullingOllamaModel
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.download_outlined),
+            label: Text(_pullingOllamaModel ? 'Downloading model…' : 'Download Ollama model'),
+          ),
+        ),
+        if (_ollamaPullMessage != null) ...[
+          const SizedBox(height: 8),
+          Text(_ollamaPullMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+        ],
+        if (_ollamaPullError != null) ...[
+          const SizedBox(height: 8),
+          Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger)),
+        ],
+      ]);
 
   Future<void> _searchOnlineModels() async {
     final query = _catalogQueryController.text.trim();
@@ -1287,6 +1375,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ]),
                     _managedStorageSection(),
                     _onlineModelCatalogSection(),
+                    _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(),
                     _section('Setup status', [
