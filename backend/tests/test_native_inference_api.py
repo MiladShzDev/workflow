@@ -484,6 +484,58 @@ class RuntimeInstallApiGateTests(unittest.TestCase):
 
 
 
+class RuntimeInstallOperationApiTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_operation_start_fails_closed_without_acquisition_configuration(self):
+        import os
+
+        with patch.dict(os.environ, {}, clear=True):
+            response = self._client().post(
+                "/api/v1/native-inference/runtime/install/operations",
+                json={
+                    "runtime_id": "llama.cpp-cli",
+                    "version": "1.0.0",
+                    "candidate_fingerprint": "a" * 64,
+                    "consent_granted": True,
+                },
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
+
+    def test_operation_start_rejects_unknown_request_fields(self):
+        response = self._client().post(
+            "/api/v1/native-inference/runtime/install/operations",
+            json={
+                "runtime_id": "llama.cpp-cli",
+                "version": "1.0.0",
+                "candidate_fingerprint": "a" * 64,
+                "consent_granted": True,
+                "url": "https://attacker.invalid/runtime.zip",
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_RUNTIME_INSTALL_REQUEST")
+
+    def test_unknown_operation_id_does_not_disclose_operation_state(self):
+        response = self._client().get(
+            "/api/v1/native-inference/runtime/install/operations/"
+            "00000000-0000-0000-0000-000000000000"
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_INSTALL_OPERATION_NOT_FOUND")
+
+    def test_malformed_operation_id_is_not_accepted(self):
+        response = self._client().post(
+            "/api/v1/native-inference/runtime/install/operations/not-a-uuid/cancel"
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_INSTALL_OPERATION_NOT_FOUND")
+
+
 class RuntimeSecuritySetupApiTests(unittest.TestCase):
     def test_runtime_security_setup_requires_explicit_consent(self):
         import os
