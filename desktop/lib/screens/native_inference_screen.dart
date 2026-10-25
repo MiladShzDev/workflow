@@ -558,7 +558,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'Runtime: $runtimeId\nVersion: $version\n'
             'Dependency closure download: ${_humanBytes(candidate['closure_download_bytes'] ?? candidate['size_bytes'])}\n'
             'Unpacked size: ${_humanBytes(candidate['closure_unpacked_bytes'])}\n'
-            'Minimum RAM: ${_humanBytes(candidate['closure_minimum_ram_bytes'])}\n'
+            'Minimum RAM: ${_humanBytes(candidate['closure_minimum_ram_bytes'])} (available: ${_humanBytes(candidate['available_ram_bytes'])})\n'
+            'Required disk incl. rollback: ${_humanBytes(candidate['closure_required_disk_bytes'])} (available: ${_humanBytes(candidate['available_disk_bytes'])})\n'
             'Rollback disk reserve: ${_humanBytes(candidate['closure_rollback_reserve_bytes'])}\n'
             'Dependencies:\n${dependencySummary.isEmpty ? runtimeId : dependencySummary}\n\n'
             'The app will re-verify the signed manifest after consent, verify each package digest, '
@@ -675,6 +676,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             _statusRow('Dependency closure download', _humanBytes(candidate['closure_download_bytes'] ?? candidate['size_bytes'])),
             _statusRow('Unpacked size', _humanBytes(candidate['closure_unpacked_bytes'])),
             _statusRow('Minimum RAM', _humanBytes(candidate['closure_minimum_ram_bytes'])),
+            _statusRow('Available RAM', _humanBytes(candidate['available_ram_bytes'])),
+            _statusRow('Required disk incl. rollback', _humanBytes(candidate['closure_required_disk_bytes'])),
+            _statusRow('Available disk', _humanBytes(candidate['available_disk_bytes'])),
             _statusRow('Rollback disk reserve', _humanBytes(candidate['closure_rollback_reserve_bytes'])),
             _statusRow('Minimum app version',
                 '${candidate['minimum_app_version'] ?? 'Not specified'}'),
