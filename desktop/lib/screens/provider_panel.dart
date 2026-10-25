@@ -751,9 +751,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             ),
                             title: Text(provider['display_name'] as String),
                             subtitle: Text(
-                              '${provider['provider_type']} • ${_runtimeLabel(id)}',
+                              '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
                               style: TextStyle(
-                                color: _runtimeColor(id),
+                                color: provider['provider_type'] == 'local'
+                                    ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
+                                    : _runtimeColor(id),
                                 fontSize: 11,
                               ),
                             ),
@@ -812,11 +814,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
-    if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
+    if (type != 'web' && type != 'local') {
       return Center(
         child: Text(
           'Runtime adapter for $type providers is not available in this slice.',
           style: const TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+    if (type == 'web' && (endpoint is! String || endpoint.trim().isEmpty)) {
+      return const Center(
+        child: Text(
+          'This Web provider has no valid endpoint configured.',
+          style: TextStyle(color: Colors.white54),
         ),
       );
     }
