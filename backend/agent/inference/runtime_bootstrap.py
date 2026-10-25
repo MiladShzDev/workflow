@@ -25,6 +25,16 @@ def build_runtime_registry(
     values = os.environ if environ is None else environ
     executable = values.get(EXECUTABLE_ENV, "").strip() or None
     managed_root = values.get(MANAGED_ROOT_ENV, "").strip() or None
+    if managed_root is None:
+        # The desktop launcher owns this root. Resolve an already-installed
+        # runtime from it without creating directories or touching the network.
+        app_state_root = values.get("MYAGENT_APP_STATE_ROOT", "").strip()
+        if app_state_root:
+            from pathlib import Path
+
+            candidate = Path(app_state_root).expanduser()
+            if candidate.is_absolute() and not candidate.is_symlink():
+                managed_root = str(candidate / "runtimes")
     return RuntimeRegistry(
         llama_cpp_executable=executable,
         managed_runtime_root=managed_root,
