@@ -1,3 +1,9 @@
+## 2026-10-25 — Ollama model pull action (VALIDATION PENDING; RUNTIME INSTALL OPEN)
+
+Native Inference now has a consent-gated UI/API path to request model downloads from an already-running local Ollama service. The focused backend test module is committed but has not been executed locally. This is not an app-managed Ollama installation and does not resolve the `llama.cpp` runtime acquisition blocker; packaged acquisition configuration remains empty and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Desktop runtime operation recovery (VALIDATION PENDING)
 
 A latest-operation read endpoint now lets Desktop recover the most recent persisted runtime-install status after app relaunch. The screen restores active progress or renders terminal status; it does not resume installation after a crash. Focused backend/Flutter tests have been added but have not been executed by the assistant. Acquisition configuration remains empty and fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
