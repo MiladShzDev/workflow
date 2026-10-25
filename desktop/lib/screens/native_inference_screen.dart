@@ -814,6 +814,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
 
+    final rawClosure = candidate['install_closure'];
+    final installClosure = rawClosure is List
+        ? rawClosure.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+        : const <Map<String, dynamic>>[];
+    final dependencySummary = installClosure.map((item) =>
+        '${item['runtime_id']} ${item['version']} — ${_humanBytes(item['size_bytes'])}, SHA-256 ${item['sha256']}, '
+        'license ${item['license_id']}, source ${item['source_url']}@${item['source_revision']}, provenance ${item['provenance_url']}'
+    ).join('\\n');
+
     final approved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
