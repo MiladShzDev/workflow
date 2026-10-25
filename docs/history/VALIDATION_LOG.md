@@ -1,3 +1,5 @@
+Latest implementation hardening commits on main: `7fe5c214beb4d6feb204fbdb51a0c80a3bf1c9d7` (installer API imports), `ae2d2e875821f60ac4a1191046c658fd1878cf41` (only installable runtime adapter), `39be4fec2806c9a909b91fc2f74f639eb9c714dc` (duplicate-key rejection in active pointer), `dc4066aa356068cda1b66c61344ab0a10ff107d5` (Desktop explicit security setup), and `c65782e8cf4226ad5a9c04aaba49d3ca6a019037` (Flutter service tests).
+
 Implementation commits on main for this slice include runtime activation pointer integration (4517bec1cc875df08f4d77d675e012d8311585e1, 9d928a2f85f24f6c8ce3edd93d3eca6423f16c87, 67ab84d8f3ca45c5b52ccfe291134f4199067bed), signed review metadata and installer API (eee90425cbf3ace08278b28e2a9425256aec8955, f259fcfbdcf3e6206ecd0a7a9b30bc6f6b3261ad), and Desktop consent/security setup (dc4066aa356068cda1b66c61344ab0a10ff107d5, c65782e8cf4226ad5a9c04aaba49d3ca6a019037).
 
 ## 2026-10-25 — Explicit runtime security-state provisioning (NOT RUN)
