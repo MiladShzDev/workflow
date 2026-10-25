@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime Manifest v2 install lifecycle tests (NOT RUN)
+
+- Added `backend/agent/inference/runtime_manifest_v2_update.py` and `backend/tests/test_runtime_manifest_v2_update.py`.
+- Intended command from `backend/`: `python -m unittest tests.test_runtime_manifest_v2_update tests.test_runtime_manifest_v2_dependencies tests.test_runtime_manifest_v2_loader -v`, followed by the runtime updater regression group, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Result: NOT RUN in this environment. No test pass is claimed. The coordinator is not connected to a production trust/config/network source; runtime acquisition remains disabled and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 dependency-closure planner (NOT RUN)
 
 - Added `backend/agent/inference/runtime_manifest_v2_dependencies.py` and `backend/tests/test_runtime_manifest_v2_dependencies.py`.
