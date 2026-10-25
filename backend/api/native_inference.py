@@ -774,6 +774,20 @@ async def start_runtime_install_operation(request: dict, app_request: Request):
         raise
 
 
+@router.get("/runtime/install/operations/latest")
+async def get_latest_runtime_install_operation():
+    """Return the latest persisted operation so Desktop can recover after relaunch."""
+    from fastapi import HTTPException
+    from agent.inference.runtime_install_operations import runtime_install_operations
+    try:
+        operation = runtime_install_operations.latest()
+    except RuntimeError as exc:
+        if str(exc).startswith("runtime_operation_state_"):
+            raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise
+    return {"operation": operation}
+
+
 @router.get("/runtime/install/operations/{operation_id}")
 async def get_runtime_install_operation(operation_id: str):
     from uuid import UUID
