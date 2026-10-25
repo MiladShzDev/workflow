@@ -89,6 +89,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         status = next;
         loading = false;
       });
+      // The backend status call profiles this host's OS, architecture, and RAM.
+      // Use that successful startup scan to request compatible model suggestions
+      // immediately instead of making the user discover the separate button.
+      await _loadModelRecommendations();
     } catch (exception) {
       if (!mounted) return;
       setState(() {
