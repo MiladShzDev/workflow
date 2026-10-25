@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime install cancellation and progress hooks
+
+- Added optional cancellation checkpoints during coordinator validation, between package downloads, staging, and immediately before active-pointer activation.
+- Added lifecycle progress events and regression tests for early cancellation and completion.
+- Validation is pending; no test pass is claimed. Downloading still buffers package bytes and the 512 MiB guard remains. Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Repair full backend test-suite failures (VALIDATION PENDING)
 
 - Moved `unittest.main()` in `backend/tests/test_native_inference_api.py` to the module guard so unittest discovery can import the module without parsing the discovery runner's arguments or exiting early.
