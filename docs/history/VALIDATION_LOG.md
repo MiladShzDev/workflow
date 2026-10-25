@@ -4,7 +4,7 @@ Source changes committed directly to `main`:
 - Device status now includes available storage on the app-managed volume when measurable.
 - Startup status refresh triggers device-aware Hugging Face model recommendations and local Ollama discovery; Ollama inventory refreshes after a successful model pull.
 - Recommendation ranking now marks a model as fitting only when advisory RAM and estimated storage requirements both fit (storage is treated as unknown, not guessed, if it cannot be measured).
-- Added backend regression tests for insufficient/invalid storage and API propagation of available storage.
+- Added backend regression tests for insufficient/invalid storage and API propagation of available storage, plus Desktop service tests for local Ollama discovery and consent-gated model pull.
 
 **No validation pass is claimed.** Run locally from `backend/`:
 ```bash
