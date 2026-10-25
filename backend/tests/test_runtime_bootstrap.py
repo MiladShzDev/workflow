@@ -44,13 +44,13 @@ class RuntimeBootstrapTests(unittest.TestCase):
             runtime_root = app_root / "runtimes"
             executable = runtime_root / "llama.cpp-cli-1.0" / "bin" / "llama-cli"
             executable.parent.mkdir(parents=True)
-            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             executable.chmod(0o700)
             (runtime_root / "active-runtime.json").write_text(
                 '{"schema_version":1,"runtime_id":"llama.cpp-cli","version":"1.0",'
                 '"manifest_sequence":1,"manifest_sha256":"' + "a" * 64 + '",'
                 '"packages":{"llama.cpp-cli":"llama.cpp-cli-1.0"},'
-                '"entrypoints":{"llama.cpp-cli":"bin/llama-cli"}}\\n',
+                '"entrypoints":{"llama.cpp-cli":"bin/llama-cli"}}\n',
                 encoding="utf-8",
             )
 
