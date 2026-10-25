@@ -1,3 +1,19 @@
+## Startup discovery and storage-aware model fit — 2026-10-25 (SOURCE CHANGES COMMITTED; VALIDATION PENDING)
+
+- [x] Use the existing host status profile to trigger device-compatible Hugging Face model recommendations automatically on startup/refresh.
+- [x] Probe local Ollama availability and show installed model identifiers in setup readiness.
+- [x] Refresh the local Ollama inventory after a successful model pull.
+- [x] Include available free space on the app-managed storage volume in device status and recommendation calculations; recommendations now require both advisory RAM and storage fit when storage is measurable.
+- [x] Add regression coverage for storage-constrained recommendations, invalid storage values, and API storage propagation.
+- [ ] Run focused backend and Flutter tests/analyzer locally; source changes are not yet validated.
+- [ ] Add trusted, release-owned runtime acquisition configuration and verify real package provenance. Do not populate trust roots or package digests by guessing.
+- [ ] Complete in-app installation of a supported engine on a clean machine, then download a model and run a real inference smoke test on supported OS/architectures.
+- [ ] Validate cancellation/progress for model acquisition and packaged app lifecycle across supported platforms.
+
+This closes integration gaps only. It does not install Ollama on a clean machine, enable runtime acquisition with the empty trust configuration, or establish end-to-end inference. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## Desktop runtime-operation recovery — 2026-10-25 (FOCUSED FLUTTER VALIDATION USER-REPORTED PASS; BACKEND/PLATFORM VALIDATION OPEN)
 
 - [x] Add a read-only backend endpoint for the latest persisted runtime-install operation so Desktop can recover status after app relaunch without a client preference store.
