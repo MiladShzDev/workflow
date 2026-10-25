@@ -1,3 +1,16 @@
+## Progress update — 2026-10-25 (LIVE-SOCKET REDIRECT TEST PASS REPORTED; NEXT SECURITY SUITE)
+
+- [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — all 31 tests passed in 0.804s (`OK`).
+- [x] Developer reran after the captured HTTP 302 exception cleanup fix; the `ResourceWarning` is no longer present in the supplied output.
+- [x] Developer-reported `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- [x] Record this evidence as user-reported, not independently executed.
+- [ ] Next local validation: manifest fetcher, trust/replay, signature verification, catalog-check API, manifest-v2 update, native inference foundation, and system profiler tests.
+- [ ] Still required: Windows/Linux validation, Desktop progress/cancellation wiring, clean-machine runtime + model inference, and approved release trust inputs/verified artifacts.
+
+The live redirect test uses a loopback HTTP socket; it is not HTTPS/TLS integration coverage. Runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (TRANSPORT FAILURE TESTS PASS REPORTED; PHASE STILL OPEN)
 
 - [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — 28 tests passed in 0.221s, including the three new transport failure/cleanup tests and four Content-Length cases.
