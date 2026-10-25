@@ -232,7 +232,9 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             app = FastAPI()
             app.include_router(router)
-            env = {'HOME': home, 'USERPROFILE': home, 'LOCALAPPDATA': str(Path(home) / 'AppData' / 'Local')}
+            local_app_data = Path(home) / 'AppData' / 'Local'
+            local_app_data.mkdir(parents=True)
+            env = {'HOME': home, 'USERPROFILE': home, 'LOCALAPPDATA': str(local_app_data)}
             with patch.dict(os.environ, env, clear=True):
                 response = TestClient(app).get('/api/v1/native-inference/models')
             self.assertEqual(response.status_code, 200)
