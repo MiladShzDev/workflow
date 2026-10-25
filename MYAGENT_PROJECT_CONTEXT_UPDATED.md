@@ -1,3 +1,9 @@
+## 2026-10-25 — Focused runtime security/catalog regression tests pass (USER-REPORTED PASS)
+
+The developer-provided local output reports 52/52 passing tests across manifest fetching, trust/replay protection, signature verification, and catalog API behavior. This is not end-to-end runtime/model validation. Packaged acquisition configuration remains empty pending approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Schema-v2 runtime catalog response fix (RETEST REQUIRED)
 
 Fixed the schema-v2 catalog's uninitialized candidate collection, which caused the endpoint to return fail-closed HTTP 503. The change only initializes the response accumulator; trust verification and non-installable candidate gates remain intact. Local retest is required and no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
