@@ -1,3 +1,11 @@
+## 2026-10-25 — Development runtime installation API/UI slice (VALIDATION PENDING)
+
+The backend now exposes explicit `POST /api/v1/native-inference/runtime/install` for schema-v2 signed manifests. It requires explicit consent bound to the dependency-closure fingerprint, re-fetches/re-verifies the manifest after consent, requires signed license/source/immutable-revision/provenance metadata for every required package, performs RAM/disk preflight, downloads only allowlisted HTTPS artifacts without redirects, verifies size and SHA-256 through the existing coordinator, health-checks entrypoints, and atomically activates the closure. The Desktop screen now displays closure/resource/provenance details and offers install only when the catalog marks a candidate installable. The inference registry is refreshed after activation.
+
+The initial API integration caps aggregate downloads at 512 MiB because the coordinator currently buffers the verified closure in memory; larger candidates fail closed. Progress streaming and cancellation are not implemented yet. The packaged acquisition configuration remains empty and must not be filled with guessed values. Tests have been added but not run in this environment; no end-to-end runtime/model generation is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 # App-Managed Dependency Setup Contract
 
 **Status:** REQUIRED PRODUCT CONTRACT; IMPLEMENTATION OPEN  
