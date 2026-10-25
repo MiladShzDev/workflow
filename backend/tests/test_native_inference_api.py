@@ -233,5 +233,41 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()['detail']['code'], 'APPLICATION_STATE_ROOT_UNAVAILABLE')
 
+
+class RuntimeInstallApiGateTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_runtime_install_requires_explicit_consent(self):
+        import os
+
+        client = self._client()
+        with patch.dict(os.environ, {}, clear=True):
+            response = client.post("/api/v1/native-inference/runtime/install", json={
+                "runtime_id": "llama.cpp-cli",
+                "version": "1.0.0",
+                "candidate_fingerprint": "a" * 64,
+                "consent_granted": False,
+            })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"]["code"], "EXPLICIT_RUNTIME_CONSENT_REQUIRED")
+
+    def test_runtime_install_fails_closed_without_trusted_catalog_config(self):
+        import os
+
+        client = self._client()
+        with patch.dict(os.environ, {}, clear=True):
+            response = client.post("/api/v1/native-inference/runtime/install", json={
+                "runtime_id": "llama.cpp-cli",
+                "version": "1.0.0",
+                "candidate_fingerprint": "a" * 64,
+                "consent_granted": True,
+            })
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
+
+
 if __name__ == "__main__":
     unittest.main()
