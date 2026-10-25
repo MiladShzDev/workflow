@@ -1,3 +1,12 @@
+## Unsigned Runtime Manifest v2 draft generator — 2026-10-25 (VALIDATION PENDING)
+
+- Added `backend/scripts/prepare_runtime_manifest_v2.py`: builds a contract-validated unsigned draft from measured local archive metadata and explicit operator-supplied platform/release/source/license/provenance/allowlist fields.
+- Added `backend/tests/test_prepare_runtime_manifest_v2.py` for valid draft creation and host allowlist rejection.
+- Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63`, `052914e06be93ed9fe071b887a7d77b3fced96fe`. Inspector metadata fix and assertions: `c440a13d7ead5bc211743787328f391eccd23381`, `8ca8e92a93bef69326fb64005dd0d5da6d86aac9`.
+- Tests have not been run by the assistant. The generated draft is unsigned and untrusted; reviewed official artifacts, production public trust configuration, and signed manifest endpoint remain outstanding.
+
+---
+
 ## Runtime artifact inspection CLI — 2026-10-25 (VALIDATION PENDING)
 
 - Added `backend/scripts/inspect_runtime_artifact.py` to inspect reviewed local ZIP/TAR.GZ runtime archives without extracting or executing them; it reports measured SHA-256/size metadata and verifies archive member safety and expected entrypoint presence.
