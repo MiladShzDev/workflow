@@ -1,3 +1,9 @@
+## 2026-10-25 — Local provider prompt routing fixed (VALIDATION PENDING)
+
+The main Provider Panel previously rejected local providers unless a WebView runtime was ready, and its content view did not expose the prompt composer for local providers. The panel now routes configured local GGUF/Ollama prompts through the native inference service and displays the shared request composer for local providers. A widget regression test covers the local GGUF composer. Flutter tests/analyzer have not been run in this environment; this does not enable Runtime acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Real model download-to-generation E2E gate added (VALIDATION PENDING)
 
 An opt-in backend E2E test now covers the real pinned Hugging Face GGUF download, SHA-256 verification, and local generation through an already-configured llama.cpp executable. It is disabled by default and never installs a runtime. See `backend/tests/test_native_inference_real_model_e2e.py`, `docs/protocols/LOCAL_GGUF_INFERENCE.md`, and `docs/history/VALIDATION_LOG.md`. The test has not been run by the assistant; real download/generation is still unverified. Runtime acquisition remains disabled because release-owned trust configuration and the complete install/activation/rollback lifecycle are not accepted. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
