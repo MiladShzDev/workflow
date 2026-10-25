@@ -242,3 +242,8 @@ This entry records source inspection only. No test suite, local build, packaged 
 ## 2026-10-24 — Runtime install consent API contract defined (DESIGN ONLY)
 
 Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` to specify the proposed strict request identity, candidate-bound approval/decline semantics, fail-closed orchestration requirements, response states, and ordered backend/Flutter integration gates. This is a contract document only: no install endpoint, consent UI, or runtime acquisition was added or enabled. No tests/builds were run for this documentation change. The existing blockers remain: release-owned trust configuration and replay-state lifecycle, shared fingerprint canonicalization, v2 installer lifecycle, and executable health-check policy. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-24 — Shared v1 candidate fingerprinting implemented
+
+Added `backend/agent/inference/runtime_candidate_identity.py` as the single canonical identity/fingerprint implementation for schema-v1 runtime candidates. The review-only v1 catalog and consent request builder now use it; regression tests cover fingerprint parity and malformed manifest identity rejection. Schema v2 intentionally retains its distinct identity contract. This is a source change with tests added but not executed by the assistant; local validation is pending. No installation route or runtime acquisition was enabled. Production trust/replay lifecycle, v2 installer support, health-check policy and packaged rollback E2E remain blockers.
