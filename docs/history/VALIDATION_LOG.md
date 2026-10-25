@@ -381,3 +381,16 @@ Runtime acquisition remains disabled while approved release trust inputs are abs
 **Evidence status:** This is developer-provided local terminal output, not independently executed by the assistant. The clean full-suite summary supersedes the earlier uncertainty about the discovery command for this run. Skipped tests remain skipped; their reasons are not included in the supplied summary.
 
 **Scope limits:** This establishes the reported backend unit-test suite and compile/diff checks only. It does not prove production release trust configuration, actual runtime artifact download and installation, activation/rollback on a clean machine, Desktop UI progress/cancellation wiring, or real GGUF generation through the Provider Router. The packaged runtime acquisition trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED** pending approved trust inputs and genuine end-to-end evidence.
+
+
+## 2026-10-25 — Runtime install operation persistence/cancellation regression (USER-REPORTED PASS)
+
+**Commands:** The developer reports running these from `backend/`:
+- `python -m unittest tests.test_runtime_install_operations -v` — **9 tests passed in 0.030s**. This includes `test_cancel_from_second_manager_is_observed_by_active_worker`, confirming the cross-manager persisted-cancellation regression in the reported local run.
+- `python -m unittest tests.test_native_inference_api -v` — **35 tests passed in 0.761s**, including operation API fail-closed gates and artifact transport/redirect protections.
+- `python -m compileall -q api agent/inference tests` — command was issued; the pasted terminal transcript shows no reported error.
+- `git diff --check` — command was issued; the pasted terminal transcript shows no reported error.
+
+**Evidence status:** Developer-provided local terminal output; these commands were not independently executed by the assistant.
+
+**Scope limits:** This is focused backend unit/regression validation plus the reported compile/diff checks. It does not prove crash-safe continuation/resumption, UI operation-state restoration after navigation/relaunch, trusted production acquisition configuration, packaged runtime install/activation/rollback, clean-machine E2E, or real GGUF generation through the Provider Router. The packaged runtime acquisition configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
