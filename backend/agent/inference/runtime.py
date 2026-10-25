@@ -1,5 +1,6 @@
 """Explicit, fail-closed runtime capability resolution."""
 
+import json
 import os
 from pathlib import Path, PurePosixPath
 
@@ -38,7 +39,7 @@ class RuntimeRegistry:
 
     @staticmethod
     def _resolve_managed(value: str | Path) -> Path | None:
-        """Read the updater's relative active pointer without trusting its contents."""
+        """Resolve the updater's atomic JSON pointer, with legacy pointer support."""
         root = Path(value).expanduser()
         if not root.is_absolute() or root.is_symlink():
             return None
@@ -46,10 +47,61 @@ class RuntimeRegistry:
             resolved_root = root.resolve(strict=True)
             if not resolved_root.is_dir():
                 return None
-            pointer = resolved_root / "active-runtime.txt"
-            if pointer.is_symlink() or not pointer.is_file():
+
+            # Runtime Manifest v2 activation writes this pointer only after every
+            # package in the dependency closure passes digest, extraction and
+            # health checks. Treat its contents as untrusted filesystem input.
+            pointer = resolved_root / "active-runtime.json"
+            if pointer.is_symlink():
                 return None
-            raw = pointer.read_text(encoding="utf-8")
+            if pointer.is_file():
+                if pointer.stat().st_size > 64 * 1024:
+                    return None
+                raw = pointer.read_text(encoding="utf-8")
+                if not raw.endswith("\n"):
+                    return None
+                document = json.loads(raw)
+                if (
+                    not isinstance(document, dict)
+                    or document.get("schema_version") != 1
+                    or isinstance(document.get("schema_version"), bool)
+                    or not isinstance(document.get("runtime_id"), str)
+                    or not document["runtime_id"]
+                    or not isinstance(document.get("packages"), dict)
+                    or not isinstance(document.get("entrypoints"), dict)
+                ):
+                    return None
+                runtime_id = document["runtime_id"]
+                package_dir = document["packages"].get(runtime_id)
+                entrypoint = document["entrypoints"].get(runtime_id)
+                if not isinstance(package_dir, str) or not isinstance(entrypoint, str):
+                    return None
+                package_relative = PurePosixPath(package_dir)
+                entrypoint_relative = PurePosixPath(entrypoint)
+                for relative in (package_relative, entrypoint_relative):
+                    if (
+                        not relative.parts
+                        or relative.is_absolute()
+                        or "\\" in str(relative)
+                        or any(part in ("", ".", "..") for part in relative.parts)
+                    ):
+                        return None
+                package_root = resolved_root.joinpath(*package_relative.parts).resolve(strict=True)
+                candidate = package_root.joinpath(*entrypoint_relative.parts).resolve(strict=True)
+                if (
+                    not package_root.is_relative_to(resolved_root)
+                    or not candidate.is_relative_to(package_root)
+                    or not candidate.is_file()
+                    or not os.access(candidate, os.X_OK)
+                ):
+                    return None
+                return candidate
+
+            # Keep compatibility with installations created by the older updater.
+            legacy = resolved_root / "active-runtime.txt"
+            if legacy.is_symlink() or not legacy.is_file():
+                return None
+            raw = legacy.read_text(encoding="utf-8")
             if len(raw) > 1024 or not raw.endswith("\n") or raw.count("\n") != 1:
                 return None
             relative_text = raw[:-1]
@@ -61,16 +113,15 @@ class RuntimeRegistry:
                 or any(part in ("", ".", "..") for part in relative.parts)
             ):
                 return None
-            candidate = resolved_root.joinpath(*relative.parts, "bin", "llama-cli")
-            resolved = candidate.resolve(strict=True)
+            candidate = resolved_root.joinpath(*relative.parts, "bin", "llama-cli").resolve(strict=True)
             if (
-                not resolved.is_relative_to(resolved_root)
-                or not resolved.is_file()
-                or not os.access(resolved, os.X_OK)
+                not candidate.is_relative_to(resolved_root)
+                or not candidate.is_file()
+                or not os.access(candidate, os.X_OK)
             ):
                 return None
-            return resolved
-        except (OSError, RuntimeError, ValueError):
+            return candidate
+        except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
             return None
 
     @property
