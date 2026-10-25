@@ -1,3 +1,12 @@
+## Progress update — 2026-10-25 (STREAMED SIZE-BOUNDARY TESTS ADDED; VALIDATION PENDING)
+
+- [x] Added regression tests for streamed downloads that are shorter or larger than the exact manifest-declared artifact size; both must fail before installation activation.
+- [ ] Run `python -m unittest tests.test_runtime_manifest_v2_update -v` from `backend/` and share the actual output.
+- [ ] Run `python -m compileall -q api agent/inference tests` from `backend/` after the test changes.
+- [ ] Do not mark this validation as passing until the local output is reviewed. Runtime trust inputs, approved release artifacts, desktop integration, and clean-machine E2E remain unresolved; Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (USER-REPORTED API TEST PASS; PHASE STILL OPEN)
 
 - [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — all 21 tests passed in 0.219s.
