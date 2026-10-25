@@ -1,6 +1,6 @@
-## Desktop service source repair — 2026-10-25 (RETEST REQUIRED)
+## Desktop service source repair and targeted validation — 2026-10-25 (USER-REPORTED PASS; STYLE RETEST PENDING)
 
-A developer-reported Flutter run exposed a malformed SHA-256 regex and duplicated/misplaced service methods in `desktop/lib/services/native_inference_service.dart`, causing a compile failure and cascading analyzer errors. Commit `9424e3136256189d3dbd529bc73c62049f7f0c17` repairs the source structure. The focused Flutter test and analyzer must be rerun; no post-fix PASS is claimed. Backend results reported alongside the failure were 10/10 runtime-operation tests and 35/35 Native Inference API tests passing. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+The developer reports `flutter test test/native_inference_service_test.dart` passed all 29 tests after commit `9424e3136256189d3dbd529bc73c62049f7f0c17`. Targeted analysis reported three info-level `prefer_interpolation_to_compose_strings` findings and no errors or warnings. Commits `f748aca36696f8a6e32bd65addbad31ea7e46f4a` and `891b8676f6402feb5ba691628d0bdef1841c2eef` replace the reported string concatenations with interpolation. The analyzer must be rerun to validate that cleanup; this user-reported evidence has not been independently executed by the assistant. Backend results reported alongside the earlier failure were 10/10 runtime-operation tests and 35/35 Native Inference API tests passing. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
