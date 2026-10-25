@@ -38,7 +38,7 @@ class ManagedInferenceStorage:
                 candidate = (Path(base) if isinstance(base, str) and base.strip()
                              else home_path / "AppData" / "Local") / "MYAGENT"
             elif sys.platform == "darwin":
-                candidate = home_path / "Library" / "Application Support" / "MYAGENT"
+                candidate = home_path / ".myagent"
             else:
                 candidate = home_path / ".myagent"
         if not candidate.is_absolute() or candidate.is_symlink():
