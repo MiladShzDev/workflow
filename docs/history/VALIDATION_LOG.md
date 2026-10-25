@@ -1,3 +1,22 @@
+## 2026-10-25 — llama.cpp pinned source/build audit tool (VALIDATION PENDING)
+
+Implementation commits:
+- `83f40eb082ecef8a2f22f48758a39e632aba2d65` — add source/artifact audit report CLI.
+- `20879072ca83a0d56f0fac25397765a1c8c64675` — correct official-origin URL matching and remove an unused import.
+- `9b163729258bcba54a0e2ecdb45447644065dc8d` — add focused audit tests.
+
+Tests were not run by the assistant; the GitHub connector can commit source but does not provide the repository's local Python environment. Run from `backend/`:
+```bash
+python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_manifest_contract tests.test_runtime_manifest_fetcher -v
+python -m compileall -q scripts/audit_llama_cpp_build.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py scripts/sign_runtime_manifest_v2.py tests/test_audit_llama_cpp_build.py tests/test_inspect_runtime_artifact.py tests/test_prepare_runtime_manifest_v2.py tests/test_sign_runtime_manifest_v2.py
+git diff --check
+```
+
+The audit requires an exact Git object ID, official upstream origin, clean checkout, and locally available archive. It measures archive metadata but explicitly leaves source-to-artifact linkage, upstream provenance, toolchain reproducibility, signing trust, and runtime activation unverified. The production acquisition config remains empty/fail-closed; no real artifact or trust root was invented.
+
+---
+
 ## 2026-10-25 — Runtime manifest signing CLI (VALIDATION PENDING)
 
 Commits:
