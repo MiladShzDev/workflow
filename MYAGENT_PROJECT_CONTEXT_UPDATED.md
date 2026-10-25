@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime transport unit tests validated (USER-REPORTED PASS)
+
+Developer-provided macOS output reports 30 tests passing in `tests.test_native_inference_api` (0.218s, `OK`), including opener failure cleanup and direct no-redirect handler refusal. `compileall` and `git diff --check` emitted no reported errors. The same `git status --short` output contains numerous modified/untracked backend data files and desktop generated/configuration files; these must be preserved and inspected, not blindly reverted or committed. This validation does not establish socket-level HTTPS behavior, cross-platform compatibility, clean-machine runtime/model E2E, or trusted release configuration. Runtime acquisition remains fail-closed; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime artifact opener/redirect tests added (VALIDATION PENDING)
 
 Commit `20cad6f45c8603c20b2c9118a8eaa7056c925016` adds unit tests for opener-level network failure cleanup and direct refusal by the no-redirect handler. Tests have not yet been run; no PASS is claimed. This is not socket-level HTTPS redirect validation. Runtime acquisition remains fail-closed, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
