@@ -21,7 +21,7 @@ class OllamaModelPullTests(unittest.IsolatedAsyncioTestCase):
             "json": lambda self: {"status": "success"},
         })()
         class Client:
-            def __init__(self):
+            def __init__(self, *args, **kwargs):
                 self.post = AsyncMock(return_value=response)
 
             async def __aenter__(self):
