@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime installer cancellation/progress hooks (VALIDATION PENDING)
+
+Ported the runtime install coordinator's optional cancellation checkpoints and lifecycle progress callbacks directly onto `main`, with two focused regression tests. Commits: `69358ac961a9f76c328eb39c819d5ab64139b02e` and `b142e5fcf86dc53ac408f04f8071b8074b8edec5`. Tests have not been run by the assistant; callbacks are coordinator-level only and downloads are still buffered as bytes, so the 512 MiB guard remains. Production trust configuration remains empty. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Focused runtime security/catalog regression tests pass (USER-REPORTED PASS)
 
 The developer-provided local output reports 52/52 passing tests across manifest fetching, trust/replay protection, signature verification, and catalog API behavior. This is not end-to-end runtime/model validation. Packaged acquisition configuration remains empty pending approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
