@@ -2143,3 +2143,8 @@ Added a strict Pydantic v2 wire model for candidate-bound runtime consent and ne
 ## 2026-10-25 — In-screen local GGUF prompt runner (VALIDATION PENDING)
 
 The Native Inference screen now lists app-managed GGUF models, selects a just-downloaded artifact, and offers a one-prompt/response runner using the existing GGUF generation API. This improves model-to-inference handoff but requires an already-configured compatible runtime and is not a persistent chat. No Flutter tests, analyzer, or real-model smoke test have been run for this source change. Runtime acquisition remains disabled; release trust configuration is still `{}`, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — Local GGUF prompt service tests added (VALIDATION PENDING)
+
+Added Desktop service regressions for the in-screen local prompt runner's GGUF request/response contract and pre-network rejection of blank prompts. These tests have not been run locally. Runtime acquisition remains disabled, and no real-model inference or Phase 25.7 acceptance is claimed.
