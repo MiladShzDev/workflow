@@ -426,6 +426,33 @@ void main() {
     );
   });
 
+  test('recovers latest persisted runtime operation after relaunch', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/runtime/install/operations/latest');
+      return http.Response(jsonEncode({
+        'operation': {
+          'operation_id': '123e4567-e89b-42d3-a456-426614174000',
+          'runtime_id': 'llama.cpp-cli',
+          'version': '1.2.3',
+          'candidate_fingerprint': 'a' * 64,
+          'status': 'failed',
+          'stage': 'failed',
+          'completed': 2,
+          'total': 5,
+          'error_code': 'RUNTIME_INSTALL_INTERRUPTED_BY_RESTART',
+          'created_at': '2026-10-25T12:00:00+00:00',
+          'updated_at': '2026-10-25T12:00:01+00:00',
+          'result': null,
+          'cancellation_requested': false,
+        }
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.getLatestRuntimeInstallOperation(client: client);
+    expect(result?['status'], 'failed');
+    expect(result?['error_code'], 'RUNTIME_INSTALL_INTERRUPTED_BY_RESTART');
+  });
+
   test('starts runtime install operation and validates opaque operation identity', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
