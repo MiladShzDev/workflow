@@ -1,3 +1,15 @@
+## 2026-10-25 — Runtime installer lifecycle focused tests (USER-REPORTED PASS)
+
+**Status:** PASS for the focused test module based on the developer-provided local output; the assistant did not execute these tests.
+
+**Command:** `python -m unittest tests.test_runtime_manifest_v2_update -v` from `backend/`.
+
+**Result:** 7 tests passed in 0.005s, including cancellation before installation work, changed-manifest rejection after consent, declined-consent behavior, digest mismatch protection, successful stage/health-check/activation, failed health-check non-activation, and progress/completion reporting.
+
+**Scope limit:** This does not validate the full backend suite, streaming downloads, cancellation during a blocking download, API/UI wiring, production trust configuration, or real runtime/model end-to-end inference. The 512 MiB guard remains and Phase 25.7 stays OPEN / NOT ACCEPTED pending accepted trust inputs and end-to-end evidence.
+
+---
+
 ## 2026-10-25 — Runtime install cancellation/progress hooks
 
 **Status:** VALIDATION PENDING. The assistant did not execute local tests.
