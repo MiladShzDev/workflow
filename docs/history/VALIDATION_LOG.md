@@ -394,3 +394,25 @@ Runtime acquisition remains disabled while approved release trust inputs are abs
 **Evidence status:** Developer-provided local terminal output; these commands were not independently executed by the assistant.
 
 **Scope limits:** This is focused backend unit/regression validation plus the reported compile/diff checks. It does not prove crash-safe continuation/resumption, UI operation-state restoration after navigation/relaunch, trusted production acquisition configuration, packaged runtime install/activation/rollback, clean-machine E2E, or real GGUF generation through the Provider Router. The packaged runtime acquisition configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+
+## 2026-10-25 — Desktop runtime operation observer recovery (VALIDATION PENDING)
+
+**Status:** IMPLEMENTED ON `main`; local Flutter validation pending. The assistant did not execute Flutter tests or analyzer.
+
+**Code commits:**
+- `8d1af7e8143cf62e47847afddfcf9e29cdec7339` — retain the active runtime operation UUID in the service for the current app process; clear it after a terminal status is observed.
+- `900a78437c26f221e92794a9bb7f9cbdbde9d16b` — resume status/progress polling when the Native Inference screen is recreated.
+- `2070add0ecbd8982d7bbae5aec1e2349dbec93b5` — guard against duplicate operation observers.
+- `5ed9b342bebb22a7c98787eaed404ed0bf652e4a` — add a service regression for remembering the operation ID and clearing it after a terminal response.
+
+**Scope:** Screen-navigation recovery within the same running app process. The operation ID is not durably persisted across full app restart; the backend's documented restart behavior still marks active operations interrupted rather than resuming them. This change does not enable acquisition or change trust gates.
+
+**Required local validation from `desktop/`:**
+```bash
+flutter test test/native_inference_service_test.dart
+flutter analyze
+git diff --check
+```
+
+Do not mark this change PASS until actual local output is reviewed. Packaged runtime install/activation/rollback and real GGUF generation remain unvalidated; runtime acquisition config remains empty/fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
