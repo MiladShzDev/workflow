@@ -787,7 +787,7 @@ async def get_runtime_install_operation(operation_id: str):
     try:
         operation = runtime_install_operations.get(normalized_id)
     except RuntimeError as exc:
-        if str(exc) == "runtime_operation_state_unavailable":
+        if str(exc).startswith("runtime_operation_state_"):
             raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
         raise
     if operation is None:
