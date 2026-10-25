@@ -245,3 +245,11 @@ These are developer-reported local results, not independently executed by the as
 - [x] Source change: default per-user storage root is derived when the app-state environment override is absent; read-only inventory remains non-provisioning.
 - [ ] Validate default-root and explicit-provisioning behavior on Windows, macOS, and Linux. A focused API regression test was added, but it has not been run.
 - [ ] Full dependency acquisition remains blocked until official release trust inputs are supplied; do not invent them.
+
+
+## Progress update — 2026-10-25 (Desktop operation navigation recovery; VALIDATION PENDING)
+
+- [x] Desktop service now retains the opaque active runtime-install operation UUID for the lifetime of the app process, and clears it when a terminal status is observed.
+- [x] Native Inference screen attempts to reconnect to the retained operation when the screen is recreated, and resumes stage/progress polling rather than losing the observer on navigation.
+- [ ] Run the new service regression and Flutter analyzer locally. This is process-lifetime navigation recovery only; operation identity is not persisted across a full app restart.
+- [ ] Full backend crash recovery/resumption, UI restoration after app relaunch, release-owned trust inputs, runtime acquisition and real inference remain open. Do not enable acquisition without approved trust configuration.
