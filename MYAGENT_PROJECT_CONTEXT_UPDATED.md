@@ -1,3 +1,11 @@
+## macOS debug runtime trust-config parity — 2026-10-25 (VALIDATION PENDING)
+
+- The debug backend now reads the same bounded, app-bundled runtime acquisition configuration as the packaged backend and never inherits trust settings from the developer shell.
+- Implementation commit: `11c3eda30005aaf17468ba27e6c14632ef7b2d99`.
+- Validation has not been run by the assistant. The bundled config remains `{}`; no runtime acquisition is enabled. Reviewed release endpoint, allowlisted hosts, public signing key, signed llama.cpp package metadata, and clean-machine inference E2E remain open.
+
+---
+
 ## Native inference startup integration and storage-aware recommendations — 2026-10-25 (VALIDATION PENDING; RUNTIME ACQUISITION STILL BLOCKED)
 
 - Native Inference startup now uses the existing device status profile to automatically load Hugging Face GGUF recommendations and probe the local Ollama daemon; Ollama model inventory refreshes after a successful pull.
