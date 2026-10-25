@@ -3462,3 +3462,8 @@ Documented the verified boundary between catalog review and installation: the ca
 ## 2026-10-24 — Define runtime install consent API contract
 
 Added a design contract for strict candidate-bound runtime consent and the backend/Flutter integration sequence. Documentation only: no install route, consent UI, or runtime acquisition was added. Production trust/replay setup, v2 installer integration, health-check/rollback policy, tests, and packaged end-to-end proof remain required. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+
+
+## 2026-10-24 — Centralize schema-v1 runtime candidate identity
+
+Added a shared canonical identity/fingerprint helper and routed the v1 review-only catalog and consent request through it. Added regression tests for fingerprint parity and malformed manifest identity. Tests are pending execution; runtime acquisition remains disabled. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
