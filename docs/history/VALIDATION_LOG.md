@@ -1,3 +1,20 @@
+## 2026-10-25 — Desktop service compile failure reported; source repaired (RETEST REQUIRED)
+
+Developer-provided macOS output reported that `flutter test test/native_inference_service_test.dart` failed to compile and the targeted `flutter analyze` reported 107 issues. The primary syntax failure was an unterminated SHA-256 regular-expression literal at the top of `desktop/lib/services/native_inference_service.dart`; the file also contained a stray class terminator and duplicated method block, which caused cascading missing-member diagnostics.
+
+Repair commit: `9424e3136256189d3dbd529bc73c62049f7f0c17` ([commit](https://github.com/MiladShzDev/workflow/commit/9424e3136256189d3dbd529bc73c62049f7f0c17)) restores the regex declaration and retains one service class/method set, with runtime-operation recovery methods placed inside the class.
+
+**No post-fix Flutter PASS is claimed.** Rerun from `desktop/`:
+
+```bash
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+```
+
+The developer also reported backend results in the same message: `tests.test_runtime_install_operations` — 10 passed; `tests.test_native_inference_api` — 35 passed; `compileall` and `git diff --check` completed without reported errors. These are user-provided results, not independently executed here. Runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Cross-worker runtime cancellation (VALIDATION PENDING)
 
 Implementation commit: `d32b89853288d6a40eee3f1b7f8df60b2ea2f884`  
