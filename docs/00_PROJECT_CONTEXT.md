@@ -1,6 +1,6 @@
-## Managed inference storage safety tests — 2026-10-25
+## Runtime operation status persistence and managed storage — 2026-10-25 (VALIDATION PENDING)
 
-Added focused unit tests for managed-storage read-only status, explicit provisioning, POSIX private permissions, symlink-root rejection, and relative-root rejection. Validation is pending; the tests have not been run by the assistant. Runtime acquisition remains disabled without approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+Runtime-install operation status, progress, terminal result/error, timestamps, and cancellation intent are now persisted in SQLite under the configured private app-state root. On backend startup, stale active records are marked failed rather than resumed from incomplete installer state. Missing or unsafe durable storage fails closed. Focused recovery tests are committed but backend validation has not been run locally. The managed-storage safety tests remain validation-pending as previously recorded. Runtime acquisition stays fail-closed; multi-worker cancellation, full crash recovery, trusted release configuration, clean-machine E2E, and Phase 25.7 acceptance remain open. See ADR-063 and docs/history/VALIDATION_LOG.md.
 
 ## Backend full-suite regression repair — 2026-10-25
 
