@@ -466,4 +466,32 @@ void main() {
     );
   });
 
+
+  test('searches public Hugging Face catalog without enabling downloads', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/search');
+      expect(request.url.queryParameters['q'], 'small model');
+      return http.Response(jsonEncode({
+        'source_kind': 'hugging_face_catalog',
+        'models': [{'model_id': 'org/model', 'revision': 'a' * 40}],
+        'download_started': false,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final models = await NativeInferenceService.searchHuggingFaceCatalog(query: 'small model', client: client);
+    expect(models.single['model_id'], 'org/model');
+  });
+
+  test('rejects catalog response that implies a download started', () async {
+    final client = MockClient((_) async => http.Response(jsonEncode({
+      'models': [{'model_id': 'org/model'}],
+      'download_started': true,
+      'generation_enabled': false,
+    }), 200, headers: {'content-type': 'application/json'}));
+    await expectLater(
+      NativeInferenceService.searchOllamaCatalog(query: 'llama', client: client),
+      throwsA(isA<FormatException>()),
+    );
+  });
 }

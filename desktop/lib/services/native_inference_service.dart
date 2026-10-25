@@ -340,6 +340,78 @@ class NativeInferenceService {
     }
   }
 
+
+  static Future<List<Map<String, dynamic>>> searchHuggingFaceCatalog({
+    required String query, int limit = 10, http.Client? client,
+  }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit'}, client: client);
+
+  static Future<Map<String, dynamic>> getHuggingFaceCatalogDetail({
+    required String repoId, http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/catalog/detail')
+          .replace(queryParameters: {'repo_id': repoId.trim()});
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Model detail response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Model detail unavailable: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      if (decoded['model_id'] != repoId.trim() || decoded['revision'] is! String ||
+          (decoded['revision'] as String).length != 40 || decoded['gguf_files'] is! List ||
+          decoded['download_started'] != false || decoded['generation_enabled'] != false) {
+        throw const FormatException('Model detail response violates the read-only catalog contract.');
+      }
+      return decoded;
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
+  static Future<List<Map<String, dynamic>>> getModelRecommendations({
+    String query = 'instruct', int limit = 8, http.Client? client,
+  }) async => _catalogListRequest('/models/recommendations', {'q': query.trim(), 'limit': '$limit'}, client: client);
+
+  static Future<List<Map<String, dynamic>>> searchOllamaCatalog({
+    required String query, int limit = 10, http.Client? client,
+  }) async => _catalogListRequest('/ollama/catalog/search', {'q': query.trim(), 'limit': '$limit'}, client: client);
+
+  static Future<List<Map<String, dynamic>>> _catalogListRequest(
+    String path, Map<String, String> query, {http.Client? client}
+  ) async {
+    if (query['q'] == null || query['q']!.trim().length < 2) {
+      throw ArgumentError('Enter at least two characters to search the model catalog.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference' + path)
+          .replace(queryParameters: query);
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 45));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Model catalog response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Model catalog unavailable: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      final models = decoded['models'];
+      if (models is! List || decoded['download_started'] != false || decoded['generation_enabled'] != false) {
+        throw const FormatException('Model catalog response violates the metadata-only contract.');
+      }
+      return models.map((raw) {
+        if (raw is! Map) throw const FormatException('Model catalog entry is malformed.');
+        final model = Map<String, dynamic>.from(raw);
+        if (model['model_id'] is! String || (model['model_id'] as String).trim().isEmpty) {
+          throw const FormatException('Model catalog entry omitted its identifier.');
+        }
+        return model;
+      }).toList(growable: false);
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
   static Future<Map<String, dynamic>> setupRuntimeSecurityState({
     required bool consentGranted,
     http.Client? client,

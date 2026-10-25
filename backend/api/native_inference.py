@@ -42,6 +42,8 @@ async def native_inference_status(
             "available_ram_bytes": profile.available_ram_bytes,
             "accelerator": profile.accelerator,
             "available_device_memory_bytes": profile.available_device_memory_bytes,
+            "accelerator_memory_is_dedicated": profile.available_device_memory_bytes is not None,
+            "accelerator_probe": "macos_system_profiler" if profile.os_name == "darwin" else "not_supported",
         },
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
@@ -137,6 +139,62 @@ async def list_local_ollama_models():
         "download_started": False,
         "generation_enabled": False,
     }
+
+
+
+
+@router.get("/hugging-face/catalog/search")
+async def search_hugging_face_catalog(q: str = Query(..., min_length=2, max_length=120), limit: int = Query(10, ge=1, le=20)):
+    """Search public GGUF model metadata; discovery never grants trust or consent."""
+    from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
+    try:
+        models = await HuggingFaceModelCatalog().search(q, limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_SEARCH"}) from exc
+    except ModelCatalogError as exc:
+        raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_CATALOG_UNAVAILABLE"}) from exc
+    return {"source_kind": "hugging_face_catalog", "query": q.strip(), "models": models, "download_started": False, "generation_enabled": False}
+
+
+@router.get("/hugging-face/catalog/detail")
+async def get_hugging_face_catalog_detail(repo_id: str = Query(..., min_length=3, max_length=193)):
+    """Read a selected public model's metadata and GGUF file list."""
+    from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
+    try:
+        return await HuggingFaceModelCatalog().detail(repo_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_REPOSITORY"}) from exc
+    except ModelCatalogError as exc:
+        raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_DETAIL_UNAVAILABLE"}) from exc
+
+
+@router.get("/models/recommendations")
+async def recommend_models_for_device(q: str = Query("instruct", min_length=2, max_length=120), limit: int = Query(8, ge=1, le=8)):
+    """Rank public GGUF candidates by measured RAM fit, then upstream popularity."""
+    from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
+    try:
+        profile = SystemProfiler().profile_system()
+        models = await HuggingFaceModelCatalog().recommendations(q, total_ram_bytes=profile.total_ram_bytes, available_ram_bytes=profile.available_ram_bytes, limit=limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RECOMMENDATION_REQUEST"}) from exc
+    except ModelCatalogError as exc:
+        raise HTTPException(status_code=502, detail={"code": "MODEL_RECOMMENDATIONS_UNAVAILABLE"}) from exc
+    return {"source_kind": "hugging_face_catalog",
+            "system": {"total_ram_bytes": profile.total_ram_bytes, "available_ram_bytes": profile.available_ram_bytes, "architecture": profile.architecture, "accelerator": profile.accelerator},
+            "resource_estimate_advisory": True, "models": models, "download_started": False, "generation_enabled": False}
+
+
+@router.get("/ollama/catalog/search")
+async def search_ollama_public_catalog(q: str = Query(..., min_length=2, max_length=100), limit: int = Query(10, ge=1, le=20)):
+    """Search Ollama's public library page, separate from local installed inventory."""
+    from agent.inference.model_catalog import ModelCatalogError, OllamaPublicCatalog
+    try:
+        models = await OllamaPublicCatalog().search(q, limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_SEARCH"}) from exc
+    except ModelCatalogError as exc:
+        raise HTTPException(status_code=502, detail={"code": "OLLAMA_PUBLIC_CATALOG_UNAVAILABLE"}) from exc
+    return {"source_kind": "ollama_catalog", "query": q.strip(), "models": models, "download_started": False, "generation_enabled": False}
 
 
 @router.post("/ollama/generate")

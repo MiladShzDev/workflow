@@ -59,3 +59,15 @@ Validation is pending. Run the focused Flutter service/screen tests, `flutter an
 ## Opt-in real download-to-generation E2E (2026-10-25; VALIDATION PENDING)
 
 Added `backend/tests/test_native_inference_real_model_e2e.py`. When explicitly enabled, it provisions app-managed storage, reviews one GGUF file at an immutable Hugging Face commit, downloads it through the real bounded downloader, asserts the returned SHA-256 matches the reviewed digest, then sends a real prompt through `POST /api/v1/native-inference/gguf/generate` using an already-configured executable. It does not install or acquire llama.cpp. The test is skipped unless `MYAGENT_RUN_REAL_MODEL_E2E=1` is set and requires `MYAGENT_E2E_HF_REPO_ID`, `MYAGENT_E2E_HF_REVISION`, `MYAGENT_E2E_HF_FILENAME`, and `MYAGENT_LLAMA_CPP_EXECUTABLE`. It can download a large model and requires sufficient disk/RAM and network access. Source commit: `154e662a85cfde1759767a5c6ef3531d3bc3181b`. The assistant has not run this test; real download/generation remains unverified, and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## Public model catalog and device recommendations (2026-10-25; VALIDATION PENDING)
+
+Read-only catalog APIs:
+- GET /api/v1/native-inference/hugging-face/catalog/search?q=... searches public GGUF model metadata.
+- GET /api/v1/native-inference/hugging-face/catalog/detail?repo_id=... returns a pinned revision, metadata and GGUF file sizes/digests when upstream exposes them.
+- GET /api/v1/native-inference/models/recommendations?q=... ranks candidates using reported GGUF size, measured RAM, conservative runtime headroom and upstream popularity.
+- GET /api/v1/native-inference/ollama/catalog/search?q=... searches the public Ollama library page; it is distinct from /ollama/models, which lists locally installed models.
+
+Catalog data is user-supplied metadata, not a trust decision. Search/detail/recommendation never download or load artifacts. Hugging Face artifacts still require immutable-revision review, explicit consent and SHA-256 verification through the existing downloader. Resource-fit estimates are advisory, not guarantees. Ollama catalog results currently provide public library metadata and do not pull models or install the Ollama runtime.
+
+macOS profiling queries system_profiler -json SPDisplaysDataType with a timeout. GPU identity and memory are reported only when explicitly exposed; Apple Silicon unified memory is not mislabeled as free VRAM. Backend/API and Flutter regression tests were added but have NOT been run by the assistant. Actual macOS probing and real local model E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.

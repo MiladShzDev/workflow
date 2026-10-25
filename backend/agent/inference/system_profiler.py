@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
@@ -14,7 +15,7 @@ from agent.inference.models import SystemProfile
 
 
 class SystemProfiler:
-    """Collect host RAM and optional storage facts without probing accelerators.
+    """Collect host RAM, optional storage, and explicitly reported accelerator facts.
 
     Unsupported measurements raise a clear RuntimeError; this class never
     guesses GPU/Metal/CUDA memory from the operating-system name.
@@ -28,15 +29,53 @@ class SystemProfiler:
                 storage_bytes = shutil.disk_usage(Path(storage_path).expanduser()).free
             except (OSError, ValueError):
                 storage_bytes = None
+        accelerator, device_memory = self._accelerator_info()
         return SystemProfile(
             os_name=platform.system().lower() or sys.platform,
             architecture=platform.machine().lower() or "unknown",
             total_ram_bytes=total_ram,
             available_ram_bytes=min(available_ram, total_ram),
             available_storage_bytes=storage_bytes,
-            accelerator=None,
-            available_device_memory_bytes=None,
+            accelerator=accelerator,
+            available_device_memory_bytes=device_memory,
         )
+
+    @staticmethod
+    def _accelerator_info() -> tuple[str | None, int | None]:
+        """Report GPU identity and only explicit dedicated VRAM values."""
+        if sys.platform != "darwin":
+            return None, None
+        try:
+            result = subprocess.run(
+                ["/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"],
+                check=True, capture_output=True, text=True, timeout=8,
+            )
+            payload = json.loads(result.stdout)
+        except (OSError, subprocess.SubprocessError, UnicodeDecodeError, json.JSONDecodeError):
+            return None, None
+        displays = payload.get("SPDisplaysDataType") if isinstance(payload, dict) else None
+        if not isinstance(displays, list):
+            return None, None
+        names, memory_values = [], []
+        for display in displays:
+            if not isinstance(display, dict):
+                continue
+            raw_name = display.get("sppci_model") or display.get("_name") or display.get("spdisplays_device_name")
+            if isinstance(raw_name, str):
+                name = " ".join(raw_name.split())[:160]
+                if name and name not in names:
+                    names.append(name)
+            raw_memory = display.get("spdisplays_vram") or display.get("spdisplays_vram_shared")
+            if isinstance(raw_memory, str):
+                match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|TB)\s*", raw_memory, re.IGNORECASE)
+                if match:
+                    multiplier = {"B": 1, "KB": 1024, "MB": 1024**2, "GB": 1024**3, "TB": 1024**4}[match.group(2).upper()]
+                    memory_values.append(int(float(match.group(1)) * multiplier))
+            elif isinstance(raw_memory, int) and not isinstance(raw_memory, bool) and raw_memory >= 0:
+                memory_values.append(raw_memory)
+        if not names:
+            return None, None
+        return ", ".join(names), max(memory_values) if memory_values else None
 
     @staticmethod
     def _memory_bytes() -> tuple[int, int]:

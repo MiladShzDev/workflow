@@ -1,0 +1,39 @@
+import unittest
+from unittest.mock import AsyncMock, patch
+from agent.inference.model_catalog import HuggingFaceModelCatalog, _OllamaModelLinks, _size, _sha256
+
+
+class ModelCatalogParsingTests(unittest.TestCase):
+    def test_ollama_parser_only_accepts_safe_library_slugs(self):
+        parser = _OllamaModelLinks()
+        parser.feed('<a href="/library/llama3.2">Llama</a><a href="/library/../settings">bad</a><a href="https://attacker.invalid/library/evil">bad</a><a href="/library/qwen2.5/">Qwen</a>')
+        self.assertEqual(list(parser.models.items()), [("llama3.2", "https://ollama.com/library/llama3.2"), ("qwen2.5", "https://ollama.com/library/qwen2.5")])
+
+    def test_lfs_digest_and_size_are_validated(self):
+        self.assertEqual(_sha256({"lfs": {"oid": "sha256:" + "A" * 64}}), "a" * 64)
+        self.assertIsNone(_sha256({"lfs": {"oid": "x" * 64}}))
+        self.assertEqual(_size({"size": 12}), 12)
+        self.assertEqual(_size({"lfs": {"size": 13}}), 13)
+        self.assertIsNone(_size({"size": True}))
+
+
+class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_recommendations_prioritize_fitting_size_verified_artifact(self):
+        service = HuggingFaceModelCatalog()
+        candidates = [{"model_id": "org/small", "downloads": 100}, {"model_id": "org/large", "downloads": 10000}]
+        details = {"org/small": {"gguf_files": [{"filename": "small.gguf", "size_bytes": 100, "sha256": "a" * 64, "downloadable": True}]},
+                   "org/large": {"gguf_files": [{"filename": "large.gguf", "size_bytes": 10**12, "sha256": "b" * 64, "downloadable": True}]}}
+        with patch.object(service, "search", new_callable=AsyncMock, return_value=candidates), patch.object(service, "detail", new_callable=AsyncMock, side_effect=lambda repo: details[repo]):
+            results = await service.recommendations("small", total_ram_bytes=8 * 1024**3, available_ram_bytes=6 * 1024**3, limit=2)
+        self.assertEqual(results[0]["model_id"], "org/small")
+        self.assertTrue(results[0]["recommended"])
+        self.assertFalse(results[1]["recommended"])
+        self.assertTrue(all(item["resource_estimate_advisory"] for item in results))
+
+    async def test_recommendations_reject_invalid_memory(self):
+        with self.assertRaises(ValueError):
+            await HuggingFaceModelCatalog().recommendations("small", total_ram_bytes=100, available_ram_bytes=101)
+
+
+if __name__ == "__main__":
+    unittest.main()

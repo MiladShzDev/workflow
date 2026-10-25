@@ -1,3 +1,11 @@
+## 2026-10-25 — Online model catalog and hardware-aware recommendation slice (NOT RUN)
+
+- Added backend/agent/inference/model_catalog.py, hardware accelerator identity probing, Hugging Face search/detail, Ollama public-library search, and a RAM-fit advisory recommendation endpoint. Desktop can select a listed GGUF into the existing pinned review/consent/SHA-256 download flow.
+- Intended backend validation from backend/: python -m unittest tests.test_model_catalog tests.test_native_inference_api tests.test_system_profiler -v; python -m compileall -q api agent/inference tests; git diff --check. Intended Desktop validation: dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart; flutter test test/native_inference_service_test.dart; full flutter test; flutter analyze.
+- Result: NOT RUN by the assistant because this session has GitHub repository API access but no working local checkout/test runtime. Ollama catalog HTML structure, actual macOS GPU probing, upstream network behavior and real model E2E remain unverified. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 Latest implementation hardening commits on main: `7fe5c214beb4d6feb204fbdb51a0c80a3bf1c9d7` (installer API imports), `ae2d2e875821f60ac4a1191046c658fd1878cf41` (only installable runtime adapter), `39be4fec2806c9a909b91fc2f74f639eb9c714dc` (duplicate-key rejection in active pointer), `dc4066aa356068cda1b66c61344ab0a10ff107d5` (Desktop explicit security setup), and `c65782e8cf4226ad5a9c04aaba49d3ca6a019037` (Flutter service tests).
 
 Implementation commits on main for this slice include runtime activation pointer integration (4517bec1cc875df08f4d77d675e012d8311585e1, 9d928a2f85f24f6c8ce3edd93d3eca6423f16c87, 67ab84d8f3ca45c5b52ccfe291134f4199067bed), signed review metadata and installer API (eee90425cbf3ace08278b28e2a9425256aec8955, f259fcfbdcf3e6206ecd0a7a9b30bc6f6b3261ad), and Desktop consent/security setup (dc4066aa356068cda1b66c61344ab0a10ff107d5, c65782e8cf4226ad5a9c04aaba49d3ca6a019037).

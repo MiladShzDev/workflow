@@ -301,5 +301,68 @@ class RuntimeSecuritySetupApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
 
 
-if __name__ == "__main__":
+class PublicModelCatalogApiTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_hugging_face_catalog_search_is_metadata_only(self):
+        from agent.inference.model_catalog import HuggingFaceModelCatalog
+        expected = [{"model_id": "org/model", "revision": "a" * 40, "downloads": 120, "likes": 4,
+            "pipeline_tag": "text-generation", "license_id": "apache-2.0", "tags": ["gguf"],
+            "last_modified": None, "source_url": "https://huggingface.co/org/model",
+            "provenance_url": "https://huggingface.co/org/model/commit/" + "a" * 40,
+            "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False}]
+        with patch.object(HuggingFaceModelCatalog, "search", new_callable=AsyncMock, return_value=expected):
+            response = self._client().get("/api/v1/native-inference/hugging-face/catalog/search", params={"q": "small model"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["models"], expected)
+        self.assertFalse(response.json()["download_started"])
+        self.assertFalse(response.json()["generation_enabled"])
+
+    def test_hugging_face_catalog_search_validates_query(self):
+        response = self._client().get("/api/v1/native-inference/hugging-face/catalog/search", params={"q": "x"})
+        self.assertEqual(response.status_code, 422)
+
+    def test_hugging_face_catalog_detail_returns_pinned_file_metadata(self):
+        from agent.inference.model_catalog import HuggingFaceModelCatalog
+        expected = {"model_id": "org/model", "revision": "a" * 40, "license_id": "apache-2.0",
+            "pipeline_tag": "text-generation", "description": "test model", "downloads": 120, "likes": 4,
+            "tags": ["gguf"], "source_url": "https://huggingface.co/org/model",
+            "provenance_url": "https://huggingface.co/org/model/commit/" + "a" * 40,
+            "gguf_files": [{"filename": "model.Q4_K_M.gguf", "size_bytes": 1000, "sha256": "b" * 64, "downloadable": True}],
+            "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False}
+        with patch.object(HuggingFaceModelCatalog, "detail", new_callable=AsyncMock, return_value=expected):
+            response = self._client().get("/api/v1/native-inference/hugging-face/catalog/detail", params={"repo_id": "org/model"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["gguf_files"][0]["sha256"], "b" * 64)
+        self.assertFalse(response.json()["generation_enabled"])
+
+    def test_recommendations_expose_advisory_resource_fit(self):
+        from agent.inference.model_catalog import HuggingFaceModelCatalog
+        expected = [{"model_id": "org/model", "revision": "a" * 40,
+            "recommended_artifact": {"filename": "model.Q4_K_M.gguf", "size_bytes": 1000, "fits_available_ram": True},
+            "resource_estimate_advisory": True, "available_usable_ram_bytes": 1024, "recommended": True,
+            "recommendation_reason": "advisory", "popularity_rank_signal": 100}]
+        with patch("api.native_inference.SystemProfiler.profile_system", return_value=SimpleNamespace(
+            os_name="darwin", architecture="arm64", total_ram_bytes=4096, available_ram_bytes=2048,
+            available_storage_bytes=None, accelerator="Apple M", available_device_memory_bytes=None,
+        )), patch.object(HuggingFaceModelCatalog, "recommendations", new_callable=AsyncMock, return_value=expected):
+            response = self._client().get("/api/v1/native-inference/models/recommendations", params={"q": "small"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["resource_estimate_advisory"])
+        self.assertTrue(response.json()["models"][0]["recommended"])
+
+    def test_ollama_public_catalog_is_separate_from_local_model_list(self):
+        from agent.inference.model_catalog import OllamaPublicCatalog
+        expected = [{"model_id": "llama3.2", "source_kind": "ollama_catalog",
+            "source_url": "https://ollama.com/library/llama3.2", "trust_tier": "user_supplied",
+            "download_started": False, "generation_enabled": False, "details_available": True}]
+        with patch.object(OllamaPublicCatalog, "search", new_callable=AsyncMock, return_value=expected):
+            response = self._client().get("/api/v1/native-inference/ollama/catalog/search", params={"q": "llama"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["models"][0]["source_kind"], "ollama_catalog")
+        self.assertFalse(response.json()["download_started"])
+
     unittest.main()

@@ -1,3 +1,9 @@
+## 2026-10-25 — Online model discovery and hardware-aware recommendations (VALIDATION PENDING)
+
+Added read-only Hugging Face GGUF catalog search/detail and Ollama public-library search, a RAM-fit advisory recommendation endpoint, and Desktop catalog browsing/file selection into the existing pinned review/download workflow. macOS system profiling queries bounded system_profiler JSON for GPU identity and only reports memory values explicitly exposed by the OS. Catalog results never enable runtime acquisition or generation. Tests and real macOS validation have not been run by the assistant; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Explicit runtime security-state setup added (VALIDATION PENDING)
 
 Added a user-confirmed API/Desktop action to initialize the private sequence-zero anti-replay checkpoint only when a valid trusted acquisition config is present. Existing state is validated, never reset; partial/corrupt state fails closed. Packaged config remains empty. Tests have not been run, and real runtime/model E2E is not proven. Phase 25.7 remains OPEN / NOT ACCEPTED.

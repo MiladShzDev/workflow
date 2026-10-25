@@ -30,6 +30,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
+  final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
+  String _catalogSource = 'hugging_face';
+  bool _searchingOnlineModels = false;
+  bool _loadingOnlineDetail = false;
+  bool _loadingRecommendations = false;
+  List<Map<String, dynamic>> _onlineModels = const [];
+  List<Map<String, dynamic>> _recommendedModels = const [];
+  Map<String, dynamic>? _onlineModelDetail;
+  String? _catalogError;
   Map<String, dynamic>? _reviewedArtifact;
   bool _reviewingArtifact = false;
   bool _downloadingArtifact = false;
@@ -82,6 +91,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
+    _catalogQueryController.dispose();
     _promptController.dispose();
     super.dispose();
   }
@@ -250,6 +260,196 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } finally {
       if (mounted) setState(() => _downloadingArtifact = false);
     }
+  }
+
+
+  Future<void> _searchOnlineModels() async {
+    final query = _catalogQueryController.text.trim();
+    if (query.length < 2) {
+      setState(() => _catalogError = 'Enter at least two characters to search.');
+      return;
+    }
+    setState(() { _searchingOnlineModels = true; _catalogError = null; _onlineModelDetail = null; _onlineModels = const []; });
+    try {
+      final results = _catalogSource == 'ollama'
+          ? await NativeInferenceService.searchOllamaCatalog(query: query)
+          : await NativeInferenceService.searchHuggingFaceCatalog(query: query);
+      if (mounted) setState(() => _onlineModels = results);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _searchingOnlineModels = false);
+    }
+  }
+
+  Future<void> _showOnlineModelDetail(String repoId) async {
+    setState(() { _loadingOnlineDetail = true; _catalogError = null; });
+    try {
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
+      if (mounted) setState(() => _onlineModelDetail = detail);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingOnlineDetail = false);
+    }
+  }
+
+  void _selectCatalogArtifact(Map<String, dynamic> detail, Map<String, dynamic> file) {
+    final repo = detail['model_id'];
+    final revision = detail['revision'];
+    final filename = file['filename'];
+    if (repo is! String || revision is! String || filename is! String) return;
+    setState(() {
+      _repoController.text = repo;
+      _revisionController.text = revision;
+      _filenameController.text = filename;
+      _reviewedArtifact = null;
+      _downloadConsent = false;
+      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
+      _artifactError = null;
+    });
+  }
+
+  Future<void> _loadModelRecommendations() async {
+    final query = _catalogQueryController.text.trim().length >= 2
+        ? _catalogQueryController.text.trim()
+        : 'instruct';
+    setState(() { _loadingRecommendations = true; _catalogError = null; });
+    try {
+      final results = await NativeInferenceService.getModelRecommendations(query: query);
+      if (mounted) setState(() => _recommendedModels = results);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingRecommendations = false);
+    }
+  }
+
+  Widget _onlineModelCatalogSection() {
+    final detail = _onlineModelDetail;
+    final files = detail?['gguf_files'] is List
+        ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
+        : const <Map<String, dynamic>>[];
+    return _section('Discover models online', [
+      const Text(
+        'Search public Hugging Face GGUF metadata or the Ollama library. Search and recommendations are advisory only; downloading still requires a pinned revision, verified SHA-256 and explicit consent.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 10),
+      SegmentedButton<String>(
+        segments: const [
+          ButtonSegment(value: 'hugging_face', label: Text('Hugging Face')),
+          ButtonSegment(value: 'ollama', label: Text('Ollama library')),
+        ],
+        selected: {_catalogSource},
+        onSelectionChanged: _searchingOnlineModels ? null : (selection) => setState(() {
+          _catalogSource = selection.first;
+          _onlineModels = const [];
+          _onlineModelDetail = null;
+        }),
+      ),
+      const SizedBox(height: 10),
+      TextField(
+        controller: _catalogQueryController,
+        enabled: !_searchingOnlineModels,
+        decoration: const InputDecoration(labelText: 'Model search', hintText: 'small instruct, llama, qwen…'),
+        onSubmitted: (_) => _searchOnlineModels(),
+      ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        OutlinedButton.icon(
+          onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
+          icon: _searchingOnlineModels
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.search),
+          label: Text(_searchingOnlineModels ? 'Searching…' : 'Search catalog'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
+          icon: _loadingRecommendations
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.recommend_outlined),
+          label: const Text('Recommend for this device'),
+        ),
+      ]),
+      if (_catalogError != null) ...[
+        const SizedBox(height: 8),
+        Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+      if (_onlineModels.isNotEmpty) ...[
+        const Divider(height: 24),
+        Text(_onlineModels.length.toString() + ' catalog result(s)', style: const TextStyle(fontWeight: FontWeight.w700)),
+        ..._onlineModels.map((model) {
+          final modelId = model['model_id'] as String;
+          final downloads = model['downloads'];
+          final sourceUrl = model['source_url'];
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(modelId),
+            subtitle: Text(_catalogSource == 'ollama'
+                ? 'Ollama public library · ' + (sourceUrl is String ? sourceUrl : 'metadata only')
+                : 'Downloads: ' + (downloads?.toString() ?? 'unknown') + ' · License: ' + (model['license_id']?.toString() ?? 'not provided')),
+            trailing: _catalogSource == 'hugging_face'
+                ? IconButton(
+                    tooltip: 'View model details',
+                    onPressed: _loadingOnlineDetail ? null : () => _showOnlineModelDetail(modelId),
+                    icon: const Icon(Icons.info_outline),
+                  )
+                : const Icon(Icons.open_in_new),
+          );
+        }),
+      ],
+      if (_loadingOnlineDetail) const LinearProgressIndicator(),
+      if (detail != null) ...[
+        const Divider(height: 24),
+        Text(detail['model_id'].toString() + ' details', style: const TextStyle(fontWeight: FontWeight.w700)),
+        _statusRow('Pinned revision', detail['revision'].toString()),
+        _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
+        _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
+        _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
+        if (detail['description'] is String)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
+        if (files.isEmpty) const Text('No GGUF files were listed for this revision.'),
+        ...files.map((file) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(file['filename'].toString()),
+          subtitle: Text('Size: ' + _humanBytes(file['size_bytes']) + ' · SHA-256: ' + (file['sha256']?.toString() ?? 'not provided')),
+          trailing: IconButton(
+            tooltip: 'Use this artifact in the verified download form',
+            onPressed: file['downloadable'] == true ? () => _selectCatalogArtifact(detail, file) : null,
+            icon: const Icon(Icons.file_download_outlined),
+          ),
+        )),
+        const Text(
+          'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
+          style: TextStyle(color: MyAgentTokens.textSecondary),
+        ),
+      ],
+      if (_recommendedModels.isNotEmpty) ...[
+        const Divider(height: 24),
+        const Text('Device-aware recommendations (advisory)', style: TextStyle(fontWeight: FontWeight.w700)),
+        ..._recommendedModels.map((model) {
+          final artifact = model['recommended_artifact'] is Map
+              ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
+              : const <String, dynamic>{};
+          return ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(model['recommended'] == true ? Icons.check_circle_outline : Icons.info_outline),
+            title: Text(model['model_id'].toString()),
+            subtitle: Text(
+              (artifact['filename']?.toString() ?? 'No size-verified GGUF file') + ' · ' +
+              _humanBytes(artifact['size_bytes']) + ' · ' +
+              (model['recommended'] == true ? 'estimated fit' : 'fit not established'),
+            ),
+            trailing: IconButton(
+              tooltip: 'View details',
+              onPressed: () => _showOnlineModelDetail(model['model_id'].toString()),
+              icon: const Icon(Icons.info_outline),
+            ),
+          );
+        }),
+      ],
+    ]);
   }
 
   Widget _huggingFaceDownloadSection() {
@@ -911,6 +1111,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
                     _managedStorageSection(),
+                    _onlineModelCatalogSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(),
                     _section('Setup status', [

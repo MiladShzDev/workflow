@@ -1,0 +1,40 @@
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from agent.inference.system_profiler import SystemProfiler
+
+
+class MacAcceleratorProbeTests(unittest.TestCase):
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_reports_gpu_identity_and_explicit_vram_only(self, run):
+        run.return_value = Mock(stdout=json.dumps({
+            "SPDisplaysDataType": [{"sppci_model": "Apple M-series", "spdisplays_vram": "16 GB"}]
+        }))
+        name, memory = SystemProfiler._accelerator_info()
+        self.assertEqual(name, "Apple M-series")
+        self.assertEqual(memory, 16 * 1024**3)
+        self.assertEqual(run.call_args.args[0], ["/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 8)
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_does_not_infer_unified_memory_as_available_gpu_memory(self, run):
+        run.return_value = Mock(stdout=json.dumps({"SPDisplaysDataType": [{"sppci_model": "Apple Silicon"}]}))
+        self.assertEqual(SystemProfiler._accelerator_info(), ("Apple Silicon", None))
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run", side_effect=TimeoutError("timed out"))
+    def test_probe_failure_is_unknown_not_fatal(self, _run):
+        self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
+
+    @patch("agent.inference.system_profiler.sys.platform", "linux")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_non_macos_probe_is_not_attempted(self, run):
+        self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
+        run.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
