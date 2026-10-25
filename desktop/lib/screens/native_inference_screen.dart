@@ -16,6 +16,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? error;
   bool loading = true;
   bool checkingCatalog = false;
+  String? _installingRuntimeId;
+  String? _runtimeInstallMessage;
+  String? _runtimeInstallError;
   String? catalogMessage;
   String? catalogError;
   int? manifestSequence;
@@ -533,6 +536,79 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _installRuntimeCandidate(Map<String, dynamic> candidate) async {
+    final runtimeId = candidate['runtime_id'];
+    final version = candidate['version'];
+    final fingerprint = candidate['install_consent_fingerprint'];
+    if (_installingRuntimeId != null ||
+        candidate['installable'] != true ||
+        runtimeId is! String ||
+        version is! String ||
+        fingerprint is! String) {
+      return;
+    }
+
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Install runtime dependency?'),
+        content: SingleChildScrollView(
+          child: Text(
+            'MyAgent will download and install the verified runtime dependency closure.\n\n'
+            'Runtime: $runtimeId\nVersion: $version\n'
+            'Download size: \${_humanBytes(candidate['size_bytes'])}\n'
+            'SHA-256: \${candidate['sha256']}\n'
+            'License: \${candidate['license_id']}\n'
+            'Source: \${candidate['source_url']}\n'
+            'Source revision: \${candidate['source_revision']}\n'
+            'Provenance: \${candidate['provenance_url']}\n\n'
+            'The app will re-verify the signed manifest after consent, verify each package digest, '
+            'stage and health-check the dependency closure, and activate it atomically. '
+            'The current development installer has a 512 MiB total download limit.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Download and install'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true || !mounted) return;
+
+    setState(() {
+      _installingRuntimeId = runtimeId;
+      _runtimeInstallError = null;
+      _runtimeInstallMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.installRuntime(
+        runtimeId: runtimeId,
+        version: version,
+        candidateFingerprint: fingerprint,
+        consentGranted: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
+            ? 'Runtime installed, activated, and selected for inference.'
+            : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+      });
+      await _refresh();
+      await _refreshManagedStorage();
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeInstallError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _installingRuntimeId = null);
+    }
+  }
+
   String _humanBytes(dynamic raw) {
     if (raw is! num || raw < 0) return 'Unknown';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -602,14 +678,50 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             const SizedBox(height: 8),
             Text(
               reviewMetadataComplete
-                  ? 'Signed review metadata is present. Approval, download and installation remain disabled pending the candidate-bound consent and safe activation lifecycle.'
-                  : 'Cannot approve this candidate: the signed manifest does not include all required license/provenance fields. Approval, download and installation remain disabled.',
+                  ? (candidate['installable'] == true
+                      ? 'Signed license and provenance metadata is present for the full dependency closure. Installation requires your explicit consent.'
+                      : 'Review metadata is present, but the backend reports this candidate is not currently installable: \${(candidate['installability_reason_codes'] as List? ?? const []).join(', ')}')
+                  : 'Cannot install this candidate: signed license, upstream source, immutable source revision, and build provenance metadata are required for every package in the dependency closure.',
               style: TextStyle(
-                color: reviewMetadataComplete
+                color: candidate['installable'] == true
                     ? MyAgentTokens.textSecondary
                     : MyAgentTokens.warning,
               ),
             ),
+            if (candidate['installable'] == true) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  key: ValueKey<String>('native-inference-install-runtime-$index'),
+                  onPressed: _installingRuntimeId == null
+                      ? () => _installRuntimeCandidate(candidate)
+                      : null,
+                  icon: _installingRuntimeId == runtimeId
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.download_for_offline_outlined),
+                  label: Text(
+                    _installingRuntimeId == runtimeId
+                        ? 'Installing runtime…'
+                        : 'Download and install runtime',
+                  ),
+                ),
+              ),
+            ],
+            if (_runtimeInstallMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(_runtimeInstallMessage!,
+                  style: const TextStyle(color: MyAgentTokens.success)),
+            ],
+            if (_runtimeInstallError != null) ...[
+              const SizedBox(height: 8),
+              Text(_runtimeInstallError!,
+                  style: const TextStyle(color: MyAgentTokens.warning)),
+            ],
           ],
         ),
       ),
