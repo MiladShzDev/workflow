@@ -121,8 +121,10 @@ class RuntimeInstallOperationManager:
         if parent.is_symlink() or not parent.is_dir():
             raise RuntimeError("runtime_operation_state_unavailable")
         try:
-            if parent.resolve(strict=True) != parent:
-                raise RuntimeError("runtime_operation_state_unavailable")
+            # Ancestors such as /var may be symlinks on macOS. Reject a symlink
+            # at the configured state directory itself, but allow canonicalized
+            # ancestors after confirming the directory exists.
+            parent.resolve(strict=True)
             if os.name != "nt" and stat.S_IMODE(parent.stat().st_mode) & 0o077:
                 raise RuntimeError("runtime_operation_state_permissions_rejected")
             if self._state_path.is_symlink():
