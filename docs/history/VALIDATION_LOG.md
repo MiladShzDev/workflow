@@ -1,6 +1,6 @@
-## 2026-10-25 — Live-socket redirect test (USER-REPORTED PASS; CLEANUP FIX PENDING)
+## 2026-10-25 — Live-socket redirect test (USER-REPORTED PASS)
 
-Commit `20391d177d47fe982ec538ccbe7034962ef24926` adds `test_real_socket_redirect_is_not_followed` inside `RuntimeArtifactTransportTests`. Developer-provided macOS output reports `python -m unittest tests.test_native_inference_api -v` passed **31 tests** (`OK`), including the loopback HTTP redirect test; `python -m compileall -q api agent/inference tests` and `git diff --check` produced no reported errors. The test emitted a `ResourceWarning` while cleaning up the captured HTTP 302 exception. Commit `71b50caf3b5943ea7c4f8dca58a0f1f39b042c2e` explicitly closes that exception; this follow-up fix has not yet been rerun locally. This is HTTP socket coverage, not HTTPS/TLS validation. Runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+Commit `20391d177d47fe982ec538ccbe7034962ef24926` adds `test_real_socket_redirect_is_not_followed` inside `RuntimeArtifactTransportTests`. Developer-provided macOS output reports `python -m unittest tests.test_native_inference_api -v` passed **31 tests** (`OK`), including the loopback HTTP redirect test. After commit `71b50caf3b5943ea7c4f8dca58a0f1f39b042c2e` explicitly closed the captured HTTP 302 exception, the developer reran the test and reports all 31 tests passed in 0.804s (`OK`) with no `ResourceWarning`. `python -m compileall -q api agent/inference tests` and `git diff --check` produced no reported errors. This is HTTP socket coverage, not HTTPS/TLS validation. Runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
