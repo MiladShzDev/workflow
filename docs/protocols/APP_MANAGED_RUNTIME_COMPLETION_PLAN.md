@@ -1,3 +1,15 @@
+## Cross-worker cancellation — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
+
+- [x] Durable operation cancellation intent is now polled by the active worker through the shared SQLite record, so a cancel request handled by another backend worker can reach installer checkpoints.
+- [x] Add a regression test using two manager instances sharing the same operation database.
+- [ ] Run `python -m unittest tests.test_runtime_install_operations -v` from `backend/`.
+- [ ] Run `python -m unittest tests.test_native_inference_api -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- [ ] Continue with restart/navigation recovery and clean-machine runtime-to-generation E2E; do not treat cross-worker cancellation as full crash recovery.
+
+This change only improves cancellation signaling for an already-started operation. It does not change trust policy, add a manifest endpoint/key, populate the empty acquisition config, or enable acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Desktop operation API wiring — 2026-10-25 (VALIDATION PENDING)
 
 - [x] Wire Flutter service start/status/cancel requests to backend operation endpoints.
