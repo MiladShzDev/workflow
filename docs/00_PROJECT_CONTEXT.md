@@ -1,3 +1,9 @@
+## Runtime packaging audit tooling — 2026-10-25 (VALIDATION PENDING)
+
+A release-side audit CLI now requires an exact llama.cpp Git revision, an official upstream origin, a clean checkout, and a locally inspected archive. Its JSON report measures source checkout and archive metadata but explicitly does not claim source-to-artifact linkage or provenance. Focused tests are added but not locally executed by the assistant. Runtime acquisition remains disabled until real reviewed artifacts and release-owned trust configuration are available. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Runtime manifest signing tool (VALIDATION PENDING)
 
 Added a release-operator CLI that validates a v2 runtime manifest against the existing schema and HTTPS artifact-host allowlist, signs the exact payload bytes with an operator-provided Ed25519 PEM key, self-verifies signature/freshness, and writes the transport envelope atomically. It does not generate keys or configure production trust. Added focused tests; they have not been run by the assistant. Production acquisition remains disabled until the reviewed public key, endpoint, allowlisted hosts, and actual llama.cpp artifacts are provisioned. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
