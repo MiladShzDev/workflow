@@ -47,3 +47,10 @@ Added tests:
 - GGUF generation API cases in `backend/tests/test_native_inference_api.py`
 
 These tests have not yet been run locally. Do not claim generation works on a real model until local unit/API tests and a real local GGUF smoke test pass.
+
+
+## In-screen local prompt runner (2026-10-25; VALIDATION PENDING)
+
+The Native Inference setup screen now lists GGUF files in app-managed model storage, selects the just-downloaded artifact when it appears in that listing, and exposes a prompt/response panel that calls the existing `POST /api/v1/native-inference/gguf/generate` service. This avoids requiring the user to leave the setup screen just to test a downloaded model. The UI is still a one-prompt runner, not a persistent multi-turn conversation, and it uses only an already-configured runtime. If the runtime is unavailable, the action stays disabled; this UI change does not download/install dependencies or enable runtime acquisition.
+
+Validation is pending. Run the focused Flutter service/screen tests, `flutter analyze`, full `flutter test`, and a real local GGUF smoke test. Do not infer real inference readiness from the source change alone.
