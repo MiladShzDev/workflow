@@ -3485,3 +3485,8 @@ Added a shared canonical identity/fingerprint helper and routed the v1 review-on
 - The runner uses the existing GGUF generation API and only works when a compatible runtime is already configured. It does not install dependencies or enable runtime acquisition; it is a single-prompt runner, not a persistent multi-turn chat.
 - Local Flutter tests, analyzer, full suite and real GGUF smoke test have not been run for this change.
 - See `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+
+## 2026-10-25 — Local GGUF prompt service regressions added (VALIDATION PENDING)
+
+Added Desktop service tests for the prompt request envelope and local GGUF generation response contract, including rejection of blank prompts before network access. Tests are source-only until run locally. The in-screen prompt runner still requires an already-configured runtime; runtime acquisition/install remains disabled.
