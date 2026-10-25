@@ -1,3 +1,12 @@
+## 2026-10-25 — Connect v2 runtime activation pointer to inference registry
+
+- The installer activation document now includes manifest-defined entrypoint paths for every installed package.
+- RuntimeRegistry can resolve the v2 `active-runtime.json` pointer, validates paths stay within the activated package, rejects symlinked pointers and non-executable entrypoints, and retains legacy `active-runtime.txt` support.
+- Runtime bootstrap falls back to the app-managed runtime directory under `MYAGENT_APP_STATE_ROOT` without provisioning storage or making network requests.
+- Added regression tests for v2 pointer resolution, path traversal, symlink rejection, bootstrap fallback, and startup remaining side-effect-free. Validation is pending; no tests are claimed as passing.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 installer lifecycle primitive
 
 - Added a consent-gated v2 coordinator that resolves and revalidates the full required dependency closure, verifies each downloaded artifact's exact size/SHA-256, safely extracts ZIP/TAR.GZ, health-checks package entrypoints, and atomically switches a single active-runtime pointer after all packages stage successfully.
