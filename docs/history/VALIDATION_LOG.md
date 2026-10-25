@@ -1,3 +1,17 @@
+## 2026-10-25 — Runtime manifest signing fixture correction (RETEST REQUIRED)
+
+Developer-provided local output from `backend/` reports the first focused command ran 13 tests: 11 passed, with one failure and one error in `tests.test_sign_runtime_manifest_v2`. Both failures originated from the test payload's 16-character `source_revision`, which violates the contract's immutable Git object ID shape (40 or 64 lowercase hexadecimal characters) before expiry/signature behavior is reached. The separate runtime signature/contract/fetcher command passed **48 tests**. The developer also issued the listed `compileall` and `git diff --check` commands without error output in the pasted session.
+
+Fixed the signing test fixture to use a 40-character lowercase hexadecimal revision-shaped value; commit: `4d65c9212764ce83eb31285bc666daa931e0e764`. This is a test-fixture correction, not a production source revision or provenance claim. The focused signing/tool suite has **not yet been rerun after the fix**; no post-fix PASS is claimed. Rerun:
+```bash
+python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_manifest_contract tests.test_runtime_manifest_fetcher -v
+python -m compileall -q scripts/audit_llama_cpp_build.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py scripts/sign_runtime_manifest_v2.py tests/test_audit_llama_cpp_build.py tests/test_inspect_runtime_artifact.py tests/test_prepare_runtime_manifest_v2.py tests/test_sign_runtime_manifest_v2.py
+git diff --check
+```
+
+---
+
 ## 2026-10-25 — Developer-provided full backend test log (FAIL; not independently reproduced)
 
 The developer-provided `log.txt` records a macOS run from `backend/` with this summary:
