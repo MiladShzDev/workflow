@@ -1,3 +1,8 @@
+## 2026-10-25 — Desktop analyzer cleanup validated
+
+- Recorded developer-reported post-cleanup validation: 27 passing tests in `desktop/test/native_inference_service_test.dart` and `No issues found!` for the targeted three-file `flutter analyze` run.
+- Validation is limited to the reported commands; full Flutter suite, restart recovery, and end-to-end runtime installation remain unvalidated.
+
 ## 2026-10-25 — Desktop analyzer-info cleanup
 
 - Replaced reported string-concatenation patterns with Dart interpolation in the Native Inference screen and service.
