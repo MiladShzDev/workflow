@@ -199,6 +199,14 @@ class RuntimeContractPackage:
     resources: RuntimeResourceRequirements
     dependencies: tuple[RuntimeDependency, ...]
     required_capabilities: tuple[str, ...]
+    license_id: str | None = None
+    source_url: str | None = None
+    source_revision: str | None = None
+    provenance_url: str | None = None
+
+    @property
+    def review_metadata_complete(self) -> bool:
+        return all((self.license_id, self.source_url, self.source_revision, self.provenance_url))
 
     @property
     def target(self) -> tuple[str, str, str, str]:
@@ -279,7 +287,8 @@ class RuntimeManifestContract:
             item = _object(raw, "package", {
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
-                "dependencies", "required_capabilities",
+                "dependencies", "required_capabilities", "license_id", "source_url",
+                "source_revision", "provenance_url",
             }, {
                 "runtime_id", "version", "release_id", "os", "architecture", "backend", "abi",
                 "minimum_app_version", "artifact_url", "archive", "entrypoint", "resources",
@@ -378,6 +387,23 @@ class RuntimeManifestContract:
                     raise RuntimeManifestContractError("invalid_or_duplicate_capability")
                 capabilities.append(cap)
 
+            license_id = item.get("license_id")
+            if license_id is not None:
+                license_id = _string(license_id, "license_id", max_length=128)
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+-]{0,127}", license_id):
+                    raise RuntimeManifestContractError("invalid_license_id")
+            source_url = item.get("source_url")
+            if source_url is not None:
+                source_url = _https_url(source_url, "source_url")
+            source_revision = item.get("source_revision")
+            if source_revision is not None:
+                source_revision = _string(source_revision, "source_revision", max_length=64)
+                if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", source_revision):
+                    raise RuntimeManifestContractError("source_revision_not_immutable")
+            provenance_url = item.get("provenance_url")
+            if provenance_url is not None:
+                provenance_url = _https_url(provenance_url, "provenance_url")
+
             package = RuntimeContractPackage(
                 runtime_id=runtime_id, version=version_text, release_id=release_id,
                 os_name=os_name, architecture=architecture, backend=backend, abi=abi,
@@ -385,6 +411,8 @@ class RuntimeManifestContract:
                 archive=RuntimeArchiveContract(archive_format, size_bytes, unpacked_size, digest, max_entries, allow_symlinks),
                 entrypoint=RuntimeEntrypoint(entry_path, entry_kind), resources=resources,
                 dependencies=tuple(dependencies), required_capabilities=tuple(capabilities),
+                license_id=license_id, source_url=source_url,
+                source_revision=source_revision, provenance_url=provenance_url,
             )
             key = (runtime_id, version_text, package.target)
             if key in identity_to_package:
