@@ -384,7 +384,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       if (_onlineModels.isNotEmpty) ...[
         const Divider(height: 24),
-        Text(_onlineModels.length.toString() + ' catalog result(s)', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text('${_onlineModels.length} catalog result(s)', style: const TextStyle(fontWeight: FontWeight.w700)),
         ..._onlineModels.map((model) {
           final modelId = model['model_id'] as String;
           final downloads = model['downloads'];
@@ -393,8 +393,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             contentPadding: EdgeInsets.zero,
             title: Text(modelId),
             subtitle: Text(_catalogSource == 'ollama'
-                ? 'Ollama public library · ' + (sourceUrl is String ? sourceUrl : 'metadata only')
-                : 'Downloads: ' + (downloads?.toString() ?? 'unknown') + ' · License: ' + (model['license_id']?.toString() ?? 'not provided')),
+                ? 'Ollama public library · ${sourceUrl is String ? sourceUrl : 'metadata only'}'
+                : 'Downloads: ${downloads?.toString() ?? 'unknown'} · License: ${model['license_id']?.toString() ?? 'not provided'}'),
             trailing: _catalogSource == 'hugging_face'
                 ? IconButton(
                     tooltip: 'View model details',
@@ -421,7 +421,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_loadingOnlineDetail) const LinearProgressIndicator(),
       if (detail != null) ...[
         const Divider(height: 24),
-        Text(detail['model_id'].toString() + ' details', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text('${detail['model_id']} details', style: const TextStyle(fontWeight: FontWeight.w700)),
         _statusRow('Pinned revision', detail['revision'].toString()),
         _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
         _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
@@ -434,7 +434,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ...files.map((file) => ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(file['filename'].toString()),
-          subtitle: Text('Size: ' + _humanBytes(file['size_bytes']) + ' · SHA-256: ' + (file['sha256']?.toString() ?? 'not provided')),
+          subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · SHA-256: ${file['sha256']?.toString() ?? 'not provided'}'),
           trailing: IconButton(
             tooltip: 'Use this artifact in the verified download form',
             onPressed: file['downloadable'] == true ? () => _selectCatalogArtifact(detail, file) : null,
@@ -458,9 +458,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             leading: Icon(model['recommended'] == true ? Icons.check_circle_outline : Icons.info_outline),
             title: Text(model['model_id'].toString()),
             subtitle: Text(
-              (artifact['filename']?.toString() ?? 'No size-verified GGUF file') + ' · ' +
-              _humanBytes(artifact['size_bytes']) + ' · ' +
-              (model['recommended'] == true ? 'estimated fit' : 'fit not established'),
+              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · ${model['recommended'] == true ? 'estimated fit' : 'fit not established'}',
             ),
             trailing: IconButton(
               tooltip: 'View details',
@@ -647,7 +645,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       else
         DropdownButtonFormField<String>(
           key: const ValueKey<String>('native-inference-local-model-selector'),
-          value: _selectedModelPath,
+          initialValue: _selectedModelPath,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Downloaded GGUF model'),
           items: _managedModels.map((model) {
