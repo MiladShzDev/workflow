@@ -143,6 +143,31 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(recovered["stage"], "failed")
             self.assertEqual(recovered["error_code"], "RUNTIME_INSTALL_INTERRUPTED_BY_RESTART")
 
+    async def test_cancel_from_second_manager_is_observed_by_active_worker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / "operations.sqlite3"
+            active_manager = RuntimeInstallOperationManager(state_path)
+            cancel_manager = RuntimeInstallOperationManager(state_path)
+            started = asyncio.Event()
+
+            async def runner(_operation_id, cancel_event, _report_progress):
+                started.set()
+                while not cancel_event.is_set():
+                    await asyncio.sleep(0.01)
+                raise RuntimeError("runtime_install_cancelled")
+
+            created = active_manager.start(**self.identity, runner=runner)
+            await started.wait()
+
+            cancel_result = cancel_manager.request_cancel(created["operation_id"])
+            self.assertTrue(cancel_result["cancellation_requested"])
+            await self._task_for(active_manager, created["operation_id"])
+
+            final = active_manager.get(created["operation_id"])
+            self.assertEqual(final["status"], "cancelled")
+            self.assertEqual(final["stage"], "cancelled")
+            self.assertEqual(final["error_code"], "RUNTIME_INSTALL_CANCELLED")
+
     async def test_durable_manager_fails_closed_when_state_directory_is_missing(self):
         with tempfile.TemporaryDirectory() as directory:
             missing_path = Path(directory) / "not-created" / "operations.sqlite3"
