@@ -8605,3 +8605,11 @@ python -m compileall -q agent/inference api tests
 - This change modifies documentation only. No tests, compile checks, Flutter analysis/build, or packaged end-to-end validation were run for this change.
 - No install endpoint, consent UI, or runtime acquisition was implemented or enabled. The checked-in release config remains empty; production trust/replay provisioning, shared fingerprint canonicalization, v2 installer lifecycle, and executable health-check/rollback policy remain open.
 - Runtime acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — Strict runtime install request schema (VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_install_request.py` and `backend/tests/test_runtime_install_request.py`.
+- Tests added but not executed in this change; no PASS is claimed.
+- Required local commands from `backend/`: `python -m unittest tests.test_runtime_install_request -v`; `python -m unittest tests.test_runtime_update -v`; `python -m compileall -q api agent/inference tests`; `git diff --check`.
+- Scope is request-envelope validation only. No install endpoint was wired and no runtime acquisition was enabled. The latest 21/21 runtime-update result is developer-reported evidence from before this new request-model slice and does not validate these new tests.
