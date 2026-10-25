@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime Manifest v2 dependency-closure planning (VALIDATION PENDING)
+
+A pure resolver and six unit tests now cover deterministic dependency-first planning for schema-v2 runtime packages, including exact dependency versions, target identity, missing dependencies, ambiguity, and cycles. The resolver is not yet integrated into download/stage/install/activation; it does not change runtime acquisition flags. Tests were not run by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Local provider main-chat integration (VALIDATION PENDING)
 
 Fixed a code-level disconnect in Provider Panel: local providers were gated on WebView readiness and did not render the main prompt composer. Local GGUF and Ollama providers now route prompts through the native inference service; a widget regression test covers the local GGUF composer. Flutter validation has not been run by the assistant. This enables the UI path only when a compatible local runtime/model is already available; it does not solve secure in-app Runtime installation. Phase 25.7 remains OPEN / NOT ACCEPTED.
