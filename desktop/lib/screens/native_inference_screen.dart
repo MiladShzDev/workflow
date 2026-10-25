@@ -684,6 +684,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 '${candidate['minimum_app_version'] ?? 'Not specified'}'),
             _statusRow('SHA-256', digest),
             _statusRow('Candidate fingerprint', fingerprint),
+            _statusRow(
+              'Install closure fingerprint',
+              candidate['install_consent_fingerprint'] is String
+                  ? candidate['install_consent_fingerprint'] as String
+                  : 'Unavailable',
+            ),
             const Divider(height: 24),
             _statusRow('License identifier', licenseId),
             _statusRow('Upstream source', sourceUrl),
