@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime install dialog analyzer fix (NOT RUN)
+
+- The developer-provided `flutter analyze` output reported two `undefined_identifier` errors for `dependencySummary` at `desktop/lib/screens/native_inference_screen.dart:830`; the remaining 130 findings were informational lint diagnostics, including one deprecated `value` use.
+- Fixed the two errors by deriving `dependencySummary` locally from the selected candidate's `install_closure` before constructing the runtime install confirmation dialog.
+- Validation still required from `desktop/`: `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart`, `flutter analyze`, and the focused Native Inference tests. The assistant has no local Flutter toolchain in this session and has not rerun these commands; no PASS is claimed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — CI execution blocker for model catalog slice (NO TESTS EXECUTED)
 
 - GitHub Actions runs for commit 55c64970cd240a39c25c91c3887310300d526a15 and commit 2e5744fd2e5832887427c0443b14740c148ee594 ended as failures before a runner was allocated. The reported jobs had runner_id=0 and an empty steps list; no test command ran and no test failure can be inferred from these results.
