@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime artifact transport failure handling (VALIDATION PENDING)
+
+**Code:** `backend/api/native_inference.py`; **tests:** `backend/tests/test_native_inference_api.py`.
+
+Factored the runtime artifact HTTP stream into a module-level helper so failure paths can be tested directly. Added cleanup of an incomplete destination when response reading, validation, or checkpointing fails. Added focused regressions for read timeout, redirected response URL, and mid-stream I/O failure. The redirect test supplies a mocked response with a changed final URL; it does not exercise a real HTTP redirect handler on a socket.
+
+**Validation:** Not run by the assistant. From `backend/`, run `python -m unittest tests.test_native_inference_api -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`. Do not claim PASS until actual local output is reviewed. Runtime acquisition remains fail-closed pending approved trust inputs and verified artifacts; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Native inference API tests after HTTP header hardening (USER-REPORTED PASS)
 
 **Commands:** From `backend/`, the developer ran `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests`.
