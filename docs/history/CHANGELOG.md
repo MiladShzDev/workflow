@@ -1,3 +1,10 @@
+## 2026-10-25 — Desktop analyzer-info cleanup
+
+- Replaced reported string-concatenation patterns with Dart interpolation in the Native Inference screen and service.
+- Replaced deprecated `DropdownButtonFormField.value` with `initialValue`.
+- The previously reported 27 passing service tests predate this cleanup; rerun the focused test and analyzer before treating the cleanup as validated.
+- Runtime acquisition remains fail-closed; restart recovery and Phase 25.7 acceptance remain outstanding.
+
 ## 2026-10-25 — Desktop runtime install operation integration (VALIDATION PENDING)
 
 - Added Desktop service calls to start, poll, and cancel backend runtime install operations with response-contract validation.
