@@ -1,3 +1,11 @@
+## Unsigned Runtime Manifest v2 draft generator — VALIDATION PENDING
+
+- Added `backend/scripts/prepare_runtime_manifest_v2.py` to create an unsigned v2 draft using measured artifact metadata and explicit operator-provided release/provenance fields; added focused tests.
+- Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63`, `052914e06be93ed9fe071b887a7d77b3fced96fe`.
+- Tests have not been run. The output is unsigned and untrusted; acquisition remains disabled pending reviewed artifacts and release trust configuration.
+
+---
+
 ## Unsigned Runtime Manifest v2 draft generator — 2026-10-25 (VALIDATION PENDING)
 
 - Added `backend/scripts/prepare_runtime_manifest_v2.py`: builds a contract-validated unsigned draft from measured local archive metadata and explicit operator-supplied platform/release/source/license/provenance/allowlist fields.
