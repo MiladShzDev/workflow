@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime manifest signing tool (VALIDATION PENDING)
+
+Added a release-operator CLI that validates a v2 runtime manifest against the existing schema and HTTPS artifact-host allowlist, signs the exact payload bytes with an operator-provided Ed25519 PEM key, self-verifies signature/freshness, and writes the transport envelope atomically. It does not generate keys or configure production trust. Added focused tests; they have not been run by the assistant. Production acquisition remains disabled until the reviewed public key, endpoint, allowlisted hosts, and actual llama.cpp artifacts are provisioned. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
+
+---
+
 ## 2026-10-25 — Debug/package runtime trust-config parity (VALIDATION PENDING)
 
 The macOS debug backend launch now reads the bounded app-bundled runtime acquisition config in the same way as packaged builds, without inheriting trust settings from the shell. This makes the reviewed configuration path consistent for development and packaged integration testing. The bundled config is still empty; no runtime acquisition is enabled and no install-to-inference E2E is claimed. Local macOS validation remains pending. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
