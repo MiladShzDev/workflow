@@ -53,7 +53,7 @@ class SignRuntimeManifestV2Tests(unittest.TestCase):
                 "required_capabilities": [],
                 "license_id": "MIT",
                 "source_url": "https://github.com/ggml-org/llama.cpp",
-                "source_revision": "0123456789abcdef",
+                "source_revision": "0123456789abcdef0123456789abcdef01234567",
                 "provenance_url": "https://github.com/ggml-org/llama.cpp/releases",
             }],
         }
