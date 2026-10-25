@@ -152,9 +152,18 @@ class HuggingFaceModelCatalog:
             "download_started": False, "generation_enabled": False,
         }
 
-    async def recommendations(self, query: str, *, total_ram_bytes: int, available_ram_bytes: int, limit: int = 8) -> list[dict[str, object]]:
+    async def recommendations(
+        self, query: str, *, total_ram_bytes: int, available_ram_bytes: int,
+        available_storage_bytes: int | None = None, limit: int = 8,
+    ) -> list[dict[str, object]]:
         if any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in (total_ram_bytes, available_ram_bytes)) or total_ram_bytes <= 0 or available_ram_bytes > total_ram_bytes:
             raise ValueError("invalid_system_memory")
+        if available_storage_bytes is not None and (
+            isinstance(available_storage_bytes, bool)
+            or not isinstance(available_storage_bytes, int)
+            or available_storage_bytes < 0
+        ):
+            raise ValueError("invalid_available_storage")
         candidates = await self.search(query, min(_limit(limit), 8))
         usable = min(available_ram_bytes, int(total_ram_bytes * 0.75))
         reserve = min(2 * 1024**3, max(512 * 1024**2, total_ram_bytes // 8))
@@ -178,14 +187,33 @@ class HuggingFaceModelCatalog:
                     continue
                 size = artifact["size_bytes"]
                 required = int(size * 1.25) + reserve
-                files.append({**artifact, "estimated_required_ram_bytes": required, "fits_available_ram": required <= usable})
-            files.sort(key=lambda f: (not f["fits_available_ram"], f["size_bytes"]))
+                storage_reserve = min(2 * 1024**3, max(512 * 1024**2, size // 20))
+                required_storage = size + storage_reserve
+                fits_storage = available_storage_bytes is None or required_storage <= available_storage_bytes
+                files.append({
+                    **artifact,
+                    "estimated_required_ram_bytes": required,
+                    "fits_available_ram": required <= usable,
+                    "estimated_required_storage_bytes": required_storage,
+                    "fits_available_storage": fits_storage,
+                })
+            files.sort(key=lambda f: (
+                not (f["fits_available_ram"] and f["fits_available_storage"]),
+                not f["fits_available_ram"], f["size_bytes"],
+            ))
             best = files[0] if files else None
             downloads = candidate.get("downloads")
+            fits_device = bool(best and best["fits_available_ram"] and best["fits_available_storage"])
             results.append({
                 **candidate, "recommended_artifact": best, "resource_estimate_advisory": True,
-                "available_usable_ram_bytes": usable, "recommended": bool(best and best["fits_available_ram"]),
-                "recommendation_reason": "Estimated artifact plus runtime headroom fits available RAM." if best and best["fits_available_ram"] else "No size-verified GGUF file fits the current RAM budget.",
+                "available_usable_ram_bytes": usable,
+                "available_storage_bytes": available_storage_bytes,
+                "recommended": fits_device,
+                "recommendation_reason": (
+                    "Estimated RAM and storage requirements fit this device."
+                    if fits_device else
+                    "No size-verified GGUF file fits the current RAM and storage budget."
+                ),
                 "popularity_rank_signal": downloads if isinstance(downloads, int) else 0,
             })
         results.sort(key=lambda item: (not item["recommended"], -(item["popularity_rank_signal"] or 0)))
