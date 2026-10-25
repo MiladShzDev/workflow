@@ -1,3 +1,11 @@
+## 2026-10-25 — Add explicit Ollama model download action (VALIDATION PENDING)
+
+- Added a consent-gated backend endpoint and service that request model pulls from the local loopback Ollama daemon.
+- Added a Native Inference UI input/action for model identifiers and focused backend tests.
+- This does not install the Ollama runtime or resolve the separate llama.cpp/Runtime acquisition blocker. Local validation remains pending.
+
+---
+
 ## 2026-10-25 — Desktop focused validation confirmed by developer
 
 - Developer-reported focused service test passed all 29 tests after the interpolation cleanup.
