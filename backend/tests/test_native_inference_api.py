@@ -9,6 +9,109 @@ from agent.inference.runtime import RuntimeRegistry
 from api.native_inference import router
 
 
+class RuntimeArtifactTransportTests(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        import tempfile
+
+        self._temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp.cleanup)
+        self.destination = Path(self._temp.name) / "artifact.bin"
+        self.item = SimpleNamespace(artifact_url="https://runtime.example/artifact.bin")
+
+    def test_read_timeout_removes_partial_artifact(self):
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        self_url = self.item.artifact_url
+
+        class Response:
+            status = 200
+            headers = {"Content-Length": "4"}
+
+            def geturl(self):
+                return self_url
+
+            def read(self, _size):
+                raise TimeoutError("read timed out")
+
+            def close(self):
+                pass
+
+        class Opener:
+            def open(self, _request, timeout):
+                self.assertEqual(timeout, 60)
+                return Response()
+
+        with self.assertRaises(TimeoutError):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
+    def test_redirect_response_is_rejected_and_partial_artifact_removed(self):
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        class Response:
+            status = 200
+            headers = {"Content-Length": "4"}
+
+            def geturl(self):
+                return "https://other.example/artifact.bin"
+
+            def read(self, _size):
+                return b"data"
+
+            def close(self):
+                pass
+
+        class Opener:
+            def open(self, _request, timeout):
+                return Response()
+
+        with self.assertRaisesRegex(RuntimeError, "runtime_artifact_redirect_rejected"):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
+    def test_midstream_read_error_removes_partial_artifact(self):
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        self_url = self.item.artifact_url
+
+        class Response:
+            status = 200
+            headers = {"Content-Length": "4"}
+
+            def __init__(self):
+                self.calls = 0
+
+            def geturl(self):
+                return self_url
+
+            def read(self, _size):
+                self.calls += 1
+                if self.calls == 1:
+                    return b"ab"
+                raise OSError("connection reset")
+
+            def close(self):
+                pass
+
+        class Opener:
+            def open(self, _request, timeout):
+                return Response()
+
+        with self.assertRaises(OSError):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
+
 class NativeInferenceStatusTests(unittest.TestCase):
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
         app = FastAPI()
