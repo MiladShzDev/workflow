@@ -1,3 +1,15 @@
+## Progress update — 2026-10-25 (RUNTIME TRANSPORT FAILURE TESTS ADDED; VALIDATION PENDING)
+
+- [x] Factored the runtime artifact downloader into a directly testable helper without relaxing HTTPS host allowlisting, redirect rejection, exact-size checks, or the 60-second open timeout.
+- [x] Remove incomplete artifact files when response validation, read/checkpoint, or size verification fails.
+- [x] Add focused tests for read timeout, changed final URL/redirect rejection, and mid-stream I/O failure cleanup.
+- [ ] Run `python -m unittest tests.test_native_inference_api -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check` locally from `backend/`.
+- [ ] Still required: cross-platform validation, Desktop progress/cancellation wiring, clean-machine runtime + model inference, and approved trust inputs/verified artifacts.
+
+Validation is pending; no PASS is claimed. Runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (API TESTS PASS REPORTED; PHASE STILL OPEN)
 
 - [x] Developer-reported local macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — 25 tests passed in 0.213s, including all four HTTP Content-Length parsing regressions.
