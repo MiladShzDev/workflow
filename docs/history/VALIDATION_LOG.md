@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime manifest and catalog focused tests pass (USER-REPORTED PASS)
+
+- Developer-provided local output for `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v`: 52 tests ran in 0.260s; result `OK`.
+- This validates only the four named test modules in the developer's local environment. It does not establish real runtime acquisition, installation, activation, model generation, packaged trust configuration, or end-to-end Phase 25.7 acceptance.
+- Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; runtime acquisition configuration remains empty until approved release trust inputs are supplied.
+
+---
+
 ## 2026-10-25 — Schema-v2 catalog HTTP 503 regression fix (RETEST REQUIRED)
 
 - Developer-reported retest after the fixture correction: 52 tests ran; 51 passed and `tests.test_runtime_catalog_check_api.RuntimeCatalogCheckEndpointTests.test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` still failed because the endpoint returned HTTP 503 instead of 200.
