@@ -3803,3 +3803,8 @@ The Native Inference screen now attempts to restore observation of an active run
 - Added a CLI that combines measured archive metadata with explicit platform, release, source, license, provenance, and host allowlist inputs.
 - Validates the resulting payload against the existing v2 manifest contract and emits an unsigned review draft.
 - Added focused tests; local execution remains pending. The tool does not prove provenance, sign manifests, or enable runtime acquisition.
+
+
+## 2026-10-25 — llama.cpp artifact tooling focused tests reported passing
+
+The developer reports the focused suite for the llama.cpp source audit, safe runtime artifact inspector, unsigned Runtime Manifest v2 draft generator, and manifest signer passed: 13 tests in 0.337s, `OK`. This is user-reported local evidence, not independently executed by the assistant. It does not prove reproducible builds, artifact provenance, binary/source linkage, runtime install/rollback, or real inference. Runtime acquisition remains fail-closed. Details: `docs/history/VALIDATION_LOG.md`.
