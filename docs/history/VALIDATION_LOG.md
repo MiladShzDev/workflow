@@ -1,3 +1,12 @@
+## 2026-10-25 — Explicit runtime security-state provisioning (NOT RUN)
+
+- Added POST /api/v1/native-inference/runtime/security/setup with explicit consent, strict acquisition-config validation, private replay-state provisioning, and no-reset behavior for existing state.
+- Added backend API and Flutter service tests for consent and missing trusted configuration.
+- Intended validation remains the backend unit command and Desktop service tests listed in the runtime installation API/UI section above.
+- Result: NOT RUN by the assistant; no tests are claimed as passing. Packaged trust config remains empty; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime installation API/UI integration (NOT RUN)
 
 - Added optional signed schema-v2 license/source/immutable-revision/provenance fields; installability requires complete metadata across the required dependency closure and available RAM/disk.
