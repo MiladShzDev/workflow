@@ -969,7 +969,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeInstallError = null;
       } else {
         final code = current['error_code'] is String ? current['error_code'] as String : 'RUNTIME_INSTALL_FAILED';
-        _runtimeInstallError = 'Runtime installation failed: ' + code;
+        _runtimeInstallError = 'Runtime installation failed: $code';
         _runtimeInstallMessage = null;
       }
       _installingRuntimeId = null;
