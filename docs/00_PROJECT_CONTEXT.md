@@ -2311,3 +2311,8 @@ Developer-reported local focused suite passed: 13 tests in 0.337s, `OK`, coverin
 ## 2026-10-25 — llama.cpp native build packager added (VALIDATION PENDING)
 
 Added a release-side script to build `llama-cli` from an exact clean upstream checkout and package the staged install tree into a TAR.GZ with normalized archive metadata, plus focused regression tests. Local test/build validation is pending. Toolchain versions are not yet pinned, so binary reproducibility is not claimed; source linkage, provenance, and runtime trust remain unverified. This initial builder is native-only for macOS/Windows. Runtime acquisition stays fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+
+## 2026-10-25 — llama.cpp packager focused tests passed (developer-reported)
+
+The developer reports 18 focused release-tooling tests passed in 0.928s (`OK`), and `compileall` plus `git diff --check` completed without reported errors. These tests do not establish a native build, reproducible binary, real GGUF inference, or runtime install/rollback E2E. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
