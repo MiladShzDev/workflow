@@ -1,3 +1,11 @@
+## 2026-10-25 — Opt-in real model download-to-generation E2E test (VALIDATION PENDING)
+
+- Added `backend/tests/test_native_inference_real_model_e2e.py` to exercise app-managed storage setup, pinned Hugging Face metadata review, a real SHA-256-verified GGUF download, and actual prompt generation through the configured llama.cpp executable.
+- The test is explicitly opt-in via `MYAGENT_RUN_REAL_MODEL_E2E=1` and requires the immutable HF repository/revision/filename plus `MYAGENT_LLAMA_CPP_EXECUTABLE`. It never downloads or installs the runtime.
+- Source commit: `154e662a85cfde1759767a5c6ef3531d3bc3181b`. Test has not been run by the assistant; this is test scaffolding, not E2E evidence. Runtime acquisition and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime Manifest v2 catalog gate regression
 
 Added an API regression test confirming v2 candidates expose required dependency/resource metadata while `installable`, `installation_enabled`, `download_started`, and `installation_started` remain false. The test uses a mocked accepted manifest and does not validate cryptographic verification or installation. Test commit: `2c67072f74a4c2f9e38044bd624762bebac532a7`. Local validation pending.
