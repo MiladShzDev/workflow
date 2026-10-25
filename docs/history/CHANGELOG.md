@@ -3467,3 +3467,12 @@ Added a design contract for strict candidate-bound runtime consent and the backe
 ## 2026-10-24 — Centralize schema-v1 runtime candidate identity
 
 Added a shared canonical identity/fingerprint helper and routed the v1 review-only catalog and consent request through it. Added regression tests for fingerprint parity and malformed manifest identity. Tests are pending execution; runtime acquisition remains disabled. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+
+
+## 2026-10-25 — Strict runtime install consent request model (VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_install_request.py`, a strict Pydantic v2 request envelope that rejects unknown fields, bool-as-int, int-as-bool, non-positive manifest sequence values, malformed/non-lowercase SHA-256 values, and invalid bounded identity strings.
+- Added `backend/tests/test_runtime_install_request.py` with positive and negative request-model cases.
+- Contract updated in `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
+- The model is not connected to an install endpoint. Runtime acquisition remains disabled because release trust config is empty and the trusted orchestration, schema-v2 installer lifecycle, replay-state setup, health check/rollback, and packaged E2E gates remain open.
+- Tests have not been run by the assistant or reported by the developer for this new slice. Required local commands: `python -m unittest tests.test_runtime_install_request -v`, `python -m unittest tests.test_runtime_update -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
