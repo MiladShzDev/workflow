@@ -1,3 +1,11 @@
+## 2026-10-25 — Runtime Manifest v2 installer lifecycle primitive
+
+- Added a consent-gated v2 coordinator that resolves and revalidates the full required dependency closure, verifies each downloaded artifact's exact size/SHA-256, safely extracts ZIP/TAR.GZ, health-checks package entrypoints, and atomically switches a single active-runtime pointer after all packages stage successfully.
+- Added lifecycle tests for activation, declined consent, digest mismatch, manifest change after consent, and failed health check. Tests are NOT RUN; no pass is claimed.
+- Production wiring and trust provisioning remain blocked; macOS acquisition config remains `{}` and acquisition remains disabled.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 dependency closure planning
 
 - Added a pure dependency-closure planner for trusted v2 contracts with exact runtime/version/target resolution and deterministic dependency-first order.
