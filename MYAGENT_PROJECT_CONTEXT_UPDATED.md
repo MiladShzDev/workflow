@@ -1,3 +1,11 @@
+## Expired manifest signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
+
+- Developer rerun after the source-revision fix reported 12/13 focused tests passing. The remaining expiry test constructed an invalid interval because issuance was equal to the current clock while expiry was already in the past.
+- Corrected the test helper to support a past `issued_at`; the expiry case now has issuance two seconds and expiry one second before the fixed clock. Production verifier code was not changed.
+- Commit: `06ad93c98dd1f23548b74f3a07e6aefb3dff186c`. The separate manifest signature/contract/fetcher suite passed 48 tests in the developer-provided output. Post-fix focused rerun remains pending; runtime acquisition stays fail-closed.
+
+---
+
 ## Runtime signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
 
 - Developer-provided local output: the first focused tool suite ran 13 tests with 11 passes, one failure, and one error. Both signing-test issues were caused by a 16-character fixture `source_revision` rejected by the contract before the intended signature/freshness checks.
