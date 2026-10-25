@@ -1,3 +1,14 @@
+## 2026-10-25 — Backend full-suite failure corrections (VALIDATION PENDING)
+
+- Fixed the unittest discovery import-time exit by moving `unittest.main()` in `backend/tests/test_native_inference_api.py` under `if __name__ == "__main__":`.
+- Made the optional accelerator-unknown foundation test deterministic with a mocked accelerator probe, updated the macOS GPU probe timeout expectation to the implementation's 1.5-second bound, and adjusted the digest-mismatch test payload to match the expected archive size so SHA-256 mismatch is the exercised failure.
+- Changes committed in source/test commits `329df2f76bb1bebe4323f20dae787b9295de9eae`, `43b1ab2427ee910f677d5af92366cae6ca3f2867`, `2b6edb0a870d643e4c58ed6f60cd9ce50ef19374`, and `278e1dba315f2c15c6e4cb1b8061ed8bbc01fee9`.
+- Assistant did not execute the test suite. Developer retest required from `backend/`: `python -m unittest discover -s tests -v`; individually run `python -m unittest tests.test_native_inference_api tests.test_native_inference_foundation tests.test_system_profiler tests.test_runtime_manifest_v2_update -v`; run `python -m compileall -q api agent tests`; and run `git diff --check`.
+- Do not treat unrelated modified `backend/data/projects/*.json` and `backend/data/requests/*.json` as part of this fix; inspect them and preserve user data.
+- Runtime acquisition remains disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime manifest and catalog focused tests pass (USER-REPORTED PASS)
 
 - Developer-provided local output for `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api -v`: 52 tests ran in 0.260s; result `OK`.
