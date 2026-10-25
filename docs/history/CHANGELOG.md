@@ -1,3 +1,11 @@
+## 2026-10-25 — Backend API/runtime validation evidence (USER-REPORTED)
+
+- Recorded developer-provided results: Native Inference API tests PASS (12), runtime install request schema tests PASS (7), runtime updater tests PASS (21), `compileall` and `git diff --check` without reported errors.
+- The opt-in real-model E2E test was SKIPPED because `MYAGENT_RUN_REAL_MODEL_E2E=1` was not set. No real model download or inference is claimed.
+- Runtime acquisition remains disabled; production trust provisioning, packaged installation/rollback and real inference remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Opt-in real model download-to-generation E2E test (VALIDATION PENDING)
 
 - Added `backend/tests/test_native_inference_real_model_e2e.py` to exercise app-managed storage setup, pinned Hugging Face metadata review, a real SHA-256-verified GGUF download, and actual prompt generation through the configured llama.cpp executable.
