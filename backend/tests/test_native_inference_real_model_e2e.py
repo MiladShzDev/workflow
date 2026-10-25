@@ -7,7 +7,6 @@ with an explicitly configured, compatible llama.cpp CLI and sufficient disk/RAM.
 from __future__ import annotations
 
 import os
-import re
 import tempfile
 import unittest
 from pathlib import Path
