@@ -1,3 +1,14 @@
+## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
+
+Developer-provided macOS terminal output from `desktop/` reports the following post-cleanup validation:
+
+- `flutter test test/native_inference_service_test.dart` — **27 tests passed** (`+27: All tests passed!`).
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — **No issues found!** (ran in 0.8s).
+
+This is user-reported local evidence; the assistant did not independently execute the commands. Scope is limited to the named service test file and three analyzed Dart files; it does not establish a full Flutter suite pass, backend restart recovery, or clean-machine end-to-end runtime installation. Runtime acquisition remains fail-closed, backend operation state remains process-local, and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Desktop analyzer-info cleanup (RE-VALIDATION PENDING)
 
 Committed follow-up cleanup in `desktop/lib/screens/native_inference_screen.dart` and `desktop/lib/services/native_inference_service.dart`: replaced the 16 reported string-concatenation style patterns with interpolation and replaced deprecated `DropdownButtonFormField.value` with `initialValue`. The developer's previous run reported 27 passing tests, but that run predates this cleanup. The assistant has not run Flutter commands after the change; no post-change PASS is claimed.
