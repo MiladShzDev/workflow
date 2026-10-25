@@ -237,3 +237,8 @@ A source trace across `backend/api/native_inference.py`, `desktop/lib/services/n
 **Gate decision:** keep runtime download/install/activation disconnected from startup and keep Native Inference / Phase 25.7 **OPEN / NOT ACCEPTED**. The next implementation slice must define a typed runtime-consent request/response at the API boundary and a single explicit orchestration entry point that re-fetches and verifies the manifest, checks the exact candidate fingerprint, and invokes the updater only after valid consent. That orchestration must still fail closed when release-owned trust configuration or provisioned replay state is unavailable.
 
 This entry records source inspection only. No test suite, local build, packaged app, or end-to-end runtime inference was executed by the assistant.
+
+
+## 2026-10-24 — Runtime install consent API contract defined (DESIGN ONLY)
+
+Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` to specify the proposed strict request identity, candidate-bound approval/decline semantics, fail-closed orchestration requirements, response states, and ordered backend/Flutter integration gates. This is a contract document only: no install endpoint, consent UI, or runtime acquisition was added or enabled. No tests/builds were run for this documentation change. The existing blockers remain: release-owned trust configuration and replay-state lifecycle, shared fingerprint canonicalization, v2 installer lifecycle, and executable health-check policy. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
