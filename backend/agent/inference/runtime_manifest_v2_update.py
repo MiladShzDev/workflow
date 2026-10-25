@@ -72,6 +72,7 @@ class RuntimeManifestV2UpdateCoordinator:
         health_check: Callable[[Path], bool],
         cancelled: Callable[[], bool] | None = None,
         progress: Callable[[dict[str, object]], None] | None = None,
+        download_to_file: Callable[[RuntimeContractPackage, int, Path, Callable[[], None]], None] | None = None,
     ) -> Path | None:
         if not isinstance(trusted_manifest, TrustedRuntimeManifestV2):
             raise RuntimeManifestV2UpdateError("trusted_v2_manifest_required")
@@ -123,104 +124,134 @@ class RuntimeManifestV2UpdateCoordinator:
         if total_unpacked_bytes > self.max_total_unpacked_bytes:
             raise RuntimeManifestV2UpdateError("runtime_closure_unpacked_size_limit")
 
-        archives: list[tuple[RuntimeContractPackage, bytes]] = []
-        checkpoint("downloading", 0, len(closure))
-        for index, package in enumerate(closure, start=1):
-            checkpoint("downloading", index - 1, len(closure), package)
-            try:
-                payload = download(package, package.archive.size_bytes)
-            except Exception as exc:
-                raise RuntimeManifestV2UpdateError("runtime_download_failed") from exc
-            if not isinstance(payload, bytes) or len(payload) != package.archive.size_bytes:
-                raise RuntimeManifestV2UpdateError("runtime_package_size_mismatch")
-            if hashlib.sha256(payload).hexdigest() != package.archive.sha256:
-                raise RuntimeManifestV2UpdateError("runtime_package_digest_mismatch")
-            archives.append((package, payload))
-            checkpoint("downloading", index, len(closure), package)
-
-        self.install_root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        if self.install_root.is_symlink() or self._unsafe_permissions(self.install_root):
-            raise RuntimeManifestV2UpdateError("runtime_install_root_permissions_rejected")
-        staging_root = self.install_root / ".staging"
-        if staging_root.is_symlink():
-            raise RuntimeManifestV2UpdateError("runtime_staging_symlink_rejected")
-        staging_root.mkdir(mode=0o700, exist_ok=True)
-        if self._unsafe_permissions(staging_root):
-            raise RuntimeManifestV2UpdateError("runtime_staging_permissions_rejected")
-
-        staged: list[tuple[RuntimeContractPackage, Path, Path]] = []
-        committed_dirs: list[Path] = []
-        try:
-            checkpoint("staging", 0, len(archives))
-            for index, (package, payload) in enumerate(archives, start=1):
-                checkpoint("staging", index - 1, len(archives), package)
-                version_dir = self.install_root / self._version_dir(package)
-                if version_dir.is_symlink():
-                    raise RuntimeManifestV2UpdateError("existing_runtime_version_symlink_rejected")
-                stage = Path(tempfile.mkdtemp(prefix="v2-runtime-", dir=staging_root))
-                self._extract(package, payload, stage)
-                executable = self._validate_entrypoint(stage, package)
-                if not self._healthy(health_check, executable):
-                    raise RuntimeManifestV2UpdateError("runtime_health_check_failed")
-                if version_dir.exists():
-                    if not version_dir.is_dir() or not self._tree_matches(version_dir, stage):
-                        raise RuntimeManifestV2UpdateError("existing_runtime_content_mismatch")
-                    shutil.rmtree(stage)
-                    staged.append((package, version_dir, executable))
-                else:
-                    staged.append((package, stage, executable))
-                checkpoint("staging", index, len(archives), package)
-
-            # Commit immutable version directories first; active pointer is still unchanged.
-            checkpoint("activating", 0, len(staged))
-            final_entries: dict[str, str] = {}
-            for package, path, _ in staged:
-                version_dir = self.install_root / self._version_dir(package)
-                if path != version_dir:
-                    os.replace(path, version_dir)
-                    committed_dirs.append(version_dir)
-                final_entries[package.runtime_id] = version_dir.name
-
-            root_package = next(p for p in closure if p.runtime_id == self.runtime_id)
-            active_document = {
-                "schema_version": 1,
-                "runtime_id": self.runtime_id,
-                "version": root_package.version,
-                "manifest_sequence": refreshed.verified.manifest_sequence,
-                "manifest_sha256": refreshed.verified.payload_sha256,
-                "packages": final_entries,
-                "entrypoints": {
-                    package.runtime_id: package.entrypoint.path
-                    for package in closure
-                },
-            }
-            root_dir = self.install_root / final_entries[self.runtime_id]
-            activated_executable = self._validate_entrypoint(root_dir, root_package)
-            # Check cancellation immediately before the irreversible active-pointer commit.
-            checkpoint("activating", len(staged), len(staged), root_package)
-            # Do every fallible validation before the active-pointer commit point.
-            self._atomic_write_active(active_document)
-            if progress is not None:
+        # Store verified archives on disk rather than retaining the closure in RAM.
+        with tempfile.TemporaryDirectory(prefix="myagent-runtime-download-") as download_dir_raw:
+            download_dir = Path(download_dir_raw)
+            archives: list[tuple[RuntimeContractPackage, Path]] = []
+            checkpoint("downloading", 0, len(closure))
+            for index, package in enumerate(closure, start=1):
+                checkpoint("downloading", index - 1, len(closure), package)
+                archive_path = download_dir / f"artifact-{index}.archive"
+                digest = hashlib.sha256()
+                written = 0
                 try:
-                    progress({"stage": "complete", "completed": len(staged), "total": len(staged)})
-                except Exception:
-                    # The runtime is already activated; a UI reporting failure must not
-                    # cause callers to treat the committed installation as rolled back.
-                    pass
-            return activated_executable
-        except RuntimeManifestV2UpdateError:
-            self._remove_staging_and_unactivated(staging_root, committed_dirs)
-            raise
-        except (OSError, ValueError, BadZipFile, tarfile.TarError) as exc:
-            self._remove_staging_and_unactivated(staging_root, committed_dirs)
-            raise RuntimeManifestV2UpdateError("runtime_package_rejected") from exc
-        finally:
-            if staging_root.exists() and not staging_root.is_symlink():
-                for child in staging_root.iterdir():
-                    if child.is_dir() and not child.is_symlink():
-                        shutil.rmtree(child, ignore_errors=True)
+                    if download_to_file is not None:
+                        def on_chunk() -> None:
+                            checkpoint("downloading", index - 1, len(closure), package)
+                        download_to_file(package, package.archive.size_bytes, archive_path, on_chunk)
+                        if not archive_path.is_file() or archive_path.is_symlink():
+                            raise RuntimeManifestV2UpdateError("runtime_package_file_missing")
+                        with archive_path.open("rb") as stream:
+                            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                                checkpoint("downloading", index - 1, len(closure), package)
+                                written += len(chunk)
+                                if written > package.archive.size_bytes:
+                                    raise RuntimeManifestV2UpdateError("runtime_package_size_mismatch")
+                                digest.update(chunk)
                     else:
-                        child.unlink(missing_ok=True)
+                        payload = download(package, package.archive.size_bytes)
+                        if not isinstance(payload, bytes):
+                            raise RuntimeManifestV2UpdateError("runtime_package_size_mismatch")
+                        written = len(payload)
+                        if written != package.archive.size_bytes:
+                            raise RuntimeManifestV2UpdateError("runtime_package_size_mismatch")
+                        with archive_path.open("xb") as stream:
+                            stream.write(payload)
+                        digest.update(payload)
+                except RuntimeManifestV2UpdateError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeManifestV2UpdateError("runtime_download_failed") from exc
+                if written != package.archive.size_bytes:
+                    raise RuntimeManifestV2UpdateError("runtime_package_size_mismatch")
+                if digest.hexdigest() != package.archive.sha256:
+                    raise RuntimeManifestV2UpdateError("runtime_package_digest_mismatch")
+                archives.append((package, archive_path))
+                checkpoint("downloading", index, len(closure), package)
+
+            self.install_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if self.install_root.is_symlink() or self._unsafe_permissions(self.install_root):
+                raise RuntimeManifestV2UpdateError("runtime_install_root_permissions_rejected")
+            staging_root = self.install_root / ".staging"
+            if staging_root.is_symlink():
+                raise RuntimeManifestV2UpdateError("runtime_staging_symlink_rejected")
+            staging_root.mkdir(mode=0o700, exist_ok=True)
+            if self._unsafe_permissions(staging_root):
+                raise RuntimeManifestV2UpdateError("runtime_staging_permissions_rejected")
+
+            staged: list[tuple[RuntimeContractPackage, Path, Path]] = []
+            committed_dirs: list[Path] = []
+            try:
+                checkpoint("staging", 0, len(archives))
+                for index, (package, archive_path) in enumerate(archives, start=1):
+                    checkpoint("staging", index - 1, len(archives), package)
+                    version_dir = self.install_root / self._version_dir(package)
+                    if version_dir.is_symlink():
+                        raise RuntimeManifestV2UpdateError("existing_runtime_version_symlink_rejected")
+                    stage = Path(tempfile.mkdtemp(prefix="v2-runtime-", dir=staging_root))
+                    self._extract(package, archive_path, stage)
+                    executable = self._validate_entrypoint(stage, package)
+                    if not self._healthy(health_check, executable):
+                        raise RuntimeManifestV2UpdateError("runtime_health_check_failed")
+                    if version_dir.exists():
+                        if not version_dir.is_dir() or not self._tree_matches(version_dir, stage):
+                            raise RuntimeManifestV2UpdateError("existing_runtime_content_mismatch")
+                        shutil.rmtree(stage)
+                        staged.append((package, version_dir, executable))
+                    else:
+                        staged.append((package, stage, executable))
+                    checkpoint("staging", index, len(archives), package)
+
+                # Commit immutable version directories first; active pointer is still unchanged.
+                checkpoint("activating", 0, len(staged))
+                final_entries: dict[str, str] = {}
+                for package, path, _ in staged:
+                    version_dir = self.install_root / self._version_dir(package)
+                    if path != version_dir:
+                        os.replace(path, version_dir)
+                        committed_dirs.append(version_dir)
+                    final_entries[package.runtime_id] = version_dir.name
+
+                root_package = next(p for p in closure if p.runtime_id == self.runtime_id)
+                active_document = {
+                    "schema_version": 1,
+                    "runtime_id": self.runtime_id,
+                    "version": root_package.version,
+                    "manifest_sequence": refreshed.verified.manifest_sequence,
+                    "manifest_sha256": refreshed.verified.payload_sha256,
+                    "packages": final_entries,
+                    "entrypoints": {
+                        package.runtime_id: package.entrypoint.path
+                        for package in closure
+                    },
+                }
+                root_dir = self.install_root / final_entries[self.runtime_id]
+                activated_executable = self._validate_entrypoint(root_dir, root_package)
+                # Check cancellation immediately before the irreversible active-pointer commit.
+                checkpoint("activating", len(staged), len(staged), root_package)
+                # Do every fallible validation before the active-pointer commit point.
+                self._atomic_write_active(active_document)
+                if progress is not None:
+                    try:
+                        progress({"stage": "complete", "completed": len(staged), "total": len(staged)})
+                    except Exception:
+                        # The runtime is already activated; a UI reporting failure must not
+                        # cause callers to treat the committed installation as rolled back.
+                        pass
+                return activated_executable
+            except RuntimeManifestV2UpdateError:
+                self._remove_staging_and_unactivated(staging_root, committed_dirs)
+                raise
+            except (OSError, ValueError, BadZipFile, tarfile.TarError) as exc:
+                self._remove_staging_and_unactivated(staging_root, committed_dirs)
+                raise RuntimeManifestV2UpdateError("runtime_package_rejected") from exc
+            finally:
+                if staging_root.exists() and not staging_root.is_symlink():
+                    for child in staging_root.iterdir():
+                        if child.is_dir() and not child.is_symlink():
+                            shutil.rmtree(child, ignore_errors=True)
+                        else:
+                            child.unlink(missing_ok=True)
 
     def _closure(self, manifest: TrustedRuntimeManifestV2) -> tuple[RuntimeContractPackage, ...]:
         if not isinstance(manifest, TrustedRuntimeManifestV2):
@@ -278,11 +309,11 @@ class RuntimeManifestV2UpdateCoordinator:
             return True
         return not stat.S_ISDIR(mode) or bool(mode & (stat.S_IWGRP | stat.S_IWOTH))
 
-    def _extract(self, package: RuntimeContractPackage, payload: bytes, destination: Path) -> None:
+    def _extract(self, package: RuntimeContractPackage, archive_path: Path, destination: Path) -> None:
         if package.archive.format == "zip":
-            self._extract_zip(package, payload, destination)
+            self._extract_zip(package, archive_path, destination)
         elif package.archive.format == "tar.gz":
-            self._extract_tar_gz(package, payload, destination)
+            self._extract_tar_gz(package, archive_path, destination)
         else:
             raise RuntimeManifestV2UpdateError("runtime_archive_format_unsupported")
         actual = self._tree_size(destination)
@@ -290,39 +321,35 @@ class RuntimeManifestV2UpdateCoordinator:
                         self.max_total_unpacked_bytes):
             raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
 
-    def _extract_zip(self, package: RuntimeContractPackage, payload: bytes, destination: Path) -> None:
-        with tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024) as spool:
-            spool.write(payload)
-            spool.seek(0)
-            with ZipFile(spool) as archive:
-                entries = archive.infolist()
-                if not entries or len(entries) > min(package.archive.max_entries, self.max_archive_entries):
-                    raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
-                for item in entries:
-                    name = item.filename
-                    relative = self._safe_archive_path(name, is_dir=item.is_dir())
-                    mode = item.external_attr >> 16
-                    if stat.S_ISLNK(mode) or (stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
-                        raise RuntimeManifestV2UpdateError("runtime_archive_special_file_rejected")
-                    if item.flag_bits & 1:
-                        raise RuntimeManifestV2UpdateError("runtime_archive_encrypted")
-                    if item.file_size < 0:
-                        raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
-                    target = destination.joinpath(*relative.parts)
-                    if item.is_dir():
-                        target.mkdir(parents=True, exist_ok=True)
-                        continue
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with archive.open(item) as source, target.open("xb") as output:
-                        shutil.copyfileobj(source, output, length=1024 * 1024)
-                    if target.stat().st_size != item.file_size:
-                        raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
-                    if item.file_size > package.archive.unpacked_size_bytes:
-                        raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
+    def _extract_zip(self, package: RuntimeContractPackage, archive_path: Path, destination: Path) -> None:
+        with ZipFile(archive_path) as archive:
+            entries = archive.infolist()
+            if not entries or len(entries) > min(package.archive.max_entries, self.max_archive_entries):
+                raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
+            for item in entries:
+                name = item.filename
+                relative = self._safe_archive_path(name, is_dir=item.is_dir())
+                mode = item.external_attr >> 16
+                if stat.S_ISLNK(mode) or (stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
+                    raise RuntimeManifestV2UpdateError("runtime_archive_special_file_rejected")
+                if item.flag_bits & 1:
+                    raise RuntimeManifestV2UpdateError("runtime_archive_encrypted")
+                if item.file_size < 0:
+                    raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
+                target = destination.joinpath(*relative.parts)
+                if item.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(item) as source, target.open("xb") as output:
+                    shutil.copyfileobj(source, output, length=1024 * 1024)
+                if target.stat().st_size != item.file_size:
+                    raise RuntimeManifestV2UpdateError("runtime_archive_entry_size_mismatch")
+                if item.file_size > package.archive.unpacked_size_bytes:
+                    raise RuntimeManifestV2UpdateError("runtime_archive_size_limit")
 
-    def _extract_tar_gz(self, package: RuntimeContractPackage, payload: bytes, destination: Path) -> None:
-        import io
-        with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+    def _extract_tar_gz(self, package: RuntimeContractPackage, archive_path: Path, destination: Path) -> None:
+        with tarfile.open(name=str(archive_path), mode="r:gz") as archive:
             members = archive.getmembers()
             if not members or len(members) > min(package.archive.max_entries, self.max_archive_entries):
                 raise RuntimeManifestV2UpdateError("runtime_archive_entry_limit")
