@@ -595,14 +595,8 @@ async def install_trusted_runtime(request: dict, app_request: Request):
     )
     from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
     from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
-    from agent.inference.runtime_manifest_v2_loader import (
-        TrustedRuntimeManifestV2Loader,
-        TrustedRuntimeManifestV2Error,
-    )
-    from agent.inference.runtime_manifest_v2_dependencies import (
-        RuntimeDependencyResolutionError,
-        resolve_required_dependency_closure,
-    )
+    from agent.inference.runtime_manifest_v2_loader import TrustedRuntimeManifestV2Loader
+    from agent.inference.runtime_manifest_v2_dependencies import resolve_required_dependency_closure
     from agent.inference.runtime_manifest_v2_update import (
         RuntimeManifestV2UpdateCoordinator,
         RuntimeManifestV2UpdateError,
