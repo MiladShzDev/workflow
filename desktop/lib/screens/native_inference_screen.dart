@@ -821,7 +821,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final dependencySummary = installClosure.map((item) =>
         '${item['runtime_id']} ${item['version']} — ${_humanBytes(item['size_bytes'])}, SHA-256 ${item['sha256']}, '
         'license ${item['license_id']}, source ${item['source_url']}@${item['source_revision']}, provenance ${item['provenance_url']}'
-    ).join('\\n');
+    ).join('\n');
 
     final approved = await showDialog<bool>(
       context: context,
