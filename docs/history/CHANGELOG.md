@@ -3457,3 +3457,8 @@ The developer reports all 16 runtime updater tests passed, including the install
 ## 2026-10-24 — Runtime catalog-to-installer source audit
 
 Documented the verified boundary between catalog review and installation: the catalog endpoint is not an installer; Flutter has no runtime-consent submission/updater invocation in the traced service path; the Hugging Face model-download consent is a separate contract; and the packaged acquisition config remains empty. No runtime acquisition was enabled. Source audit only; no tests or packaged lifecycle checks were run. Audit commit: `354dd120f02b2c71cc1173c6d4888b6d6f5b2fb4`.
+
+
+## 2026-10-24 — Define runtime install consent API contract
+
+Added a design contract for strict candidate-bound runtime consent and the backend/Flutter integration sequence. Documentation only: no install route, consent UI, or runtime acquisition was added. Production trust/replay setup, v2 installer integration, health-check/rollback policy, tests, and packaged end-to-end proof remain required. See `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`.
