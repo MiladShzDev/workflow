@@ -735,9 +735,9 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             install_root=storage.runtime_root,
             runtime_id=package.runtime_id,
             target=package.target,
-            # The coordinator currently holds the complete dependency closure in
-            # memory. Keep the development path bounded until streaming extraction
-            # is implemented; oversized closures fail closed before downloading.
+            # Artifacts are streamed to private temporary files by
+            # download_artifact_to_file below; the coordinator verifies exact size
+            # and SHA-256 before extracting the dependency closure.
             max_total_unpacked_bytes=8 * 1024**3,
         )
         consent_request = coordinator._consent_request(trusted_manifest, closure)
@@ -870,7 +870,7 @@ async def install_trusted_runtime(request: dict, app_request: Request):
 
     refreshed_registry = build_runtime_registry()
     registry_matches_activation = refreshed_registry.executable_path == activated.resolve()
-    if not registry_matches_activation and refreshed_registry.executable_path is None:
+    if not registry_matches_activation:
         raise HTTPException(status_code=500, detail={"code": "ACTIVATED_RUNTIME_REGISTRY_MISMATCH"})
     app_request.app.state.native_runtime_registry = refreshed_registry
     return {
