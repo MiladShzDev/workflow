@@ -1,3 +1,11 @@
+## 2026-10-25 — Add explicit runtime security-state provisioning
+
+- Added a user-triggered API and Desktop action to provision the private sequence-zero anti-replay checkpoint for a validated trust domain.
+- Existing checkpoints are opened and validated rather than overwritten; partial or corrupt state fails closed. Startup remains read-only.
+- Added backend and Flutter service regression tests. Validation is pending; no test pass is claimed.
+
+---
+
 ## 2026-10-25 — Wire development runtime installation API and Desktop consent flow
 
 - Added schema-v2 signed package metadata for license, upstream source, immutable source revision, and provenance; candidates are installable only when the entire dependency closure has complete metadata and passes RAM/disk preflight.
