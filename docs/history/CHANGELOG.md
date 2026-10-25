@@ -3813,3 +3813,8 @@ The developer reports the focused suite for the llama.cpp source audit, safe run
 ## 2026-10-25 — Add pinned llama.cpp native build packager (VALIDATION PENDING)
 
 Added `backend/scripts/build_llama_cpp_runtime.py` to require a clean pinned official source checkout, run a native Release CMake/Ninja build of `llama-cli`, stage installation, and normalize TAR.GZ metadata. Added focused tests for stable archive bytes, rejection of source revision/working-tree violations, and no-overwrite behavior. Tests and an actual native build have not yet been run locally. This does not establish reproducible native binaries, provenance, source linkage, or trust; supported targets are currently native macOS/Windows only. Runtime acquisition remains fail-closed. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — llama.cpp build-packager unit suite reported passing
+
+The developer reports the focused build-packager/release-tooling suite passed: 18 tests in 0.928s, `OK`; `compileall` and `git diff --check` also completed without reported errors. This is local, user-supplied validation evidence; the build commands are mocked in the new unit tests, so no native build is proven. Toolchain pinning, actual inference, install/rollback E2E, provenance, source linkage and runtime trust remain outstanding. Runtime acquisition stays fail-closed. See `docs/history/VALIDATION_LOG.md`.
