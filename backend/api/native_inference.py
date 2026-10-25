@@ -462,3 +462,208 @@ async def check_runtime_catalog():
         "consent_required": False,
         "catalog_review_only": True,
     }
+
+
+@router.post("/runtime/install")
+async def install_trusted_runtime(request: dict):
+    """Explicitly install a trusted schema-v2 runtime after fingerprint-bound consent."""
+    import json
+    import os
+    import platform as host_platform
+    import subprocess
+    from pathlib import Path
+    from urllib.error import HTTPError, URLError
+    from urllib.parse import urlsplit
+    from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+    from fastapi import HTTPException
+    from starlette.concurrency import run_in_threadpool
+
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+    from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+    from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
+    from agent.inference.runtime_manifest_v2_loader import (
+        TrustedRuntimeManifestV2Loader,
+        TrustedRuntimeManifestV2Error,
+    )
+    from agent.inference.runtime_manifest_v2_dependencies import (
+        RuntimeDependencyResolutionError,
+        resolve_required_dependency_closure,
+    )
+    from agent.inference.runtime_manifest_v2_update import (
+        RuntimeManifestV2UpdateCoordinator,
+        RuntimeManifestV2UpdateError,
+    )
+    from agent.inference.runtime_packages import PlatformCapabilityDetector
+
+    required = {"runtime_id", "version", "candidate_fingerprint", "consent_granted"}
+    if not isinstance(request, dict) or set(request) != required:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_INSTALL_REQUEST"})
+    if request.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_RUNTIME_CONSENT_REQUIRED"})
+    if (
+        not isinstance(request.get("runtime_id"), str)
+        or not request["runtime_id"].strip()
+        or not isinstance(request.get("version"), str)
+        or not request["version"].strip()
+        or not isinstance(request.get("candidate_fingerprint"), str)
+        or len(request["candidate_fingerprint"]) != 64
+        or any(ch not in "0123456789abcdef" for ch in request["candidate_fingerprint"])
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_INSTALL_IDENTITY"})
+
+    raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
+    if not raw_config:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_NOT_CONFIGURED"})
+    try:
+        config = RuntimeAcquisitionConfig.from_mapping(json.loads(raw_config))
+        storage = ManagedInferenceStorage.from_environment()
+        if not storage.runtime_root.is_dir() or storage.runtime_root.is_symlink():
+            raise ManagedInferenceStorageError("managed_runtime_storage_not_ready")
+        target = PlatformCapabilityDetector.detect(
+            system=host_platform.system(), machine=host_platform.machine()
+        )
+        replay_owner = RuntimeManifestReplayStateOwner(
+            storage.app_state_root, trust_domain=config.trust_store.trust_domain
+        )
+        replay = replay_owner.open_existing()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_INSTALL_CONFIGURATION_INVALID"}) from exc
+
+    def load_trusted_manifest():
+        fetched = config.fetch_manifest()
+        return TrustedRuntimeManifestV2Loader(
+            trust_store=config.trust_store,
+            replay_store=replay,
+            allowed_hosts=config.allowed_hosts,
+        ).load_and_verify(fetched.payload, fetched.envelope)
+
+    try:
+        trusted_manifest = load_trusted_manifest()
+        candidates = [
+            package for package in trusted_manifest.contract.packages
+            if package.runtime_id == request["runtime_id"]
+            and package.version == request["version"]
+            and package.target == (
+                target.os_name, target.architecture, target.backend, target.abi
+            )
+        ]
+        if len(candidates) != 1:
+            raise ValueError("runtime_candidate_not_unique_or_compatible")
+        package = candidates[0]
+        if package.entrypoint.kind != "native_executable":
+            raise ValueError("runtime_entrypoint_kind_not_supported_for_inference")
+        closure = resolve_required_dependency_closure(
+            trusted_manifest.contract,
+            runtime_id=package.runtime_id,
+            target=package.target,
+        )
+        coordinator = RuntimeManifestV2UpdateCoordinator(
+            install_root=storage.runtime_root,
+            runtime_id=package.runtime_id,
+            target=package.target,
+            # The coordinator currently holds the complete dependency closure in
+            # memory. Keep the development path bounded until streaming extraction
+            # is implemented; oversized closures fail closed before downloading.
+            max_total_unpacked_bytes=8 * 1024**3,
+        )
+        consent_request = coordinator._consent_request(trusted_manifest, closure)
+        if consent_request["candidate_fingerprint"] != request["candidate_fingerprint"]:
+            raise ValueError("runtime_candidate_fingerprint_mismatch")
+    except Exception as exc:
+        raise HTTPException(status_code=409, detail={"code": str(exc).upper()[:96]}) from exc
+
+    # The coordinator's current contract accepts bytes, not a file stream. Bound
+    # the total transfer to 512 MiB to avoid unbounded memory use in this initial
+    # API integration; a later streaming installer can raise this limit safely.
+    max_total_download_bytes = 512 * 1024 * 1024
+    if sum(item.archive.size_bytes for item in closure) > max_total_download_bytes:
+        raise HTTPException(status_code=413, detail={"code": "RUNTIME_CLOSURE_EXCEEDS_DEVELOPMENT_DOWNLOAD_LIMIT"})
+
+    class _NoRuntimeRedirects(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = build_opener(_NoRuntimeRedirects())
+
+    def download_artifact(item, max_bytes: int) -> bytes:
+        parsed = urlsplit(item.artifact_url)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.hostname.lower() not in config.allowed_hosts
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.fragment
+            or parsed.port not in (None, 443)
+            or max_bytes < 1
+            or max_bytes > max_total_download_bytes
+        ):
+            raise ValueError("runtime_artifact_url_or_size_rejected")
+        req = Request(
+            item.artifact_url,
+            headers={"User-Agent": "MyAgent-Runtime-Installer/1", "Accept": "application/octet-stream"},
+            method="GET",
+        )
+        try:
+            response = opener.open(req, timeout=60)
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+            raise RuntimeError("runtime_artifact_download_failed") from exc
+        try:
+            if getattr(response, "status", 200) != 200:
+                raise RuntimeError("runtime_artifact_http_rejected")
+            if response.geturl() != item.artifact_url:
+                raise RuntimeError("runtime_artifact_redirect_rejected")
+            declared = response.headers.get("Content-Length")
+            if declared is not None and int(declared) != max_bytes:
+                raise RuntimeError("runtime_artifact_size_mismatch")
+            payload = response.read(max_bytes + 1)
+            if len(payload) != max_bytes:
+                raise RuntimeError("runtime_artifact_size_mismatch")
+            return payload
+        finally:
+            response.close()
+
+    def health_check(executable: Path) -> bool:
+        try:
+            result = subprocess.run(
+                [str(executable), "--version"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False,
+                shell=False,
+            )
+            return result.returncode == 0
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            return False
+
+    try:
+        activated = await run_in_threadpool(
+            coordinator.update,
+            trusted_manifest=trusted_manifest,
+            consent=lambda details: (
+                details.get("candidate_fingerprint") == request["candidate_fingerprint"]
+            ),
+            refresh_trusted_manifest=load_trusted_manifest,
+            download=download_artifact,
+            health_check=health_check,
+        )
+    except RuntimeManifestV2UpdateError as exc:
+        raise HTTPException(status_code=502, detail={"code": str(exc).upper()[:96]}) from exc
+    if activated is None:
+        raise HTTPException(status_code=400, detail={"code": "RUNTIME_INSTALL_CONSENT_REJECTED"})
+    return {
+        "status": "installed_and_activated",
+        "runtime_id": request["runtime_id"],
+        "version": request["version"],
+        "entrypoint": str(activated),
+        "candidate_fingerprint": request["candidate_fingerprint"],
+        "download_started": True,
+        "installation_enabled": True,
+        "generation_enabled": False,
+    }
