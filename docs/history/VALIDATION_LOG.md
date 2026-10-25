@@ -8613,3 +8613,11 @@ python -m compileall -q agent/inference api tests
 - Tests added but not executed in this change; no PASS is claimed.
 - Required local commands from `backend/`: `python -m unittest tests.test_runtime_install_request -v`; `python -m unittest tests.test_runtime_update -v`; `python -m compileall -q api agent/inference tests`; `git diff --check`.
 - Scope is request-envelope validation only. No install endpoint was wired and no runtime acquisition was enabled. The latest 21/21 runtime-update result is developer-reported evidence from before this new request-model slice and does not validate these new tests.
+
+
+## 2026-10-25 — In-screen local GGUF prompt runner (VALIDATION PENDING)
+
+- Source change: `desktop/lib/screens/native_inference_screen.dart` now lists managed GGUF files, prefers a just-downloaded artifact, and exposes a prompt/response action through the existing GGUF generation service.
+- No local validation result is claimed for this change.
+- Required local validation from `desktop/`: focused Native Inference service/screen tests, `flutter analyze`, and full `flutter test`. A real local GGUF generation smoke test is also required to prove inference works on this machine.
+- This is a one-prompt runner and requires an already-configured runtime. It does not enable runtime acquisition or close Phase 25.7.
