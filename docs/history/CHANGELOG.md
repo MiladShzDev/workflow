@@ -1,3 +1,10 @@
+## 2026-10-25 — Desktop analyzer string-interpolation cleanup
+
+- Replaced the three reported string-concatenation patterns in the runtime operation error and failure messages with Dart interpolation.
+- Developer-reported focused test run passed 29 service tests before this style-only cleanup; the targeted analyzer reported three info-level style findings and no errors/warnings.
+- Post-cleanup Flutter test and analyzer rerun is pending; no post-cleanup PASS is claimed.
+- Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Desktop runtime operation recovery (VALIDATION PENDING)
 
 - Added a read-only endpoint for the latest persisted install operation and a Desktop recovery path that restores active progress or shows terminal failure/cancellation/completion after app relaunch.
