@@ -261,3 +261,18 @@ Added `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md` to specify the pr
 ## 2026-10-24 — Shared v1 candidate fingerprinting implemented
 
 Added `backend/agent/inference/runtime_candidate_identity.py` as the single canonical identity/fingerprint implementation for schema-v1 runtime candidates. The review-only v1 catalog and consent request builder now use it; regression tests cover fingerprint parity and malformed manifest identity rejection. Schema v2 intentionally retains its distinct identity contract. This is a source change with tests added but not executed by the assistant; local validation is pending. No installation route or runtime acquisition was enabled. Production trust/replay lifecycle, v2 installer support, health-check policy and packaged rollback E2E remain blockers.
+
+
+## 2026-10-25 — Pinned local llama.cpp build and normalized archive packager (VALIDATION PENDING)
+
+Added `backend/scripts/build_llama_cpp_runtime.py` and focused tests in `backend/tests/test_build_llama_cpp_runtime.py`. The builder requires an exact 40/64-character lowercase Git object ID, official upstream origin, clean checkout, valid submodule state, and a native host/target OS+architecture match before invoking CMake. It uses an explicit Release/Ninja configuration, disables native CPU tuning and OpenMP, selects one declared CPU/Metal/CUDA/Vulkan backend, builds `llama-cli`, installs to a temporary staging tree, and emits a TAR.GZ with normalized archive metadata. It refuses to overwrite an existing output and rejects unsafe installed paths/special files; in-root file symlink aliases are materialized as regular archive files because the current artifact inspector rejects symlink entries.
+
+**Important limits:** only native macOS/Windows targets are accepted by this first version; cross-compilation and Linux are not implemented. CMake/Ninja/compiler versions are not pinned. Normalized archive metadata is not the same as bit-for-bit reproducible native binaries. The report explicitly leaves binary/source linkage, upstream provenance, and runtime trust unverified. The output is not signed and must not enable acquisition.
+
+**Validation pending:** the assistant did not execute tests or a native build. From `backend/`, run:
+```bash
+python -m unittest tests.test_build_llama_cpp_runtime tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m compileall -q scripts/build_llama_cpp_runtime.py tests/test_build_llama_cpp_runtime.py
+ git diff --check
+```
+Only record a PASS after reviewing actual local output. Production trust remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
