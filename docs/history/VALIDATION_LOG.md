@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime Manifest v2 updater regressions (USER-REPORTED PASS)
+
+**Commands:** From `backend/`, the developer ran `python -m unittest tests.test_runtime_manifest_v2_update -v` and `python -m compileall -q api agent/inference tests`.
+
+**Observed output:** All 12 updater tests passed in 0.011s, including streamed download success, cancellation during transfer, digest mismatch, and the newly added short/oversized streamed-artifact rejection tests. The compile check completed without output and no reported errors.
+
+**Scope:** User-provided execution evidence from the developer's macOS environment; not independently executed by the assistant. This does not validate production trust configuration, real downloadable runtime artifacts, Windows/Linux behavior, desktop progress/cancel wiring, or clean-machine end-to-end inference. Runtime acquisition remains fail-closed pending approved trust inputs and verified release artifacts. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Streamed runtime download size-boundary regressions added (VALIDATION PENDING)
 
 **Code:** `backend/tests/test_runtime_manifest_v2_update.py`
