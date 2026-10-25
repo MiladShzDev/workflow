@@ -1,3 +1,11 @@
+## ADR-062 implementation note — v2 install lifecycle primitive (2026-10-25; validation pending)
+
+`backend/agent/inference/runtime_manifest_v2_update.py` now provides an injectable lifecycle coordinator consuming `TrustedRuntimeManifestV2`. It plans the required closure, asks for consent bound to the manifest and complete package closure, revalidates trust after consent, downloads and verifies all artifacts before filesystem writes, safely extracts ZIP/TAR.GZ content, health-checks entrypoints, stages immutable package versions, and atomically switches `active-runtime.json` only after all packages pass. A failure before the pointer swap retains the previous active pointer and removes newly committed unactivated directories.
+
+This is not production activation by itself. The API/Desktop call path, trusted release configuration, actual bounded HTTPS downloader, resource/disk-space reservation, OS-specific health checks, rollback/package E2E and validation remain open. The release trust root and manifest URL must come from reviewed release configuration; they are not fabricated. `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}` and runtime acquisition must remain disabled. Tests are not run; ADR-062 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-062 implementation note — Dependency closure planning remains non-installing (2026-10-25)
 
 The v2 contract now has a pure dependency-closure resolver in `backend/agent/inference/runtime_manifest_v2_dependencies.py`. It resolves required dependencies by exact runtime ID, version, and target and returns a deterministic dependency-first plan. Missing/incompatible edges, ambiguous roots, duplicate identities, and cycles are rejected. Optional dependencies are omitted from the required closure.
