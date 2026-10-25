@@ -1,3 +1,9 @@
+## 2026-10-25 — Real model download-to-generation E2E gate added (VALIDATION PENDING)
+
+An opt-in backend E2E test now covers the real pinned Hugging Face GGUF download, SHA-256 verification, and local generation through an already-configured llama.cpp executable. It is disabled by default and never installs a runtime. See `backend/tests/test_native_inference_real_model_e2e.py`, `docs/protocols/LOCAL_GGUF_INFERENCE.md`, and `docs/history/VALIDATION_LOG.md`. The test has not been run by the assistant; real download/generation is still unverified. Runtime acquisition remains disabled because release-owned trust configuration and the complete install/activation/rollback lifecycle are not accepted. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime consent identity hardening (VALIDATION PENDING)
 
 Runtime consent matching now rejects malformed identity fields, including boolean manifest sequence values and malformed SHA-256 strings. A regression test was added for the boolean-sequence edge case. Code: `d40132f866d2455927b9dd7f638da54f5c78fda7`; test: `905ba654fe101249f8f3e673f6e4b574b7423409`. Validation has not been run by the assistant. Runtime acquisition remains disconnected; Phase 25.7 remains OPEN / NOT ACCEPTED.
