@@ -1,3 +1,16 @@
+## Progress update — 2026-10-25 (HTTP HEADER VALIDATION HARDENED; VALIDATION PENDING)
+
+- [x] Strictly validate a present HTTP `Content-Length` as unsigned ASCII decimal and require exact agreement with the manifest-declared size.
+- [x] Preserve acceptance of a missing `Content-Length`; streamed byte count, exact-size verification, and SHA-256 remain authoritative.
+- [x] Add focused unit tests for missing, malformed, mismatched, and exact header values.
+- [ ] Run `python -m unittest tests.test_native_inference_api -v` from `backend/` and share the actual output.
+- [ ] Run `python -m compileall -q api agent/inference tests` from `backend/`.
+- [ ] Still required: live HTTP tests for read timeout, redirect rejection, and partial-file cleanup; cross-platform validation; Desktop progress/cancellation wiring; clean-machine runtime + model inference; approved trust inputs and verified artifacts.
+
+The code change and tests are committed directly to `main`; validation is pending and is not claimed as passing. Runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (UPDATER REGRESSION PASS REPORTED; PHASE STILL OPEN)
 
 - [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_runtime_manifest_v2_update -v` — all 12 tests passed in 0.011s, including short and oversized streamed-download rejection.
