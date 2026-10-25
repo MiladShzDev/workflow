@@ -1,3 +1,9 @@
+## 2026-10-25 — Live-socket redirect test added (LOCAL VALIDATION PENDING)
+
+Commit `20391d177d47fe982ec538ccbe7034962ef24926` adds `test_real_socket_redirect_is_not_followed` inside `RuntimeArtifactTransportTests`. It starts a loopback HTTP server and verifies the configured urllib opener raises on the 302 response without requesting the redirect target. This is a local HTTP socket test, not HTTPS/TLS validation. The new test has not yet been run on the developer's machine; no pass is claimed. Runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime artifact opener and redirect-handler tests (USER-REPORTED PASS)
 
 Developer-provided macOS output reports `python -m unittest tests.test_native_inference_api -v` passed **30 tests in 0.218s** (`OK`). The output includes the new opener-failure cleanup and direct redirect-handler refusal tests, alongside timeout, changed-final-URL, mid-stream read failure, and Content-Length tests. `python -m compileall -q api agent/inference tests` and `git diff --check` produced no reported errors.
