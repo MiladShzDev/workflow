@@ -1,3 +1,14 @@
+## Progress update — 2026-10-25 (82-TEST RUNTIME SECURITY BATCH PASS REPORTED)
+
+- [x] Developer-reported local macOS run from `backend/`: manifest fetcher, trust/replay, signature verification, catalog-check API, manifest-v2 updater, native inference foundation, and system-profiler modules — **82 tests passed in 0.395s** (`OK`).
+- [x] Developer-reported `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- [x] Record the evidence as user-reported; the assistant did not independently execute the tests.
+- [ ] Still required: Windows/Linux validation, Desktop progress/cancellation wiring, approved release trust inputs and verified artifacts, and clean-machine runtime + model end-to-end inference.
+
+The batch improves confidence in unit-level trust, replay, manifest, installer and profiler behavior but does not establish production artifact acquisition or end-to-end acceptance. Runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## Progress update — 2026-10-25 (LIVE-SOCKET REDIRECT TEST PASS REPORTED; NEXT SECURITY SUITE)
 
 - [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — all 31 tests passed in 0.804s (`OK`).
