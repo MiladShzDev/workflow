@@ -1,3 +1,19 @@
+## 2026-10-25 — Expired manifest signing test fixture correction (RETEST REQUIRED)
+
+The developer reran the focused suite after the source-revision fixture fix. Reported result: 12/13 passed; `test_rejects_expired_payload` still failed because the test set `expires_at` one second before `now`, while `issued_at` remained equal to `now`. That creates an invalid validity interval (`expires_at <= issued_at`), so the verifier correctly returned `invalid_manifest_validity_window` before the expiry check. The separate signature/contract/fetcher suite again passed **48 tests**.
+
+Corrected only the test fixture helper to accept `issued_delta`; the expired-manifest case now uses an issued time two seconds before `now` and an expiry one second before `now`. This creates a well-formed but expired validity interval and exercises the intended `manifest_expired` branch. Commit: `06ad93c98dd1f23548b74f3a07e6aefb3dff186c`. No production verification logic was changed. The focused suite must be rerun; no post-fix PASS is claimed.
+
+Rerun from `backend/`:
+```bash
+python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+python -m unittest tests.test_runtime_manifest_signatures tests.test_runtime_manifest_contract tests.test_runtime_manifest_fetcher -v
+python -m compileall -q scripts/audit_llama_cpp_build.py scripts/inspect_runtime_artifact.py scripts/prepare_runtime_manifest_v2.py scripts/sign_runtime_manifest_v2.py tests/test_audit_llama_cpp_build.py tests/test_inspect_runtime_artifact.py tests/test_prepare_runtime_manifest_v2.py tests/test_sign_runtime_manifest_v2.py
+git diff --check
+```
+
+---
+
 ## 2026-10-25 — Runtime manifest signing fixture correction (RETEST REQUIRED)
 
 Developer-provided local output from `backend/` reports the first focused command ran 13 tests: 11 passed, with one failure and one error in `tests.test_sign_runtime_manifest_v2`. Both failures originated from the test payload's 16-character `source_revision`, which violates the contract's immutable Git object ID shape (40 or 64 lowercase hexadecimal characters) before expiry/signature behavior is reached. The separate runtime signature/contract/fetcher command passed **48 tests**. The developer also issued the listed `compileall` and `git diff --check` commands without error output in the pasted session.
