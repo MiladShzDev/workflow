@@ -1,7 +1,7 @@
 ## 2026-10-25 — Automatic local inference discovery and storage-aware model recommendations
 
 - Native Inference startup now loads device-aware model recommendations and checks the local Ollama daemon without requiring separate manual actions.
-- Setup readiness shows available app-volume storage, detected GGUF runtime availability, Ollama availability, and installed Ollama model names.
+- Setup readiness shows available app-volume storage, recommends the currently available local engine (GGUF/llama.cpp or Ollama), reports Ollama availability, and lists installed Ollama model names.
 - A successful Ollama pull refreshes the installed-model list.
 - Backend recommendations include an estimated storage reserve as well as advisory RAM requirements.
 - Regression tests added; local validation is pending. Runtime acquisition remains fail-closed because the bundled trust configuration is empty; clean-machine install-to-inference E2E is not yet complete.
