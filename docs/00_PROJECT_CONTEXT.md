@@ -1,3 +1,9 @@
+## 2026-10-25 — v2 activation pointer connected to inference registry (VALIDATION PENDING)
+
+The v2 installer now writes package entrypoint metadata into its atomic activation pointer. RuntimeRegistry reads and validates that pointer, and runtime bootstrap resolves the app-managed `runtimes/` directory from `MYAGENT_APP_STATE_ROOT` without startup side effects. Legacy `active-runtime.txt` remains supported. Focused regression tests were added; they have not been run locally. Runtime installer API/UI wiring, trusted development configuration, and real download-to-generation E2E remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — v2 runtime install lifecycle primitive (VALIDATION PENDING; DISABLED)
 
 Added an injectable installer coordinator for trusted v2 manifests: required dependency closure, candidate-bound consent, fresh trust/replay verification after consent, full-closure artifact size/digest verification, safe ZIP/TAR.GZ extraction, per-entrypoint health checks, staged immutable versions, and one atomic active pointer update. Five focused tests were added but not run. Production trust/network/API wiring, resource reservation, platform health checks and packaged E2E remain open; acquisition config stays `{}` and runtime acquisition remains disabled. Phase 25.7 remains OPEN / NOT ACCEPTED.
