@@ -267,14 +267,36 @@ async def recommend_models_for_device(q: str = Query("instruct", min_length=2, m
     """Rank public GGUF candidates by measured RAM fit, then upstream popularity."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
-        profile = SystemProfiler().profile_system()
-        models = await HuggingFaceModelCatalog().recommendations(q, total_ram_bytes=profile.total_ram_bytes, available_ram_bytes=profile.available_ram_bytes, limit=limit)
+        from agent.inference.managed_storage import (
+            ManagedInferenceStorage,
+            ManagedInferenceStorageError,
+        )
+        storage_probe_path = None
+        try:
+            storage_probe_path = ManagedInferenceStorage.from_environment().app_state_root.parent
+        except ManagedInferenceStorageError:
+            pass
+        profile = SystemProfiler().profile_system(storage_path=storage_probe_path)
+        models = await HuggingFaceModelCatalog().recommendations(
+            q,
+            total_ram_bytes=profile.total_ram_bytes,
+            available_ram_bytes=profile.available_ram_bytes,
+            available_storage_bytes=profile.available_storage_bytes,
+            limit=limit,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_RECOMMENDATION_REQUEST"}) from exc
     except ModelCatalogError as exc:
         raise HTTPException(status_code=502, detail={"code": "MODEL_RECOMMENDATIONS_UNAVAILABLE"}) from exc
     return {"source_kind": "hugging_face_catalog",
-            "system": {"total_ram_bytes": profile.total_ram_bytes, "available_ram_bytes": profile.available_ram_bytes, "architecture": profile.architecture, "accelerator": profile.accelerator},
+            "system": {
+                "os_name": profile.os_name,
+                "total_ram_bytes": profile.total_ram_bytes,
+                "available_ram_bytes": profile.available_ram_bytes,
+                "available_storage_bytes": profile.available_storage_bytes,
+                "architecture": profile.architecture,
+                "accelerator": profile.accelerator,
+            },
             "resource_estimate_advisory": True, "models": models, "download_started": False, "generation_enabled": False}
 
 
