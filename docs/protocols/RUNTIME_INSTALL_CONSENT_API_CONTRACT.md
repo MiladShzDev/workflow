@@ -1,3 +1,9 @@
+## Desktop consumer status — 2026-10-25 (VALIDATION PENDING)
+
+The Flutter Native Inference service and screen now consume the operation API: start returns an opaque ID, the screen polls the status endpoint for stage/counters, and a user action invokes the cancellation endpoint. Service-level tests cover these requests. Flutter test/analyzer execution remains pending. The UI reports cancellation as requested until the backend reaches a terminal state; a completed activation remains authoritative when cancellation races with the activation commit.
+
+---
+
 # Runtime install consent API contract
 
 **Status: PARTIALLY IMPLEMENTED — operation lifecycle endpoints exist; acquisition remains gated**
