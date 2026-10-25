@@ -536,3 +536,12 @@ python -m unittest tests.test_sign_runtime_manifest_v2 tests.test_runtime_manife
 python -m compileall -q scripts/inspect_runtime_artifact.py tests/test_inspect_runtime_artifact.py
 git diff --check
 ```
+
+
+## 2026-10-25 — Unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
+
+Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63` (draft generator), `052914e06be93ed9fe071b887a7d77b3fced96fe` (focused tests), `c440a13d7ead5bc211743787328f391eccd23381` and `8ca8e92a93bef69326fb64005dd0d5da6d86aac9` (entry-count metadata correction and assertions).
+
+The generator uses measured digest/size metadata, requires explicit target and review metadata, validates the v2 contract against the provided host allowlist, and emits an unsigned draft. It does not download, extract, execute, sign, or trust an artifact.
+
+Local validation has not been run by the assistant. Run from `backend/`: `python -m unittest tests.test_prepare_runtime_manifest_v2 tests.test_inspect_runtime_artifact tests.test_sign_runtime_manifest_v2 -v`, then the manifest signature/contract/fetcher tests, `python -m compileall` on the new script/tests, and `git diff --check`.
