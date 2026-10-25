@@ -37,6 +37,34 @@ class RuntimeBootstrapTests(unittest.TestCase):
 
             self.assertEqual(registry._executable, executable.resolve())
 
+    def test_app_state_root_falls_back_to_managed_runtime_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            app_root = Path(temp) / "app-state"
+            app_root.mkdir()
+            runtime_root = app_root / "runtimes"
+            executable = runtime_root / "llama.cpp-cli-1.0" / "bin" / "llama-cli"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            (runtime_root / "active-runtime.json").write_text(
+                '{"schema_version":1,"runtime_id":"llama.cpp-cli","version":"1.0",'
+                '"manifest_sequence":1,"manifest_sha256":"' + "a" * 64 + '",'
+                '"packages":{"llama.cpp-cli":"llama.cpp-cli-1.0"},'
+                '"entrypoints":{"llama.cpp-cli":"bin/llama-cli"}}\\n',
+                encoding="utf-8",
+            )
+
+            registry = build_runtime_registry({"MYAGENT_APP_STATE_ROOT": str(app_root)})
+
+            self.assertEqual(registry._executable, executable.resolve())
+
+    def test_app_state_root_is_not_created_during_startup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            missing_root = Path(temp) / "missing"
+            registry = build_runtime_registry({"MYAGENT_APP_STATE_ROOT": str(missing_root)})
+            self.assertIsNone(registry._executable)
+            self.assertFalse(missing_root.exists())
+
     def test_whitespace_configuration_is_treated_as_unset(self):
         registry = build_runtime_registry({
             EXECUTABLE_ENV: "   ",
