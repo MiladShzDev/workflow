@@ -1,3 +1,16 @@
+## Progress update — 2026-10-25 (API TESTS PASS REPORTED; PHASE STILL OPEN)
+
+- [x] Developer-reported local macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — 25 tests passed in 0.213s, including all four HTTP Content-Length parsing regressions.
+- [x] Developer-reported `python -m compileall -q api agent/inference tests` completed silently with no reported errors.
+- [x] Record the user-provided evidence in the validation log without implying independent execution.
+- [ ] Add/validate live HTTP tests for read timeout, redirect rejection, and partial-file cleanup under failure.
+- [ ] Validate on Windows/Linux; finish Desktop progress/cancellation wiring; demonstrate clean-machine runtime + model end-to-end inference.
+- [ ] Obtain approved release trust inputs and verified artifacts. Runtime acquisition must remain fail-closed until then.
+
+Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (HTTP HEADER VALIDATION HARDENED; VALIDATION PENDING)
 
 - [x] Strictly validate a present HTTP `Content-Length` as unsigned ASCII decimal and require exact agreement with the manifest-declared size.
