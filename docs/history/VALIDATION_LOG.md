@@ -1,3 +1,13 @@
+## 2026-10-25 — Runtime HTTP Content-Length parsing hardened (VALIDATION PENDING)
+
+**Code:** `backend/api/native_inference.py`; **tests:** `backend/tests/test_native_inference_api.py`.
+
+Added strict validation for a present HTTP Content-Length: it must be unsigned ASCII decimal and match the manifest-declared exact size. Malformed values now produce a deterministic installer error instead of leaking an integer-conversion exception. A missing header remains allowed because streamed byte count and SHA-256/size verification remain authoritative. Added focused tests for missing, malformed, mismatched, and exact values.
+
+**Validation:** Not executed by the assistant. Run `python -m unittest tests.test_native_inference_api -v` and `python -m compileall -q api agent/inference tests` from `backend/`. These unit tests do not prove live HTTP timeout, redirect, or partial-file cleanup behavior. Runtime acquisition remains fail-closed pending approved trust inputs and verified artifacts; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 updater regressions (USER-REPORTED PASS)
 
 **Commands:** From `backend/`, the developer ran `python -m unittest tests.test_runtime_manifest_v2_update -v` and `python -m compileall -q api agent/inference tests`.
