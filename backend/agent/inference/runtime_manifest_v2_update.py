@@ -70,9 +70,36 @@ class RuntimeManifestV2UpdateCoordinator:
         refresh_trusted_manifest: Callable[[], TrustedRuntimeManifestV2],
         download: Callable[[RuntimeContractPackage, int], bytes],
         health_check: Callable[[Path], bool],
+        cancelled: Callable[[], bool] | None = None,
+        progress: Callable[[dict[str, object]], None] | None = None,
     ) -> Path | None:
         if not isinstance(trusted_manifest, TrustedRuntimeManifestV2):
             raise RuntimeManifestV2UpdateError("trusted_v2_manifest_required")
+
+        def checkpoint(stage: str, completed: int, total: int, package: RuntimeContractPackage | None = None) -> None:
+            if cancelled is not None:
+                try:
+                    if cancelled() is True:
+                        raise RuntimeManifestV2UpdateError("runtime_install_cancelled")
+                except RuntimeManifestV2UpdateError:
+                    raise
+                except Exception as exc:
+                    raise RuntimeManifestV2UpdateError("runtime_cancellation_check_failed") from exc
+            if progress is not None:
+                event: dict[str, object] = {
+                    "stage": stage,
+                    "completed": completed,
+                    "total": total,
+                }
+                if package is not None:
+                    event["runtime_id"] = package.runtime_id
+                    event["version"] = package.version
+                try:
+                    progress(event)
+                except Exception as exc:
+                    raise RuntimeManifestV2UpdateError("runtime_progress_callback_failed") from exc
+
+        checkpoint("validating", 0, 1)
         closure = self._closure(trusted_manifest)
         request = self._consent_request(trusted_manifest, closure)
         try:
@@ -101,7 +128,9 @@ class RuntimeManifestV2UpdateCoordinator:
             raise RuntimeManifestV2UpdateError("runtime_closure_unpacked_size_limit")
 
         archives: list[tuple[RuntimeContractPackage, bytes]] = []
-        for package in closure:
+        checkpoint("downloading", 0, len(closure))
+        for index, package in enumerate(closure, start=1):
+            checkpoint("downloading", index - 1, len(closure), package)
             try:
                 payload = download(package, package.archive.size_bytes)
             except Exception as exc:
@@ -111,6 +140,7 @@ class RuntimeManifestV2UpdateCoordinator:
             if hashlib.sha256(payload).hexdigest() != package.archive.sha256:
                 raise RuntimeManifestV2UpdateError("runtime_package_digest_mismatch")
             archives.append((package, payload))
+            checkpoint("downloading", index, len(closure), package)
 
         self.install_root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.install_root.is_symlink() or self._unsafe_permissions(self.install_root):
@@ -125,7 +155,9 @@ class RuntimeManifestV2UpdateCoordinator:
         staged: list[tuple[RuntimeContractPackage, Path, Path]] = []
         committed_dirs: list[Path] = []
         try:
-            for package, payload in archives:
+            checkpoint("staging", 0, len(archives))
+            for index, (package, payload) in enumerate(archives, start=1):
+                checkpoint("staging", index - 1, len(archives), package)
                 version_dir = self.install_root / self._version_dir(package)
                 if version_dir.is_symlink():
                     raise RuntimeManifestV2UpdateError("existing_runtime_version_symlink_rejected")
@@ -141,8 +173,10 @@ class RuntimeManifestV2UpdateCoordinator:
                     staged.append((package, version_dir, executable))
                 else:
                     staged.append((package, stage, executable))
+                checkpoint("staging", index, len(archives), package)
 
             # Commit immutable version directories first; active pointer is still unchanged.
+            checkpoint("activating", 0, len(staged))
             final_entries: dict[str, str] = {}
             for package, path, _ in staged:
                 version_dir = self.install_root / self._version_dir(package)
@@ -166,8 +200,17 @@ class RuntimeManifestV2UpdateCoordinator:
             }
             root_dir = self.install_root / final_entries[self.runtime_id]
             activated_executable = self._validate_entrypoint(root_dir, root_package)
+            # Check cancellation immediately before the irreversible active-pointer commit.
+            checkpoint("activating", len(staged), len(staged), root_package)
             # Do every fallible validation before the active-pointer commit point.
             self._atomic_write_active(active_document)
+            if progress is not None:
+                try:
+                    progress({"stage": "complete", "completed": len(staged), "total": len(staged)})
+                except Exception:
+                    # The runtime is already activated; a UI reporting failure must not
+                    # cause callers to treat the committed installation as rolled back.
+                    pass
             return activated_executable
         except RuntimeManifestV2UpdateError:
             self._remove_staging_and_unactivated(staging_root, committed_dirs)
