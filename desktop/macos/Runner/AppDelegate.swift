@@ -60,7 +60,7 @@ class AppDelegate: FlutterAppDelegate {
           "--host", "127.0.0.1", "--port", "8765"
         ]
         process.currentDirectoryURL = development.backendRoot
-        process.environment = [
+        var childEnvironment = [
           "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
           "HOME": NSHomeDirectory(),
           "TMPDIR": NSTemporaryDirectory(),
@@ -69,6 +69,17 @@ class AppDelegate: FlutterAppDelegate {
           "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
           "MYAGENT_MODEL_STORE_ROOT": appStateRoot.appendingPathComponent("models").path
         ]
+        // Keep development and packaged backend behavior aligned: only a bounded
+        // app-bundled config can enable catalog access. Never inherit trust settings
+        // from the developer shell or accept a user-editable endpoint/key here.
+        let acquisitionConfigURL = Bundle.main.resourceURL?.appendingPathComponent(
+          "runtime-acquisition-config.json",
+          isDirectory: false
+        )
+        if let acquisitionConfig = RuntimeAcquisitionConfigResource.read(from: acquisitionConfigURL) {
+          childEnvironment["MYAGENT_RUNTIME_ACQUISITION_CONFIG"] = acquisitionConfig
+        }
+        process.environment = childEnvironment
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
