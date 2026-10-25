@@ -8621,3 +8621,10 @@ python -m compileall -q agent/inference api tests
 - No local validation result is claimed for this change.
 - Required local validation from `desktop/`: focused Native Inference service/screen tests, `flutter analyze`, and full `flutter test`. A real local GGUF generation smoke test is also required to prove inference works on this machine.
 - This is a one-prompt runner and requires an already-configured runtime. It does not enable runtime acquisition or close Phase 25.7.
+
+
+## 2026-10-25 — Local GGUF prompt service regressions (VALIDATION PENDING)
+
+- Added Desktop tests in `desktop/test/native_inference_service_test.dart` for a valid local GGUF prompt request/response and rejection of a blank prompt before network access.
+- No test result is claimed. Run from `desktop/`: `flutter test test/native_inference_service_test.dart`, then `flutter analyze` and full `flutter test`.
+- A real local GGUF generation smoke test is still required. Mocked service tests do not establish runtime availability or real inference.
