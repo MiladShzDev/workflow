@@ -152,9 +152,13 @@ class RuntimeInstallOperationManager:
                 cancelled = operation.cancel_event.is_set() and "runtime_install_cancelled" in str(exc)
                 operation.status = "cancelled" if cancelled else "failed"
                 operation.stage = "cancelled" if cancelled else "failed"
+                detail = getattr(exc, "detail", None)
+                supplied_code = detail.get("code") if isinstance(detail, dict) else None
+                if not isinstance(supplied_code, str) or not supplied_code.isascii() or not supplied_code.replace("_", "").isalnum():
+                    supplied_code = None
                 operation.error_code = (
                     "RUNTIME_INSTALL_CANCELLED" if cancelled
-                    else getattr(exc, "operation_error_code", None) or "RUNTIME_INSTALL_FAILED"
+                    else supplied_code or getattr(exc, "operation_error_code", None) or "RUNTIME_INSTALL_FAILED"
                 )
                 operation.updated_at = _utc_now()
 
