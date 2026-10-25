@@ -109,7 +109,9 @@ class NativeInferenceFoundationTests(unittest.TestCase):
 
     def test_profiler_reports_memory_and_optional_storage_without_guessing_accelerator(self):
         with TemporaryDirectory() as temp:
-            with patch.object(SystemProfiler, "_memory_bytes", return_value=(16_000, 6_000)):
+            with patch.object(SystemProfiler, "_memory_bytes", return_value=(16_000, 6_000)), patch.object(
+                SystemProfiler, "_accelerator_info", return_value=(None, None)
+            ):
                 profile = SystemProfiler().profile_system(temp)
             self.assertEqual(profile.total_ram_bytes, 16_000)
             self.assertEqual(profile.available_ram_bytes, 6_000)
