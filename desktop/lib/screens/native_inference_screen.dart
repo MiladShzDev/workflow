@@ -1371,6 +1371,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
                       _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
                       _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+                      _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+                      _statusRow(
+                        'Detected inference engine',
+                        runtimeReady ? 'GGUF / llama.cpp is available' : 'No compatible GGUF runtime detected',
+                        color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
+                      ),
                       _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
                       _statusRow('Reported accelerator memory (total)',
                           _humanBytes(system['accelerator_memory_bytes'])),
@@ -1384,7 +1390,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _localPromptSection(),
                     _section('Setup status', [
                       const Text(
-                        'Startup remains read-only: MyAgent does not fetch a catalog, download a runtime, or install anything automatically.',
+                        'Device profiling runs on startup. Compatible Hugging Face GGUF model recommendations are loaded automatically; downloads and runtime installation still require explicit user action.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 12),
