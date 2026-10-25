@@ -397,11 +397,35 @@ async def check_runtime_catalog():
                 canonical_v2 = json.dumps(
                     identity_v2, sort_keys=True, separators=(",", ":"), ensure_ascii=True
                 ).encode("utf-8")
+                install_consent_fingerprint = None
+                try:
+                    from agent.inference.runtime_manifest_v2_dependencies import (
+                        resolve_required_dependency_closure,
+                    )
+                    from agent.inference.runtime_manifest_v2_update import (
+                        RuntimeManifestV2UpdateCoordinator,
+                    )
+
+                    closure = resolve_required_dependency_closure(
+                        accepted_v2.contract,
+                        runtime_id=package.runtime_id,
+                        target=package.target,
+                    )
+                    installer_identity = RuntimeManifestV2UpdateCoordinator._consent_request(
+                        accepted_v2, closure
+                    )
+                    install_consent_fingerprint = installer_identity["candidate_fingerprint"]
+                except Exception:
+                    # An unresolved dependency closure must never be installable.
+                    pass
                 candidates_v2.append({
                     **identity_v2,
                     "candidate_fingerprint": hashlib.sha256(canonical_v2).hexdigest(),
+                    "install_consent_fingerprint": install_consent_fingerprint,
                     "installable": False,
-                    "installability_reason_codes": ["runtime_v2_installer_not_wired"],
+                    "installability_reason_codes": [
+                        "runtime_v2_installer_api_requires_reviewed_release_metadata"
+                    ],
                 })
             return {
                 "status": "verified",
