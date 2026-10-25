@@ -20,7 +20,10 @@ class RuntimeInstallOperationManagerTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             state_path = Path(directory) / "operations.sqlite3"
             manager = RuntimeInstallOperationManager(state_path=state_path, require_persistence=True)
-            first = manager.start(**self.identity, runner=self._successful_runner())
+            async def runner(_operation_id, _cancel_event, _report_progress):
+                return {"status": "unexpected"}
+
+            first = manager.start(**self.identity, runner=runner)
             latest = manager.latest()
             self.assertEqual(latest["operation_id"], first["operation_id"])
             self.assertEqual(latest["runtime_id"], self.identity["runtime_id"])
