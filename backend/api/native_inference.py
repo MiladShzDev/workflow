@@ -769,7 +769,7 @@ async def start_runtime_install_operation(request: dict, app_request: Request):
             raise HTTPException(status_code=409, detail={"code": "RUNTIME_INSTALL_ALREADY_IN_PROGRESS"}) from exc
         if str(exc) == "runtime_operation_capacity_reached":
             raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_CAPACITY_REACHED"}) from exc
-        if str(exc) == "runtime_operation_state_unavailable":
+        if str(exc) in {"runtime_operation_state_unavailable", "runtime_operation_state_permissions_rejected"}:
             raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
         raise
 
