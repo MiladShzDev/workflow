@@ -1448,7 +1448,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'A verified catalog is only a discovery step. Candidate approval and installation remain disabled until license/provenance review, explicit fingerprint-bound consent, and the runtime staging/health-check/rollback flow are connected.',
+                        'Runtime installation is currently blocked because this build has no release-owned trusted runtime catalog configured. The install and verification flow is present, but it must stay disabled until the signed manifest endpoint, allowed hosts, and public trust key are supplied by a reviewed release. Do not use guessed URLs, digests, or trust keys.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 14),
