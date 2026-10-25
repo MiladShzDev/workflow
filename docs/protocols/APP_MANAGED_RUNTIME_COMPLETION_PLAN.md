@@ -1,3 +1,10 @@
+## Progress update — 2026-10-25 (VALIDATION PENDING)
+
+- [x] Added focused storage tests for read-only status, explicit provisioning, private directory permissions on POSIX, symlink-root rejection, and relative-path rejection.
+- [ ] Execute `python -m unittest tests.test_managed_storage -v` from `backend/`; then run relevant native-inference API regressions and compile checks.
+- [ ] Validate default-root and explicit-provisioning behavior on Windows, macOS, and Linux. Source-level tests alone do not establish cross-platform behavior.
+- [ ] Full dependency acquisition remains blocked until official release trust inputs and verified runtime artifacts are supplied; do not invent them.
+
 # برنامه تکمیل اجرای محلی مدل با وابستگی‌های مدیریت‌شده توسط برنامه
 
 **وضعیت:** OPEN — پیاده‌سازی و اعتبارسنجی کامل نشده  
