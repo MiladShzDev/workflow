@@ -1,3 +1,15 @@
+## 2026-10-25 — Desktop focused tests pass; analyzer style cleanup applied (RETEST PENDING)
+
+**Developer-reported local evidence from `desktop/`:**
+- `flutter test test/native_inference_service_test.dart` — all 29 tests passed.
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart` — 3 info-level `prefer_interpolation_to_compose_strings` findings; no errors or warnings were reported.
+
+**Follow-up changes:** commits `f748aca36696f8a6e32bd65addbad31ea7e46f4a` and `891b8676f6402feb5ba691628d0bdef1841c2eef` replace the identified string concatenations with Dart interpolation. The assistant did not execute Flutter validation after these edits; rerun the same two commands to confirm the analyzer cleanup and ensure tests remain green.
+
+**Scope limits:** User-provided test output is not independent execution by the assistant. This focused test/analyzer run does not prove full Flutter-suite coverage, backend/Desktop end-to-end runtime installation, trusted release acquisition configuration, clean-machine runtime-to-generation behavior, or Phase 25.7 acceptance. Runtime acquisition remains fail-closed and Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-25 — Desktop service compile failure reported; source repaired (RETEST REQUIRED)
 
 Developer-provided macOS output reported that `flutter test test/native_inference_service_test.dart` failed to compile and the targeted `flutter analyze` reported 107 issues. The primary syntax failure was an unterminated SHA-256 regular-expression literal at the top of `desktop/lib/services/native_inference_service.dart`; the file also contained a stray class terminator and duplicated method block, which caused cascading missing-member diagnostics.
