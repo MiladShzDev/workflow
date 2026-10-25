@@ -342,3 +342,13 @@ These are developer-reported local results, not independently executed by the as
 - Added `backend/scripts/prepare_runtime_manifest_v2.py`. It derives archive digest and sizes from the local artifact inspector, requires explicit target/release/source/license/provenance metadata, validates the v2 payload against the existing contract and caller-supplied HTTPS host allowlist, and emits an **unsigned** draft for review.
 - Added focused tests for a valid draft and an artifact-host mismatch.
 - Local test execution remains pending. A structurally valid draft is not proof of provenance. Use only reviewed upstream artifact data; signing and acquisition remain blocked until release-owned trust inputs and a signed endpoint are configured.
+
+
+## Progress update — 2026-10-25 (Pinned local llama.cpp build packager; VALIDATION PENDING)
+
+- [x] Added `backend/scripts/build_llama_cpp_runtime.py` to validate an exact clean upstream source revision, run a native CMake/Ninja Release build for `llama-cli`, stage the install tree, and create a TAR.GZ with normalized archive metadata.
+- [x] Added focused tests for normalized/stable archive bytes, pre-build rejection of dirty or mismatched source, and preservation of an existing output.
+- [ ] Run the focused build-packager test with the release-tooling suite and compile/diff checks locally; no PASS is claimed yet.
+- [ ] Pin and record the complete compiler/SDK/CMake/Ninja/toolchain inputs before claiming reproducible native binaries. The current implementation normalizes archive metadata only and explicitly reports binary reproducibility, source linkage, provenance, and trust as unverified.
+- [ ] Expand and validate the native build matrix per OS/architecture/backend; the current builder is native-only and accepts macOS/Windows targets, not cross-compilation or Linux.
+- [ ] Do not enable runtime acquisition: reviewed release trust inputs, signed manifest publication, packaged install/activation/rollback, and clean-machine inference E2E remain outstanding.
