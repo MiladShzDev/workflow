@@ -1,3 +1,9 @@
+## 2026-10-25 — Explicit runtime security-state setup added (VALIDATION PENDING)
+
+The Desktop now offers a user-confirmed action to provision the private sequence-zero runtime anti-replay checkpoint after valid trusted acquisition config is supplied. Existing checkpoints are never overwritten, and corrupt/partial state fails closed. Runtime catalog review and install remain explicit actions. The bundled config stays empty. Tests are committed but not run; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Development runtime acquisition API/UI slice (VALIDATION PENDING)
 
 Added explicit consent-bound runtime installation API and Desktop UI for trusted schema-v2 candidates. Catalog installability now requires a resolvable dependency closure, signed license/source/immutable revision/provenance metadata, and available RAM/disk; install revalidates the manifest after consent, verifies package sizes/digests, safely stages and health-checks packages, atomically activates, and refreshes the inference registry. Aggregate download is capped at 512 MiB while the installer buffers closure bytes. Tests are committed but not run here. Packaged config remains empty; progress/cancellation and real runtime-to-model generation E2E remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
