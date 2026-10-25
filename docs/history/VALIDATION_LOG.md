@@ -8636,3 +8636,11 @@ python -m compileall -q agent/inference api tests
 - Added Desktop tests in `desktop/test/native_inference_service_test.dart` for a valid local GGUF prompt request/response and rejection of a blank prompt before network access.
 - No test result is claimed. Run from `desktop/`: `flutter test test/native_inference_service_test.dart`, then `flutter analyze` and full `flutter test`.
 - A real local GGUF generation smoke test is still required. Mocked service tests do not establish runtime availability or real inference.
+
+
+## 2026-10-25 — Backend API/runtime unit validation (USER-REPORTED PASS; REAL E2E SKIPPED)
+
+- The developer ran the following from `backend/`: `python -m unittest tests.test_native_inference_real_model_e2e -v`; `python -m unittest tests.test_native_inference_api -v`; `python -m unittest tests.test_runtime_install_request -v`; `python -m unittest tests.test_runtime_update -v`; `python -m compileall -q api agent/inference tests`; and `git diff --check`.
+- Reported results: the opt-in real-model E2E test was skipped because `MYAGENT_RUN_REAL_MODEL_E2E=1` was not set; `tests.test_native_inference_api` passed 12 tests; `tests.test_runtime_install_request` passed 7 tests; `tests.test_runtime_update` passed 21 tests. The compilation and diff checks showed no reported errors.
+- Attribution: this is user-provided terminal output. The assistant did not execute these commands independently.
+- Scope: 40 reported passing API/runtime tests plus compilation and diff checks. The E2E test did not download a model or run inference. These results do not establish production release-key provisioning, packaged Runtime acquisition, real installation/activation/rollback, or real model generation. Keep runtime acquisition disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
