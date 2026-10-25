@@ -3,7 +3,7 @@ import platform
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, Request as URLRequest, build_opener
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
@@ -56,7 +56,7 @@ def _download_runtime_artifact_to_file(
         or max_bytes < 1
     ):
         raise ValueError("runtime_artifact_url_or_size_rejected")
-    req = Request(
+    req = URLRequest(
         item.artifact_url,
         headers={"User-Agent": "MyAgent-Runtime-Installer/1", "Accept": "application/octet-stream"},
         method="GET",
