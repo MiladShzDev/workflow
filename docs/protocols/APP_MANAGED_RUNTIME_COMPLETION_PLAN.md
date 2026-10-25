@@ -75,3 +75,10 @@
 - `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md`
 - `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`
 - `docs/protocols/LOCAL_GGUF_INFERENCE.md`
+
+
+## Progress update — 2026-10-25 (VALIDATION PENDING)
+
+- [x] Source change: default per-user storage root is derived when the app-state environment override is absent; read-only inventory remains non-provisioning.
+- [ ] Validate default-root and explicit-provisioning behavior on Windows, macOS, and Linux. A focused API regression test was added, but it has not been run.
+- [ ] Full dependency acquisition remains blocked until official release trust inputs are supplied; do not invent them.
