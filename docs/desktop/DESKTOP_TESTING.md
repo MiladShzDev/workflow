@@ -1,6 +1,8 @@
-## Runtime install operation UI/service validation (2026-10-25; PENDING)
+## Runtime install operation UI/service validation (2026-10-25; CLEANUP COMMITTED, RE-VALIDATION PENDING)
 
-The Native Inference service now starts the independent runtime install API, validates the opaque operation UUID, polls sanitized stage/counters, and submits explicit cancellation requests. The screen displays indeterminate/determinate progress, stage, and cancellation state while the backend operation is active. Focused service tests cover start, poll, cancel, and malformed operation IDs in `desktop/test/native_inference_service_test.dart`.
+The Native Inference service starts the independent runtime install API, validates the opaque operation UUID, polls sanitized stage/counters, and submits explicit cancellation requests. The screen displays progress/stage and offers cancellation while the backend operation is active. Focused service tests cover start, poll, cancel, and malformed operation IDs in `desktop/test/native_inference_service_test.dart`.
+
+Developer-reported pre-cleanup validation: `flutter test test/native_inference_service_test.dart` passed 27 tests. The targeted analyzer reported 17 info-level findings and no errors/warnings. Follow-up cleanup replaced the reported string-concatenation patterns with interpolation and migrated `DropdownButtonFormField.value` to `initialValue`. These changes are committed, but the commands below must be rerun against the updated commit before claiming the cleanup is validated.
 
 Required local validation from `desktop/`:
 
@@ -9,7 +11,7 @@ flutter test test/native_inference_service_test.dart
 flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
 ```
 
-These commands have not been run in this environment. Do not treat the UI integration as validated until they pass. The operation state remains process-local; screen/app restart recovery and end-to-end install/activation are still outstanding. Runtime acquisition remains fail-closed.
+The assistant did not execute these commands. The operation state remains process-local; screen/app restart recovery and end-to-end install/activation are still outstanding. Runtime acquisition remains fail-closed.
 
 ---
 
