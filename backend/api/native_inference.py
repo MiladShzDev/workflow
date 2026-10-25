@@ -784,7 +784,12 @@ async def get_runtime_install_operation(operation_id: str):
         normalized_id = str(UUID(operation_id))
     except (ValueError, TypeError, AttributeError) as exc:
         raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"}) from exc
-    operation = runtime_install_operations.get(normalized_id)
+    try:
+        operation = runtime_install_operations.get(normalized_id)
+    except RuntimeError as exc:
+        if str(exc) == "runtime_operation_state_unavailable":
+            raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise
     if operation is None:
         raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"})
     return operation
@@ -800,7 +805,12 @@ async def cancel_runtime_install_operation(operation_id: str):
         normalized_id = str(UUID(operation_id))
     except (ValueError, TypeError, AttributeError) as exc:
         raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"}) from exc
-    operation = runtime_install_operations.request_cancel(normalized_id)
+    try:
+        operation = runtime_install_operations.request_cancel(normalized_id)
+    except RuntimeError as exc:
+        if str(exc) == "runtime_operation_state_unavailable":
+            raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise
     if operation is None:
         raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"})
     return operation
