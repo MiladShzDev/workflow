@@ -205,8 +205,8 @@ def build_runtime_archive(
     output_parent = output.parent
     if _inside(build_dir, source) or _inside(output, source):
         raise RuntimeBuildError("build_and_output_must_be_outside_source_checkout")
-    if _inside(build_dir, output_parent) or _inside(output, build_dir):
-        raise RuntimeBuildError("build_directory_and_output_paths_overlap")
+    if _inside(output, build_dir):
+        raise RuntimeBuildError("output_must_be_outside_build_directory")
     if build_dir.is_symlink():
         raise RuntimeBuildError("build_directory_must_not_be_symlink")
     if build_dir.exists() and (not build_dir.is_dir() or any(build_dir.iterdir())):
