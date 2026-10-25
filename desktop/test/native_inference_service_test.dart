@@ -426,6 +426,113 @@ void main() {
     );
   });
 
+  test('starts runtime install operation and validates opaque operation identity', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/runtime/install/operations');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['runtime_id'], 'llama.cpp-cli');
+      expect(body['version'], '1.2.3');
+      expect(body['candidate_fingerprint'], 'a' * 64);
+      expect(body['consent_granted'], isTrue);
+      return http.Response(jsonEncode({
+        'operation_id': '123e4567-e89b-42d3-a456-426614174000',
+        'runtime_id': 'llama.cpp-cli',
+        'version': '1.2.3',
+        'candidate_fingerprint': 'a' * 64,
+        'status': 'running',
+        'stage': 'downloading',
+        'completed': 2,
+        'total': 5,
+        'error_code': null,
+        'created_at': '2026-10-25T12:00:00+00:00',
+        'updated_at': '2026-10-25T12:00:01+00:00',
+        'result': null,
+        'cancellation_requested': false,
+      }), 202, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.startRuntimeInstallOperation(
+      runtimeId: 'llama.cpp-cli',
+      version: '1.2.3',
+      candidateFingerprint: 'a' * 64,
+      consentGranted: true,
+      client: client,
+    );
+    expect(result['operation_id'], '123e4567-e89b-42d3-a456-426614174000');
+    expect(result['stage'], 'downloading');
+  });
+
+  test('polls runtime install operation and validates progress contract', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/runtime/install/operations/123e4567-e89b-42d3-a456-426614174000');
+      return http.Response(jsonEncode({
+        'operation_id': '123e4567-e89b-42d3-a456-426614174000',
+        'runtime_id': 'llama.cpp-cli',
+        'version': '1.2.3',
+        'candidate_fingerprint': 'a' * 64,
+        'status': 'running',
+        'stage': 'staging',
+        'completed': 4,
+        'total': 5,
+        'error_code': null,
+        'created_at': '2026-10-25T12:00:00+00:00',
+        'updated_at': '2026-10-25T12:00:02+00:00',
+        'result': null,
+        'cancellation_requested': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.getRuntimeInstallOperation(
+      operationId: '123e4567-e89b-42d3-a456-426614174000',
+      client: client,
+    );
+    expect(result['stage'], 'staging');
+    expect(result['completed'], 4);
+  });
+
+  test('sends explicit runtime install cancellation', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/runtime/install/operations/123e4567-e89b-42d3-a456-426614174000/cancel');
+      return http.Response(jsonEncode({
+        'operation_id': '123e4567-e89b-42d3-a456-426614174000',
+        'runtime_id': 'llama.cpp-cli',
+        'version': '1.2.3',
+        'candidate_fingerprint': 'a' * 64,
+        'status': 'running',
+        'stage': 'downloading',
+        'completed': 1,
+        'total': 5,
+        'error_code': null,
+        'created_at': '2026-10-25T12:00:00+00:00',
+        'updated_at': '2026-10-25T12:00:03+00:00',
+        'result': null,
+        'cancellation_requested': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.cancelRuntimeInstallOperation(
+      operationId: '123e4567-e89b-42d3-a456-426614174000',
+      client: client,
+    );
+    expect(result['cancellation_requested'], isTrue);
+  });
+
+  test('rejects malformed runtime install operation IDs before network access', () async {
+    final client = MockClient((_) async {
+      fail('Malformed operation ID must not send a request.');
+    });
+    await expectLater(
+      NativeInferenceService.getRuntimeInstallOperation(
+        operationId: 'not-a-uuid',
+        client: client,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('sends a local GGUF prompt and validates the generated response envelope', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
