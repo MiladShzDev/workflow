@@ -3808,3 +3808,8 @@ The Native Inference screen now attempts to restore observation of an active run
 ## 2026-10-25 — llama.cpp artifact tooling focused tests reported passing
 
 The developer reports the focused suite for the llama.cpp source audit, safe runtime artifact inspector, unsigned Runtime Manifest v2 draft generator, and manifest signer passed: 13 tests in 0.337s, `OK`. This is user-reported local evidence, not independently executed by the assistant. It does not prove reproducible builds, artifact provenance, binary/source linkage, runtime install/rollback, or real inference. Runtime acquisition remains fail-closed. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — Add pinned llama.cpp native build packager (VALIDATION PENDING)
+
+Added `backend/scripts/build_llama_cpp_runtime.py` to require a clean pinned official source checkout, run a native Release CMake/Ninja build of `llama-cli`, stage installation, and normalize TAR.GZ metadata. Added focused tests for stable archive bytes, rejection of source revision/working-tree violations, and no-overwrite behavior. Tests and an actual native build have not yet been run locally. This does not establish reproducible native binaries, provenance, source linkage, or trust; supported targets are currently native macOS/Windows only. Runtime acquisition remains fail-closed. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
