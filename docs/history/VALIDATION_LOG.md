@@ -1,3 +1,29 @@
+## 2026-10-25 — Native inference startup/storage recommendation integration (VALIDATION PENDING)
+
+Source changes committed directly to `main`:
+- Device status now includes available storage on the app-managed volume when measurable.
+- Startup status refresh triggers device-aware Hugging Face model recommendations and local Ollama discovery; Ollama inventory refreshes after a successful model pull.
+- Recommendation ranking now marks a model as fitting only when advisory RAM and estimated storage requirements both fit (storage is treated as unknown, not guessed, if it cannot be measured).
+- Added backend regression tests for insufficient/invalid storage and API propagation of available storage.
+
+**No validation pass is claimed.** Run locally from `backend/`:
+```bash
+python -m unittest tests.test_model_catalog -v
+python -m unittest tests.test_native_inference_api -v
+python -m compileall -q api agent/inference tests
+git diff --check
+```
+Run locally from `desktop/`:
+```bash
+flutter test test/native_inference_service_test.dart
+flutter test
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+git diff --check
+```
+Real clean-machine runtime installation and model inference remain unverified. The bundled runtime acquisition config is still empty and fail-closed; Ollama model pull still requires a running local Ollama service.
+
+---
+
 ## 2026-10-25 — Ollama model pull API/UI slice (VALIDATION PENDING)
 
 - Added `backend/agent/inference/ollama_model_pull.py`, an explicit-consent model pull adapter using the already-running loopback Ollama service.
