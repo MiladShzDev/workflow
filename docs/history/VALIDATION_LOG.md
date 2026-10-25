@@ -1,3 +1,13 @@
+## 2026-10-25 — Managed inference storage safety tests (USER-REPORTED PASS)
+
+**Command:** `python -m unittest tests.test_managed_storage -v` from `backend/` on the developer's MacBook Air.
+
+**Observed output:** 4 tests passed in 0.001s: explicit provisioning/private permissions, relative-root rejection, symlink-root rejection, and read-only status.
+
+**Scope:** User-provided execution evidence for this focused test module on the reported macOS environment only. It does not validate Windows/Linux, broader API/backend tests, production trust configuration, runtime artifact acquisition, or clean-machine model generation. Runtime acquisition remains disabled until approved release trust inputs and verified artifacts are supplied; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Managed inference storage safety tests added (VALIDATION PENDING)
 
 **Test file:** `backend/tests/test_managed_storage.py`
