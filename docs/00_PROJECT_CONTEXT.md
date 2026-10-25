@@ -1,3 +1,11 @@
+## 2026-10-25 — Automatic device discovery and storage-aware model fit (VALIDATION PENDING)
+
+Native Inference now automatically requests device-aware Hugging Face GGUF recommendations and probes the local Ollama daemon after the host status scan. The setup UI reports app-volume free space, recommends an available local engine based on the GGUF runtime/Ollama probes, lists installed Ollama models, and refreshes that inventory after a model pull. Backend model recommendations account for estimated RAM and storage requirements when free storage is measurable. Regression coverage was added; local tests/analyzer have not yet been run by the assistant.
+
+This integration does not remove the release trust blocker: `desktop/macos/Runner/runtime-acquisition-config.json` remains empty and runtime acquisition stays fail-closed. Ollama pulls still require an already-running Ollama daemon. A clean-machine dependency install → model download → real inference run remains unproven. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Ollama model pull action (VALIDATION PENDING; RUNTIME INSTALL OPEN)
 
 Native Inference now has a consent-gated UI/API path to request model downloads from an already-running local Ollama service. The focused backend test module is committed but has not been executed locally. This is not an app-managed Ollama installation and does not resolve the `llama.cpp` runtime acquisition blocker; packaged acquisition configuration remains empty and Phase 25.7 remains OPEN / NOT ACCEPTED.
