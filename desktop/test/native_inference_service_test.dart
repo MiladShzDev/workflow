@@ -346,6 +346,38 @@ void main() {
   });
 
 
+  test('prepares runtime security state only through an explicit request', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/runtime/security/setup');
+      expect(jsonDecode(request.body), {'consent_granted': true});
+      return http.Response(jsonEncode({
+        'status': 'runtime_security_state_ready',
+        'created': true,
+        'trust_domain': 'dev-runtime-test',
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.setupRuntimeSecurityState(
+      consentGranted: true,
+      client: client,
+    );
+    expect(result['status'], 'runtime_security_state_ready');
+    expect(result['created'], isTrue);
+  });
+
+  test('rejects runtime security setup without consent before network access', () async {
+    final client = MockClient((_) async {
+      fail('Security-state setup without consent must not send a request.');
+    });
+    await expectLater(
+      NativeInferenceService.setupRuntimeSecurityState(
+        consentGranted: false,
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('installs a reviewed runtime with explicit consent and validates activation', () async {
     final fingerprint = 'a' * 64;
     final client = MockClient((request) async {
