@@ -1,3 +1,16 @@
+## Progress update — 2026-10-25 (USER-REPORTED API TEST PASS; PHASE STILL OPEN)
+
+- [x] Developer-reported macOS run from `backend/`: `python -m unittest tests.test_native_inference_api -v` — all 21 tests passed in 0.219s.
+- [x] Developer-reported macOS run from `backend/`: `python -m compileall -q api agent/inference tests` — completed silently, with no reported compile errors.
+- [x] Focused managed-storage safety module previously reported passing: 4 tests.
+- [ ] Validate default-root and explicit-provisioning behavior on Windows and Linux.
+- [ ] Supply and approve official release trust inputs and verified runtime artifacts; acquisition must remain fail-closed until then.
+- [ ] Validate streamed acquisition/cancellation, Desktop progress/cancel wiring, and clean-machine runtime + model end-to-end inference.
+
+These are developer-reported local results, not independently executed by the assistant. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (FOCUSED TEST PASS, BROADER VALIDATION PENDING)
 
 - [x] Developer-reported macOS run: `python -m unittest tests.test_managed_storage -v` — 4 tests passed, covering read-only status, explicit provisioning/private permissions, symlink-root rejection, and relative-root rejection.
