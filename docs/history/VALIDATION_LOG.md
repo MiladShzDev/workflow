@@ -609,3 +609,17 @@ Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63` (draft generator), `052914e0
 The generator uses measured digest/size metadata, requires explicit target and review metadata, validates the v2 contract against the provided host allowlist, and emits an unsigned draft. It does not download, extract, execute, sign, or trust an artifact.
 
 Local validation has not been run by the assistant. Run from `backend/`: `python -m unittest tests.test_prepare_runtime_manifest_v2 tests.test_inspect_runtime_artifact tests.test_sign_runtime_manifest_v2 -v`, then the manifest signature/contract/fetcher tests, `python -m compileall` on the new script/tests, and `git diff --check`.
+
+
+## 2026-10-25 — llama.cpp artifact tooling focused tests (USER-REPORTED PASS)
+
+**Command (run by the developer from `backend/`):**
+```bash
+python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_artifact tests.test_prepare_runtime_manifest_v2 tests.test_sign_runtime_manifest_v2 -v
+```
+
+**Reported result:** 13 tests in 0.337s — `OK`. Coverage includes pinned/clean upstream source audit, rejection of dirty or non-upstream checkouts and revision mismatch, safe archive inspection and measured metadata, unsigned manifest draft validation, host allowlist rejection, expired-payload rejection, and Ed25519 signing/verification of a valid v2 payload.
+
+**Evidence status:** Exact terminal output was supplied by the developer; the assistant did not independently execute this command.
+
+**Scope limits:** This validates focused unit tests for the release-side tooling only. It does not prove a reproducible `llama.cpp` build, binary-to-source linkage, upstream artifact provenance, real GGUF inference, packaged runtime installation/activation/rollback, or Desktop/Provider E2E. The audit intentionally reports source linkage and upstream provenance as unverified. Production runtime trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
