@@ -2138,3 +2138,8 @@ Developer-reported local checks passed: 16/16 runtime updater tests, backend inf
 ## 2026-10-25 — Runtime install request schema prerequisite added (VALIDATION PENDING)
 
 Added a strict Pydantic v2 wire model for candidate-bound runtime consent and negative/positive request-schema tests. This is only a prerequisite: no runtime-install HTTP endpoint was added or connected. The runtime catalog remains review-only and the checked-in macOS acquisition config remains `{}`. Production trust configuration, replay-state provisioning, supported schema-v2 installer lifecycle, explicit consent orchestration, health-check/rollback, model/runtime integration and packaged end-to-end evidence remain open. The developer reports the latest pre-change `tests.test_runtime_update` run passed 21/21 with compileall and diff-check clean; the new request-model tests have not yet been run. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-25 — In-screen local GGUF prompt runner (VALIDATION PENDING)
+
+The Native Inference screen now lists app-managed GGUF models, selects a just-downloaded artifact, and offers a one-prompt/response runner using the existing GGUF generation API. This improves model-to-inference handoff but requires an already-configured compatible runtime and is not a persistent chat. No Flutter tests, analyzer, or real-model smoke test have been run for this source change. Runtime acquisition remains disabled; release trust configuration is still `{}`, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
