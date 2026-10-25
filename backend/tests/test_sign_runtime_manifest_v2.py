@@ -18,11 +18,11 @@ class SignRuntimeManifestV2Tests(unittest.TestCase):
         self.private_key = Ed25519PrivateKey.generate()
         self.hosts = ("downloads.example.test",)
 
-    def _payload(self, *, host="downloads.example.test", expires_delta=timedelta(days=2)):
+    def _payload(self, *, host="downloads.example.test", issued_delta=timedelta(0), expires_delta=timedelta(days=2)):
         document = {
             "schema_version": 2,
             "manifest_sequence": 1,
-            "issued_at": self.now.isoformat().replace("+00:00", "Z"),
+            "issued_at": (self.now + issued_delta).isoformat().replace("+00:00", "Z"),
             "expires_at": (self.now + expires_delta).isoformat().replace("+00:00", "Z"),
             "packages": [{
                 "runtime_id": "llama.cpp-cli",
@@ -94,7 +94,7 @@ class SignRuntimeManifestV2Tests(unittest.TestCase):
     def test_rejects_expired_payload(self):
         with self.assertRaisesRegex(ValueError, "manifest_expired"):
             sign_manifest_payload(
-                self._payload(expires_delta=timedelta(seconds=-1)),
+                self._payload(issued_delta=timedelta(seconds=-2), expires_delta=timedelta(seconds=-1)),
                 self.private_key,
                 key_id="release-2026",
                 allowed_hosts=self.hosts,
