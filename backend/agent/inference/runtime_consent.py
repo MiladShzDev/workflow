@@ -5,13 +5,15 @@ It does not fetch, persist, download, install, or activate artifacts.
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from dataclasses import dataclass
 
 from agent.inference.runtime_manifest_loader import TrustedRuntimePackageManifest
 from agent.inference.runtime_packages import RuntimePackage
+from agent.inference.runtime_candidate_identity import (
+    runtime_candidate_fingerprint,
+    runtime_candidate_identity,
+)
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
@@ -56,28 +58,8 @@ class RuntimeCandidateConsentRequest:
             raise RuntimeConsentError("runtime_manifest_identity_invalid")
         if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
             raise RuntimeConsentError("runtime_manifest_identity_invalid")
-        identity = {
-            "manifest_sequence": sequence,
-            "manifest_sha256": digest,
-            "runtime_id": package.runtime_id,
-            "version": package.version,
-            "os": package.os_name,
-            "architecture": package.architecture,
-            "backend": package.backend,
-            "abi": package.abi,
-            "url": package.url,
-            "size_bytes": package.size_bytes,
-            "sha256": package.sha256,
-            "minimum_app_version": package.minimum_app_version,
-            "license_id": package.license_id,
-            "source_url": package.source_url,
-            "provenance_url": package.provenance_url,
-            "source_revision": package.source_revision,
-            "review_metadata_complete": package.has_review_metadata,
-        }
-        canonical = json.dumps(
-            identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-        ).encode("utf-8")
+        identity = runtime_candidate_identity(sequence, digest, package)
+        fingerprint = runtime_candidate_fingerprint(identity)
         return cls(
             manifest_sequence=sequence,
             manifest_sha256=digest,
@@ -95,7 +77,7 @@ class RuntimeCandidateConsentRequest:
             source_url=package.source_url or "",
             provenance_url=package.provenance_url or "",
             source_revision=package.source_revision or "",
-            candidate_fingerprint=hashlib.sha256(canonical).hexdigest(),
+            candidate_fingerprint=fingerprint,
         )
 
 
