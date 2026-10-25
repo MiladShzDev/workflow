@@ -802,3 +802,49 @@ async def install_trusted_runtime(request: dict, app_request: Request):
         "installation_enabled": True,
         "generation_enabled": False,
     }
+
+
+@router.post("/runtime/security/setup")
+async def setup_runtime_security_state(request: dict):
+    """Explicitly provision the sequence-zero anti-replay checkpoint for a trusted dev/release config."""
+    import json
+    import os
+
+    from fastapi import HTTPException
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+    from agent.inference.runtime_manifest_trust import (
+        RuntimeManifestReplayStateOwner,
+        RuntimeManifestReplayStoreError,
+    )
+
+    if not isinstance(request, dict) or set(request) != {"consent_granted"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_SECURITY_SETUP_REQUEST"})
+    if request.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_RUNTIME_SECURITY_SETUP_CONSENT_REQUIRED"})
+    raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
+    if not raw_config:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_NOT_CONFIGURED"})
+    try:
+        config = RuntimeAcquisitionConfig.from_mapping(json.loads(raw_config))
+        storage = ManagedInferenceStorage.from_environment()
+        owner = RuntimeManifestReplayStateOwner(
+            storage.app_state_root, trust_domain=config.trust_store.trust_domain
+        )
+        if owner.store_path.parent.exists() or owner.store_path.exists():
+            # Never reset or silently recreate an existing, corrupt checkpoint.
+            owner.open_existing()
+            return {
+                "status": "runtime_security_state_ready",
+                "created": False,
+                "trust_domain": config.trust_store.trust_domain,
+            }
+        owner.provision()
+        return {
+            "status": "runtime_security_state_ready",
+            "created": True,
+            "trust_domain": config.trust_store.trust_domain,
+        }
+    except (OSError, ValueError, TypeError, RuntimeManifestReplayStoreError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_SECURITY_STATE_SETUP_FAILED"}) from exc
+
