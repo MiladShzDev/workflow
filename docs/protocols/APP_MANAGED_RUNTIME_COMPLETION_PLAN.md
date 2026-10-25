@@ -1,3 +1,20 @@
+## Release manifest signing tool — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
+
+- [x] Added `backend/scripts/sign_runtime_manifest_v2.py`: validates the exact raw v2 payload against the existing package contract, enforces caller-provided artifact host allowlists, signs exact payload bytes with an operator-supplied Ed25519 PEM key, and self-verifies the signature/freshness before emitting the existing transport envelope format.
+- [x] Signing refuses non-Ed25519 keys and POSIX private-key files with group/other permissions; output is written atomically with restrictive permissions.
+- [x] Added focused tests for valid signing, host allowlist rejection, and expired manifests.
+- [ ] Run the new signing tests and related manifest verification suites locally.
+- [ ] Configure the release-owned public key/key ID and endpoint through a reviewed application release; provide actual llama.cpp package artifacts and verified digests/provenance.
+
+The tool does not create or store signing keys, publish artifacts, provision the public trust root, or enable runtime acquisition by itself. Never use a developer/test key as the production trust root. Runtime acquisition remains fail-closed until release-owned configuration and real package metadata are reviewed and installed.
+
+Example (run from `backend/` with a protected PEM file):
+```bash
+python scripts/sign_runtime_manifest_v2.py --payload /secure/release/runtime-manifest-v2.json --private-key-pem /secure/release/runtime-signing-key.pem --key-id release-2026 --allowed-host downloads.example.com --output /secure/release/runtime-manifest-envelope.json
+```
+
+---
+
 ## Debug backend trust-config parity — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
 
 - [x] The macOS debug backend now reads the same bounded, app-bundled `runtime-acquisition-config.json` resource as the packaged backend.
