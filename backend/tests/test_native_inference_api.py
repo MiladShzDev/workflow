@@ -143,6 +143,52 @@ class RuntimeArtifactTransportTests(unittest.TestCase):
         )
 
 
+    def test_real_socket_redirect_is_not_followed(self):
+        """Verify urllib's redirect policy against a live local HTTP socket."""
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Thread
+        from urllib.error import HTTPError
+        from urllib.request import build_opener
+        from api.native_inference import _NoRuntimeRedirects
+
+        hits = {"redirect": 0, "target": 0}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/start":
+                    hits["redirect"] += 1
+                    self.send_response(302)
+                    self.send_header("Location", "/target")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                elif self.path == "/target":
+                    hits["target"] += 1
+                    payload = b"must-not-be-fetched"
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                else:
+                    self.send_error(404)
+
+            def log_message(self, _format, *_args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(server.shutdown)
+
+        opener = build_opener(_NoRuntimeRedirects())
+        url = f"http://127.0.0.1:{server.server_port}/start"
+        with self.assertRaises(HTTPError) as caught:
+            opener.open(url, timeout=2)
+
+        self.assertEqual(caught.exception.code, 302)
+        self.assertEqual(hits, {"redirect": 1, "target": 0})
+
 class NativeInferenceStatusTests(unittest.TestCase):
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
         app = FastAPI()
