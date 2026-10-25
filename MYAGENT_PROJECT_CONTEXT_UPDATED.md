@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime artifact transport failure handling added (VALIDATION PENDING)
+
+The runtime artifact stream was factored into a module-level helper for direct failure-path tests. Incomplete destination files are removed when response validation, checkpointing, read, or size checks fail. Tests were added for read timeout, changed final URL/redirect rejection, and mid-stream I/O failure cleanup. These changes have not been run locally; no PASS is claimed. Real socket-level redirect behavior, cross-platform validation, desktop integration, clean-machine E2E, approved trust inputs, and verified release artifacts remain outstanding. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Native inference API tests after HTTP header hardening (USER-REPORTED PASS)
 
 Developer-provided macOS output reports 25 tests passing in `tests.test_native_inference_api` (0.213s), including the four Content-Length validation cases. The accompanying `compileall` command completed without output and no reported errors. This is user-reported local evidence; live HTTP transport failure behavior, Windows/Linux, desktop integration, clean-machine E2E, approved trust inputs, and verified runtime artifacts remain outstanding. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
