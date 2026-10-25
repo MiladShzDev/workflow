@@ -125,7 +125,7 @@ class RuntimeManifestV2UpdateTests(unittest.TestCase):
                 trusted_manifest=self.manifest,
                 consent=lambda request: True,
                 refresh_trusted_manifest=lambda: self.manifest,
-                download=lambda package, limit: b"not the archive",
+                download=lambda package, limit: b"X" * len(self.payload),
                 health_check=lambda executable: True,
             )
         self.assertFalse((self.root / "active-runtime.json").exists())
