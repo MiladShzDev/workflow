@@ -1,8 +1,12 @@
 ## 2026-10-25 — Durable runtime-install operation persistence (VALIDATION PENDING)
 
-SQLite-backed operation persistence and restart recovery tests have been added. Implementation commits include e51624ed81eeb08a3f70985b36f61f35123d8ab2 (manager), 67c423ce0359ed47aaff8384d8ebc3a152cb9e5a (restart test isolation), 69821ad7d5848b0524a3a1dd2cb9adae1059641f (API fail-closed handling), and 85d686c1fab31ac5c71bcf8e4a11b91f781df9da (database connection cleanup).
+Developer-provided macOS backend output reports:
+- `tests.test_runtime_install_operations`: 6 tests passed and 2 errored because `_connect()` rejected the temporary state directory when `parent.resolve()` differed from its lexical path. On macOS, this can happen because an ancestor such as `/var` is a symlink.
+- `tests.test_native_inference_api`: 35 tests passed.
+- `compileall` and `git diff --check` were included in the submitted command sequence, but no distinct output was provided for them.
 
-Backend tests have not been executed in this environment; source retrieval for local execution failed due DNS resolution failure. Required local validation from backend/: python -m unittest tests.test_runtime_install_operations -v; python -m unittest tests.test_native_inference_api -v; python -m compileall -q api agent/inference tests; git diff --check. No PASS is claimed. Acquisition remains fail-closed.
+Fix committed as `4b0124c0b12f01328ff6aa8332d9f7051ead9d17`: retain checks against a symlink at the configured state directory itself and require the parent to resolve, but do not reject valid paths solely because an ancestor is canonicalized. The two persistence tests and the complete backend validation sequence must be rerun after this fix. These are user-reported results; no backend test was independently executed here. Runtime acquisition remains fail-closed.
+
 
 ## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
 
