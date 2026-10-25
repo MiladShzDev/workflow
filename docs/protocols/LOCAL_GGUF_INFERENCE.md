@@ -1,3 +1,9 @@
+## 2026-10-25 — Explicit Ollama model pull path added (VALIDATION PENDING)
+
+The Native Inference screen now offers an explicit-consent action to request a model pull from the already-running loopback Ollama daemon through `POST /api/v1/native-inference/ollama/pull`. The backend validates the model identifier, restricts the target to the configured loopback Ollama endpoint, and waits for Ollama's successful pull response. Focused service tests were added but have not been executed locally. This downloads a model only when Ollama is already installed and running; it does not install the Ollama runtime, provide streaming progress/cancellation, or close the app-managed runtime acquisition gap. Runtime/llama.cpp acquisition remains blocked by the empty trusted runtime config and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 # Local GGUF inference contract (development path)
 
 **Required follow-up:** this is a transitional adapter, not the accepted user setup flow. MYAGENT must acquire/install its runtime and create managed storage from the Desktop UI; users must not be instructed to install llama.cpp separately or pre-create/configure model directories. Follow `docs/protocols/APP_MANAGED_DEPENDENCY_SETUP.md` and `docs/protocols/RUNTIME_DEPENDENCY_LIFECYCLE.md`.
