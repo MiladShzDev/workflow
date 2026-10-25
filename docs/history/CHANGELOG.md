@@ -1,3 +1,7 @@
+## 2026-10-25 — Runtime operation state persistence
+
+Added SQLite-backed operation records and startup handling for interrupted runtime installs. Regression tests were added. Backend validation remains pending; runtime acquisition stays disabled until its existing trust and validation gates pass.
+
 ## 2026-10-25 — Desktop analyzer cleanup validated
 
 - Recorded developer-reported post-cleanup validation: 27 passing tests in `desktop/test/native_inference_service_test.dart` and `No issues found!` for the targeted three-file `flutter analyze` run.
