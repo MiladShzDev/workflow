@@ -34,12 +34,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _settingUpStorage = false;
   String? _storageError;
   String? _storageMessage;
+  List<Map<String, dynamic>> _managedModels = const [];
+  String? _selectedModelPath;
+  bool _loadingModels = false;
+  bool _generating = false;
+  final TextEditingController _promptController = TextEditingController();
+  String? _generationResponse;
+  String? _generationError;
 
   @override
   void initState() {
     super.initState();
     _refresh();
     _refreshManagedStorage();
+    _refreshManagedModels();
   }
 
   Future<void> _refresh() async {
@@ -68,6 +76,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
+    _promptController.dispose();
     super.dispose();
   }
 
@@ -99,6 +108,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _managedStorage = result;
         _storageMessage = 'Private model and runtime storage is ready.';
       });
+      await _refreshManagedModels();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _storageError = exception.toString());
@@ -220,10 +230,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         consentGranted: true,
       );
       if (!mounted) return;
+      await _refreshManagedModels(preferredPath: result['path'] is String ? result['path'] as String : null);
+      if (!mounted) return;
       setState(() {
         _artifactMessage = 'Download completed and SHA-256 verified. Saved '
             '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
-            'You can now add this downloaded file from Settings → Providers → Add Local AI Providers → Choose GGUF model file.';
+            'The file is now available in the local prompt runner below; a compatible llama.cpp runtime is still required.';
         _downloadConsent = false;
       });
     } catch (exception) {
@@ -335,6 +347,150 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 8),
         Text(_artifactError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
+    ]);
+  }
+
+  Future<void> _refreshManagedModels({String? preferredPath}) async {
+    if (_loadingModels) return;
+    setState(() => _loadingModels = true);
+    try {
+      final models = await NativeInferenceService.listManagedGgufModels();
+      if (!mounted) return;
+      final availablePaths = models
+          .map((model) => model['path'])
+          .whereType<String>()
+          .toSet();
+      setState(() {
+        _managedModels = models;
+        if (preferredPath != null && availablePaths.contains(preferredPath)) {
+          _selectedModelPath = preferredPath;
+        } else if (_selectedModelPath == null || !availablePaths.contains(_selectedModelPath)) {
+          _selectedModelPath = models.isEmpty ? null : models.first['path'] as String?;
+        }
+        _generationError = null;
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _generationError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingModels = false);
+    }
+  }
+
+  Future<void> _runLocalPrompt() async {
+    final modelPath = _selectedModelPath;
+    final prompt = _promptController.text.trim();
+    if (_generating || modelPath == null || prompt.isEmpty) return;
+    setState(() {
+      _generating = true;
+      _generationError = null;
+      _generationResponse = null;
+    });
+    try {
+      final result = await NativeInferenceService.generateWithLocalGGUF(
+        modelPath: modelPath,
+        prompt: prompt,
+      );
+      if (!mounted) return;
+      setState(() => _generationResponse = result['response'] as String);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _generationError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _generating = false);
+    }
+  }
+
+  Widget _localPromptSection() {
+    final runtimeReady = status?['runtime'] is Map &&
+        (status!['runtime'] as Map)['supported'] == true;
+    return _section('Try a local model', [
+      const Text(
+        'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 10),
+      if (_loadingModels)
+        const LinearProgressIndicator()
+      else if (_managedModels.isEmpty)
+        const Text(
+          'No downloaded GGUF models found. Complete a verified model download above or select a local GGUF file through the existing provider flow.',
+          style: TextStyle(color: MyAgentTokens.textSecondary),
+        )
+      else
+        DropdownButtonFormField<String>(
+          key: const ValueKey<String>('native-inference-local-model-selector'),
+          value: _selectedModelPath,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Downloaded GGUF model'),
+          items: _managedModels.map((model) {
+            final path = model['path'] as String;
+            final name = model['model_id'] as String;
+            return DropdownMenuItem<String>(
+              value: path,
+              child: Text('$name · ${_humanBytes(model['size_bytes'])}', overflow: TextOverflow.ellipsis),
+            );
+          }).toList(growable: false),
+          onChanged: _generating ? null : (value) => setState(() {
+            _selectedModelPath = value;
+            _generationResponse = null;
+            _generationError = null;
+          }),
+        ),
+      const SizedBox(height: 10),
+      TextField(
+        key: const ValueKey<String>('native-inference-local-prompt'),
+        controller: _promptController,
+        minLines: 3,
+        maxLines: 8,
+        enabled: !_generating,
+        decoration: const InputDecoration(
+          labelText: 'Prompt',
+          hintText: 'Ask the selected local model something…',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton.icon(
+          key: const ValueKey<String>('native-inference-run-local-prompt'),
+          onPressed: !_generating && runtimeReady && _selectedModelPath != null &&
+                  _promptController.text.trim().isNotEmpty
+              ? _runLocalPrompt
+              : null,
+          icon: _generating
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.chat_bubble_outline),
+          label: Text(_generating ? 'Generating…' : 'Send prompt'),
+        ),
+      ),
+      if (!runtimeReady)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text(
+            'A compatible local inference runtime is not currently available. Runtime acquisition remains disabled until trust and installer safety gates pass.',
+            style: TextStyle(color: MyAgentTokens.warning),
+          ),
+        ),
+      if (_generationError != null) ...[
+        const SizedBox(height: 8),
+        Text(_generationError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+      if (_generationResponse != null) ...[
+        const Divider(height: 24),
+        const Text('Model response', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        SelectableText(_generationResponse!),
+      ],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _loadingModels || _generating ? null : _refreshManagedModels,
+          icon: const Icon(Icons.refresh),
+          label: const Text('Refresh downloaded models'),
+        ),
+      ),
     ]);
   }
 
@@ -566,6 +722,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ]),
                     _managedStorageSection(),
                     _huggingFaceDownloadSection(),
+                    _localPromptSection(),
                     _section('Setup status', [
                       const Text(
                         'Startup remains read-only: MyAgent does not fetch a catalog, download a runtime, or install anything automatically.',
