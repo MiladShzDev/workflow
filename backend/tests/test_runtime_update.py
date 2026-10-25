@@ -65,6 +65,43 @@ class RuntimeUpdateCoordinatorTests(unittest.TestCase):
         args.update(overrides)
         return self.coordinator.update(**args)
 
+    def test_catalog_and_consent_share_canonical_candidate_fingerprint(self):
+        from agent.inference.runtime_candidate_identity import (
+            runtime_candidate_fingerprint,
+            runtime_candidate_identity,
+        )
+        from agent.inference.runtime_consent import RuntimeCandidateConsentRequest
+
+        package = self.trusted_manifest.packages.packages[0]
+        request = RuntimeCandidateConsentRequest.from_trusted_manifest(
+            self.trusted_manifest, package
+        )
+        identity = runtime_candidate_identity(
+            self.trusted_manifest.verified.manifest_sequence,
+            self.trusted_manifest.verified.payload_sha256,
+            package,
+        )
+        self.assertEqual(runtime_candidate_fingerprint(identity), request.candidate_fingerprint)
+        self.assertEqual(identity["runtime_id"], package.runtime_id)
+        self.assertEqual(identity["review_metadata_complete"], package.has_review_metadata)
+
+    def test_canonical_candidate_identity_rejects_malformed_manifest_identity(self):
+        from agent.inference.runtime_candidate_identity import (
+            RuntimeCandidateIdentityError,
+            runtime_candidate_identity,
+        )
+
+        package = self.trusted_manifest.packages.packages[0]
+        for sequence, digest in (
+            (True, "0" * 64),
+            (0, "0" * 64),
+            (1, "A" * 64),
+            (1, "not-a-digest"),
+        ):
+            with self.subTest(sequence=sequence, digest=digest):
+                with self.assertRaises(RuntimeCandidateIdentityError):
+                    runtime_candidate_identity(sequence, digest, package)
+
     def test_declined_consent_does_not_download_or_install(self):
         result = self._update(consent=lambda request: RuntimeCandidateConsent.decline(request),
                               download=lambda *_: self.fail("must not download"))
