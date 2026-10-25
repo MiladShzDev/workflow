@@ -1,3 +1,7 @@
+## Managed inference storage safety tests — 2026-10-25
+
+Added focused unit tests for managed-storage read-only status, explicit provisioning, POSIX private permissions, symlink-root rejection, and relative-root rejection. Validation is pending; the tests have not been run by the assistant. Runtime acquisition remains disabled without approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## Backend full-suite regression repair — 2026-10-25
 
 Four test-harness/fixture issues were corrected: `unittest.main()` now runs only when `test_native_inference_api.py` is executed directly, the accelerator-unknown test mocks the optional hardware probe for cross-platform determinism, the GPU probe test expects the bounded 1.5-second timeout, and the digest mismatch fixture uses wrong bytes with the correct expected length. Source/test commits: `329df2f76bb1bebe4323f20dae787b9295de9eae`, `43b1ab2427ee910f677d5af92366cae6ca3f2867`, `2b6edb0a870d643e4c58ed6f60cd9ce50ef19374`, `278e1dba315f2c15c6e4cb1b8061ed8bbc01fee9`. Local validation is pending; do not claim the full suite passes until the developer reruns it. Runtime acquisition stays disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
