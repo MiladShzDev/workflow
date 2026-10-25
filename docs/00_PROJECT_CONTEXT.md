@@ -1,3 +1,7 @@
+## Backend full-suite regression repair — 2026-10-25
+
+Four test-harness/fixture issues were corrected: `unittest.main()` now runs only when `test_native_inference_api.py` is executed directly, the accelerator-unknown test mocks the optional hardware probe for cross-platform determinism, the GPU probe test expects the bounded 1.5-second timeout, and the digest mismatch fixture uses wrong bytes with the correct expected length. Source/test commits: `329df2f76bb1bebe4323f20dae787b9295de9eae`, `43b1ab2427ee910f677d5af92366cae6ca3f2867`, `2b6edb0a870d643e4c58ed6f60cd9ce50ef19374`, `278e1dba315f2c15c6e4cb1b8061ed8bbc01fee9`. Local validation is pending; do not claim the full suite passes until the developer reruns it. Runtime acquisition stays disabled and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Focused runtime manifest/catalog tests pass (USER-REPORTED PASS)
 
 The developer reran the four focused backend test modules and reported 52/52 tests passing. This does not prove real runtime acquisition, installation, activation, model generation, or Phase 25.7 end-to-end acceptance. Runtime acquisition remains disabled until approved trust configuration is provided; Phase 25.7 remains OPEN / NOT ACCEPTED.
