@@ -444,6 +444,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         minLines: 3,
         maxLines: 8,
         enabled: !_generating,
+        onChanged: (_) => setState(() {}),
         decoration: const InputDecoration(
           labelText: 'Prompt',
           hintText: 'Ask the selected local model something…',
