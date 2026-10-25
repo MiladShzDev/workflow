@@ -601,4 +601,53 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+
+
+  test('retains runtime operation ID across navigation and clears it after terminal status', () async {
+    const operationId = '123e4567-e89b-42d3-a456-426614174000';
+    NativeInferenceService.clearRuntimeInstallOperation();
+    final client = MockClient((request) async {
+      if (request.method == 'POST' &&
+          request.url.path == '/api/v1/native-inference/runtime/install/operations') {
+        return http.Response(jsonEncode({
+          'operation_id': operationId,
+          'runtime_id': 'llama.cpp',
+          'version': '1.0.0',
+          'candidate_fingerprint': 'a' * 64,
+          'status': 'queued',
+        }), 202, headers: {'content-type': 'application/json'});
+      }
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/native-inference/runtime/install/operations/$operationId') {
+        return http.Response(jsonEncode({
+          'operation_id': operationId,
+          'runtime_id': 'llama.cpp',
+          'version': '1.0.0',
+          'status': 'completed',
+          'stage': 'complete',
+          'completed': 12,
+          'total': 12,
+          'result': {'runtime_selected_for_inference': true},
+        }), 200, headers: {'content-type': 'application/json'});
+      }
+      fail('Unexpected runtime operation request: ${request.method} ${request.url}');
+    });
+
+    await NativeInferenceService.startRuntimeInstallOperation(
+      runtimeId: 'llama.cpp',
+      version: '1.0.0',
+      candidateFingerprint: 'a' * 64,
+      consentGranted: true,
+      client: client,
+    );
+    expect(NativeInferenceService.activeRuntimeInstallOperationId, operationId);
+
+    final recovered = await NativeInferenceService.getRuntimeInstallOperation(
+      operationId: operationId,
+      client: client,
+    );
+    expect(recovered['status'], 'completed');
+    expect(NativeInferenceService.activeRuntimeInstallOperationId, isNull);
+  });
+
 }
