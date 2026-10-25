@@ -1,3 +1,9 @@
+## Expired manifest signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
+
+The expiry test had `issued_at == now` and `expires_at < now`, which violates the validity-window invariant. The fixture now places issuance two seconds and expiry one second before the fixed test clock, exercising the actual expired-manifest path. Test-only change; production verification logic is unchanged. Commit: `06ad93c98dd1f23548b74f3a07e6aefb3dff186c`. Developer-reported focused result before this second fixture correction was 12/13, while the companion suite passed 48/48. Post-fix validation remains required.
+
+---
+
 ## Runtime signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
 
 The signing CLI tests used a 16-character source revision that violates the manifest contract's immutable revision shape. The fixture now uses a 40-character lowercase hexadecimal value (commit `4d65c9212764ce83eb31285bc666daa931e0e764`). Developer-reported companion signature/contract/fetcher tests passed 48/48; the first combined tool suite had 11 passes and 2 failures before the fixture correction. Post-fix focused rerun remains required. This is test data only and does not establish source provenance or enable runtime acquisition.
