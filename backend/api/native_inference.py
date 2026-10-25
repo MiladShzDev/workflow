@@ -12,6 +12,18 @@ from api.native_inference_dependencies import get_native_runtime_registry
 router = APIRouter(prefix="/api/v1/native-inference", tags=["native-inference"])
 
 
+def _validate_runtime_content_length(value: str | None, expected_bytes: int) -> None:
+    """Reject malformed or contradictory HTTP length metadata before writing bytes."""
+    if value is None:
+        return
+    # Content-Length is an unsigned decimal integer; int() alone accepts signs
+    # and whitespace that are not valid header syntax for this contract.
+    if not value or not value.isascii() or not value.isdecimal():
+        raise RuntimeError("runtime_artifact_content_length_invalid")
+    if int(value) != expected_bytes:
+        raise RuntimeError("runtime_artifact_size_mismatch")
+
+
 @router.get("/status")
 async def native_inference_status(
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
@@ -795,9 +807,7 @@ async def install_trusted_runtime(request: dict, app_request: Request):
                 raise RuntimeError("runtime_artifact_http_rejected")
             if response.geturl() != item.artifact_url:
                 raise RuntimeError("runtime_artifact_redirect_rejected")
-            declared = response.headers.get("Content-Length")
-            if declared is not None and int(declared) != max_bytes:
-                raise RuntimeError("runtime_artifact_size_mismatch")
+            _validate_runtime_content_length(response.headers.get("Content-Length"), max_bytes)
             total = 0
             with destination.open("xb") as output:
                 while True:
