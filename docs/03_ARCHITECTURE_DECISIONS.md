@@ -1,3 +1,11 @@
+## ADR-062 implementation note — Dependency closure planning remains non-installing (2026-10-25)
+
+The v2 contract now has a pure dependency-closure resolver in `backend/agent/inference/runtime_manifest_v2_dependencies.py`. It resolves required dependencies by exact runtime ID, version, and target and returns a deterministic dependency-first plan. Missing/incompatible edges, ambiguous roots, duplicate identities, and cycles are rejected. Optional dependencies are omitted from the required closure.
+
+This helper is not an authorization boundary and must only receive a contract returned by `TrustedRuntimeManifestV2Loader`. It performs no I/O and does not make a candidate installable. Installer integration must still bind the trusted manifest, candidate-bound consent, refreshed trust/replay verification, all dependency artifacts, safe extraction, health checks, atomic activation, and rollback as one lifecycle. Local validation is pending. ADR-062 remains open for installer integration; Runtime acquisition remains disabled.
+
+---
+
 ## ADR-062 — Declarative Runtime Manifest Contract v2
 
 **Date:** 2026-10-24  
