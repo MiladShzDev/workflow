@@ -677,4 +677,60 @@ void main() {
     expect(NativeInferenceService.activeRuntimeInstallOperationId, isNull);
   });
 
+  test('discovers installed local Ollama models', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/ollama/models');
+      return http.Response(jsonEncode({
+        'source_kind': 'ollama',
+        'models': [{'model_id': 'qwen2.5:0.5b'}],
+        'download_started': false,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final models = await NativeInferenceService.listLocalOllamaModels(client: client);
+    expect(models.single['model_id'], 'qwen2.5:0.5b');
+  });
+
+  test('pulls an Ollama model only with explicit consent', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/ollama/pull');
+      expect(jsonDecode(request.body), {
+        'model': 'qwen2.5:0.5b',
+        'consent_granted': true,
+      });
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_id': 'qwen2.5:0.5b',
+        'source_kind': 'ollama',
+        'download_started': true,
+        'model_available': true,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.pullOllamaModel(
+      model: 'qwen2.5:0.5b',
+      consentGranted: true,
+      client: client,
+    );
+    expect(result['model_available'], isTrue);
+  });
+
+  test('rejects Ollama model pull without consent before sending a request', () async {
+    final client = MockClient((_) async {
+      fail('No request should be sent without consent');
+    });
+    await expectLater(
+      NativeInferenceService.pullOllamaModel(
+        model: 'qwen2.5:0.5b',
+        consentGranted: false,
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
 }
