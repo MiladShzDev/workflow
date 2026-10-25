@@ -498,6 +498,30 @@ class RuntimeInstallOperationManager:
             operation = self._operations.get(operation_id)
             return operation.public_snapshot() if operation else None
 
+    def latest(self) -> dict[str, Any] | None:
+        """Return the most recently created durable operation for UI recovery."""
+        with self._lock:
+            self._ensure_persistence()
+            if self._state_path is not None:
+                try:
+                    with self._database() as connection:
+                        row = connection.execute("SELECT * FROM runtime_install_operations ORDER BY created_at DESC, rowid DESC LIMIT 1").fetchone()
+                    if row is None:
+                        return None
+                    operation = self._from_row(row)
+                    current = self._operations.get(operation.operation_id)
+                    if current is not None:
+                        operation.task = current.task
+                        operation.cancel_event = current.cancel_event
+                    self._operations[operation.operation_id] = operation
+                    self._prune_memory()
+                    return operation.public_snapshot()
+                except (OSError, sqlite3.Error) as exc:
+                    raise RuntimeError("runtime_operation_state_unavailable") from exc
+            if not self._operations:
+                return None
+            return max(self._operations.values(), key=lambda item: item.created_at).public_snapshot()
+
     def request_cancel(self, operation_id: str) -> dict[str, Any] | None:
         with self._lock:
             operation_snapshot = self.get(operation_id)
