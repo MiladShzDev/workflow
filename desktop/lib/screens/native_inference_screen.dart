@@ -556,12 +556,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           child: Text(
             'MyAgent will download and install the verified runtime dependency closure.\n\n'
             'Runtime: $runtimeId\nVersion: $version\n'
-            'Download size: \${_humanBytes(candidate['size_bytes'])}\n'
-            'SHA-256: \${candidate['sha256']}\n'
-            'License: \${candidate['license_id']}\n'
-            'Source: \${candidate['source_url']}\n'
-            'Source revision: \${candidate['source_revision']}\n'
-            'Provenance: \${candidate['provenance_url']}\n\n'
+            'Download size: ${_humanBytes(candidate['size_bytes'])}\n'
+            'SHA-256: ${candidate['sha256']}\n'
+            'License: ${candidate['license_id']}\n'
+            'Source: ${candidate['source_url']}\n'
+            'Source revision: ${candidate['source_revision']}\n'
+            'Provenance: ${candidate['provenance_url']}\n\n'
             'The app will re-verify the signed manifest after consent, verify each package digest, '
             'stage and health-check the dependency closure, and activate it atomically. '
             'The current development installer has a 512 MiB total download limit.',
@@ -680,7 +680,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               reviewMetadataComplete
                   ? (candidate['installable'] == true
                       ? 'Signed license and provenance metadata is present for the full dependency closure. Installation requires your explicit consent.'
-                      : 'Review metadata is present, but the backend reports this candidate is not currently installable: \${(candidate['installability_reason_codes'] as List? ?? const []).join(', ')}')
+                      : 'Review metadata is present, but the backend reports this candidate is not currently installable: ${(candidate['installability_reason_codes'] as List? ?? const []).join(', ')}')
                   : 'Cannot install this candidate: signed license, upstream source, immutable source revision, and build provenance metadata are required for every package in the dependency closure.',
               style: TextStyle(
                 color: candidate['installable'] == true
