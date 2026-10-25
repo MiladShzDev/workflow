@@ -484,12 +484,15 @@ async def check_runtime_catalog():
                     installability_reasons.append("runtime_review_metadata_incomplete")
                 if package.entrypoint.kind != "native_executable":
                     installability_reasons.append("runtime_entrypoint_kind_not_supported_for_inference")
+                if package.runtime_id != "llama.cpp-cli":
+                    installability_reasons.append("runtime_adapter_not_supported")
                 if not resource_preflight_passed:
                     installability_reasons.append("runtime_resource_or_development_download_limit_failed")
                 installable = (
                     install_consent_fingerprint is not None
                     and closure_review_metadata_complete
                     and package.entrypoint.kind == "native_executable"
+                    and package.runtime_id == "llama.cpp-cli"
                     and resource_preflight_passed
                 )
                 candidates_v2.append({
@@ -661,6 +664,8 @@ async def install_trusted_runtime(request: dict, app_request: Request):
         if len(candidates) != 1:
             raise ValueError("runtime_candidate_not_unique_or_compatible")
         package = candidates[0]
+        if package.runtime_id != "llama.cpp-cli":
+            raise ValueError("runtime_adapter_not_supported")
         if package.entrypoint.kind != "native_executable":
             raise ValueError("runtime_entrypoint_kind_not_supported_for_inference")
         closure = resolve_required_dependency_closure(
