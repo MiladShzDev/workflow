@@ -349,3 +349,15 @@ git status --short
 For full discovery, first investigate the reported CLI inconsistency and verify the active Python executable and unittest module (for example, inspect `python -m unittest -h` and `python -c "import unittest,sys; print(sys.executable); print(unittest.__file__)"`). Do not treat a run with the argument error as a full-suite pass. Inspect modified `backend/data/projects/*.json` and `backend/data/requests/*.json` individually; do not blindly revert or commit generated/user data.
 
 Runtime acquisition remains disabled while approved release trust inputs are absent. Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**; these unit-test repairs do not establish end-to-end runtime download, install, activation, health check, or model generation.
+
+
+## 2026-10-25 — Full backend suite after test-harness repairs (USER-REPORTED PASS)
+
+**Commands:** From `backend/`, the developer reports running:
+- `python -m unittest discover -s tests -v` — **2,000 tests passed in 8.886s; 6 skipped; overall `OK`**.
+- `python -m compileall -q api agent/inference tests` — completed without output or reported errors.
+- `git diff --check` — completed without output or reported errors.
+
+**Evidence status:** This is developer-provided local terminal output, not independently executed by the assistant. The clean full-suite summary supersedes the earlier uncertainty about the discovery command for this run. Skipped tests remain skipped; their reasons are not included in the supplied summary.
+
+**Scope limits:** This establishes the reported backend unit-test suite and compile/diff checks only. It does not prove production release trust configuration, actual runtime artifact download and installation, activation/rollback on a clean machine, Desktop UI progress/cancellation wiring, or real GGUF generation through the Provider Router. The packaged runtime acquisition trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED** pending approved trust inputs and genuine end-to-end evidence.
