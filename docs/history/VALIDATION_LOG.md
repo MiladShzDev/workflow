@@ -1,3 +1,14 @@
+## 2026-10-25 — App-managed runtime completion tracking (VALIDATION PENDING)
+
+**Command:** Not run in this environment.  
+**Result:** No validation claim is made for the registry mismatch guard change.  
+**Tests:** Pending local focused backend tests and regression validation.  
+**Status:** PENDING — do not accept Phase 25.7 from this change alone.
+
+The completion checklist is in `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`. Release trust configuration remains empty and clean-machine runtime+model E2E remains unproven.
+
+---
+
 ## 2026-10-25 — Runtime manifest v2 streaming acquisition (VALIDATION PENDING)
 
 **Status:** Source and regression tests updated; validation has not been executed in this environment.
