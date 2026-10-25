@@ -16,6 +16,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? error;
   bool loading = true;
   bool checkingCatalog = false;
+  bool _settingUpRuntimeSecurity = false;
+  String? _runtimeSecurityMessage;
+  String? _runtimeSecurityError;
   String? _installingRuntimeId;
   String? _runtimeInstallMessage;
   String? _runtimeInstallError;
@@ -498,6 +501,53 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ]);
   }
 
+  Future<void> _setupRuntimeSecurityState() async {
+    if (_settingUpRuntimeSecurity) return;
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Prepare runtime security state?'),
+        content: const Text(
+          'This creates the private anti-replay checkpoint for the configured trusted runtime manifest. '
+          'It does not download or install any runtime. Existing state is never reset or overwritten.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Prepare security state'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true || !mounted) return;
+    setState(() {
+      _settingUpRuntimeSecurity = true;
+      _runtimeSecurityError = null;
+      _runtimeSecurityMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.setupRuntimeSecurityState(
+        consentGranted: true,
+      );
+      if (!mounted) return;
+      setState(() {
+        _runtimeSecurityMessage = result['created'] == true
+            ? 'Private runtime security state was initialized for trust domain \${result['trust_domain']}.'
+            : 'Existing runtime security state is valid for trust domain \${result['trust_domain']}.';
+      });
+      await _checkCatalog();
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeSecurityError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _settingUpRuntimeSecurity = false);
+    }
+  }
+
   Future<void> _checkCatalog() async {
     setState(() {
       checkingCatalog = true;
@@ -874,6 +924,26 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 14),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey<String>('native-inference-setup-runtime-security-button'),
+                          onPressed: _settingUpRuntimeSecurity ? null : _setupRuntimeSecurityState,
+                          icon: _settingUpRuntimeSecurity
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.security_outlined),
+                          label: Text(_settingUpRuntimeSecurity ? 'Preparing security state…' : 'Prepare runtime security state'),
+                        ),
+                      ),
+                      if (_runtimeSecurityMessage != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_runtimeSecurityMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+                      ],
+                      if (_runtimeSecurityError != null) ...[
+                        const SizedBox(height: 8),
+                        Text(_runtimeSecurityError!, style: const TextStyle(color: MyAgentTokens.warning)),
+                      ],
+                      const SizedBox(height: 12),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FilledButton.icon(
