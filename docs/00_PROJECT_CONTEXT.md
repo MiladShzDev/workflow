@@ -2306,3 +2306,8 @@ Added `backend/scripts/prepare_runtime_manifest_v2.py` to combine locally measur
 ## 2026-10-25 — llama.cpp release-tooling validation update
 
 Developer-reported local focused suite passed: 13 tests in 0.337s, `OK`, covering the source audit, archive inspector, unsigned manifest draft, and Ed25519 signer. This is unit-test evidence only; reproducible binary builds and source linkage/provenance are not yet established. Runtime acquisition remains fail-closed, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-25 — llama.cpp native build packager added (VALIDATION PENDING)
+
+Added a release-side script to build `llama-cli` from an exact clean upstream checkout and package the staged install tree into a TAR.GZ with normalized archive metadata, plus focused regression tests. Local test/build validation is pending. Toolchain versions are not yet pinned, so binary reproducibility is not claimed; source linkage, provenance, and runtime trust remain unverified. This initial builder is native-only for macOS/Windows. Runtime acquisition stays fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
