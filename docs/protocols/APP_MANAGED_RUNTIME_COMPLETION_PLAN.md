@@ -1,3 +1,11 @@
+## Progress update — 2026-10-25 (PINNED SOURCE/ARTIFACT AUDIT TOOL ADDED; VALIDATION PENDING)
+
+- [x] Added `backend/scripts/audit_llama_cpp_build.py`: requires a clean local checkout at an exact Git object ID, checks the origin against the official `ggml-org/llama.cpp` repository, and records measured archive metadata through the existing safe inspector.
+- [x] Added `backend/tests/test_audit_llama_cpp_build.py` for pinned revision, dirty checkout, origin rejection, and non-trust reporting.
+- [ ] Run the focused audit, inspector, draft-generator, signing, manifest contract/signature/fetcher tests locally and run compileall/diff checks.
+- [ ] Establish source-to-artifact linkage with reproducible build/rebuild comparison and reviewed build configuration/toolchain evidence; the audit report deliberately does not claim this.
+- [ ] Obtain real reviewed artifacts and release-owned endpoint/public trust inputs. The packaged acquisition config remains empty/fail-closed; no OS/architecture/backend package is declared supported based on this audit alone.
+
 ## Release manifest signing tool — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
 
 - [x] Added `backend/scripts/sign_runtime_manifest_v2.py`: validates the exact raw v2 payload against the existing package contract, enforces caller-provided artifact host allowlists, signs exact payload bytes with an operator-supplied Ed25519 PEM key, and self-verifies the signature/freshness before emitting the existing transport envelope format.
