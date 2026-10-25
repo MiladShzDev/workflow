@@ -1,3 +1,15 @@
+## 2026-10-25 — Runtime manifest/security and system-profiler regression batch (USER-REPORTED PASS)
+
+**Environment:** Developer-reported local macOS run from `backend/`; the assistant did not independently execute these commands.
+
+**Observed result:** `python -m unittest tests.test_runtime_manifest_fetcher tests.test_runtime_manifest_trust tests.test_runtime_manifest_signatures tests.test_runtime_catalog_check_api tests.test_runtime_manifest_v2_update tests.test_native_inference_foundation tests.test_system_profiler -v` — **82 tests passed in 0.395s** (`OK`). Coverage includes manifest fetching/schema limits, signature and replay protection, fail-closed catalog behavior, updater consent/cancellation/stream-size checks, managed runtime/model path safety, resource planning, and system-profiler behavior.
+
+The developer also ran `python -m compileall -q api agent/inference tests` and `git diff --check`; the supplied terminal output shows no reported errors from either command.
+
+**Scope limits:** This is user-reported local evidence, not independent execution. It does not establish Windows/Linux behavior, production release trust inputs, verified runtime artifacts, Desktop progress/cancellation integration, or clean-machine runtime + model end-to-end inference. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-25 — Live-socket redirect test (USER-REPORTED PASS)
 
 Commit `20391d177d47fe982ec538ccbe7034962ef24926` adds `test_real_socket_redirect_is_not_followed` inside `RuntimeArtifactTransportTests`. Developer-provided macOS output reports `python -m unittest tests.test_native_inference_api -v` passed **31 tests** (`OK`), including the loopback HTTP redirect test. After commit `71b50caf3b5943ea7c4f8dca58a0f1f39b042c2e` explicitly closed the captured HTTP 302 exception, the developer reran the test and reports all 31 tests passed in 0.804s (`OK`) with no `ResourceWarning`. `python -m compileall -q api agent/inference tests` and `git diff --check` produced no reported errors. This is HTTP socket coverage, not HTTPS/TLS validation. Runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
