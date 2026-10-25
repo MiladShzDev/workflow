@@ -28,6 +28,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   int _runtimeInstallCompleted = 0;
   int _runtimeInstallTotal = 0;
   bool _runtimeInstallCancelRequested = false;
+  bool _runtimeInstallPolling = false;
   String? catalogMessage;
   String? catalogError;
   int? manifestSequence;
@@ -69,6 +70,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _resumeRuntimeInstallOperation();
   }
 
   Future<void> _refresh() async {
@@ -880,46 +882,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() => _runtimeInstallOperationId = operationId);
 
-      Map<String, dynamic> current = operation;
-      while (mounted &&
-          !const {'completed', 'failed', 'cancelled'}.contains(current['status'])) {
-        setState(() {
-          _runtimeInstallStage = current['stage'] as String?;
-          _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
-          _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
-        });
-        await Future<void>.delayed(const Duration(seconds: 1));
-        if (!mounted) return;
-        current = await NativeInferenceService.getRuntimeInstallOperation(
-          operationId: operationId,
-        );
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _runtimeInstallStage = current['stage'] as String?;
-        _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
-        _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
-        if (current['status'] == 'completed') {
-          final result = current['result'] is Map
-              ? Map<String, dynamic>.from(current['result'] as Map)
-              : <String, dynamic>{};
-          _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
-              ? 'Runtime installed, activated, and selected for inference.'
-              : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
-        } else if (current['status'] == 'cancelled') {
-          _runtimeInstallMessage = 'Runtime installation was cancelled.';
-        } else {
-          final code = current['error_code'] is String
-              ? current['error_code'] as String
-              : 'RUNTIME_INSTALL_FAILED';
-          _runtimeInstallError = 'Runtime installation failed: $code';
-        }
-      });
-      if (current['status'] == 'completed') {
-        await _refresh();
-        await _refreshManagedStorage();
-      }
+      await _watchRuntimeInstallOperation(operationId, initial: operation);
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeInstallError = exception.toString());
@@ -929,8 +892,86 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _installingRuntimeId = null;
           _runtimeInstallOperationId = null;
           _runtimeInstallCancelRequested = false;
+          _runtimeInstallPolling = false;
         });
       }
+    }
+  }
+
+  Future<void> _resumeRuntimeInstallOperation() async {
+    final operationId = NativeInferenceService.activeRuntimeInstallOperationId;
+    if (operationId == null || _runtimeInstallPolling || !mounted) return;
+    setState(() {
+      _runtimeInstallPolling = true;
+      _runtimeInstallOperationId = operationId;
+      _runtimeInstallError = null;
+      _runtimeInstallMessage = 'Reconnecting to the existing runtime installation…';
+    });
+    try {
+      final operation = await NativeInferenceService.getRuntimeInstallOperation(
+        operationId: operationId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _installingRuntimeId = operation['runtime_id'] as String? ?? 'runtime';
+        _runtimeInstallStage = operation['stage'] as String?;
+        _runtimeInstallCompleted = operation['completed'] is int ? operation['completed'] as int : 0;
+        _runtimeInstallTotal = operation['total'] is int ? operation['total'] as int : 0;
+      });
+      await _watchRuntimeInstallOperation(operationId, initial: operation);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeInstallError = 'Could not restore runtime operation status: $exception');
+    } finally {
+      if (mounted) setState(() => _runtimeInstallPolling = false);
+    }
+  }
+
+  Future<void> _watchRuntimeInstallOperation(
+    String operationId, {
+    required Map<String, dynamic> initial,
+  }) async {
+    var current = initial;
+    while (mounted &&
+        !const {'completed', 'failed', 'cancelled'}.contains(current['status'])) {
+      setState(() {
+        _runtimeInstallStage = current['stage'] as String?;
+        _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
+        _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
+      });
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (!mounted) return;
+      current = await NativeInferenceService.getRuntimeInstallOperation(
+        operationId: operationId,
+      );
+    }
+    if (!mounted) return;
+    setState(() {
+      _runtimeInstallStage = current['stage'] as String?;
+      _runtimeInstallCompleted = current['completed'] is int ? current['completed'] as int : 0;
+      _runtimeInstallTotal = current['total'] is int ? current['total'] as int : 0;
+      if (current['status'] == 'completed') {
+        final result = current['result'] is Map
+            ? Map<String, dynamic>.from(current['result'] as Map)
+            : <String, dynamic>{};
+        _runtimeInstallMessage = result['runtime_selected_for_inference'] == true
+            ? 'Runtime installed, activated, and selected for inference.'
+            : 'Runtime installed and activated. An explicitly configured executable still takes precedence for inference.';
+      } else if (current['status'] == 'cancelled') {
+        _runtimeInstallMessage = 'Runtime installation was cancelled.';
+      } else {
+        final code = current['error_code'] is String
+            ? current['error_code'] as String
+            : 'RUNTIME_INSTALL_FAILED';
+        _runtimeInstallError = 'Runtime installation failed: $code';
+      }
+      _installingRuntimeId = null;
+      _runtimeInstallOperationId = null;
+      _runtimeInstallCancelRequested = false;
+    });
+    if (current['status'] == 'completed') {
+      await _refresh();
+      await _refreshManagedStorage();
     }
   }
 
