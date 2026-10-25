@@ -2278,3 +2278,8 @@ Added `backend/scripts/inspect_runtime_artifact.py` to inspect a locally downloa
 ## 2026-10-25 — Unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
 
 Added `backend/scripts/prepare_runtime_manifest_v2.py` to combine locally measured archive metadata with explicit operator-provided release, platform, source, license, provenance and allowlist inputs; it validates the assembled payload against the existing v2 contract and emits an unsigned draft. Focused tests were added but not run. This tool does not assert provenance, sign manifests, or enable runtime acquisition. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
+
+
+## 2026-10-25 — Unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
+
+Added `backend/scripts/prepare_runtime_manifest_v2.py` to combine locally measured archive metadata with explicit operator-provided release, platform, source, license, provenance and allowlist inputs; it validates the assembled payload against the existing v2 contract and emits an unsigned draft. Focused tests were added but not run. This tool does not assert provenance, sign manifests, or enable runtime acquisition. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`.
