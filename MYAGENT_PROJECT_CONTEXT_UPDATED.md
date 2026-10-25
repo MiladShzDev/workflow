@@ -1,8 +1,6 @@
-## 2026-10-25 — Desktop validation pass and runtime operation persistence (USER-REPORTED PASS / BACKEND VALIDATION PENDING)
+## 2026-10-25 — Runtime operation persistence: macOS path fix committed (REVALIDATION PENDING)
 
-Developer-provided macOS output reports that the post-cleanup Flutter service test passed all 27 tests and targeted analysis of the three named Dart files returned No issues found. These are user-reported results, not independently executed here.
-
-The backend runtime-install operation manager now persists sanitized operation status, progress, terminal result/error, timestamps, and cancellation intent in SQLite under the configured private app-state root. At startup, records that remained active are marked failed instead of resuming from incomplete installer state. Missing or unsafe storage fails closed. Focused backend tests are committed but have not been executed locally. Runtime acquisition remains fail-closed; multi-worker cancellation, full crash recovery, clean-machine E2E, and Phase 25.7 acceptance remain open. See ADR-063 and docs/history/VALIDATION_LOG.md.
+Developer-provided output reports the Native Inference API suite passed 35 tests. The operation-manager suite had 6 passes and 2 errors: valid macOS temporary directories were rejected because a symlinked ancestor made the resolved parent differ from its lexical path. Commit 4b0124c0b12f01328ff6aa8332d9f7051ead9d17 removes that false rejection while preserving checks on the configured state directory itself. The operation-manager tests and full backend validation commands must be rerun; no post-fix PASS is claimed. Desktop validation previously reported by the developer remains 27 passing service tests and a clean targeted analyzer run. Runtime acquisition remains fail-closed; multi-worker cancellation, full crash recovery, clean-machine E2E, and Phase 25.7 acceptance remain open. See docs/history/VALIDATION_LOG.md.
 ---
 
 ## 2026-10-25 — Desktop operation consumer validated locally (USER-REPORTED PASS)
