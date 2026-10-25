@@ -1,3 +1,14 @@
+## Debug backend trust-config parity — 2026-10-25 (IMPLEMENTED; VALIDATION PENDING)
+
+- [x] The macOS debug backend now reads the same bounded, app-bundled `runtime-acquisition-config.json` resource as the packaged backend.
+- [x] Trust settings are not inherited from the developer shell and are not accepted from user-editable configuration.
+- [ ] Run macOS Runner unit tests and Flutter/backend focused tests locally.
+- [ ] Supply reviewed release-owned endpoint, allowlisted host(s), public Ed25519 key/key ID, and signed llama.cpp package metadata before acquisition can be enabled.
+
+This fixes a development/package integration mismatch only. The checked-in config remains empty, so runtime catalog verification and installation remain fail-closed. It does not create or approve trust material and does not prove clean-machine installation or real inference.
+
+---
+
 ## Startup discovery and storage-aware model fit — 2026-10-25 (SOURCE CHANGES COMMITTED; VALIDATION PENDING)
 
 - [x] Use the existing host status profile to trigger device-compatible Hugging Face model recommendations automatically on startup/refresh.
