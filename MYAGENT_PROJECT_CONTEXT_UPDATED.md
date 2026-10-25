@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime Manifest v2 install lifecycle primitive (VALIDATION PENDING; DISABLED)
+
+Added an injectable v2 install coordinator with closure planning, candidate-bound consent, fresh manifest trust/replay verification, SHA-256/size checks for every artifact, bounded ZIP/TAR.GZ extraction, entrypoint health checks, staged package versions, and an atomic active-runtime pointer. Five lifecycle tests were added but not run. No production trust configuration, manifest endpoint, or downloader is invented; macOS acquisition config remains `{}` and runtime acquisition remains disabled until app/API integration and packaged rollback E2E pass. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 dependency-closure planning (VALIDATION PENDING)
 
 Added a side-effect-free dependency closure planner and six focused unit tests. It resolves required edges by exact runtime ID/version/target and returns dependency-first order; missing dependencies, version mismatch, ambiguous roots, duplicate identities, and cycles fail closed. This is not installer integration and does not enable acquisition. Local validation has not been run. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
