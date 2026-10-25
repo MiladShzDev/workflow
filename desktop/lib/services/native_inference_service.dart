@@ -720,7 +720,8 @@ class NativeInferenceService {
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Could not recover runtime operation: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+        final errorCode = code?.toString() ?? 'HTTP_${response.statusCode}';
+        throw Exception('Could not recover runtime operation: $errorCode');
       }
       final raw = decoded['operation'];
       if (raw == null) return null;
