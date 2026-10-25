@@ -112,6 +112,37 @@ class RuntimeArtifactTransportTests(unittest.TestCase):
         self.assertFalse(self.destination.exists())
 
 
+    def test_open_failure_removes_partial_artifact(self):
+        from urllib.error import URLError
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        self.destination.write_bytes(b"partial")
+
+        class Opener:
+            def open(self, _request, timeout):
+                assert timeout == 60
+                raise URLError("connection failed")
+
+        with self.assertRaisesRegex(RuntimeError, "runtime_artifact_download_failed"):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
+    def test_redirect_handler_refuses_redirect(self):
+        from urllib.request import Request
+        from api.native_inference import _NoRuntimeRedirects
+
+        request = Request(self.item.artifact_url)
+        handler = _NoRuntimeRedirects()
+        self.assertIsNone(
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "https://other.example/artifact.bin"
+            )
+        )
+
+
 class NativeInferenceStatusTests(unittest.TestCase):
     def test_status_reports_runtime_unavailable_without_enabling_acquisition(self):
         app = FastAPI()
