@@ -1,3 +1,12 @@
+## 2026-10-25 — Local model prompt path connected to main Provider Panel
+
+- Local providers are no longer gated on WebView runtime readiness.
+- The main Provider Panel now renders the shared prompt composer for configured local providers and routes GGUF/Ollama requests to the native inference API.
+- Added a widget regression test for the local GGUF prompt composer. Flutter test/analyzer validation is pending; no test pass is claimed.
+- Runtime acquisition remains disabled pending release-owned trust provisioning and a complete installer lifecycle. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Backend API/runtime validation evidence (USER-REPORTED)
 
 - Recorded developer-provided results: Native Inference API tests PASS (12), runtime install request schema tests PASS (7), runtime updater tests PASS (21), `compileall` and `git diff --check` without reported errors.
