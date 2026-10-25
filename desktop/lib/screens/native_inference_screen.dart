@@ -536,8 +536,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _runtimeSecurityMessage = result['created'] == true
-            ? 'Private runtime security state was initialized for trust domain \${result['trust_domain']}.'
-            : 'Existing runtime security state is valid for trust domain \${result['trust_domain']}.';
+            ? 'Private runtime security state was initialized for trust domain ${result['trust_domain']}.'
+            : 'Existing runtime security state is valid for trust domain ${result['trust_domain']}.';
       });
       await _checkCatalog();
     } catch (exception) {
