@@ -717,6 +717,100 @@ async def check_runtime_catalog():
 
 @router.post("/runtime/install")
 async def install_trusted_runtime(request: dict, app_request: Request):
+    """Backward-compatible synchronous install endpoint."""
+    import threading
+    return await _execute_trusted_runtime_install(
+        request, app_request, cancellation_event=threading.Event(),
+        progress_callback=None, watch_disconnect=True,
+    )
+
+
+@router.post("/runtime/install/operations", status_code=202)
+async def start_runtime_install_operation(request: dict, app_request: Request):
+    """Start an install that remains observable after the initiating request ends."""
+    import os
+    import re
+
+    from fastapi import HTTPException
+    from agent.inference.runtime_install_operations import runtime_install_operations
+
+    required = {"runtime_id", "version", "candidate_fingerprint", "consent_granted"}
+    if not isinstance(request, dict) or set(request) != required:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_INSTALL_REQUEST"})
+    if request.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_RUNTIME_CONSENT_REQUIRED"})
+    if (
+        not isinstance(request.get("runtime_id"), str) or not request["runtime_id"].strip()
+        or len(request["runtime_id"]) > 128
+        or not isinstance(request.get("version"), str) or not request["version"].strip()
+        or len(request["version"]) > 128
+        or not isinstance(request.get("candidate_fingerprint"), str)
+        or re.fullmatch(r"[0-9a-f]{64}", request["candidate_fingerprint"]) is None
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_INSTALL_IDENTITY"})
+    if not os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip():
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_NOT_CONFIGURED"})
+
+    async def runner(operation_id, cancellation_event, progress_callback):
+        return await _execute_trusted_runtime_install(
+            request, app_request, cancellation_event=cancellation_event,
+            progress_callback=progress_callback, watch_disconnect=False,
+        )
+
+    try:
+        return runtime_install_operations.start(
+            runtime_id=request["runtime_id"],
+            version=request["version"],
+            candidate_fingerprint=request["candidate_fingerprint"],
+            runner=runner,
+        )
+    except RuntimeError as exc:
+        if str(exc) == "runtime_install_already_in_progress":
+            raise HTTPException(status_code=409, detail={"code": "RUNTIME_INSTALL_ALREADY_IN_PROGRESS"}) from exc
+        raise
+
+
+@router.get("/runtime/install/operations/{operation_id}")
+async def get_runtime_install_operation(operation_id: str):
+    from uuid import UUID
+    from fastapi import HTTPException
+    from agent.inference.runtime_install_operations import runtime_install_operations
+
+    try:
+        normalized_id = str(UUID(operation_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"}) from exc
+    operation = runtime_install_operations.get(normalized_id)
+    if operation is None:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"})
+    return operation
+
+
+@router.post("/runtime/install/operations/{operation_id}/cancel")
+async def cancel_runtime_install_operation(operation_id: str):
+    from uuid import UUID
+    from fastapi import HTTPException
+    from agent.inference.runtime_install_operations import runtime_install_operations
+
+    try:
+        normalized_id = str(UUID(operation_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"}) from exc
+    operation = runtime_install_operations.request_cancel(normalized_id)
+    if operation is None:
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_INSTALL_OPERATION_NOT_FOUND"})
+    return operation
+
+
+async def _execute_trusted_runtime_install(
+    request: dict,
+    app_request: Request,
+    *,
+    cancellation_event=None,
+    progress_callback=None,
+    watch_disconnect=True,
+):
+
     """Explicitly install a trusted schema-v2 runtime after fingerprint-bound consent."""
     import json
     import os
@@ -866,7 +960,8 @@ async def install_trusted_runtime(request: dict, app_request: Request):
 
     import asyncio
     import threading
-    disconnect_cancelled = threading.Event()
+    disconnect_cancelled = cancellation_event or threading.Event()
+    watcher = None
 
     async def watch_client_disconnect() -> None:
         while not disconnect_cancelled.is_set():
@@ -875,7 +970,8 @@ async def install_trusted_runtime(request: dict, app_request: Request):
                 return
             await asyncio.sleep(0.2)
 
-    watcher = asyncio.create_task(watch_client_disconnect())
+    if watch_disconnect:
+        watcher = asyncio.create_task(watch_client_disconnect())
     try:
         activated = await run_in_threadpool(
             coordinator.update,
@@ -888,13 +984,16 @@ async def install_trusted_runtime(request: dict, app_request: Request):
             download_to_file=download_artifact_to_file,
             health_check=health_check,
             cancelled=disconnect_cancelled.is_set,
+            progress=progress_callback,
         )
     except RuntimeManifestV2UpdateError as exc:
         status_code = 499 if str(exc) == "runtime_install_cancelled" else 502
         raise HTTPException(status_code=status_code, detail={"code": str(exc).upper()[:96]}) from exc
     finally:
-        disconnect_cancelled.set()
-        watcher.cancel()
+        if watch_disconnect:
+            disconnect_cancelled.set()
+        if watcher is not None:
+            watcher.cancel()
     if activated is None:
         raise HTTPException(status_code=400, detail={"code": "RUNTIME_INSTALL_CONSENT_REJECTED"})
     # The registry is composed at startup and intentionally performs no
