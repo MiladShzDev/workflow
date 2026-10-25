@@ -1,3 +1,12 @@
+## 2026-10-25 — Runtime v2 activation pointer integration (NOT RUN)
+
+- Added `entrypoints` to the installer activation pointer and taught `RuntimeRegistry` to resolve the v2 JSON pointer safely, preserving legacy text-pointer compatibility.
+- Added regression tests in `tests.test_runtime_managed_pointer`, `tests.test_runtime_bootstrap`, and an activation-pointer assertion in `tests.test_runtime_manifest_v2_update`.
+- Intended local command from `backend/`: `python -m unittest tests.test_runtime_managed_pointer tests.test_runtime_bootstrap tests.test_runtime_manifest_v2_update -v`, then `python -m compileall -q api agent/inference tests` and `git diff --check`.
+- Result: NOT RUN by the assistant; this environment has repository API access but no local checkout/test runtime. No test pass is claimed. Runtime installer API/UI wiring and real runtime/model E2E remain open; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime Manifest v2 install lifecycle tests (NOT RUN)
 
 - Added `backend/agent/inference/runtime_manifest_v2_update.py` and `backend/tests/test_runtime_manifest_v2_update.py`.
