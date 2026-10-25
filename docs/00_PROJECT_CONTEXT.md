@@ -2228,3 +2228,8 @@ The Native Inference screen now lists app-managed GGUF models, selects a just-do
 ## 2026-10-25 — Local GGUF prompt service tests added (VALIDATION PENDING)
 
 Added Desktop service regressions for the in-screen local prompt runner's GGUF request/response contract and pre-network rejection of blank prompts. These tests have not been run locally. Runtime acquisition remains disabled, and no real-model inference or Phase 25.7 acceptance is claimed.
+
+
+## 2026-10-25 — Runtime operation persistence/cancellation validation (USER-REPORTED PASS)
+
+The developer reports 9/9 runtime install operation tests and 35/35 native inference API tests passed locally; the cross-manager persisted-cancellation regression is included. `compileall` and `git diff --check` were also issued with no errors shown/reported. This evidence is developer-reported, not independently executed by the assistant. It does not prove crash-resume, operation-state restoration after UI navigation/relaunch, trusted production acquisition, packaged install/activation/rollback, or real GGUF inference through the Provider Router. The acquisition config remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
