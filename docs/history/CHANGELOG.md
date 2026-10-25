@@ -1,3 +1,10 @@
+## 2026-10-25 — Fix schema-v2 runtime catalog candidate collection (VALIDATION PENDING)
+
+- Initialized the schema-v2 candidate result list before projecting target-compatible packages. The previous uninitialized list raised `NameError`, which the endpoint correctly translated into a fail-closed HTTP 503.
+- This fixes catalog response construction only; candidate installability remains gated by dependency closure, review metadata, supported entrypoint/adapter and resource preflight. No tests are claimed as passing.
+
+---
+
 ## 2026-10-25 — Align runtime catalog regression fixtures with typed contracts (VALIDATION PENDING)
 
 - Updated the legacy catalog fixture to use the production `RuntimePackage` dataclass, satisfying the canonical candidate identity contract rather than substituting a `SimpleNamespace`.
