@@ -50,6 +50,30 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+class _PersistedCancellationSignal:
+    """Thread-event interface that also observes cancellation requested by another worker."""
+
+    def __init__(self, local_event: threading.Event, persisted_check: Callable[[], bool]) -> None:
+        self._local_event = local_event
+        self._persisted_check = persisted_check
+
+    def set(self) -> None:
+        self._local_event.set()
+
+    def is_set(self) -> bool:
+        if self._local_event.is_set():
+            return True
+        try:
+            requested = self._persisted_check()
+        except Exception:
+            # If durable cancellation state cannot be checked, stop acquisition
+            # rather than silently continuing without a reliable cancellation gate.
+            requested = True
+        if requested:
+            self._local_event.set()
+        return requested
+
+
 @dataclass
 class RuntimeInstallOperation:
     operation_id: str
@@ -205,6 +229,21 @@ class RuntimeInstallOperationManager:
             cancellation_requested=bool(row["cancellation_requested"]),
         )
 
+    def _read_persisted_cancellation(self, operation_id: str) -> bool:
+        """Read the shared cancellation intent so another API worker can stop this runner."""
+        if self._state_path is None:
+            return False
+        try:
+            with self._database() as connection:
+                row = connection.execute(
+                    "SELECT cancellation_requested FROM runtime_install_operations WHERE operation_id=?",
+                    (operation_id,),
+                ).fetchone()
+            # A missing durable record must not permit an installer to continue.
+            return row is None or bool(row["cancellation_requested"])
+        except (OSError, sqlite3.Error, RuntimeError):
+            return True
+
     def _ensure_persistence(self) -> None:
         if self._state_path is None:
             if self._require_persistence:
@@ -337,6 +376,13 @@ class RuntimeInstallOperationManager:
                     operation_id=str(uuid4()), runtime_id=runtime_id, version=version,
                     candidate_fingerprint=candidate_fingerprint, status="running",
                     stage="validating",
+                )
+            if self._state_path is not None:
+                operation.cancel_event = _PersistedCancellationSignal(
+                    operation.cancel_event,
+                    lambda operation_id=operation.operation_id: self._read_persisted_cancellation(
+                        operation_id
+                    ),
                 )
             self._operations[operation.operation_id] = operation
             try:
