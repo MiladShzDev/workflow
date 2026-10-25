@@ -1,3 +1,11 @@
+## 2026-10-25 — Align runtime catalog regression fixtures with typed contracts (VALIDATION PENDING)
+
+- Updated the legacy catalog fixture to use the production `RuntimePackage` dataclass, satisfying the canonical candidate identity contract rather than substituting a `SimpleNamespace`.
+- Completed the schema-v2 test package's review-metadata fields consumed by the catalog projection and replaced the obsolete installer-not-wired expectation with the current non-installable adapter/entrypoint reason codes.
+- This corrects test doubles to match the current implementation; it does not relax trust checks or enable installation. The developer must rerun the focused local tests; no PASS is claimed.
+
+---
+
 ## 2026-10-25 — Fix runtime install confirmation dependency summary (VALIDATION PENDING)
 
 - Fixed the undefined `dependencySummary` reference in `_installRuntimeCandidate` by deriving the dependency summary from the selected candidate's `install_closure` before showing the consent dialog.
