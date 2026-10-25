@@ -1,6 +1,6 @@
 # Runtime install consent API contract
 
-**Status: DESIGN GATE — NOT IMPLEMENTED / NOT ENABLED**
+**Status: PARTIALLY IMPLEMENTED — operation lifecycle endpoints exist; acquisition remains gated**
 
 This contract defines the next safe integration boundary between the verified runtime catalog, an explicit user decision, and the runtime updater. It does not authorize runtime acquisition and does not provision release trust material.
 
@@ -23,7 +23,7 @@ This contract defines the next safe integration boundary between the verified ru
 7. Approval must be a request-scoped decision, not a persistent blanket authorization. No automatic startup installation is introduced.
 8. Model-artifact consent (including the Hugging Face download endpoint) is a different contract and must never be reused for runtime installation.
 9. A successful response may be returned only after the updater reports a verified, health-checked activation. Catalog verification alone is not installation success.
-10. Runtime acquisition remains disabled until packaged lifecycle tests cover install, activation, failed health check, preservation of the previous active runtime, and rollback.
+10. Runtime acquisition remains disabled until packaged lifecycle tests cover install, activation, failed health check, preservation of the previous active runtime, and rollback. The in-process operation lifecycle does not satisfy durable cross-restart recovery.
 
 ## Proposed HTTP boundary
 
@@ -31,7 +31,7 @@ This contract defines the next safe integration boundary between the verified ru
 
 `POST /api/v1/native-inference/runtime/install`
 
-The endpoint is proposed, not present in the current API.
+The synchronous compatibility endpoint exists at `POST /api/v1/native-inference/runtime/install`. The independent operation API is implemented at `POST /api/v1/native-inference/runtime/install/operations`, `GET /api/v1/native-inference/runtime/install/operations/{operation_id}`, and `POST /api/v1/native-inference/runtime/install/operations/{operation_id}/cancel`. The current API request identity is still the four-field development contract; it does not yet implement all manifest-sequence and manifest-digest fields described above.
 
 The JSON request must contain exactly these fields:
 
@@ -63,6 +63,15 @@ Responses must distinguish at least:
 - `installed`: only after updater verification, health check, and activation have all succeeded.
 
 Do not expose local filesystem paths, trust-store contents, or detailed signature-verifier internals in API error responses. Emit stable error codes and server-side diagnostic logs.
+
+## Independent operation lifecycle
+
+- Starting an operation returns HTTP 202 with an opaque UUID `operation_id`; clients poll the GET endpoint for stage and bounded counters.
+- Explicit cancellation sets a cooperative cancellation event. The updater observes it at checkpoints, including immediately before active-pointer commit. If activation has already committed, the completed activation result wins the cancellation race.
+- The operation manager permits only one non-terminal install per backend process. Status is retained in process memory and is recoverable across client disconnects, but **not across backend process restarts**. Durable cross-restart recovery is not implemented.
+- Progress responses contain only operation identity, public stage/counters, stable error codes and a filtered activation result; local executable paths and exception diagnostics are not returned by operation polling.
+- The old synchronous endpoint remains for compatibility and retains its request-disconnect cancellation behavior. New clients should use the operation endpoints.
+- The operation lifecycle has focused regression tests in `backend/tests/test_runtime_install_operations.py` and API gate tests in `backend/tests/test_native_inference_api.py`. They have not yet been run in this change environment.
 
 ## Required implementation sequence
 
