@@ -1,3 +1,5 @@
+Implementation commits on main for this slice include runtime activation pointer integration (4517bec1cc875df08f4d77d675e012d8311585e1, 9d928a2f85f24f6c8ce3edd93d3eca6423f16c87, 67ab84d8f3ca45c5b52ccfe291134f4199067bed), signed review metadata and installer API (eee90425cbf3ace08278b28e2a9425256aec8955, f259fcfbdcf3e6206ecd0a7a9b30bc6f6b3261ad), and Desktop consent/security setup (dc4066aa356068cda1b66c61344ab0a10ff107d5, c65782e8cf4226ad5a9c04aaba49d3ca6a019037).
+
 ## 2026-10-25 — Explicit runtime security-state provisioning (NOT RUN)
 
 - Added POST /api/v1/native-inference/runtime/security/setup with explicit consent, strict acquisition-config validation, private replay-state provisioning, and no-reset behavior for existing state.
