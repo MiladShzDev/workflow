@@ -1,3 +1,23 @@
+## 2026-10-25 — Runtime artifact opener and redirect-handler coverage (VALIDATION PENDING)
+
+**Status:** CODE COMMITTED; TEST EXECUTION PENDING. No PASS is claimed.
+
+**Scope:** Added focused unit coverage for an opener-level network failure removing an incomplete destination and for the configured redirect handler refusing a redirect. These tests complement the existing mocked timeout, changed-final-URL, and mid-stream read-failure cases. They do not establish real socket-level HTTPS redirect behavior.
+
+**Commit:** `20cad6f45c8603c20b2c9118a8eaa7056c925016`.
+
+**Required validation from `backend/`:**
+```bash
+python -m unittest tests.test_native_inference_api -v
+python -m compileall -q api agent/inference tests
+git diff --check
+git status --short
+```
+
+Runtime acquisition remains fail-closed without approved trust inputs and verified artifacts. Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-25 — Native inference API transport tests (USER-REPORTED PASS)
 
 Developer ran from `backend/`:
