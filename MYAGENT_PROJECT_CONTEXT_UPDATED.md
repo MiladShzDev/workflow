@@ -1,3 +1,11 @@
+## 2026-10-25 — Desktop operation polling and cancellation wired (VALIDATION PENDING)
+
+The Native Inference Flutter service now calls the backend operation start/status/cancel endpoints. The screen polls the operation ID, displays public stage/progress counters, and lets the user request cooperative cancellation. Service tests were added for start, poll, cancel, and invalid IDs. Flutter tests and analysis have not been run by the assistant.
+
+Backend operation state remains process-local and is not recovered after backend restart; Desktop navigation/restart recovery is also not implemented. `desktop/macos/Runner/runtime-acquisition-config.json` remains `{}`; acquisition stays fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Runtime install operation API added (VALIDATION PENDING)
 
 The backend now exposes start/status/cancel endpoints backed by a process-scoped operation manager. Opaque operation IDs permit polling after the initiating HTTP request ends; progress stages and counters are sanitized, only one active install is allowed per process, and cancellation is cooperative at updater checkpoints. If the atomic activation commit already succeeded, completion wins the cancellation race. The legacy synchronous endpoint remains available.
