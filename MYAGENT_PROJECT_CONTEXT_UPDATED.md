@@ -1,3 +1,9 @@
+## 2026-10-25 — Runtime HTTP Content-Length parsing hardened (VALIDATION PENDING)
+
+The native runtime downloader now rejects malformed Content-Length metadata deterministically and accepts a present value only when it is an exact unsigned decimal match for the manifest-declared artifact size. Missing Content-Length remains permitted because streamed byte count and digest verification remain authoritative. Focused unit tests were added but have not been run; live HTTP timeout/redirect/cleanup tests remain outstanding. Runtime acquisition remains fail-closed without approved trust inputs and verified artifacts; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Managed inference storage safety coverage (VALIDATION PENDING)
 
 Added `backend/tests/test_managed_storage.py` for read-only status, explicit provisioning, private directory permissions on POSIX, symlink-root rejection, and relative-root rejection. Tests have not been executed; no PASS is claimed. Runtime acquisition remains fail-closed without approved release trust inputs; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
