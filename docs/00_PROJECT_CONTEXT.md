@@ -1,3 +1,7 @@
+## 2026-10-25 — Desktop runtime operation recovery (VALIDATION PENDING)
+
+A latest-operation read endpoint now lets Desktop recover the most recent persisted runtime-install status after app relaunch. The screen restores active progress or renders terminal status; it does not resume installation after a crash. Focused backend/Flutter tests have been added but have not been executed by the assistant. Acquisition configuration remains empty and fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## Cross-worker runtime cancellation — 2026-10-25 (VALIDATION PENDING)
 
 The runtime operation manager now polls the shared SQLite cancellation intent at cooperative checkpoints, so a cancel request handled by a different backend worker can be observed by the active installer. A two-manager regression test was added; local execution remains required. This is cancellation signaling, not full crash recovery. The acquisition configuration remains intentionally empty and fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
