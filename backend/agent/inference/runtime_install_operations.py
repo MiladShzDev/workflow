@@ -128,14 +128,17 @@ class RuntimeInstallOperationManager:
             if self._state_path.is_symlink():
                 raise RuntimeError("runtime_operation_state_unavailable")
             connection = sqlite3.connect(str(self._state_path), timeout=5.0)
-            if self._state_path.is_symlink() or not self._state_path.is_file():
+            try:
+                if self._state_path.is_symlink() or not self._state_path.is_file():
+                    raise RuntimeError("runtime_operation_state_unavailable")
+                if os.name != "nt":
+                    os.chmod(self._state_path, 0o600)
+                connection.row_factory = sqlite3.Row
+                connection.execute("PRAGMA busy_timeout = 5000")
+                return connection
+            except BaseException:
                 connection.close()
-                raise RuntimeError("runtime_operation_state_unavailable")
-            if os.name != "nt":
-                os.chmod(self._state_path, 0o600)
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA busy_timeout = 5000")
-            return connection
+                raise
         except (OSError, sqlite3.Error) as exc:
             raise RuntimeError("runtime_operation_state_unavailable") from exc
 
