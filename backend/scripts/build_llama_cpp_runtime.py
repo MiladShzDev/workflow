@@ -22,7 +22,7 @@ from typing import Sequence
 from scripts.inspect_runtime_artifact import ArtifactInspectionError, inspect_runtime_artifact
 
 _UPSTREAM_REMOTE = re.compile(
-    r"^(?:https://github\\.com/ggml-org/llama\\.cpp(?:\\.git)?|git@github\\.com:ggml-org/llama\\.cpp(?:\\.git)?)$"
+    r"^(?:https://github\.com/ggml-org/llama\.cpp(?:\.git)?|git@github\.com:ggml-org/llama\.cpp(?:\.git)?)$"
 )
 _REVISION = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 
