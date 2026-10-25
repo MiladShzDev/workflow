@@ -1,3 +1,9 @@
+## 2026-10-25 — Development runtime acquisition API/UI wired (VALIDATION PENDING)
+
+An explicit runtime install API and Desktop consent flow now connect the signed schema-v2 catalog to the existing dependency-closure installer, resource preflight, bounded HTTPS artifact retrieval, digest/size verification, safe extraction, health checks, atomic activation, and post-activation registry refresh. Signed license, upstream source, immutable source revision, and provenance metadata are required for every package. The API currently caps aggregate download size at 512 MiB because the coordinator buffers the closure in memory. The bundled acquisition configuration remains empty; development requires separately supplied trusted configuration and replay state. Progress/cancellation, packaged validation, and real download-to-generation E2E remain open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-25 — Managed Runtime activation-to-inference boundary (VALIDATION PENDING)
 
 Runtime Manifest v2 activation writes an atomic `active-runtime.json` containing the package-directory map and signed-manifest-defined entrypoint paths. At startup, the inference registry validates this pointer and resolves the activated executable; bootstrap may derive the managed runtime root from the launcher-owned `MYAGENT_APP_STATE_ROOT`. Startup remains read-only and never creates storage, fetches manifests, or installs artifacts. The v2 installer is still not connected to an explicit API/UI acquisition flow, and real runtime download-to-generation is not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
