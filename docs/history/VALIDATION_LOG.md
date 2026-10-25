@@ -1,3 +1,18 @@
+## 2026-10-25 — Runtime install cancellation/progress hooks
+
+**Status:** VALIDATION PENDING. The assistant did not execute local tests.
+
+**Code commit:** `69358ac961a9f76c328eb39c819d5ab64139b02e`
+**Test commit:** `b142e5fcf86dc53ac408f04f8071b8074b8edec5`
+
+**Added tests:** `test_cancellation_before_consent_work_does_not_create_install_root`, `test_progress_reports_stages_and_completion` in `backend/tests/test_runtime_manifest_v2_update.py`.
+
+**Required local command:** from `backend/`, run `python -m unittest tests.test_runtime_manifest_v2_update -v`, then the documented backend regression suite and `git diff --check`. Do not mark PASS until actual local output is reviewed.
+
+**Limitations:** This adds coordinator callbacks only; it does not provide cancellation during a single blocking download, streaming I/O, API/UI wiring, or real runtime/model E2E. The 512 MiB guard remains. Packaged trust configuration remains empty; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 # Validation Log
 
 ## 2026-10-25 — Backend test-suite regression repairs (RETEST REQUIRED)
