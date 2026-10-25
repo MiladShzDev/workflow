@@ -276,3 +276,8 @@ python -m compileall -q scripts/build_llama_cpp_runtime.py tests/test_build_llam
  git diff --check
 ```
 Only record a PASS after reviewing actual local output. Production trust remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## Validation update — 2026-10-25 (focused unit tests PASS; native build pending)
+
+The developer reports local validation from `backend/` completed: the focused release-tooling unittest suite passed with 18 tests in 0.928s (`OK`), and `compileall` plus `git diff --check` completed without reported errors. The packager tests mock CMake build commands; this validates packaging/test logic, not a real native build. Next gate is a real macOS arm64 build from a clean official checkout pinned to an exact Git object ID, followed by artifact report review and real GGUF inference. CMake/Ninja/compiler/SDK versions are not pinned, and reproducible native binaries are not claimed. Keep acquisition disabled/fail-closed.
