@@ -1,5 +1,9 @@
 """Read-only status and local-model discovery for native inference."""
 import platform
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
@@ -22,6 +26,71 @@ def _validate_runtime_content_length(value: str | None, expected_bytes: int) -> 
         raise RuntimeError("runtime_artifact_content_length_invalid")
     if int(value) != expected_bytes:
         raise RuntimeError("runtime_artifact_size_mismatch")
+
+
+class _NoRuntimeRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _download_runtime_artifact_to_file(
+    item,
+    max_bytes: int,
+    destination: Path,
+    checkpoint,
+    allowed_hosts,
+    opener=None,
+) -> None:
+    """Stream one allowlisted HTTPS artifact, removing incomplete output on every failure."""
+    if opener is None:
+        opener = build_opener(_NoRuntimeRedirects())
+    parsed = urlsplit(item.artifact_url)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.hostname.lower() not in allowed_hosts
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+        or parsed.port not in (None, 443)
+        or max_bytes < 1
+    ):
+        raise ValueError("runtime_artifact_url_or_size_rejected")
+    req = Request(
+        item.artifact_url,
+        headers={"User-Agent": "MyAgent-Runtime-Installer/1", "Accept": "application/octet-stream"},
+        method="GET",
+    )
+    try:
+        response = opener.open(req, timeout=60)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+        destination.unlink(missing_ok=True)
+        raise RuntimeError("runtime_artifact_download_failed") from exc
+    try:
+        if getattr(response, "status", 200) != 200:
+            raise RuntimeError("runtime_artifact_http_rejected")
+        if response.geturl() != item.artifact_url:
+            raise RuntimeError("runtime_artifact_redirect_rejected")
+        _validate_runtime_content_length(response.headers.get("Content-Length"), max_bytes)
+        total = 0
+        with destination.open("xb") as output:
+            while True:
+                checkpoint()
+                chunk = response.read(min(1024 * 1024, max_bytes - total + 1))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise RuntimeError("runtime_artifact_size_mismatch")
+                output.write(chunk)
+                checkpoint()
+        if total != max_bytes:
+            raise RuntimeError("runtime_artifact_size_mismatch")
+    except BaseException:
+        destination.unlink(missing_ok=True)
+        raise
+    finally:
+        response.close()
 
 
 @router.get("/status")
@@ -773,57 +842,12 @@ async def install_trusted_runtime(request: dict, app_request: Request):
         raise HTTPException(status_code=409, detail={"code": str(exc).upper()[:96]}) from exc
 
     # Artifacts stream to private temporary files; manifest limits and disk checks apply.
-
-    class _NoRuntimeRedirects(HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):
-            return None
-
     opener = build_opener(_NoRuntimeRedirects())
 
     def download_artifact_to_file(item, max_bytes: int, destination: Path, checkpoint) -> None:
-        parsed = urlsplit(item.artifact_url)
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.hostname.lower() not in config.allowed_hosts
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.fragment
-            or parsed.port not in (None, 443)
-            or max_bytes < 1
-        ):
-            raise ValueError("runtime_artifact_url_or_size_rejected")
-        req = Request(
-            item.artifact_url,
-            headers={"User-Agent": "MyAgent-Runtime-Installer/1", "Accept": "application/octet-stream"},
-            method="GET",
+        _download_runtime_artifact_to_file(
+            item, max_bytes, destination, checkpoint, config.allowed_hosts, opener
         )
-        try:
-            response = opener.open(req, timeout=60)
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
-            raise RuntimeError("runtime_artifact_download_failed") from exc
-        try:
-            if getattr(response, "status", 200) != 200:
-                raise RuntimeError("runtime_artifact_http_rejected")
-            if response.geturl() != item.artifact_url:
-                raise RuntimeError("runtime_artifact_redirect_rejected")
-            _validate_runtime_content_length(response.headers.get("Content-Length"), max_bytes)
-            total = 0
-            with destination.open("xb") as output:
-                while True:
-                    checkpoint()
-                    chunk = response.read(min(1024 * 1024, max_bytes - total + 1))
-                    if not chunk:
-                        break
-                    total += len(chunk)
-                    if total > max_bytes:
-                        raise RuntimeError("runtime_artifact_size_mismatch")
-                    output.write(chunk)
-                    checkpoint()
-            if total != max_bytes:
-                raise RuntimeError("runtime_artifact_size_mismatch")
-        finally:
-            response.close()
 
     def health_check(executable: Path) -> bool:
         try:
