@@ -1,3 +1,12 @@
+### 2026-10-26 — Local focused validation confirmed by developer
+
+- Admission suite: **5 tests passed** (`python -m unittest tests.test_project_creation_admission -v`).
+- Project/Task regression suite: **29 tests passed** (`tests.test_provider_api_admission`, `tests.test_project_creation_admission`, `tests.test_project_api`, `tests.test_api_task_request_identity`, `tests.test_api_task_recovery`, `tests.test_conversation_terminal_persistence`).
+- `compileall` and `git diff --check` returned without reported errors.
+- Evidence is developer-provided terminal output; tests were not executed by the assistant.
+- **Next:** inspect Task API terminal conversation persistence under process restart/relaunch and assess lifecycle integration gaps. Phase 0 remains PARTIAL / IN PROGRESS; full Project/Task lifecycle acceptance remains OPEN.
+
+---
 ### 2026-10-26 — Existing-plan projection retry and reconciliation regression
 
 - Source review confirmed `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)` already rebuilds workspace plan files from the durable Control Plane payload; this capability is reused rather than duplicated.
