@@ -1,3 +1,12 @@
+## 2026-10-26 — Independent model source and storage lifecycles (VALIDATION PENDING)
+
+- Defined separate storage and lifecycle boundaries: llama.cpp runtime packages in `<app-state-root>/runtimes/`; direct Hugging Face GGUF files in `<app-state-root>/models/`; Ollama-pulled models remain in Ollama's daemon-managed store.
+- Added `POST /api/v1/native-inference/ollama/pull` with explicit consent, loopback daemon integration, and a response that states Ollama owns storage and MYAGENT's direct model store was not used.
+- Added API tests and documented ADR-064 plus `docs/protocols/MODEL_SOURCE_LIFECYCLES.md`. Assistant has not run local validation; tests remain pending.
+- Desktop UI integration, real Ollama pull, cross-store isolation tests, and real inference E2E remain open. Runtime acquisition stays fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime install preflight hardening (VALIDATION PENDING)
 
 - The async runtime-install operation endpoint now validates the release-owned acquisition config, app-managed runtime directory, and already-provisioned trust-domain replay checkpoint before creating a durable queued operation.
