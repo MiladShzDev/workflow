@@ -1,3 +1,11 @@
+## 2026-10-26 — WebView semantic test interpolation batch (VALIDATION PENDING)
+
+- Changed `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`: 43 concatenations of the `data: ` prefix with a variable or `jsonEncode(...)` call were expressed using interpolation.
+- No local `flutter analyze --no-pub` or `flutter test` output is available for this change. Do not infer a reduced analyzer count or passing tests until the developer reruns both commands from `desktop/`.
+- Previous developer-reported baseline remains 95 info-level findings and 414/414 tests passed before this edit. Embedded-JavaScript escaping remains untouched.
+
+---
+
 ## 2026-10-26 — Follow-up analyzer result and targeted test-lint cleanup (VALIDATION PENDING)
 
 - Developer-reported `flutter analyze --no-pub`: **95 info-level findings** remain, down from 96. The supplied output contains info-level lint diagnostics only; analysis is not clean.
