@@ -1,3 +1,15 @@
+## 2026-10-26 — Provider credential error-chain suppression (VALIDATION PENDING)
+
+**Code commits:** `8f67c043873e9aeeed9cc961a937860f0b4bcee7` (implementation), `b20821949b24f037387a9238d2769078b9b455ff` and `61665bfadb0992943d86f9b59e8123403fe87c08` (regression tests).
+
+**Changes:** Lookup and cleanup failures suppress SecretStore exception chaining with `from None`. Tests assert generic public errors and that `__cause__` is `None` and `__suppress_context__` is true for both failure paths.
+
+**Validation:** No local test or compile command was executed by the assistant. Required from `backend/`: `python -m unittest tests.test_provider_credential_resolver tests.test_provider_secrets -v`, then `python -m compileall -q agent/providers tests/test_provider_credential_resolver.py` and `git diff --check`. Record actual output before marking PASS.
+
+**Limit:** Narrow traceback hardening only; application-wide log redaction is not proven. Status remains VALIDATION PENDING.
+
+---
+
 ## 2026-10-25 — Phase 0 source audit and persistent checklist (NO LOCAL TESTS RUN)
 
 **Scope:** Read current project rules and canonical product/system architecture documents; inspected Native Inference API, model catalog, runtime Manifest v2 dependency resolver/installer, Desktop Native Inference screen/service, bundled macOS acquisition config, runtime completion plan and recent validation log. Created `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (commit `040a1f70ef16a197c54a3023d59d4aea195b1034`) and recorded findings in `docs/00_PROJECT_CONTEXT.md` (commit `fed4b8c8103aca2284f1d55bb61606f5a56f5557`).
