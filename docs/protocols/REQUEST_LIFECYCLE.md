@@ -1,13 +1,10 @@
-## 2026-10-26 — Startup reconciliation for interrupted Task transcripts (IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-10-26 — Startup transcript reconciliation locally validated
 
-- Startup now reconciles conversation messages for Tasks that were recovered as `failed` with the exact reason `Execution interrupted by process restart`; it does not wait for a client to poll Task status or retry cancellation.
-- Reconciliation reuses the existing idempotent `_persist_terminal_conversation_turn` helper and isolates per-request errors so a single bad transcript does not prevent Backend startup.
-- The real-app subprocess regression now checks the transcript immediately after entering FastAPI's startup lifecycle and before any Task status request, then checks the later status read does not duplicate the assistant turn.
-- Implementation commits: `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`; regression commit: `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
-- Local unittest, compile and diff validation remain pending; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- Developer-provided local output confirms the restart/transcript persistence and Task recovery suites passed **11/11 tests** in 0.744s. Targeted compileall and diff check returned without reported errors.
+- The new startup path is locally validated for its focused regression scope; evidence is developer-supplied, not independently executed by the assistant.
+- This does not close overall Project/Task lifecycle acceptance, which remains OPEN. Phase 0 remains PARTIAL / IN PROGRESS.
 
----
-# Request Lifecycle Contract
+---# Request Lifecycle Contract
 
 ## State Machine
 ```text
