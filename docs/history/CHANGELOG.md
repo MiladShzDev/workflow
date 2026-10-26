@@ -1,3 +1,10 @@
+## 2026-10-26 — WebView semantic test string interpolation cleanup (VALIDATION PENDING)
+
+- Replaced 43 string-concatenation expressions in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart` with Dart interpolation, preserving the literal `data: ` prefix and the `jsonEncode(...)` expression. Four mixed concatenation sites remain for separate review.
+- This is a style-only source edit; no local analyzer or Flutter test run has been performed after it.
+
+---
+
 ## 2026-10-26 — Test string interpolation cleanup (VALIDATION PENDING)
 
 - Removed unnecessary braces from simple Dart interpolations in `desktop/test/services/webview_bridge_service_test.dart` and `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
