@@ -13,7 +13,7 @@ from api.provider_definitions import router as provider_definitions_router
 from api.provider_capability_profiles import router as provider_capability_profiles_router
 from api.providers import router as providers_router
 from api.project import router as project_router
-from api.task import router as task_router
+from api.task import reconcile_terminal_conversation_turns, router as task_router
 from api.workspace import router as workspace_router
 
 app = FastAPI(
@@ -24,6 +24,12 @@ app = FastAPI(
 # Resolve only already-installed runtimes. Startup must never download or install
 # runtime artifacts; acquisition remains a separate explicit-consent workflow.
 app.state.native_runtime_registry = build_runtime_registry()
+
+
+@app.on_event("startup")
+async def reconcile_recovered_task_conversations() -> None:
+    """Repair terminal transcripts after durable Task recovery, without client polling."""
+    reconcile_terminal_conversation_turns()
 
 
 class HealthResponse(BaseModel):
