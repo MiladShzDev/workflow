@@ -100,7 +100,7 @@ class _AgentShellState extends State<AgentShell> {
     } catch (error) {
       if (!mounted) return;
       setState(() { chatProviders = const []; selectedChatProviderId = null; loadingChatProviders = false; });
-      debugPrint('CHAT PROVIDER LIST ERROR: ' + error.runtimeType.toString());
+      debugPrint('CHAT PROVIDER LIST ERROR: ${error.runtimeType}');
     }
   }
 
