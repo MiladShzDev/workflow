@@ -1,3 +1,8 @@
+## 2026-10-26 — Focused Project/Task validation evidence
+
+Developer-provided local output confirms the admission suite passed 5/5 and the focused Project/Task suite passed 29/29, including the existing-plan projection reconciliation regression. `compileall` and `git diff --check` returned without reported errors. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence limits. This is focused regression evidence only; process-restart recovery and clean-machine end-to-end lifecycle acceptance remain open. Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
 ## 2026-10-26 — Existing-plan projection retry/reconciliation coverage
 
 A regression now covers failure when an existing durable project plan is retried while its Workspace projection is incomplete. It verifies that prior admitted state is preserved, the existing reconciliation method restores the plan files from Control Plane state, and a later retry remains idempotent. Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`. The new test still needs local execution; Project/Task lifecycle acceptance remains OPEN and Phase 0 remains PARTIAL / IN PROGRESS. See the validation log and implementation checklist.
