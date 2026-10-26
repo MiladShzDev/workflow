@@ -1,7 +1,10 @@
-## 2026-10-26 — Native macOS config parser boundary tests (VALIDATION PENDING)
+## 2026-10-26 — Native macOS config parser boundary tests (DEVELOPER-REPORTED PASS)
 
-- Added XCTest coverage for rejecting non-object JSON roots and accepting a valid JSON object at the exact 64 KiB read limit.
-- The macOS XCTest suite has not yet been run for this change; do not claim native validation until actual Xcode/Flutter output is supplied.
+- Developer-provided Xcode output confirms `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' MACOSX_DEPLOYMENT_TARGET=12.0` completed with **TEST SUCCEEDED**.
+- All **12/12 RunnerTests** passed, including `testNonObjectJsonRootsFailClosed` and `testResourceAtMaximumAllowedSizeIsRead`, plus missing/malformed/invalid UTF-8, symlink, directory, and oversized-resource fail-closed tests.
+- The initial run without the deployment-target override failed during build because the installed Xcode supports macOS deployment targets 12.0–27.0.x while project targets were set to 10.15. The passing run used a command-line override only; no permanent deployment-target change is implied.
+- Evidence is developer-supplied; the assistant did not execute Xcode locally. Flutter-reported 414/414 tests passed in earlier supplied output.
+- Local working tree still has uncommitted Flutter-generated changes to `desktop/analysis_options.yaml` and `desktop/macos/Flutter/GeneratedPluginRegistrant.swift`; these were not committed by this validation update.
 - Production runtime acquisition remains fail-closed pending reviewed release trust inputs and artifacts.
 
 ---
