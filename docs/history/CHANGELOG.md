@@ -3968,6 +3968,8 @@ The developer reports 24/24 focused restart/resume and lifecycle persistence tes
 Developer-reported local validation passed the focused admission suite (6/6) and Project/Task regression suite (33/33). The targeted `compileall` and `git diff --check HEAD~8..HEAD` commands returned without reported errors. The fix uses reconciliation-only atomic replacement for a regular canonical `project-plan.json`; normal admission conflict checks and symlink rejection remain in place. Evidence is user-supplied, not independently executed by the assistant. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md`.
 
 
-## 2026-10-26 — Guard reconciliation against symlinked plan projections (VALIDATION PENDING)
+## 2026-10-26 — Guard reconciliation against symlinked plan projections (FOCUSED TEST PASS)
+
+Added a Project/Task admission regression proving reconciliation rejects a symlinked `project-plan.json` and leaves its outside target unchanged. Developer-provided local output reports the focused admission suite passed **7/7 tests** in 0.033s, `OK`. The assistant did not independently execute the test. The six-module Project/Task suite, targeted `compileall`, and `git diff --check` still need to be rerun for this revision. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
 
 Added a Project/Task admission regression proving that reconciliation rejects a symlinked `project-plan.json` projection and leaves its outside target unchanged. This is test coverage for the existing WorkspaceManager symlink guard; production behavior is unchanged. Local validation remains pending. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
