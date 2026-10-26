@@ -83,7 +83,12 @@ class TaskApiRecoveryTests(unittest.TestCase):
 
         original_get_status = runner.get_status
         original_cancel = runner.cancel
+        original_persist = __import__("api.task", fromlist=["_persist_terminal_conversation_turn"])._persist_terminal_conversation_turn
         cancel_calls = []
+        persist_calls = []
+
+        def persist_terminal(request_id, state):
+            persist_calls.append((request_id, state["status"]))
 
         def recovered_status(request_id):
             return {
@@ -107,11 +112,14 @@ class TaskApiRecoveryTests(unittest.TestCase):
 
         runner.get_status = recovered_status
         runner.cancel = unexpected_cancel
+        import api.task as task_api
+        task_api._persist_terminal_conversation_turn = persist_terminal
         try:
             response = self.client.post("/api/v1/task/recovery-002/cancel")
         finally:
             runner.get_status = original_get_status
             runner.cancel = original_cancel
+            task_api._persist_terminal_conversation_turn = original_persist
 
         self.assertEqual(response.status_code, 200)
         body = response.json()
@@ -121,6 +129,7 @@ class TaskApiRecoveryTests(unittest.TestCase):
             "Task is already in a terminal state",
         )
         self.assertEqual(cancel_calls, [])
+        self.assertEqual(persist_calls, [("recovery-002", "failed")])
 
 
 if __name__ == "__main__":
