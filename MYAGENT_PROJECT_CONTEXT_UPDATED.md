@@ -1,3 +1,9 @@
+## Task transcript cross-endpoint idempotency regression — implementation committed, local validation pending — 2026-10-26
+
+Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to call Task status twice and then retry cancellation for the same recovered terminal Task. The test uses the real temporary ConversationStore and asserts terminal cancellation remains rejected while the transcript has exactly one correlated assistant turn. Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890. Local unittest/compile/diff validation is required; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+
+---
+
 ## Terminal Task cancellation transcript reconciliation — local validation passed — 2026-10-26
 
 The terminal branch of `POST /api/v1/task/{request_id}/cancel` now calls the existing idempotent terminal conversation persistence helper before returning, without invoking cancellation again. A focused regression assertion was added. Developer-reported local validation passed 11/11 focused tests in 0.725s; the documented compile check and `git diff --check` returned without errors. The assistant did not independently execute the commands. Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
