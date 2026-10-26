@@ -1,9 +1,10 @@
-### 2026-10-26 — Corrupt project-plan projection repair (RETEST PENDING)
+### 2026-10-26 — Corrupt project-plan projection repair (DEVELOPER-REPORTED PASS)
 
-- **Observed failure:** developer-local `python -m unittest tests.test_project_creation_admission -v` reported 5 passes and one error. The corrupt-projection recovery test failed with `FileExistsError: Conflicting pre-existing project plan file: project-plan.json`.
-- **Root cause:** the Workspace writer correctly rejects conflicting files during normal admission, but reconciliation did not have a narrowly scoped repair mode.
-- **Change:** reconciliation alone opts into atomic replacement of the canonical `project-plan.json`; normal admission/retry continues to reject conflicting files, and symlink checks remain enforced.
-- **Validation:** implementation committed; local retest is required. Do not mark PASS until the developer supplies passing output. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- **Observed failure:** the initial local run had 5 passes and one error: reconciliation raised `FileExistsError: Conflicting pre-existing project plan file: project-plan.json`.
+- **Root cause and change:** reconciliation now opts into atomic replacement of the canonical regular `project-plan.json`; normal admission/retry continues to reject conflicting files, and symlink checks remain enforced.
+- **Validation evidence supplied by developer:** focused admission suite passed 6/6 tests in 0.028s; the six-module Project/Task regression suite passed 33/33 tests in 0.818s. The targeted `compileall` and `git diff --check HEAD~8..HEAD` commands returned without reported errors.
+- **Evidence boundary:** local output was provided by the developer; the assistant did not independently execute these commands. This is focused backend validation, not full lifecycle acceptance.
+- **Status:** this regression is locally validated. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
 
 ---
 
