@@ -1,3 +1,9 @@
+## 2026-10-25 — Persistent architecture checklist and Phase 0 audit
+
+- Added `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` as a durable phase/task status source to be read and updated on every batch/session; initial phase board and source evidence are recorded there.
+- Began Phase 0 source audit: Native Inference API/model catalog/Manifest v2 installer primitives and Desktop UI/service already exist and must be reused; bundled macOS acquisition config is `{}`; readiness flags remain hardcoded fail-closed; existing Ollama-daemon integration conflicts with the self-contained Native Inference requirement.
+- Phase 0 remains IN PROGRESS. No code changed and no local tests were run in this audit.
+
 ## 2026-10-25 — Correct expired-manifest test validity interval
 
 - Updated the signing test fixture so its expiry test has a valid time window wholly in the past; previously `expires_at` preceded/equaled `issued_at`, so validation correctly returned `invalid_manifest_validity_window` before reaching the expiry check.
