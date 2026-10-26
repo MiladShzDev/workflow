@@ -1,3 +1,9 @@
+## Task restart/transcript regression — local validation passed — 2026-10-26
+
+Developer-reported local output: `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery` passed 9/9 tests; `compileall` and `git diff --check` completed without reported errors. These results were supplied by the developer, not independently executed by the assistant. The regression simulates relaunch through durable-store reconstruction, not an actual OS process restart. Focused validation is PASS; Phase 0 remains PARTIAL / IN PROGRESS and broader lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md`. Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+
+---
+
 ## Task restart recovery / conversation transcript regression — 2026-10-26 (VALIDATION PENDING)
 
 Added `test_restart_recovery_persists_terminal_conversation_turn_idempotently` in `backend/tests/test_conversation_terminal_persistence.py` (commit `2c2d7dc9f7c86241bc301215e40a60ff819964b8`). It reconstructs the request manager over durable temporary storage, verifies interrupted queued-task recovery to `failed`, and asserts repeated Task status reads persist one correlated assistant transcript turn. This simulates a relaunch at the durable-store boundary, not an actual subprocess restart. Run the focused test/API recovery suites locally; see `docs/history/VALIDATION_LOG.md`. Phase 0 remains PARTIAL / IN PROGRESS.
