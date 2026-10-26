@@ -8,8 +8,61 @@ from unittest.mock import Mock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from api.native_inference import router
+from api.native_inference import _runtime_target_rejection_reasons, router
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
+
+
+class RuntimeTargetRejectionReasonTests(unittest.TestCase):
+    def test_reports_each_exact_target_mismatch(self):
+        target = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="metal",
+            abi="macos-arm64",
+        )
+        package = SimpleNamespace(
+            os_name="windows",
+            architecture="x86_64",
+            backend="cuda",
+            abi="windows-x64",
+        )
+
+        self.assertEqual(
+            _runtime_target_rejection_reasons(target, package),
+            [
+                "operating_system_mismatch",
+                "cpu_architecture_mismatch",
+                "execution_backend_unavailable",
+                "runtime_abi_mismatch",
+            ],
+        )
+
+    def test_unknown_device_target_fails_closed_with_reason(self):
+        package = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="cpu",
+            abi="generic",
+        )
+        self.assertEqual(
+            _runtime_target_rejection_reasons(None, package),
+            ["device_target_unavailable"],
+        )
+
+    def test_exact_target_has_no_rejection_reasons(self):
+        target = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="cpu",
+            abi="generic",
+        )
+        package = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="cpu",
+            abi="generic",
+        )
+        self.assertEqual(_runtime_target_rejection_reasons(target, package), [])
 
 
 class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
