@@ -1,3 +1,9 @@
+## 2026-10-26 — Show OS-reported CPU model in runtime catalog (VALIDATION PENDING)
+
+The host profile now includes the OS/runtime-reported processor string when available; the UI displays it with CPU architecture and explicitly detected accelerator facts. No CPU/GPU capability is inferred from this label. Validation remains pending.
+
+---
+
 ## 2026-10-26 — Filter runtime candidates to app-supported integrations (VALIDATION PENDING)
 
 The compatible list now excludes packages whose entrypoint or runtime adapter is unsupported by MYAGENT, whose dependency closure cannot be resolved, or whose signed source/license/provenance review metadata is incomplete. The rejected list shows the relevant reason. Validation remains pending; no runtime acquisition is enabled.
