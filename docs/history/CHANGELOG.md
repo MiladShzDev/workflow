@@ -1,3 +1,10 @@
+## 2026-10-26 — Empty bundled runtime config regression test
+
+- Added an API regression test proving the current empty bundled runtime-acquisition config is rejected with a fail-closed `503` response before catalog retrieval.
+- No production behavior or trust configuration changed. Local test execution remains pending.
+
+---
+
 ## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
 - **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
