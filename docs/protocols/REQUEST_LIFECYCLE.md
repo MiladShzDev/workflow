@@ -113,3 +113,8 @@ An HTML/DIL/Markdown response is content, not filesystem intent. It must not cre
 ## Response-only CHAT/QUESTION completion
 
 The ExecutionEngine may return outer status `response_completed` for a successful CHAT or QUESTION response. This is a provider-response lifecycle status, not an Action execution status. RequestStateManager accepts it as terminal `completed` only when the outer response is successful and its nested response contains successful non-empty text, an empty `actions` list, and `interaction_kind` equal to `chat` or `question`. The provider response payload is preserved for status retrieval. Any malformed payload or any proposed Action in this response-only envelope fails closed as `Invalid execution response`; it must not be routed to Action execution.
+
+
+## Terminal cancellation and transcript reconciliation
+
+When `POST /api/v1/task/{request_id}/cancel` observes that the Task is already terminal, it must not invoke cancellation again. It should still call the idempotent terminal-conversation persistence helper before returning the existing terminal-state response. This covers recovered Tasks whose transcript has not yet been reconciled and clients that retry cancellation instead of reading Task status. Local regression validation is pending; this contract change is not accepted until the focused suite passes.
