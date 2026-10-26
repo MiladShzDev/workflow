@@ -4572,3 +4572,8 @@ Runtime target detection now consumes the unified OS/CPU system profile in the v
 ## 2026-10-26 — Durable Native Inference Runtime checklist added
 
 Created [`docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) as the persistent step-by-step checklist for runtime release/catalog/signing, secure backend configuration, installer lifecycle and recovery, engine discovery, model management, device/OS compatibility, and macOS Apple Silicon end-to-end acceptance. The checklist distinguishes implemented foundations from production prerequisites and developer-reported test evidence. Current status remains OPEN / NOT ACCEPTED: packaged acquisition config is empty and production trust inputs/artifacts plus clean-machine installation-to-inference evidence are still missing.
+
+
+## 2026-10-26 — Runtime release runbook added (implementation step)
+
+Added `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` with repository-specific steps for pinned llama.cpp source/build, artifact audit, unsigned manifest drafting, human review, Ed25519 signing, controlled publication, trust configuration, and release evidence. This documents the existing tools and explicitly preserves fail-closed behavior. No real build, signing, upload, production trust provisioning, or installation was executed; runtime release remains OPEN / BLOCKED on release-owned inputs.
