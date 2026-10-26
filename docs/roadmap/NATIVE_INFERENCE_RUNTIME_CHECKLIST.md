@@ -1,3 +1,11 @@
+### Local validation evidence supplied by developer — 2026-10-26
+
+- [x] Developer-provided output: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v` passed **61/61 tests** in 0.996 seconds (`OK`).
+- [x] Developer-provided output shows `python -m compileall -q api/native_inference.py agent/inference/runtime_packages.py tests/test_runtime_packages.py tests/test_runtime_catalog_check_api.py tests/test_native_inference_api.py` returned without a reported error.
+- [x] Developer-provided output shows `git diff --check` returned without a reported error.
+- [ ] This validates the targeted unit/API suites and syntax/whitespace checks only. It does not demonstrate a real signed production catalog, runtime download/activation on a clean machine, model download, or successful real inference.
+- Evidence is developer-supplied; it was not executed independently by the assistant.
+
 # چک‌لیست مرجع تکمیل Runtime و استنتاج محلی MYAGENT
 
 > **هدف:** این فایل مرجع پایدار پیگیری کار است؛ وضعیت آن باید با کد، شواهد آزمون و commitهای Repository به‌روز شود، نه بر اساس حافظه گفتگو.
