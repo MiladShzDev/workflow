@@ -1,3 +1,9 @@
+## 2026-10-26 — Local validation passed for Task restart/transcript regression
+
+Developer-provided local output confirms `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed 9/9 tests; `compileall` and `git diff --check` completed without reported errors. This is developer-reported evidence. The test reconstructs managers over durable temporary stores and does not exercise an actual OS subprocess kill/relaunch. Focused regression status: PASS; Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+
+---
+
 ## 2026-10-26 — Task restart recovery and transcript persistence regression (VALIDATION PENDING)
 
 Source review confirmed that startup reconstructs persisted request states and marks interrupted queued/running requests failed. Conversation transcripts are stored separately, and terminal assistant turns are currently persisted when the Task status or cancellation route is accessed. Added a regression that reconstructs managers over durable temporary stores, verifies queued-task recovery, and checks that repeated status reads create only one assistant transcript turn. Commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`. Local validation remains pending; this is not a real subprocess restart test. Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN.
