@@ -219,6 +219,21 @@ class PlatformCapabilityDetector:
         )
 
     @staticmethod
+    def detect_profile(profile: object, *, backend: str = "cpu", abi: str = "generic") -> PlatformTarget:
+        """Build a runtime target from the unified system profile.
+
+        The profile's OS and CPU architecture are the source of truth for target
+        selection; RAM and accelerator fields never implicitly enable a GPU backend.
+        """
+        system = getattr(profile, "os_name", None)
+        machine = getattr(profile, "architecture", None)
+        if not isinstance(system, str) or not isinstance(machine, str):
+            raise ValueError("invalid system profile for runtime target")
+        return PlatformCapabilityDetector.detect(
+            system=system, machine=machine, backend=backend, abi=abi
+        )
+
+    @staticmethod
     def detect(
         *, system: str, machine: str, backend: str = "cpu", abi: str = "generic"
     ) -> PlatformTarget:
