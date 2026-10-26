@@ -1,3 +1,11 @@
+## 2026-10-25 — Phase 0 source audit and persistent checklist (NO LOCAL TESTS RUN)
+
+**Scope:** Read current project rules and canonical product/system architecture documents; inspected Native Inference API, model catalog, runtime Manifest v2 dependency resolver/installer, Desktop Native Inference screen/service, bundled macOS acquisition config, runtime completion plan and recent validation log. Created `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (commit `040a1f70ef16a197c54a3023d59d4aea195b1034`) and recorded findings in `docs/00_PROJECT_CONTEXT.md` (commit `fed4b8c8103aca2284f1d55bb61606f5a56f5557`).
+
+**Observed evidence:** `backend/api/native_inference.py` currently hardcodes `generation_enabled: false` and `runtime_acquisition_enabled: false`; `desktop/macos/Runner/runtime-acquisition-config.json` contains `{}`; Desktop service/screen contain local Ollama discovery/pull paths; runtime manifest v2 and installer primitives already exist and must not be rebuilt without a demonstrated gap.
+
+**Validation:** No local test command was run. GitHub source inspection only. This is not a test PASS or end-to-end acceptance. Phase 0 remains IN PROGRESS; Native Inference remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-25 — Expired manifest signing test fixture correction (RETEST REQUIRED)
 
 The developer reran the focused suite after the source-revision fixture fix. Reported result: 12/13 passed; `test_rejects_expired_payload` still failed because the test set `expires_at` one second before `now`, while `issued_at` remained equal to `now`. That creates an invalid validity interval (`expires_at <= issued_at`), so the verifier correctly returned `invalid_manifest_validity_window` before the expiry check. The separate signature/contract/fetcher suite again passed **48 tests**.
