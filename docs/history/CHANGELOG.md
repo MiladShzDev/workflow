@@ -1,3 +1,12 @@
+## 2026-10-26 — Cover existing-plan projection failure and reconciliation
+
+- Added a regression test for an incomplete Workspace plan-file projection when a durable Control Plane plan already exists.
+- The test asserts retry failure does not delete previously admitted state, the existing reconciliation method restores the projection from durable state, and a subsequent admission retry is idempotent.
+- Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`.
+- Local validation of the new test is pending; no production behavior changed.
+
+---
+
 ## 2026-10-26 — Cover post-persistence admission compensation
 
 - Added a regression test for failure during workspace plan-file projection after the new Control Plane plan has been persisted.
