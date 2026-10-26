@@ -1,3 +1,12 @@
+## 2026-10-26 — Device-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
+
+- Runtime catalog checks now return a separate rejection list for signed packages whose OS, architecture, backend, ABI, RAM or storage requirements do not fit the measured host profile.
+- Compatible candidates are limited to exact target matches that pass declared resource preflight. The Desktop screen shows OS/architecture/backend/ABI, total and available RAM, accelerator information, app-volume storage, and explicit reasons for excluded manifest entries.
+- Added regression coverage for exact target mismatch reason codes. Local Backend and Flutter validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+- This does not create a production catalog or enable acquisition. The bundled trust configuration is still empty; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Official inference runtime source discovery catalog (VALIDATION PENDING)
 
 - Added four official source entries to the Native Inference screen: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
