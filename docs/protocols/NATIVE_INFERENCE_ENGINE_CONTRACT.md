@@ -1,3 +1,13 @@
+## 2026-10-26 — Host-aware runtime catalog compatibility (VALIDATION PENDING)
+
+For schema-v2 signed manifests, the catalog response separates `candidates` from `rejected_candidates`. A package is excluded from the compatible list when the measured target cannot be determined, OS/CPU architecture/backend/ABI differs, or the dependency closure fails declared RAM/storage or development transfer-size preflight. Rejected entries expose stable `reason_codes` and, for resource failures, required and available RAM/disk values. The Desktop client validates and renders these reasons.
+
+The host profile reports CPU architecture and any accelerator identity/memory that the OS profiler explicitly reports. Accelerator labels do not independently enable a GPU backend; a package requiring an unverified backend is rejected rather than guessed compatible. Schema-v1 manifests can report target mismatches but do not carry the v2 resource contract, so they cannot provide RAM/storage-based rejection details.
+
+This remains a trusted-manifest review surface, not a production release. The bundled acquisition configuration is empty and fail-closed. Local Backend/Flutter validation is pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Official runtime source discovery catalog (VALIDATION PENDING)
 
 The Native Inference screen now lists four official project sources for discovery: llama.cpp (primary GGUF runtime candidate), ONNX Runtime (ONNX candidate), MLC LLM (compiled LLM deployment candidate), and whisper.cpp (separate speech-to-text capability). These are source references only, not approved runtime packages or proof of compatibility. The existing signed runtime-manifest, platform/ABI compatibility, licensing, provenance, explicit-consent and release-validation gates remain mandatory. No downloads, trust roots, runtime adapters, or installation permissions were added by this UI catalog. Local Flutter validation is pending.
