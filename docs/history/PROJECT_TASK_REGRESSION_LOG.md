@@ -1,3 +1,12 @@
+### 2026-10-26 — Runtime artifact size-boundary regressions (VALIDATION PENDING)
+
+- **Gap:** header validation had unit coverage, but the downloader did not have focused regressions proving that a declared-size mismatch is rejected before reading the body and that an oversized streamed response removes partial output.
+- **Change:** added two tests in `backend/tests/test_native_inference_api.py` covering both cases with a controlled fake response/opener. No production code or trust configuration changed.
+- **Validation:** pending macOS-local unittest, compile and diff checks. No PASS is claimed.
+- **Status:** test-only change committed; Windows work remains deferred. Production catalog/install-to-inference acceptance remains OPEN / BLOCKED on reviewed trust inputs and clean-machine E2E.
+
+---
+
 # Project/Task regression work log
 
 ## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
