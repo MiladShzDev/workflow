@@ -4,7 +4,7 @@
 - The passing suite includes `test_startup_reconciles_completed_task_without_client_polling` and the real Backend subprocess startup/recovery regression.
 - `python -m compileall -q api/task.py main.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check` returned to the shell without reported errors.
 - **Evidence boundary:** this is developer-reported local validation; the assistant did not execute the commands. It validates this focused regression batch only, not full Project/Task lifecycle acceptance.
-- **Status:** terminal transcript startup reconciliation regression PASS. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+- **Status:** terminal transcript startup reconciliation regression PASS. Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
 ---
 ---
@@ -17,7 +17,7 @@
 - **Diff check:** `git diff --check c4f327be44c3d62b5fce5daee0547d4f404a6e04..HEAD` — returned to the shell without reported errors.
 - **Coverage:** real Backend subprocess startup recovery and terminal transcript persistence/idempotency, plus recovered Task terminal-state and cancellation behavior.
 - **Evidence boundary:** this is developer-reported local validation of the startup transcript reconciliation batch, not full Project/Task lifecycle acceptance.
-- **Status:** this regression batch is locally validated. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+- **Status:** this regression batch is locally validated. Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
 ---## 2026-10-26 — Project/Task admission and lifecycle regression suite (DEVELOPER-REPORTED PASS)
 
@@ -28,7 +28,7 @@
 - **Diff check:** `git diff --check` — returned to the shell without reported errors.
 - **Evidence boundary:** All results above are developer-supplied local output; the assistant did not independently execute these commands. Focused backend regression validation is PASS. This does not establish full Project/Task lifecycle acceptance or Native Inference production readiness.
 - **Source revision under test:** `cd58bf58263e818f70d7ecf5b01045200d9d7058` (symlink regression; associated atomic repair implementation is already committed on `main`).
-- **Status:** Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+- **Status:** Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
 ---
 ## 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
@@ -37,7 +37,7 @@
 - It uses the real temporary ConversationStore and asserts terminal cancellation remains rejected while the transcript has only one correlated assistant message.
 - Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890.
 - Required local validation from backend/: python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v; python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py; git diff --check.
-- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN.
+- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; and Task/conversation lifecycle acceptance remains OPEN.
 
 ---
 
@@ -47,7 +47,7 @@
 - Regression: `backend/tests/test_api_task_recovery.py::test_recovered_failed_task_cannot_be_cancelled_again` now also asserts that terminal transcript reconciliation is requested.
 - **Developer-reported local validation:** from `backend/`, `python -m unittest tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v` passed **11/11 tests** in 0.725s, `OK`. The output includes the terminal-cancel regression and real FastAPI subprocess restart recovery test. `python -m compileall -q api/task.py tests/test_api_task_recovery.py tests/test_conversation_terminal_persistence.py` and `git diff --check` both returned without errors.
 - Evidence is the developer-provided terminal output; the assistant did not execute these commands independently.
-- **Status:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
+- **Status:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). and lifecycle acceptance remains OPEN.
 - Commits: implementation `b8bdd781e7ef8c6e84136337bcfa6a047154bd09`; test `c52b0e1f2ef64b64a8d872ee9e255045ad18f7b9`.
 
 ---
@@ -58,7 +58,7 @@
 - The passing output includes `test_backend_restart_recovers_task_and_transcript_in_subprocess`, which starts a fresh OS process, imports the real FastAPI app, and checks startup recovery, Task terminal status, and correlated transcript persistence.
 - Developer then ran `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check`; both returned to the shell without errors.
 - Evidence is developer-supplied terminal output; the assistant did not execute these commands independently.
-- **Validation:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- **Validation:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). Task/conversation lifecycle acceptance remains OPEN.
 - Test commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`.
 
 ---
@@ -69,7 +69,7 @@
 - The test seeds a queued request and pending user transcript in one Python process, then imports the actual `main.app` in a separate process. Import-time `AgentContainer` startup recovery should mark the request failed; the Task status endpoint should then persist the terminal assistant transcript.
 - This exercises a real OS process boundary and the application startup path. It is not yet validated locally; startup/import side effects and test runtime must be confirmed by running it.
 - Required from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; the documented `compileall` command; `git diff --check`.
-- **Status:** implementation committed; validation pending developer-local execution. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- **Status:** implementation committed; validation pending developer-local execution. Task/conversation lifecycle acceptance remains OPEN.
 - Commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`.
 
 ---
@@ -80,7 +80,7 @@
 - Developer reports `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check` completed with no reported errors.
 - Evidence was supplied in the conversation by the developer; it was not executed independently by the assistant.
 - Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`. Regression simulates a relaunch by reconstructing managers over durable temporary stores; it does not yet test killing and relaunching an actual OS process.
-- Focused validation is PASS based on developer-provided evidence. Phase 0 remains PARTIAL / IN PROGRESS; full Task/conversation lifecycle acceptance remains OPEN pending broader restart/relaunch coverage.
+- Focused validation is PASS based on developer-provided evidence. full Task/conversation lifecycle acceptance remains OPEN pending broader restart/relaunch coverage.
 
 ---
 
@@ -90,7 +90,7 @@
 - The test uses temporary durable RequestStore and ConversationStore directories, reconstructs RequestStateManager as a relaunch would, recovers a queued request to terminal `failed`, then calls the Task status API twice and asserts exactly one correlated assistant transcript message and a failed user-message status.
 - This is a same-process reconstruction/integration test across durable stores, **not** a real OS subprocess kill/relaunch test. No production behavior changed.
 - **Validation:** Not run by the assistant; local execution is required. From `backend/`, run `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`, then `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check`.
-- Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN until local evidence and true process-relaunch coverage are assessed.
+- Task/conversation lifecycle acceptance remains OPEN until local evidence and true process-relaunch coverage are assessed.
 
 ---
 
@@ -104,7 +104,7 @@
 - **Commands:** `python -m compileall -q api/providers.py api/project.py api/task.py agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py tests/test_project_creation_admission.py` and `git diff --check`
 - **Result:** Both commands returned to the shell without reported errors (developer-provided output).
 - **Evidence boundary:** These are developer-reported local results, not tests executed by the assistant. They validate the focused suite only; they do not prove process restart/relaunch recovery or clean-machine end-to-end lifecycle acceptance.
-- **Status:** Focused Project/Task regression validation PASS (developer-reported). Overall Project/Task lifecycle acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+- **Status:** Focused Project/Task regression validation PASS (developer-reported). Overall Project/Task lifecycle acceptance remains OPEN; .
 - **Source commit under test:** `3bc5b498a30f2bf1184de1fa56dc14f625307be4`
 
 ---
@@ -119,7 +119,7 @@
   `python -m compileall -q api/providers.py api/project.py api/task.py agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py tests/test_project_creation_admission.py`
   `git diff --check`
 - **Assistant execution:** No local repository checkout is available in this session; these commands were not run by the assistant.
-- **Status:** NEEDS-LOCAL-VALIDATION. Project/Task lifecycle acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+- **Status:** NEEDS-LOCAL-VALIDATION. Project/Task lifecycle acceptance remains OPEN; .
 
 ---
 
@@ -148,7 +148,7 @@ python -m compileall -q api/providers.py api/project.py api/task.py agent/projec
 git diff --check
 ```
 
-**Open risks:** Control-plane JSON persistence and workspace plan-file projection may fail at different points; local failure/retry tests and process restart evidence are needed to establish reconciliation and lifecycle guarantees. Full Project/Task acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+**Open risks:** Control-plane JSON persistence and workspace plan-file projection may fail at different points; local failure/retry tests and process restart evidence are needed to establish reconciliation and lifecycle guarantees. Full Project/Task acceptance remains OPEN; .
 
 ---
 
@@ -163,14 +163,6 @@ git diff --check
 **Limit:** Narrow traceback hardening only; application-wide log redaction is not proven. Status remains VALIDATION PENDING.
 
 ---
-
-## 2026-10-25 — Phase 0 source audit and persistent checklist (NO LOCAL TESTS RUN)
-
-**Scope:** Read current project rules and canonical product/system architecture documents; inspected Native Inference API, model catalog, runtime Manifest v2 dependency resolver/installer, Desktop Native Inference screen/service, bundled macOS acquisition config, runtime completion plan and recent validation log. Created `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (commit `040a1f70ef16a197c54a3023d59d4aea195b1034`) and recorded findings in `docs/00_PROJECT_CONTEXT.md` (commit `fed4b8c8103aca2284f1d55bb61606f5a56f5557`).
-
-**Observed evidence:** `backend/api/native_inference.py` currently hardcodes `generation_enabled: false` and `runtime_acquisition_enabled: false`; `desktop/macos/Runner/runtime-acquisition-config.json` contains `{}`; Desktop service/screen contain local Ollama discovery/pull paths; runtime manifest v2 and installer primitives already exist and must not be rebuilt without a demonstrated gap.
-
-**Validation:** No local test command was run. GitHub source inspection only. This is not a test PASS or end-to-end acceptance. Phase 0 remains IN PROGRESS; Native Inference remains OPEN / NOT ACCEPTED.
 
 ## 2026-10-25 — Expired manifest signing test fixture correction (RETEST REQUIRED)
 
@@ -387,7 +379,6 @@ Developer-provided macOS backend output reports:
 - `compileall` and `git diff --check` were included in the submitted command sequence, but no distinct output was provided for them.
 
 Fix committed as `4b0124c0b12f01328ff6aa8332d9f7051ead9d17`: retain checks against a symlink at the configured state directory itself and require the parent to resolve, but do not reject valid paths solely because an ancestor is canonicalized. The two persistence tests and the complete backend validation sequence must be rerun after this fix. These are user-reported results; no backend test was independently executed here. Runtime acquisition remains fail-closed.
-
 
 ## 2026-10-25 — Desktop analyzer cleanup revalidated (USER-REPORTED PASS)
 
@@ -711,7 +702,6 @@ For full discovery, first investigate the reported CLI inconsistency and verify 
 
 Runtime acquisition remains disabled while approved release trust inputs are absent. Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**; these unit-test repairs do not establish end-to-end runtime download, install, activation, health check, or model generation.
 
-
 ## 2026-10-25 — Full backend suite after test-harness repairs (USER-REPORTED PASS)
 
 **Commands:** From `backend/`, the developer reports running:
@@ -722,7 +712,6 @@ Runtime acquisition remains disabled while approved release trust inputs are abs
 **Evidence status:** This is developer-provided local terminal output, not independently executed by the assistant. The clean full-suite summary supersedes the earlier uncertainty about the discovery command for this run. Skipped tests remain skipped; their reasons are not included in the supplied summary.
 
 **Scope limits:** This establishes the reported backend unit-test suite and compile/diff checks only. It does not prove production release trust configuration, actual runtime artifact download and installation, activation/rollback on a clean machine, Desktop UI progress/cancellation wiring, or real GGUF generation through the Provider Router. The packaged runtime acquisition trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED** pending approved trust inputs and genuine end-to-end evidence.
-
 
 ## 2026-10-25 — Runtime install operation persistence/cancellation regression (USER-REPORTED PASS)
 
@@ -735,7 +724,6 @@ Runtime acquisition remains disabled while approved release trust inputs are abs
 **Evidence status:** Developer-provided local terminal output; these commands were not independently executed by the assistant.
 
 **Scope limits:** This is focused backend unit/regression validation plus the reported compile/diff checks. It does not prove crash-safe continuation/resumption, UI operation-state restoration after navigation/relaunch, trusted production acquisition configuration, packaged runtime install/activation/rollback, clean-machine E2E, or real GGUF generation through the Provider Router. The packaged runtime acquisition configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain **OPEN / NOT ACCEPTED**.
-
 
 ## 2026-10-25 — Desktop runtime operation observer recovery (VALIDATION PENDING)
 
@@ -758,7 +746,6 @@ git diff --check
 
 Do not mark this change PASS until actual local output is reviewed. Packaged runtime install/activation/rollback and real GGUF generation remain unvalidated; runtime acquisition config remains empty/fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
-
 ## 2026-10-25 — Runtime artifact inspector (VALIDATION PENDING)
 
 Implementation commits:
@@ -775,7 +762,6 @@ python -m compileall -q scripts/inspect_runtime_artifact.py tests/test_inspect_r
 git diff --check
 ```
 
-
 ## 2026-10-25 — Unsigned Runtime Manifest v2 draft generator (VALIDATION PENDING)
 
 Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63` (draft generator), `052914e06be93ed9fe071b887a7d77b3fced96fe` (focused tests), `c440a13d7ead5bc211743787328f391eccd23381` and `8ca8e92a93bef69326fb64005dd0d5da6d86aac9` (entry-count metadata correction and assertions).
@@ -783,7 +769,6 @@ Commits: `3d5ff0f029926362969cfa21ab08849bdf931e63` (draft generator), `052914e0
 The generator uses measured digest/size metadata, requires explicit target and review metadata, validates the v2 contract against the provided host allowlist, and emits an unsigned draft. It does not download, extract, execute, sign, or trust an artifact.
 
 Local validation has not been run by the assistant. Run from `backend/`: `python -m unittest tests.test_prepare_runtime_manifest_v2 tests.test_inspect_runtime_artifact tests.test_sign_runtime_manifest_v2 -v`, then the manifest signature/contract/fetcher tests, `python -m compileall` on the new script/tests, and `git diff --check`.
-
 
 ## 2026-10-25 — llama.cpp artifact tooling focused tests (USER-REPORTED PASS)
 
@@ -797,7 +782,6 @@ python -m unittest tests.test_audit_llama_cpp_build tests.test_inspect_runtime_a
 **Evidence status:** Exact terminal output was supplied by the developer; the assistant did not independently execute this command.
 
 **Scope limits:** This validates focused unit tests for the release-side tooling only. It does not prove a reproducible `llama.cpp` build, binary-to-source linkage, upstream artifact provenance, real GGUF inference, packaged runtime installation/activation/rollback, or Desktop/Provider E2E. The audit intentionally reports source linkage and upstream provenance as unverified. Production runtime trust configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
-
 
 ## 2026-10-25 — llama.cpp runtime build packager added (VALIDATION PENDING)
 
@@ -817,7 +801,6 @@ git diff --check
 
 **Scope limits:** This first version only builds natively on macOS/Windows; it does not cross-compile or target Linux. CMake/Ninja/compiler/SDK versions are not pinned, so it normalizes archive metadata but does not claim bit-for-bit reproducible binaries. The generated archive report leaves source/artifact linkage, upstream provenance, and runtime trust false. Acquisition remains disabled; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
-
 ## 2026-10-25 — llama.cpp runtime packager focused validation (USER-REPORTED PASS)
 
 **Command (run locally by the developer from `backend/`):**
@@ -832,13 +815,6 @@ git diff --check
 **Evidence status:** This is exact local terminal output supplied by the developer. The assistant did not independently execute these commands. The output demonstrates mocked build-command tests; it is not evidence that a native CMake/Ninja build completed.
 
 **Remaining limits:** No actual native build, real GGUF inference, packaged install/activation/rollback, or clean-machine E2E has been demonstrated. Toolchain versions remain unpinned; archive metadata normalization does not establish bit-for-bit reproducible binaries. Source/artifact linkage, upstream artifact provenance, and runtime trust remain unverified. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
-
-
-## 2026-10-26 — Phase 0 source-tree inventory (NO LOCAL TESTS RUN)
-
-**Evidence:** Queried GitHub `refs/heads/main` and the recursive Git tree API. Observed pre-batch main commit `e7e1bcef11e48f27e0be82613c8629dc349b67d6`; tree contained 1,342 entries with `truncated=false`. Fetched current project rules, checklist, phase contract, root context, system architecture, architecture decisions, and selected source/test paths.
-
-**Result:** Source files and direct test candidates were mapped in `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`. This is repository source inspection, not local validation. No Python tests, Flutter tests, analyzer, formatter, or E2E command was executed. No test PASS is claimed. Phase 0 remains IN PROGRESS.
 
 ## 2026-10-26 — Provider credential exception-chain regression tests (USER-REPORTED PASS)
 
@@ -887,13 +863,12 @@ git diff --check
 
 **Scope limits:** This is focused unit-test evidence for restart/resume composition and lifecycle checkpoint persistence. It does not demonstrate full Project/Task API integration, real process termination/relaunch E2E, or clean-machine recovery acceptance.
 
-
 ## 2026-10-26 — Corrupt Workspace plan projection recovery regression (NEEDS-LOCAL-VALIDATION)
 
 - Added `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane` in `backend/tests/test_project_creation_admission.py`. It injects invalid JSON into the projected plan file, calls the existing reconciliation method, and verifies exact projection restoration and unchanged durable Control Plane state.
 - Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
 - Required local validation from `backend/`: `python -m unittest tests.test_project_creation_admission -v`; `python -m compileall -q agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py workspace.py tests/test_project_creation_admission.py`; `git diff --check`.
-- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; and Project/Task lifecycle acceptance remains OPEN.
 
 ## 2026-10-26 — Corrupt project-plan projection recovery — DEVELOPER-REPORTED PASS
 
@@ -902,8 +877,7 @@ git diff --check
 - **Static checks:** `python -m compileall -q agent/workspace.py agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py tests/test_project_creation_admission.py` and `git diff --check HEAD~8..HEAD` both returned to the shell without reported errors.
 - **Evidence attribution:** terminal output was supplied by the developer; the assistant did not independently run these commands. Expected error logs/tracebacks from fail-closed tests ended in `ok`; the complete suite result was `OK`.
 - **Result:** the corrupt `project-plan.json` reconciliation regression is locally validated. This is focused backend evidence only; it does not complete the broader Project/Task lifecycle acceptance or Phase 0 inventory.
-- **Status remains:** Phase 0 PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
-
+- **Status remains:** Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
 
 ## 2026-10-26 — Reconciliation rejects symlinked project-plan projection (FOCUSED TEST PASS)
 
@@ -911,10 +885,10 @@ git diff --check
 - Developer-provided local output from `backend/`: `python -m unittest tests.test_project_creation_admission -v` passed **7/7 tests** in 0.033s, `OK`. The new symlink regression passed, as did the corrupt JSON projection repair regression.
 - **Evidence attribution:** this terminal output was supplied by the developer; the assistant did not independently execute the test.
 - **Still pending:** rerun the focused six-module Project/Task suite, the targeted `compileall` command, and `git diff --check` for the current `main` revision. The earlier 33/33 suite result predates this additional test and is not validation of the current revision.
-- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
+- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
 
 - Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target`.
 - The regression admits a real plan, replaces its canonical `project-plan.json` projection with a symlink to an outside sentinel file, and asserts reconciliation fails closed without changing the symlink or target bytes.
 - This protects the reconciliation-only atomic repair path; normal admission conflict behavior is unchanged.
 - **Validation:** not run by the assistant. Required from `backend/`: `python -m unittest tests.test_project_creation_admission -v`, the focused six-module Project/Task suite, targeted `compileall`, and `git diff --check`.
-- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Project/Task lifecycle acceptance remains OPEN.
