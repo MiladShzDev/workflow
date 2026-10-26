@@ -1012,6 +1012,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'cpu_architecture_mismatch': 'Package targets a different CPU architecture.',
       'execution_backend_unavailable': 'Required CPU/GPU execution backend is not available on this device.',
       'runtime_abi_mismatch': 'Package ABI does not match this application target.',
+      'required_capability_unverified': 'A required CPU/GPU capability has not been verified by the current device probe.',
       'device_resource_profile_unavailable': 'RAM or storage capacity could not be measured safely.',
       'runtime_dependency_closure_unresolved': 'Required runtime dependencies could not be resolved.',
       'insufficient_available_ram': 'Available RAM is below the signed package requirement.',
@@ -1041,6 +1042,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (target.isNotEmpty) _statusRow('Package target', target),
+            if (candidate['required_capabilities'] is List)
+              _statusRow(
+                'Required capabilities',
+                (candidate['required_capabilities'] as List).whereType<String>().join(', '),
+              ),
             if (candidate['minimum_ram_bytes'] != null)
               _statusRow('Required RAM', _humanBytes(candidate['minimum_ram_bytes'])),
             if (candidate['available_ram_bytes'] != null)
