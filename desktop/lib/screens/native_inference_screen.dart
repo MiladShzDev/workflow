@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
@@ -847,6 +848,90 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ]);
   }
 
+  static const List<Map<String, String>> _officialRuntimeSources = [
+    {
+      'id': 'llama.cpp',
+      'title': 'llama.cpp',
+      'category': 'Local LLM · GGUF',
+      'description': 'Primary runtime candidate for the first native GGUF vertical slice. Source code is official; a MYAGENT-approved signed package is not yet published.',
+      'url': 'https://github.com/ggml-org/llama.cpp',
+    },
+    {
+      'id': 'onnxruntime',
+      'title': 'ONNX Runtime',
+      'category': 'ONNX · execution providers',
+      'description': 'Candidate for ONNX models and supported CPU/GPU execution providers. Integration and target compatibility require a separate review.',
+      'url': 'https://onnxruntime.ai/docs/install/',
+    },
+    {
+      'id': 'mlc-llm',
+      'title': 'MLC LLM',
+      'category': 'Compiled LLM deployment',
+      'description': 'Candidate for optimized LLM deployment. Build, licensing, and platform support must be reviewed before packaging.',
+      'url': 'https://github.com/mlc-ai/mlc-llm',
+    },
+    {
+      'id': 'whisper.cpp',
+      'title': 'whisper.cpp',
+      'category': 'Speech-to-text · separate capability',
+      'description': 'Speech recognition engine, not a general-purpose LLM runtime. It is listed as a separate future capability.',
+      'url': 'https://github.com/ggml-org/whisper.cpp',
+    },
+  ];
+
+  Future<void> _openOfficialRuntimeSource(String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return;
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open the official source page.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open the official source page.')),
+        );
+      }
+    }
+  }
+
+  Widget _officialRuntimeSourcesSection() => _section('Official runtime source projects', [
+        const Text(
+          'These four official project sources are now listed for discovery and review. They are source references, not installable packages. Only packages delivered through MYAGENT’s signed, device-compatible runtime manifest may be installed.',
+          style: TextStyle(color: MyAgentTokens.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        ..._officialRuntimeSources.map((source) => Card(
+              key: ValueKey<String>('runtime-source-${source['id']}'),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(source['title']!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 3),
+                    Text(source['category']!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+                    const SizedBox(height: 6),
+                    Text(source['description']!),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: ValueKey<String>('open-runtime-source-${source['id']}'),
+                        onPressed: () => _openOfficialRuntimeSource(source['url']!),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const Text('Open official source'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )),
+      ]);
+
   Widget _runtimeCatalogSection() => _section('Compatible inference runtime catalog', [
     const Text(
       'The catalog is checked automatically when this page opens. Only signed, verified runtime packages matching this device’s OS, architecture, backend and ABI are listed. Installation requires a complete trusted release configuration and explicit consent.',
@@ -886,7 +971,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               (entry) => _candidateCard(entry.value, entry.key),
             ),
     ],
-  ]);
+  ]) ;
 
   Future<void> _setupRuntimeSecurityState() async {
     if (_settingUpRuntimeSecurity) return;
@@ -1484,6 +1569,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ]),
                     _managedStorageSection(),
                     _runtimeCatalogSection(),
+      _officialRuntimeSourcesSection(),
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
