@@ -24,6 +24,22 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
 
+    def test_check_fails_closed_when_bundled_config_is_empty(self):
+        # The macOS release resource currently contains "{}". It must not be
+        # interpreted as usable release configuration or trigger a network fetch.
+        with tempfile.TemporaryDirectory() as root:
+            with patch.dict(os.environ, {
+                "MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}",
+                "MYAGENT_APP_STATE_ROOT": root,
+            }, clear=True):
+                response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_CATALOG_CONFIGURATION_INVALID",
+        )
+
     def test_check_fails_closed_when_application_state_root_is_missing(self):
         with tempfile.TemporaryDirectory() as root:
             with patch.dict(os.environ, {
