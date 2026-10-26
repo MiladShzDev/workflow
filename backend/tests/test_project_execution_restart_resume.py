@@ -92,7 +92,10 @@ class ProjectExecutionRestartResumeComposerTests(unittest.TestCase):
             composer, _, _ = self._save_valid_records(directory)
             result = composer.recover(self.identity, self.model, "op-1")
             self.assertIsInstance(result, ProjectExecutionRecoveryContext)
-            self.assertEqual(result.execution_state, result.execution_state)
+            self.assertEqual(
+                result.execution_state,
+                ProjectExecutionState.initial(self.model, workspace_id="workspace-1"),
+            )
             self.assertEqual(result.execution_state.plan_id, "plan-1")
             self.assertEqual(
                 tuple(task.task_id for task in result.execution_state.tasks),
