@@ -1,3 +1,9 @@
+## 2026-10-26 — Startup reconciliation for all terminal Task states (VALIDATION PENDING)
+
+The startup reconciliation path now attempts to reconcile every persisted terminal Task state associated with a conversation, not only restart-interrupted failures. This addresses the crash window where terminal Task state is durable but its assistant transcript turn is not yet written. Added a completed-Task regression for no-client-polling reconciliation and idempotent retry. Test commit `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation commit `20a191702322f3d91c833be7ffc58fa7c6e1df8a`. Local validation is pending; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS, Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+
+---
+
 ## 2026-10-26 — Startup transcript reconciliation locally validated
 
 Developer-supplied macOS terminal output confirms `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery` passed 11/11 tests in 0.744s. Targeted `compileall` and `git diff --check` returned without reported errors. The assistant did not independently execute the commands. This is focused regression validation only; Phase 0 remains PARTIAL / IN PROGRESS, Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
