@@ -1,3 +1,9 @@
+## 2026-10-26 — Application integration compatibility gates (VALIDATION PENDING)
+
+The v2 catalog's compatible list is restricted to packages that match the exact host target, have no unprobed required capabilities, pass dependency-closure RAM/storage/size preflight, have complete required review metadata, use an entrypoint kind supported by the current inference integration, and have a registered runtime adapter. Packages failing any gate are placed in `rejected_candidates` with stable reason codes. This prevents a host-compatible but unusable engine (for example, an engine without a MYAGENT adapter) from being presented as a compatible install choice. Local validation remains pending.
+
+---
+
 ## 2026-10-26 — Unavailable trusted catalog UX (VALIDATION PENDING)
 
 When the release-owned runtime catalog configuration is absent/invalid, or signed-manifest trust/replay validation fails, the Desktop screen must explain that candidate compatibility cannot be established and must not show source links as installable candidates. No candidate may be inferred from a source repository URL. Local validation is pending.
