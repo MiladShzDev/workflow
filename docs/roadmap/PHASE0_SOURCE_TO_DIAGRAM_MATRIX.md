@@ -1,3 +1,11 @@
+
+
+## 2026-10-26 — Startup transcript reconciliation broadened (VALIDATION PENDING)
+
+- `backend/api/task.py::reconcile_terminal_conversation_turns` now reconciles any persisted terminal Task state associated with a conversation, rather than only failed states with the process-restart reason.
+- Added `backend/tests/test_conversation_terminal_persistence.py::test_startup_reconciles_completed_task_without_client_polling` to cover the crash window after a completed Task is durable but before its assistant transcript turn is persisted, including idempotent repeated reconciliation.
+- Commits: test `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation `20a191702322f3d91c833be7ffc58fa7c6e1df8a`.
+- Local validation pending. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
 ## 2026-10-26 — Startup transcript reconciliation validation result
 
 - Developer-reported local regression validation: **11/11 tests passed** across `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery`; targeted compileall and diff check returned without reported errors.
