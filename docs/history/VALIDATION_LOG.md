@@ -1016,3 +1016,10 @@ git diff --check
 - Updated all explicit Xcode build-configuration deployment target settings (12 occurrences across project/targets/configurations) from 10.15 to 15.0. The application Info.plist derives `LSMinimumSystemVersion` from `MACOSX_DEPLOYMENT_TARGET`, so the packaged minimum follows the build setting.
 - Validation is not yet run for this change. From `desktop/`, run `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` without a deployment-target override, then `flutter test` and `flutter analyze`. Confirm `xcodebuild -showBuildSettings` reports 15.0 for the Runner target and inspect the built app's `LSMinimumSystemVersion`.
 - Previous developer-reported XCTest result (12/12) used an explicit 12.0 override and is not evidence for this new 15.0 configuration. The assistant did not execute local validation.
+
+
+## 2026-10-26 — Desktop WebView string-lint cleanup (VALIDATION PENDING)
+
+- Developer-reported baseline before the latest source edits: `flutter analyze --no-pub` reported 23 info-level issues and `flutter test` passed 414/414 tests. The output also contained `TASK QUEUED: success=false status=invalid_request` / `TASK REJECTED: success=false`; their cause is undetermined.
+- Test-string interpolation cleanup was committed to `main`: `c95052bcc032c70e71de93c6acee3cd351f93cae` and `da55c0271acda6d1b53359c6f4e897006632e989`. These edits have not been validated locally after the commits; do not treat the earlier 414-test pass as evidence for the latest revision.
+- Required local validation from `desktop/`: `flutter analyze --no-pub` and `flutter test`. Review any remaining analyzer findings before considering the lint-cleanup slice complete. Four embedded-JavaScript `unnecessary_string_escapes` findings remain intentionally untouched pending careful inspection.
