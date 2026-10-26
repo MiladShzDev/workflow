@@ -1,3 +1,14 @@
+## 2026-10-26 — macOS 15 deployment target validation (DEVELOPER-REPORTED PASS)
+
+- **Build-setting verification:** From `desktop/`, `xcodebuild -showBuildSettings -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' | grep MACOSX_DEPLOYMENT_TARGET` reported `MACOSX_DEPLOYMENT_TARGET = 15.0`.
+- Xcode also reported `RECOMMENDED_MACOSX_DEPLOYMENT_TARGET = 14.0`; this is a recommendation, not the configured deployment target. The destination warning reflects multiple matching architecture destinations (`arm64` and `x86_64`).
+- **Native tests:** The developer reports `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` completed with `** TEST SUCCEEDED **`, without the previous temporary `MACOSX_DEPLOYMENT_TARGET=12.0` override.
+- **Flutter tests:** Developer-provided output reports `flutter test` passed **414/414 tests**.
+- **Evidence boundary:** These are developer-supplied local terminal results; the assistant did not independently run Xcode or Flutter. Flutter analyzer output and inspection of the built app's `LSMinimumSystemVersion` were not included in this evidence.
+- **Status:** macOS deployment target setting and the reported Xcode/Flutter test runs PASS. This does not establish clean-machine release validation or unblock Native Inference runtime acquisition, which remains fail-closed pending reviewed production trust inputs.
+
+---
+
 ## 2026-10-26 — macOS config parser boundary tests (DEVELOPER-REPORTED PASS)
 
 - **Command:** `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' MACOSX_DEPLOYMENT_TARGET=12.0` (run from `desktop/`).
