@@ -218,6 +218,10 @@ async def cancel_task(request_id: str):
         }
 
     if result["status"] in runner.request_manager.TERMINAL_STATUSES:
+        # A terminal Task may have been recovered after restart; reconcile its
+        # conversation turn even when the caller retries cancellation instead
+        # of reading the status endpoint.
+        _persist_terminal_conversation_turn(request_id, result)
         return {
             "success": False,
             "request": result,
