@@ -2,7 +2,7 @@
 
 - Added a source-discovery section to `desktop/lib/screens/native_inference_screen.dart` with four fixed official HTTPS references and external-browser actions: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
 - The UI labels these as source references, not installable packages; runtime installation continues to require the separate signed manifest and existing trust/consent gates.
-- Source commit: `453fe6a11ea273cf8258abf3f6a5781bfb065c95`; follow-up formatting commit: recorded in repository history after source review.
+- Source commits: `453fe6a11ea273cf8258abf3f6a5781bfb065c95` (UI implementation), `02aa74bd6092b2f1b411bc21d31c70f202cb5ed2` (formatting).
 - Validation commands required from `desktop/`: `flutter analyze --no-pub` and `flutter test`. The assistant cannot execute the repository's local Flutter toolchain through the available GitHub editing tools; no PASS is claimed.
 - Status: IMPLEMENTED IN SOURCE / VALIDATION PENDING. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
