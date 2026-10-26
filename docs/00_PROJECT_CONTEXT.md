@@ -1,3 +1,11 @@
+## 2026-10-26 — WebView semantic test interpolation cleanup (VALIDATION PENDING)
+
+- Applied a bounded style-only cleanup to 43 `data: ` string-concatenation expressions in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Validation after this change is pending. The last developer-reported results predate it: 95 info-level analyzer findings and 414/414 Flutter tests passed. No claim is made that the current tree has been analyzed or tested.
+- Embedded-JavaScript escaping was not changed.
+
+---
+
 ## 2026-10-26 — Latest Flutter lint status (VALIDATION PENDING)
 
 - Developer-reported `flutter analyze --no-pub`: **95 info-level findings** remain, down from 96 and the initial 115. The supplied diagnostics are info-level lints; analysis is not clean.
