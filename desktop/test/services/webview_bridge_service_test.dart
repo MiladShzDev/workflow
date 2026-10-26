@@ -389,7 +389,7 @@ void main() {
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': '$preamble$body$staleTail\nMYAGENT_SEMANTIC_END_$token',
-      }),
+      })}',
     ].join('\n');
 
     final generic = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
