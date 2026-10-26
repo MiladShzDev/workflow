@@ -81,9 +81,11 @@ class TaskApiRecoveryTests(unittest.TestCase):
     def test_recovered_failed_task_cannot_be_cancelled_again(self):
         from api.task import runner
 
+        import api.task as task_api
+
         original_get_status = runner.get_status
         original_cancel = runner.cancel
-        original_persist = __import__("api.task", fromlist=["_persist_terminal_conversation_turn"])._persist_terminal_conversation_turn
+        original_persist = task_api._persist_terminal_conversation_turn
         cancel_calls = []
         persist_calls = []
 
@@ -112,7 +114,6 @@ class TaskApiRecoveryTests(unittest.TestCase):
 
         runner.get_status = recovered_status
         runner.cancel = unexpected_cancel
-        import api.task as task_api
         task_api._persist_terminal_conversation_turn = persist_terminal
         try:
             response = self.client.post("/api/v1/task/recovery-002/cancel")
