@@ -1,3 +1,12 @@
+## 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
+
+- Extended the durable-store recovery integration test to issue two Task status reads followed by a cancellation retry for the same recovered terminal request.
+- The test now asserts that cancellation remains rejected for the terminal Task and the transcript still contains exactly one correlated assistant turn.
+- This exercises the existing idempotent persistence path across GET status and POST cancel; no production behavior changed.
+- Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+
+---
+
 # Request Lifecycle Contract
 
 ## State Machine
