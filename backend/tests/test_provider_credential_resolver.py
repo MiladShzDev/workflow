@@ -88,6 +88,26 @@ class ProviderCredentialResolverTests(unittest.TestCase):
         self.assertEqual(self.resolver.resolve(p1).values["api_key"], "secret-one")
         self.assertEqual(self.resolver.resolve(p2).values["api_key"], "secret-two")
 
+    def test_cleanup_failure_suppresses_secret_store_exception_chain(self):
+        class FailingDeleteStore(InMemorySecretStore):
+            def delete(self, reference):
+                raise RuntimeError(f"backend failure for {reference}")
+
+        resolver = ProviderCredentialResolver(FailingDeleteStore())
+        provider = ProviderDefinition(
+            id="p1",
+            display_name="Provider 1",
+            provider_type=ProviderType.API,
+            secret_refs={"api_key": "provider:p1:key"},
+        )
+
+        with self.assertRaises(ProviderCredentialResolutionError) as context:
+            resolver.delete_provider_credentials(provider)
+
+        self.assertEqual(str(context.exception), "Provider credential cleanup failed")
+        self.assertIsNone(context.exception.__cause__)
+        self.assertTrue(context.exception.__suppress_context__)
+
     def test_cleanup_deletes_provider_references_only(self):
         self.store.set("provider:p1:key", "secret-one")
         self.store.set("provider:p2:key", "secret-two")
