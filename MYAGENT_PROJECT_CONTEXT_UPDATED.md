@@ -4616,4 +4616,4 @@ Added `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` with repository-specific steps
 
 ## 2026-10-26 — macOS 15 Sequoia minimum support selected
 
-The product decision is to support macOS 15 Sequoia and newer. The Xcode deployment target is set to 15.0 for the explicit project and Runner Release/Profile configurations; the app's `LSMinimumSystemVersion` derives from that build setting. Validation of the permanent configuration is pending. The prior developer-reported 12/12 XCTest pass used a temporary 12.0 override and must not be counted as validation of the 15.0 target.
+The product decision is to support macOS 15 Sequoia and newer. The Xcode deployment target is explicitly set to 15.0 across all 12 build-configuration settings; the app's `LSMinimumSystemVersion` derives from that build setting. Validation of the permanent configuration is pending. The prior developer-reported 12/12 XCTest pass used a temporary 12.0 override and must not be counted as validation of the 15.0 target.
