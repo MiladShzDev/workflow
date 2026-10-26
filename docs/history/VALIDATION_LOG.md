@@ -1,3 +1,14 @@
+## 2026-10-26 — Full backend subprocess restart regression locally validated (developer-reported PASS)
+
+- Developer ran from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — **11 tests passed** in 0.737s, `OK`.
+- The passing output includes `test_backend_restart_recovers_task_and_transcript_in_subprocess`, which starts a fresh OS process, imports the real FastAPI app, and checks startup recovery, Task terminal status, and correlated transcript persistence.
+- Developer then ran `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check`; both returned to the shell without errors.
+- Evidence is developer-supplied terminal output; the assistant did not execute these commands independently.
+- **Validation:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- Test commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`.
+
+---
+
 ## 2026-10-26 — Full backend subprocess restart regression added (VALIDATION PENDING)
 
 - Added `test_backend_restart_recovers_task_and_transcript_in_subprocess` to `backend/tests/test_conversation_terminal_persistence.py`.
