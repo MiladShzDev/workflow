@@ -889,4 +889,4 @@ git diff --check
 - The regression admits a real plan, replaces its canonical `project-plan.json` projection with a symlink to an outside sentinel file, and asserts reconciliation fails closed without changing the symlink or target bytes.
 - This protects the reconciliation-only atomic repair path; normal admission conflict behavior is unchanged.
 - **Validation:** not run by the assistant. Required from `backend/`: `python -m unittest tests.test_project_creation_admission -v`, the focused six-module Project/Task suite, targeted `compileall`, and `git diff --check`.
-- Commit: `1a047505a9bf0a68f1b50aa64252c918cf193761`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
