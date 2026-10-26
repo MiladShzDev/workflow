@@ -1,3 +1,13 @@
+## 2026-10-26 — Official runtime source catalog UI (VALIDATION PENDING)
+
+- Added a source-discovery section to `desktop/lib/screens/native_inference_screen.dart` with four fixed official HTTPS references and external-browser actions: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
+- The UI labels these as source references, not installable packages; runtime installation continues to require the separate signed manifest and existing trust/consent gates.
+- Source commit: `453fe6a11ea273cf8258abf3f6a5781bfb065c95`; follow-up formatting commit: recorded in repository history after source review.
+- Validation commands required from `desktop/`: `flutter analyze --no-pub` and `flutter test`. The assistant cannot execute the repository's local Flutter toolchain through the available GitHub editing tools; no PASS is claimed.
+- Status: IMPLEMENTED IN SOURCE / VALIDATION PENDING. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime release signing scaffold (VALIDATION PENDING)
 
 - Added `backend/scripts/runtime_release.py` and focused tests in `backend/tests/test_runtime_release.py`. The tool validates the Runtime Manifest v2 contract and release metadata, verifies local artifact byte size and SHA-256 before signing exact manifest bytes with Ed25519, and can render the release-owned public trust config from the signing key's public component.
