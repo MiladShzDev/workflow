@@ -1,3 +1,14 @@
+### 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
+
+- **Gap:** existing recovery integration coverage exercised repeated Task status reads, while terminal cancellation's transcript reconciliation was asserted separately with a mocked helper. The cross-endpoint behavior had not been tested against the real ConversationStore.
+- **Change:** extended test_restart_recovery_persists_terminal_conversation_turn_idempotently to call GET status twice and then POST cancel for the same recovered terminal Task, asserting cancellation is rejected and the transcript remains one user + one assistant message.
+- **Files:** backend/tests/test_conversation_terminal_persistence.py and this lifecycle documentation set.
+- **Validation:** pending developer-local unittest, compile and diff checks. No PASS is claimed.
+- **Test commit:** ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890.
+- **Status:** implementation/test committed; local validation pending. Phase 0 remains PARTIAL / IN PROGRESS; lifecycle acceptance remains OPEN.
+
+---
+
 ### 2026-10-26 — Terminal Task cancellation reconciles conversation transcript (DEVELOPER-REPORTED PASS)
 
 - **Gap:** `POST /api/v1/task/{request_id}/cancel` returned early for an already-terminal Task, bypassing the existing idempotent terminal transcript persistence helper. After recovery, a client that retried cancellation could leave the correlated user message pending until a later status read.
