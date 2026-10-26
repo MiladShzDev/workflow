@@ -2,7 +2,7 @@
 
 - Runtime-install operation startup now validates the parsed release acquisition config, managed runtime directory, and existing trust-domain replay checkpoint before queuing an operation.
 - Added a regression test asserting that the bundled empty `{}` config returns 503 / `RUNTIME_INSTALL_CONFIGURATION_INVALID` without persisting an operation.
-- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`.
+- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`, `bd6539943ef67734b1a7dabea14bde570b95260f`.
 - Validation is pending; the assistant did not run backend tests. Production release config/artifacts remain unavailable, so acquisition stays fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
