@@ -1,3 +1,10 @@
+## 2026-10-26 — Runtime config regression validation
+
+- Recorded developer-reported macOS pass for the focused runtime catalog API suite (8/8 tests), including rejection of the empty bundled config. Compile and whitespace checks reported no errors.
+- Production runtime acquisition remains disabled pending reviewed release endpoint, host allowlist, trust root, and signed artifacts.
+
+---
+
 ## 2026-10-26 — Empty bundled runtime config regression test
 
 - Added an API regression test proving the current empty bundled runtime-acquisition config is rejected with a fail-closed `503` response before catalog retrieval.
