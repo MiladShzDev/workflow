@@ -269,7 +269,7 @@ void main() {
     const secretPayload =
         '{"p":"/message/content/parts/0","o":"append","v":"SECRET_PLAN_TEXT"}';
     final sse = [
-      'data: ' + secretPayload,
+      'data: $secretPayload',
       'data: not-json',
       'data: [DONE]',
     ].join('\n');
@@ -319,7 +319,7 @@ void main() {
 
   test('semantic SSE diagnostics expose patch metadata without content', () {
     const privateFragment = 'PRIVATE_SEMANTIC_RESPONSE';
-    final sse = 'data: ' + jsonEncode({
+    final sse = 'data: ${jsonEncode({
       'p': '',
       'o': 'replace',
       'v': [
@@ -334,7 +334,7 @@ void main() {
           'v': 'finished_successfully',
         },
       ],
-    });
+    })}';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
       sse,
@@ -351,7 +351,7 @@ void main() {
 
   test('CHAT SSE diagnostics expose patch structure without response content', () {
     const privateFragment = 'PRIVATE_CHAT_RESPONSE_FRAGMENT';
-    final sse = 'data: ' + jsonEncode({
+    final sse = 'data: ${jsonEncode({
       'v': [
         {
           'p': '/message/content/parts/0',
@@ -364,11 +364,11 @@ void main() {
           'v': 'PRIVATE_FALLBACK_MARKDOWN',
         },
       ],
-    }) + '\n' + 'data: ' + jsonEncode({
+    })}' + '\n' + 'data: ${jsonEncode({
       'p': '/message/status',
       'o': 'replace',
       'v': 'finished_successfully',
-    }) + '\n';
+    })}' + '\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
       sse,
@@ -439,7 +439,7 @@ void main() {
   });
 
   test('detects a terminal status patch even when the reader is not done', () {
-    final sse = 'data: ' + jsonEncode({
+    final sse = 'data: ${jsonEncode({
       'v': [
         {
           'o': 'append',
@@ -452,7 +452,7 @@ void main() {
           'v': 'finished_successfully',
         },
       ],
-    });
+    })}';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
   });
@@ -530,7 +530,7 @@ void main() {
   });
 
   test('ignores terminal metadata in historical messages nested in context', () {
-    final sse = 'data: ' + jsonEncode({
+    final sse = 'data: ${jsonEncode({
       'conversation': {
         'messages': [
           {
@@ -540,7 +540,7 @@ void main() {
           },
         ],
       },
-    }) + '\n';
+    })}' + '\n';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isFalse);
   });
@@ -560,16 +560,16 @@ void main() {
   test('extracts response from an open SSE snapshot with a terminal event', () {
     final response = '{"schema_version":"1","plan_id":"plan-1"}';
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': response,
-      }),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({
         'v': [
           {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
         ],
-      }),
+      })}',
     ].join('\n');
 
     final payload = {
@@ -613,16 +613,16 @@ void main() {
         '"requirements":[],"constraints":{},"operations":[]}';
     final framedResponse = '$begin\n$semanticJson\n$end';
     final semanticSse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': framedResponse,
-      }),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({
         'p': '/message/status',
         'o': 'replace',
         'v': 'finished_successfully',
-      }),
+      })}',
     ].join('\n') + '\n';
 
     final result =
@@ -639,7 +639,7 @@ void main() {
 
   test('does not treat context-only ChatGPT events as semantic admission output', () {
     final contextOnlySse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '',
         'o': 'add',
         'v': {
@@ -651,17 +651,17 @@ void main() {
             },
           },
         },
-      }),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({
         'p': '/message/status',
         'o': 'replace',
         'v': 'finished_successfully',
-      }),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({
         'p': '/message/metadata/image_gen_inline_upsell',
         'o': 'add',
         'v': {'visible': true},
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n') + '\n';
 
@@ -781,7 +781,7 @@ void main() {
     const third = 'several streamed fragments';
     const fourth = ' and a final sentence.';
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '',
         'o': 'add',
         'v': {
@@ -790,15 +790,15 @@ void main() {
             'content': {'content_type': 'code', 'parts': []},
           },
         },
-      }),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({
         'p': '/message/content/text',
         'o': 'append',
         'v': first,
-      }),
-      'data: ' + jsonEncode(second),
-      'data: ' + jsonEncode(third),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode(second)}',
+      'data: ${jsonEncode(third)}',
+      'data: ${jsonEncode({
         'p': '',
         'o': 'replace',
         'v': [
@@ -806,7 +806,7 @@ void main() {
           {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
           {'p': '/message/end_turn', 'o': 'replace', 'v': true},
         ],
-      }),
+      })}',
     ].join('\n');
 
     expect(
@@ -821,21 +821,21 @@ void main() {
 
   test('CHAT delta diagnostics report eligible fragments without logging content', () {
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/text',
         'o': 'append',
         'v': 'first',
-      }),
-      'data: ' + jsonEncode('second fragment'),
-      'data: ' + jsonEncode('third fragment'),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode('second fragment')}',
+      'data: ${jsonEncode('third fragment')}',
+      'data: ${jsonEncode({
         'p': '',
         'o': 'replace',
         'v': [
           {'p': '/message/content/text', 'o': 'append', 'v': 'final'},
           {'p': '/message/end_turn', 'o': 'replace', 'v': true},
         ],
-      }),
+      })}',
     ].join('\n');
 
     final diagnostic =
@@ -852,21 +852,21 @@ void main() {
 
   test('CHAT extraction accepts unpathed v string deltas after content starts', () {
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/text',
         'o': 'append',
         'v': 'first ',
-      }),
-      'data: ' + jsonEncode({'v': 'second '}),
-      'data: ' + jsonEncode({'v': 'third'}),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode({'v': 'second '})}',
+      'data: ${jsonEncode({'v': 'third'})}',
+      'data: ${jsonEncode({
         'p': '',
         'o': 'replace',
         'v': [
           {'p': '/message/status', 'o': 'replace', 'v': 'finished_successfully'},
           {'p': '/message/end_turn', 'o': 'replace', 'v': true},
         ],
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n');
 
@@ -886,18 +886,18 @@ void main() {
 
   test('CHAT extraction keeps serialized deltas after a valid JSON prefix', () {
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/text',
         'o': 'append',
         'v': '{"',
-      }),
-      'data: ' + jsonEncode('answer":"Chocolate cake recipe"}'),
-      'data: ' + jsonEncode('More complete recipe text'),
-      'data: ' + jsonEncode({
+      })}',
+      'data: ${jsonEncode('answer":"Chocolate cake recipe"}')}',
+      'data: ${jsonEncode('More complete recipe text')}',
+      'data: ${jsonEncode({
         'p': '/message/content/text',
         'o': 'append',
         'v': ' and preparation steps',
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n');
 
@@ -1109,13 +1109,13 @@ void main() {
         '"project_intent":"Create Batch25Acceptance"}';
 
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': firstFragment,
-      }),
-      'data: ' + jsonEncode(secondFragment),
-      'data: ' + jsonEncode(thirdFragment),
+      })}',
+      'data: ${jsonEncode(secondFragment)}',
+      'data: ${jsonEncode(thirdFragment)}',
       'data: [DONE]',
     ].join('\n');
 
@@ -1207,13 +1207,13 @@ void main() {
     const thirdFragment = '"project_intent":"Create Batch25Acceptance"}';
 
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': firstFragment,
-      }),
-      'data: ' + jsonEncode(secondFragment),
-      'data: ' + jsonEncode(thirdFragment),
+      })}',
+      'data: ${jsonEncode(secondFragment)}',
+      'data: ${jsonEncode(thirdFragment)}',
       'data: [DONE]',
     ].join('\n');
 
@@ -1415,7 +1415,7 @@ void main() {
     expect(diagnostics, isNot(contains('MYAGENT generic Project planner.')));
   });
   test('planning diagnostics summarize nested patch metadata without contents', () {
-    final sse = 'data: ' + jsonEncode({
+    final sse = 'data: ${jsonEncode({
       'v': [
         {
           'o': 'append',
@@ -1428,7 +1428,7 @@ void main() {
           'v': 'finished_successfully',
         },
       ],
-    });
+    })}';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(sse);
 
@@ -1530,11 +1530,11 @@ void main() {
       'operations': <dynamic>[],
     };
     final latestSse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': jsonEncode(semantic),
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n') + '\n';
 
@@ -1589,13 +1589,13 @@ void main() {
 
   test('uses generic latest SSE for planning instead of semantic admission SSE', () {
     final semanticSse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'intent_class': 'PROJECT',
         'language': 'en',
         'confidence': 1.0,
         'goal': 'Create Batch25Acceptance',
         'operations': [],
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n');
 
@@ -1616,11 +1616,11 @@ void main() {
       'verification_intent': ['verify files'],
     };
     final latestSse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': jsonEncode(planning),
-      }),
+      })}',
       'data: [DONE]',
     ].join('\n');
 
@@ -1644,7 +1644,7 @@ void main() {
     const routing = '"routing_requirements":[{"min_context_capacity":1000}],';
     const finalFields = '"schema_version":"1","plan_id":"plan-1"}';
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '',
         'o': 'add',
         'v': {
@@ -1656,9 +1656,9 @@ void main() {
             },
           },
         },
-      }),
-      'data: ' + jsonEncode(routing),
-      'data: ' + jsonEncode(finalFields),
+      })}',
+      'data: ${jsonEncode(routing)}',
+      'data: ${jsonEncode(finalFields)}',
       'data: [DONE]',
     ].join('\n');
 
