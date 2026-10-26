@@ -64,3 +64,10 @@
 ### Validation update — 2026-10-26
 
 Developer-reported local validation for the terminal Task cancellation/transcript integration passed: focused unittest suite 11/11, `compileall` and `git diff --check` returned without errors. Evidence is developer-supplied; the assistant did not independently execute the commands. Phase 0 remains PARTIAL / IN PROGRESS and broader lifecycle acceptance remains OPEN.
+
+
+## 2026-10-26 — Corrupt plan projection reconciliation regression (VALIDATION PENDING)
+
+- Added a focused test for a syntactically corrupt Workspace `.myagent/planning/project-plan.json` projection. It verifies that `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)` restores the projection from the durable Control Plane payload without mutating that payload.
+- This reuses the existing reconciliation boundary; no duplicate recovery path or production code was added.
+- Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5. Local validation remains pending; Phase 0 stays PARTIAL / IN PROGRESS and Project/Task acceptance stays OPEN.
