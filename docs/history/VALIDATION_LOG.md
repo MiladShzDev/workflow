@@ -1023,3 +1023,11 @@ git diff --check
 - Developer-reported baseline before the latest source edits: `flutter analyze --no-pub` reported 23 info-level issues and `flutter test` passed 414/414 tests. The output also contained `TASK QUEUED: success=false status=invalid_request` / `TASK REJECTED: success=false`; their cause is undetermined.
 - Test-string interpolation cleanup was committed to `main`: `c95052bcc032c70e71de93c6acee3cd351f93cae` and `da55c0271acda6d1b53359c6f4e897006632e989`. These edits have not been validated locally after the commits; do not treat the earlier 414-test pass as evidence for the latest revision.
 - Required local validation from `desktop/`: `flutter analyze --no-pub` and `flutter test`. Review any remaining analyzer findings before considering the lint-cleanup slice complete. Four embedded-JavaScript `unnecessary_string_escapes` findings remain intentionally untouched pending careful inspection.
+
+
+## 2026-10-26 — Developer-reported validation after WebView test string edits
+
+- Latest user-provided `flutter analyze --no-pub`: 17 info-level findings (down from 23): 4 `unnecessary_string_escapes` in `lib/services/webview_bridge_service.dart` and 13 string-composition findings in `test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Latest user-provided test output: `00:08 +414: All tests passed!` This confirms 414 tests passed in the user's local run after the latest test edits. The assistant did not execute Flutter locally.
+- The terminal also printed `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false`; the cause is still undetermined and should be investigated separately if those messages are unexpected.
+- Remaining test-string lints are not yet resolved. Four JavaScript embedded-string escape findings remain intentionally untouched pending review of Dart string delimiters and resulting JavaScript.
