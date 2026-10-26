@@ -3882,3 +3882,8 @@ Added a Project/Task admission regression proving that reconciliation rejects a 
 ## 2026-10-26 — Unified native runtime target profile (VALIDATION PENDING)
 
 Runtime catalog target selection now uses the existing unified system profile for OS and CPU architecture, and the native inference status response exposes normalized target dimensions. Added target tests for macOS arm64, macOS x86_64, Windows AMD64, incomplete profile rejection, and not inferring GPU backend from accelerator labels. No local tests were run by the assistant. Automatic download/install remains fail-closed because the bundled acquisition config is empty and release-owned endpoint, public trust root, signed manifest, and reviewed artifacts are not provisioned.
+
+
+## 2026-10-26 — Set macOS minimum supported version to Sequoia
+
+Set the Xcode macOS deployment target to 15.0 for Release/Profile project configurations and the Runner Release configuration. The application Info.plist derives `LSMinimumSystemVersion` from this setting. Validation of the permanent 15.0 configuration is pending; the previously reported 12-test pass used a temporary 12.0 override.
