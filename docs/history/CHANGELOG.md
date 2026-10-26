@@ -1,3 +1,11 @@
+## 2026-10-26 — Local focused Project/Task validation passed
+
+- Developer-reported local run: admission suite **5/5 PASS**; focused Project/Task suite **29/29 PASS**.
+- `compileall` and `git diff --check` returned without reported errors.
+- The 29-test output includes expected error logging from tests that inject resolver/admission failures or corrupt project records; those tests themselves passed.
+- Validation log records the commands and evidence boundary. This does not complete Phase 0 or establish process-restart/E2E acceptance.
+
+---
 ## 2026-10-26 — Cover existing-plan projection failure and reconciliation
 
 - Added a regression test for an incomplete Workspace plan-file projection when a durable Control Plane plan already exists.
