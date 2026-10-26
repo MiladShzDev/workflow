@@ -2,7 +2,7 @@
 
 - The async runtime-install operation endpoint now validates the release-owned acquisition config, app-managed runtime directory, and already-provisioned trust-domain replay checkpoint before creating a durable queued operation.
 - Added a regression test for the bundled empty `{}` configuration: the endpoint should return 503 / `RUNTIME_INSTALL_CONFIGURATION_INVALID` and leave no queued operation.
-- Source/test commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`.
+- Source/test commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`, `bd6539943ef67734b1a7dabea14bde570b95260f`.
 - This is source-level hardening only; tests were not executed by the assistant. The bundled config remains empty, release trust inputs and real signed artifacts are still missing, and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
