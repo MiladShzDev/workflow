@@ -1,3 +1,13 @@
+### 2026-10-26 — Startup reconciliation for every terminal Task state (VALIDATION PENDING)
+
+- **Gap addressed in source:** startup reconciliation previously handled only failed requests carrying the exact restart-interruption reason, leaving a crash window for other terminal Task states whose assistant transcript had not yet been persisted.
+- **Change:** reconcile all persisted terminal states associated with a conversation using the existing idempotent persistence helper; regression covers completed-state reconciliation without client polling and repeated reconciliation.
+- **Validation:** pending developer-local focused unittest, compileall and `git diff --check`. The assistant did not execute tests.
+- **Commits:** test `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation `20a191702322f3d91c833be7ffc58fa7c6e1df8a`.
+- **Status:** implementation committed, validation pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference remains OPEN / BLOCKED.
+
+---
+
 ### 2026-10-26 — Startup transcript reconciliation (DEVELOPER-REPORTED PASS)
 
 - **Validation:** developer-supplied local output confirms `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery` passed **11/11 tests** in 0.744s; unittest reported `OK`.
