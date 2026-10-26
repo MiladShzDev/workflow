@@ -1,3 +1,11 @@
+## 2026-10-26 — Empty bundled runtime config regression (DEVELOPER-REPORTED PASS)
+
+- Developer-provided macOS output confirms `python -m unittest tests.test_runtime_catalog_check_api -v`: **8/8 tests passed** in 0.180s.
+- `python -m compileall -q api/native_inference.py tests/test_runtime_catalog_check_api.py` and `git diff --check` completed without reported errors per developer output.
+- This covers focused API fail-closed behavior only. Production acquisition and end-to-end inference remain unverified and must not be represented as passing.
+
+---
+
 ## 2026-10-26 — Empty bundled runtime config regression (VALIDATION PENDING)
 
 - Added a focused regression in `backend/tests/test_runtime_catalog_check_api.py` for the bundled `{}` runtime-acquisition config.
