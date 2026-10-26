@@ -4567,3 +4567,8 @@ Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rej
 Runtime target detection now consumes the unified OS/CPU system profile in the v2 catalog path and reports normalized target dimensions from native-inference status. Added focused tests for macOS/Apple Silicon, macOS/Intel, Windows/x86-64, invalid profiles, and conservative CPU backend selection. This source change is committed, but local validation has not been run.
 
 **Still blocked:** automatic compatible-version retrieval and managed installation are not enabled. The packaged runtime acquisition configuration remains empty, and no release-owned endpoint, production public signing key/trust domain, signed runtime manifest, or reviewed platform artifacts are provisioned. These are required to safely connect the existing v2 updater; no trust material or artifact URLs were fabricated. Native Inference remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-26 — Durable Native Inference Runtime checklist added
+
+Created [`docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`](docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md) as the persistent step-by-step checklist for runtime release/catalog/signing, secure backend configuration, installer lifecycle and recovery, engine discovery, model management, device/OS compatibility, and macOS Apple Silicon end-to-end acceptance. The checklist distinguishes implemented foundations from production prerequisites and developer-reported test evidence. Current status remains OPEN / NOT ACCEPTED: packaged acquisition config is empty and production trust inputs/artifacts plus clean-machine installation-to-inference evidence are still missing.
