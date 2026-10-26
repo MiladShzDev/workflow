@@ -128,7 +128,7 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                 "agent.inference.runtime_manifest_loader.TrustedRuntimePackageManifestLoader.load_and_verify",
                 return_value=accepted,
             ), patch(
-                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect",
+                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect_profile",
                 return_value=target,
             ):
                 response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
