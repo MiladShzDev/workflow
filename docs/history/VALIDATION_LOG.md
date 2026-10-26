@@ -685,3 +685,20 @@ git diff --check
 **Evidence:** Queried GitHub `refs/heads/main` and the recursive Git tree API. Observed pre-batch main commit `e7e1bcef11e48f27e0be82613c8629dc349b67d6`; tree contained 1,342 entries with `truncated=false`. Fetched current project rules, checklist, phase contract, root context, system architecture, architecture decisions, and selected source/test paths.
 
 **Result:** Source files and direct test candidates were mapped in `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`. This is repository source inspection, not local validation. No Python tests, Flutter tests, analyzer, formatter, or E2E command was executed. No test PASS is claimed. Phase 0 remains IN PROGRESS.
+
+## 2026-10-26 — Provider credential exception-chain regression tests (USER-REPORTED PASS)
+
+**Implementation commits:** `8f67c043873e9aeeed9cc961a937860f0b4bcee7` (suppress credential lookup/cleanup exception chains), `b20821949b24f037387a9238d2769078b9b455ff` and `61665bfadb0992943d86f9b59e8123403fe87c08` (regression assertions/tests).
+
+**Commands (reported by the developer from `backend/`):**
+```bash
+python -m unittest tests.test_provider_credential_resolver tests.test_provider_secrets -v
+python -m compileall -q agent/providers tests/test_provider_credential_resolver.py
+git diff --check
+```
+
+**Reported result:** 14 tests ran and passed (`OK`). The developer reports `compileall` and `git diff --check` completed without output/errors.
+
+**Evidence status:** User-reported local terminal result; the assistant did not independently execute these commands.
+
+**Scope limits:** Regression coverage checks that lookup/cleanup failures raise generic resolver errors without chained underlying exceptions. This is a narrow traceback-disclosure mitigation; it does not establish that all application logs, telemetry, crash reports, or provider error paths are free of secrets. Broader logging review remains open.
