@@ -1,3 +1,14 @@
+## 2026-10-26 — Corrupt project-plan projection reconciliation (RETEST PENDING)
+
+- Developer-local command: `python -m unittest tests.test_project_creation_admission -v`.
+- Evidence: 5 tests passed and `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane` errored with `FileExistsError: Conflicting pre-existing project plan file: project-plan.json` during `reconcile_workspace_files()`.
+- Root cause: Workspace projection persistence intentionally rejected a mismatching existing plan file, but reconciliation used the same non-repair path and therefore could not recover a truncated JSON projection from the durable Control Plane.
+- Fix committed to `main`: reconciliation now explicitly opts into repairing only `project-plan.json`; replacement is written to a same-directory temporary file, flushed/fsynced, and atomically installed. Normal admission/retry still rejects conflicting projection files, and symlinks remain rejected.
+- Required local retest from `backend/`: `python -m unittest tests.test_project_creation_admission -v`; then rerun the focused Project/Task suite, the documented `compileall` command, and `git diff --check`.
+- **Status:** NEEDS-LOCAL-VALIDATION. The fix has not yet been tested locally; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+
+---
+
 ## 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
 
 - Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to call the Task status endpoint twice and then retry cancellation against the same recovered terminal Task.
