@@ -281,5 +281,5 @@
 - **Expected invariant:** reconciliation may atomically repair a corrupt regular canonical `project-plan.json`, but must fail closed for a symlink and leave the linked outside target unchanged.
 - **Implementation:** test-only; existing `WorkspaceManager.persist_project_plan_files` already rejects symlink targets before repair.
 - **Validation:** not run by the assistant; focused admission suite, six-module Project/Task suite, targeted compileall and `git diff --check` are required locally.
-- **Commit:** `1a047505a9bf0a68f1b50aa64252c918cf193761`.
+- **Commit:** `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
 - **Status:** NEEDS-LOCAL-VALIDATION. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
