@@ -1,3 +1,8 @@
+## Local Project/Task validation — 2026-10-26 (DEVELOPER-REPORTED PASS)
+
+Focused local output: admission suite 5/5 passed; Project/Task regression suite 29/29 passed. `compileall` and `git diff --check` returned without reported errors. Evidence is developer-provided; no assistant-side test execution is claimed. Phase 0 remains IN PROGRESS. See `docs/history/VALIDATION_LOG.md` and the implementation checklist for the next lifecycle/restart gaps.
+
+---
 ## Existing-plan projection recovery regression — 2026-10-26 (VALIDATION PENDING)
 
 Added a focused test for an incomplete Workspace plan-file projection when a durable Control Plane plan already exists. It verifies failure preservation, recovery through the existing `reconcile_workspace_files` method, and idempotent retry. Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`. The new test needs local execution; Phase 0 remains IN PROGRESS. Next: run the focused admission suite and the Project/Task regression suite from `docs/history/VALIDATION_LOG.md`.
