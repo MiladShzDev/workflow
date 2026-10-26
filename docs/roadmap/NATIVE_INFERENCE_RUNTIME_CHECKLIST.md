@@ -1,3 +1,12 @@
+## 2026-10-26 — Empty bundled runtime config regression (DEVELOPER-REPORTED PASS)
+
+- Developer-provided macOS output: `python -m unittest tests.test_runtime_catalog_check_api -v` passed **8/8 tests** in 0.180s; unittest reported `OK`.
+- The new `test_check_fails_closed_when_bundled_config_is_empty` passed.
+- Developer reports `python -m compileall -q api/native_inference.py tests/test_runtime_catalog_check_api.py` and `git diff --check` completed without reported errors.
+- This verifies the focused API regression only. It does not validate signed production catalog retrieval, artifact installation, or native inference end-to-end.
+
+---
+
 ## 2026-10-26 — Empty bundled runtime config regression (VALIDATION PENDING)
 
 - Added `test_check_fails_closed_when_bundled_config_is_empty` to `backend/tests/test_runtime_catalog_check_api.py`.
