@@ -1,3 +1,10 @@
+## 2026-10-26 — CPU/GPU capability checks remain conservative (VALIDATION PENDING)
+
+- Runtime Manifest v2 packages requiring unprobed CPU/GPU capabilities are rejected with `required_capability_unverified`. An accelerator label alone does not establish Metal/CUDA/Vulkan support, and CPU instruction-set requirements are not guessed.
+- Added focused Backend and Desktop service regression sources. Local validation remains pending; the empty bundled trust configuration still prevents actual release-candidate discovery and installation. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Host-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
 
 - Runtime catalog responses now separate exact-target/resource-compatible signed packages from rejected signed-manifest entries. Rejection reasons cover unavailable target profile, OS, CPU architecture, execution backend, ABI, RAM, storage and installer resource limits.
