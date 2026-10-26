@@ -1,3 +1,13 @@
+## 2026-10-26 — Runtime release signing and trust-config preparation scaffold (VALIDATION PENDING)
+
+- Added `backend/scripts/runtime_release.py`: `render-config` derives the release-bundled public Ed25519 trust root from a private seed supplied only through an environment variable; `sign-manifest` validates the v2 manifest, complete source/license/provenance metadata, local artifact sizes and SHA-256 digests, and signs the exact payload bytes.
+- Added `backend/tests/test_runtime_release.py` for signature verification, local artifact tampering, public-config rendering, allowlist enforcement and future-issued manifests.
+- Added `docs/protocols/RUNTIME_RELEASE_SIGNING.md` with release gates, key handling, publishing requirements and clean-machine validation steps.
+- Source commits on `main`: `0fadbda568dc17d08c7f2f87c59309b30619b6fe`, `4ea3850ad0150bd9c800814ffc4a5f29f4051355`, `1ffd5bab252cbeca1e224294d1fae0638bc4853b`, `8edfef90cba6e83de5b105639b2f141bbca487fb`, `0e082baafeaa5079c94379b547b97fab5de8d324`, `23cb18ac84847df7347e5b7b0a9c590ec4b146af`, `e7027d593a8a1dd675661d71eb1167b12f4c727e`.
+- Validation was not run by the assistant. No production key, approved artifact endpoint, reviewed immutable runtime build, or real target-specific package archives were available. The app-bundled config remains empty, and acquisition/install remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Device-aware inference runtime catalog on Native Inference entry (VALIDATION PENDING)
 
 - Updated `desktop/lib/screens/native_inference_screen.dart` so opening Native Inference triggers the signed runtime-catalog check alongside the existing device profile, model recommendations, and local Ollama discovery.
