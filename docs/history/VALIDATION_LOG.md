@@ -715,3 +715,20 @@ git diff --check
 ```
 
 **Status:** NEEDS-LOCAL-VALIDATION. This is a regression-test assertion correction, not evidence that restart/resume works end-to-end.
+
+## 2026-10-26 — Project restart recovery and lifecycle persistence tests (USER-REPORTED PASS)
+
+**Change under validation:** `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc` strengthens the expected-state assertion in `test_recover_composes_exact_persisted_state_and_checkpoint`.
+
+**Commands (run locally by the developer from `backend/`):**
+```bash
+python -m unittest tests.test_project_execution_restart_resume tests.test_project_lifecycle_persistence -v
+python -m compileall -q agent/project/project_execution_restart_resume.py tests/test_project_execution_restart_resume.py
+git diff --check
+```
+
+**Reported result:** 24 tests ran in 0.041s — `OK`. The pasted terminal output shows `compileall` and `git diff --check` returned without errors/output.
+
+**Evidence status:** Exact local terminal output supplied by the developer; the assistant did not independently execute these commands.
+
+**Scope limits:** This is focused unit-test evidence for restart/resume composition and lifecycle checkpoint persistence. It does not demonstrate full Project/Task API integration, real process termination/relaunch E2E, or clean-machine recovery acceptance.
