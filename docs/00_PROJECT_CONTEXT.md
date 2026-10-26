@@ -1,3 +1,11 @@
+## 2026-10-26 — Official runtime source discovery catalog (VALIDATION PENDING)
+
+- Native Inference now lists official project/documentation references for llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
+- The entries are discovery-only links; whisper.cpp is separated as speech-to-text. No runtime package is approved or installed by this catalog, and the signed runtime-manifest trust boundary remains unchanged.
+- Local Flutter analyzer and tests remain pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Independent model source and storage lifecycles (VALIDATION PENDING)
 
 - Confirmed the intended three-way separation: llama.cpp runtime packages under the managed runtime root; direct Hugging Face GGUF downloads under the MYAGENT managed model root; Ollama pulls stored and managed by the local Ollama daemon.
