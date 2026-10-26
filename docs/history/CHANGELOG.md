@@ -1,3 +1,11 @@
+## 2026-10-26 — Repair corrupt project-plan projection during reconciliation (VALIDATION PENDING)
+
+- The developer's focused test run exposed that reconciliation raised `FileExistsError` for a truncated `.myagent/planning/project-plan.json`.
+- Reconciliation now has an explicit, narrow repair path for that canonical JSON projection, using atomic replacement; ordinary admission/retry still rejects conflicting existing plan files.
+- Validation fix pending developer-local rerun; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+
+---
+
 ## 2026-10-26 — Cover transcript idempotency across Task status and cancel (VALIDATION PENDING)
 
 - Extended the durable recovery integration test to call Task status twice and then retry cancellation for the recovered terminal request.
