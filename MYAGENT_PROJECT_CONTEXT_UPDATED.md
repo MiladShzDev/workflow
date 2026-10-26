@@ -1,3 +1,9 @@
+## Corrupt project-plan projection recovery — fix committed, local retest pending — 2026-10-26
+
+Developer-local validation found 5 passing tests and one error in `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`: Workspace persistence rejected the truncated existing `project-plan.json` during reconciliation. The fix adds an explicit reconciliation-only atomic repair path for that canonical JSON file; normal admission/retry conflict protection remains in place. The fix has not yet been locally retested, so no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+
+---
+
 ## Task transcript cross-endpoint idempotency regression — implementation committed, local validation pending — 2026-10-26
 
 Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to call Task status twice and then retry cancellation for the same recovered terminal Task. The test uses the real temporary ConversationStore and asserts terminal cancellation remains rejected while the transcript has exactly one correlated assistant turn. Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890. Local unittest/compile/diff validation is required; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
