@@ -4675,3 +4675,8 @@ The persistent architecture inventory remains in progress. Read `docs/roadmap/IM
 ## Project plan projection corruption regression — implementation committed, local validation pending — 2026-10-26
 
 Added `backend/tests/test_project_creation_admission.py::test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`. It simulates a truncated JSON projection and checks that the existing reconciliation method restores the projection from durable Control Plane state without mutating the durable record. No production runtime code changed. Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5. Local unittest/compile/diff validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+
+
+## Project-plan reconciliation symlink boundary — validation pending — 2026-10-26
+
+Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` on `main`. It verifies reconciliation rejects a symlinked `project-plan.json` and leaves the outside target unchanged. This is test-only; the existing WorkspaceManager guard is reused. Commit: `1a047505a9bf0a68f1b50aa64252c918cf193761`. Local validation remains pending; Phase 0 stays PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance stays OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
