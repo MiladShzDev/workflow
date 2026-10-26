@@ -1,13 +1,11 @@
-## 2026-10-26 — Reconcile interrupted Task transcripts during Backend startup (VALIDATION PENDING)
+## 2026-10-26 — Startup transcript reconciliation locally validated
 
-- Added a FastAPI startup hook to persist the terminal assistant transcript for Tasks recovered from `queued`/`running` as `failed` after process restart, without requiring client polling.
-- Scope is deliberately narrow: only a failed Task with exact reason `Execution interrupted by process restart` is reconciled. The existing idempotent ConversationStore path is reused, and per-request exceptions are logged without aborting startup.
-- Extended the real Backend subprocess restart regression to inspect the transcript before a Task status request and confirm subsequent reads do not create duplicate assistant turns.
-- Commits: implementation `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`; test `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
-- Local validation pending; do not treat as accepted until developer-local tests, compile and diff checks pass. Phase 0 remains PARTIAL / IN PROGRESS; lifecycle acceptance remains OPEN.
+- Developer-reported local validation passed the focused restart/transcript and Task recovery suites: **11/11 tests** in 0.744s, with unittest reporting `OK`.
+- Targeted `compileall` and `git diff --check c4f327be44c3d62b5fce5daee0547d4f404a6e04..HEAD` returned without reported errors.
+- Evidence is supplied by the developer; the assistant did not independently run the commands. This validates the focused regression batch only, not overall lifecycle acceptance.
+- Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
 
----
-## 2026-10-26 — Project-plan projection repair and symlink safety locally validated
+---## 2026-10-26 — Project-plan projection repair and symlink safety locally validated
 
 - Developer-reported local validation passed the focused Project admission suite **7/7** and the six-module Project/Task regression suite **34/34**.
 - Targeted `compileall` and `git diff --check` returned without reported errors.
