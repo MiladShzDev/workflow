@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 
 from fastapi import APIRouter
@@ -7,6 +8,9 @@ from pydantic import BaseModel, Field
 from core.agent_container import container
 from agent.task_runner import TaskRunner
 from api.conversations import store as conversation_store
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
@@ -187,6 +191,26 @@ def _persist_terminal_conversation_turn(request_id: str, request_state: dict) ->
     message_status = "complete" if status in {"completed", "complete", "succeeded"} else ("cancelled" if status == "cancelled" else "failed")
     conversation_store.set_request_message_status(request_id, "user", message_status)
     conversation_store.append_message(conversation_id, "assistant", text, status=message_status, request_id=request_id)
+
+
+def reconcile_terminal_conversation_turns() -> int:
+    """Reconcile durable terminal Task states into conversations during app startup."""
+    request_ids = list(runner.request_manager.requests)
+    reconciled = 0
+    for request_id in request_ids:
+        try:
+            state = runner.get_status(request_id)
+            if state is None or state.get("status") not in runner.request_manager.TERMINAL_STATUSES:
+                continue
+            conversation_id = conversation_store.find_request_conversation(request_id)
+            if conversation_id is None:
+                continue
+            _persist_terminal_conversation_turn(request_id, state)
+            reconciled += 1
+        except Exception:
+            logger.exception("TERMINAL_CONVERSATION_RECONCILIATION_FAILED request_id=%s", request_id)
+    return reconciled
+
 
 @router.get("/task/{request_id}")
 async def get_task_status(request_id: str):
