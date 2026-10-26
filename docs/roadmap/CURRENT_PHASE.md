@@ -1,3 +1,16 @@
+## 2026-10-26 — Runtime release signing preparation scaffold (VALIDATION PENDING)
+
+- [x] Add a release tool to validate v2 manifest metadata and local archive sizes/SHA-256, sign exact payload bytes with Ed25519, and render the public release trust config without exporting the private seed.
+- [x] Add focused test sources and document release key custody, host allowlisting, immutable source/provenance requirements, replay-state provisioning, publication and clean-machine validation.
+- [ ] Run the focused backend signing/manifest/catalog tests, compile checks and `git diff --check`.
+- [ ] Select and review immutable upstream runtime source/builds, licenses, entrypoints, dependency closures and target-specific artifacts.
+- [ ] Provision the production signing key through an approved secret manager; confirm the manifest/artifact HTTPS host and stable trust-domain identity.
+- [ ] Publish signed manifest and verified packages, provision replay state through a reviewed release flow, replace the bundled empty config in the signed app release, and validate macOS + Windows packaged installs.
+
+This is preparation tooling only. No production trust material or real runtime packages have been created or published. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime install operation preflight (SOURCE UPDATED; VALIDATION PENDING)
 
 - [x] Before creating a durable install operation, parse the release-owned runtime acquisition configuration, validate managed runtime storage, and require the existing replay checkpoint for the configured trust domain.
