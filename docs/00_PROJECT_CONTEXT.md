@@ -1,3 +1,7 @@
+## 2026-10-25 — Persistent architecture checklist and Phase 0 audit started
+
+Created `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (commit `040a1f70ef16a197c54a3023d59d4aea195b1034`) as the persistent source for phase/task status across sessions. Initial source audit confirms substantial existing Native Inference code that must be reused, a bundled macOS acquisition config of `{}`, hardcoded fail-closed readiness flags, and existing Ollama-daemon flows that conflict with the new self-contained dependency contract. Phase 0 remains IN PROGRESS: broader source-to-diagram mapping and local validation evidence are not complete. No tests were run in this audit session.
+
 ## Expired manifest signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
 
 The expiry test had `issued_at == now` and `expires_at < now`, which violates the validity-window invariant. The fixture now places issuance two seconds and expiry one second before the fixed test clock, exercising the actual expired-manifest path. Test-only change; production verification logic is unchanged. Commit: `06ad93c98dd1f23548b74f3a07e6aefb3dff186c`. Developer-reported focused result before this second fixture correction was 12/13, while the companion suite passed 48/48. Post-fix validation remains required.
