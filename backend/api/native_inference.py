@@ -325,6 +325,35 @@ async def search_ollama_public_catalog(q: str = Query(..., min_length=2, max_len
     return {"source_kind": "ollama_catalog", "query": q.strip(), "models": models, "download_started": False, "generation_enabled": False}
 
 
+@router.post("/ollama/pull")
+async def pull_ollama_model(request: dict):
+    """Explicitly pull a model through the local Ollama daemon, not into MYAGENT/models."""
+    from agent.inference.ollama_model_pull import OllamaModelPullError, OllamaModelPullService
+
+    if not isinstance(request, dict) or set(request) != {"model", "consent_granted"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_OLLAMA_PULL_REQUEST"})
+    if request.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
+    try:
+        result = await OllamaModelPullService().pull(
+            model=request["model"],
+            consent_granted=True,
+        )
+    except OllamaModelPullError as exc:
+        code = str(exc).upper()
+        status_code = 504 if str(exc) == "ollama_model_pull_timeout" else 400
+        if str(exc) == "ollama_model_pull_unavailable_or_failed":
+            status_code = 503
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+    return {
+        **result,
+        "storage_owner": "ollama",
+        "storage_location": "ollama_daemon_managed",
+        "myagent_model_store_used": False,
+        "generation_enabled": False,
+    }
+
+
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
     """Run one explicit prompt on a model already installed in loopback Ollama."""
