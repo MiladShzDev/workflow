@@ -1,3 +1,13 @@
+### 2026-10-26 — Startup reconciliation of interrupted Task transcripts (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- **Gap:** after startup recovery, a correlated conversation could remain pending until a client polled Task status or retried cancellation.
+- **Change:** FastAPI startup now reconciles only recovered `failed` Tasks with the exact restart-interruption reason, using the existing idempotent transcript helper. Individual failures are logged and do not block startup.
+- **Regression:** the real-app subprocess test checks the transcript before any Task status call and checks that the subsequent status read leaves exactly one assistant turn.
+- **Commits:** `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`; test `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
+- **Validation:** pending developer-local unittest, compile and diff checks; no PASS is claimed.
+- **Status:** Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
+
+---
 ### 2026-10-26 — Project-plan projection repair and symlink safety (DEVELOPER-REPORTED PASS)
 
 - **Validation evidence supplied by developer:** focused admission suite passed **7/7** tests; six-module Project/Task regression suite passed **34/34** tests in 0.832s, `OK`.
