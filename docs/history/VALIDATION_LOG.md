@@ -1,3 +1,12 @@
+## 2026-10-26 — Follow-up analyzer result and targeted test-lint cleanup (VALIDATION PENDING)
+
+- Developer-reported `flutter analyze --no-pub`: **95 info-level findings** remain, down from 96. The supplied output contains info-level lint diagnostics only; analysis is not clean.
+- Developer-reported `flutter test`: **414/414 tests passed**. The same terminal excerpt also includes `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false`; this is an application/runtime outcome distinct from the Flutter test-suite result and has not been diagnosed by the supplied evidence.
+- After this validation, removed unnecessary interpolation braces in three test files and converted one workspace test error message to interpolation. These latest edits are unvalidated. Four `unnecessary_string_escapes` findings in embedded JavaScript and many `prefer_interpolation_to_compose_strings` findings remain; do not change embedded escaping without verifying the generated JavaScript semantics.
+- The assistant did not execute local Flutter commands. Rerun analyzer and tests from `desktop/` before considering the latest commits validated.
+
+---
+
 ## 2026-10-26 — Follow-up Flutter validation and null-aware assignment (VALIDATION PENDING)
 
 - Developer-reported `flutter analyze --no-pub`: 96 info-level findings remain, down from 100 in the preceding run and 115 at the initial baseline.
