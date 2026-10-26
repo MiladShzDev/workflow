@@ -1,6 +1,6 @@
-## Corrupt project-plan projection recovery — fix committed, local retest pending — 2026-10-26
+## Corrupt project-plan projection recovery — developer-reported local validation passed — 2026-10-26
 
-Developer-local validation found 5 passing tests and one error in `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`: Workspace persistence rejected the truncated existing `project-plan.json` during reconciliation. The fix adds an explicit reconciliation-only atomic repair path for that canonical JSON file; normal admission/retry conflict protection remains in place. The fix has not yet been locally retested, so no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-provided terminal output confirms the focused admission suite passed 6/6 tests and the six-module Project/Task regression suite passed 33/33 tests. Targeted `compileall` and `git diff --check HEAD~8..HEAD` returned without reported errors. The reconciliation-only atomic repair path restores a truncated canonical `project-plan.json`; normal admission/retry conflict protection and symlink checks remain in place. This is focused backend evidence, not full lifecycle acceptance, and the assistant did not independently execute the commands. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
 
 ---
 
