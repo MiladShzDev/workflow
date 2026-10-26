@@ -114,3 +114,5 @@
 - Updated `docs/history/CHANGELOG.md` in commit `4005fe25ae813e35b7a69015d031e90ed6155e03`.
 - Updated `docs/history/VALIDATION_LOG.md` in commit `cc1fe283ae85f8bbe9152a509796c6de6060246d`.
 - No local tests were run. The source-to-diagram inventory is not complete and Phase 0 remains IN PROGRESS.
+
+- Updated root project context entrypoint `MYAGENT_PROJECT_CONTEXT_UPDATED.md` in commit `ddfb301d5202edae1749100fb0b8cc643c996f0a` to point future sessions to this checklist and the phase/dependency contracts.
