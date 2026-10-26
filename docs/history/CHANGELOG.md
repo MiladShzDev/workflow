@@ -1,3 +1,11 @@
+## 2026-10-26 — Test string interpolation cleanup (VALIDATION PENDING)
+
+- Removed unnecessary braces from simple Dart interpolations in `desktop/test/services/webview_bridge_service_test.dart` and `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Converted the unexpected-request diagnostic in `desktop/test/services/workspace_configuration_service_test.dart` to interpolation.
+- Developer-reported analyzer count is 95 info-level findings, and 414 Flutter tests passed in the supplied output; both results predate these edits. Revalidation is pending. Embedded-JavaScript escape lints were deliberately left untouched because changing them can alter the payload string.
+
+---
+
 ## 2026-10-26 — Flutter analyzer follow-up
 
 - Latest developer-reported analyzer count: 96 info-level findings (previously 100); all 414 Flutter tests passed.
