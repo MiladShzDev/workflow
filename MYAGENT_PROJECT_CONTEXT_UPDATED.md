@@ -1,3 +1,13 @@
+## 2026-10-26 — Device-aware inference runtime catalog on Native Inference entry (VALIDATION PENDING)
+
+- Updated `desktop/lib/screens/native_inference_screen.dart` so opening Native Inference triggers the signed runtime-catalog check alongside the existing device profile, model recommendations, and local Ollama discovery.
+- Moved the runtime catalog ahead of model discovery and made the catalog state, compatible verified candidates, manifest sequence/digest, and manual refresh visible in a dedicated section.
+- Candidate filtering and install gating remain governed by the backend's signed manifest, exact host target, trust checks, and `installable` decision. No artifact URLs, signatures, or trust inputs were invented.
+- The checked-in runtime acquisition configuration is still empty, so this build is expected to show a configuration warning and no installable candidates until reviewed release trust inputs and signed artifacts are provisioned. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Source commits on `main`: `6113a5709d8a31eacdeb1f28e8fc88e5efeb6388`, `cf00756d0c4baf740ea917323833f5388f21132a`, `4038a85c5cecbab4cb8b438b4f57446b3f522b29`. Local Flutter tests/analyzer were not run by the assistant; validation is pending.
+
+---
+
 ## 2026-10-26 — Independent model source and storage lifecycles (VALIDATION PENDING)
 
 - Defined separate storage and lifecycle boundaries: llama.cpp runtime packages in `<app-state-root>/runtimes/`; direct Hugging Face GGUF files in `<app-state-root>/models/`; Ollama-pulled models remain in Ollama's daemon-managed store.
