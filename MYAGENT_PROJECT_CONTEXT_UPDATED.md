@@ -1,3 +1,10 @@
+## 2026-10-26 — Runtime catalog unavailable-state explanation (VALIDATION PENDING)
+
+- The UI now explains that absent/invalid release trust configuration prevents actual package compatibility discovery; source project links are not treated as runtime packages.
+- Latest UI commit: `b9ec1a6a829732be031ccbe3371429d8fabfc69a`. Validation is pending and runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — CPU/GPU capability checks remain conservative (VALIDATION PENDING)
 
 - Runtime Manifest v2 packages requiring unprobed CPU/GPU capabilities are rejected with `required_capability_unverified`. An accelerator label alone does not establish Metal/CUDA/Vulkan support, and CPU instruction-set requirements are not guessed.
