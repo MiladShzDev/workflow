@@ -2369,3 +2369,8 @@ Added a regression proving the existing materializer reconciliation method can r
 A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. Developer-provided local output reports the focused admission suite passed 7/7 tests in 0.033s, `OK`; the assistant did not independently execute it. The six-module Project/Task suite, targeted `compileall`, and `git diff --check` remain pending for this revision. No production code changed. and Project/Task lifecycle acceptance remains OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
 
 A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. This adds coverage for an existing WorkspaceManager security guard; no production code changed. Local validation is pending. and Project/Task lifecycle acceptance remains OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
+
+
+## 2026-10-26 — macOS minimum support decision
+
+The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. The Xcode project deployment target has been updated to 15.0 in the explicit project and Runner Release/Profile settings; `LSMinimumSystemVersion` is sourced from `MACOSX_DEPLOYMENT_TARGET`. Native XCTest, Flutter tests, analyzer, effective build settings, and packaged Info.plist validation for the permanent 15.0 configuration remain pending. The prior 12/12 XCTest report used a temporary 12.0 override and does not validate this configuration.
