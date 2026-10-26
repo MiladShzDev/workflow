@@ -2409,6 +2409,8 @@ The developer reports 24 focused restart/resume and lifecycle persistence tests 
 Added a regression proving the existing materializer reconciliation method can replace an invalid JSON plan projection using the durable Control Plane payload while preserving durable state. Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5. Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
 
 
-## 2026-10-26 — Project plan reconciliation symlink regression
+## 2026-10-26 — Project plan reconciliation symlink regression (focused test pass)
+
+A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. Developer-provided local output reports the focused admission suite passed 7/7 tests in 0.033s, `OK`; the assistant did not independently execute it. The six-module Project/Task suite, targeted `compileall`, and `git diff --check` remain pending for this revision. No production code changed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
 
 A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. This adds coverage for an existing WorkspaceManager security guard; no production code changed. Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
