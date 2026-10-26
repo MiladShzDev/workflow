@@ -1,3 +1,11 @@
+## 2026-10-26 — Explain missing trusted runtime catalog in the UI (VALIDATION PENDING)
+
+- Native Inference now explains that an empty/invalid release configuration prevents safe candidate discovery, and that trust/replay verification failures never result in candidates being treated as compatible.
+- Latest UI commit: `b9ec1a6a829732be031ccbe3371429d8fabfc69a`. Latest source/test commits for this batch also include `5718a6914968efcc1170245d11138237610a28c9`, `57658545b1bd4f904c1e8dafc12f7d570ae84d43`, `8fdc2e8f05c9f2b2b8c226679849049ea0f20f3a`, and `c08b4afa01eb89816e104fec43f1dd4aedee2e49`.
+- Local validation remains pending; no tests or analyzer are claimed as passing.
+
+---
+
 ## 2026-10-26 — Fail-closed CPU/GPU capability matching follow-up (VALIDATION PENDING)
 
 - Runtime Manifest v2 entries with required host capabilities that the current profile does not prove are now rejected with `required_capability_unverified`; an accelerator name alone does not activate Metal/CUDA/Vulkan or CPU instruction-set requirements.
