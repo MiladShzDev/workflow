@@ -1,3 +1,12 @@
+### 2026-10-26 — Corrupt project-plan projection repair (RETEST PENDING)
+
+- **Observed failure:** developer-local `python -m unittest tests.test_project_creation_admission -v` reported 5 passes and one error. The corrupt-projection recovery test failed with `FileExistsError: Conflicting pre-existing project plan file: project-plan.json`.
+- **Root cause:** the Workspace writer correctly rejects conflicting files during normal admission, but reconciliation did not have a narrowly scoped repair mode.
+- **Change:** reconciliation alone opts into atomic replacement of the canonical `project-plan.json`; normal admission/retry continues to reject conflicting files, and symlink checks remain enforced.
+- **Validation:** implementation committed; local retest is required. Do not mark PASS until the developer supplies passing output. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+
+---
+
 ### 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
 
 - **Gap:** existing recovery integration coverage exercised repeated Task status reads, while terminal cancellation's transcript reconciliation was asserted separately with a mocked helper. The cross-endpoint behavior had not been tested against the real ConversationStore.
