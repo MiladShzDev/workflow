@@ -1,3 +1,7 @@
+## Architecture implementation tracking — 2026-10-25
+
+Persistent checklist: `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (current status, phase board, source findings, blockers, work log). Read this checklist together with `docs/roadmap/MYAGENT_ARCHITECTURE_IMPLEMENTATION_PHASES.md` and `docs/protocols/NATIVE_INFERENCE_SELF_CONTAINED_DEPENDENCY_CONTRACT.md` before continuing architecture work. The initial Phase 0 audit is IN PROGRESS, not complete; source mapping across all diagram blocks and local validation remain outstanding. Existing Native Inference implementation must be reused; no local tests were run during the audit.
+
 ## Expired manifest signing test fixture correction — 2026-10-25 (RETEST REQUIRED)
 
 - Developer rerun after the source-revision fix reported 12/13 focused tests passing. The remaining expiry test constructed an invalid interval because issuance was equal to the current clock while expiry was already in the past.
