@@ -1,3 +1,9 @@
+## 2026-10-26 — Runtime list restricted to app-supported packages (VALIDATION PENDING)
+
+Only packages matching the exact host target and passing resource, capability, dependency, metadata, entrypoint and current-adapter checks are shown as compatible. Other signed entries carry explicit rejection reasons. Local validation remains pending; the empty release trust config still blocks real candidate discovery and installation.
+
+---
+
 ## 2026-10-26 — Runtime catalog unavailable-state explanation (VALIDATION PENDING)
 
 Native Inference now provides a user-readable explanation when the trusted release catalog cannot be loaded; it does not infer compatible packages from the four official source links. Local validation remains pending and runtime acquisition remains fail-closed.
