@@ -133,12 +133,19 @@ class ProjectControlPlaneMaterializer:
         if not isinstance(project, dict):
             raise ProjectMaterializationConflict("project metadata is malformed")
         plan_payload = {key: value for key, value in payload.items() if key != "lifecycle_status"}
-        self._workspace_manager.persist_project_plan_files(
-            project["id"],
-            project["workspace_id"],
-            plan_payload,
-            repair_project_plan_file=repair_project_plan_file,
-        )
+        if repair_project_plan_file:
+            self._workspace_manager.persist_project_plan_files(
+                project["id"],
+                project["workspace_id"],
+                plan_payload,
+                repair_project_plan_file=True,
+            )
+        else:
+            self._workspace_manager.persist_project_plan_files(
+                project["id"],
+                project["workspace_id"],
+                plan_payload,
+            )
 
     def lifecycle_status(self, project_id: str) -> str | None:
         payload = self._project_manager.load_control_plane(project_id)
