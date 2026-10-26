@@ -143,10 +143,14 @@ print(json.dumps({
                 "import json,sys; from fastapi.testclient import TestClient; import main; "
                 "from api.conversations import store; from core.agent_container import container; "
                 "rid='backend-restart-request'; "
-                "client=TestClient(main.app); response=client.get('/api/v1/task/'+rid); "
-                "transcript=store.get_transcript(sys.argv[1]); state=container.request_manager.get(rid); "
-                "print(json.dumps({'http':response.status_code,'task':response.json().get('request',{}).get('status'),"
-                "'state':state.get('status') if state else None,'messages':transcript.get('messages',[]) if transcript else []}))"
+                "client=TestClient(main.app); "
+                "with client: "
+                " transcript_before=store.get_transcript(sys.argv[1]); "
+                " before_messages=transcript_before.get('messages',[]) if transcript_before else []; "
+                " response=client.get('/api/v1/task/'+rid); "
+                " transcript=store.get_transcript(sys.argv[1]); state=container.request_manager.get(rid); "
+                " print(json.dumps({'http':response.status_code,'task':response.json().get('request',{}).get('status'),"
+                " 'state':state.get('status') if state else None,'before_messages':before_messages,'messages':transcript.get('messages',[]) if transcript else []}))"
             )
             restarted = subprocess.run(
                 [sys.executable, "-c", restart_code, seeded["cid"]], cwd=temp_dir, env=env,
@@ -154,6 +158,11 @@ print(json.dumps({
             )
             self.assertEqual(restarted.returncode, 0, msg=restarted.stderr or restarted.stdout)
             result = json.loads(restarted.stdout.splitlines()[-1])
+            self.assertEqual([message["role"] for message in result["before_messages"]], ["user", "assistant"])
+            self.assertEqual(result["before_messages"][0]["status"], "failed")
+            self.assertEqual(result["before_messages"][1]["status"], "failed")
+            self.assertEqual(result["before_messages"][1]["request_id"], seeded["rid"])
+            self.assertIn("Execution interrupted by process restart", result["before_messages"][1]["content"])
             self.assertEqual(result["http"], 200)
             self.assertEqual(result["task"], "failed")
             self.assertEqual(result["state"], "failed")
