@@ -1,3 +1,9 @@
+## 2026-10-26 — Filter runtime candidates to app-supported integrations (VALIDATION PENDING)
+
+The compatible list now excludes packages whose entrypoint or runtime adapter is unsupported by MYAGENT, whose dependency closure cannot be resolved, or whose signed source/license/provenance review metadata is incomplete. The rejected list shows the relevant reason. Validation remains pending; no runtime acquisition is enabled.
+
+---
+
 ## 2026-10-26 — Explain unavailable runtime catalog (VALIDATION PENDING)
 
 Native Inference now tells users when release-owned trust configuration or signed catalog verification prevents candidate discovery, instead of leaving the reason as an opaque error code. This does not enable acquisition. Local Flutter validation remains pending.
