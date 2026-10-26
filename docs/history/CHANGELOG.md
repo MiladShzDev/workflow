@@ -1,3 +1,12 @@
+## 2026-10-26 — Runtime catalog checked on Native Inference entry
+
+- Native Inference now checks the signed runtime catalog on page entry after device status/profile loads and shows the compatible runtime catalog before model discovery.
+- Added a dedicated catalog section with manual refresh, manifest verification details, compatible candidate cards and existing explicit-consent install actions.
+- Runtime packages remain unavailable for installation when the trusted release configuration is missing or invalid. No guessed endpoints, digests, signing keys, or runtime package URLs were added.
+- Local Flutter analyzer and tests remain pending; see `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Separate Hugging Face and Ollama model acquisition paths
 
 - Added `POST /api/v1/native-inference/ollama/pull`, requiring explicit consent and a validated model identifier; the result explicitly identifies Ollama as storage owner and states that MYAGENT's direct model store was not used.
