@@ -2,7 +2,7 @@
 
 - Source change: async runtime-install operation startup now validates the release acquisition config, managed runtime directory, and provisioned trust-domain replay checkpoint before queueing.
 - Added a regression for the checked-in empty `{}` config, expecting 503 / `RUNTIME_INSTALL_CONFIGURATION_INVALID` and no persisted operation.
-- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`.
+- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`, `bd6539943ef67734b1a7dabea14bde570b95260f`.
 - No test, compile, or diff-check output was executed or supplied for this change. Validation remains pending; this does not enable production acquisition or establish Phase 25.7 acceptance.
 
 ---
