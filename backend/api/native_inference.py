@@ -932,9 +932,10 @@ async def _execute_trusted_runtime_install(
         storage = ManagedInferenceStorage.from_environment()
         if not storage.runtime_root.is_dir() or storage.runtime_root.is_symlink():
             raise ManagedInferenceStorageError("managed_runtime_storage_not_ready")
-        target = PlatformCapabilityDetector.detect(
-            system=host_platform.system(), machine=host_platform.machine()
-        )
+        # Use the same unified system profile as catalog review. This keeps
+        # package selection and installation bound to one normalized host target.
+        profile = SystemProfiler().profile_system()
+        target = PlatformCapabilityDetector.detect_profile(profile)
         replay_owner = RuntimeManifestReplayStateOwner(
             storage.app_state_root, trust_domain=config.trust_store.trust_domain
         )
@@ -989,7 +990,6 @@ async def _execute_trusted_runtime_install(
         if consent_request["candidate_fingerprint"] != request["candidate_fingerprint"]:
             raise ValueError("runtime_candidate_fingerprint_mismatch")
         import shutil
-        profile = SystemProfiler().profile_system()
         required_disk_bytes = sum(
             item.archive.size_bytes
             + item.archive.unpacked_size_bytes
