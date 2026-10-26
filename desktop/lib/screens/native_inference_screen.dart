@@ -848,45 +848,45 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _runtimeCatalogSection() => _section('Compatible inference runtime catalog', [
-        const Text(
-          'The catalog is checked automatically when this page opens. Only signed, verified runtime packages matching this device’s OS, architecture, backend and ABI are listed. Installation requires a complete trusted release configuration and explicit consent.',
-          style: TextStyle(color: MyAgentTokens.textSecondary),
-        ),
-        const SizedBox(height: 12),
-                              Align(
-                        alignment: Alignment.centerLeft,
-                        child: FilledButton.icon(
-                          key: const ValueKey<String>('native-inference-check-catalog-button'),
-                          onPressed: checkingCatalog ? null : _checkCatalog,
-                          icon: checkingCatalog
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Icon(Icons.verified_outlined),
-                          label: Text(checkingCatalog ? 'Checking trusted catalog…' : 'Check runtime catalog'),
-                        ),
-                      ),
-                      if (catalogError != null) ...[
-                        const SizedBox(height: 8),
-                        Text(catalogError!, style: const TextStyle(color: MyAgentTokens.warning)),
-                      ],
-                      if (catalogMessage != null) ...[
-                        const SizedBox(height: 8),
-                        Text(catalogMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
-                        if (manifestSequence != null)
-                          _statusRow('Manifest sequence', '$manifestSequence'),
-                        if (manifestSha256 != null)
-                          _statusRow('Manifest SHA-256', manifestSha256!),
-                        if (catalogCandidates.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: Text('No compatible runtime candidates were returned.',
-                                style: TextStyle(color: MyAgentTokens.textSecondary)),
-                          )
-                        else
-                          ...catalogCandidates.asMap().entries.map(
-                                (entry) => _candidateCard(entry.value, entry.key),
-                              ),
-                      ],
-      ]);
+    const Text(
+      'The catalog is checked automatically when this page opens. Only signed, verified runtime packages matching this device’s OS, architecture, backend and ABI are listed. Installation requires a complete trusted release configuration and explicit consent.',
+      style: TextStyle(color: MyAgentTokens.textSecondary),
+    ),
+    const SizedBox(height: 12),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: FilledButton.icon(
+        key: const ValueKey<String>('native-inference-check-catalog-button'),
+        onPressed: checkingCatalog ? null : _checkCatalog,
+        icon: checkingCatalog
+            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.verified_outlined),
+        label: Text(checkingCatalog ? 'Checking trusted catalog…' : 'Refresh runtime catalog'),
+      ),
+    ),
+    if (catalogError != null) ...[
+      const SizedBox(height: 8),
+      Text(catalogError!, style: const TextStyle(color: MyAgentTokens.warning)),
+    ],
+    if (catalogMessage != null) ...[
+      const SizedBox(height: 8),
+      Text(catalogMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+      if (manifestSequence != null)
+        _statusRow('Manifest sequence', '$manifestSequence'),
+      if (manifestSha256 != null)
+        _statusRow('Manifest SHA-256', manifestSha256!),
+      if (catalogCandidates.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('No compatible runtime candidates were returned.',
+              style: TextStyle(color: MyAgentTokens.textSecondary)),
+        )
+      else
+        ...catalogCandidates.asMap().entries.map(
+              (entry) => _candidateCard(entry.value, entry.key),
+            ),
+    ],
+  ]);
 
   Future<void> _setupRuntimeSecurityState() async {
     if (_settingUpRuntimeSecurity) return;
@@ -1490,7 +1490,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _runtimeCatalogSection(),
                     _section('Setup status', [
                       const Text(
-                        'Device profiling runs on startup. Compatible Hugging Face GGUF model recommendations are loaded automatically; downloads and runtime installation still require explicit user action.',
+                        'Device profiling and the signed inference-runtime catalog check run on startup. Model discovery remains separate from runtime discovery; downloads and installation require explicit user action.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 12),
