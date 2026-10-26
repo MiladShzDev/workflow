@@ -1,3 +1,18 @@
+## 2026-10-26 — Existing-plan projection retry/reconciliation regression (VALIDATION PENDING)
+
+- Added `backend/tests/test_project_creation_admission.py::test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in commit `3bc5b498a30f2bf1184de1fa56dc14f625307be4`.
+- The test deletes `project-plan.json` after a successful admission, injects a workspace projection failure on retry, asserts the existing Control Plane plan and workspace remain, calls the existing `reconcile_workspace_files` method to restore the projection, and verifies a subsequent admission retry is idempotent.
+- **Prior local evidence (developer-reported):** `python -m unittest tests.test_project_creation_admission -v` passed 4 tests before this new test was added. That result does not validate this new test.
+- **Required local validation from `backend/`:**
+  `python -m unittest tests.test_project_creation_admission -v`
+  `python -m unittest tests.test_provider_api_admission tests.test_project_creation_admission tests.test_project_api tests.test_api_task_request_identity tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v`
+  `python -m compileall -q api/providers.py api/project.py api/task.py agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py tests/test_project_creation_admission.py`
+  `git diff --check`
+- **Assistant execution:** No local repository checkout is available in this session; these commands were not run by the assistant.
+- **Status:** NEEDS-LOCAL-VALIDATION. Project/Task lifecycle acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-10-26 — Admission compensation regression added (VALIDATION PENDING)
 
 - Added `backend/tests/test_project_creation_admission.py::test_workspace_projection_failure_after_control_plane_persist_compensates_new_admission`.
