@@ -59,6 +59,49 @@ python scripts/audit_llama_cpp_build.py \
 
 این audit checkout و metadata آرشیو را بررسی می‌کند، اما source-artifact linkage یا trust را تأیید نمی‌کند. خروجی audit یک attestation امضاشده نیست.
 
+## 2.1 Build و audit برای Windows x86_64 / CPU
+
+این مسیر فقط روی runner بومی Windows x86_64 اجرا شود؛ builder فعلی cross-compilation را رد می‌کند. قبل از build، یک commit ثابت و بازبینی‌شده از upstream انتخاب و در دستورهای زیر جایگزین `<PINNED_COMMIT>` شود. placeholder را اجرا نکنید.
+
+در PowerShell، ابزارهای Git، CMake، Ninja و compiler مناسب CMake باید نصب باشند. نسخهٔ دقیق هر ابزار را ثبت کنید؛ builder فعلی toolchain را pin نمی‌کند.
+
+```powershell
+git clone https://github.com/ggml-org/llama.cpp C:\myagent-release\llama.cpp
+git -C C:\myagent-release\llama.cpp checkout --detach <PINNED_COMMIT>
+git -C C:\myagent-release\llama.cpp submodule update --init --recursive
+git -C C:\myagent-release\llama.cpp status --short
+cmake --version
+ninja --version
+```
+
+پس از تأیید clean checkout، build بستهٔ CPU را در مسیرهای خالی و خارج از checkout اجرا کنید:
+
+```powershell
+Set-Location backend
+python scripts/build_llama_cpp_runtime.py `
+  --source C:\myagent-release\llama.cpp `
+  --revision <PINNED_COMMIT> `
+  --build-dir C:\myagent-release\build-win-x64-cpu `
+  --output C:\myagent-release\myagent-llama-windows-x86_64-cpu.tar.gz `
+  --os windows --architecture x86_64 --backend cpu
+```
+
+در این target، entrypoint مورد انتظار `bin/llama-cli.exe` است. برای audit مستقل از build:
+
+```powershell
+python scripts/audit_llama_cpp_build.py `
+  --source C:\myagent-release\llama.cpp `
+  --revision <PINNED_COMMIT> `
+  --archive C:\myagent-release\myagent-llama-windows-x86_64-cpu.tar.gz `
+  --format tar.gz `
+  --entrypoint bin/llama-cli.exe `
+  --output C:\myagent-release\myagent-llama-windows-x86_64-cpu-audit.json
+```
+
+این مسیر فقط ساخت و audit اولیه را پوشش می‌دهد؛ سازگاری DLLها و وابستگی‌های runtime، اجرای executable روی Windows تمیز، source-artifact linkage و trust را به‌تنهایی اثبات نمی‌کند. گزارش‌ها، نسخهٔ compiler/SDK، logهای build، artifact و hash اندازه‌گیری‌شده را برای review نگه دارید. تا پیش از تکمیل trust root، host و manifest واقعی، این artifact نباید از طریق acquisition تولیدی توزیع شود.
+
+---
+
 ## 3. ساخت unsigned Manifest draft
 
 قبل از اجرای دستور، artifact باید روی host نهایی HTTPS منتشر شده باشد و URL واقعی و دقیق آن در اختیار باشد. `<APPROVED_ARTIFACT_HOST>`، `<REAL_ARTIFACT_URL>`، `<PINNED_COMMIT>`، نسخه‌ها و مقدارهای release را با مقادیر تأییدشده جایگزین کنید.
