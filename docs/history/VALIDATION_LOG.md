@@ -1,3 +1,13 @@
+## 2026-10-26 — Cross-endpoint terminal transcript idempotency regression (VALIDATION PENDING)
+
+- Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to call the Task status endpoint twice and then retry cancellation against the same recovered terminal Task.
+- It uses the real temporary ConversationStore and asserts terminal cancellation remains rejected while the transcript has only one correlated assistant message.
+- Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890.
+- Required local validation from backend/: python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v; python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py; git diff --check.
+- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN.
+
+---
+
 ## 2026-10-26 — Terminal Task cancel transcript reconciliation (DEVELOPER-REPORTED PASS)
 
 - Source change: the already-terminal branch of `POST /api/v1/task/{request_id}/cancel` now invokes the existing idempotent transcript persistence helper without calling `runner.cancel` again.
