@@ -10,11 +10,11 @@
 
 ## 2026-10-26 — Startup transcript reconciliation validation result
 
-Developer-supplied local output confirms the restart/transcript and Task recovery suites passed 11/11 tests in 0.744s. Targeted compileall and diff check returned without reported errors. The assistant did not independently execute the commands. This is focused backend regression validation only; , Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-supplied local output confirms the restart/transcript and Task recovery suites passed 11/11 tests in 0.744s. Targeted compileall and diff check returned without reported errors. The assistant did not independently execute the commands. This is focused backend regression validation only; , Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---## 2026-10-26 — Project-plan projection repair and six-module regression suite locally validated
 
-Developer-provided macOS output confirms the focused admission suite passed 7/7 tests and the six-module Project/Task regression suite passed 34/34 tests in 0.832s. Targeted `compileall` and `git diff --check` returned without reported errors. The tests cover atomic repair of a corrupt canonical `project-plan.json` projection and symlink rejection without touching the target. Evidence was supplied by the developer; the assistant did not independently execute the commands. This is focused backend validation only: Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-provided macOS output confirms the focused admission suite passed 7/7 tests and the six-module Project/Task regression suite passed 34/34 tests in 0.832s. Targeted `compileall` and `git diff --check` returned without reported errors. The tests cover atomic repair of a corrupt canonical `project-plan.json` projection and symlink rejection without touching the target. Evidence was supplied by the developer; the assistant did not independently execute the commands. This is focused backend validation only: Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---
 ## 2026-10-26 — Task transcript cross-endpoint idempotency regression (VALIDATION PENDING)
@@ -66,13 +66,13 @@ A regression now covers failure when an existing durable project plan is retried
 
 ## 2026-10-26 — Project admission failure-path coverage
 
-A regression test now injects failure in workspace plan-file projection after Control Plane persistence and verifies compensation of newly admitted project/workspace state. Test commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. The test has not yet been run locally; Project/Task lifecycle acceptance remains OPEN and . See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+A regression test now injects failure in workspace plan-file projection after Control Plane persistence and verifies compensation of newly admitted project/workspace state. Test commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. The test has not yet been run locally; Project/Task lifecycle acceptance remains OPEN and . See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---
 
 ## 2026-10-26 — Project/Task admission source audit (VALIDATION PENDING)
 
-Source inspection confirms validated project plans enter the dedicated `ProjectCreationAdmissionBoundary`, materialize durable control-plane/workspace plan state, and stop at `planning_review_required`; the Provider API does not enqueue these plans to the ordinary worker. Task status/cancel routes also perform terminal conversation persistence. This is source-level evidence only: local tests, persistence failure/retry behavior, process-restart recovery and full Project/Task integration remain unvalidated. . See `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`, and `docs/history/VALIDATION_LOG.md`.
+Source inspection confirms validated project plans enter the dedicated `ProjectCreationAdmissionBoundary`, materialize durable control-plane/workspace plan state, and stop at `planning_review_required`; the Provider API does not enqueue these plans to the ordinary worker. Task status/cancel routes also perform terminal conversation persistence. This is source-level evidence only: local tests, persistence failure/retry behavior, process-restart recovery and full Project/Task integration remain unvalidated. . See `docs/history/PROJECT_TASK_REGRESSION_LOG.md`, and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
