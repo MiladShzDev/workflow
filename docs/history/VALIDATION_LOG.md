@@ -1048,3 +1048,13 @@ git diff --check
 - Latest user-provided test output: `00:08 +414: All tests passed!` This confirms 414 tests passed in the user's local run after the latest test edits. The assistant did not execute Flutter locally.
 - The terminal also printed `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false`; the cause is still undetermined and should be investigated separately if those messages are unexpected.
 - Remaining test-string lints are not yet resolved. Four JavaScript embedded-string escape findings remain intentionally untouched pending review of Dart string delimiters and resulting JavaScript.
+
+## 2026-10-26 — Native Inference runtime-install focused validation (DEVELOPER-REPORTED PASS)
+
+- **Commands run by the developer from `backend/`:**
+  - `python -m unittest tests.test_native_inference_api tests.test_runtime_catalog_check_api tests.test_runtime_install_operations -v` — **56/56 tests passed**; unittest reported `OK` (0.985s).
+  - `python -m compileall -q api agent/inference tests` — returned to the shell without reported errors.
+  - `git diff --check` — returned to the shell without reported errors.
+- The passing API tests include `test_operation_start_rejects_empty_release_configuration_before_queueing`, which asserts that empty release configuration is rejected before an operation is queued.
+- **Evidence boundary:** results are from terminal output supplied by the developer; the assistant did not independently execute the commands.
+- **Scope limits/status:** focused backend tests and static checks PASS. The bundled runtime acquisition configuration remains empty/fail-closed; trusted release inputs and macOS 15+ install-to-real-generation E2E evidence are still missing. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
