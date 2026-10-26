@@ -3840,3 +3840,7 @@ The developer reports the focused build-packager/release-tooling suite passed: 1
 - Added `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md` mapping architecture blocks to existing source and direct test candidates.
 - Updated the persistent checklist with repository tree inventory findings.
 - No implementation code changed. No local tests were run; Phase 0 remains IN PROGRESS.
+
+## 2026-10-26 — Provider credential exception-chain regression validation
+
+The developer reports 14/14 focused provider credential resolver and secret-store tests passed locally. `compileall` and `git diff --check` completed without reported errors. This is user-reported evidence, not assistant-executed validation. The regression suppresses underlying lookup/cleanup exception chains; it does not prove application-wide log/telemetry secret safety. Details: `docs/history/VALIDATION_LOG.md`.
