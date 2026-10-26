@@ -1,3 +1,12 @@
+## 2026-10-26 — Latest Flutter validation (DEVELOPER-REPORTED)
+
+- Latest developer-reported `flutter analyze --no-pub`: **23 info-level findings** remain (down from the preceding 95); analysis is not clean.
+- Latest developer-reported `flutter test`: **414/414 tests passed**.
+- Remaining lints: four embedded-JavaScript `unnecessary_string_escapes`; two `prefer_interpolation_to_compose_strings` in the WebView service tests; 15 interpolation and two adjacent-string concatenation lints in semantic extraction tests.
+- Terminal messages `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false` are noted separately and remain undiagnosed by the supplied excerpt. The assistant did not run local Flutter commands. Do not alter runtime JavaScript escapes without verifying the resulting string semantics.
+
+---
+
 ## 2026-10-26 — WebView semantic test interpolation cleanup (VALIDATION PENDING)
 
 - Updated 43 `data: ` concatenation expressions to interpolation in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`; four mixed concatenation sites remain for review.
