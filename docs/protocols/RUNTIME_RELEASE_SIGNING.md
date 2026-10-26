@@ -21,21 +21,21 @@ The script `backend/scripts/runtime_release.py` provides two commands:
 1. `render-config` derives the public Ed25519 key and emits the exact release-owned config schema expected by `RuntimeAcquisitionConfig.from_mapping`.
 2. `sign-manifest` parses the v2 contract, requires complete license/source/revision/provenance metadata, checks each local archive against its manifest size and SHA-256, then signs the exact original manifest bytes. It refuses to overwrite an existing output.
 
-Run from `backend/` with the repository's pinned dependencies installed. The signing key environment variable must contain the canonical, unpadded base64url encoding of a raw 32-byte Ed25519 seed; the default variable is `MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY`. Use a dedicated production key generated and stored outside this repository.
+Run from `backend/` with the repository's pinned dependencies installed. The signing key environment variable must contain the canonical, unpadded base64url encoding of a raw 32-byte Ed25519 seed. The signing command also rejects malformed, future-issued, or expired manifests; the default variable is `MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY`. Use a dedicated production key generated and stored outside this repository.
 
 Example commands (replace every angle-bracket placeholder with reviewed release values; these are templates, not live endpoints or credentials):
 
 ```sh
 export MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY='<base64url-encoded 32-byte seed from secret manager>'
 
-python scripts/runtime_release.py render-config \
+python -m scripts.runtime_release render-config \
   --manifest-endpoint 'https://<reviewed-host>/<path>/manifest.json' \
   --allowed-host '<reviewed-host>' \
   --trust-domain '<stable-production-trust-domain>' \
   --key-id '<release-key-id>' \
   --output '<release-staging>/runtime-acquisition-config.json'
 
-python scripts/runtime_release.py sign-manifest \
+python -m scripts.runtime_release sign-manifest \
   --manifest '<release-staging>/manifest-v2.json' \
   --artifact-dir '<release-staging>/artifacts' \
   --allowed-host '<reviewed-host>' \
