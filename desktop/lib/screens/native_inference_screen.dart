@@ -971,7 +971,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               (entry) => _candidateCard(entry.value, entry.key),
             ),
     ],
-  ]) ;
+  ]);
 
   Future<void> _setupRuntimeSecurityState() async {
     if (_settingUpRuntimeSecurity) return;
