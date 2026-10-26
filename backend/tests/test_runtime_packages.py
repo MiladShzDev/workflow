@@ -221,3 +221,51 @@ class HostTargetDetectionTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 PlatformCapabilityDetector.detect_host()
+
+
+
+class UnifiedRuntimeTargetProfileTests(unittest.TestCase):
+    def test_macos_apple_silicon_profile_selects_arm64_cpu_target(self):
+        profile = type("Profile", (), {
+            "os_name": "darwin",
+            "architecture": "arm64",
+            "total_ram_bytes": 16 * 1024**3,
+            "accelerator": "Apple M-series",
+        })()
+        target = PlatformCapabilityDetector.detect_profile(profile)
+        self.assertEqual(target, PlatformTarget("darwin", "arm64", "cpu", "generic"))
+
+    def test_macos_intel_profile_selects_x86_64_cpu_target(self):
+        profile = type("Profile", (), {
+            "os_name": "Darwin",
+            "architecture": "x86_64",
+            "total_ram_bytes": 16 * 1024**3,
+            "accelerator": None,
+        })()
+        target = PlatformCapabilityDetector.detect_profile(profile)
+        self.assertEqual(target, PlatformTarget("darwin", "x86_64", "cpu", "generic"))
+
+    def test_windows_amd64_profile_selects_windows_x86_64_cpu_target(self):
+        profile = type("Profile", (), {
+            "os_name": "windows",
+            "architecture": "AMD64",
+            "total_ram_bytes": 16 * 1024**3,
+            "accelerator": None,
+        })()
+        target = PlatformCapabilityDetector.detect_profile(profile)
+        self.assertEqual(target, PlatformTarget("windows", "x86_64", "cpu", "generic"))
+
+    def test_gpu_is_not_inferred_from_accelerator_name(self):
+        profile = type("Profile", (), {
+            "os_name": "darwin",
+            "architecture": "arm64",
+            "accelerator": "Apple M-series",
+        })()
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile).backend,
+            "cpu",
+        )
+
+    def test_rejects_incomplete_system_profile(self):
+        with self.assertRaisesRegex(ValueError, "invalid system profile"):
+            PlatformCapabilityDetector.detect_profile(type("Profile", (), {"os_name": "darwin"})())
