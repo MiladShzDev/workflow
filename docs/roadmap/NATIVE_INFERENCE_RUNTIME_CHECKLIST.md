@@ -1,3 +1,12 @@
+## 2026-10-26 — Focused runtime and native inference validation (DEVELOPER-REPORTED PASS)
+
+- Developer-provided macOS output: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v` passed **64/64 tests** in 1.005s; unittest reported `OK`.
+- Coverage includes runtime target/manifest validation, fail-closed catalog configuration (including empty `{}`), native inference API behavior, artifact transport protections, and install/security gates.
+- Developer reports `python -m compileall -q .` and `git diff --check` completed without reported errors.
+- This is a focused backend test pass, not evidence of production catalog retrieval, artifact installation, or end-to-end inference. Production acquisition remains blocked pending reviewed endpoint, host allowlist, trust root, and release artifacts.
+
+---
+
 ## 2026-10-26 — Empty bundled runtime config regression (DEVELOPER-REPORTED PASS)
 
 - Developer-provided macOS output: `python -m unittest tests.test_runtime_catalog_check_api -v` passed **8/8 tests** in 0.180s; unittest reported `OK`.
