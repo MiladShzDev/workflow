@@ -2411,4 +2411,4 @@ Added a regression proving the existing materializer reconciliation method can r
 
 ## 2026-10-26 — Project plan reconciliation symlink regression
 
-A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. This adds coverage for an existing WorkspaceManager security guard; no production code changed. Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. Commit: `1a047505a9bf0a68f1b50aa64252c918cf193761`.
+A new focused regression asserts that the reconciliation-only repair path refuses a symlinked canonical `project-plan.json` and does not mutate the outside target. This adds coverage for an existing WorkspaceManager security guard; no production code changed. Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
