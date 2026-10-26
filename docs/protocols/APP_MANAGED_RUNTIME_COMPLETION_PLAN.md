@@ -352,3 +352,12 @@ These are developer-reported local results, not independently executed by the as
 - [ ] Pin and record the complete compiler/SDK/CMake/Ninja/toolchain inputs before claiming reproducible native binaries. The current implementation normalizes archive metadata only and explicitly reports binary reproducibility, source linkage, provenance, and trust as unverified.
 - [ ] Expand and validate the native build matrix per OS/architecture/backend; the current builder is native-only and accepts macOS/Windows targets, not cross-compilation or Linux.
 - [ ] Do not enable runtime acquisition: reviewed release trust inputs, signed manifest publication, packaged install/activation/rollback, and clean-machine inference E2E remain outstanding.
+
+## 2026-10-26 — Unified host-profile runtime target selection (PARTIAL; LOCAL VALIDATION PENDING)
+
+- Added `PlatformCapabilityDetector.detect_profile(profile)` so runtime target resolution consumes the same OS/CPU profile used by native inference rather than independently probing host facts.
+- The v2 runtime-catalog check now builds its exact target from `SystemProfiler` output; the read-only status response exposes normalized `runtime_target` metadata.
+- Added target regressions for macOS/Apple Silicon, macOS/Intel, Windows/AMD64, incomplete profiles, and the rule that an accelerator name alone never enables a GPU backend.
+- **Not complete:** automatic acquisition is still fail-closed. The packaged `desktop/macos/Runner/runtime-acquisition-config.json` is `{}`; no release endpoint, allowlisted artifact host, production Ed25519 public key/key ID, trust domain, signed package manifest, or reviewed binary artifacts are provisioned. The v2 updater is a lifecycle primitive, not yet wired to a consent/install API. Do not replace these inputs with guessed URLs, test keys, or unsigned GitHub release metadata.
+- **Validation:** assistant did not run local tests; no PASS is claimed. Run from `backend/`: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api`, then `python -m compileall agent api tests` and `git diff --check`.
+- **Status:** target unification implemented in source; automatic official-release resolution and managed installation remain BLOCKED on release-owned trust/artifact inputs and install orchestration.
