@@ -273,3 +273,13 @@
 - **Change:** added `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`; it corrupts the projection, invokes the existing materializer reconciliation method, and asserts the file exactly matches the durable Control Plane plan (excluding lifecycle metadata) while durable state remains unchanged.
 - **Validation:** pending developer-local unittest, compile and diff checks. No PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
 - **Test commit:** c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
+
+
+### 2026-10-26 — Reconciliation symlink-boundary regression (VALIDATION PENDING)
+
+- **Scope:** added `test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` to `backend/tests/test_project_creation_admission.py`.
+- **Expected invariant:** reconciliation may atomically repair a corrupt regular canonical `project-plan.json`, but must fail closed for a symlink and leave the linked outside target unchanged.
+- **Implementation:** test-only; existing `WorkspaceManager.persist_project_plan_files` already rejects symlink targets before repair.
+- **Validation:** not run by the assistant; focused admission suite, six-module Project/Task suite, targeted compileall and `git diff --check` are required locally.
+- **Commit:** `1a047505a9bf0a68f1b50aa64252c918cf193761`.
+- **Status:** NEEDS-LOCAL-VALIDATION. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
