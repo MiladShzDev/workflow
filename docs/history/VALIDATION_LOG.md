@@ -1,3 +1,11 @@
+## 2026-10-26 — Exclude runtimes unsupported by the current app integration (VALIDATION PENDING)
+
+- The compatible list now excludes packages with incomplete required release-review metadata, unsupported entrypoint kinds, unresolved dependency closure, or no MYAGENT inference adapter, and reports those as rejected entries with explicit reasons.
+- Backend commit: `e05cd1b9dfbf2072b5e6f8c5f7012320755e1913`; Desktop reason-label commit: `1ec0373b143c38d17cd050d0728e279adf6ada4c`.
+- Local validation remains pending. This keeps the compatible list actionable rather than merely host-matching; production acquisition remains blocked by the empty release configuration.
+
+---
+
 ## 2026-10-26 — Explain missing trusted runtime catalog in the UI (VALIDATION PENDING)
 
 - Native Inference now explains that an empty/invalid release configuration prevents safe candidate discovery, and that trust/replay verification failures never result in candidates being treated as compatible.
