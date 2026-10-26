@@ -114,7 +114,7 @@
 
 - Audited the current Provider → ProjectCreationAdmissionBoundary → ProjectControlPlaneMaterializer path and Task API terminal conversation persistence.
 - Confirmed at source level that admitted project plans stop at `planning_review_required` and are not sent to the ordinary RequestWorker; existing direct tests cover admission and API contracts.
-- Recorded open failure/retry and Task/conversation integration questions in `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+- Recorded open failure/retry and Task/conversation integration questions in `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 - No implementation code changed and no local tests/compile/diff checks were run in this documentation-only audit. No PASS is claimed.
 
 ---
