@@ -872,3 +872,12 @@ git diff --check
 - Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
 - Required local validation from `backend/`: `python -m unittest tests.test_project_creation_admission -v`; `python -m compileall -q agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py workspace.py tests/test_project_creation_admission.py`; `git diff --check`.
 - The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+
+## 2026-10-26 — Corrupt project-plan projection recovery — DEVELOPER-REPORTED PASS
+
+- **Focused admission suite:** `python -m unittest tests.test_project_creation_admission -v` — 6 tests in 0.028s, `OK`.
+- **Project/Task regression suite:** `python -m unittest tests.test_provider_api_admission tests.test_project_creation_admission tests.test_project_api tests.test_api_task_request_identity tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v` — 33 tests in 0.818s, `OK`.
+- **Static checks:** `python -m compileall -q agent/workspace.py agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py tests/test_project_creation_admission.py` and `git diff --check HEAD~8..HEAD` both returned to the shell without reported errors.
+- **Evidence attribution:** terminal output was supplied by the developer; the assistant did not independently run these commands. Expected error logs/tracebacks from fail-closed tests ended in `ok`; the complete suite result was `OK`.
+- **Result:** the corrupt `project-plan.json` reconciliation regression is locally validated. This is focused backend evidence only; it does not complete the broader Project/Task lifecycle acceptance or Phase 0 inventory.
+- **Status remains:** Phase 0 PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
