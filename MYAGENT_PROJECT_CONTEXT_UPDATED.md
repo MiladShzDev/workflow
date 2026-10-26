@@ -1,3 +1,13 @@
+## 2026-10-26 — macOS 15 minimum target: local validation evidence
+
+- Developer-reported Xcode build settings show `MACOSX_DEPLOYMENT_TARGET = 15.0`.
+- Developer-reported `xcodebuild test` succeeded without the earlier temporary `MACOSX_DEPLOYMENT_TARGET=12.0` override.
+- Developer-reported `flutter test` passed all **414 tests**.
+- These are local results supplied by the developer; the assistant did not execute the commands. No `flutter analyze` result or built-app `LSMinimumSystemVersion` inspection was supplied.
+- The configured minimum is macOS 15 (Sequoia). Runtime acquisition remains fail-closed until reviewed production endpoint, host allowlist, signing trust root, and signed artifacts are supplied.
+
+---
+
 ## 2026-10-26 — Native macOS config parser boundary tests (DEVELOPER-REPORTED PASS)
 
 - Developer-provided Xcode output confirms `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' MACOSX_DEPLOYMENT_TARGET=12.0` completed with **TEST SUCCEEDED**.
