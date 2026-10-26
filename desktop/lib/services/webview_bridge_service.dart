@@ -1982,8 +1982,8 @@ class WebViewBridgeService {
           rejectionReason = 'semantic_json_empty';
         }
       }
-    } else if (rejectionReason == null) {
-      rejectionReason = 'semantic_frame_missing';
+    } else {
+      rejectionReason ??= 'semantic_frame_missing';
     }
 
     dynamic decoded;
