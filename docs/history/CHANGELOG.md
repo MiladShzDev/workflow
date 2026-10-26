@@ -1,3 +1,10 @@
+## 2026-10-26 — Additional WebView semantic-test lint cleanup
+
+- Applied targeted interpolation cleanup to three SSE construction paths in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
+- Validation is pending; prior developer-reported analyzer/test output predates this source change.
+
+---
+
 ## 2026-10-26 — Flutter lint cleanup validation update
 
 - Recorded developer-reported analyzer output decreasing to 23 info-level findings and Flutter tests passing 414/414 after the semantic extraction test interpolation batch.
