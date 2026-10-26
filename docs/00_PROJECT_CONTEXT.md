@@ -1,3 +1,9 @@
+## 2026-10-26 — Existing-plan projection retry/reconciliation coverage
+
+A regression now covers failure when an existing durable project plan is retried while its Workspace projection is incomplete. It verifies that prior admitted state is preserved, the existing reconciliation method restores the plan files from Control Plane state, and a later retry remains idempotent. Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`. The new test still needs local execution; Project/Task lifecycle acceptance remains OPEN and Phase 0 remains PARTIAL / IN PROGRESS. See the validation log and implementation checklist.
+
+---
+
 ## 2026-10-26 — Project admission failure-path coverage
 
 A regression test now injects failure in workspace plan-file projection after Control Plane persistence and verifies compensation of newly admitted project/workspace state. Test commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. The test has not yet been run locally; Project/Task lifecycle acceptance remains OPEN and Phase 0 remains PARTIAL / IN PROGRESS. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
