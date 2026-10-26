@@ -1,0 +1,108 @@
+# MYAGENT Architecture Implementation — Persistent Checklist
+
+**Repository:** `MiladShzDev/workflow`  
+**Branch policy:** changes directly on `main` only  
+**Last reviewed:** 2026-10-25  
+**Purpose:** durable status source for future sessions. Read this file and the current source before continuing; do not rely on chat context.  
+**Status vocabulary:** `DONE` = evidence reviewed; `PARTIAL` = some implementation exists, acceptance open; `OPEN` = work not accepted; `BLOCKED` = external decision/artifact required; `NEEDS-LOCAL-VALIDATION` = source inspected, local execution evidence missing.
+
+## Operating rules for every future work batch
+
+- [ ] Read current `MYAGENT_PROJECT_RULES.md` from `main`.
+- [ ] Read this checklist and `docs/roadmap/MYAGENT_ARCHITECTURE_IMPLEMENTATION_PHASES.md`.
+- [ ] Fetch the latest source and relevant specialized docs; never assume chat memory is current.
+- [ ] Inspect current `main` commit and related commit history before changes.
+- [ ] Record reused code and gaps before editing; do not recreate existing Native Inference components.
+- [ ] Make one bounded architectural batch directly on `main`; preserve unrelated/user changes.
+- [ ] Run local tests/validation where environment permits and record exact commands/output. Never claim tests not run.
+- [ ] Update relevant specialized docs, this checklist, `docs/00_PROJECT_CONTEXT.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/history/CHANGELOG.md`, and `docs/history/VALIDATION_LOG.md` in the same milestone.
+- [ ] Record commit SHA, changed files, evidence, blockers, next task, and status below.
+
+## Persistent current status
+
+| Area | Status | Evidence / notes |
+|---|---|---|
+| Architecture phase contracts | DONE (docs created) | `docs/roadmap/MYAGENT_ARCHITECTURE_IMPLEMENTATION_PHASES.md`, commit `45af3739519b14e807cec3105f4a8269c0cd5a9a` |
+| Self-contained Native Inference contract | DONE (docs created) | `docs/protocols/NATIVE_INFERENCE_SELF_CONTAINED_DEPENDENCY_CONTRACT.md`, commit `dab749255ef4efd9f65c21bf01c8af0ed8ef91c4` |
+| Phase 0 architecture/source inventory | PARTIAL — current audit recorded below; full code-tree and all block mappings still need coverage | Source/document reads on 2026-10-25; no local tests run |
+| Native Inference production install-to-generation | BLOCKED / OPEN | `desktop/macos/Runner/runtime-acquisition-config.json` contains `{}`; no reviewed release trust config/artifacts; no clean-machine E2E evidence |
+| No external companion app dependency | OPEN | Existing API/UI explicitly probes and pulls through a running Ollama daemon; must be replaced or internally managed before acceptance |
+| Local validation | NEEDS-LOCAL-VALIDATION | This session used GitHub source reads only; no local test command executed |
+
+## Phase 0 — Architecture conformance inventory
+
+### Canonical references reviewed
+
+- [x] `MYAGENT_PROJECT_RULES.md` — source-of-truth hierarchy, main-only policy, local validation, documentation sync, security boundaries.
+- [x] `MYAGENT_PROJECT_CONTEXT_UPDATED.md` first sections — recent runtime/tooling entries and validation status.
+- [x] `docs/00_PROJECT_CONTEXT.md` first sections — current state and known validation blockers.
+- [x] `docs/01_PRODUCT_VISION.md` — Provider/Workspace boundaries, autonomous project direction, explicit Resume Build gate.
+- [x] `docs/02_SYSTEM_ARCHITECTURE.md` — Native Inference boundary and wider request/project architecture; current status explicitly not accepted.
+- [x] `docs/03_ARCHITECTURE_DECISIONS.md` first sections — runtime install operation and Manifest v2 decisions.
+- [x] `docs/roadmap/MYAGENT_ARCHITECTURE_IMPLEMENTATION_PHASES.md`.
+- [x] `docs/protocols/NATIVE_INFERENCE_SELF_CONTAINED_DEPENDENCY_CONTRACT.md`.
+- [x] `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md` — 355 lines; repeated open items include release trust/artifacts, local validation, cross-platform support, Desktop lifecycle, clean-machine E2E.
+- [x] `docs/history/VALIDATION_LOG.md` opening entries — post-fix reruns are pending; historical results include developer-reported evidence and must not be treated as assistant-run.
+- [ ] Read remaining sections of canonical context, architecture decisions, and full validation history for the complete matrix.
+- [ ] Enumerate repository source tree and map every visible diagram block to concrete files, contracts, APIs and tests.
+- [ ] Verify latest `main` HEAD and commit sequence through repository metadata.
+- [ ] Inspect complete Project/Task, Context/Memory, Provider Router, credentials, Settings/Monitoring and WebView Bridge source/tests.
+- [ ] Inspect and classify every existing local-inference path for reliance on Ollama/external executables.
+- [ ] Complete diagram-to-code matrix with exact paths and evidence for each block.
+- [ ] Update current-phase docs and project context after the inventory is complete.
+
+### Source findings already verified
+
+| Diagram block / concern | Existing source evidence | Initial classification | Remaining gap |
+|---|---|---|---|
+| Native Inference API / readiness | `backend/api/native_inference.py`, 1153 lines; status response hardcodes `generation_enabled: false` and `runtime_acquisition_enabled: false` | PARTIAL / fail-closed | Readiness must reflect actual runtime/model capability once trusted release path exists; don't flip booleans prematurely |
+| Model catalog | `backend/agent/inference/model_catalog.py`; Hugging Face and Ollama public catalog discovery | PARTIAL | Separate trusted/reviewed model lifecycle, verified downloads and real load/smoke generation |
+| Runtime Manifest v2 dependency closure | `backend/agent/inference/runtime_manifest_v2_dependencies.py` | IMPLEMENTED PRIMITIVE / not accepted E2E | Verify integration and current tests; not a reason to rebuild resolver |
+| Runtime installer lifecycle | `backend/agent/inference/runtime_manifest_v2_update.py` | PARTIAL | Real trusted release inputs, clean install, bounded streaming, platform health checks, recovery/rollback validation |
+| Desktop Native Inference UI | `desktop/lib/screens/native_inference_screen.dart`, 1529 lines | PARTIAL | Existing screen already contains runtime status/catalog/install state and Ollama pull controls; audit before changing UI |
+| Desktop Native Inference service | `desktop/lib/services/native_inference_service.dart`, 778 lines | PARTIAL | Has runtime catalog checks, managed GGUF inventory and Ollama local service/pull APIs; external Ollama dependence violates final product contract |
+| Bundled acquisition configuration | `desktop/macos/Runner/runtime-acquisition-config.json` | BLOCKED | Exact content is `{}`; must remain fail-closed until approved real trust inputs are supplied |
+| macOS packaged/debug backend | System docs describe BackendSupervisor and app-state handoff; current architecture doc says local/package validation pending | NEEDS-LOCAL-VALIDATION | Inspect current source and run macOS-specific local validation |
+| Windows packaging/backend supervision | System docs say no equivalent Windows supervisor established in the Native Inference slice | OPEN / NEEDS-VERIFICATION | Inspect current tree before concluding; implement only if still absent |
+| Linux support | Runtime targets previously documented as Windows/macOS; diagram itself displays Windows/macOS | NOT A TARGET FROM IMAGE | Do not claim Linux support unless separately approved and tested |
+| Agent Core / Provider Router / Local Agent | Product vision and system architecture define canonical boundaries | CONTRACT DEFINED; IMPLEMENTATION AUDIT OPEN | Need full source/test mapping; keep provider output behind ActionProtocol → Validator → Executor |
+| Project / Task Manager | Product vision describes durable plan, explicit Resume Build and project control plane | IMPLEMENTATION AUDIT OPEN | Map actual domain, persistence, APIs, UI and tests; avoid duplicate entities |
+| Context & Memory | Diagram requires history, project context, internal search and conversation continuation | IMPLEMENTATION AUDIT OPEN | Inventory existing source and persistence; don't add parallel memory store |
+| Online Providers and API credentials | Diagram lists Gemini, Groq, OpenRouter, OpenAI and credential management | IMPLEMENTATION AUDIT OPEN | Verify actual provider adapters, secret storage and explicit opt-in/fallback policy |
+| Monitoring, validation, tokenizer, format conversion | Diagram shows dedicated services | IMPLEMENTATION AUDIT OPEN | Verify each named capability exists and is wired; diagram labels alone are not evidence |
+
+## Phase status board
+
+- [ ] **Phase 0 — Architecture inventory and baseline:** IN PROGRESS. Complete all unchecked inventory tasks above.
+- [ ] **Phase 1 — Architecture boundaries/contracts:** OPEN. Reuse canonical contracts and ADRs; document only real contract gaps.
+- [ ] **Phase 2 — Native Inference self-contained dependency inventory:** OPEN. No user-installed runtime, service, build tool or companion app.
+- [ ] **Phase 3 — Real trusted runtime artifacts/release config:** BLOCKED pending approved release-owned artifacts, public trust root, endpoint/allowlist and provenance.
+- [ ] **Phase 4 — App-managed runtime install/upgrade/rollback:** PARTIAL. Existing installer primitives/API/UI require E2E and failure-mode proof.
+- [ ] **Phase 5 — System profiling and resource manager:** PARTIAL. Existing profiler/recommendation logic needs full source/test and device validation.
+- [ ] **Phase 6 — Model manager lifecycle:** PARTIAL. Catalog/discovery exists; verified model acquisition/load lifecycle not accepted.
+- [ ] **Phase 7 — First-run to real local Chat response:** OPEN/BLOCKED by trusted runtime release inputs and missing clean-machine E2E.
+- [ ] **Phase 8 — Provider Router and online providers:** OPEN pending source-to-diagram audit.
+- [ ] **Phase 9 — Agent Core, Local Agent and Action Protocol:** OPEN pending source-to-diagram audit and regression evidence.
+- [ ] **Phase 10 — Project & Task management:** OPEN pending source-to-diagram audit.
+- [ ] **Phase 11 — Context & Memory:** OPEN pending source-to-diagram audit.
+- [ ] **Phase 12 — Flutter Desktop, WebView Bridge and UI:** PARTIAL; Native Inference UI exists, wider diagram coverage not yet mapped.
+- [ ] **Phase 13 — Security, observability and reliability:** PARTIAL; security primitives exist, end-to-end failure-mode evidence remains open.
+- [ ] **Phase 14 — Final architecture/release acceptance:** OPEN; requires local validation and real clean-machine acceptance per supported platform.
+
+## Blockers requiring external/release-owner input
+
+- [ ] Approved official runtime artifacts per target and evidence of source-to-artifact linkage/reproducibility.
+- [ ] Release-owned public trust root/key ID, signed-manifest endpoint and reviewed HTTPS artifact host allowlist.
+- [ ] Explicit decision on supported targets (image states Windows/macOS); architecture and artifacts must match.
+- [ ] Real clean-machine environments for installation and inference acceptance.
+
+## Work log (append one entry for every implementation or documentation batch)
+
+### 2026-10-25 — Phase 0 initial source audit
+
+- **Changes:** no implementation code changed. Read current rules, architecture phase contract, self-contained Native Inference contract, Product Vision, System Architecture, top of Architecture Decisions, runtime completion plan and validation log; inspected Native Inference API, model catalog, Manifest v2 dependency resolver/installer, Desktop screen/service and bundled macOS acquisition config.
+- **Findings:** existing Native Inference code is substantial and must be reused; Ollama-dependent flows conflict with the new product requirement; bundled config is empty; production install-to-generation and cross-platform acceptance remain unproven.
+- **Validation:** no local tests run; GitHub source inspection only.
+- **Status:** PHASE 0 PARTIAL / IN PROGRESS.
+- **Next task:** finish repository-wide block mapping, inspect provider/project/task/context/credential/bridge/monitoring implementations and tests, then update project context and close Phase 0 only when every diagram block has evidence or an explicit gap.
+- **Commits for contract docs:** `45af3739519b14e807cec3105f4a8269c0cd5a9a`, `dab749255ef4efd9f65c21bf01c8af0ed8ef91c4`.
