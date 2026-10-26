@@ -537,7 +537,7 @@ void main() {
           },
         ],
       },
-    })}' + '\n';
+    })}\n';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isFalse);
   });
@@ -1026,8 +1026,7 @@ void main() {
       },
     ];
 
-    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\n') +
-        '\ndata: [DONE]\n';
+    final sse = '${events.map((event) => 'data: ${jsonEncode(event)}').join('\n')}\ndata: [DONE]\n';
 
     expect(
       WebViewBridgeService.extractChatGPTResponseFromSse(sse),
@@ -1360,7 +1359,7 @@ void main() {
       {'p':'','o':'add','v':{'message':{'author':{'role':'assistant'},'content':{'content_type':'text','parts':['{"schema_version":"1","plan_id":"plan-1",']}}}},
       {'p':'/message/content/parts/0','o':'append','v':'"project_intent":"Create Batch25Acceptance"}'},
     ];
-    final sse = events.map((event) => 'data: ${jsonEncode(event)}').join('\n') + '\ndata: [DONE]\n';
+    final sse = '${events.map((event) => 'data: ${jsonEncode(event)}').join('\n')}\ndata: [DONE]\n';
     final result = WebViewBridgeService.extractChatGPTResponseFromSse(sse);
     expect(result, '{"schema_version":"1","plan_id":"plan-1","project_intent":"Create Batch25Acceptance"}');
     expect(result, isNot(contains('MYAGENT generic Project planner')));
@@ -1559,12 +1558,11 @@ void main() {
 
     final latestSse = fragments
         .map(
-          (fragment) => 'data: ' +
-              jsonEncode({
+          (fragment) => 'data: ${jsonEncode({
                 'p': '/message/content/parts/0',
                 'o': 'append',
                 'v': fragment,
-              }),
+              })}',
         )
         .join('\n') +
         '\ndata: [DONE]\n';
