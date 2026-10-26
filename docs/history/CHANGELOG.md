@@ -1,11 +1,12 @@
-## 2026-10-26 — Repair corrupt project-plan projection during reconciliation (VALIDATION PENDING)
+## 2026-10-26 — Project-plan projection repair and symlink safety locally validated
 
-- The developer's focused test run exposed that reconciliation raised `FileExistsError` for a truncated `.myagent/planning/project-plan.json`.
-- Reconciliation now has an explicit, narrow repair path for that canonical JSON projection, using atomic replacement; ordinary admission/retry still rejects conflicting existing plan files.
-- Validation fix pending developer-local rerun; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+- Developer-reported local validation passed the focused Project admission suite **7/7** and the six-module Project/Task regression suite **34/34**.
+- Targeted `compileall` and `git diff --check` returned without reported errors.
+- Coverage includes atomic repair of a corrupt canonical `project-plan.json` projection from durable Control Plane state and rejection of a symlinked projection without touching its target.
+- Expected failure logs in fail-closed/corrupt-record tests did not fail the suite; every test reported `ok`.
+- Evidence is developer-supplied, not independently executed by the assistant. This validates the focused regression scope only; Phase 0 remains PARTIAL / IN PROGRESS, Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED.
 
 ---
-
 ## 2026-10-26 — Cover transcript idempotency across Task status and cancel (VALIDATION PENDING)
 
 - Extended the durable recovery integration test to call Task status twice and then retry cancellation for the recovered terminal request.
