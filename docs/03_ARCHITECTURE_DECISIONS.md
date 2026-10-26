@@ -1,3 +1,31 @@
+## ADR-064 — Independent model source and storage lifecycles
+
+**Date:** 2026-10-26  
+**Status:** ACCEPTED DESIGN; BACKEND IMPLEMENTATION PARTIAL; LOCAL VALIDATION PENDING
+
+### Context
+
+MYAGENT supports read-only model discovery for Hugging Face and the Ollama Library, direct GGUF artifact download into MYAGENT-managed storage, and inference through both a local llama.cpp runtime and a local Ollama daemon. Treating these sources as one model store would misrepresent ownership and could cause unsafe cleanup, path assumptions, or incorrect lifecycle status.
+
+### Decision
+
+1. Keep the llama.cpp runtime package lifecycle separate from all model acquisition. Runtime packages belong under `<app-state-root>/runtimes/` and may only be acquired through the reviewed signed runtime-manifest flow.
+2. Direct Hugging Face GGUF artifacts belong under `<app-state-root>/models/`. Downloads require explicit consent, immutable repository revision, validated filename, source-confirmed SHA-256 metadata, bounded HTTPS transfer, digest verification, and atomic no-overwrite publication.
+3. Ollama models are acquired by asking an already-running loopback Ollama daemon to pull a validated model identifier. Ollama remains the owner of its storage and lifecycle; MYAGENT must not claim that these files are in its own `models/` directory or manipulate them through the direct-GGUF path.
+4. Keep discovery, download/pull, inventory, runtime activation, and generation as separate operations. A successful download/pull does not enable generation or establish compatibility/trust.
+5. Expose the two acquisition paths with distinct API responses and UI state. The Ollama pull response explicitly reports `storage_owner=ollama`, `storage_location=ollama_daemon_managed`, and `myagent_model_store_used=false`.
+6. The default Ollama endpoint remains loopback-only. MYAGENT does not install or start Ollama as a side effect of pulling a model.
+7. Runtime acquisition remains fail-closed until real reviewed release configuration, trust root, manifest and artifacts are supplied.
+
+### Consequences
+
+- The shared contract is `docs/protocols/MODEL_SOURCE_LIFECYCLES.md`.
+- A new explicit `POST /api/v1/native-inference/ollama/pull` endpoint was added with consent validation and an explicit storage-ownership response; API regression tests were added.
+- Existing Hugging Face catalog and direct-download endpoints remain in place and retain the MYAGENT-managed model root.
+- Local tests, a real local Ollama pull, Desktop UI integration, independent inventory/cleanup behavior, and real inference E2E remain unvalidated/open. This decision does not close Native Inference or Phase 25.7.
+
+---
+
 ## ADR-063 — Durable Runtime Install Operation Records (IMPLEMENTED; VALIDATION PENDING)
 
 **Date:** 2026-10-25  
