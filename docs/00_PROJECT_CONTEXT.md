@@ -1,3 +1,12 @@
+## 2026-10-26 — macOS runtime config XCTest validation (DEVELOPER-REPORTED PASS)
+
+- Developer-provided Xcode output reports **12/12 RunnerTests passed**, including the new JSON-root and maximum-size boundary cases. The command used `MACOSX_DEPLOYMENT_TARGET=12.0` as a temporary override; the project's permanent 10.15 target remains unchanged.
+- Developer-provided Flutter output reports **414/414 tests passed**.
+- Evidence is developer-supplied, not assistant-executed. Local generated changes to `desktop/analysis_options.yaml` and `desktop/macos/Flutter/GeneratedPluginRegistrant.swift` remain uncommitted and outside this documentation commit.
+- Runtime acquisition remains fail-closed pending reviewed production trust inputs.
+
+---
+
 ## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
 - **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
