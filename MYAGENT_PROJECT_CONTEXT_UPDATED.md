@@ -1,3 +1,9 @@
+## Existing-plan projection recovery regression — 2026-10-26 (VALIDATION PENDING)
+
+Added a focused test for an incomplete Workspace plan-file projection when a durable Control Plane plan already exists. It verifies failure preservation, recovery through the existing `reconcile_workspace_files` method, and idempotent retry. Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`. The new test needs local execution; Phase 0 remains IN PROGRESS. Next: run the focused admission suite and the Project/Task regression suite from `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Project admission compensation regression — 2026-10-26 (VALIDATION PENDING)
 
 Added a focused test for workspace projection failure after Control Plane persistence; it checks that newly admitted project/workspace state is compensated. Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. Local execution is still required. Phase 0 remains IN PROGRESS; consult `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
