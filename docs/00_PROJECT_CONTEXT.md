@@ -1,3 +1,10 @@
+## 2026-10-26 — CPU/GPU capability checks remain conservative (VALIDATION PENDING)
+
+- Required runtime capabilities not explicitly proven by the device profile are rejected instead of guessed available; GPU identity does not itself prove a usable Metal/CUDA/Vulkan backend.
+- Target and resource rejection reason codes are rendered in Native Inference. Local Backend/Flutter validation remains pending and release acquisition remains fail-closed.
+
+---
+
 ## 2026-10-26 — Host-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
 
 - Runtime catalog responses separate exact-target/resource-compatible signed packages from rejected manifest entries and include explicit reason codes for OS, CPU architecture, backend, ABI, RAM and storage mismatches.
