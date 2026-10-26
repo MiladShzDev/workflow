@@ -1,6 +1,6 @@
-## 2026-10-26 — Corrupt project-plan projection recovery fix (VALIDATION PENDING)
+## 2026-10-26 — Corrupt project-plan projection recovery locally validated
 
-The developer's focused Project admission run exposed that reconciliation could not replace a truncated `.myagent/planning/project-plan.json`: 5 tests passed and the corrupt-projection recovery test errored with `FileExistsError`. Reconciliation now explicitly requests atomic repair of that canonical JSON projection, while normal admission continues to reject conflicts. Local retest is pending; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+The developer reports the focused Project admission suite passed 6/6 tests and the six-module Project/Task regression suite passed 33/33 tests. Targeted `compileall` and `git diff --check HEAD~8..HEAD` returned without reported errors. The reconciliation-only atomic repair path now restores a truncated canonical `project-plan.json`, while normal admission still rejects conflicts and symlink checks remain enforced. Evidence is developer-supplied, not independently executed by the assistant. This is focused backend validation only; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
 
 ---
 
