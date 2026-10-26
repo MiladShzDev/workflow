@@ -1,3 +1,11 @@
+## 2026-10-26 — macOS config parser boundary tests (VALIDATION PENDING)
+
+- Added XCTest coverage for non-object JSON roots and an exactly-64-KiB valid object resource.
+- Existing XCTest coverage already checks missing, malformed/empty, invalid UTF-8, symlink, directory, and oversized resources.
+- **Validation status:** pending a real macOS Xcode/Flutter test run. No PASS is claimed for the new tests.
+
+---
+
 ## 2026-10-26 — Focused runtime and native inference validation (DEVELOPER-REPORTED PASS)
 
 - **Developer-provided macOS output:** `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v` passed **64/64 tests** in 1.005s; unittest reported `OK`.
