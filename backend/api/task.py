@@ -200,7 +200,13 @@ def reconcile_terminal_conversation_turns() -> int:
     for request_id in request_ids:
         try:
             state = runner.get_status(request_id)
-            if state is None or state.get("status") not in runner.request_manager.TERMINAL_STATUSES:
+            response_data = state.get("data") if isinstance(state, dict) else None
+            if (
+                state is None
+                or state.get("status") != "failed"
+                or not isinstance(response_data, dict)
+                or response_data.get("reason") != "Execution interrupted by process restart"
+            ):
                 continue
             conversation_id = conversation_store.find_request_conversation(request_id)
             if conversation_id is None:
