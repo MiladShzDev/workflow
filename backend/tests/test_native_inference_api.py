@@ -19,6 +19,64 @@ class RuntimeArtifactTransportTests(unittest.TestCase):
         self.destination = Path(self._temp.name) / "artifact.bin"
         self.item = SimpleNamespace(artifact_url="https://runtime.example/artifact.bin")
 
+    def test_content_length_mismatch_rejects_before_writing_artifact(self):
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        class Response:
+            status = 200
+            headers = {"Content-Length": "5"}
+
+            def geturl(self):
+                return "https://runtime.example/artifact.bin"
+
+            def read(self, _size):
+                raise AssertionError("body must not be read when declared size mismatches")
+
+            def close(self):
+                pass
+
+        class Opener:
+            def open(self, _request, timeout):
+                return Response()
+
+        with self.assertRaisesRegex(RuntimeError, "runtime_artifact_size_mismatch"):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
+    def test_oversized_stream_removes_partial_artifact(self):
+        from api.native_inference import _download_runtime_artifact_to_file
+
+        class Response:
+            status = 200
+            headers = {"Content-Length": "4"}
+
+            def __init__(self):
+                self.calls = 0
+
+            def geturl(self):
+                return "https://runtime.example/artifact.bin"
+
+            def read(self, _size):
+                self.calls += 1
+                return b"12345" if self.calls == 1 else b""
+
+            def close(self):
+                pass
+
+        class Opener:
+            def open(self, _request, timeout):
+                return Response()
+
+        with self.assertRaisesRegex(RuntimeError, "runtime_artifact_size_mismatch"):
+            _download_runtime_artifact_to_file(
+                self.item, 4, self.destination, lambda: None,
+                {"runtime.example"}, Opener()
+            )
+        self.assertFalse(self.destination.exists())
+
     def test_read_timeout_removes_partial_artifact(self):
         from api.native_inference import _download_runtime_artifact_to_file
 
