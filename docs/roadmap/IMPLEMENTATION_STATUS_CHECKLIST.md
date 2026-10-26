@@ -275,7 +275,15 @@
 - **Test commit:** c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
 
 
-### 2026-10-26 — Reconciliation symlink-boundary regression (VALIDATION PENDING)
+### 2026-10-26 — Reconciliation symlink-boundary regression (FOCUSED TEST PASS; BROADER CHECKS PENDING)
+
+- **Scope:** added `test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` to `backend/tests/test_project_creation_admission.py`.
+- **Expected invariant:** reconciliation may atomically repair a corrupt regular canonical `project-plan.json`, but must fail closed for a symlink and leave the linked outside target unchanged.
+- **Implementation:** test-only; existing `WorkspaceManager.persist_project_plan_files` already rejects symlink targets before repair.
+- **Developer-reported validation:** `python -m unittest tests.test_project_creation_admission -v` passed 7/7 tests in 0.033s, `OK`, including both projection-recovery regressions. Evidence is user-supplied; the assistant did not independently run it.
+- **Still required:** focused six-module Project/Task suite, targeted `compileall`, and `git diff --check` for this revision.
+- **Commit:** `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
+- **Status:** focused admission test PASS; broader checks pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
 
 - **Scope:** added `test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` to `backend/tests/test_project_creation_admission.py`.
 - **Expected invariant:** reconciliation may atomically repair a corrupt regular canonical `project-plan.json`, but must fail closed for a symlink and leave the linked outside target unchanged.
