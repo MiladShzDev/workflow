@@ -1,3 +1,10 @@
+## 2026-10-26 — Flutter lint progress
+
+- Developer-reported `flutter analyze --no-pub`: 96 info-level findings remain, down from 100 and the original 115. `flutter test` passed all 414 tests.
+- A subsequent `??=` style cleanup in the WebView bridge service is not yet validated; rerun both commands from `desktop/`.
+
+---
+
 ## 2026-10-26 — Follow-up Dart lint cleanup (VALIDATION PENDING)
 
 - Applied three additional style-only interpolation edits in the WebView bridge service and rich response renderer.
