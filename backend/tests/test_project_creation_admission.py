@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -268,14 +269,12 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
 
             # Simulate a truncated/invalid projection left by an interrupted filesystem write.
             plan_file.write_text('{"plan_id":', encoding="utf-8")
-            with self.assertRaises(Exception):
-                import json
+            with self.assertRaises(json.JSONDecodeError):
                 json.loads(plan_file.read_text(encoding="utf-8"))
 
             reconciled = materializer.reconcile_workspace_files("project-1")
 
             self.assertEqual(reconciled.plan.plan_id, "plan-1")
-            import json
             projected = json.loads(plan_file.read_text(encoding="utf-8"))
             expected = {key: value for key, value in durable.items() if key != "lifecycle_status"}
             self.assertEqual(projected, expected)
