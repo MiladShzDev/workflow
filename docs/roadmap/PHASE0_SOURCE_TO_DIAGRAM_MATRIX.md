@@ -1,3 +1,11 @@
+## 2026-10-26 — Task status/cancel transcript idempotency coverage (VALIDATION PENDING)
+
+- Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to read terminal status twice and then retry cancellation against the same recovered Task.
+- Expected invariant: terminal cancellation does not re-run cancellation, and the same request remains represented by one assistant transcript turn.
+- Test-only change; local execution remains required. This is focused integration coverage, not full lifecycle acceptance. Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-10-26 — Existing-plan projection retry and reconciliation audit
 
 - Reused existing `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)`; it reloads the durable Control Plane payload and rewrites the Workspace plan-file projection. No parallel recovery path was introduced.
