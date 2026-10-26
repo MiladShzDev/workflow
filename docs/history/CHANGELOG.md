@@ -1,6 +1,8 @@
-## 2026-10-26 — macOS runtime config tests
+## 2026-10-26 — macOS runtime config tests validated locally
 
-- Added XCTest cases for non-object JSON roots and the exact maximum accepted resource size. Native XCTest execution is pending.
+- Developer-reported `xcodebuild test` completed with **TEST SUCCEEDED** and **12/12 RunnerTests passed**, including non-object JSON root rejection and acceptance at the exact 64 KiB resource limit.
+- The successful command used the per-run `MACOSX_DEPLOYMENT_TARGET=12.0` override because the installed Xcode no longer supports the project's configured 10.15 target. Permanent deployment-target settings were not changed.
+- Developer-reported Flutter suite result: **414/414 tests passed**. Evidence was supplied in terminal output; the assistant did not execute these commands.
 
 ---
 
