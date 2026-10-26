@@ -2325,3 +2325,7 @@ The developer reports 18 focused release-tooling tests passed in 0.928s (`OK`), 
 ## 2026-10-26 — Phase 0 source-tree inventory
 
 The repository tree was enumerated through GitHub (`main` HEAD observed as `e7e1bcef11e48f27e0be82613c8629dc349b67d6`; 1,342 entries, not truncated). A first source-to-diagram mapping is recorded at `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`. Agent Action boundaries, provider/credential sources, project/task APIs, conversation/context stores, WebView Bridge and metrics source/tests were located. This is source inventory only: no local tests or E2E were run. Phase 0 remains IN PROGRESS; Native Inference runtime trust/configuration and clean-machine acceptance remain blocked/open.
+
+## 2026-10-26 — Provider credential regression validation evidence
+
+The developer reports that the focused provider credential resolver and secret-store suite passed locally: 14 tests, `OK`; the related `compileall` and `git diff --check` commands reportedly completed without errors. This is user-reported evidence and was not independently executed by the assistant. The change suppresses underlying lookup/cleanup exception chains but does not prove application-wide secret-safe logging. See `docs/history/VALIDATION_LOG.md` and the persistent implementation checklist. Project/task persistence audit remains open.
