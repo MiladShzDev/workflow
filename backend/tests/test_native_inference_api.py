@@ -349,6 +349,76 @@ class NativeInferenceStatusTests(unittest.TestCase):
         review.assert_not_awaited()
 
 
+class OllamaModelPullApiTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_pull_maps_local_ollama_unavailable_to_503(self):
+        from agent.inference.ollama_model_pull import OllamaModelPullError, OllamaModelPullService
+
+        client = self._client()
+        with patch.object(
+            OllamaModelPullService, "pull", new_callable=AsyncMock,
+            side_effect=OllamaModelPullError("ollama_model_pull_unavailable_or_failed"),
+        ) as pull:
+            response = client.post(
+                "/api/v1/native-inference/ollama/pull",
+                json={"model": "qwen2.5:0.5b", "consent_granted": True},
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "OLLAMA_MODEL_PULL_UNAVAILABLE_OR_FAILED")
+        pull.assert_awaited_once_with(model="qwen2.5:0.5b", consent_granted=True)
+
+    def test_pull_rejects_missing_consent_before_service_call(self):
+        from agent.inference.ollama_model_pull import OllamaModelPullService
+
+        client = self._client()
+        with patch.object(OllamaModelPullService, "pull", new_callable=AsyncMock) as pull:
+            response = client.post(
+                "/api/v1/native-inference/ollama/pull",
+                json={"model": "qwen2.5:0.5b", "consent_granted": False},
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"]["code"], "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED")
+        pull.assert_not_awaited()
+
+    def test_pull_reports_separate_ollama_storage_boundary(self):
+        from agent.inference.ollama_model_pull import OllamaModelPullService
+
+        client = self._client()
+        with patch.object(OllamaModelPullService, "pull", new_callable=AsyncMock) as pull:
+            pull.return_value = {
+                "status": "completed",
+                "model_id": "qwen2.5:0.5b",
+                "source_kind": "ollama",
+                "download_started": True,
+                "model_available": True,
+                "generation_enabled": False,
+            }
+            response = client.post(
+                "/api/v1/native-inference/ollama/pull",
+                json={"model": "qwen2.5:0.5b", "consent_granted": True},
+            )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["storage_owner"], "ollama")
+        self.assertEqual(payload["storage_location"], "ollama_daemon_managed")
+        self.assertFalse(payload["myagent_model_store_used"])
+        self.assertFalse(payload["generation_enabled"])
+        pull.assert_awaited_once_with(model="qwen2.5:0.5b", consent_granted=True)
+
+    def test_pull_rejects_unexpected_request_fields(self):
+        client = self._client()
+        response = client.post(
+            "/api/v1/native-inference/ollama/pull",
+            json={"model": "qwen2.5:0.5b", "consent_granted": True, "path": "/tmp"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_OLLAMA_PULL_REQUEST")
+
+
 class LocalGGUFInferenceApiTests(unittest.TestCase):
     def test_generate_gguf_returns_model_response(self):
         from agent.inference.gguf_inference import GGUFInferenceService

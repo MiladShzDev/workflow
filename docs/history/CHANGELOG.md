@@ -1,3 +1,13 @@
+## 2026-10-26 — Separate Hugging Face and Ollama model acquisition paths
+
+- Added `POST /api/v1/native-inference/ollama/pull`, requiring explicit consent and a validated model identifier; the result explicitly identifies Ollama as storage owner and states that MYAGENT's direct model store was not used.
+- Added focused API regression tests for consent, malformed request shape, unavailable Ollama and storage-boundary reporting. Tests have not been executed by the assistant; local validation is pending.
+- Documented separate runtime, direct Hugging Face GGUF and Ollama-managed model lifecycles in `docs/protocols/MODEL_SOURCE_LIFECYCLES.md` and recorded ADR-064.
+- The existing Hugging Face direct-download path remains rooted at `<app-state-root>/models/`; llama.cpp packages remain separate under `runtimes/`. Ollama storage remains owned by the local daemon.
+- Desktop UI integration, real Ollama pull, source-isolation tests, and real inference E2E remain open. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 are not accepted.
+
+---
+
 ## 2026-10-26 — Fail-closed preflight before runtime install queueing
 
 - The async runtime-install endpoint now parses the release acquisition configuration and validates managed runtime storage plus the existing replay checkpoint before it persists an operation.

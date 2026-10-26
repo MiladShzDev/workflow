@@ -1,3 +1,16 @@
+
+## 2026-10-26 — Independent model source/storage lifecycle API (VALIDATION PENDING)
+
+- Scope: explicit Ollama model-pull API and source/storage ownership contract.
+- Source changes: `backend/api/native_inference.py`; regression tests in `backend/tests/test_native_inference_api.py`.
+- Documentation: ADR-064, `docs/protocols/MODEL_SOURCE_LIFECYCLES.md`, Native Inference contract, project context and changelog.
+- Expected local command from `backend/`: `python -m unittest tests.test_native_inference_api tests.test_ollama_model_pull tests.test_model_catalog tests.test_model_artifact_downloader -v`.
+- Additional checks: `python -m compileall -q api/native_inference.py tests/test_native_inference_api.py` and `git diff --check`.
+- Result: NOT RUN by the assistant; no PASS is claimed. Execute these commands locally and record actual output before accepting this batch.
+- Open gates: real local Ollama pull, Desktop source-selection/progress UI, independent source inventory/cleanup, and model generation E2E. Runtime package acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime install config preflight regression (VALIDATION PENDING)
 
 - Source change: async runtime-install operation startup now validates the release acquisition config, managed runtime directory, and provisioned trust-domain replay checkpoint before queueing.
