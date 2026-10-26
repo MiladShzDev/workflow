@@ -881,3 +881,12 @@ git diff --check
 - **Evidence attribution:** terminal output was supplied by the developer; the assistant did not independently run these commands. Expected error logs/tracebacks from fail-closed tests ended in `ok`; the complete suite result was `OK`.
 - **Result:** the corrupt `project-plan.json` reconciliation regression is locally validated. This is focused backend evidence only; it does not complete the broader Project/Task lifecycle acceptance or Phase 0 inventory.
 - **Status remains:** Phase 0 PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
+
+
+## 2026-10-26 — Reconciliation rejects symlinked project-plan projection (VALIDATION PENDING)
+
+- Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target`.
+- The regression admits a real plan, replaces its canonical `project-plan.json` projection with a symlink to an outside sentinel file, and asserts reconciliation fails closed without changing the symlink or target bytes.
+- This protects the reconciliation-only atomic repair path; normal admission conflict behavior is unchanged.
+- **Validation:** not run by the assistant. Required from `backend/`: `python -m unittest tests.test_project_creation_admission -v`, the focused six-module Project/Task suite, targeted `compileall`, and `git diff --check`.
+- Commit: `1a047505a9bf0a68f1b50aa64252c918cf193761`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
