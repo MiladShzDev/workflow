@@ -1,3 +1,13 @@
+## 2026-10-26 — Existing-plan projection retry and reconciliation audit
+
+- Reused existing `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)`; it reloads the durable Control Plane payload and rewrites the Workspace plan-file projection. No parallel recovery path was introduced.
+- Added `test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in `backend/tests/test_project_creation_admission.py`. It removes the projected `project-plan.json`, injects a projection failure on retry, verifies the pre-existing durable plan/workspace are retained, reconciles from Control Plane, and verifies a subsequent retry remains idempotent.
+- Test commit: `3bc5b498a30f2bf1184de1fa56dc14f625307be4`.
+- **Validation:** The developer reported the previous admission suite passed 4/4 before this new test was added. The new regression has not been run locally; no PASS is claimed for it. Source inspection only in this batch.
+- **Remaining gap:** process restart/relaunch and Project/Task API + terminal conversation persistence integration are still unaccepted. Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 
 
 ## 2026-10-26 — Project/Task admission path source audit
