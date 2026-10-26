@@ -3886,4 +3886,4 @@ Runtime catalog target selection now uses the existing unified system profile fo
 
 ## 2026-10-26 — Set macOS minimum supported version to Sequoia
 
-Set the Xcode macOS deployment target to 15.0 for Release/Profile project configurations and the Runner Release configuration. The application Info.plist derives `LSMinimumSystemVersion` from this setting. Validation of the permanent 15.0 configuration is pending; the previously reported 12-test pass used a temporary 12.0 override.
+Set the Xcode macOS deployment target to 15.0 across all 12 explicit build-configuration settings. The application Info.plist derives `LSMinimumSystemVersion` from this setting. Validation of the permanent 15.0 configuration is pending; the previously reported 12-test pass used a temporary 12.0 override.
