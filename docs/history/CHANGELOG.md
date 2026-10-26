@@ -3954,3 +3954,8 @@ Set the Xcode macOS deployment target to 15.0 across all 12 explicit build-confi
 ## 2026-10-26 — Desktop WebView test string-lint cleanup (VALIDATION PENDING)
 
 Made targeted string interpolation edits in `desktop/test/services/webview_bridge_service_test.dart` and `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Commits: `c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`. The developer-reported 414/414 test pass predates these edits; rerun local Flutter analyzer and tests before acceptance. Embedded-JavaScript escape findings were not changed.
+
+
+## 2026-10-26 — WebView test lint follow-up
+
+Latest developer-reported validation shows 17 info-level analyzer findings (down from 23) and 414/414 Flutter tests passing. Remaining findings are four embedded-JavaScript string escape lints and thirteen string-composition lints in the semantic extraction test. Local validation is user-reported; the assistant did not run Flutter. The `TASK QUEUED` / `TASK REJECTED` terminal messages remain unexplained.
