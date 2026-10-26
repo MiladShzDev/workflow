@@ -1,3 +1,13 @@
+## 2026-10-26 — macOS 15 deployment target and local validation (DEVELOPER-REPORTED PASS)
+
+- Developer-provided `xcodebuild -showBuildSettings` output reports `MACOSX_DEPLOYMENT_TARGET = 15.0`.
+- Developer-provided `xcodebuild test` output reports `** TEST SUCCEEDED **` without a temporary deployment-target override.
+- Developer-provided Flutter output reports **414/414 tests passed**.
+- Evidence is developer-supplied, not assistant-executed. The supplied output does not include `flutter analyze` or inspection of the built app's `LSMinimumSystemVersion`.
+- Runtime acquisition remains fail-closed pending reviewed production trust inputs.
+
+---
+
 ## 2026-10-26 — macOS runtime config XCTest validation (DEVELOPER-REPORTED PASS)
 
 - Developer-provided Xcode output reports **12/12 RunnerTests passed**, including the new JSON-root and maximum-size boundary cases. The command used `MACOSX_DEPLOYMENT_TARGET=12.0` as a temporary override; the project's permanent 10.15 target remains unchanged.
