@@ -108,6 +108,17 @@ def _runtime_target_rejection_reasons(target, package) -> list[str]:
             reasons.append(reason_code)
     return reasons
 
+def _runtime_capability_rejection_reasons(target, package) -> list[str]:
+    """Fail closed when a manifest requires host capabilities we have not probed."""
+    if target is None:
+        return ["device_target_unavailable"]
+    required = getattr(package, "required_capabilities", ())
+    known = {"cpu", target.backend}
+    if any(not isinstance(capability, str) or capability.strip().lower() not in known
+           for capability in required):
+        return ["required_capability_unverified"]
+    return []
+
 
 @router.get("/status")
 async def native_inference_status(
@@ -590,6 +601,10 @@ async def check_runtime_catalog():
             rejected_candidates_v2 = []
             for package in accepted_v2.contract.packages:
                 target_reasons = _runtime_target_rejection_reasons(target_v2, package)
+                if not target_reasons:
+                    target_reasons.extend(
+                        _runtime_capability_rejection_reasons(target_v2, package)
+                    )
                 if target_reasons:
                     rejected_candidates_v2.append({
                         "runtime_id": package.runtime_id,
