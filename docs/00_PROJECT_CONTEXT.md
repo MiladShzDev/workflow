@@ -1,3 +1,15 @@
+## 2026-10-26 — Automatic device-aware model catalog
+
+## 2026-10-26 — Device-aware model catalog shown on entry (IMPLEMENTED IN SOURCE; VALIDATION PENDING)
+
+- `desktop/lib/screens/native_inference_screen.dart` now starts Hugging Face catalog search alongside device-aware recommendations and the local Ollama inventory probe after system profiling succeeds.
+- The online catalog is placed before storage setup so available model choices are visible earlier in the setup flow. Recommendation loading and empty states are explicit; recommendations remain advisory.
+- Selecting a Hugging Face artifact still requires pinned revision/source review, SHA-256 verification, app-managed storage readiness, and explicit download consent. Ollama pulls remain separate and require explicit consent.
+- Runtime package acquisition is not enabled by this UI change. The checked-in runtime acquisition configuration remains empty and must fail closed; no runtime URLs, trust keys, or artifact metadata were fabricated.
+- Validation status: source change committed, but local Flutter analyzer/tests and live catalog/backend checks have not been run by the assistant. Do not mark this batch accepted until local validation passes.
+
+---
+
 ## 2026-10-26 — Independent model source and storage lifecycles (VALIDATION PENDING)
 
 - Confirmed the intended three-way separation: llama.cpp runtime packages under the managed runtime root; direct Hugging Face GGUF downloads under the MYAGENT managed model root; Ollama pulls stored and managed by the local Ollama daemon.
