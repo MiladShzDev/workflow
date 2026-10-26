@@ -1,3 +1,11 @@
+## 2026-10-26 — WebView semantic test interpolation cleanup (VALIDATION PENDING)
+
+- Updated 43 `data: ` concatenation expressions to interpolation in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`; four mixed concatenation sites remain for review.
+- The current change has not been locally validated. Last developer-reported evidence before this edit was 95 info-level findings and 414/414 Flutter tests passing. Rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`.
+- Embedded-JavaScript escaping was left unchanged.
+
+---
+
 ## 2026-10-26 — Latest Flutter lint status (VALIDATION PENDING)
 
 - Developer-reported `flutter analyze --no-pub`: **95 info-level findings** remain, down from 96 and the initial 115; analyzer is not clean.
