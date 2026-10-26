@@ -1,3 +1,12 @@
+## 2026-10-26 — Initial Dart interpolation lint cleanup (VALIDATION PENDING)
+
+- Applied narrowly scoped string-interpolation/style-only edits in `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, `desktop/lib/screens/provider_panel.dart`, `desktop/lib/screens/native_inference_screen.dart`, and `desktop/lib/widgets/rich_response_renderer.dart`.
+- The edits replace equivalent string concatenations with interpolation and remove unnecessary braces around simple interpolation variables; no intended behavior or protocol changes.
+- `desktop/lib/services/webview_bridge_service.dart` and analyzer findings in test files have not been changed in this batch. The full 115-issue baseline is therefore not claimed resolved.
+- **Validation pending:** developer must rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. The assistant cannot execute the local Flutter toolchain here; no PASS is claimed for this change.
+
+---
+
 ## 2026-10-26 — Flutter analyzer baseline (DEVELOPER-REPORTED; INFO FINDINGS)
 
 - **Command:** `flutter analyze` from `desktop/`.
