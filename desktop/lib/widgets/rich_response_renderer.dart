@@ -607,7 +607,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
       }).join('\n');
       final unresolved = terms.where((term) => !imageUrls.containsKey(term)).toList();
       final fallback = unresolved.isEmpty ? '' : '\n\n*تصاویر مرتبط: ${unresolved.join('، ')}*\n\n';
-      return images.isEmpty ? fallback : '${images}${fallback}';
+      return images.isEmpty ? fallback : '$images$fallback';
     });
 
     // Normalize transport-escaped line breaks before filtering orphaned metadata.
