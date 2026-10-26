@@ -636,7 +636,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
     }
     if (items.isNotEmpty && value.contains('{/each}')) {
       value = value.replaceFirst(RegExp(r'\{@body\s+const\s+ingredients\s*=.*?\{/each\}', dotAll: true),
-          '**مواد لازم**\n\n' + items.join('\n') + '\n\n');
+          '**مواد لازم**\n\n${items.join('\n')}\n\n');
     }
     value = value.replaceAll(RegExp(r'\{@body\b.*?\}', dotAll: true), '');
     value = value.replaceAll(RegExp(r'\{#each\b.*?\{/each\}', dotAll: true), '');
@@ -753,7 +753,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
         safe[property] = value;
       }
     }
-    return safe.entries.map((entry) => entry.key + ': ' + entry.value).join('; ');
+    return safe.entries.map((entry) => '${entry.key}: ${entry.value}').join('; ');
   }
 
   static bool _isHttpUrl(String value) {
