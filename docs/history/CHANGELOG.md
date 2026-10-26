@@ -1,3 +1,13 @@
+## 2026-10-26 — Cover transcript idempotency across Task status and cancel (VALIDATION PENDING)
+
+- Extended the durable recovery integration test to call Task status twice and then retry cancellation for the recovered terminal request.
+- Verifies the existing ConversationStore-backed transcript still contains one correlated assistant turn and terminal cancellation remains rejected.
+- Test-only change; no production runtime code changed.
+- Commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890.
+- Local validation pending; Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-10-26 — Reconcile transcript on repeated terminal Task cancellation (LOCALLY VALIDATED)
 
 - The Task cancel endpoint now persists the terminal conversation turn before returning the existing already-terminal response, while preserving the no-repeat-cancellation behavior.
