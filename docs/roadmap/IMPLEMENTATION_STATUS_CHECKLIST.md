@@ -116,3 +116,11 @@
 - No local tests were run. The source-to-diagram inventory is not complete and Phase 0 remains IN PROGRESS.
 
 - Updated root project context entrypoint `MYAGENT_PROJECT_CONTEXT_UPDATED.md` in commit `ddfb301d5202edae1749100fb0b8cc643c996f0a` to point future sessions to this checklist and the phase/dependency contracts.
+
+
+### 2026-10-26 — Source-tree enumeration follow-up
+
+- Confirmed `main` HEAD is `e7e1bcef11e48f27e0be82613c8629dc349b67d6` via the GitHub refs API; recursive tree returned 1,342 entries and `truncated=false`.
+- Confirmed source paths for Action protocol/validation/execution, DecisionAggregator, ContextTracker/ProjectContext, conversation/project/task/provider/metrics APIs, and Flutter WebView/provider/project/task/metrics services.
+- Identified direct tests by filename: action protocol/executor/security; provider credential resolver and secret-store tests; project creation/lifecycle/persistence/resume tests; task identity/recovery tests; context/conversation persistence tests; WebView semantic extraction/lifecycle tests; request metrics lifecycle tests; native inference/runtime manifest/trust/install tests.
+- No local tests were run. GitHub source inventory is not runtime validation. Phase 0 remains PARTIAL / IN PROGRESS until complete diagram mapping and local validation evidence are available.
