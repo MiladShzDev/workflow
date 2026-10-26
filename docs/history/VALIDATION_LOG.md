@@ -1,3 +1,13 @@
+## 2026-10-26 — Admission compensation regression added (VALIDATION PENDING)
+
+- Added `backend/tests/test_project_creation_admission.py::test_workspace_projection_failure_after_control_plane_persist_compensates_new_admission`.
+- The regression injects a workspace projection error after the materializer's Control Plane persistence call and asserts admission removes the newly created project state and workspace.
+- Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`.
+- **Validation:** The new test has not been run locally by the assistant. The developer's prior 27-test result predates this test and does not validate it. Run from `backend/`: `python -m unittest tests.test_project_creation_admission -v`, then rerun the previously shared focused suite, `python -m compileall -q agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py tests/test_project_creation_admission.py`, and `git diff --check`.
+- **Status:** Regression coverage added; acceptance remains NEEDS-LOCAL-VALIDATION. No production behavior was changed.
+
+---
+
 ## 2026-10-26 — Project/Task admission source audit (NO LOCAL TESTS RUN)
 
 **Baseline:** `main` HEAD before this documentation batch: `b975694bc095a5e9c730ae4cb2b67f9d3eddfeb5`.
