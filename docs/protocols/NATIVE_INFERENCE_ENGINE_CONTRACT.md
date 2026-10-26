@@ -1,3 +1,9 @@
+## 2026-10-26 — Official runtime source discovery catalog (VALIDATION PENDING)
+
+The Native Inference screen now lists four official project sources for discovery: llama.cpp (primary GGUF runtime candidate), ONNX Runtime (ONNX candidate), MLC LLM (compiled LLM deployment candidate), and whisper.cpp (separate speech-to-text capability). These are source references only, not approved runtime packages or proof of compatibility. The existing signed runtime-manifest, platform/ABI compatibility, licensing, provenance, explicit-consent and release-validation gates remain mandatory. No downloads, trust roots, runtime adapters, or installation permissions were added by this UI catalog. Local Flutter validation is pending.
+
+---
+
 ## 2026-10-23 — Read-only Native Inference status API (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added `GET /api/v1/native-inference/status`, wired through the typed runtime-registry dependency. It reports runtime resolution and basic host RAM/OS facts; it explicitly reports generation and runtime acquisition as disabled. Missing registry configuration fails closed. Added API tests for the unavailable-runtime and missing-registry cases. Local execution is required; no inference endpoint, model loading, generation, download or installation was enabled by this slice. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
