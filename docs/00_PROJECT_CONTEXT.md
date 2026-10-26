@@ -1,3 +1,11 @@
+## 2026-10-26 — Dart lint cleanup status (VALIDATION PENDING)
+
+- A first limited batch of behavior-preserving interpolation cleanups was committed in production Flutter files.
+- The previous analyzer baseline was 115 info-level findings. The new count is not yet known; WebView bridge and test-file findings remain.
+- Rerun `flutter analyze --no-pub` and `flutter test` from `desktop/` before marking this batch validated.
+
+---
+
 ## 2026-10-26 — Flutter analyzer findings (DEVELOPER-REPORTED)
 
 - `flutter analyze` completed and reported **115 info-level lint/style diagnostics**; the supplied output showed no errors or warnings.
