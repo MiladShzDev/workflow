@@ -1,11 +1,11 @@
-## 2026-10-26 — Task status/cancel transcript idempotency coverage (VALIDATION PENDING)
+## 2026-10-26 — Startup transcript reconciliation for interrupted Tasks (IMPLEMENTED; VALIDATION PENDING)
 
-- Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently to read terminal status twice and then retry cancellation against the same recovered Task.
-- Expected invariant: terminal cancellation does not re-run cancellation, and the same request remains represented by one assistant transcript turn.
-- Test-only change; local execution remains required. This is focused integration coverage, not full lifecycle acceptance. Phase 0 remains PARTIAL / IN PROGRESS.
+- Added FastAPI startup reconciliation for recovered Task states marked `failed` with reason `Execution interrupted by process restart`, reusing the idempotent terminal transcript helper.
+- Extended the actual Backend subprocess restart regression to inspect transcript state before any Task status poll, and then ensure polling does not duplicate the assistant turn.
+- Commits: implementation `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`; test `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
+- Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
 
 ---
-
 ## 2026-10-26 — Existing-plan projection retry and reconciliation audit
 
 - Reused existing `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)`; it reloads the durable Control Plane payload and rewrites the Workspace plan-file projection. No parallel recovery path was introduced.
