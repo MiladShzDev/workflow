@@ -575,7 +575,7 @@ class RuntimeInstallOperationApiTests(unittest.TestCase):
         }, clear=True), patch(
             "agent.inference.runtime_install_operations.runtime_install_operations",
             manager,
-        ):
+        ), patch.object(manager, "start") as start:
             response = self._client().post(
                 "/api/v1/native-inference/runtime/install/operations",
                 json={
@@ -591,7 +591,7 @@ class RuntimeInstallOperationApiTests(unittest.TestCase):
             response.json()["detail"]["code"],
             "RUNTIME_INSTALL_CONFIGURATION_INVALID",
         )
-        self.assertIsNone(manager.latest())
+        start.assert_not_called()
 
     def test_operation_start_rejects_unknown_request_fields(self):
         response = self._client().post(
