@@ -81,6 +81,64 @@ void main() {
     expect(result['download_started'], isFalse);
   });
 
+  test('accepts signed-manifest candidates excluded by exact target/resource checks', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'status': 'verified',
+            'manifest_sequence': 14,
+            'manifest_sha256': 'a' * 64,
+            'candidates': [],
+            'rejected_candidates': [
+              {
+                'runtime_id': 'llama.cpp-cli',
+                'version': '1.0.2',
+                'os': 'windows',
+                'architecture': 'x86_64',
+                'backend': 'cuda',
+                'abi': 'windows-x64',
+                'minimum_ram_bytes': 8 * 1024 * 1024 * 1024,
+                'available_ram_bytes': 2 * 1024 * 1024 * 1024,
+                'reason_codes': ['operating_system_mismatch', 'insufficient_available_ram'],
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    final result = await NativeInferenceService.checkRuntimeCatalog(client: client);
+    final rejected = (result['rejected_candidates'] as List).single as Map;
+    expect(rejected['runtime_id'], 'llama.cpp-cli');
+    expect(rejected['reason_codes'], ['operating_system_mismatch', 'insufficient_available_ram']);
+  });
+
+  test('rejects malformed runtime catalog exclusion reasons', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'status': 'verified',
+            'manifest_sequence': 14,
+            'manifest_sha256': 'a' * 64,
+            'candidates': [],
+            'rejected_candidates': [
+              {
+                'runtime_id': 'llama.cpp-cli',
+                'version': '1.0.2',
+                'os': 'windows',
+                'architecture': 'x86_64',
+                'backend': 'cuda',
+                'abi': 'windows-x64',
+                'reason_codes': [],
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        ));
+    await expectLater(
+      NativeInferenceService.checkRuntimeCatalog(client: client),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('rejects a verified catalog with incomplete candidate identity', () async {
     final client = MockClient((_) async => http.Response(
           jsonEncode({
