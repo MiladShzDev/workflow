@@ -1,3 +1,13 @@
+## 2026-10-26 — Startup transcript reconciliation for interrupted Tasks (VALIDATION PENDING)
+
+- **Gap:** recovered in-flight Tasks were persisted as `failed` during container initialization, but the correlated conversation transcript was reconciled only when a client later read Task status or retried cancellation.
+- **Change:** added a FastAPI startup hook that reconciles only recovered Tasks whose status is `failed` and whose durable response reason is exactly `Execution interrupted by process restart`. It reuses the idempotent transcript helper and logs per-request reconciliation failures without aborting startup.
+- **Regression:** the real-app subprocess restart test now opens the app through `with TestClient(main.app)` and asserts that the transcript already contains the failed user/assistant pair before issuing `GET /api/v1/task/{request_id}`; it also checks that the later read does not duplicate the turn.
+- **Commits on main:** `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`, test `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
+- **Required developer-local validation from `backend/`:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; then run the targeted `compileall` command for `api/task.py`, `main.py`, and `tests/test_conversation_terminal_persistence.py`, followed by `git diff --check`.
+- **Status:** implementation/test committed; local validation pending. The assistant did not execute the local commands. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
+
+---
 ## 2026-10-26 — Project/Task admission and lifecycle regression suite (DEVELOPER-REPORTED PASS)
 
 - **Environment:** Developer's local macOS backend virtual environment; terminal output supplied in the conversation. Python runtime shown in traceback: 3.14.6.
