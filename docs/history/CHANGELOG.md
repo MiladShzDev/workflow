@@ -1,7 +1,12 @@
-## 2026-10-26 — Reconcile all terminal Task transcripts at startup (VALIDATION PENDING)
+## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
-Startup reconciliation now considers every persisted terminal Task state, not only restart-interrupted failures, to close the crash window between durable Task completion and conversation transcript persistence. Added a regression for completed Task reconciliation without client polling and idempotent retry. Commits: `3f44f8755c7e20a06a31e8b798eeb8409586eb7d` (test), `20a191702322f3d91c833be7ffc58fa7c6e1df8a` (implementation). Local tests, compileall and diff check are pending; no PASS is claimed. Overall lifecycle acceptance remains OPEN.
+- **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
+- The passing suite includes `test_startup_reconciles_completed_task_without_client_polling` and the real Backend subprocess startup/recovery regression.
+- `python -m compileall -q api/task.py main.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check` returned to the shell without reported errors.
+- **Evidence boundary:** this is developer-reported local validation; the assistant did not execute the commands. It validates this focused regression batch only, not full Project/Task lifecycle acceptance.
+- **Status:** terminal transcript startup reconciliation regression PASS. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
+---
 ---
 
 ## 2026-10-26 — Startup transcript reconciliation locally validated
