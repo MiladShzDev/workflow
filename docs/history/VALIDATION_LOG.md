@@ -892,3 +892,10 @@ git diff --check
 - This protects the reconciliation-only atomic repair path; normal admission conflict behavior is unchanged.
 - **Validation:** not run by the assistant. Required from `backend/`: `python -m unittest tests.test_project_creation_admission -v`, the focused six-module Project/Task suite, targeted `compileall`, and `git diff --check`.
 - Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Project/Task lifecycle acceptance remains OPEN.
+
+## 2026-10-26 — Native runtime target profile integration (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+- **Changes:** `PlatformCapabilityDetector.detect_profile` maps the unified profile's OS/CPU fields to the existing exact target contract. The v2 catalog route now uses the profile as its target source, and `GET /api/v1/native-inference/status` reports normalized target dimensions when supported.
+- **Tests added/adjusted:** Apple Silicon macOS, Intel macOS, Windows AMD64, incomplete profile, no GPU inference from accelerator label, and v2 catalog test mock.
+- **Commands:** not executed in this session; no local validation result is available. Recommended: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api`; `python -m compileall agent api tests`; `git diff --check`.
+- **Evidence boundary:** source changes are committed, but the runtime download/install path is not enabled. Bundled acquisition config is empty and production trust inputs are absent; this does not satisfy full automatic installation acceptance.
