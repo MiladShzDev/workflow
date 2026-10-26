@@ -770,11 +770,15 @@ async def install_trusted_runtime(request: dict, app_request: Request):
 @router.post("/runtime/install/operations", status_code=202)
 async def start_runtime_install_operation(request: dict, app_request: Request):
     """Start an install that remains observable after the initiating request ends."""
+    import json
     import os
     import re
 
     from fastapi import HTTPException
+    from agent.inference.managed_storage import ManagedInferenceStorage
     from agent.inference.runtime_install_operations import runtime_install_operations
+    from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+    from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 
     required = {"runtime_id", "version", "candidate_fingerprint", "consent_granted"}
     if not isinstance(request, dict) or set(request) != required:
@@ -790,8 +794,26 @@ async def start_runtime_install_operation(request: dict, app_request: Request):
         or re.fullmatch(r"[0-9a-f]{64}", request["candidate_fingerprint"]) is None
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_RUNTIME_INSTALL_IDENTITY"})
-    if not os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip():
+    raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
+    if not raw_config:
         raise HTTPException(status_code=503, detail={"code": "RUNTIME_CATALOG_NOT_CONFIGURED"})
+    # Reject invalid release trust configuration and missing replay state before
+    # creating a durable operation. Otherwise Desktop can report "queued" for a
+    # job that cannot pass the first installer preflight.
+    try:
+        config = RuntimeAcquisitionConfig.from_mapping(json.loads(raw_config))
+        storage = ManagedInferenceStorage.from_environment()
+        if not storage.runtime_root.is_dir() or storage.runtime_root.is_symlink():
+            raise RuntimeError("managed_runtime_storage_not_ready")
+        RuntimeManifestReplayStateOwner(
+            storage.app_state_root,
+            trust_domain=config.trust_store.trust_domain,
+        ).open_existing()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RUNTIME_INSTALL_CONFIGURATION_INVALID"},
+        ) from exc
 
     async def runner(operation_id, cancellation_event, progress_callback):
         return await _execute_trusted_runtime_install(
