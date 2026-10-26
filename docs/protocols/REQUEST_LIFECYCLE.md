@@ -1,10 +1,4 @@
-## 2026-10-26 — Startup transcript reconciliation locally validated
-
-- Developer-provided local output confirms the restart/transcript persistence and Task recovery suites passed **11/11 tests** in 0.744s. Targeted compileall and diff check returned without reported errors.
-- The new startup path is locally validated for its focused regression scope; evidence is developer-supplied, not independently executed by the assistant.
-- This does not close overall Project/Task lifecycle acceptance, which remains OPEN. Phase 0 remains PARTIAL / IN PROGRESS.
-
----# Request Lifecycle Contract
+# Request Lifecycle Contract
 
 ## State Machine
 ```text
