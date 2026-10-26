@@ -1,3 +1,12 @@
+## 2026-10-26 — Fail-closed CPU/GPU capability matching follow-up (VALIDATION PENDING)
+
+- Runtime Manifest v2 entries with required host capabilities that the current profile does not prove are now rejected with `required_capability_unverified`; an accelerator name alone does not activate Metal/CUDA/Vulkan or CPU instruction-set requirements.
+- Added unit tests for unknown GPU/CPU feature requirements and the explicitly known CPU capability. Desktop rejection cards now show required capabilities and explain the unverified-capability reason.
+- Additional commits on `main`: backend `5718a6914968efcc1170245d11138237610a28c9`; Backend tests `57658545b1bd4f904c1e8dafc12f7d570ae84d43`; Desktop UI `8fdc2e8f05c9f2b2b8c226679849049ea0f20f3a`; Desktop service tests `c08b4afa01eb89816e104fec43f1dd4aedee2e49`.
+- Validation is still pending. Run `python -m unittest tests.test_runtime_catalog_check_api -v` and the targeted `compileall`/diff checks from `backend/`, plus `flutter test test/native_inference_service_test.dart`, `flutter analyze --no-pub`, and `flutter test` from `desktop/`. No PASS is claimed.
+
+---
+
 ## 2026-10-26 — Device-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
 
 - Backend runtime-catalog responses now separate signed-manifest packages that match the exact OS/architecture/backend/ABI and pass declared RAM/storage preflight from signed packages rejected for target or resource reasons.
