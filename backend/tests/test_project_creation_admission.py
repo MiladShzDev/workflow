@@ -257,5 +257,30 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             self.assertEqual(retry.lifecycle_status, "planning_review_required")
 
 
+    def test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, _, materializer = self._build_boundary(root)
+            admitted = boundary.admit(_validated_plan())
+            plan_file = Path(admitted.workspace_path) / ".myagent" / "planning" / "project-plan.json"
+            durable = project_manager.load_control_plane("project-1")
+            self.assertIsNotNone(durable)
+
+            # Simulate a truncated/invalid projection left by an interrupted filesystem write.
+            plan_file.write_text('{"plan_id":', encoding="utf-8")
+            with self.assertRaises(Exception):
+                import json
+                json.loads(plan_file.read_text(encoding="utf-8"))
+
+            reconciled = materializer.reconcile_workspace_files("project-1")
+
+            self.assertEqual(reconciled.plan.plan_id, "plan-1")
+            import json
+            projected = json.loads(plan_file.read_text(encoding="utf-8"))
+            expected = {key: value for key, value in durable.items() if key != "lifecycle_status"}
+            self.assertEqual(projected, expected)
+            self.assertEqual(project_manager.load_control_plane("project-1"), durable)
+
+
 if __name__ == "__main__":
     unittest.main()
