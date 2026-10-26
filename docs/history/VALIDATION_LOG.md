@@ -1,3 +1,15 @@
+## 2026-10-26 — Device-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
+
+- Backend runtime-catalog responses now separate signed-manifest packages that match the exact OS/architecture/backend/ABI and pass declared RAM/storage preflight from signed packages rejected for target or resource reasons.
+- Rejection entries contain package identity, target, measured/required RAM and disk where applicable, and stable reason codes. The Desktop service validates the rejection-entry contract; the screen displays detected target/profile and translated exclusion reasons.
+- Added unit regressions for OS, CPU architecture, execution backend, ABI, and unavailable-target rejection codes.
+- Commits on `main`: backend implementation `f9c1ca54a806dcf5beed2ddf87483a3c934a49ba`; tests `f99816bf0467c1792cb05cc916d2bb696e6984ab`; Desktop UI `ebe8f6897e8385ed2427e3c9ebb79d0703c8a808`; Desktop response validation `eda7047a978e81ae93e035a4006188f8fefb7f7e`.
+- Required local validation from `backend/`: `python -m unittest tests.test_runtime_catalog_check_api -v`; `python -m compileall -q api/native_inference.py tests/test_runtime_catalog_check_api.py`; `git diff --check`.
+- Required local validation from `desktop/`: `flutter analyze --no-pub`; `flutter test`.
+- The assistant cannot execute the repository's local Flutter/Python project toolchains through the GitHub editing connector. No test or analyzer PASS is claimed. The packaged runtime acquisition config remains empty/fail-closed; with no trusted signed manifest, the UI cannot enumerate actual compatible/incompatible release packages. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Official runtime source catalog UI (VALIDATION PENDING)
 
 - Added a source-discovery section to `desktop/lib/screens/native_inference_screen.dart` with four fixed official HTTPS references and external-browser actions: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
