@@ -1,3 +1,9 @@
+## 2026-10-26 — Include OS-reported CPU model in host profile (VALIDATION PENDING)
+
+The Native Inference status response now exposes `platform.processor()` when the OS/runtime reports a non-empty value, and the runtime catalog shows it alongside CPU architecture, RAM, accelerator identity/memory, and storage. Empty processor strings are reported as unavailable rather than inferred. Commits: backend `09e5d6dd26e1511d03354e3ba63d91295929d964`; Desktop UI `b3c9a1d67cb0c22168d5fc9619d1eb5d308d9db2`. Local validation remains pending.
+
+---
+
 ## 2026-10-26 — Exclude runtimes unsupported by the current app integration (VALIDATION PENDING)
 
 - The compatible list now excludes packages with incomplete required release-review metadata, unsupported entrypoint kinds, unresolved dependency closure, or no MYAGENT inference adapter, and reports those as rejected entries with explicit reasons.
