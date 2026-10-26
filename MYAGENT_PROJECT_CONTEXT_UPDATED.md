@@ -4680,3 +4680,8 @@ The product decision is to support macOS 15 Sequoia and newer. The Xcode deploym
 ## 2026-10-26 — Desktop WebView string-lint cleanup (VALIDATION PENDING)
 
 Targeted string-composition lint edits were committed directly to `main` in the two WebView bridge test files. Commits: `c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`. The developer-reported 414/414 test pass and 23 analyzer info findings were from before these latest edits. Local validation is pending; rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. The four embedded-JavaScript escape findings remain untouched pending careful review.
+
+
+## 2026-10-26 — WebView test lint validation update
+
+The latest developer-provided local output reports 17 analyzer info findings (down from 23) and 414/414 Flutter tests passing. Remaining findings are four embedded-JavaScript string escape lints in `webview_bridge_service.dart` and thirteen string-composition lints in the semantic extraction test. These are user-reported results, not assistant-run validation. The terminal's `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false` messages have not been diagnosed.
