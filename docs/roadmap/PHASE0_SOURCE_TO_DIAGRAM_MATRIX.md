@@ -1,3 +1,14 @@
+
+
+## 2026-10-26 — Project/Task admission path source audit
+
+- `backend/api/providers.py::send_prompt` creates request state, runs semantic admission, and routes validated project plans only through `container.project_creation_admission.admit`. Success reports `planning_review_required` and `execution_queued: false`; admission exceptions return a generic `project_creation_failed` response and do not fall back to the ordinary worker.
+- `backend/agent/project/project_creation_admission.py` composes bootstrap, control-plane materialization and a required `planning_review_required` state. For newly admitted projects it snapshots prior project state and compensates on failure; pre-existing durable control-plane plans are intentionally not rolled back.
+- `backend/agent/project/project_control_plane_materializer.py` serializes the validated plan into the ProjectManager control plane and a workspace plan-file projection, and enforces idempotency/conflict checks for existing plans.
+- `backend/api/task.py` validates request/conversation/provider identity inputs, calls `TaskRunner.run`, and lazily persists terminal conversation turns when task status is read or cancellation is requested. This read-triggered persistence needs integration coverage.
+- Direct tests located: `backend/tests/test_provider_api_admission.py`, `test_project_creation_admission.py`, `test_project_api.py`, `test_api_task_request_identity.py`, `test_api_task_recovery.py`, and `test_conversation_terminal_persistence.py`.
+- **Open gaps:** source inspection does not prove atomic durability across ProjectManager JSON state and workspace plan files; conflict/retry behavior with partially existing workspace projections needs explicit regression review; Task API ↔ conversation terminal persistence and real process restart are not accepted from these source reads alone.
+- **Validation:** GitHub source inspection only; no local tests, compile, or diff validation executed in this batch. Do not mark lifecycle acceptance PASS.
 # ماتریس نگاشت معماری MYAGENT — ممیزی فاز صفر
 
 مبنای مخزن: `main`، commit مشاهده‌شده پیش از این batch: `e7e1bcef11e48f27e0be82613c8629dc349b67d6`. فهرست recursive درخت GitHub شامل ۱٬۳۴۲ ورودی بود و بریده نشده بود.
