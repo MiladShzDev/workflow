@@ -1,3 +1,13 @@
+### 2026-10-26 — Actual subprocess restart regression added; local validation pending
+
+- Added `test_subprocess_restart_recovers_durable_interrupted_request`. It starts three distinct Python subprocesses: one persists a queued request, one reconstructs state and recovers it to failed, and one verifies recovery is now a no-op while the terminal state remains durable.
+- This proves a real OS process boundary for the request-state store test. It does not start the complete FastAPI backend or verify transcript creation across a real backend process restart; the existing API/transcript regression remains a separate manager-reconstruction test.
+- **Validation:** not run in this session. From `backend/`, run the two focused unittest modules, the documented `compileall` command, and `git diff --check`; report actual local output before marking PASS.
+- **Status:** NEEDS-LOCAL-VALIDATION. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- Commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
+
+---
+
 ### 2026-10-26 — Durable Task restart/transcript regression: local validation passed
 
 - **Developer-reported evidence:** focused suite `tests.test_conversation_terminal_persistence` + `tests.test_api_task_recovery` passed **9/9**; `compileall` and `git diff --check` reported no errors.
