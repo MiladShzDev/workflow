@@ -2445,3 +2445,8 @@ The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. All 12 explicit
 ## 2026-10-26 — Desktop WebView string-lint cleanup (VALIDATION PENDING)
 
 Targeted string-composition lint edits were committed to the two WebView bridge test files (`c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`). Latest user-provided baseline before these edits was 23 analyzer info findings and 414/414 passing Flutter tests. Latest revision is not locally validated; rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. Four JavaScript-string escape findings remain unmodified.
+
+
+## 2026-10-26 — WebView test lint validation update
+
+Latest developer-reported `flutter analyze --no-pub` output contains 17 info-level findings, down from 23; `flutter test` reports 414/414 passed. Remaining findings: four embedded-JavaScript string escape lints in `webview_bridge_service.dart` and thirteen string-composition lints in `webview_bridge_service_semantic_extraction_test.dart`. The assistant has not run local Flutter commands. Terminal `TASK QUEUED: success=false status=invalid_request` / `TASK REJECTED: success=false` messages remain undiagnosed.
