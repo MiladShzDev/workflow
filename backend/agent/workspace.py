@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -367,8 +368,10 @@ class WorkspaceManager:
         project_id: str,
         workspace_id: str,
         payload: dict,
+        *,
+        repair_project_plan_file: bool = False,
     ) -> dict[str, str]:
-        """Materialize a validated plan as immutable, reviewable control-plane files."""
+        """Materialize immutable plan files, optionally repairing the canonical JSON projection."""
         if not isinstance(payload, dict):
             raise ValueError("project plan payload must be a dictionary")
         workspace = self.get_project_workspace(project_id, workspace_id)
@@ -468,6 +471,12 @@ class WorkspaceManager:
             if path.exists() and (
                 not path.is_file() or path.read_text(encoding="utf-8") != content
             ):
+                if (
+                    repair_project_plan_file
+                    and path.name == "project-plan.json"
+                    and path.is_file()
+                ):
+                    continue
                 raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
 
         written: dict[str, str] = {}
@@ -504,10 +513,34 @@ class WorkspaceManager:
             if path.is_symlink():
                 raise ValueError("Project plan file cannot be a symlink")
             if path.exists():
-                if not path.is_file() or path.read_text(encoding="utf-8") != content:
-                    raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
-                written[path.name] = str(path)
-                continue
+                if path.is_file() and path.read_text(encoding="utf-8") == content:
+                    written[path.name] = str(path)
+                    continue
+                if (
+                    repair_project_plan_file
+                    and path.name == "project-plan.json"
+                    and path.is_file()
+                ):
+                    descriptor, temporary_name = tempfile.mkstemp(
+                        prefix=f".{path.name}.",
+                        suffix=".tmp",
+                        dir=path.parent,
+                    )
+                    try:
+                        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                            handle.write(content)
+                            handle.flush()
+                            os.fsync(handle.fileno())
+                        os.replace(temporary_name, path)
+                    except Exception:
+                        try:
+                            os.unlink(temporary_name)
+                        except FileNotFoundError:
+                            pass
+                        raise
+                    written[path.name] = str(path)
+                    continue
+                raise FileExistsError(f"Conflicting pre-existing project plan file: {path.name}")
             try:
                 with path.open("x", encoding="utf-8") as handle:
                     handle.write(content)
