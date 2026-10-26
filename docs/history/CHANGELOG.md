@@ -1,3 +1,12 @@
+## 2026-10-26 — Subprocess restart recovery regression added
+
+- Added a regression test that persists an interrupted request in one Python process, recovers it in a second process, and checks idempotent terminal-state persistence from a third process.
+- Test-only change; no production runtime behavior changed.
+- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+- Commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
+
+---
+
 ## 2026-10-26 — Durable Task restart/transcript regression locally validated
 
 - Developer-reported local run: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — 9/9 tests passed.
