@@ -876,7 +876,7 @@ git diff --check
 - **Project/Task regression suite:** `python -m unittest tests.test_provider_api_admission tests.test_project_creation_admission tests.test_project_api tests.test_api_task_request_identity tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v` — 33 tests in 0.818s, `OK`.
 - **Static checks:** `python -m compileall -q agent/workspace.py agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py tests/test_project_creation_admission.py` and `git diff --check HEAD~8..HEAD` both returned to the shell without reported errors.
 - **Evidence attribution:** terminal output was supplied by the developer; the assistant did not independently run these commands. Expected error logs/tracebacks from fail-closed tests ended in `ok`; the complete suite result was `OK`.
-- **Result:** the corrupt `project-plan.json` reconciliation regression is locally validated. This is focused backend evidence only; it does not complete the broader Project/Task lifecycle acceptance or Phase 0 inventory.
+- **Result:** the corrupt `project-plan.json` reconciliation regression is locally validated. This is focused backend evidence only; it does not complete the broader Project/Task lifecycle acceptance.
 - **Status remains:** Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
 
 ## 2026-10-26 — Reconciliation rejects symlinked project-plan projection (FOCUSED TEST PASS)
