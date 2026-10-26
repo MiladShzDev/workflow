@@ -10,11 +10,11 @@
 
 ## 2026-10-26 — Startup transcript reconciliation locally validated
 
-Developer-supplied macOS terminal output confirms `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery` passed 11/11 tests in 0.744s. Targeted `compileall` and `git diff --check` returned without reported errors. The assistant did not independently execute the commands. This is focused regression validation only; , Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-supplied macOS terminal output confirms `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery` passed 11/11 tests in 0.744s. Targeted `compileall` and `git diff --check` returned without reported errors. The assistant did not independently execute the commands. This is focused regression validation only; , Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---## Project-plan projection repair and symlink safety — developer-reported local validation passed — 2026-10-26
 
-Developer-provided macOS terminal output confirms the focused Project admission suite passed 7/7 tests and the six-module Project/Task regression suite passed 34/34 tests in 0.832s. Targeted `compileall` and `git diff --check` returned without reported errors. Coverage includes atomic repair of a corrupt canonical `project-plan.json` projection from durable Control Plane state and rejection of a symlinked projection without touching its target. Expected injected-error tracebacks were emitted by fail-closed/corrupt-record tests, but every test reported `ok`. Evidence is developer-supplied; the assistant did not independently execute the commands. This is focused backend evidence only. Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-provided macOS terminal output confirms the focused Project admission suite passed 7/7 tests and the six-module Project/Task regression suite passed 34/34 tests in 0.832s. Targeted `compileall` and `git diff --check` returned without reported errors. Coverage includes atomic repair of a corrupt canonical `project-plan.json` projection from durable Control Plane state and rejection of a symlinked projection without touching its target. Expected injected-error tracebacks were emitted by fail-closed/corrupt-record tests, but every test reported `ok`. Evidence is developer-supplied; the assistant did not independently execute the commands. This is focused backend evidence only. Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---
 ## Task transcript cross-endpoint idempotency regression — implementation committed, local validation pending — 2026-10-26
@@ -25,13 +25,13 @@ Extended backend/tests/test_conversation_terminal_persistence.py::test_restart_r
 
 ## Terminal Task cancellation transcript reconciliation — local validation passed — 2026-10-26
 
-The terminal branch of `POST /api/v1/task/{request_id}/cancel` now calls the existing idempotent terminal conversation persistence helper before returning, without invoking cancellation again. A focused regression assertion was added. Developer-reported local validation passed 11/11 focused tests in 0.725s; the documented compile check and `git diff --check` returned without errors. The assistant did not independently execute the commands. and Task/conversation lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+The terminal branch of `POST /api/v1/task/{request_id}/cancel` now calls the existing idempotent terminal conversation persistence helper before returning, without invoking cancellation again. A focused regression assertion was added. Developer-reported local validation passed 11/11 focused tests in 0.725s; the documented compile check and `git diff --check` returned without errors. The assistant did not independently execute the commands. and Task/conversation lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---
 
 ## Full backend subprocess restart regression — local validation passed — 2026-10-26
 
-Developer-reported local output confirms `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **11/11 tests** in 0.737s. The passing suite includes `test_backend_restart_recovers_task_and_transcript_in_subprocess`, which imports the real FastAPI app in a fresh OS process and verifies startup recovery, failed Task status, and terminal conversation transcript persistence. The documented `compileall` command and `git diff --check` also returned without errors. Evidence is developer-provided, not independently executed by the assistant. Focused validation: PASS; Task/conversation lifecycle acceptance remains OPEN. Test commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-reported local output confirms `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **11/11 tests** in 0.737s. The passing suite includes `test_backend_restart_recovers_task_and_transcript_in_subprocess`, which imports the real FastAPI app in a fresh OS process and verifies startup recovery, failed Task status, and terminal conversation transcript persistence. The documented `compileall` command and `git diff --check` also returned without errors. Evidence is developer-provided, not independently executed by the assistant. Focused validation: PASS; Task/conversation lifecycle acceptance remains OPEN. Test commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ---
 
@@ -66,7 +66,7 @@ Added a focused test for an incomplete Workspace plan-file projection when a dur
 
 ## Project admission compensation regression — 2026-10-26 (VALIDATION PENDING)
 
-Added a focused test for workspace projection failure after Control Plane persistence; it checks that newly admitted project/workspace state is compensated. Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. Local execution is still required. consult `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
+Added a focused test for workspace projection failure after Control Plane persistence; it checks that newly admitted project/workspace state is compensated. Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. Local execution is still required. consult `docs/history/PROJECT_TASK_REGRESSION_LOG.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -4538,19 +4538,19 @@ The developer reports the focused packager/release-tooling suite passed: 18 test
 
 - Developer-reported local validation: 14/14 tests passed for `tests.test_provider_credential_resolver` and `tests.test_provider_secrets`; `compileall` and `git diff --check` reportedly completed without errors.
 - The assistant did not execute the commands. This evidence is limited to the focused regression suite and does not prove all logs/telemetry are secret-safe.
-- Continue from `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`; the Project/Task plan persistence audit remains open.
+- Continue from `docs/history/PROJECT_TASK_REGRESSION_LOG.md`; the Project/Task plan persistence audit remains open.
 
 ## Project restart recovery assertion — 2026-10-26 (VALIDATION PENDING)
 
 - Replaced a tautological self-comparison with an expected initial-state assertion in `backend/tests/test_project_execution_restart_resume.py`.
 - Commit: `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`.
-- Local focused tests, compileall, and `git diff --check` have not been run for this correction. Project/Task lifecycle acceptance remains open; see `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
+- Local focused tests, compileall, and `git diff --check` have not been run for this correction. Project/Task lifecycle acceptance remains open; see `docs/history/PROJECT_TASK_REGRESSION_LOG.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## Project restart recovery validation — 2026-10-26 (USER-REPORTED PASS)
 
 - Developer-reported local result: 24 focused tests passed in 0.041s for `tests.test_project_execution_restart_resume` and `tests.test_project_lifecycle_persistence`; targeted `compileall` and `git diff --check` returned without errors.
 - The assistant did not independently execute the commands. This is unit-level evidence only; Project/Task API integration and real process-restart E2E remain open.
-- Details: `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+- Details: `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
 ## Project plan projection corruption regression — implementation committed, local validation pending — 2026-10-26
 
@@ -4558,6 +4558,6 @@ Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rep
 
 ## Project-plan reconciliation symlink boundary — focused test passed; broader checks pending — 2026-10-26
 
-Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` on `main`. Developer-provided local output confirms `python -m unittest tests.test_project_creation_admission -v` passed 7/7 tests in 0.033s, `OK`; the assistant did not independently execute it. The six-module Project/Task suite, targeted `compileall`, and `git diff --check` remain pending for this revision. This is test-only; the existing WorkspaceManager guard is reused. and Project/Task lifecycle acceptance stays OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` on `main`. Developer-provided local output confirms `python -m unittest tests.test_project_creation_admission -v` passed 7/7 tests in 0.033s, `OK`; the assistant did not independently execute it. The six-module Project/Task suite, targeted `compileall`, and `git diff --check` remain pending for this revision. This is test-only; the existing WorkspaceManager guard is reused. and Project/Task lifecycle acceptance stays OPEN. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
 
-Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` on `main`. It verifies reconciliation rejects a symlinked `project-plan.json` and leaves the outside target unchanged. This is test-only; the existing WorkspaceManager guard is reused. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Local validation remains pending; and Project/Task lifecycle acceptance stays OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target` on `main`. It verifies reconciliation rejects a symlinked `project-plan.json` and leaves the outside target unchanged. This is test-only; the existing WorkspaceManager guard is reused. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Local validation remains pending; and Project/Task lifecycle acceptance stays OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/history/PROJECT_TASK_REGRESSION_LOG.md`.
