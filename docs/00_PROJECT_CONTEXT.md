@@ -1,3 +1,9 @@
+## 2026-10-26 — Terminal transcript startup reconciliation expanded (VALIDATION PENDING)
+
+Startup reconciliation now targets every durable terminal Task associated with a conversation, covering the crash window between terminal Task persistence and assistant-turn persistence. A regression covers completed Task reconciliation without status polling and repeated idempotent reconciliation. Local unittest/compile/diff validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
+
+---
+
 ## 2026-10-26 — Startup transcript reconciliation validation result
 
 Developer-supplied local output confirms the restart/transcript and Task recovery suites passed 11/11 tests in 0.744s. Targeted compileall and diff check returned without reported errors. The assistant did not independently execute the commands. This is focused backend regression validation only; Phase 0 remains PARTIAL / IN PROGRESS, Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
