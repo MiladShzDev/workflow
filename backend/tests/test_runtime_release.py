@@ -149,6 +149,10 @@ class RuntimeReleasePreparationTests(unittest.TestCase):
         self.assertEqual(document["schema_version"], 1)
         self.assertEqual(document["manifest_endpoint"], "https://downloads.example.test/runtime/manifest.json")
         self.assertEqual(document["trust_store"]["keys"][0]["algorithm"], "Ed25519")
+        from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+        parsed = RuntimeAcquisitionConfig.from_mapping(document)
+        self.assertEqual(parsed.manifest_endpoint, "https://downloads.example.test/runtime/manifest.json")
+        self.assertIn("downloads.example.test", parsed.allowed_hosts)
         self.assertNotIn(self.key, output.read_text())
 
     def test_render_config_rejects_endpoint_outside_allowlist(self):
