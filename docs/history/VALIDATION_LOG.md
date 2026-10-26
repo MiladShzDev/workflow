@@ -1,3 +1,22 @@
+## 2026-10-26 — Project/Task admission source audit (NO LOCAL TESTS RUN)
+
+**Baseline:** `main` HEAD before this documentation batch: `b975694bc095a5e9c730ae4cb2b67f9d3eddfeb5`.
+
+**Inspected:** `backend/api/providers.py::send_prompt`, `backend/api/task.py`, `backend/api/project.py`, `backend/agent/project/project_creation_admission.py`, `backend/agent/project/project_control_plane_materializer.py`, and direct admission/API test modules.
+
+**Source observations:** Validated project plans use the dedicated admission boundary; a successful response stops at `planning_review_required` with `execution_queued: false`. Materialization writes the canonical control-plane plan and workspace projection, while admission has a compensation path for newly admitted state. Task status reads/cancel requests may persist terminal conversation turns.
+
+**Commands / result:** No local command executed. GitHub source inspection only. Tests are not PASS. Focused local validation still required, at minimum:
+```bash
+python -m unittest tests.test_provider_api_admission tests.test_project_creation_admission tests.test_project_api tests.test_api_task_request_identity tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v
+python -m compileall -q api/providers.py api/project.py api/task.py agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py
+git diff --check
+```
+
+**Open risks:** Control-plane JSON persistence and workspace plan-file projection may fail at different points; local failure/retry tests and process restart evidence are needed to establish reconciliation and lifecycle guarantees. Full Project/Task acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-10-26 — Provider credential error-chain suppression (VALIDATION PENDING)
 
 **Code commits:** `8f67c043873e9aeeed9cc961a937860f0b4bcee7` (implementation), `b20821949b24f037387a9238d2769078b9b455ff` and `61665bfadb0992943d86f9b59e8123403fe87c08` (regression tests).
