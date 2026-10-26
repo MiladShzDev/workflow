@@ -1,3 +1,9 @@
+## 2026-10-26 — Terminal Task cancellation transcript reconciliation (VALIDATION PENDING)
+
+The already-terminal branch of `POST /api/v1/task/{request_id}/cancel` now invokes the existing idempotent conversation-turn persistence helper before returning. This preserves the rule that terminal Tasks are not cancelled twice while covering clients that retry cancellation after process recovery instead of reading status. A regression assertion was added. Local validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and full Project/Task lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and the implementation checklist.
+
+---
+
 ## 2026-10-26 — Full backend subprocess restart regression locally validated
 
 Developer-provided local output confirms the focused command `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **11/11 tests** in 0.737s, including `test_backend_restart_recovers_task_and_transcript_in_subprocess`, which imports the real FastAPI app in a fresh OS process and verifies Task and transcript recovery. The documented `compileall` command and `git diff --check` also returned without errors. This is developer-reported evidence, not assistant-executed validation. Focused validation: PASS; Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. Test commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`. See `docs/history/VALIDATION_LOG.md`.
