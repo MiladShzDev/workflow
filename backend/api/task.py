@@ -194,18 +194,21 @@ def _persist_terminal_conversation_turn(request_id: str, request_state: dict) ->
 
 
 def reconcile_terminal_conversation_turns() -> int:
-    """Reconcile durable terminal Task states into conversations during app startup."""
+    """Reconcile all durable terminal Task states into conversations at startup.
+
+    A process can stop after persisting any terminal Task state but before its
+    assistant turn reaches ConversationStore. Reconcile every terminal state,
+    not only restart-interrupted failures, so transcript consistency does not
+    depend on a client polling Task status after the Backend restarts.
+    """
     request_ids = list(runner.request_manager.requests)
     reconciled = 0
     for request_id in request_ids:
         try:
             state = runner.get_status(request_id)
-            response_data = state.get("data") if isinstance(state, dict) else None
             if (
                 state is None
-                or state.get("status") != "failed"
-                or not isinstance(response_data, dict)
-                or response_data.get("reason") != "Execution interrupted by process restart"
+                or state.get("status") not in runner.request_manager.TERMINAL_STATUSES
             ):
                 continue
             conversation_id = conversation_store.find_request_conversation(request_id)
