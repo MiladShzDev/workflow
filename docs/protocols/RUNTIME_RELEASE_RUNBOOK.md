@@ -66,6 +66,7 @@ python scripts/audit_llama_cpp_build.py \
 در PowerShell، ابزارهای Git، CMake، Ninja و compiler مناسب CMake باید نصب باشند. نسخهٔ دقیق هر ابزار را ثبت کنید؛ builder فعلی toolchain را pin نمی‌کند.
 
 ```powershell
+New-Item -ItemType Directory -Force C:\myagent-release | Out-Null
 git clone https://github.com/ggml-org/llama.cpp C:\myagent-release\llama.cpp
 git -C C:\myagent-release\llama.cpp checkout --detach <PINNED_COMMIT>
 git -C C:\myagent-release\llama.cpp submodule update --init --recursive
