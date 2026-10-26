@@ -1,3 +1,17 @@
+## 2026-10-26 — Local Project/Task admission validation (DEVELOPER-REPORTED PASS)
+
+- **Environment:** Developer's local macOS backend/.venv; output pasted in conversation.
+- **Command:** `python -m unittest tests.test_project_creation_admission -v`
+- **Result:** **PASS — 5 tests, 0.024s, OK.** Includes test_existing_control_plane_projection_failure_preserves_state_and_reconciles and the new-admission compensation regression.
+- **Command:** `python -m unittest tests.test_provider_api_admission tests.test_project_creation_admission tests.test_project_api tests.test_api_task_request_identity tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v`
+- **Result:** **PASS — 29 tests, 0.118s, OK.** Expected injected-error log/traceback output appeared in fail-closed and corrupt-record tests; all corresponding tests reported `ok`.
+- **Commands:** `python -m compileall -q api/providers.py api/project.py api/task.py agent/project/project_creation_admission.py agent/project/project_control_plane_materializer.py tests/test_project_creation_admission.py` and `git diff --check`
+- **Result:** Both commands returned to the shell without reported errors (developer-provided output).
+- **Evidence boundary:** These are developer-reported local results, not tests executed by the assistant. They validate the focused suite only; they do not prove process restart/relaunch recovery or clean-machine end-to-end lifecycle acceptance.
+- **Status:** Focused Project/Task regression validation PASS (developer-reported). Overall Project/Task lifecycle acceptance remains OPEN; Phase 0 remains PARTIAL / IN PROGRESS.
+- **Source commit under test:** `3bc5b498a30f2bf1184de1fa56dc14f625307be4`
+
+---
 ## 2026-10-26 — Existing-plan projection retry/reconciliation regression (VALIDATION PENDING)
 
 - Added `backend/tests/test_project_creation_admission.py::test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in commit `3bc5b498a30f2bf1184de1fa56dc14f625307be4`.
