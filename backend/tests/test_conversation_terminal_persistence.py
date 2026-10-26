@@ -139,19 +139,29 @@ print(json.dumps({
             self.assertEqual(seed.returncode, 0, msg=seed.stderr or seed.stdout)
             seeded = json.loads(seed.stdout.splitlines()[-1])
 
-            restart_code = (
-                "import json,sys; from fastapi.testclient import TestClient; import main; "
-                "from api.conversations import store; from core.agent_container import container; "
-                "rid='backend-restart-request'; "
-                "client=TestClient(main.app); "
-                "with client: "
-                " transcript_before=store.get_transcript(sys.argv[1]); "
-                " before_messages=transcript_before.get('messages',[]) if transcript_before else []; "
-                " response=client.get('/api/v1/task/'+rid); "
-                " transcript=store.get_transcript(sys.argv[1]); state=container.request_manager.get(rid); "
-                " print(json.dumps({'http':response.status_code,'task':response.json().get('request',{}).get('status'),"
-                " 'state':state.get('status') if state else None,'before_messages':before_messages,'messages':transcript.get('messages',[]) if transcript else []}))"
-            )
+            restart_code = """
+import json
+import sys
+from fastapi.testclient import TestClient
+import main
+from api.conversations import store
+from core.agent_container import container
+
+rid = "backend-restart-request"
+with TestClient(main.app) as client:
+    transcript_before = store.get_transcript(sys.argv[1])
+    before_messages = transcript_before.get("messages", []) if transcript_before else []
+    response = client.get("/api/v1/task/" + rid)
+    transcript = store.get_transcript(sys.argv[1])
+    state = container.request_manager.get(rid)
+    print(json.dumps({
+        "http": response.status_code,
+        "task": response.json().get("request", {}).get("status"),
+        "state": state.get("status") if state else None,
+        "before_messages": before_messages,
+        "messages": transcript.get("messages", []) if transcript else [],
+    }))
+"""
             restarted = subprocess.run(
                 [sys.executable, "-c", restart_code, seeded["cid"]], cwd=temp_dir, env=env,
                 capture_output=True, text=True, timeout=45, check=False,
