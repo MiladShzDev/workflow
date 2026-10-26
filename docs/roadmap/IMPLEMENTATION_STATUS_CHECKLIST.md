@@ -1,3 +1,13 @@
+### 2026-10-26 — Durable Task restart/transcript regression: local validation passed
+
+- **Developer-reported evidence:** focused suite `tests.test_conversation_terminal_persistence` + `tests.test_api_task_recovery` passed **9/9**; `compileall` and `git diff --check` reported no errors.
+- Evidence is user-supplied terminal output, not an assistant-side execution.
+- The new test simulates process relaunch by reconstructing managers against durable temporary stores; actual OS process kill/relaunch is not covered.
+- **Status:** focused regression PASS; Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN pending broader restart/relaunch coverage.
+- Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+
+---
+
 ### 2026-10-26 — Durable Task restart/transcript regression added; local validation pending
 
 - **Source audit:** `RequestStateManager` loads JSON-backed request state and `AgentContainer` calls `recover_interrupted_requests()` during startup, converting persisted queued/running requests to failed. `ConversationStore` persists transcripts separately; terminal assistant turns are written on Task status reads/cancellation, not directly by the recovery loop.
