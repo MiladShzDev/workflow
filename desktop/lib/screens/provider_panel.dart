@@ -265,7 +265,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
             final modelId = model['model_id'] as String;
             final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
             final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-            return ListTile(leading: const Icon(Icons.memory_outlined), title: Text(modelId), subtitle: const Text('Ollama · installed on this device'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-ollama-' + (providerSlug.isEmpty ? 'model' : providerSlug), 'display_name': modelId, 'configuration': {'model_kind': 'ollama', 'model_id': modelId}}));
+            return ListTile(leading: const Icon(Icons.memory_outlined), title: Text(modelId), subtitle: const Text('Ollama · installed on this device'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-ollama-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': modelId, 'configuration': {'model_kind': 'ollama', 'model_id': modelId}}));
           }).toList(growable: false))),
           if (downloadedModels.isNotEmpty) ...[
             const Divider(),
@@ -275,7 +275,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
               final modelId = model['model_id'] as String;
               final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
               final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-              return ListTile(leading: const Icon(Icons.download_done_outlined), title: Text(modelId), subtitle: Text('Downloaded · ' + (model['size_bytes']?.toString() ?? 'size unknown') + ' bytes'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-gguf-' + (providerSlug.isEmpty ? 'model' : providerSlug), 'display_name': modelId, 'configuration': {'model_kind': 'gguf', 'model_path': modelPath}}));
+              return ListTile(leading: const Icon(Icons.download_done_outlined), title: Text(modelId), subtitle: Text('Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': modelId, 'configuration': {'model_kind': 'gguf', 'model_path': modelPath}}));
             }).toList(growable: false))),
           ],
           const Divider(),
@@ -290,8 +290,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 final stem = filename.toLowerCase().endsWith('.gguf') ? filename.substring(0, filename.length - 5) : filename;
                 final slug = stem.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
                 final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-                if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-' + (providerSlug.isEmpty ? 'model' : providerSlug), 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
-              } catch (error) { if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Could not choose model file: ' + error.toString()))); }
+                if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
+              } catch (error) { if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Could not choose model file: $error'))); }
             },
           )),
         ])),
