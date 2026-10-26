@@ -299,7 +299,7 @@ class _AgentShellState extends State<AgentShell> {
       final role = message['role'] == 'assistant' ? 'Assistant' : 'User';
       var content = message['content']?.toString() ?? '';
       if (content.length > 3000) content = content.substring(content.length - 3000);
-      return role + ': ' + content;
+      return '$role: $content';
     }).join('\n\n');
     setState(() {
       taskRunning = true;
@@ -322,7 +322,7 @@ class _AgentShellState extends State<AgentShell> {
       }
     } catch (error) {
       if (!mounted) return;
-      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: ' + error.toString()}]);
+      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: $error'}]);
     } finally {
       if (mounted) setState(() => taskRunning = false);
     }
