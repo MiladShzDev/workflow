@@ -1,3 +1,10 @@
+## 2026-10-26 — Flutter analyzer follow-up
+
+- Latest developer-reported analyzer count: 96 info-level findings (previously 100); all 414 Flutter tests passed.
+- Follow-up style change uses `??=` for the semantic-frame fallback reason. Revalidation is pending for that latest edit.
+
+---
+
 ## 2026-10-26 — Follow-up WebView interpolation cleanup
 
 - Simplified two Dart string interpolations in the WebView bridge service and one in the rich response renderer.
