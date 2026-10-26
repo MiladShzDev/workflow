@@ -1483,11 +1483,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
                     _managedStorageSection(),
+                    _runtimeCatalogSection(),
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(),
-                    _runtimeCatalogSection(),
                     _section('Setup status', [
                       const Text(
                         'Device profiling and the signed inference-runtime catalog check run on startup. Model discovery remains separate from runtime discovery; downloads and installation require explicit user action.',
