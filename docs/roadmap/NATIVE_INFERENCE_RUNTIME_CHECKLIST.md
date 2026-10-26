@@ -1,3 +1,12 @@
+## 2026-10-26 — Empty bundled runtime config regression (VALIDATION PENDING)
+
+- Added `test_check_fails_closed_when_bundled_config_is_empty` to `backend/tests/test_runtime_catalog_check_api.py`.
+- The test exercises the current bundled `{}` configuration with a valid temporary app-state root and asserts the catalog endpoint returns `503` / `RUNTIME_CATALOG_CONFIGURATION_INVALID` before any network fetch can occur.
+- This is regression coverage for the existing fail-closed behavior; it does not enable runtime acquisition or supply production trust inputs.
+- Local macOS test execution is pending. No PASS is claimed.
+
+---
+
 ### Local validation evidence supplied by developer — 2026-10-26
 
 - [x] Developer-provided output: `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v` passed **61/61 tests** in 0.996 seconds (`OK`).
