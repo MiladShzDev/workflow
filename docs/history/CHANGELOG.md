@@ -1,3 +1,9 @@
+## 2026-10-26 — Reconcile all terminal Task transcripts at startup (VALIDATION PENDING)
+
+Startup reconciliation now considers every persisted terminal Task state, not only restart-interrupted failures, to close the crash window between durable Task completion and conversation transcript persistence. Added a regression for completed Task reconciliation without client polling and idempotent retry. Commits: `3f44f8755c7e20a06a31e8b798eeb8409586eb7d` (test), `20a191702322f3d91c833be7ffc58fa7c6e1df8a` (implementation). Local tests, compileall and diff check are pending; no PASS is claimed. Overall lifecycle acceptance remains OPEN.
+
+---
+
 ## 2026-10-26 — Startup transcript reconciliation locally validated
 
 - Developer-reported local validation passed the focused restart/transcript and Task recovery suites: **11/11 tests** in 0.744s, with unittest reporting `OK`.
