@@ -198,5 +198,25 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             self.assertFalse(workspace_manager.project_workspace_path("project-1").exists())
 
 
+    def test_workspace_projection_failure_after_control_plane_persist_compensates_new_admission(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, workspace_manager, materializer = self._build_boundary(root)
+
+            def fail_workspace_projection(payload):
+                raise OSError("injected workspace projection failure")
+
+            materializer._persist_workspace_files = fail_workspace_projection
+            boundary._materializer = materializer
+
+            with self.assertRaisesRegex(OSError, "injected workspace projection failure"):
+                boundary.admit(_validated_plan())
+
+            # The failure occurs after ProjectManager has persisted the control plane.
+            # Admission must compensate both durable project state and the new workspace.
+            self.assertIsNone(project_manager.snapshot_project("project-1"))
+            self.assertFalse(workspace_manager.project_workspace_path("project-1").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
