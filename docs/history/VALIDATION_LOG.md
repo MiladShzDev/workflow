@@ -1,3 +1,14 @@
+## 2026-10-26 — Automatic device-aware model catalog (VALIDATION PENDING)
+
+- Scope: Desktop entry-flow catalog visibility and automatic device-aware model discovery.
+- Changed: `desktop/lib/screens/native_inference_screen.dart`.
+- Source-level checks: verified the startup `Future.wait` includes `_loadModelRecommendations()`, `_searchOnlineModels()`, and `_refreshLocalOllamaModels()`; verified catalog section order and recommendation loading/empty-state rendering in the committed source.
+- Local commands: `flutter analyze --no-pub` and `flutter test` from `desktop/` were **not run by the assistant**. Backend/live catalog checks were also not run.
+- Result: SOURCE UPDATED; VALIDATION PENDING. Do not claim test pass or milestone acceptance.
+- Commit: `e82998cf6d6b7e22f51b1208435bc60cddf388a2`.
+
+---
+
 
 ## 2026-10-26 — Independent model source/storage lifecycle API (VALIDATION PENDING)
 
