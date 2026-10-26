@@ -2373,4 +2373,4 @@ A new focused regression asserts that the reconciliation-only repair path refuse
 
 ## 2026-10-26 — macOS minimum support decision
 
-The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. The Xcode project deployment target has been updated to 15.0 in the explicit project and Runner Release/Profile settings; `LSMinimumSystemVersion` is sourced from `MACOSX_DEPLOYMENT_TARGET`. Native XCTest, Flutter tests, analyzer, effective build settings, and packaged Info.plist validation for the permanent 15.0 configuration remain pending. The prior 12/12 XCTest report used a temporary 12.0 override and does not validate this configuration.
+The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. All 12 explicit Xcode build-configuration deployment target settings have been updated to 15.0; `LSMinimumSystemVersion` is sourced from `MACOSX_DEPLOYMENT_TARGET`. Native XCTest, Flutter tests, analyzer, effective build settings, and packaged Info.plist validation for the permanent 15.0 configuration remain pending. The prior 12/12 XCTest report used a temporary 12.0 override and does not validate this configuration.
