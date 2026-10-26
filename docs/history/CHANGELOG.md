@@ -1,3 +1,11 @@
+## 2026-10-26 — Fail-closed preflight before runtime install queueing
+
+- The async runtime-install endpoint now parses the release acquisition configuration and validates managed runtime storage plus the existing replay checkpoint before it persists an operation.
+- Added a regression test for empty bundled config to ensure the endpoint rejects the request without queueing work.
+- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`. Validation pending; release trust inputs and artifacts remain blockers.
+
+---
+
 ## 2026-10-26 — Additional WebView semantic-test lint cleanup
 
 - Applied targeted interpolation cleanup to three SSE construction paths in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
