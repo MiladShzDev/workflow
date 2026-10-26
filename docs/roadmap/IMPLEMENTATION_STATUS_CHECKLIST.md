@@ -141,3 +141,10 @@
 - **Evidence boundary:** The assistant did not execute these commands. The result covers the focused tests only and does not establish application-wide secret-safe logging.
 - **Status:** Provider exception-chain regression: PASS (user-reported local validation). Broader logging/telemetry audit remains OPEN. Project plan persistence remains an audit target; do not infer acceptance from source inspection alone.
 - **Next task:** Continue source-to-diagram audit of project-plan persistence and execution/restart boundaries, then select one concrete gap with a focused regression test.
+
+### 2026-10-26 — Project restart recovery test assertion correction
+
+- **Scope:** Replaced a tautological self-equality assertion with comparison against `ProjectExecutionState.initial(...)` in `backend/tests/test_project_execution_restart_resume.py`.
+- **Commit:** `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`.
+- **Validation:** Not run by the assistant. Status: NEEDS-LOCAL-VALIDATION. Run the focused restart/resume and lifecycle persistence suites, compileall, and `git diff --check` from `backend/` as recorded in the validation log.
+- **Scope limit:** Improves the test's assertion strength only; it does not accept the overall Project/Task lifecycle or prove restart E2E.
