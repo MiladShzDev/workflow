@@ -114,7 +114,7 @@
 - It injects failure in workspace projection after Control Plane persistence and asserts rollback of newly admitted project and workspace state.
 - Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`.
 - **Validation:** Pending local execution; the developer-provided 27-test run happened before this addition.
-- **Next:** Run the focused admission suite and the agreed Project/Task regression suite locally. If it passes, inspect existing-plan projection failure/retry and reconciliation behavior; do not mark Phase 0 complete based on this test alone.
+- **Next:** Run the focused admission suite and the agreed Project/Task regression suite locally. If it passes, inspect existing-plan projection failure/retry and reconciliation behavior; do not treat this test as full Project/Task lifecycle acceptance.
 
 
 
