@@ -1,3 +1,11 @@
+## 2026-10-26 — Runtime release signing preparation scaffold
+
+- Added tooling to validate and sign Runtime Manifest v2 payloads with Ed25519 while verifying local archive size and SHA-256 before signing.
+- Added a public trust-config renderer that never writes the private signing seed, plus focused test sources and a release checklist.
+- Production keys, reviewed endpoint/host allowlist, upstream immutable runtime builds and real target archives remain unsupplied. The checked-in app config stays empty; runtime acquisition remains fail-closed pending validation and security review.
+
+---
+
 ## 2026-10-26 — Runtime catalog checked on Native Inference entry
 
 - Native Inference now checks the signed runtime catalog on page entry after device status/profile loads and shows the compatible runtime catalog before model discovery.
