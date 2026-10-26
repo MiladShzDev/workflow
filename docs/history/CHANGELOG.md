@@ -1,3 +1,9 @@
+## 2026-10-26 — Explain unavailable runtime catalog (VALIDATION PENDING)
+
+Native Inference now tells users when release-owned trust configuration or signed catalog verification prevents candidate discovery, instead of leaving the reason as an opaque error code. This does not enable acquisition. Local Flutter validation remains pending.
+
+---
+
 ## 2026-10-26 — Fail-closed CPU/GPU capability matching (VALIDATION PENDING)
 
 - Required CPU/GPU capabilities are not treated as available merely because a GPU name appears in the system profile. Runtime Manifest v2 packages requiring capabilities that have not been explicitly probed are excluded with a reason.
