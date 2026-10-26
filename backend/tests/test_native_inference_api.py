@@ -355,16 +355,21 @@ class OllamaModelPullApiTests(unittest.TestCase):
         app.include_router(router)
         return TestClient(app)
 
-    def test_pull_requires_explicit_consent_and_uses_ollama_storage(self):
-        from agent.inference.ollama_model_pull import OllamaModelPullService
+    def test_pull_maps_local_ollama_unavailable_to_503(self):
+        from agent.inference.ollama_model_pull import OllamaModelPullError, OllamaModelPullService
 
         client = self._client()
-        response = client.post(
-            "/api/v1/native-inference/ollama/pull",
-            json={"model": "qwen2.5:0.5b", "consent_granted": True},
-        )
+        with patch.object(
+            OllamaModelPullService, "pull", new_callable=AsyncMock,
+            side_effect=OllamaModelPullError("ollama_model_pull_unavailable_or_failed"),
+        ) as pull:
+            response = client.post(
+                "/api/v1/native-inference/ollama/pull",
+                json={"model": "qwen2.5:0.5b", "consent_granted": True},
+            )
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "OLLAMA_MODEL_PULL_UNAVAILABLE_OR_FAILED")
+        pull.assert_awaited_once_with(model="qwen2.5:0.5b", consent_granted=True)
 
     def test_pull_rejects_missing_consent_before_service_call(self):
         from agent.inference.ollama_model_pull import OllamaModelPullService
