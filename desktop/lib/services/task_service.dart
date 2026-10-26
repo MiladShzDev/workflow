@@ -108,13 +108,13 @@ class TaskService {
   static Future<bool> appendConversationMessage(String conversationId, {required String role, required String content}) async {
     if (conversationId.trim().isEmpty || content.trim().isEmpty || (role != 'user' && role != 'assistant')) return false;
     try {
-      final uri = Uri.parse(baseUrl + '/api/v1/conversations/' + Uri.encodeComponent(conversationId) + '/messages');
+      final uri = Uri.parse('$baseUrl/api/v1/conversations/${Uri.encodeComponent(conversationId)}/messages');
       final response = await _client.post(uri, headers: {'Content-Type': 'application/json'}, body: jsonEncode({'role': role, 'content': content})).timeout(requestTimeout);
       if (response.statusCode != 200) return false;
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> && decoded['success'] == true;
     } catch (error) {
-      debugPrint('CONVERSATION APPEND ERROR: ' + error.runtimeType.toString());
+      debugPrint('CONVERSATION APPEND ERROR: ${error.runtimeType}');
       return false;
     }
   }
