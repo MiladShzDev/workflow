@@ -1,3 +1,13 @@
+### 2026-10-26 — Durable Task restart/transcript regression added; local validation pending
+
+- **Source audit:** `RequestStateManager` loads JSON-backed request state and `AgentContainer` calls `recover_interrupted_requests()` during startup, converting persisted queued/running requests to failed. `ConversationStore` persists transcripts separately; terminal assistant turns are written on Task status reads/cancellation, not directly by the recovery loop.
+- **Regression added:** `backend/tests/test_conversation_terminal_persistence.py::test_restart_recovery_persists_terminal_conversation_turn_idempotently`, commit `2c2d7dc9f7c86241bc301215e40a60ff819964b8`. It reconstructs managers over temporary durable stores, checks recovery to failed, calls the status endpoint twice, and verifies a single correlated assistant message.
+- **Evidence boundary:** this simulates relaunch at the durable-store boundary; it is not an actual subprocess kill/relaunch test. No production code changed. Test, compile and diff validation have not been run by the assistant.
+- **Required local validation from `backend/`:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py`; `git diff --check`.
+- **Next:** obtain local output, fix any failures, then decide whether a true subprocess restart test is warranted. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+
+---
+
 ### 2026-10-26 — Local focused validation confirmed by developer
 
 - Admission suite: **5 tests passed** (`python -m unittest tests.test_project_creation_admission -v`).
