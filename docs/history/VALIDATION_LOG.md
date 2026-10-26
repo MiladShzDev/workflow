@@ -1,3 +1,12 @@
+## 2026-10-26 — Empty bundled runtime config regression (VALIDATION PENDING)
+
+- Added `backend/tests/test_runtime_catalog_check_api.py::RuntimeCatalogCheckEndpointTests.test_check_fails_closed_when_bundled_config_is_empty`.
+- The test sets `MYAGENT_RUNTIME_ACQUISITION_CONFIG` to the current bundled value `{}` and a valid temporary `MYAGENT_APP_STATE_ROOT`; expected behavior is HTTP 503 with `RUNTIME_CATALOG_CONFIGURATION_INVALID`.
+- The request must fail during configuration validation, before manifest retrieval. This protects the fail-closed boundary without fabricating endpoint, allowlist, or trust-root values.
+- Local validation is pending. The assistant did not execute this test; no PASS is claimed.
+
+---
+
 ## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
 - **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
