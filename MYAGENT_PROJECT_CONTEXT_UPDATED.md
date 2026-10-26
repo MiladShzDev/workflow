@@ -1,3 +1,11 @@
+## 2026-10-26 — Official runtime source discovery catalog (VALIDATION PENDING)
+
+- Added four official runtime/source references to the Native Inference screen: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp. The latter is marked as a separate speech-to-text capability.
+- This is source discovery UI only; no production package URLs, signing keys, runtime trust config, downloads or install permissions were added. Runtime acquisition remains fail-closed.
+- Local Flutter validation is pending. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime release signing and trust-config preparation scaffold (VALIDATION PENDING)
 
 - Added `backend/scripts/runtime_release.py`: `render-config` derives the release-bundled public Ed25519 trust root from a private seed supplied only through an environment variable; `sign-manifest` validates the v2 manifest, complete source/license/provenance metadata, local artifact sizes and SHA-256 digests, and signs the exact payload bytes.
