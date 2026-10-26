@@ -127,3 +127,8 @@ The ExecutionEngine may return outer status `response_completed` for a successfu
 ## Terminal cancellation and transcript reconciliation
 
 When `POST /api/v1/task/{request_id}/cancel` observes that the Task is already terminal, it must not invoke cancellation again. It should still call the idempotent terminal-conversation persistence helper before returning the existing terminal-state response. This covers recovered Tasks whose transcript has not yet been reconciled and clients that retry cancellation instead of reading Task status. Developer-reported local regression validation passed 11/11 focused tests; compile and diff checks also returned without errors. The assistant did not independently execute the commands.
+
+
+## 2026-10-26 — Project plan projection recovery coverage (VALIDATION PENDING)
+
+The project admission test suite now includes a regression for a truncated/invalid Workspace plan JSON file. The test exercises the existing Control Plane-to-Workspace reconciliation method and asserts that the projection is restored from durable state without changing that state. Local execution is pending; this does not establish atomic cross-store persistence or full Project/Task lifecycle acceptance.
