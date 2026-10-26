@@ -43,6 +43,14 @@ A provider response is not complete merely because text or media is visible in t
 
 ---
 
+## 2026-10-26 — Provider credential error-chain suppression (VALIDATION PENDING)
+
+Credential resolution and provider-owned credential cleanup now raise generic `ProviderCredentialResolutionError` messages with `from None` so SecretStore backend exceptions and opaque references are not exposed through ordinary chained tracebacks. Regression assertions cover suppressed cause/context for both lookup and cleanup failures in `backend/tests/test_provider_credential_resolver.py`.
+
+Local tests have not been executed in this environment. This is a narrow traceback-disclosure mitigation, not proof that all application logging is secret-safe. Run the focused resolver and secret-store tests locally before acceptance.
+
+---
+
 # Provider Contract
 
 ## Provider Responsibility
