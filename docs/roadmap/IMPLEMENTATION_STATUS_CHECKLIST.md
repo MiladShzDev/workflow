@@ -124,3 +124,12 @@
 - Confirmed source paths for Action protocol/validation/execution, DecisionAggregator, ContextTracker/ProjectContext, conversation/project/task/provider/metrics APIs, and Flutter WebView/provider/project/task/metrics services.
 - Identified direct tests by filename: action protocol/executor/security; provider credential resolver and secret-store tests; project creation/lifecycle/persistence/resume tests; task identity/recovery tests; context/conversation persistence tests; WebView semantic extraction/lifecycle tests; request metrics lifecycle tests; native inference/runtime manifest/trust/install tests.
 - No local tests were run. GitHub source inventory is not runtime validation. Phase 0 remains PARTIAL / IN PROGRESS until complete diagram mapping and local validation evidence are available.
+
+
+### 2026-10-26 — Phase 0 source-to-diagram matrix batch
+
+- Enumerated the recursive repository tree through GitHub API: 1,342 entries, `truncated=false`; observed `main` baseline before the batch as `e7e1bcef11e48f27e0be82613c8629dc349b67d6`.
+- Added `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md` (commit `b148a9a336dd7f4d96d621e493abfff377972414`) with confirmed source paths, direct test candidates, and explicit gaps for Agent Core/Action, Context/Conversation, Provider/Credentials, Project/Task, WebView Bridge, Monitoring, Native Inference and Desktop lifecycle.
+- Updated project context (commit `fe6569ffa4a9e32e613231818cc411f87e14e289`), changelog (commit `8023be929946c568de118cfebeced1258cc2c5b8`), validation log (commit `32b13236be10832f4b6cdfe4580e2eb1909ff3b0`) and root entrypoint (commit `8a8176eb9ab6b95280c2b133a468cdaa360a986e`).
+- No implementation code changed. No local tests/analyzer/formatter/E2E were run; repository source inspection only. Phase 0 remains PARTIAL / IN PROGRESS.
+- **Next task:** read full wiring for Provider routing/secret storage and Project plan persistence, then run direct tests locally when the repository is available in the developer environment. Do not mark Phase 0 done until all diagram blocks have evidence and local validation.
