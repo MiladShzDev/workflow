@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import re
 import sys
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from cryptography.hazmat.primitives import serialization
@@ -75,8 +76,23 @@ def _read_manifest(path: Path, hosts: frozenset[str]) -> tuple[bytes, dict]:
         raise ValueError("only Runtime Manifest Contract v2 can be release-signed")
     if not isinstance(document.get("manifest_sequence"), int) or isinstance(document.get("manifest_sequence"), bool) or document["manifest_sequence"] < 1:
         raise ValueError("manifest_sequence must be a positive integer")
-    if not isinstance(document.get("issued_at"), str) or not isinstance(document.get("expires_at"), str):
-        raise ValueError("issued_at and expires_at are required for release signing")
+    timestamp_pattern = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$")
+    timestamps = {}
+    for field in ("issued_at", "expires_at"):
+        value = document.get(field)
+        if not isinstance(value, str) or not timestamp_pattern.fullmatch(value):
+            raise ValueError(f"{field} must be a UTC timestamp ending in Z")
+        try:
+            timestamps[field] = datetime.fromisoformat(value[:-1] + "+00:00")
+        except ValueError as exc:
+            raise ValueError(f"{field} is not a valid UTC timestamp") from exc
+    now = datetime.now(timezone.utc)
+    if timestamps["expires_at"] <= timestamps["issued_at"]:
+        raise ValueError("manifest expiry must be later than issue time")
+    if timestamps["issued_at"] > now:
+        raise ValueError("refusing to sign a manifest that is not yet valid")
+    if timestamps["expires_at"] <= now:
+        raise ValueError("refusing to sign an already expired manifest")
     if not contract.packages:
         raise ValueError("manifest must contain at least one package")
     for package in contract.packages:
