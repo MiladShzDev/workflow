@@ -1,9 +1,8 @@
-## 2026-10-26 — Corrupt project-plan projection recovery locally validated
+## 2026-10-26 — Project-plan projection repair and six-module regression suite locally validated
 
-The developer reports the focused Project admission suite passed 6/6 tests and the six-module Project/Task regression suite passed 33/33 tests. Targeted `compileall` and `git diff --check HEAD~8..HEAD` returned without reported errors. The reconciliation-only atomic repair path now restores a truncated canonical `project-plan.json`, while normal admission still rejects conflicts and symlink checks remain enforced. Evidence is developer-supplied, not independently executed by the assistant. This is focused backend validation only; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+Developer-provided macOS output confirms the focused admission suite passed 7/7 tests and the six-module Project/Task regression suite passed 34/34 tests in 0.832s. Targeted `compileall` and `git diff --check` returned without reported errors. The tests cover atomic repair of a corrupt canonical `project-plan.json` projection and symlink rejection without touching the target. Evidence was supplied by the developer; the assistant did not independently execute the commands. This is focused backend validation only: Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
 
 ---
-
 ## 2026-10-26 — Task transcript cross-endpoint idempotency regression (VALIDATION PENDING)
 
 The durable Task recovery test now exercises two terminal status reads followed by a cancellation retry against the same recovered request, using the real temporary ConversationStore. It asserts terminal cancellation is rejected and only one assistant turn is persisted. Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890. Local validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
