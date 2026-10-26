@@ -1,3 +1,13 @@
+## 2026-10-26 — Durable Task restart/transcript regression: local validation passed (DEVELOPER-REPORTED PASS)
+
+- Developer ran from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — **9 tests passed**, 0.019s, `OK`.
+- Developer reports `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check` completed with no reported errors.
+- Evidence was supplied in the conversation by the developer; it was not executed independently by the assistant.
+- Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`. Regression simulates a relaunch by reconstructing managers over durable temporary stores; it does not yet test killing and relaunching an actual OS process.
+- Focused validation is PASS based on developer-provided evidence. Phase 0 remains PARTIAL / IN PROGRESS; full Task/conversation lifecycle acceptance remains OPEN pending broader restart/relaunch coverage.
+
+---
+
 ## 2026-10-26 — Durable Task restart recovery / conversation transcript regression (VALIDATION PENDING)
 
 - Added `test_restart_recovery_persists_terminal_conversation_turn_idempotently` in `backend/tests/test_conversation_terminal_persistence.py`, commit `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
