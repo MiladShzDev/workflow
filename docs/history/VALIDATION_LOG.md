@@ -883,7 +883,13 @@ git diff --check
 - **Status remains:** Phase 0 PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance OPEN; Native Inference production install-to-generation OPEN / BLOCKED.
 
 
-## 2026-10-26 — Reconciliation rejects symlinked project-plan projection (VALIDATION PENDING)
+## 2026-10-26 — Reconciliation rejects symlinked project-plan projection (FOCUSED TEST PASS)
+
+- Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target`.
+- Developer-provided local output from `backend/`: `python -m unittest tests.test_project_creation_admission -v` passed **7/7 tests** in 0.033s, `OK`. The new symlink regression passed, as did the corrupt JSON projection repair regression.
+- **Evidence attribution:** this terminal output was supplied by the developer; the assistant did not independently execute the test.
+- **Still pending:** rerun the focused six-module Project/Task suite, the targeted `compileall` command, and `git diff --check` for the current `main` revision. The earlier 33/33 suite result predates this additional test and is not validation of the current revision.
+- Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED.
 
 - Added `backend/tests/test_project_creation_admission.py::test_reconciliation_rejects_symlinked_plan_projection_without_touching_target`.
 - The regression admits a real plan, replaces its canonical `project-plan.json` projection with a symlink to an outside sentinel file, and asserts reconciliation fails closed without changing the symlink or target bytes.
