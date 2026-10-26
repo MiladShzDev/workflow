@@ -1,6 +1,6 @@
-## Terminal Task cancellation transcript reconciliation — validation pending — 2026-10-26
+## Terminal Task cancellation transcript reconciliation — local validation passed — 2026-10-26
 
-The terminal branch of `POST /api/v1/task/{request_id}/cancel` now calls the existing idempotent terminal conversation persistence helper before returning, without invoking cancellation again. A focused regression assertion was added. Local validation has not yet been run for this change; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+The terminal branch of `POST /api/v1/task/{request_id}/cancel` now calls the existing idempotent terminal conversation persistence helper before returning, without invoking cancellation again. A focused regression assertion was added. Developer-reported local validation passed 11/11 focused tests in 0.725s; the documented compile check and `git diff --check` returned without errors. The assistant did not independently execute the commands. Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
 
 ---
 
