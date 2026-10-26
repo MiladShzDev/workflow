@@ -1,3 +1,10 @@
+## 2026-10-26 — Fail-closed CPU/GPU capability matching (VALIDATION PENDING)
+
+- Required CPU/GPU capabilities are not treated as available merely because a GPU name appears in the system profile. Runtime Manifest v2 packages requiring capabilities that have not been explicitly probed are excluded with a reason.
+- Added regressions for unverified capabilities and response validation for rejected entries. Local Backend and Flutter validation remains pending; runtime acquisition remains fail-closed.
+
+---
+
 ## 2026-10-26 — Device-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
 
 - Runtime catalog checks now return a separate rejection list for signed packages whose OS, architecture, backend, ABI, RAM or storage requirements do not fit the measured host profile.
