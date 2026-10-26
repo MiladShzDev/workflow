@@ -1,3 +1,9 @@
+## 2026-10-26 — Project admission failure-path coverage
+
+A regression test now injects failure in workspace plan-file projection after Control Plane persistence and verifies compensation of newly admitted project/workspace state. Test commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`. The test has not yet been run locally; Project/Task lifecycle acceptance remains OPEN and Phase 0 remains PARTIAL / IN PROGRESS. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+
+---
+
 ## 2026-10-26 — Project/Task admission source audit (VALIDATION PENDING)
 
 Source inspection confirms validated project plans enter the dedicated `ProjectCreationAdmissionBoundary`, materialize durable control-plane/workspace plan state, and stop at `planning_review_required`; the Provider API does not enqueue these plans to the ordinary worker. Task status/cancel routes also perform terminal conversation persistence. This is source-level evidence only: local tests, persistence failure/retry behavior, process-restart recovery and full Project/Task integration remain unvalidated. Phase 0 remains PARTIAL / IN PROGRESS. See `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`, `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`, and `docs/history/VALIDATION_LOG.md`.
