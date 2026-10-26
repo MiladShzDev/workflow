@@ -1,3 +1,12 @@
+## 2026-10-26 — Project/Task admission source audit (VALIDATION PENDING)
+
+- Audited the current Provider → ProjectCreationAdmissionBoundary → ProjectControlPlaneMaterializer path and Task API terminal conversation persistence.
+- Confirmed at source level that admitted project plans stop at `planning_review_required` and are not sent to the ordinary RequestWorker; existing direct tests cover admission and API contracts.
+- Recorded open failure/retry and Task/conversation integration questions in `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+- No implementation code changed and no local tests/compile/diff checks were run in this documentation-only audit. No PASS is claimed.
+
+---
+
 ## 2026-10-26 — Suppress provider credential backend exception chains (VALIDATION PENDING)
 
 - `backend/agent/providers/credential_resolver.py`: lookup and cleanup failures now use `raise ... from None` to suppress potentially sensitive SecretStore exception details in ordinary tracebacks.
