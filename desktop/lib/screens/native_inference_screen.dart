@@ -1120,6 +1120,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  String _runtimeCatalogErrorMessage(Object exception) {
+    final message = exception.toString();
+    if (message.contains('RUNTIME_CATALOG_NOT_CONFIGURED') ||
+        message.contains('RUNTIME_CATALOG_CONFIGURATION_INVALID')) {
+      return 'No valid release-owned runtime catalog is configured in this build. '
+          'The app can report this device profile, but it cannot safely determine which signed runtime packages are available or compatible until the release trust configuration is provisioned.';
+    }
+    if (message.contains('RUNTIME_CATALOG_TRUST_OR_STATE_REJECTED')) {
+      return 'The signed runtime catalog could not be trusted or its anti-replay state is unavailable. No candidates are treated as compatible.';
+    }
+    return message;
+  }
+
   Future<void> _checkCatalog() async {
     setState(() {
       checkingCatalog = true;
@@ -1162,7 +1175,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
     } catch (exception) {
       if (!mounted) return;
-      setState(() => catalogError = exception.toString());
+      setState(() => catalogError = _runtimeCatalogErrorMessage(exception));
     } finally {
       if (mounted) setState(() => checkingCatalog = false);
     }
