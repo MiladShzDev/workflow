@@ -563,7 +563,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             leading: Icon(model['recommended'] == true ? Icons.check_circle_outline : Icons.info_outline),
             title: Text(model['model_id'].toString()),
             subtitle: Text(
-              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · RAM est. ${memoryEstimate} · storage est. ${storageEstimate} · ${model['recommended'] == true ? 'fits estimates' : storageFits == false ? 'storage/RAM fit failed' : 'fit not established'}',
+              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · RAM est. $memoryEstimate · storage est. $storageEstimate · ${model['recommended'] == true ? 'fits estimates' : storageFits == false ? 'storage/RAM fit failed' : 'fit not established'}',
             ),
             trailing: IconButton(
               tooltip: 'View details',
