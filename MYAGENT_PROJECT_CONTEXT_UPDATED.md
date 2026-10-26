@@ -1,8 +1,8 @@
-## 2026-10-26 — Initial Flutter lint cleanup (VALIDATION PENDING)
+## 2026-10-26 — Initial Flutter lint cleanup (DEVELOPER-REPORTED VALIDATION)
 
 - Committed a limited batch of behavior-preserving Dart interpolation cleanup across production UI/service files.
-- Previous `flutter analyze --no-pub` baseline: 115 info-level findings. The post-change count and tests remain unverified; WebView bridge and test-file findings remain for later batches.
-- Developer should rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. No local execution or validation PASS is claimed by the assistant.
+- Developer-reported `flutter analyze --no-pub`: 100 info-level findings remain, down from the 115 baseline. Remaining findings include WebView bridge and test-file style lints; analyzer is not clean.
+- Developer-reported `flutter test`: all 414 tests passed. The assistant did not execute these local commands.
 
 ---
 
