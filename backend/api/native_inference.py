@@ -774,6 +774,25 @@ async def check_runtime_catalog():
                         "reason_codes": resource_rejection_reasons,
                     })
                     continue
+                if installability_reasons:
+                    rejected_candidates_v2.append({
+                        "runtime_id": package.runtime_id,
+                        "version": package.version,
+                        "release_id": package.release_id,
+                        "os": package.os_name,
+                        "architecture": package.architecture,
+                        "backend": package.backend,
+                        "abi": package.abi,
+                        "minimum_ram_bytes": closure_minimum_ram_bytes,
+                        "required_disk_bytes": closure_required_disk_bytes,
+                        "available_ram_bytes": (
+                            profile_v2.available_ram_bytes if profile_v2 is not None else None
+                        ),
+                        "available_disk_bytes": available_disk_bytes_v2,
+                        "required_capabilities": list(package.required_capabilities),
+                        "reason_codes": installability_reasons,
+                    })
+                    continue
                 installable = (
                     install_consent_fingerprint is not None
                     and closure_review_metadata_complete
