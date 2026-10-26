@@ -1,3 +1,9 @@
+## 2026-10-26 — Corrupt project-plan projection recovery fix (VALIDATION PENDING)
+
+The developer's focused Project admission run exposed that reconciliation could not replace a truncated `.myagent/planning/project-plan.json`: 5 tests passed and the corrupt-projection recovery test errored with `FileExistsError`. Reconciliation now explicitly requests atomic repair of that canonical JSON projection, while normal admission continues to reject conflicts. Local retest is pending; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-26 — Task transcript cross-endpoint idempotency regression (VALIDATION PENDING)
 
 The durable Task recovery test now exercises two terminal status reads followed by a cancellation retry against the same recovered request, using the real temporary ConversationStore. It asserts terminal cancellation is rejected and only one assistant turn is persisted. Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890. Local validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
