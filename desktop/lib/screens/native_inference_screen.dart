@@ -97,6 +97,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       // daemon, so users do not have to discover either action manually.
       await Future.wait([
         _loadModelRecommendations(),
+        _searchOnlineModels(),
         _refreshLocalOllamaModels(),
       ]);
     } catch (exception) {
@@ -547,6 +548,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
           style: TextStyle(color: MyAgentTokens.textSecondary),
         ),
+      ],
+      if (_loadingRecommendations && _recommendedModels.isEmpty) ...[
+        const Divider(height: 24),
+        const Text('Finding models that fit this device…', style: TextStyle(color: MyAgentTokens.textSecondary)),
+        const SizedBox(height: 8),
+        const LinearProgressIndicator(),
+      ] else if (_recommendedModels.isEmpty) ...[
+        const Divider(height: 24),
+        const Text('No device-aware recommendations are available yet. Check the catalog connection or retry recommendations.', style: TextStyle(color: MyAgentTokens.textSecondary)),
       ],
       if (_recommendedModels.isNotEmpty) ...[
         const Divider(height: 24),
@@ -1440,8 +1450,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available accelerator memory',
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
-                    _managedStorageSection(),
                     _onlineModelCatalogSection(),
+                    _managedStorageSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(),
