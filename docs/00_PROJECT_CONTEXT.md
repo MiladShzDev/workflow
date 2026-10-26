@@ -1,3 +1,9 @@
+## 2026-10-26 — Task transcript cross-endpoint idempotency regression (VALIDATION PENDING)
+
+The durable Task recovery test now exercises two terminal status reads followed by a cancellation retry against the same recovered request, using the real temporary ConversationStore. It asserts terminal cancellation is rejected and only one assistant turn is persisted. Test commit: ae2f8ad47c922c50e2dd0cd5abfd41c2c7af9890. Local validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
+
+---
+
 ## 2026-10-26 — Terminal Task cancellation transcript reconciliation (DEVELOPER-REPORTED PASS)
 
 The already-terminal branch of `POST /api/v1/task/{request_id}/cancel` now invokes the existing idempotent conversation-turn persistence helper before returning. This preserves the rule that terminal Tasks are not cancelled twice while covering clients that retry cancellation after process recovery instead of reading status. A regression assertion was added. Developer-reported local validation passed 11/11 focused tests; `compileall` and `git diff --check` returned without errors. Evidence was not independently executed by the assistant. Phase 0 remains PARTIAL / IN PROGRESS and full Project/Task lifecycle acceptance remains OPEN. See `docs/protocols/REQUEST_LIFECYCLE.md`, `docs/history/VALIDATION_LOG.md`, and the implementation checklist.
