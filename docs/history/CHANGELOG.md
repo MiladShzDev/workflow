@@ -3949,3 +3949,8 @@ Runtime catalog target selection now uses the existing unified system profile fo
 ## 2026-10-26 — Set macOS minimum supported version to Sequoia
 
 Set the Xcode macOS deployment target to 15.0 across all 12 explicit build-configuration settings. The application Info.plist derives `LSMinimumSystemVersion` from this setting. Validation of the permanent 15.0 configuration is pending; the previously reported 12-test pass used a temporary 12.0 override.
+
+
+## 2026-10-26 — Desktop WebView test string-lint cleanup (VALIDATION PENDING)
+
+Made targeted string interpolation edits in `desktop/test/services/webview_bridge_service_test.dart` and `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`. Commits: `c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`. The developer-reported 414/414 test pass predates these edits; rerun local Flutter analyzer and tests before acceptance. Embedded-JavaScript escape findings were not changed.
