@@ -1,12 +1,11 @@
-## 2026-10-26 — Subprocess restart recovery regression locally validated (DEVELOPER-REPORTED PASS)
+## 2026-10-26 — Full backend subprocess restart regression added (VALIDATION PENDING)
 
-- Developer ran from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — **10 tests passed**, 0.143s, `OK`.
-- The output explicitly includes `test_subprocess_restart_recovers_durable_interrupted_request` as passed.
-- Developer reports the specified `python -m compileall -q ...` command and `git diff --check` completed with no reported errors.
-- Evidence is the terminal output supplied by the developer; the assistant did not independently execute these commands.
-- Coverage includes three separate Python OS processes for durable request-state creation, interrupted-request recovery, and idempotent terminal-state verification. It does not launch the full FastAPI backend process or prove transcript persistence across an actual backend restart.
-- **Status:** focused subprocess/request recovery regression PASS (developer-reported); Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
-- Test commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
+- Added `test_backend_restart_recovers_task_and_transcript_in_subprocess` to `backend/tests/test_conversation_terminal_persistence.py`.
+- The test seeds a queued request and pending user transcript in one Python process, then imports the actual `main.app` in a separate process. Import-time `AgentContainer` startup recovery should mark the request failed; the Task status endpoint should then persist the terminal assistant transcript.
+- This exercises a real OS process boundary and the application startup path. It is not yet validated locally; startup/import side effects and test runtime must be confirmed by running it.
+- Required from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; the documented `compileall` command; `git diff --check`.
+- **Status:** implementation committed; validation pending developer-local execution. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- Commit: `68626c8e0f1be987433d5881afcb69e40feb5e0c`.
 
 ---
 
