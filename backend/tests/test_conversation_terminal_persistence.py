@@ -268,5 +268,58 @@ with TestClient(main.app) as client:
             self.assertIn("Execution interrupted by process restart", messages[1]["content"])
 
 
+    def test_startup_reconciles_completed_task_without_client_polling(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            conversations = ConversationStore(str(Path(temp_dir) / "conversations"))
+            conversation = conversations.create("completed recovery")
+            conversation_id = conversation["conversation_id"]
+            request_id = "completed-without-poll-request"
+            conversations.append_message(
+                conversation_id,
+                "user",
+                "Please finish this task",
+                status="pending",
+                request_id=request_id,
+            )
+            terminal_state = {
+                "id": request_id,
+                "status": "completed",
+                "data": {
+                    "success": True,
+                    "status": "completed",
+                    "response": "Completed before transcript persistence",
+                },
+            }
+            request_manager = SimpleNamespace(
+                requests={request_id: {"status": "completed"}},
+                TERMINAL_STATUSES={"completed", "failed", "cancelled"},
+            )
+            fake_runner = SimpleNamespace(
+                request_manager=request_manager,
+                get_status=lambda _request_id: terminal_state,
+            )
+
+            with patch("api.task.runner", fake_runner), patch(
+                "api.task.conversation_store", conversations
+            ):
+                from api.task import reconcile_terminal_conversation_turns
+
+                self.assertEqual(reconcile_terminal_conversation_turns(), 1)
+                # Startup reconciliation is safe to retry and does not depend on
+                # a client first polling the Task status endpoint.
+                self.assertEqual(reconcile_terminal_conversation_turns(), 1)
+
+            transcript = conversations.get_transcript(conversation_id)
+            messages = transcript["messages"]
+            self.assertEqual([message["role"] for message in messages], ["user", "assistant"])
+            self.assertEqual(messages[0]["status"], "complete")
+            self.assertEqual(messages[1]["status"], "complete")
+            self.assertEqual(messages[1]["request_id"], request_id)
+            self.assertEqual(
+                messages[1]["content"],
+                "Completed before transcript persistence",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
