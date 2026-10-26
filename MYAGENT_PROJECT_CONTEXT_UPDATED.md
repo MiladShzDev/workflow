@@ -4587,3 +4587,9 @@ The developer reports the focused packager/release-tooling suite passed: 18 test
 ## Phase 0 source matrix update — 2026-10-26
 
 The persistent architecture inventory remains in progress. Read `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md` for the source-to-diagram mapping and open validation gaps. The repository tree was enumerated, but no local tests or E2E were run in this batch. Do not infer acceptance from source-file presence; keep Native Inference acquisition fail-closed until approved trust inputs and local clean-machine evidence exist.
+
+## Provider credential regression validation — 2026-10-26
+
+- Developer-reported local validation: 14/14 tests passed for `tests.test_provider_credential_resolver` and `tests.test_provider_secrets`; `compileall` and `git diff --check` reportedly completed without errors.
+- The assistant did not execute the commands. This evidence is limited to the focused regression suite and does not prove all logs/telemetry are secret-safe.
+- Continue from `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`; the Project/Task plan persistence audit remains open.
