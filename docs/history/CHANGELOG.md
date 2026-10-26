@@ -1,3 +1,12 @@
+## 2026-10-26 — Official inference runtime source discovery catalog (VALIDATION PENDING)
+
+- Added four official source entries to the Native Inference screen: llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
+- Each entry opens its official HTTPS project/documentation page. whisper.cpp is explicitly classified as speech-to-text rather than a general LLM runtime.
+- These are discovery links only; they do not enable downloads or installation. Signed runtime catalog and trust gates remain unchanged.
+- Flutter analyzer/tests have not been run for this change.
+
+---
+
 ## 2026-10-26 — Runtime release signing preparation scaffold
 
 - Added tooling to validate and sign Runtime Manifest v2 payloads with Ed25519 while verifying local archive size and SHA-256 before signing.
