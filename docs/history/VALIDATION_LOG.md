@@ -1,3 +1,12 @@
+## 2026-10-26 — Runtime install config preflight regression (VALIDATION PENDING)
+
+- Source change: async runtime-install operation startup now validates the release acquisition config, managed runtime directory, and provisioned trust-domain replay checkpoint before queueing.
+- Added a regression for the checked-in empty `{}` config, expecting 503 / `RUNTIME_INSTALL_CONFIGURATION_INVALID` and no persisted operation.
+- Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491`, `534e9dc9832132ea57dc3de559279fb2e01dd2b3`.
+- No test, compile, or diff-check output was executed or supplied for this change. Validation remains pending; this does not enable production acquisition or establish Phase 25.7 acceptance.
+
+---
+
 ## 2026-10-26 — Additional WebView semantic-test lint cleanup (VALIDATION PENDING)
 
 - Updated `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart` with three narrowly scoped style-only changes: simplified newline composition, interpolated SSE event composition in two cases, and interpolated the fragment SSE prefix.
