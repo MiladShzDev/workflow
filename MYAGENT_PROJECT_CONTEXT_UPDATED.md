@@ -1,3 +1,11 @@
+## 2026-10-26 — Native macOS config parser boundary tests (VALIDATION PENDING)
+
+- Added XCTest coverage for rejecting non-object JSON roots and accepting a valid JSON object at the exact 64 KiB read limit.
+- The macOS XCTest suite has not yet been run for this change; do not claim native validation until actual Xcode/Flutter output is supplied.
+- Production runtime acquisition remains fail-closed pending reviewed release trust inputs and artifacts.
+
+---
+
 ## 2026-10-26 — Focused runtime suite (DEVELOPER-REPORTED PASS)
 
 - Developer-provided macOS output confirms `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v`: **64/64 tests passed** in 1.005s.
