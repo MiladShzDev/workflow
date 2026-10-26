@@ -22,6 +22,12 @@ The backend `RuntimeRegistry` can now optionally resolve the updater-managed act
 
 ---
 
+## 2026-10-26 — Independent model-source acquisition boundary (VALIDATION PENDING)
+
+The separate lifecycle contract is now recorded in `docs/protocols/MODEL_SOURCE_LIFECYCLES.md`. Hugging Face direct GGUF artifacts use the MYAGENT-managed model root; Ollama model pulls are delegated to an already-running loopback Ollama daemon and remain in Ollama-managed storage; llama.cpp runtime packages remain on the independent signed runtime-acquisition path. A new explicit-consent Ollama pull API and focused tests have been added but not locally executed. Desktop integration, real Ollama acquisition and E2E remain open. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 # Native Inference Engine Contract
 
 **Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — developer-reported focused adapter validation passed (7 tests, 1 skipped; 6 executed passes), and full Backend validation passed (1,913 tests, 5 skipped; compileall and diff check clean) on 2026-10-24. The opt-in real-runtime smoke harness remains skipped; actual GGUF generation, runtime acquisition/install lifecycle, Provider Router integration, and packaged cross-platform E2E are not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.  
