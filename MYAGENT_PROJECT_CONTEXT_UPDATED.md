@@ -1,3 +1,11 @@
+## 2026-10-26 — Initial Flutter lint cleanup (VALIDATION PENDING)
+
+- Committed a limited batch of behavior-preserving Dart interpolation cleanup across production UI/service files.
+- Previous `flutter analyze --no-pub` baseline: 115 info-level findings. The post-change count and tests remain unverified; WebView bridge and test-file findings remain for later batches.
+- Developer should rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. No local execution or validation PASS is claimed by the assistant.
+
+---
+
 ## 2026-10-26 — macOS 15 minimum target: local validation evidence
 
 - Developer-reported Xcode build settings show `MACOSX_DEPLOYMENT_TARGET = 15.0`.
