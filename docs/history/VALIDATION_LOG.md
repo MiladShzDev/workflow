@@ -1,3 +1,13 @@
+## 2026-10-26 — Flutter analyzer baseline (DEVELOPER-REPORTED; INFO FINDINGS)
+
+- **Command:** `flutter analyze` from `desktop/`.
+- **Developer-provided result:** analyzer completed in 0.7 seconds and reported **115 info-level issues**. The shown diagnostics are lint/style findings, including string interpolation composition, unnecessary interpolation braces, conditional assignment, and unnecessary string escapes.
+- The supplied output shows no errors or warnings; however, analysis is **not clean** because 115 informational diagnostics remain.
+- No analyzer findings were fixed as part of this validation-record update. These diagnostics are not evidence of test failures; `flutter test` was separately reported as passing 414/414 tests.
+- **Evidence boundary:** output supplied by the developer; the assistant did not independently run Flutter.
+
+---
+
 ## 2026-10-26 — macOS 15 deployment target validation (DEVELOPER-REPORTED PASS)
 
 - **Build-setting verification:** From `desktop/`, `xcodebuild -showBuildSettings -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' | grep MACOSX_DEPLOYMENT_TARGET` reported `MACOSX_DEPLOYMENT_TARGET = 15.0`.
