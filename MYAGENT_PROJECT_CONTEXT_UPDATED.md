@@ -4599,3 +4599,9 @@ The persistent architecture inventory remains in progress. Read `docs/roadmap/IM
 - Replaced a tautological self-comparison with an expected initial-state assertion in `backend/tests/test_project_execution_restart_resume.py`.
 - Commit: `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`.
 - Local focused tests, compileall, and `git diff --check` have not been run for this correction. Project/Task lifecycle acceptance remains open; see `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
+
+## Project restart recovery validation — 2026-10-26 (USER-REPORTED PASS)
+
+- Developer-reported local result: 24 focused tests passed in 0.041s for `tests.test_project_execution_restart_resume` and `tests.test_project_lifecycle_persistence`; targeted `compileall` and `git diff --check` returned without errors.
+- The assistant did not independently execute the commands. This is unit-level evidence only; Project/Task API integration and real process-restart E2E remain open.
+- Details: `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
