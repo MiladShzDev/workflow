@@ -1,3 +1,11 @@
+## 2026-10-26 — Runtime list restricted to app-supported packages (VALIDATION PENDING)
+
+- The compatible list now requires exact OS/architecture/backend/ABI, verified required capabilities, sufficient declared RAM/storage and transfer limits, resolvable dependencies, complete release-review metadata, and an entrypoint/runtime adapter supported by MYAGENT.
+- Rejected signed-manifest entries include explicit reasons. Backend commit `e05cd1b9dfbf2072b5e6f8c5f7012320755e1913`; Desktop reason labels `1ec0373b143c38d17cd050d0728e279adf6ada4c`.
+- Local validation remains pending; the bundled trust config is still empty/fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime catalog unavailable-state explanation (VALIDATION PENDING)
 
 - The UI now explains that absent/invalid release trust configuration prevents actual package compatibility discovery; source project links are not treated as runtime packages.
