@@ -1,3 +1,13 @@
+## 2026-10-26 — Reconcile all terminal Task transcripts at startup (VALIDATION PENDING)
+
+- **Gap:** startup reconciliation previously handled only failed Tasks with the exact process-restart reason. A process can also stop after a completed/cancelled/other failed terminal state is durable but before its correlated assistant turn is persisted; without a later status poll, the transcript could remain pending.
+- **Change:** startup reconciliation now considers every state in `RequestStateManager.TERMINAL_STATUSES` and reuses the idempotent conversation persistence helper. Added a regression for a completed Task whose transcript must be reconciled at startup without client polling; repeats must not duplicate the assistant turn.
+- **Commits:** regression `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation `20a191702322f3d91c833be7ffc58fa7c6e1df8a`.
+- **Validation status:** not run by the assistant. Required from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; `python -m compileall -q api/task.py main.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py`; `git diff --check`.
+- **Evidence boundary:** source/test change only until local output is supplied. Do not claim PASS. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+
+---
+
 ## 2026-10-26 — Startup transcript reconciliation regression validation (DEVELOPER-REPORTED PASS)
 
 - **Environment/evidence:** developer-supplied macOS terminal output from the local backend virtual environment; Python 3.14.6 appears in the environment used earlier in this work. The assistant did not execute these commands.
