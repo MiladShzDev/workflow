@@ -3848,3 +3848,7 @@ The developer reports 14/14 focused provider credential resolver and secret-stor
 ## 2026-10-26 — Tighten project restart recovery assertion (VALIDATION PENDING)
 
 Corrected a tautological assertion in `test_project_execution_restart_resume.py` so the recovery test compares the restored execution state to the expected initial state. Commit: `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`. Local tests have not been run for this correction; required commands and scope limits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-26 — Project restart recovery and lifecycle persistence tests passed (developer-reported)
+
+The developer reports 24/24 focused restart/resume and lifecycle persistence tests passed in 0.041s (`OK`); `compileall` and `git diff --check` returned without reported errors. This is user-provided local evidence, not assistant-executed validation, and does not establish full API/process-restart E2E. Details: `docs/history/VALIDATION_LOG.md`.
