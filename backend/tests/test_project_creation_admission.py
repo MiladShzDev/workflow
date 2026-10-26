@@ -291,7 +291,10 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             sentinel = '{"outside": "must remain unchanged"}'
             target.write_text(sentinel, encoding="utf-8")
             plan_file.unlink()
-            plan_file.symlink_to(target)
+            try:
+                plan_file.symlink_to(target)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f"symlink creation is unavailable in this environment: {exc}")
 
             with self.assertRaisesRegex(ValueError, "cannot be a symlink"):
                 materializer.reconcile_workspace_files("project-1")
