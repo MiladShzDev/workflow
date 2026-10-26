@@ -225,10 +225,17 @@ print(json.dumps({
             with patch("api.task.runner", fake_runner), patch("api.task.conversation_store", conversations):
                 first = client.get(f"/api/v1/task/{request_id}")
                 second = client.get(f"/api/v1/task/{request_id}")
+                cancel = client.post(f"/api/v1/task/{request_id}/cancel")
 
             self.assertEqual(first.status_code, 200)
             self.assertEqual(first.json()["request"]["status"], "failed")
             self.assertEqual(second.status_code, 200)
+            self.assertEqual(cancel.status_code, 200)
+            self.assertFalse(cancel.json()["success"])
+            self.assertEqual(
+                cancel.json()["message"],
+                "Task is already in a terminal state",
+            )
 
             transcript = conversations.get_transcript(conversation_id)
             messages = transcript["messages"]
