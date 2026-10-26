@@ -1,3 +1,10 @@
+## 2026-10-26 — Follow-up WebView interpolation cleanup
+
+- Simplified two Dart string interpolations in the WebView bridge service and one in the rich response renderer.
+- Validation is pending; the last developer-reported analyzer result was 100 info-level findings and the 414-test suite passed before this follow-up batch.
+
+---
+
 ## 2026-10-26 — Initial Flutter analyzer lint cleanup
 
 - Replaced several behavior-equivalent string concatenations with Dart interpolation and removed unnecessary interpolation braces in production UI/service code.
