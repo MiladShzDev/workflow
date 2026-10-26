@@ -458,8 +458,7 @@ void main() {
   });
 
   test('does not treat terminal status on a system message as stream completion', () {
-    final sse = 'data: ' +
-        jsonEncode({
+    final sse = 'data: ${jsonEncode({
           'p': '',
           'o': 'add',
           'v': {
@@ -472,7 +471,7 @@ void main() {
               },
             },
           },
-        });
+        })}';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isFalse);
   });
@@ -488,7 +487,7 @@ void main() {
               'status': 'finished_successfully',
             },
           },
-        });
+        })}';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
   });
@@ -928,7 +927,7 @@ void main() {
       '"operations":[{"kind":"create_file"}]}',
     ];
 
-    final sse = fragments
+    final sse = '${fragments
             .map(
               (fragment) => 'data: ${jsonEncode({
                 'message': {
@@ -1560,10 +1559,9 @@ void main() {
       '"project_intent":"Create Batch25Acceptance","mission_objective":"Create and verify files"}',
     ];
 
-    final latestSse = fragments
+    final latestSse = '${fragments
         .map(
-          (fragment) => 'data: ' +
-              jsonEncode({
+          (fragment) => 'data: ${jsonEncode({
                 'p': '/message/content/parts/0',
                 'o': 'append',
                 'v': fragment,
