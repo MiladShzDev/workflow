@@ -1,3 +1,9 @@
+## 2026-10-26 — macOS runtime config tests
+
+- Added XCTest cases for non-object JSON roots and the exact maximum accepted resource size. Native XCTest execution is pending.
+
+---
+
 ## 2026-10-26 — Runtime validation
 
 - Recorded developer-reported macOS pass for 64 runtime package, runtime catalog API, and native inference API tests. Compilation and diff whitespace checks reported no errors.
