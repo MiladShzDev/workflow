@@ -4664,3 +4664,8 @@ The persistent architecture inventory remains in progress. Read `docs/roadmap/IM
 - Developer-reported local result: 24 focused tests passed in 0.041s for `tests.test_project_execution_restart_resume` and `tests.test_project_lifecycle_persistence`; targeted `compileall` and `git diff --check` returned without errors.
 - The assistant did not independently execute the commands. This is unit-level evidence only; Project/Task API integration and real process-restart E2E remain open.
 - Details: `docs/history/VALIDATION_LOG.md` and `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`.
+
+
+## Project plan projection corruption regression — implementation committed, local validation pending — 2026-10-26
+
+Added `backend/tests/test_project_creation_admission.py::test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`. It simulates a truncated JSON projection and checks that the existing reconciliation method restores the projection from durable Control Plane state without mutating the durable record. No production runtime code changed. Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5. Local unittest/compile/diff validation is pending; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
