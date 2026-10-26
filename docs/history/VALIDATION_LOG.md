@@ -1,3 +1,13 @@
+## 2026-10-26 — Startup inference runtime catalog UI (VALIDATION PENDING)
+
+- Scope: Native Inference now checks the signed runtime catalog automatically after the device status/profile request succeeds, and presents the runtime catalog before the model catalog. Verified host-compatible candidates remain subject to existing backend trust and installability checks.
+- Source commits on `main`: `6113a5709d8a31eacdeb1f28e8fc88e5efeb6388`, `cf00756d0c4baf740ea917323833f5388f21132a`, `4038a85c5cecbab4cb8b438b4f57446b3f522b29`.
+- Validation status: NOT RUN by the assistant. The available GitHub editing tools do not execute the repository's local Flutter commands; no test/analyzer PASS is claimed.
+- Required local checks from `desktop/`: `flutter analyze --no-pub`, `flutter test`. Also verify the UI against both an explicitly configured signed catalog (showing only exact-target candidates) and the checked-in empty runtime config (clear warning, no candidate install action). Backend acquisition must continue to fail closed until release trust inputs are reviewed and supplied.
+- Acceptance remains OPEN; this change only wires the existing signed-catalog check into page entry and repositions its UI. It does not provide production release metadata or prove runtime installation.
+
+---
+
 
 ## 2026-10-26 — Independent model source/storage lifecycle API (VALIDATION PENDING)
 
