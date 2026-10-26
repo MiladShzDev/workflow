@@ -168,6 +168,7 @@ async def native_inference_status(
         "system": {
             "os_name": profile.os_name,
             "architecture": profile.architecture,
+            "processor": platform.processor().strip() or None,
             "total_ram_bytes": profile.total_ram_bytes,
             "available_ram_bytes": profile.available_ram_bytes,
             "available_storage_bytes": profile.available_storage_bytes,
