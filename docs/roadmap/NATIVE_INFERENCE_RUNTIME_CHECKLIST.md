@@ -158,3 +158,10 @@
 - تاریخ: 2026-10-26
 - وضعیت: انتخاب target و تست‌های واحد مرتبط گزارش شده‌اند؛ acquisition تولیدی به علت نبود ورودی‌های اعتماد/انتشار واقعی هنوز fail-closed است.
 - منبع تفصیلی موجود: `docs/protocols/APP_MANAGED_RUNTIME_COMPLETION_PLAN.md`
+
+
+## گام بعدی پیاده‌سازی — runbook انتشار ایجاد شد (2026-10-26)
+- [x] مستند اجرایی `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` اضافه شد: build روی runner متناسب با target، audit، تولید manifest خام، review، امضای Ed25519، انتشار و بسته شواهد release.
+- [ ] اجرای واقعی build و تولید artifact macOS arm64/Metal با commit/toolchain تأییدشده.
+- [ ] تأمین host انتشار، کلید خصوصی release در secret storage، public key/key ID/trust domain مورد تأیید و انتشار manifest واقعی.
+- **حد شواهد:** runbook و دستورهای نمونه اضافه شده‌اند؛ build، امضا، upload و نصب واقعی در این تغییر اجرا نشده‌اند. Config بسته‌بندی‌شده همچنان خالی و acquisition باید fail-closed بماند.
