@@ -104,6 +104,21 @@ class RuntimeReleasePreparationTests(unittest.TestCase):
         self.assertEqual(verified.manifest_sequence, 1)
         self.assertEqual(verified.payload_sha256, hashlib.sha256(payload).hexdigest())
 
+    def test_signing_rejects_manifest_issued_in_the_future(self):
+        document = json.loads(self.manifest_path.read_text())
+        document["issued_at"] = "2999-01-01T00:00:00Z"
+        document["expires_at"] = "2999-01-08T00:00:00Z"
+        self.manifest_path.write_text(json.dumps(document, separators=(",", ":")))
+        with patch.dict(os.environ, self.env, clear=True), self.assertRaisesRegex(ValueError, "not yet valid"):
+            sign_manifest(Namespace(
+                allowed_host=["downloads.example.test"],
+                manifest=str(self.manifest_path),
+                artifact_dir=str(self.artifacts),
+                output=str(self.root / "envelope.json"),
+                key_id="release-test",
+                key_env="MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY",
+            ))
+
     def test_signing_rejects_artifact_digest_mismatch(self):
         (self.artifacts / "runtime.zip").write_bytes(b"tampered")
         with patch.dict(os.environ, self.env, clear=True), self.assertRaisesRegex(ValueError, "artifact size mismatch|artifact SHA-256 mismatch"):
