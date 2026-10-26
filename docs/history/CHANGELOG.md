@@ -1,3 +1,13 @@
+## 2026-10-26 — macOS 15 minimum deployment target validated locally
+
+- Developer-reported `xcodebuild -showBuildSettings` confirms `MACOSX_DEPLOYMENT_TARGET = 15.0`.
+- Developer-reported `xcodebuild test` completed with `TEST SUCCEEDED` without a deployment-target override.
+- Developer-reported Flutter suite result: **414/414 tests passed**.
+- Evidence was supplied in terminal output; the assistant did not execute these commands. Built-app `LSMinimumSystemVersion` inspection and `flutter analyze` were not included in the supplied results.
+- Runtime acquisition remains fail-closed pending reviewed release endpoint, host allowlist, trust root, and signed artifacts.
+
+---
+
 ## 2026-10-26 — macOS runtime config tests validated locally
 
 - Developer-reported `xcodebuild test` completed with **TEST SUCCEEDED** and **12/12 RunnerTests passed**, including non-object JSON root rejection and acceptance at the exact 64 KiB resource limit.
