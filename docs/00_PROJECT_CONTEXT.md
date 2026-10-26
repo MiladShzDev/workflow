@@ -1,3 +1,12 @@
+## 2026-10-26 — Latest Flutter validation (DEVELOPER-REPORTED)
+
+- Latest supplied `flutter analyze --no-pub` result: **23 info-level findings** remain; analyzer is not clean. They comprise four embedded-JavaScript escape lints, two string-composition lints in `webview_bridge_service_test.dart`, and 17 string-composition/adjacent-string lints in `webview_bridge_service_semantic_extraction_test.dart`.
+- Latest supplied `flutter test` result: **414/414 passed**.
+- The terminal also contains `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false`; their relationship to the Flutter test run is not established by the excerpt.
+- This evidence was supplied by the developer; the assistant did not execute the commands. Embedded JavaScript escaping remains unchanged.
+
+---
+
 ## 2026-10-26 — WebView semantic test interpolation cleanup (VALIDATION PENDING)
 
 - Applied a bounded style-only cleanup to 43 `data: ` string-concatenation expressions in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`.
