@@ -133,3 +133,11 @@
 - Updated project context (commit `fe6569ffa4a9e32e613231818cc411f87e14e289`), changelog (commit `8023be929946c568de118cfebeced1258cc2c5b8`), validation log (commit `32b13236be10832f4b6cdfe4580e2eb1909ff3b0`) and root entrypoint (commit `8a8176eb9ab6b95280c2b133a468cdaa360a986e`).
 - No implementation code changed. No local tests/analyzer/formatter/E2E were run; repository source inspection only. Phase 0 remains PARTIAL / IN PROGRESS.
 - **Next task:** read full wiring for Provider routing/secret storage and Project plan persistence, then run direct tests locally when the repository is available in the developer environment. Do not mark Phase 0 done until all diagram blocks have evidence and local validation.
+
+### 2026-10-26 — Provider credential exception-chain validation follow-up
+
+- **Changes:** Recorded developer-reported local validation for resolver and secret-store regression tests; no production code changed in this documentation-only follow-up.
+- **Evidence:** From `backend/`, `python -m unittest tests.test_provider_credential_resolver tests.test_provider_secrets -v` reported 14 tests, `OK`; `python -m compileall -q agent/providers tests/test_provider_credential_resolver.py` and `git diff --check` reportedly completed without errors.
+- **Evidence boundary:** The assistant did not execute these commands. The result covers the focused tests only and does not establish application-wide secret-safe logging.
+- **Status:** Provider exception-chain regression: PASS (user-reported local validation). Broader logging/telemetry audit remains OPEN. Project plan persistence remains an audit target; do not infer acceptance from source inspection alone.
+- **Next task:** Continue source-to-diagram audit of project-plan persistence and execution/restart boundaries, then select one concrete gap with a focused regression test.
