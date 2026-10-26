@@ -1,3 +1,13 @@
+## 2026-10-26 — Durable Task restart recovery / conversation transcript regression (VALIDATION PENDING)
+
+- Added `test_restart_recovery_persists_terminal_conversation_turn_idempotently` in `backend/tests/test_conversation_terminal_persistence.py`, commit `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+- The test uses temporary durable RequestStore and ConversationStore directories, reconstructs RequestStateManager as a relaunch would, recovers a queued request to terminal `failed`, then calls the Task status API twice and asserts exactly one correlated assistant transcript message and a failed user-message status.
+- This is a same-process reconstruction/integration test across durable stores, **not** a real OS subprocess kill/relaunch test. No production behavior changed.
+- **Validation:** Not run by the assistant; local execution is required. From `backend/`, run `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`, then `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py` and `git diff --check`.
+- Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN until local evidence and true process-relaunch coverage are assessed.
+
+---
+
 ## 2026-10-26 — Local Project/Task admission validation (DEVELOPER-REPORTED PASS)
 
 - **Environment:** Developer's local macOS backend/.venv; output pasted in conversation.
