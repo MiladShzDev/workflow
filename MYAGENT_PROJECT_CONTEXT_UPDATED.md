@@ -4612,3 +4612,8 @@ Created [`docs/roadmap/NATIVE_INFERENCE_RUNTIME_CHECKLIST.md`](docs/roadmap/NATI
 ## 2026-10-26 — Runtime release runbook added (implementation step)
 
 Added `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` with repository-specific steps for pinned llama.cpp source/build, artifact audit, unsigned manifest drafting, human review, Ed25519 signing, controlled publication, trust configuration, and release evidence. This documents the existing tools and explicitly preserves fail-closed behavior. No real build, signing, upload, production trust provisioning, or installation was executed; runtime release remains OPEN / BLOCKED on release-owned inputs.
+
+
+## 2026-10-26 — macOS 15 Sequoia minimum support selected
+
+The product decision is to support macOS 15 Sequoia and newer. The Xcode deployment target is set to 15.0 for the explicit project and Runner Release/Profile configurations; the app's `LSMinimumSystemVersion` derives from that build setting. Validation of the permanent configuration is pending. The prior developer-reported 12/12 XCTest pass used a temporary 12.0 override and must not be counted as validation of the 15.0 target.
