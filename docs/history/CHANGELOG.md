@@ -1,9 +1,10 @@
-## 2026-10-26 — Subprocess restart recovery regression added
+## 2026-10-26 — Subprocess restart recovery regression validated locally
 
-- Added a regression test that persists an interrupted request in one Python process, recovers it in a second process, and checks idempotent terminal-state persistence from a third process.
-- Test-only change; no production runtime behavior changed.
-- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
-- Commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
+- Developer-reported focused test run: **10/10 tests passed**, including the three-process durable recovery regression.
+- Developer reports `compileall` and `git diff --check` completed without reported errors.
+- Test-only change; no production runtime behavior changed. Full backend process restart and transcript persistence across that restart remain unproven.
+- Validation details: `docs/history/VALIDATION_LOG.md`.
+- Test commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
 
 ---
 
