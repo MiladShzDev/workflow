@@ -8,7 +8,11 @@ from unittest.mock import Mock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from api.native_inference import _runtime_target_rejection_reasons, router
+from api.native_inference import (
+    _runtime_capability_rejection_reasons,
+    _runtime_target_rejection_reasons,
+    router,
+)
 from agent.inference.runtime_manifest_trust import RuntimeManifestTrustStore
 
 
@@ -63,6 +67,29 @@ class RuntimeTargetRejectionReasonTests(unittest.TestCase):
             abi="generic",
         )
         self.assertEqual(_runtime_target_rejection_reasons(target, package), [])
+
+    def test_unprobed_gpu_or_cpu_feature_capability_is_rejected(self):
+        target = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            backend="cpu",
+            abi="generic",
+        )
+        package = SimpleNamespace(required_capabilities=("metal", "avx2"))
+        self.assertEqual(
+            _runtime_capability_rejection_reasons(target, package),
+            ["required_capability_unverified"],
+        )
+
+    def test_declared_cpu_capability_is_accepted_for_cpu_target(self):
+        target = SimpleNamespace(
+            os_name="windows",
+            architecture="x86_64",
+            backend="cpu",
+            abi="generic",
+        )
+        package = SimpleNamespace(required_capabilities=("cpu",))
+        self.assertEqual(_runtime_capability_rejection_reasons(target, package), [])
 
 
 class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
