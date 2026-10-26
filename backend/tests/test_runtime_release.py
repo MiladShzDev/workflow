@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from argparse import Namespace
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives import serialization
@@ -35,11 +36,13 @@ class RuntimeReleasePreparationTests(unittest.TestCase):
         self.key = base64.urlsafe_b64encode(raw_seed).decode("ascii").rstrip("=")
         self.env = {"MYAGENT_RUNTIME_MANIFEST_SIGNING_KEY": self.key}
         self.manifest_path = self.root / "manifest.json"
+        issued_at = datetime.now(timezone.utc).replace(microsecond=0)
+        expires_at = issued_at + timedelta(days=7)
         self.manifest_path.write_text(json.dumps({
             "schema_version": 2,
             "manifest_sequence": 1,
-            "issued_at": "2026-10-26T00:00:00Z",
-            "expires_at": "2026-11-02T00:00:00Z",
+            "issued_at": issued_at.isoformat().replace("+00:00", "Z"),
+            "expires_at": expires_at.isoformat().replace("+00:00", "Z"),
             "packages": [{
                 "runtime_id": "llama.cpp-cli",
                 "version": "1.2.3",
