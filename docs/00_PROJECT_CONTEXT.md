@@ -1,3 +1,9 @@
+## 2026-10-26 — Subprocess restart recovery regression added (VALIDATION PENDING)
+
+A new test exercises durable request recovery across separate Python OS processes: a first process writes queued state, a second recovers it to failed, and a third confirms the terminal state remains durable and recovery is idempotent. It does not launch the full FastAPI backend or prove transcript persistence across an actual backend restart. Local validation remains pending; Phase 0 is still PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. Test commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-26 — Local validation passed for Task restart/transcript regression
 
 Developer-provided local output confirms `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed 9/9 tests; `compileall` and `git diff --check` completed without reported errors. This is developer-reported evidence. The test reconstructs managers over durable temporary stores and does not exercise an actual OS subprocess kill/relaunch. Focused regression status: PASS; Phase 0 remains PARTIAL / IN PROGRESS and Task/conversation lifecycle acceptance remains OPEN. Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
