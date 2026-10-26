@@ -4593,3 +4593,9 @@ The persistent architecture inventory remains in progress. Read `docs/roadmap/IM
 - Developer-reported local validation: 14/14 tests passed for `tests.test_provider_credential_resolver` and `tests.test_provider_secrets`; `compileall` and `git diff --check` reportedly completed without errors.
 - The assistant did not execute the commands. This evidence is limited to the focused regression suite and does not prove all logs/telemetry are secret-safe.
 - Continue from `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`; the Project/Task plan persistence audit remains open.
+
+## Project restart recovery assertion — 2026-10-26 (VALIDATION PENDING)
+
+- Replaced a tautological self-comparison with an expected initial-state assertion in `backend/tests/test_project_execution_restart_resume.py`.
+- Commit: `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`.
+- Local focused tests, compileall, and `git diff --check` have not been run for this correction. Project/Task lifecycle acceptance remains open; see `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` and `docs/history/VALIDATION_LOG.md`.
