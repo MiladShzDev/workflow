@@ -941,6 +941,6 @@ git diff --check
 ## 2026-10-26 — macOS 15 Sequoia minimum deployment target (VALIDATION REQUIRED)
 
 - Product decision: MYAGENT Desktop supports macOS 15 Sequoia and newer.
-- Updated the Xcode project-level Release/Profile and Runner Release deployment target settings from 10.15 to 15.0. The application Info.plist derives `LSMinimumSystemVersion` from `MACOSX_DEPLOYMENT_TARGET`, so the packaged minimum follows the build setting.
+- Updated all explicit Xcode build-configuration deployment target settings (12 occurrences across project/targets/configurations) from 10.15 to 15.0. The application Info.plist derives `LSMinimumSystemVersion` from `MACOSX_DEPLOYMENT_TARGET`, so the packaged minimum follows the build setting.
 - Validation is not yet run for this change. From `desktop/`, run `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` without a deployment-target override, then `flutter test` and `flutter analyze`. Confirm `xcodebuild -showBuildSettings` reports 15.0 for the Runner target and inspect the built app's `LSMinimumSystemVersion`.
 - Previous developer-reported XCTest result (12/12) used an explicit 12.0 override and is not evidence for this new 15.0 configuration. The assistant did not execute local validation.
