@@ -302,13 +302,13 @@ void main() {
         '"constraints":{},"operations":[]}';
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '${body}\nMYAGENT_SEMANTIC_END_${token}',
+        '$body\nMYAGENT_SEMANTIC_END_$token',
       ),
       'eligible',
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '${body}\nMYAGENT_SEMANTIC_END_invalid',
+        '$body\nMYAGENT_SEMANTIC_END_invalid',
       ),
       'end_marker_not_terminal_or_invalid_token',
     );
@@ -318,14 +318,14 @@ void main() {
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        '{"intent_class":\nMYAGENT_SEMANTIC_END_${token}',
+        '{"intent_class":\nMYAGENT_SEMANTIC_END_$token',
       ),
       'invalid_json_body',
     );
     expect(
       WebViewBridgeService.inspectChatGPTSemanticBeginRecovery(
-        'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\n'
-        'MYAGENT_SEMANTIC_END_${token}',
+        'MYAGENT_SEMANTIC_BEGIN_$token\n$body\n'
+        'MYAGENT_SEMANTIC_END_$token',
       ),
       'begin_marker_already_present',
     );
@@ -422,27 +422,27 @@ void main() {
         '"intent_class":"CHAT","evidence":["direct user request"],'
         '"goal":"classification only","entities":{},"requirements":[],'
         '"constraints":{},"operations":[]}';
-    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
+    final endOnly = '$body\nMYAGENT_SEMANTIC_END_$token';
 
     expect(
       WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endOnly),
-      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\nMYAGENT_SEMANTIC_END_$token',
     );
     expect(
       WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
-        '${body}\nMYAGENT_SEMANTIC_END_invalid',
+        '$body\nMYAGENT_SEMANTIC_END_invalid',
       ),
       isNull,
     );
     expect(
       WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
-        '{"intent_class":\nMYAGENT_SEMANTIC_END_${token}',
+        '{"intent_class":\nMYAGENT_SEMANTIC_END_$token',
       ),
       isNull,
     );
     expect(
       WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(
-        'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+        'MYAGENT_SEMANTIC_BEGIN_$token\n$body\nMYAGENT_SEMANTIC_END_$token',
       ),
       isNull,
     );
@@ -493,7 +493,7 @@ void main() {
         '"intent_class":"CHAT","evidence":["direct user request"],'
         '"goal":"classification only","entities":{},"requirements":[],'
         '"constraints":{},"operations":[]}';
-    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
+    final endOnly = '$body\nMYAGENT_SEMANTIC_END_$token';
     final sse = 'data: ${jsonEncode({
       'p': '/message/content/parts/0',
       'o': 'replace',
@@ -507,7 +507,7 @@ void main() {
 
     expect(
       extracted,
-      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\nMYAGENT_SEMANTIC_END_$token',
     );
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
@@ -524,7 +524,7 @@ void main() {
         '"intent_class":"CHAT","evidence":["direct user request"],'
         '"goal":"classification only","entities":{},"requirements":[],'
         '"constraints":{},"operations":[]}';
-    final endOnly = '${body}\nMYAGENT_SEMANTIC_END_${token}';
+    final endOnly = '$body\nMYAGENT_SEMANTIC_END_$token';
     final sse = 'data: ${jsonEncode({
       'p': '/message/content/parts/0',
       'o': 'replace',
@@ -538,7 +538,7 @@ void main() {
 
     expect(
       extracted,
-      'MYAGENT_SEMANTIC_BEGIN_${token}\n${body}\nMYAGENT_SEMANTIC_END_${token}',
+      'MYAGENT_SEMANTIC_BEGIN_$token\n$body\nMYAGENT_SEMANTIC_END_$token',
     );
     expect(
       WebViewBridgeService.isAcceptableChatGPTNetworkSemanticResponse(
