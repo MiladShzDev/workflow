@@ -43,6 +43,35 @@ class NativeInferenceService {
         throw const FormatException('Runtime catalog response did not satisfy the verification contract.');
       }
       final candidates = decoded['candidates'] as List;
+      final rawRejectedCandidates = decoded['rejected_candidates'];
+      if (rawRejectedCandidates != null) {
+        if (rawRejectedCandidates is! List) {
+          throw const FormatException('Runtime catalog rejected_candidates must be a list.');
+        }
+        for (final rawRejected in rawRejectedCandidates) {
+          if (rawRejected is! Map) {
+            throw const FormatException('Runtime catalog rejection entry is malformed.');
+          }
+          final rejected = Map<String, dynamic>.from(rawRejected);
+          const rejectionStrings = [
+            'runtime_id',
+            'version',
+            'os',
+            'architecture',
+            'backend',
+            'abi',
+          ];
+          final reasons = rejected['reason_codes'];
+          if (rejectionStrings.any((key) =>
+                  rejected[key] is! String ||
+                  (rejected[key] as String).trim().isEmpty) ||
+              reasons is! List ||
+              reasons.isEmpty ||
+              reasons.any((reason) => reason is! String || reason.trim().isEmpty)) {
+            throw const FormatException('Runtime catalog rejection entry is missing identity or reasons.');
+          }
+        }
+      }
       for (final rawCandidate in candidates) {
         if (rawCandidate is! Map) {
           throw const FormatException('Runtime catalog contains a malformed candidate.');
