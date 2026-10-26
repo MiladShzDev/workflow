@@ -1,3 +1,10 @@
+## 2026-10-26 — Runtime validation
+
+- Recorded developer-reported macOS pass for 64 runtime package, runtime catalog API, and native inference API tests. Compilation and diff whitespace checks reported no errors.
+- Production runtime acquisition remains fail-closed until release endpoint, allowed hosts, trust root, and signed artifacts have been reviewed and supplied.
+
+---
+
 ## 2026-10-26 — Runtime config regression validation
 
 - Recorded developer-reported macOS pass for the focused runtime catalog API suite (8/8 tests), including rejection of the empty bundled config. Compile and whitespace checks reported no errors.
