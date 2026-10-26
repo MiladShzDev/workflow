@@ -1284,7 +1284,7 @@ void main() {
         '"project_intent":"Create Batch25Acceptance"}';
     const framed =
         'MYAGENT_PROJECT_BEGIN_6549313844cc267cfecd\n'
-        '${planning}\n'
+        '$planning\n'
         'MYAGENT_PROJECT_END_6549313844cc267cfecd';
 
     expect(
@@ -1304,7 +1304,7 @@ void main() {
         '"project_intent":"Create Batch25Acceptance"}';
     const framed =
         'MYAGENT_PROJECT_BEGIN_6549313844cc267cfecd\n'
-        '${planning}\n'
+        '$planning\n'
         'MYAGENT_PROJECT_END_00000000000000000000';
 
     expect(
