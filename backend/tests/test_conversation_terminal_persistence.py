@@ -1,4 +1,7 @@
 import asyncio
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +39,83 @@ class ConversationTerminalPersistenceTests(unittest.TestCase):
     def test_empty_conversation_id_is_rejected(self):
         result = asyncio.run(create_task({"task": "hello", "conversation_id": "  "}))
         self.assertEqual(result["status"], "invalid_request")
+
+    def test_subprocess_restart_recovers_durable_interrupted_request(self):
+        """Verify recovery across two distinct OS processes using the same durable store."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            storage_path = str(Path(temp_dir) / "requests")
+            backend_root = Path(__file__).resolve().parents[1]
+            seed_script = """
+import sys
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+manager = RequestStateManager(RequestStore(sys.argv[1]))
+manager.create("subprocess-restart-request", "auto", "interrupted work")
+assert manager.update_status("subprocess-restart-request", "queued")
+"""
+            seed = subprocess.run(
+                [sys.executable, "-c", seed_script, storage_path],
+                cwd=backend_root,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(seed.returncode, 0, msg=seed.stderr or seed.stdout)
+
+            recover_script = """
+import json
+import sys
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+manager = RequestStateManager(RequestStore(sys.argv[1]))
+recovered = manager.recover_interrupted_requests()
+state = manager.get("subprocess-restart-request")
+print(json.dumps({
+    "recovered": recovered,
+    "status": state["status"] if state else None,
+    "reason": (state.get("response") or {}).get("reason") if state else None,
+}))
+"""
+            restarted = subprocess.run(
+                [sys.executable, "-c", recover_script, storage_path],
+                cwd=backend_root,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(restarted.returncode, 0, msg=restarted.stderr or restarted.stdout)
+            result = json.loads(restarted.stdout)
+            self.assertEqual(result["recovered"], 1)
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["reason"], "Execution interrupted by process restart")
+
+            # Recovery is durable and idempotent on a subsequent process launch.
+            verify_script = """
+import json
+import sys
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+manager = RequestStateManager(RequestStore(sys.argv[1]))
+print(json.dumps({
+    "recovered": manager.recover_interrupted_requests(),
+    "status": manager.get("subprocess-restart-request")["status"],
+}))
+"""
+            verified = subprocess.run(
+                [sys.executable, "-c", verify_script, storage_path],
+                cwd=backend_root,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            self.assertEqual(verified.returncode, 0, msg=verified.stderr or verified.stdout)
+            self.assertEqual(json.loads(verified.stdout), {"recovered": 0, "status": "failed"})
 
     def test_restart_recovery_persists_terminal_conversation_turn_idempotently(self):
         """Reopen durable stores, recover an interrupted task, and read its status twice."""
