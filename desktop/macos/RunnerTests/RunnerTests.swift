@@ -74,6 +74,34 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(RuntimeAcquisitionConfigResource.read(from: file))
   }
 
+  func testNonObjectJsonRootsFailClosed() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("runtime-acquisition-config.json")
+
+    for payload in ["[]", "null", "true", "42", "\"config\""] {
+      try Data(payload.utf8).write(to: file)
+      XCTAssertNil(
+        RuntimeAcquisitionConfigResource.read(from: file),
+        "Expected non-object JSON root to fail closed for payload: \(payload)"
+      )
+    }
+  }
+
+  func testResourceAtMaximumAllowedSizeIsRead() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let file = directory.appendingPathComponent("runtime-acquisition-config.json")
+    let prefix = "{\"schema_version\":1}"
+    let paddingCount = RuntimeAcquisitionConfigResource.maximumSizeBytes - prefix.utf8.count
+    XCTAssertGreaterThanOrEqual(paddingCount, 0)
+    let expected = prefix + String(repeating: " ", count: paddingCount)
+    try Data(expected.utf8).write(to: file)
+
+    XCTAssertEqual(expected.utf8.count, RuntimeAcquisitionConfigResource.maximumSizeBytes)
+    XCTAssertEqual(RuntimeAcquisitionConfigResource.read(from: file), expected)
+  }
+
   func testDevelopmentBackendLocatorFindsExistingCheckoutVirtualenv() throws {
     let directory = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
