@@ -32,7 +32,7 @@ class _WorkspaceConfigClient extends http.BaseClient {
         request: request,
       );
     }
-    throw StateError('Unexpected HTTP request: ' + request.method + ' ' + request.url.toString());
+    throw StateError('Unexpected HTTP request: ${request.method} ${request.url}');
   }
 }
 
