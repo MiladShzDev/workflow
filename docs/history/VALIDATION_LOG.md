@@ -853,3 +853,11 @@ git diff --check
 **Evidence status:** Exact local terminal output supplied by the developer; the assistant did not independently execute these commands.
 
 **Scope limits:** This is focused unit-test evidence for restart/resume composition and lifecycle checkpoint persistence. It does not demonstrate full Project/Task API integration, real process termination/relaunch E2E, or clean-machine recovery acceptance.
+
+
+## 2026-10-26 — Corrupt Workspace plan projection recovery regression (NEEDS-LOCAL-VALIDATION)
+
+- Added `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane` in `backend/tests/test_project_creation_admission.py`. It injects invalid JSON into the projected plan file, calls the existing reconciliation method, and verifies exact projection restoration and unchanged durable Control Plane state.
+- Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
+- Required local validation from `backend/`: `python -m unittest tests.test_project_creation_admission -v`; `python -m compileall -q agent/project/project_control_plane_materializer.py agent/project/project_creation_admission.py workspace.py tests/test_project_creation_admission.py`; `git diff --check`.
+- The assistant did not execute local tests. Status: NEEDS-LOCAL-VALIDATION; Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
