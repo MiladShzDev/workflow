@@ -1,3 +1,9 @@
+## 2026-10-26 — Project/Task admission source audit (VALIDATION PENDING)
+
+Source inspection confirms validated project plans enter the dedicated `ProjectCreationAdmissionBoundary`, materialize durable control-plane/workspace plan state, and stop at `planning_review_required`; the Provider API does not enqueue these plans to the ordinary worker. Task status/cancel routes also perform terminal conversation persistence. This is source-level evidence only: local tests, persistence failure/retry behavior, process-restart recovery and full Project/Task integration remain unvalidated. Phase 0 remains PARTIAL / IN PROGRESS. See `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`, `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-25 — Persistent architecture checklist and Phase 0 audit started
 
 Created `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` (commit `040a1f70ef16a197c54a3023d59d4aea195b1034`) as the persistent source for phase/task status across sessions. Initial source audit confirms substantial existing Native Inference code that must be reused, a bundled macOS acquisition config of `{}`, hardcoded fail-closed readiness flags, and existing Ollama-daemon flows that conflict with the new self-contained dependency contract. Phase 0 remains IN PROGRESS: broader source-to-diagram mapping and local validation evidence are not complete. No tests were run in this audit session.
