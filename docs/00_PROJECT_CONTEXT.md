@@ -1,3 +1,9 @@
+## 2026-10-26 — Runtime catalog unavailable-state explanation (VALIDATION PENDING)
+
+Native Inference now provides a user-readable explanation when the trusted release catalog cannot be loaded; it does not infer compatible packages from the four official source links. Local validation remains pending and runtime acquisition remains fail-closed.
+
+---
+
 ## 2026-10-26 — CPU/GPU capability checks remain conservative (VALIDATION PENDING)
 
 - Required runtime capabilities not explicitly proven by the device profile are rejected instead of guessed available; GPU identity does not itself prove a usable Metal/CUDA/Vulkan backend.
