@@ -2440,3 +2440,8 @@ A new focused regression asserts that the reconciliation-only repair path refuse
 ## 2026-10-26 — macOS minimum support decision
 
 The product minimum for MYAGENT Desktop is **macOS 15 Sequoia**. All 12 explicit Xcode build-configuration deployment target settings have been updated to 15.0; `LSMinimumSystemVersion` is sourced from `MACOSX_DEPLOYMENT_TARGET`. Native XCTest, Flutter tests, analyzer, effective build settings, and packaged Info.plist validation for the permanent 15.0 configuration remain pending. The prior 12/12 XCTest report used a temporary 12.0 override and does not validate this configuration.
+
+
+## 2026-10-26 — Desktop WebView string-lint cleanup (VALIDATION PENDING)
+
+Targeted string-composition lint edits were committed to the two WebView bridge test files (`c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`). Latest user-provided baseline before these edits was 23 analyzer info findings and 414/414 passing Flutter tests. Latest revision is not locally validated; rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. Four JavaScript-string escape findings remain unmodified.
