@@ -3844,3 +3844,7 @@ The developer reports the focused build-packager/release-tooling suite passed: 1
 ## 2026-10-26 — Provider credential exception-chain regression validation
 
 The developer reports 14/14 focused provider credential resolver and secret-store tests passed locally. `compileall` and `git diff --check` completed without reported errors. This is user-reported evidence, not assistant-executed validation. The regression suppresses underlying lookup/cleanup exception chains; it does not prove application-wide log/telemetry secret safety. Details: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-26 — Tighten project restart recovery assertion (VALIDATION PENDING)
+
+Corrected a tautological assertion in `test_project_execution_restart_resume.py` so the recovery test compares the restored execution state to the expected initial state. Commit: `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`. Local tests have not been run for this correction; required commands and scope limits are recorded in `docs/history/VALIDATION_LOG.md`.
