@@ -1,7 +1,7 @@
 ## 2026-10-26 — Initial Flutter analyzer lint cleanup
 
 - Replaced several behavior-equivalent string concatenations with Dart interpolation and removed unnecessary interpolation braces in production UI/service code.
-- Validation is pending. Remaining WebView bridge and test-file findings were intentionally left untouched in this batch; no claim is made that the analyzer is clean.
+- Developer-reported follow-up: `flutter analyze --no-pub` decreased from 115 to **100 info-level findings**; `flutter test` passed all **414 tests**. Analyzer findings remain, especially in WebView bridge and test files; analysis is not clean.
 
 ---
 
