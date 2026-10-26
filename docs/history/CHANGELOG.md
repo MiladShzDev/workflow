@@ -1,3 +1,12 @@
+## 2026-10-26 — Cover post-persistence admission compensation
+
+- Added a regression test for failure during workspace plan-file projection after the new Control Plane plan has been persisted.
+- The test asserts the admission boundary compensates the newly created project record and workspace.
+- Commit: `d779670abb9dab64f6317ac504f3ce20b3835ed0`.
+- Local validation is pending; this test-only change does not establish the full Project/Task lifecycle acceptance.
+
+---
+
 ## 2026-10-26 — Project/Task admission source audit (VALIDATION PENDING)
 
 - Audited the current Provider → ProjectCreationAdmissionBoundary → ProjectControlPlaneMaterializer path and Task API terminal conversation persistence.
