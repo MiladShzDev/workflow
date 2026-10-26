@@ -255,3 +255,11 @@
 - **Status:** Focused restart/resume composer and lifecycle checkpoint persistence suites: PASS (user-reported local validation).
 - **Limits:** The assistant did not execute these commands. Full Project/Task API integration, actual process termination/relaunch, clean-machine recovery, and end-to-end lifecycle acceptance remain OPEN.
 - **Next:** Continue the Project/Task plan persistence source audit; only implement a bounded source-backed gap with a focused regression test.
+
+
+### 2026-10-26 — Corrupt Workspace plan projection reconciliation (VALIDATION PENDING)
+
+- **Gap:** the existing reconciliation regression covered a missing `project-plan.json`, but not a truncated/invalid JSON projection left by an interrupted write.
+- **Change:** added `test_reconciliation_replaces_corrupt_plan_projection_from_durable_control_plane`; it corrupts the projection, invokes the existing materializer reconciliation method, and asserts the file exactly matches the durable Control Plane plan (excluding lifecycle metadata) while durable state remains unchanged.
+- **Validation:** pending developer-local unittest, compile and diff checks. No PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- **Test commit:** c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
