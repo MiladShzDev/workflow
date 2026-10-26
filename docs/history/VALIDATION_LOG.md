@@ -1,9 +1,10 @@
-## 2026-10-26 — Terminal Task cancel transcript reconciliation (VALIDATION PENDING)
+## 2026-10-26 — Terminal Task cancel transcript reconciliation (DEVELOPER-REPORTED PASS)
 
 - Source change: the already-terminal branch of `POST /api/v1/task/{request_id}/cancel` now invokes the existing idempotent transcript persistence helper without calling `runner.cancel` again.
 - Regression: `backend/tests/test_api_task_recovery.py::test_recovered_failed_task_cannot_be_cancelled_again` now also asserts that terminal transcript reconciliation is requested.
-- **Validation:** no local tests, compile check, or diff check were executed by the assistant. Required from `backend/`: `python -m unittest tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v`; `python -m compileall -q api/task.py tests/test_api_task_recovery.py tests/test_conversation_terminal_persistence.py`; `git diff --check`.
-- **Status:** NEEDS-LOCAL-VALIDATION; no PASS claimed. Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
+- **Developer-reported local validation:** from `backend/`, `python -m unittest tests.test_api_task_recovery tests.test_conversation_terminal_persistence -v` passed **11/11 tests** in 0.725s, `OK`. The output includes the terminal-cancel regression and real FastAPI subprocess restart recovery test. `python -m compileall -q api/task.py tests/test_api_task_recovery.py tests/test_conversation_terminal_persistence.py` and `git diff --check` both returned without errors.
+- Evidence is the developer-provided terminal output; the assistant did not execute these commands independently.
+- **Status:** focused tests PASS; compile PASS (no errors reported); diff check PASS (no errors reported). Phase 0 remains PARTIAL / IN PROGRESS and lifecycle acceptance remains OPEN.
 - Commits: implementation `b8bdd781e7ef8c6e84136337bcfa6a047154bd09`; test `c52b0e1f2ef64b64a8d872ee9e255045ad18f7b9`.
 
 ---
