@@ -281,5 +281,24 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             self.assertEqual(project_manager.load_control_plane("project-1"), durable)
 
 
+    def test_reconciliation_rejects_symlinked_plan_projection_without_touching_target(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, _, _, materializer = self._build_boundary(root)
+            admitted = boundary.admit(_validated_plan())
+            plan_file = Path(admitted.workspace_path) / ".myagent" / "planning" / "project-plan.json"
+            target = root / "outside-plan.json"
+            sentinel = '{"outside": "must remain unchanged"}'
+            target.write_text(sentinel, encoding="utf-8")
+            plan_file.unlink()
+            plan_file.symlink_to(target)
+
+            with self.assertRaisesRegex(ValueError, "cannot be a symlink"):
+                materializer.reconcile_workspace_files("project-1")
+
+            self.assertTrue(plan_file.is_symlink())
+            self.assertEqual(target.read_text(encoding="utf-8"), sentinel)
+
+
 if __name__ == "__main__":
     unittest.main()
