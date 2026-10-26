@@ -39,9 +39,11 @@ class ProviderCredentialResolver:
             try:
                 value = self._secret_store.get(reference)
             except Exception as exc:
+                # Do not chain storage exceptions: backend errors may embed
+                # opaque references or credential-related metadata in tracebacks.
                 raise ProviderCredentialResolutionError(
                     "Provider credential lookup failed"
-                ) from exc
+                ) from None
             if value is None:
                 raise ProviderCredentialResolutionError(
                     "Required provider credential is unavailable"
@@ -65,7 +67,9 @@ class ProviderCredentialResolver:
                 if self._secret_store.delete(reference):
                     deleted.append(reference)
             except Exception as exc:
+                # Cleanup failures must not disclose the secret-store reference
+                # through an implicitly logged exception chain.
                 raise ProviderCredentialResolutionError(
                     "Provider credential cleanup failed"
-                ) from exc
+                ) from None
         return tuple(deleted)
