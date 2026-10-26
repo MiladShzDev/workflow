@@ -1,3 +1,11 @@
+## 2026-10-26 — CPU model reporting in runtime profile (VALIDATION PENDING)
+
+- The host profile now includes the OS/runtime-reported processor identifier when available; the UI displays it alongside architecture, RAM, accelerator identity/memory and storage.
+- This processor string is descriptive only and does not establish CPU instruction-set or GPU backend support. Commits: backend `09e5d6dd26e1511d03354e3ba63d91295929d964`; Desktop UI `b3c9a1d67cb0c22168d5fc9619d1eb5d308d9db2`.
+- Local validation remains pending; runtime acquisition is still fail-closed and Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Runtime list restricted to app-supported packages (VALIDATION PENDING)
 
 - The compatible list now requires exact OS/architecture/backend/ABI, verified required capabilities, sufficient declared RAM/storage and transfer limits, resolvable dependencies, complete release-review metadata, and an entrypoint/runtime adapter supported by MYAGENT.
