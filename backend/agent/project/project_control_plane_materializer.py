@@ -118,10 +118,15 @@ class ProjectControlPlaneMaterializer:
         payload = self._project_manager.load_control_plane(project_id)
         if payload is None:
             raise ProjectMaterializationConflict("project control-plane plan was not found")
-        self._persist_workspace_files(payload)
+        self._persist_workspace_files(payload, repair_project_plan_file=True)
         return self._decode(payload)
 
-    def _persist_workspace_files(self, payload: dict[str, Any]) -> None:
+    def _persist_workspace_files(
+        self,
+        payload: dict[str, Any],
+        *,
+        repair_project_plan_file: bool = False,
+    ) -> None:
         if self._workspace_manager is None:
             return
         project = payload.get("project")
@@ -132,6 +137,7 @@ class ProjectControlPlaneMaterializer:
             project["id"],
             project["workspace_id"],
             plan_payload,
+            repair_project_plan_file=repair_project_plan_file,
         )
 
     def lifecycle_status(self, project_id: str) -> str | None:
