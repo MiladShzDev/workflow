@@ -4675,3 +4675,8 @@ Added `docs/protocols/RUNTIME_RELEASE_RUNBOOK.md` with repository-specific steps
 ## 2026-10-26 — macOS 15 Sequoia minimum support selected
 
 The product decision is to support macOS 15 Sequoia and newer. The Xcode deployment target is explicitly set to 15.0 across all 12 build-configuration settings; the app's `LSMinimumSystemVersion` derives from that build setting. Validation of the permanent configuration is pending. The prior developer-reported 12/12 XCTest pass used a temporary 12.0 override and must not be counted as validation of the 15.0 target.
+
+
+## 2026-10-26 — Desktop WebView string-lint cleanup (VALIDATION PENDING)
+
+Targeted string-composition lint edits were committed directly to `main` in the two WebView bridge test files. Commits: `c95052bcc032c70e71de93c6acee3cd351f93cae`, `da55c0271acda6d1b53359c6f4e897006632e989`. The developer-reported 414/414 test pass and 23 analyzer info findings were from before these latest edits. Local validation is pending; rerun `flutter analyze --no-pub` and `flutter test` from `desktop/`. The four embedded-JavaScript escape findings remain untouched pending careful review.
