@@ -2329,3 +2329,7 @@ The repository tree was enumerated through GitHub (`main` HEAD observed as `e7e1
 ## 2026-10-26 — Provider credential regression validation evidence
 
 The developer reports that the focused provider credential resolver and secret-store suite passed locally: 14 tests, `OK`; the related `compileall` and `git diff --check` commands reportedly completed without errors. This is user-reported evidence and was not independently executed by the assistant. The change suppresses underlying lookup/cleanup exception chains but does not prove application-wide secret-safe logging. See `docs/history/VALIDATION_LOG.md` and the persistent implementation checklist. Project/task persistence audit remains open.
+
+## 2026-10-26 — Project restart test assertion correction (VALIDATION PENDING)
+
+A tautological assertion in the project restart recovery test was replaced with an expected-state comparison (commit `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`). Local validation remains pending; this test-only correction does not establish end-to-end restart/resume acceptance. See the checklist and validation log for the required commands.
