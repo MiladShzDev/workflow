@@ -1,3 +1,9 @@
+## 2026-10-26 — Unavailable trusted catalog UX (VALIDATION PENDING)
+
+When the release-owned runtime catalog configuration is absent/invalid, or signed-manifest trust/replay validation fails, the Desktop screen must explain that candidate compatibility cannot be established and must not show source links as installable candidates. No candidate may be inferred from a source repository URL. Local validation is pending.
+
+---
+
 ## 2026-10-26 — Explicit CPU/GPU capability proof (VALIDATION PENDING)
 
 A Runtime Manifest v2 package whose `required_capabilities` contains any capability not present in the host's verified capability set is excluded with `required_capability_unverified`. At this stage the host profile proves the CPU target dimensions and may report an OS-reported accelerator identity, but it does not probe CPU instruction-set extensions or prove Metal/CUDA/Vulkan availability. Therefore an accelerator label alone never qualifies a GPU package as compatible. Add a capability only when a bounded platform probe and regression tests establish it. Local validation is pending.
