@@ -1,3 +1,13 @@
+### 2026-10-26 — Existing-plan projection retry and reconciliation regression
+
+- Source review confirmed `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)` already rebuilds workspace plan files from the durable Control Plane payload; this capability is reused rather than duplicated.
+- Added `test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in `backend/tests/test_project_creation_admission.py` and committed it as `3bc5b498a30f2bf1184de1fa56dc14f625307be4`.
+- The test covers a missing plan projection, failure during an existing-plan retry, preservation of previously admitted state, explicit reconciliation, and a successful idempotent retry.
+- **Validation:** Developer-reported 4/4 admission tests were from before this new regression; the new test remains NEEDS-LOCAL-VALIDATION. No tests were executed by the assistant.
+- **Next:** Run the focused admission suite, then the Project/Task API regression suite listed in `docs/history/VALIDATION_LOG.md`. If green, record the exact local output. Then inspect Task API terminal conversation persistence/restart behavior. Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ### 2026-10-26 — Post-persistence admission compensation regression
 
 - Added `test_workspace_projection_failure_after_control_plane_persist_compensates_new_admission` to `backend/tests/test_project_creation_admission.py`.
