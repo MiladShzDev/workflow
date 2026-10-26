@@ -1,3 +1,12 @@
+## 2026-10-26 — Developer-reported Flutter validation after semantic-test cleanup
+
+- Developer-reported `flutter analyze --no-pub`: **23 info-level findings** remain (four `unnecessary_string_escapes` in `desktop/lib/services/webview_bridge_service.dart`, two `prefer_interpolation_to_compose_strings` in `desktop/test/services/webview_bridge_service_test.dart`, 15 `prefer_interpolation_to_compose_strings` and two `prefer_adjacent_string_concatenation` in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`). Analyzer is not clean.
+- Developer-reported `flutter test`: **414/414 tests passed** after the latest changes.
+- The same terminal excerpt includes `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false`; these messages are not explained by the Flutter test summary and are not classified as a test-suite failure based on this output alone.
+- Evidence is supplied by the developer; the assistant did not run Flutter locally. Runtime JavaScript escaping findings remain intentionally unresolved pending string-value/behavior review.
+
+---
+
 ## 2026-10-26 — WebView semantic test interpolation batch (VALIDATION PENDING)
 
 - Changed `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`: 43 concatenations of the `data: ` prefix with a variable or `jsonEncode(...)` call were expressed using interpolation.
