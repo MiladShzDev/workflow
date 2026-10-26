@@ -1,17 +1,15 @@
 
 
-## 2026-10-26 — Startup transcript reconciliation broadened (VALIDATION PENDING)
+## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
-- `backend/api/task.py::reconcile_terminal_conversation_turns` now reconciles any persisted terminal Task state associated with a conversation, rather than only failed states with the process-restart reason.
-- Added `backend/tests/test_conversation_terminal_persistence.py::test_startup_reconciles_completed_task_without_client_polling` to cover the crash window after a completed Task is durable but before its assistant transcript turn is persisted, including idempotent repeated reconciliation.
-- Commits: test `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation `20a191702322f3d91c833be7ffc58fa7c6e1df8a`.
-- Local validation pending. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
-## 2026-10-26 — Startup transcript reconciliation validation result
+- **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
+- The passing suite includes `test_startup_reconciles_completed_task_without_client_polling` and the real Backend subprocess startup/recovery regression.
+- `python -m compileall -q api/task.py main.py tests/test_conversation_terminal_persistence.py tests.test_api_task_recovery` and `git diff --check` returned to the shell without reported errors.
+- **Evidence boundary:** this is developer-reported local validation; the assistant did not execute the commands. It validates this focused regression batch only, not full Project/Task lifecycle acceptance.
+- **Status:** terminal transcript startup reconciliation regression PASS. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
-- Developer-reported local regression validation: **11/11 tests passed** across `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery`; targeted compileall and diff check returned without reported errors.
-- Validation evidence is local output supplied by the developer. The focused startup-reconciliation row is validated; Phase 0 overall remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
+---
 
----## 2026-10-26 — Existing-plan projection retry and reconciliation audit
 
 - Reused existing `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)`; it reloads the durable Control Plane payload and rewrites the Workspace plan-file projection. No parallel recovery path was introduced.
 - Added `test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in `backend/tests/test_project_creation_admission.py`. It removes the projected `project-plan.json`, injects a projection failure on retry, verifies the pre-existing durable plan/workspace are retained, reconciles from Control Plane, and verifies a subsequent retry remains idempotent.
