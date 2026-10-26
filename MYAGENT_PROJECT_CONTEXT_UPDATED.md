@@ -1,3 +1,11 @@
+## 2026-10-26 — Empty bundled runtime config regression (VALIDATION PENDING)
+
+- Added a focused regression in `backend/tests/test_runtime_catalog_check_api.py` for the bundled `{}` runtime-acquisition config.
+- Expected API behavior is fail-closed `503` / `RUNTIME_CATALOG_CONFIGURATION_INVALID` before network access.
+- This does not enable runtime acquisition. Production endpoint, allowed hosts, reviewed trust root, and signed artifacts remain blockers. Local validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
 - **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
