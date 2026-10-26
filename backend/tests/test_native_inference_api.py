@@ -565,6 +565,34 @@ class RuntimeInstallOperationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CATALOG_NOT_CONFIGURED")
 
+    def test_operation_start_rejects_empty_release_configuration_before_queueing(self):
+        import os
+        from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
+
+        manager = RuntimeInstallOperationManager()
+        with patch.dict(os.environ, {
+            "MYAGENT_RUNTIME_ACQUISITION_CONFIG": "{}",
+        }, clear=True), patch(
+            "agent.inference.runtime_install_operations.runtime_install_operations",
+            manager,
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/runtime/install/operations",
+                json={
+                    "runtime_id": "llama.cpp-cli",
+                    "version": "1.0.0",
+                    "candidate_fingerprint": "a" * 64,
+                    "consent_granted": True,
+                },
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "RUNTIME_INSTALL_CONFIGURATION_INVALID",
+        )
+        self.assertIsNone(manager.latest())
+
     def test_operation_start_rejects_unknown_request_fields(self):
         response = self._client().post(
             "/api/v1/native-inference/runtime/install/operations",
