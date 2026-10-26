@@ -148,3 +148,10 @@
 - **Commit:** `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`.
 - **Validation:** Not run by the assistant. Status: NEEDS-LOCAL-VALIDATION. Run the focused restart/resume and lifecycle persistence suites, compileall, and `git diff --check` from `backend/` as recorded in the validation log.
 - **Scope limit:** Improves the test's assertion strength only; it does not accept the overall Project/Task lifecycle or prove restart E2E.
+
+### 2026-10-26 — Project restart recovery validation update
+
+- **Evidence:** Developer supplied local output from `backend/`: `python -m unittest tests.test_project_execution_restart_resume tests.test_project_lifecycle_persistence -v` — 24 tests in 0.041s, `OK`; targeted `compileall` and `git diff --check` returned without reported errors.
+- **Status:** Focused restart/resume composer and lifecycle checkpoint persistence suites: PASS (user-reported local validation).
+- **Limits:** The assistant did not execute these commands. Full Project/Task API integration, actual process termination/relaunch, clean-machine recovery, and end-to-end lifecycle acceptance remain OPEN.
+- **Next:** Continue the Project/Task plan persistence source audit; only implement a bounded source-backed gap with a focused regression test.
