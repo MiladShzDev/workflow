@@ -520,18 +520,14 @@ async def check_runtime_catalog():
                 replay_store=replay,
                 allowed_hosts=config.allowed_hosts,
             ).load_and_verify(fetched.payload, fetched.envelope)
-            try:
-                target_v2 = PlatformCapabilityDetector.detect(
-                    system=platform.system(), machine=platform.machine()
-                )
-            except ValueError:
-                target_v2 = None
             import shutil
             try:
                 profile_v2 = SystemProfiler().profile_system()
+                target_v2 = PlatformCapabilityDetector.detect_profile(profile_v2)
                 available_disk_bytes_v2 = shutil.disk_usage(root).free
-            except (OSError, ValueError):
+            except (OSError, RuntimeError, ValueError):
                 profile_v2 = None
+                target_v2 = None
                 available_disk_bytes_v2 = None
             candidates_v2 = []
             for package in accepted_v2.contract.packages:
