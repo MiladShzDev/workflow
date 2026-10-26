@@ -1,11 +1,11 @@
-### 2026-10-26 — Terminal Task cancellation reconciles conversation transcript (VALIDATION PENDING)
+### 2026-10-26 — Terminal Task cancellation reconciles conversation transcript (DEVELOPER-REPORTED PASS)
 
 - **Gap:** `POST /api/v1/task/{request_id}/cancel` returned early for an already-terminal Task, bypassing the existing idempotent terminal transcript persistence helper. After recovery, a client that retried cancellation could leave the correlated user message pending until a later status read.
 - **Change:** terminal cancellation now calls the existing `_persist_terminal_conversation_turn` helper before returning; it still does not call `runner.cancel` for terminal Tasks. Added a regression assertion that checks persistence is invoked and cancellation is not re-executed.
 - **Files:** `backend/api/task.py`, `backend/tests/test_api_task_recovery.py`, `docs/protocols/REQUEST_LIFECYCLE.md`.
-- **Validation:** NOT RUN by assistant; developer-local focused test, compile and diff checks are required. Do not claim PASS yet.
+- **Validation:** developer reports the focused unittest command passed 11/11 tests in 0.725s; the documented `compileall` and `git diff --check` commands returned without errors. Evidence is developer-supplied, not assistant-executed. Focused validation PASS; broader lifecycle acceptance remains OPEN.
 - **Commits:** implementation `b8bdd781e7ef8c6e84136337bcfa6a047154bd09`; regression `c52b0e1f2ef64b64a8d872ee9e255045ad18f7b9`.
-- **Status:** source/test committed; NEEDS-LOCAL-VALIDATION. Phase 0 remains PARTIAL / IN PROGRESS; full Task/conversation lifecycle acceptance remains OPEN.
+- **Status:** source/test committed; focused local validation PASS. Phase 0 remains PARTIAL / IN PROGRESS; full Task/conversation lifecycle acceptance remains OPEN.
 
 ---
 
