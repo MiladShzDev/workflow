@@ -1,3 +1,11 @@
+## 2026-10-26 — WebView bridge interpolation cleanup (VALIDATION PENDING)
+
+- Applied two behavior-preserving interpolation simplifications in `desktop/lib/services/webview_bridge_service.dart` (semantic frame construction and extraction-failure logging) and removed unnecessary braces from one interpolation in `desktop/lib/widgets/rich_response_renderer.dart`.
+- The prior developer-reported validation remains: `flutter analyze --no-pub` reported 100 info-level issues and `flutter test` passed 414 tests. Those results predate this second source batch and do **not** validate these latest edits.
+- Rerun `flutter analyze --no-pub` and `flutter test` from `desktop/` before considering this batch validated. The assistant did not run local Flutter commands.
+
+---
+
 ## 2026-10-26 — Initial Dart interpolation lint cleanup (DEVELOPER-REPORTED VALIDATION)
 
 - Applied narrowly scoped string-interpolation/style-only edits in `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, `desktop/lib/screens/provider_panel.dart`, `desktop/lib/screens/native_inference_screen.dart`, and `desktop/lib/widgets/rich_response_renderer.dart`.
