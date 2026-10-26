@@ -117,6 +117,53 @@ print(json.dumps({
             self.assertEqual(verified.returncode, 0, msg=verified.stderr or verified.stdout)
             self.assertEqual(json.loads(verified.stdout), {"recovered": 0, "status": "failed"})
 
+    def test_backend_restart_recovers_task_and_transcript_in_subprocess(self):
+        """Import the real app in a fresh OS process and verify startup recovery."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            backend_root = Path(__file__).resolve().parents[1]
+            env = dict(__import__("os").environ)
+            env["PYTHONPATH"] = str(backend_root) + (":" + env.get("PYTHONPATH", ""))
+            seed_code = (
+                "import json; from api.conversations import store; "
+                "from core.agent_container import container; "
+                "c=store.create('backend restart'); rid='backend-restart-request'; "
+                "store.append_message(c['conversation_id'],'user','interrupted',status='pending',request_id=rid); "
+                "container.request_manager.create(rid,'auto','interrupted'); "
+                "container.request_manager.update_status(rid,'queued'); "
+                "print(json.dumps({'cid':c['conversation_id'],'rid':rid}))"
+            )
+            seed = subprocess.run(
+                [sys.executable, "-c", seed_code], cwd=temp_dir, env=env,
+                capture_output=True, text=True, timeout=45, check=False,
+            )
+            self.assertEqual(seed.returncode, 0, msg=seed.stderr or seed.stdout)
+            seeded = json.loads(seed.stdout.splitlines()[-1])
+
+            restart_code = (
+                "import json,sys; from fastapi.testclient import TestClient; import main; "
+                "from api.conversations import store; from core.agent_container import container; "
+                "rid='backend-restart-request'; "
+                "client=TestClient(main.app); response=client.get('/api/v1/task/'+rid); "
+                "transcript=store.get_transcript(sys.argv[1]); state=container.request_manager.get(rid); "
+                "print(json.dumps({'http':response.status_code,'task':response.json().get('request',{}).get('status'),"
+                "'state':state.get('status') if state else None,'messages':transcript.get('messages',[]) if transcript else []}))"
+            )
+            restarted = subprocess.run(
+                [sys.executable, "-c", restart_code, seeded["cid"]], cwd=temp_dir, env=env,
+                capture_output=True, text=True, timeout=45, check=False,
+            )
+            self.assertEqual(restarted.returncode, 0, msg=restarted.stderr or restarted.stdout)
+            result = json.loads(restarted.stdout.splitlines()[-1])
+            self.assertEqual(result["http"], 200)
+            self.assertEqual(result["task"], "failed")
+            self.assertEqual(result["state"], "failed")
+            messages = result["messages"]
+            self.assertEqual([message["role"] for message in messages], ["user", "assistant"])
+            self.assertEqual(messages[0]["status"], "failed")
+            self.assertEqual(messages[1]["status"], "failed")
+            self.assertEqual(messages[1]["request_id"], seeded["rid"])
+            self.assertIn("Execution interrupted by process restart", messages[1]["content"])
+
     def test_restart_recovery_persists_terminal_conversation_turn_idempotently(self):
         """Reopen durable stores, recover an interrupted task, and read its status twice."""
         from fastapi import FastAPI
