@@ -3946,3 +3946,11 @@ Corrected a tautological assertion in `test_project_execution_restart_resume.py`
 ## 2026-10-26 — Project restart recovery and lifecycle persistence tests passed (developer-reported)
 
 The developer reports 24/24 focused restart/resume and lifecycle persistence tests passed in 0.041s (`OK`); `compileall` and `git diff --check` returned without reported errors. This is user-provided local evidence, not assistant-executed validation, and does not establish full API/process-restart E2E. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-26 — Test reconciliation of a corrupt plan projection (VALIDATION PENDING)
+
+- Added a regression that replaces a truncated Workspace plan JSON projection from the durable Control Plane payload through the existing reconciliation method.
+- Asserts the restored projection matches durable plan content and the Control Plane record remains unchanged.
+- Test-only change; no production runtime behavior changed. Local validation pending.
+- Commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
