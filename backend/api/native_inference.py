@@ -109,6 +109,17 @@ async def native_inference_status(
     except ManagedInferenceStorageError:
         pass
     profile = SystemProfiler().profile_system(storage_path=storage_probe_path)
+    from agent.inference.runtime_packages import PlatformCapabilityDetector
+    try:
+        runtime_target = PlatformCapabilityDetector.detect_profile(profile)
+        runtime_target_payload = {
+            "os_name": runtime_target.os_name,
+            "architecture": runtime_target.architecture,
+            "backend": runtime_target.backend,
+            "abi": runtime_target.abi,
+        }
+    except ValueError:
+        runtime_target_payload = None
     probe = ModelInspection(
         path="",
         format=ModelFormat.GGUF,
@@ -138,6 +149,7 @@ async def native_inference_status(
             "accelerator_memory_bytes": profile.accelerator_memory_bytes,
             "accelerator_memory_kind": "dedicated_total" if profile.accelerator_memory_bytes is not None else None,
             "accelerator_probe": "macos_system_profiler" if profile.os_name == "darwin" else "not_supported",
+            "runtime_target": runtime_target_payload,
         },
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
