@@ -1,3 +1,14 @@
+
+
+### 2026-10-26 — Project/Task admission source audit
+
+- **Baseline:** `main` HEAD before this documentation batch: `b975694bc095a5e9c730ae4cb2b67f9d3eddfeb5`.
+- **Scope:** read the current project rules, checklist, phase contract, source-to-diagram matrix, root/project context, validation/changelog history, Native Inference self-contained contract, and current Provider/Project/Task admission source and direct tests.
+- **Findings:** Provider project plans use the dedicated admission boundary and are not queued to the ordinary RequestWorker. Durable plan creation is delegated to `ProjectControlPlaneMaterializer`; successful admission stops at `planning_review_required`. Task status reads/cancel requests trigger terminal conversation persistence.
+- **Open:** local execution of the identified tests; atomicity/reconciliation across control-plane persistence and workspace plan-file projection; full Task API/conversation integration; process termination/relaunch recovery; clean-machine lifecycle E2E.
+- **Validation:** source inspection only. No local test command, compile check, or `git diff --check` was executed; no PASS claimed.
+- **Status:** Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- **Next task:** inspect and test the materializer's failure/retry behavior around control-plane persistence versus workspace-file projection, then validate Task API terminal conversation persistence with a real local focused suite.
 # MYAGENT Architecture Implementation — Persistent Checklist
 
 **Repository:** `MiladShzDev/workflow`  
