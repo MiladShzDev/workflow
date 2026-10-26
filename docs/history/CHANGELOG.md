@@ -1,3 +1,12 @@
+## 2026-10-26 — Reconcile transcript on repeated terminal Task cancellation (VALIDATION PENDING)
+
+- The Task cancel endpoint now persists the terminal conversation turn before returning the existing already-terminal response, while preserving the no-repeat-cancellation behavior.
+- Added a focused regression assertion in `backend/tests/test_api_task_recovery.py`.
+- Local tests/compile/diff checks have not yet been run for this change. Phase 0 and full lifecycle acceptance remain OPEN/PARTIAL.
+- Commits: `b8bdd781e7ef8c6e84136337bcfa6a047154bd09`, `c52b0e1f2ef64b64a8d872ee9e255045ad18f7b9`.
+
+---
+
 ## 2026-10-26 — Full backend subprocess restart regression validated locally
 
 - Developer-reported focused run: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **11/11 tests** in 0.737s.
