@@ -51,3 +51,8 @@
 - Source gap identified in `backend/api/task.py::cancel_task`: the already-terminal early return skipped transcript reconciliation, although status reads and successful cancellation paths use the existing persistence helper.
 - The terminal branch now reuses `_persist_terminal_conversation_turn`; a regression assertion is added to `backend/tests/test_api_task_recovery.py` and the request lifecycle contract documents the behavior.
 - Validation is pending local execution. This is a narrow integration correction, not full Task/conversation lifecycle acceptance; Phase 0 remains PARTIAL / IN PROGRESS.
+
+
+### Validation update — 2026-10-26
+
+Developer-reported local validation for the terminal Task cancellation/transcript integration passed: focused unittest suite 11/11, `compileall` and `git diff --check` returned without errors. Evidence is developer-supplied; the assistant did not independently execute the commands. Phase 0 remains PARTIAL / IN PROGRESS and broader lifecycle acceptance remains OPEN.
