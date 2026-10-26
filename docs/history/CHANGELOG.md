@@ -3962,3 +3962,7 @@ The developer reports 24/24 focused restart/resume and lifecycle persistence tes
 - Asserts the restored projection matches durable plan content and the Control Plane record remains unchanged.
 - Test-only change; no production runtime behavior changed. Local validation pending.
 - Commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5.
+
+## 2026-10-26 — Corrupt project-plan projection recovery locally validated
+
+Developer-reported local validation passed the focused admission suite (6/6) and Project/Task regression suite (33/33). The targeted `compileall` and `git diff --check HEAD~8..HEAD` commands returned without reported errors. The fix uses reconciliation-only atomic replacement for a regular canonical `project-plan.json`; normal admission conflict checks and symlink rejection remain in place. Evidence is user-supplied, not independently executed by the assistant. Phase 0 remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN. See `docs/history/VALIDATION_LOG.md`.
