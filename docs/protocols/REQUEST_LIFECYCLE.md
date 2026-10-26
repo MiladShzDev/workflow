@@ -63,6 +63,10 @@ RequestWorker می‌تواند `provider_names` را بدون شکستن مسی
 ## Process-Restart Recovery
 RequestStateManager در startup stateهای persisted را بررسی می‌کند. هر request غیر-terminal که در `queued` یا `running` باقی مانده باشد، در اولین recovery به‌صورت fail-closed به terminal `failed` تبدیل می‌شود.
 
+### Startup Conversation Reconciliation
+
+در startup، پس از recovery درخواست‌های قطع‌شده، Backend باید هر Task پایدارشده در یکی از `RequestStateManager.TERMINAL_STATUSES` را که به یک conversation مرتبط است با transcript همگام کند. این کار فقط به failure ناشی از restart محدود نیست: crash می‌تواند بعد از ذخیره هر terminal state و قبل از ذخیره assistant turn رخ دهد. از `_persist_terminal_conversation_turn` موجود استفاده شود تا retry از طریق `request_id` idempotent بماند. خطای یک request نباید reconciliation درخواست‌های دیگر را متوقف کند. این رفتار consistency اتمیک میان دو store یا exactly-once execution را تضمین نمی‌کند.
+
 - response recovery دارای `success: false` و `status: "failed"` است.
 - reason ثابت recovery برابر `Execution interrupted by process restart` است.
 - requestهای `completed`، `failed` و `cancelled` بدون تغییر باقی می‌مانند.
