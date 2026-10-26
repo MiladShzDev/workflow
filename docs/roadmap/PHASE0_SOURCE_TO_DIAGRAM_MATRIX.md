@@ -44,3 +44,10 @@
 - [ ] اجرای محلی تست‌های مستقیم روی محیط توسعه‌دهنده و ثبت command/output واقعی در `docs/history/VALIDATION_LOG.md`.
 - [ ] همگام‌سازی Project Context، changelog، validation log، root entrypoint و چک‌لیست.
 - [ ] هیچ قابلیت یا تستی صرفاً بر اساس وجود فایل یا وضعیت CI پذیرفته نشود.
+
+
+## 2026-10-26 — Terminal Task cancellation transcript integration
+
+- Source gap identified in `backend/api/task.py::cancel_task`: the already-terminal early return skipped transcript reconciliation, although status reads and successful cancellation paths use the existing persistence helper.
+- The terminal branch now reuses `_persist_terminal_conversation_turn`; a regression assertion is added to `backend/tests/test_api_task_recovery.py` and the request lifecycle contract documents the behavior.
+- Validation is pending local execution. This is a narrow integration correction, not full Task/conversation lifecycle acceptance; Phase 0 remains PARTIAL / IN PROGRESS.
