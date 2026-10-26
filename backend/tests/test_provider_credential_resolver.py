@@ -57,6 +57,8 @@ class ProviderCredentialResolverTests(unittest.TestCase):
             resolver.resolve(provider)
 
         self.assertEqual(str(context.exception), "Provider credential lookup failed")
+        self.assertIsNone(context.exception.__cause__)
+        self.assertTrue(context.exception.__suppress_context__)
 
     def test_disabled_provider_cannot_resolve_credentials(self):
         self.store.set("provider:p1:key", "secret")
