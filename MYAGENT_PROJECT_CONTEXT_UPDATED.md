@@ -1,3 +1,11 @@
+## 2026-10-26 — Focused runtime suite (DEVELOPER-REPORTED PASS)
+
+- Developer-provided macOS output confirms `python -m unittest tests.test_runtime_packages tests.test_runtime_catalog_check_api tests.test_native_inference_api -v`: **64/64 tests passed** in 1.005s.
+- `python -m compileall -q .` and `git diff --check` completed without reported errors per developer output.
+- The suite covers fail-closed configuration and transport/security checks, but does not validate production catalog retrieval, runtime installation, or end-to-end native inference. Keep production acquisition disabled until reviewed release inputs are available.
+
+---
+
 ## 2026-10-26 — Empty bundled runtime config regression (DEVELOPER-REPORTED PASS)
 
 - Developer-provided macOS output confirms `python -m unittest tests.test_runtime_catalog_check_api -v`: **8/8 tests passed** in 0.180s.
