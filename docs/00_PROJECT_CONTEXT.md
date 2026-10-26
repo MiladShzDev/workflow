@@ -1,3 +1,11 @@
+## 2026-10-26 — Host-aware runtime compatibility and exclusion reasons (VALIDATION PENDING)
+
+- Runtime catalog responses separate exact-target/resource-compatible signed packages from rejected manifest entries and include explicit reason codes for OS, CPU architecture, backend, ABI, RAM and storage mismatches.
+- Native Inference shows the measured host target, RAM, accelerator facts and storage, and renders reasons for excluded signed-manifest packages.
+- Local Backend and Flutter validation is pending. The packaged runtime acquisition config remains empty/fail-closed; no actual release packages can be listed until trusted signed release metadata is provisioned. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — Official runtime source discovery catalog (VALIDATION PENDING)
 
 - Native Inference now lists official project/documentation references for llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
