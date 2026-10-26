@@ -93,6 +93,22 @@ def _download_runtime_artifact_to_file(
         response.close()
 
 
+def _runtime_target_rejection_reasons(target, package) -> list[str]:
+    """Explain exact host-target mismatches for a package from a trusted manifest."""
+    if target is None:
+        return ["device_target_unavailable"]
+    reasons = []
+    for field, reason_code in (
+        ("os_name", "operating_system_mismatch"),
+        ("architecture", "cpu_architecture_mismatch"),
+        ("backend", "execution_backend_unavailable"),
+        ("abi", "runtime_abi_mismatch"),
+    ):
+        if getattr(package, field, None) != getattr(target, field, None):
+            reasons.append(reason_code)
+    return reasons
+
+
 @router.get("/status")
 async def native_inference_status(
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
@@ -571,10 +587,22 @@ async def check_runtime_catalog():
                 target_v2 = None
                 available_disk_bytes_v2 = None
             candidates_v2 = []
+            rejected_candidates_v2 = []
             for package in accepted_v2.contract.packages:
-                if target_v2 is None or package.target != (
-                    target_v2.os_name, target_v2.architecture, target_v2.backend, target_v2.abi
-                ):
+                target_reasons = _runtime_target_rejection_reasons(target_v2, package)
+                if target_reasons:
+                    rejected_candidates_v2.append({
+                        "runtime_id": package.runtime_id,
+                        "version": package.version,
+                        "release_id": package.release_id,
+                        "os": package.os_name,
+                        "architecture": package.architecture,
+                        "backend": package.backend,
+                        "abi": package.abi,
+                        "minimum_ram_bytes": package.resources.minimum_ram_bytes,
+                        "required_capabilities": list(package.required_capabilities),
+                        "reason_codes": target_reasons,
+                    })
                     continue
                 identity_v2 = {
                     "manifest_sequence": accepted_v2.verified.manifest_sequence,
@@ -698,8 +726,39 @@ async def check_runtime_catalog():
                     installability_reasons.append("runtime_entrypoint_kind_not_supported_for_inference")
                 if package.runtime_id != "llama.cpp-cli":
                     installability_reasons.append("runtime_adapter_not_supported")
-                if not resource_preflight_passed:
-                    installability_reasons.append("runtime_resource_or_development_download_limit_failed")
+                resource_rejection_reasons = []
+                if profile_v2 is None or available_disk_bytes_v2 is None:
+                    resource_rejection_reasons.append("device_resource_profile_unavailable")
+                elif closure_minimum_ram_bytes is None or closure_required_disk_bytes is None:
+                    resource_rejection_reasons.append("runtime_dependency_closure_unresolved")
+                else:
+                    if profile_v2.available_ram_bytes < closure_minimum_ram_bytes:
+                        resource_rejection_reasons.append("insufficient_available_ram")
+                    if available_disk_bytes_v2 < closure_required_disk_bytes:
+                        resource_rejection_reasons.append("insufficient_available_storage")
+                    if closure_download_bytes is not None and closure_download_bytes > 512 * 1024 * 1024:
+                        resource_rejection_reasons.append("runtime_download_size_limit_exceeded")
+                    if closure_unpacked_bytes is not None and closure_unpacked_bytes > 8 * 1024**3:
+                        resource_rejection_reasons.append("runtime_unpacked_size_limit_exceeded")
+                if resource_rejection_reasons:
+                    rejected_candidates_v2.append({
+                        "runtime_id": package.runtime_id,
+                        "version": package.version,
+                        "release_id": package.release_id,
+                        "os": package.os_name,
+                        "architecture": package.architecture,
+                        "backend": package.backend,
+                        "abi": package.abi,
+                        "minimum_ram_bytes": closure_minimum_ram_bytes,
+                        "required_disk_bytes": closure_required_disk_bytes,
+                        "available_ram_bytes": (
+                            profile_v2.available_ram_bytes if profile_v2 is not None else None
+                        ),
+                        "available_disk_bytes": available_disk_bytes_v2,
+                        "required_capabilities": list(package.required_capabilities),
+                        "reason_codes": resource_rejection_reasons,
+                    })
+                    continue
                 installable = (
                     install_consent_fingerprint is not None
                     and closure_review_metadata_complete
@@ -735,6 +794,7 @@ async def check_runtime_catalog():
                     "backend": target_v2.backend, "abi": target_v2.abi,
                 },
                 "candidates": candidates_v2,
+                "rejected_candidates": rejected_candidates_v2,
                 "download_started": False,
                 "installation_started": False,
                 "installation_enabled": False,
@@ -754,8 +814,19 @@ async def check_runtime_catalog():
     except ValueError:
         target = None
     candidates = []
+    rejected_candidates = []
     for package in accepted.packages.packages:
-        if target is None or package.target != target:
+        target_reasons = _runtime_target_rejection_reasons(target, package)
+        if target_reasons:
+            rejected_candidates.append({
+                "runtime_id": package.runtime_id,
+                "version": package.version,
+                "os": package.os_name,
+                "architecture": package.architecture,
+                "backend": package.backend,
+                "abi": package.abi,
+                "reason_codes": target_reasons,
+            })
             continue
         identity = runtime_candidate_identity(
             accepted.verified.manifest_sequence,
@@ -778,6 +849,7 @@ async def check_runtime_catalog():
             "backend": target.backend, "abi": target.abi,
         },
         "candidates": candidates,
+        "rejected_candidates": rejected_candidates,
         "download_started": False,
         "installation_started": False,
         "installation_enabled": False,
