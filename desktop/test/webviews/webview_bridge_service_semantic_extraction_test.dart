@@ -364,11 +364,12 @@ void main() {
           'v': 'PRIVATE_FALLBACK_MARKDOWN',
         },
       ],
-    })}' + '\n' + 'data: ${jsonEncode({
+    })}\n'
+        'data: ${jsonEncode({
       'p': '/message/status',
       'o': 'replace',
       'v': 'finished_successfully',
-    })}' + '\n';
+    })}\n';
 
     final diagnostics = WebViewBridgeService.inspectChatGPTPlanningRawResponse(
       sse,
@@ -477,8 +478,7 @@ void main() {
   });
 
   test('accepts terminal status on an assistant message', () {
-    final sse = 'data: ' +
-        jsonEncode({
+    final sse = 'data: ${jsonEncode({
           'p': '',
           'o': 'add',
           'v': {
@@ -493,13 +493,11 @@ void main() {
   });
 
   test('detects terminal markers across CRLF SSE framing and end_turn patches', () {
-    final sse = 'data: ' +
-        jsonEncode({
+    final sse = 'data: ${jsonEncode({
           'o': 'replace',
           'p': '/message/end_turn',
           'v': true,
-        }) +
-        '\r\n\r\n';
+        })}\r\n\r\n';
 
     expect(WebViewBridgeService.isChatGPTSseTerminal(sse), isTrue);
     expect(
@@ -927,7 +925,7 @@ void main() {
       '"operations":[{"kind":"create_file"}]}',
     ];
 
-    final sse = '${fragments
+    final sse = fragments
             .map(
               (fragment) => 'data: ${jsonEncode({
                 'message': {
@@ -1559,9 +1557,10 @@ void main() {
       '"project_intent":"Create Batch25Acceptance","mission_objective":"Create and verify files"}',
     ];
 
-    final latestSse = '${fragments
+    final latestSse = fragments
         .map(
-          (fragment) => 'data: ${jsonEncode({
+          (fragment) => 'data: ' +
+              jsonEncode({
                 'p': '/message/content/parts/0',
                 'o': 'append',
                 'v': fragment,
