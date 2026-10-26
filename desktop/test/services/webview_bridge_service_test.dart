@@ -385,7 +385,7 @@ void main() {
     const preamble = 'provider extraction preamble: 123456789012345678';
     const staleTail = ' stale trailing fragment';
     final sse = [
-      'data: ' + jsonEncode({
+      'data: ${jsonEncode({
         'p': '/message/content/parts/0',
         'o': 'append',
         'v': '$preamble$body$staleTail\nMYAGENT_SEMANTIC_END_$token',
@@ -472,7 +472,7 @@ void main() {
     );
 
     // Reproduce the extraction defect: END is concatenated to the JSON body.
-    final endJoined = normalizedBody + 'MYAGENT_SEMANTIC_END_$token';
+    final endJoined = '${normalizedBody}MYAGENT_SEMANTIC_END_$token';
     final recovered =
         WebViewBridgeService.restoreMissingChatGPTSemanticBeginMarker(endJoined);
     expect(
