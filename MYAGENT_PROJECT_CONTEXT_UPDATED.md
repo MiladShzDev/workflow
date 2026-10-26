@@ -1,8 +1,13 @@
-## 2026-10-26 — Startup reconciliation for all terminal Task states (VALIDATION PENDING)
+## 2026-10-26 — Startup reconciliation for all terminal Task states (DEVELOPER-REPORTED PASS)
 
-The startup reconciliation path now attempts to reconcile every persisted terminal Task state associated with a conversation, not only restart-interrupted failures. This addresses the crash window where terminal Task state is durable but its assistant transcript turn is not yet written. Added a completed-Task regression for no-client-polling reconciliation and idempotent retry. Test commit `3f44f8755c7e20a06a31e8b798eeb8409586eb7d`; implementation commit `20a191702322f3d91c833be7ffc58fa7c6e1df8a`. Local validation is pending; no PASS is claimed. Phase 0 remains PARTIAL / IN PROGRESS, Project/Task lifecycle acceptance remains OPEN, and Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
+- **Developer-supplied local output:** `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` passed **12/12 tests** in 0.744s; unittest reported `OK`.
+- The passing suite includes `test_startup_reconciles_completed_task_without_client_polling` and the real Backend subprocess startup/recovery regression.
+- `python -m compileall -q api/task.py main.py tests/test_conversation_terminal_persistence.py tests.test_api_task_recovery` and `git diff --check` returned to the shell without reported errors.
+- **Evidence boundary:** this is developer-reported local validation; the assistant did not execute the commands. It validates this focused regression batch only, not full Project/Task lifecycle acceptance.
+- **Status:** terminal transcript startup reconciliation regression PASS. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN; Native Inference production install-to-generation remains OPEN / BLOCKED pending trust inputs and clean-machine E2E.
 
 ---
+
 
 ## 2026-10-26 — Startup transcript reconciliation locally validated
 
