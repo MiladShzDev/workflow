@@ -1,3 +1,11 @@
+## 2026-10-26 — Additional WebView semantic-test lint cleanup (VALIDATION PENDING)
+
+- Updated `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart` with three narrowly scoped style-only changes: simplified newline composition, interpolated SSE event composition in two cases, and interpolated the fragment SSE prefix.
+- No local analyzer or Flutter test run is available after this commit. The previous developer-reported result was 23 info-level findings and 414/414 tests passed before this batch; latest status must be rechecked.
+- Embedded-JavaScript string escapes were not changed because their effect on runtime payload values requires focused validation.
+
+---
+
 ## 2026-10-26 — Developer-reported Flutter validation after semantic-test cleanup
 
 - Developer-reported `flutter analyze --no-pub`: **23 info-level findings** remain (four `unnecessary_string_escapes` in `desktop/lib/services/webview_bridge_service.dart`, two `prefer_interpolation_to_compose_strings` in `desktop/test/services/webview_bridge_service_test.dart`, 15 `prefer_interpolation_to_compose_strings` and two `prefer_adjacent_string_concatenation` in `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`). Analyzer is not clean.
