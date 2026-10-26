@@ -3824,3 +3824,10 @@ Added `backend/scripts/build_llama_cpp_runtime.py` to require a clean pinned off
 ## 2026-10-25 — llama.cpp build-packager unit suite reported passing
 
 The developer reports the focused build-packager/release-tooling suite passed: 18 tests in 0.928s, `OK`; `compileall` and `git diff --check` also completed without reported errors. This is local, user-supplied validation evidence; the build commands are mocked in the new unit tests, so no native build is proven. Toolchain pinning, actual inference, install/rollback E2E, provenance, source linkage and runtime trust remain outstanding. Runtime acquisition stays fail-closed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-26 — Phase 0 source mapping
+
+- Added `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md` mapping architecture blocks to existing source and direct test candidates.
+- Updated the persistent checklist with repository tree inventory findings.
+- No implementation code changed. No local tests were run; Phase 0 remains IN PROGRESS.
