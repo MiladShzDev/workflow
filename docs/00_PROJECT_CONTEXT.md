@@ -1,3 +1,11 @@
+## 2026-10-26 — Flutter analyzer findings (DEVELOPER-REPORTED)
+
+- `flutter analyze` completed and reported **115 info-level lint/style diagnostics**; the supplied output showed no errors or warnings.
+- Flutter tests remain developer-reported PASS (**414/414**). Analyzer status is not clean until informational findings are resolved or intentionally accepted.
+- Evidence is developer-supplied; the assistant did not independently execute the command. No lint cleanup was performed in this documentation update.
+
+---
+
 ## 2026-10-26 — macOS 15 deployment target and local validation (DEVELOPER-REPORTED PASS)
 
 - Developer-provided `xcodebuild -showBuildSettings` output reports `MACOSX_DEPLOYMENT_TARGET = 15.0`.
