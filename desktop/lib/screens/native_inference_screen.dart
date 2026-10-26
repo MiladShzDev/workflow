@@ -35,6 +35,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   int? manifestSequence;
   String? manifestSha256;
   List<Map<String, dynamic>> catalogCandidates = const [];
+  List<Map<String, dynamic>> rejectedCatalogCandidates = const [];
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -932,7 +933,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             )),
       ]);
 
-  Widget _runtimeCatalogSection() => _section('Compatible inference runtime catalog', [
+  Widget _runtimeCatalogSection() {
+    final system = status?['system'] is Map
+        ? Map<String, dynamic>.from(status!['system'] as Map)
+        : const <String, dynamic>{};
+    final target = system['runtime_target'] is Map
+        ? Map<String, dynamic>.from(system['runtime_target'] as Map)
+        : const <String, dynamic>{};
+    return _section('Compatible inference runtime catalog', [
+      const Text(
+        'The catalog is checked automatically when this page opens. Only signed, verified runtime packages matching this device’s OS, architecture, backend and ABI, and passing declared RAM/storage preflight, are shown as compatible. Rejected signed-manifest entries are listed with their reasons. Installation still requires the release trust and consent gates.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 8),
+      _statusRow(
+        'Detected target',
+        target.isEmpty
+            ? 'Unavailable'
+            : '${target['os'] ?? 'unknown'} · ${target['architecture'] ?? 'unknown'} · ${target['backend'] ?? 'unknown'} · ${target['abi'] ?? 'unknown'}',
+      ),
+      _statusRow('Total RAM', _humanBytes(system['total_ram_bytes'])),
+      _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+      _statusRow('CPU architecture', '${system['architecture'] ?? 'Unknown'}'),
+      _statusRow('Detected accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+      _statusRow('Reported accelerator memory', _humanBytes(system['accelerator_memory_bytes'])),
+      _statusRow('Available app-volume storage', _humanBytes(system['available_storage_bytes'])),
+      const SizedBox(height: 12),
     const Text(
       'The catalog is checked automatically when this page opens. Only signed, verified runtime packages matching this device’s OS, architecture, backend and ABI are listed. Installation requires a complete trusted release configuration and explicit consent.',
       style: TextStyle(color: MyAgentTokens.textSecondary),
@@ -970,8 +996,80 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ...catalogCandidates.asMap().entries.map(
               (entry) => _candidateCard(entry.value, entry.key),
             ),
-    ],
-  ]);
+      if (rejectedCatalogCandidates.isNotEmpty) ...[
+        const Divider(height: 24),
+        const Text(
+          'Excluded candidates and reasons',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        ...rejectedCatalogCandidates.asMap().entries.map(
+          (entry) => _rejectedCandidateCard(entry.value, entry.key),
+        ),
+      ],
+    ]);
+  }
+
+  Widget _rejectedCandidateCard(Map<String, dynamic> candidate, int index) {
+    const reasonLabels = <String, String>{
+      'device_target_unavailable': 'Device OS/architecture target could not be determined.',
+      'operating_system_mismatch': 'Package targets a different operating system.',
+      'cpu_architecture_mismatch': 'Package targets a different CPU architecture.',
+      'execution_backend_unavailable': 'Required CPU/GPU execution backend is not available on this device.',
+      'runtime_abi_mismatch': 'Package ABI does not match this application target.',
+      'device_resource_profile_unavailable': 'RAM or storage capacity could not be measured safely.',
+      'runtime_dependency_closure_unresolved': 'Required runtime dependencies could not be resolved.',
+      'insufficient_available_ram': 'Available RAM is below the signed package requirement.',
+      'insufficient_available_storage': 'Available storage is below the required download, extraction and rollback space.',
+      'runtime_download_size_limit_exceeded': 'Dependency download exceeds the current installer limit.',
+      'runtime_unpacked_size_limit_exceeded': 'Unpacked dependency size exceeds the current installer limit.',
+    };
+    final rawReasons = candidate['reason_codes'];
+    final reasons = rawReasons is List
+        ? rawReasons.whereType<String>().map((code) => reasonLabels[code] ?? code).toList()
+        : const <String>[];
+    final target = [
+      candidate['os'],
+      candidate['architecture'],
+      candidate['backend'],
+      candidate['abi'],
+    ].whereType<String>().join(' · ');
+    return Card(
+      key: ValueKey<String>('native-inference-rejected-candidate-$index'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${candidate['runtime_id'] ?? 'Unknown runtime'} · ${candidate['version'] ?? 'Unknown version'}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (target.isNotEmpty) _statusRow('Package target', target),
+            if (candidate['minimum_ram_bytes'] != null)
+              _statusRow('Required RAM', _humanBytes(candidate['minimum_ram_bytes'])),
+            if (candidate['available_ram_bytes'] != null)
+              _statusRow('Available RAM', _humanBytes(candidate['available_ram_bytes'])),
+            if (candidate['required_disk_bytes'] != null)
+              _statusRow('Required disk space', _humanBytes(candidate['required_disk_bytes'])),
+            if (candidate['available_disk_bytes'] != null)
+              _statusRow('Available disk space', _humanBytes(candidate['available_disk_bytes'])),
+            const SizedBox(height: 6),
+            ...reasons.map((reason) => Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline, size: 16, color: MyAgentTokens.warning),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(reason)),
+                ],
+              ),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _setupRuntimeSecurityState() async {
     if (_settingUpRuntimeSecurity) return;
@@ -1026,6 +1124,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       catalogError = null;
       catalogMessage = null;
       catalogCandidates = const [];
+      rejectedCatalogCandidates = const [];
       manifestSequence = null;
       manifestSha256 = null;
     });
@@ -1039,6 +1138,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               .map((candidate) => Map<String, dynamic>.from(candidate))
               .toList(growable: false)
           : const <Map<String, dynamic>>[];
+      final rawRejectedCandidates = result['rejected_candidates'];
+      final parsedRejectedCandidates = rawRejectedCandidates is List
+          ? rawRejectedCandidates
+              .whereType<Map>()
+              .map((candidate) => Map<String, dynamic>.from(candidate))
+              .toList(growable: false)
+          : const <Map<String, dynamic>>[];
       setState(() {
         manifestSequence = result['manifest_sequence'] is int
             ? result['manifest_sequence'] as int
@@ -1047,8 +1153,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? result['manifest_sha256'] as String
             : null;
         catalogCandidates = parsedCandidates;
-        catalogMessage = 'Signed catalog verified. Compatible candidates: '
-            '${parsedCandidates.length}. Review details below; no package was downloaded or installed.';
+        rejectedCatalogCandidates = parsedRejectedCandidates;
+        catalogMessage = 'Signed catalog verified. Hardware/resource-compatible candidates: '
+            '${parsedCandidates.length}; excluded candidates: ${parsedRejectedCandidates.length}. '
+            'No package was downloaded or installed.';
       });
     } catch (exception) {
       if (!mounted) return;
