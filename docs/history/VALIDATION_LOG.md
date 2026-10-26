@@ -1,10 +1,11 @@
-## 2026-10-26 — Actual subprocess restart recovery regression added (VALIDATION PENDING)
+## 2026-10-26 — Subprocess restart recovery regression locally validated (DEVELOPER-REPORTED PASS)
 
-- Added `test_subprocess_restart_recovers_durable_interrupted_request` in `backend/tests/test_conversation_terminal_persistence.py`.
-- The test launches separate Python OS processes to seed a durable queued request, recover it in a second process, and verify a third process sees the persisted terminal state without recovering it again.
-- This covers process separation and durable request-state recovery; it does not launch the full FastAPI backend process or prove transcript persistence across a real backend restart. The existing manager-reconstruction/API test continues to cover transcript idempotency separately.
-- **Validation:** not yet run locally. Required from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v`; `python -m compileall -q agent/core/request_state.py agent/storage/request_store.py agent/storage/conversation_store.py api/task.py tests/test_conversation_terminal_persistence.py tests/test_api_task_recovery.py`; `git diff --check`.
-- **Status:** implementation committed; validation pending developer-local execution. Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
+- Developer ran from `backend/`: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — **10 tests passed**, 0.143s, `OK`.
+- The output explicitly includes `test_subprocess_restart_recovers_durable_interrupted_request` as passed.
+- Developer reports the specified `python -m compileall -q ...` command and `git diff --check` completed with no reported errors.
+- Evidence is the terminal output supplied by the developer; the assistant did not independently execute these commands.
+- Coverage includes three separate Python OS processes for durable request-state creation, interrupted-request recovery, and idempotent terminal-state verification. It does not launch the full FastAPI backend process or prove transcript persistence across an actual backend restart.
+- **Status:** focused subprocess/request recovery regression PASS (developer-reported); Phase 0 remains PARTIAL / IN PROGRESS; Task/conversation lifecycle acceptance remains OPEN.
 - Test commit: `fa032899979af01f8f2f53ebe82973b57a8e9d65`.
 
 ---
