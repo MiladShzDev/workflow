@@ -1,3 +1,12 @@
+## 2026-10-26 — Add durable Task restart/transcript regression (VALIDATION PENDING)
+
+- Added a restart-boundary regression in `backend/tests/test_conversation_terminal_persistence.py`: reopen the JSON-backed request and conversation stores, recover an interrupted queued Task to `failed`, then exercise Task status reads twice and verify transcript correlation/idempotency.
+- Reuses existing `RequestStateManager.recover_interrupted_requests`, `RequestStore`, `ConversationStore`, and Task status API; production code is unchanged.
+- Commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+- Local test/compile/diff validation is pending. The test simulates a process relaunch by reconstructing managers over durable stores; it does not kill/relaunch a real OS process. Phase 0 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-10-26 — Local focused Project/Task validation passed
 
 - Developer-reported local run: admission suite **5/5 PASS**; focused Project/Task suite **29/29 PASS**.
