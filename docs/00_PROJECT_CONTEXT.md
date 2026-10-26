@@ -2333,3 +2333,7 @@ The developer reports that the focused provider credential resolver and secret-s
 ## 2026-10-26 — Project restart test assertion correction (VALIDATION PENDING)
 
 A tautological assertion in the project restart recovery test was replaced with an expected-state comparison (commit `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc`). Local validation remains pending; this test-only correction does not establish end-to-end restart/resume acceptance. See the checklist and validation log for the required commands.
+
+## 2026-10-26 — Project restart recovery validation update
+
+The developer reports 24 focused restart/resume and lifecycle persistence tests passed locally in 0.041s (`OK`); targeted `compileall` and `git diff --check` returned without reported errors. This is user-supplied evidence, not assistant-executed validation, and does not establish full Project/Task API or process-restart E2E. See `docs/history/VALIDATION_LOG.md` and the implementation checklist.
