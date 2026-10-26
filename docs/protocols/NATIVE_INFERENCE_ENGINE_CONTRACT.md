@@ -1,3 +1,9 @@
+## 2026-10-26 — CPU identity reporting (VALIDATION PENDING)
+
+The status API may report `platform.processor()` as the CPU model/identifier when the host runtime supplies a non-empty string. This is descriptive metadata only and does not prove instruction-set extensions or GPU backend availability. Missing values must remain unknown, not inferred. Local validation is pending.
+
+---
+
 ## 2026-10-26 — Application integration compatibility gates (VALIDATION PENDING)
 
 The v2 catalog's compatible list is restricted to packages that match the exact host target, have no unprobed required capabilities, pass dependency-closure RAM/storage/size preflight, have complete required review metadata, use an entrypoint kind supported by the current inference integration, and have a registered runtime adapter. Packages failing any gate are placed in `rejected_candidates` with stable reason codes. This prevents a host-compatible but unusable engine (for example, an engine without a MYAGENT adapter) from being presented as a compatible install choice. Local validation remains pending.
