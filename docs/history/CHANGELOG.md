@@ -3970,4 +3970,4 @@ Developer-reported local validation passed the focused admission suite (6/6) and
 
 ## 2026-10-26 — Guard reconciliation against symlinked plan projections (VALIDATION PENDING)
 
-Added a Project/Task admission regression proving that reconciliation rejects a symlinked `project-plan.json` projection and leaves its outside target unchanged. This is test coverage for the existing WorkspaceManager symlink guard; production behavior is unchanged. Local validation remains pending. Commit: `1a047505a9bf0a68f1b50aa64252c918cf193761`.
+Added a Project/Task admission regression proving that reconciliation rejects a symlinked `project-plan.json` projection and leaves its outside target unchanged. This is test coverage for the existing WorkspaceManager symlink guard; production behavior is unchanged. Local validation remains pending. Commit: `cd58bf58263e818f70d7ecf5b01045200d9d7058`.
