@@ -1,3 +1,10 @@
+## 2026-10-26 — Flutter lint progress (VALIDATION PENDING FOR LATEST EDIT)
+
+- Developer-reported analyzer count improved to 96 info-level findings; all 414 Flutter tests passed.
+- After that run, one additional `??=` cleanup was committed to `desktop/lib/services/webview_bridge_service.dart`. The latest source change still needs local analyzer and test reruns.
+
+---
+
 ## 2026-10-26 — Follow-up Flutter lint cleanup (VALIDATION PENDING)
 
 - Simplified three Dart interpolations in the WebView bridge service and rich response renderer on `main`.
