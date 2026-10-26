@@ -1,3 +1,9 @@
+## 2026-10-26 — CPU model reporting in runtime profile (VALIDATION PENDING)
+
+Native Inference now displays the OS/runtime-reported CPU model string when available, CPU architecture, RAM, accelerator identity/memory, and app-volume storage. Capability gating remains conservative and local validation is pending.
+
+---
+
 ## 2026-10-26 — Runtime list restricted to app-supported packages (VALIDATION PENDING)
 
 Only packages matching the exact host target and passing resource, capability, dependency, metadata, entrypoint and current-adapter checks are shown as compatible. Other signed entries carry explicit rejection reasons. Local validation remains pending; the empty release trust config still blocks real candidate discovery and installation.
