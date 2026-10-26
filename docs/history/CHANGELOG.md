@@ -1,3 +1,13 @@
+## 2026-10-26 — Durable Task restart/transcript regression locally validated
+
+- Developer-reported local run: `python -m unittest tests.test_conversation_terminal_persistence tests.test_api_task_recovery -v` — 9/9 tests passed.
+- `compileall` and `git diff --check` completed without reported errors.
+- Evidence source: developer-provided terminal output; assistant did not independently run these commands.
+- This is a durable-store reconstruction test, not a real OS subprocess restart test. Phase 0 remains PARTIAL / IN PROGRESS.
+- Test commit: `2c2d7dc9f7c86241bc301215e40a60ff819964b8`.
+
+---
+
 ## 2026-10-26 — Add durable Task restart/transcript regression (VALIDATION PENDING)
 
 - Added a restart-boundary regression in `backend/tests/test_conversation_terminal_persistence.py`: reopen the JSON-backed request and conversation stores, recover an interrupted queued Task to `failed`, then exercise Task status reads twice and verify transcript correlation/idempotency.
