@@ -1931,9 +1931,7 @@ class WebViewBridgeService {
     }
 
     final token = end.group(1)!;
-    return 'MYAGENT_SEMANTIC_BEGIN_$token\n' +
-        jsonCandidate.trim() +
-        '\nMYAGENT_SEMANTIC_END_$token';
+    return 'MYAGENT_SEMANTIC_BEGIN_$token\n${jsonCandidate.trim()}\nMYAGENT_SEMANTIC_END_$token';
   }
 
   @visibleForTesting
@@ -2749,7 +2747,7 @@ class WebViewBridgeService {
               ? 'SEMANTIC'
               : 'PLANNING';
           debugPrint(
-            'CHATGPT ${failureKind} EXTRACTION FAILED '
+            'CHATGPT $failureKind EXTRACTION FAILED '
             'reason=completed_stream_without_response '
             'sseLength=${diagnosticSse.length}',
           );
