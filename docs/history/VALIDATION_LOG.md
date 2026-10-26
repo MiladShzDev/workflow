@@ -702,3 +702,16 @@ git diff --check
 **Evidence status:** User-reported local terminal result; the assistant did not independently execute these commands.
 
 **Scope limits:** Regression coverage checks that lookup/cleanup failures raise generic resolver errors without chained underlying exceptions. This is a narrow traceback-disclosure mitigation; it does not establish that all application logs, telemetry, crash reports, or provider error paths are free of secrets. Broader logging review remains open.
+
+## 2026-10-26 — Project restart recovery assertion correction (VALIDATION PENDING)
+
+**Change:** Commit `d65f3b2d83d41858a2831f4c6fe7c171bb6e37bc` replaces a tautological self-comparison in `backend/tests/test_project_execution_restart_resume.py::test_recover_composes_exact_persisted_state_and_checkpoint` with an assertion against the expected initial persisted execution state.
+
+**Validation status:** The assistant did not run tests. Required local validation from `backend/`:
+```bash
+python -m unittest tests.test_project_execution_restart_resume tests.test_project_lifecycle_persistence -v
+python -m compileall -q agent/project/project_execution_restart_resume.py tests/test_project_execution_restart_resume.py
+git diff --check
+```
+
+**Status:** NEEDS-LOCAL-VALIDATION. This is a regression-test assertion correction, not evidence that restart/resume works end-to-end.
