@@ -1,12 +1,9 @@
-## 2026-10-26 — Startup transcript reconciliation for interrupted Tasks (IMPLEMENTED; VALIDATION PENDING)
+## 2026-10-26 — Startup transcript reconciliation validation result
 
-- Added FastAPI startup reconciliation for recovered Task states marked `failed` with reason `Execution interrupted by process restart`, reusing the idempotent terminal transcript helper.
-- Extended the actual Backend subprocess restart regression to inspect transcript state before any Task status poll, and then ensure polling does not duplicate the assistant turn.
-- Commits: implementation `b928582a44a99e5daf564ca5f4c542c0eacd666c`, `0bd9ec20c201efaf02883ad77f70c2b8b149cafd`, `83989bb2695be85e7a58778edf89c46863413718`; test `5f64153e1cc9e6654f51e7f5c283ea9f295be878`.
-- Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
+- Developer-reported local regression validation: **11/11 tests passed** across `tests.test_conversation_terminal_persistence` and `tests.test_api_task_recovery`; targeted compileall and diff check returned without reported errors.
+- Validation evidence is local output supplied by the developer. The focused startup-reconciliation row is validated; Phase 0 overall remains PARTIAL / IN PROGRESS and Project/Task lifecycle acceptance remains OPEN.
 
----
-## 2026-10-26 — Existing-plan projection retry and reconciliation audit
+---## 2026-10-26 — Existing-plan projection retry and reconciliation audit
 
 - Reused existing `ProjectControlPlaneMaterializer.reconcile_workspace_files(project_id)`; it reloads the durable Control Plane payload and rewrites the Workspace plan-file projection. No parallel recovery path was introduced.
 - Added `test_existing_control_plane_projection_failure_preserves_state_and_reconciles` in `backend/tests/test_project_creation_admission.py`. It removes the projected `project-plan.json`, injects a projection failure on retry, verifies the pre-existing durable plan/workspace are retained, reconciles from Control Plane, and verifies a subsequent retry remains idempotent.
