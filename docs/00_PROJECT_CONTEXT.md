@@ -2396,3 +2396,8 @@ A tautological assertion in the project restart recovery test was replaced with 
 ## 2026-10-26 — Project restart recovery validation update
 
 The developer reports 24 focused restart/resume and lifecycle persistence tests passed locally in 0.041s (`OK`); targeted `compileall` and `git diff --check` returned without reported errors. This is user-supplied evidence, not assistant-executed validation, and does not establish full Project/Task API or process-restart E2E. See `docs/history/VALIDATION_LOG.md` and the implementation checklist.
+
+
+## 2026-10-26 — Corrupt plan projection recovery test added (VALIDATION PENDING)
+
+Added a regression proving the existing materializer reconciliation method can replace an invalid JSON plan projection using the durable Control Plane payload while preserving durable state. Test commit: c1b10b2b2b189c1ddb86011df9bbdfaec88cffa5. Local validation is pending. Phase 0 remains PARTIAL / IN PROGRESS; Project/Task lifecycle acceptance remains OPEN.
