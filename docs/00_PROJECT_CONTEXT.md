@@ -2320,3 +2320,8 @@ Added a release-side script to build `llama-cli` from an exact clean upstream ch
 ## 2026-10-25 — llama.cpp packager focused tests passed (developer-reported)
 
 The developer reports 18 focused release-tooling tests passed in 0.928s (`OK`), and `compileall` plus `git diff --check` completed without reported errors. These tests do not establish a native build, reproducible binary, real GGUF inference, or runtime install/rollback E2E. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`.
+
+
+## 2026-10-26 — Phase 0 source-tree inventory
+
+The repository tree was enumerated through GitHub (`main` HEAD observed as `e7e1bcef11e48f27e0be82613c8629dc349b67d6`; 1,342 entries, not truncated). A first source-to-diagram mapping is recorded at `docs/roadmap/PHASE0_SOURCE_TO_DIAGRAM_MATRIX.md`. Agent Action boundaries, provider/credential sources, project/task APIs, conversation/context stores, WebView Bridge and metrics source/tests were located. This is source inventory only: no local tests or E2E were run. Phase 0 remains IN PROGRESS; Native Inference runtime trust/configuration and clean-machine acceptance remain blocked/open.
