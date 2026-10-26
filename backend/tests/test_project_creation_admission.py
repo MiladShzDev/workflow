@@ -218,5 +218,44 @@ class ProjectCreationAdmissionIntegrationTests(unittest.TestCase):
             self.assertFalse(workspace_manager.project_workspace_path("project-1").exists())
 
 
+    def test_existing_control_plane_projection_failure_preserves_state_and_reconciles(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            boundary, project_manager, workspace_manager, materializer = self._build_boundary(root)
+            first = boundary.admit(_validated_plan())
+            workspace_path = Path(first.workspace_path)
+            plan_file = workspace_path / ".myagent" / "planning" / "project-plan.json"
+            self.assertTrue(plan_file.is_file())
+            plan_file.unlink()
+            original_persist_workspace_files = materializer._persist_workspace_files
+
+            def fail_workspace_projection(payload):
+                raise OSError("injected existing-plan workspace projection failure")
+
+            materializer._persist_workspace_files = fail_workspace_projection
+            with self.assertRaisesRegex(
+                OSError,
+                "injected existing-plan workspace projection failure",
+            ):
+                boundary.admit(_validated_plan())
+
+            # A failed retry must not compensate a plan/workspace owned by an earlier admission.
+            durable = project_manager.load_control_plane("project-1")
+            self.assertIsNotNone(durable)
+            self.assertEqual(durable["lifecycle_status"], "planning_review_required")
+            self.assertTrue(workspace_path.is_dir())
+            self.assertFalse(plan_file.exists())
+
+            # Reconciliation projects the durable Control Plane back into the incomplete workspace.
+            materializer._persist_workspace_files = original_persist_workspace_files
+            reconciled = materializer.reconcile_workspace_files("project-1")
+            self.assertEqual(reconciled.plan.plan_id, "plan-1")
+            self.assertTrue(plan_file.is_file())
+
+            retry = boundary.admit(_validated_plan())
+            self.assertFalse(retry.created)
+            self.assertEqual(retry.lifecycle_status, "planning_review_required")
+
+
 if __name__ == "__main__":
     unittest.main()
