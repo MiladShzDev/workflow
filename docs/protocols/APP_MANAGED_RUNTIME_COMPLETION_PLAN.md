@@ -1,3 +1,15 @@
+## Runtime-install operation preflight — 2026-10-26 (SOURCE UPDATED; VALIDATION PENDING)
+
+- [x] Validate the release acquisition config, app-managed runtime directory, and pre-provisioned replay checkpoint before persisting a new async install operation.
+- [x] Add a regression test for the bundled empty config, requiring fail-closed 503 and no queued operation.
+- [ ] Run focused backend API/operation tests, `python -m compileall -q api agent/inference tests`, and `git diff --check` locally.
+- [ ] Obtain reviewed release-owned endpoint, host allowlist, public Ed25519 key/key ID, signed manifest, and verified runtime artifacts; do not fabricate these inputs.
+- [ ] Run clean-machine macOS 15 install-to-generation E2E and record evidence.
+
+Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491` and `534e9dc9832132ea57dc3de559279fb2e01dd2b3`. No local validation is claimed. The checked-in acquisition config remains `{}`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## Progress update — 2026-10-25 (PINNED SOURCE/ARTIFACT AUDIT TOOL ADDED; VALIDATION PENDING)
 
 - [x] Added `backend/scripts/audit_llama_cpp_build.py`: requires a clean local checkout at an exact Git object ID, checks the origin against the official `ggml-org/llama.cpp` repository, and records measured archive metadata through the existing safe inspector.
