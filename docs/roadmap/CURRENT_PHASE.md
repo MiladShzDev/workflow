@@ -1,3 +1,15 @@
+## 2026-10-26 — Runtime install operation preflight (SOURCE UPDATED; VALIDATION PENDING)
+
+- [x] Before creating a durable install operation, parse the release-owned runtime acquisition configuration, validate managed runtime storage, and require the existing replay checkpoint for the configured trust domain.
+- [x] Add a regression test for the checked-in empty `{}` config; it must fail with 503 / `RUNTIME_INSTALL_CONFIGURATION_INVALID` without queueing work.
+- [ ] Run the focused API tests, compile checks, and `git diff --check` from `backend/`.
+- [ ] Supply reviewed release endpoint/host allowlist/public Ed25519 trust root, signed runtime manifest, and verified package artifacts.
+- [ ] Complete clean-machine macOS 15 runtime installation, model acquisition/load, and real inference generation end-to-end.
+
+This hardening prevents a false queued state; it does not supply trust material or enable acquisition. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-24 — Runtime Manifest Contract v2 parser (VALIDATION PENDING)
 
 Added an additive, side-effect-free schema-v2 parser and focused positive/negative/compatibility test sources. Local execution is unavailable in this environment. The v2 parser is not yet integrated into signature verification, the trusted loader, or catalog responses; schema-v1 candidates remain non-installable. No download, extraction, installation, activation, model loading or generation is enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
