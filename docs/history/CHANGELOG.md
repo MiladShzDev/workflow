@@ -1,3 +1,12 @@
+## 2026-10-26 — Suppress provider credential backend exception chains (VALIDATION PENDING)
+
+- `backend/agent/providers/credential_resolver.py`: lookup and cleanup failures now use `raise ... from None` to suppress potentially sensitive SecretStore exception details in ordinary tracebacks.
+- `backend/tests/test_provider_credential_resolver.py`: added regression assertions for lookup failure and cleanup failure cause/context suppression.
+- Commits: `8f67c043873e9aeeed9cc961a937860f0b4bcee7` (implementation), `b20821949b24f037387a9238d2769078b9b455ff` and `61665bfadb0992943d86f9b59e8123403fe87c08` (tests).
+- Tests have not been run by the assistant; local focused validation is required. This does not establish that all application logging paths are secret-safe.
+
+---
+
 ## 2026-10-25 — Persistent architecture checklist and Phase 0 audit
 
 - Added `docs/roadmap/IMPLEMENTATION_STATUS_CHECKLIST.md` as a durable phase/task status source to be read and updated on every batch/session; initial phase board and source evidence are recorded there.
