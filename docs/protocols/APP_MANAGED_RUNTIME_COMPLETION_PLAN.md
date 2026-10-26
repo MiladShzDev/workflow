@@ -6,7 +6,7 @@
 - [ ] Obtain reviewed release-owned endpoint, host allowlist, public Ed25519 key/key ID, signed manifest, and verified runtime artifacts; do not fabricate these inputs.
 - [ ] Run clean-machine macOS 15 install-to-generation E2E and record evidence.
 
-Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491` and `534e9dc9832132ea57dc3de559279fb2e01dd2b3`. No local validation is claimed. The checked-in acquisition config remains `{}`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+Commits: `0b9bd1db7bfb8eb7afebd1d50b3f5911b7430491` and `534e9dc9832132ea57dc3de559279fb2e01dd2b3`, `bd6539943ef67734b1a7dabea14bde570b95260f`. No local validation is claimed. The checked-in acquisition config remains `{}`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
 ---
 
