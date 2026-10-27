@@ -1,3 +1,12 @@
+## 2026-10-27 — ممیزی نیازمندی‌های ساخت موتورهای macOS ARM64
+
+- سورس‌های قفل‌شدهٔ هر چهار موتور بررسی و محدودیت‌های build/CoreML/وابستگی‌ها در `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md` ثبت شد.
+- مشخص شد گزینهٔ CoreML در whisper.cpp به‌صورت پیش‌فرض خاموش است؛ فعال بودن CoreML EP در ONNX Runtime باید از runtime ساخته‌شده اثبات شود.
+- ابهام مسیر بسته‌بندی MLC LLM، نبود lock کامل وابستگی‌های Python و نبود model profile پذیرفته‌شده به‌عنوان موانع صریح ثبت شد.
+- هیچ build یا تست native اجرا نشده و وضعیت بسته‌بندی/readiness تغییر نکرده است.
+
+---
+
 ## 2026-10-27 — Add pinned-source bootstrap for macOS ARM64 engines
 
 - Added a durable source-management entrypoint under `desktop/macos/InferenceEngines/`, driven only by the committed `build-lock.json`.
