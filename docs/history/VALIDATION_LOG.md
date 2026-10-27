@@ -1247,3 +1247,11 @@ git diff --check
 - Added focused tests in `backend/tests/test_official_runtime_catalog.py` and documented the source-discovery/trust boundary in `docs/protocols/LLAMA_CPP_OFFICIAL_DISCOVERY.md` and `docs/protocols/LOCAL_RUNTIME_SETUP.md`.
 - **Validation status:** the assistant did not run tests, compile checks, or `git diff --check`. Developer local validation is required for the new discovery module and route.
 - **Security boundary:** this is discovery only, not direct asset download/install. The trusted signed runtime manifest remains the only install authorization path. Runtime acquisition remains disabled without provisioned trust inputs; no real install-to-generation evidence exists. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Official runtime discovery test gate prepared (VALIDATION NOT RUN)
+
+- Added API contract tests in `backend/tests/test_official_runtime_discovery_api.py` for target detection, discovery-only response semantics, and upstream failure mapping.
+- Added a reproducible local test/compile/diff-check command set and target-device release-to-GGUF-inference acceptance gate to `docs/protocols/LLAMA_CPP_OFFICIAL_DISCOVERY.md`.
+- The assistant could not run the repository tests in its execution environment: a shallow clone from GitHub failed because the environment could not resolve `github.com`. No test pass is claimed. Developer-run validation from `backend/` is required.
+- Required commands are listed in the protocol. Even a passing unit suite does not prove a real package install, Apple Silicon Metal support, or generation through MYAGENT; those require the actual target device. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
