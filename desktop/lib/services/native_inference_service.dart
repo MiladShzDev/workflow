@@ -838,6 +838,41 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> discoverOfficialRuntimeSources({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(Uri.parse(
+        'http://127.0.0.1:8765/api/v1/native-inference/runtime-catalog/official-sources',
+      )).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Official runtime discovery response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Official runtime discovery failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['install_authorized'] != false ||
+          decoded['generation_enabled'] != false ||
+          decoded['candidates'] is! List) {
+        throw const FormatException('Official runtime discovery must remain non-installable.');
+      }
+      for (final raw in decoded['candidates'] as List) {
+        if (raw is! Map || raw['installable'] != false ||
+            raw['trust_tier'] != 'official_source_unverified_artifact') {
+          throw const FormatException('Official source candidate violated the untrusted discovery contract.');
+        }
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> installRuntimeBuildTools({
     required bool consentGranted,
     http.Client? client,
