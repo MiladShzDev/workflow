@@ -124,3 +124,10 @@ At load time every identity field and digest must match exactly. Reject wildcard
 ### Current truth
 
 The manifest records fixed source revisions and build contracts, but all four engines remain `not_packaged`; artifact hashes are null because no actual outputs exist. The toolchain/source combination has not been built or smoke-tested in this environment. Do not mark the contract as release-accepted until the local Apple Silicon validation evidence described above is committed to the release record.
+
+
+## GGUF execution gate hardening — 2026-10-27
+
+The active `POST /api/v1/native-inference/gguf/generate` route now returns HTTP 503 with `BUNDLED_RUNTIME_NOT_VERIFIED` before constructing or invoking the GGUF inference service. The current runtime registry can resolve a configured executable but has no independently verified application-bundle provenance, code-signature, artifact-digest, and real-generation evidence contract. This prevents an external `MYAGENT_LLAMA_CPP_EXECUTABLE` from bypassing ADR-066.
+
+This is a fail-closed containment change, not completion of runtime verification. Ollama generation remains a separate loopback integration. GGUF generation can be re-enabled only after the backend consumes verified bundle evidence and tests prove the packaged engine/model smoke-test contract.
