@@ -40,3 +40,10 @@
 - `df8b1bf7e2cd48b17c7b8ae2ebf89e66d81c549b` — remove Desktop runtime acquisition client methods.
 - `89279c4b3642d40e3d5974185b1d8b06eb3fefde` — remove runtime artifact downloader helpers.
 - Additional test/deletion/docs commits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## Follow-up contract/UI corrections on main
+
+- `27670a7fc01f922f7516299673ef3295c716c3f4`, `3fc0b4b1b8bb48c87bd120c9869656777b23fd69`, `9f822b957f5cbd8a63a17e523b27e769acefe6c2`, `9b47753c07812ef50ca0238042ee01e1cf4152d7`: status reports bundled-only distribution and keeps readiness false until the bundled runtime is verified.
+- `ea01533550574c8bf017145e96be887fce4c24bf`, `aeedcb9e991f4558fdde0dc64e6f5ea3d05a685e`: remove tests for the retired runtime downloader and preserve test fixture imports.
+- `aa1e2cb605b868ca845e5cfb4c65a3f4f10557ab`, `65f8cdedfe338d2a146a9f8168088b9a83c4ee06`, `51108ad529f7e411e862f06a11fc9844ebcf8e72`: clarify no-acquisition service/startup contract and make managed-storage UI model-only.
+- Final observed main HEAD at this update: `51108ad529f7e411e862f06a11fc9844ebcf8e72`.
