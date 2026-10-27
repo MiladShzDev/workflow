@@ -1,3 +1,12 @@
+## 2026-10-27 — Runtime Manifest v2 catalog fixture regression (DEVELOPER-REPORTED PASS)
+
+- **Command run by the developer from `backend/`:** `python -m unittest tests.test_runtime_catalog_check_api -v`.
+- **Reported result:** all **13 tests passed** in 0.046s; unittest concluded `OK`. This includes the corrected `test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable` regression and the target/capability rejection tests.
+- **Evidence boundary:** terminal output was supplied by the developer; the assistant did not independently execute the test suite.
+- **Scope limits:** this validates the focused runtime-catalog API suite only. It does not establish full backend, Desktop, packaged runtime installation, or real inference E2E acceptance. The production runtime acquisition configuration remains empty/fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Correct Runtime Manifest v2 catalog test fixture (VALIDATION PENDING)
 
 - Replaced the v2 catalog test's permissive `SimpleNamespace` package/contract stubs with a parsed `RuntimeManifestContract` containing a real required dependency edge. The test explicitly checks dependency-first closure resolution and retains checks that unsupported adapters and unverified capabilities are rejected, without enabling installation.
