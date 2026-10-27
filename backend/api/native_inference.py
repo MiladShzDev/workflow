@@ -168,6 +168,12 @@ async def native_inference_status(
             "reason_code": resolution.reason_code,
             "reason": resolution.reason,
             "platform": resolution.platform,
+            # A configured executable is not yet evidence of trusted artifact
+            # provenance or successful model generation. Keep readiness fail-closed.
+            "signature_verified": False,
+            "artifact_digest_verified": False,
+            "verified_for_generation": False,
+            "ready_for_generation": False,
         },
         "system": {
             "os_name": profile.os_name,
