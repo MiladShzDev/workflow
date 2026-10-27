@@ -65,8 +65,11 @@ PY
 # it exists or silently installing any dependency.
 CMAKE_BIN="${CMAKE_BIN:-$(command -v cmake)}"
 NINJA_BIN="${NINJA_BIN:-$(command -v ninja)}"
+APPLE_CLANG="$(xcrun --find clang)"
+APPLE_CLANGXX="$(xcrun --find clang++)"
 [[ -x "${CMAKE_BIN}" ]] || fail "CMAKE_BIN is not executable: ${CMAKE_BIN}"
 [[ -x "${NINJA_BIN}" ]] || fail "NINJA_BIN is not executable: ${NINJA_BIN}"
+[[ -x "${APPLE_CLANG}" && -x "${APPLE_CLANGXX}" ]] || fail "Apple Clang from the selected Xcode toolchain is unavailable"
 
 build_cmake_engine() {
   local engine="$1"
@@ -81,8 +84,8 @@ build_cmake_engine() {
     -DCMAKE_BUILD_TYPE=Release
     -DCMAKE_OSX_ARCHITECTURES=arm64
     -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
-    -DCMAKE_C_COMPILER=clang
-    -DCMAKE_CXX_COMPILER=clang++
+    "-DCMAKE_C_COMPILER=${APPLE_CLANG}"
+    "-DCMAKE_CXX_COMPILER=${APPLE_CLANGXX}"
     -DCMAKE_INSTALL_PREFIX="${STAGE_ROOT}/${engine}"
   )
 
@@ -195,7 +198,7 @@ metadata = {
     "schema_version": 1,
     "status": "unsigned_local_candidate_not_packaged",
     "created_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    "target": {"os": platform.system().lower(), "architecture": platform.machine(), "minimum_macos": lock["target"]["minimum_macos"]},
+    "target": {"os": "macos" if platform.system() == "Darwin" else platform.system().lower(), "architecture": platform.machine(), "minimum_macos": lock["target"]["minimum_macos"]},
     "source_revisions": {
         key: subprocess.check_output(["git", "-C", str(source_root / key), "rev-parse", "HEAD"], text=True).strip()
         for key in ("llama.cpp", "whisper.cpp")
