@@ -41,7 +41,7 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_metal_probe_requires_explicit_reported_support(self, run):
-        run.return_value = Mock(stdout="Graphics/Displays:\\n  Apple M-series:\\n    Metal Support: Metal 3\\n")
+        run.return_value = Mock(stdout="Graphics/Displays:\n  Apple M-series:\n    Metal Support: Metal 3\n")
         self.assertIs(SystemProfiler._metal_support(), True)
         self.assertEqual(
             run.call_args.args[0],
@@ -51,13 +51,13 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_metal_probe_reports_explicit_unsupported(self, run):
-        run.return_value = Mock(stdout="Metal Support: Not supported\\n")
+        run.return_value = Mock(stdout="Metal Support: Not supported\n")
         self.assertIs(SystemProfiler._metal_support(), False)
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_metal_probe_unknown_output_fails_closed(self, run):
-        run.return_value = Mock(stdout="Graphics/Displays: no support field\\n")
+        run.return_value = Mock(stdout="Graphics/Displays: no support field\n")
         self.assertIsNone(SystemProfiler._metal_support())
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
