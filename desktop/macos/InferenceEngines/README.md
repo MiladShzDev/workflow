@@ -76,3 +76,16 @@ llvm-config --version
 اسکریپت دانلودهای CMake 3.31.6، Ninja 1.12.1 و LLVM 19.1.7 را با SHA-256 بررسی می‌کند و آن‌ها را زیر `build/macos-arm64-inference-toolchain/` نگه می‌دارد. این ابزارها build-only هستند و به bundle برنامه منتقل نمی‌شوند. مسیر خروجی را می‌توان با `MYAGENT_ENGINE_TOOLCHAIN_ROOT` تغییر داد.
 
 این اسکریپت **Xcode/SDK، Git یا خود Python را نصب یا pin نمی‌کند**. گزارش فعلی مک از Xcode 27.1/SDK 27.0، Git 2.54.0 و Python 3.14.6 حکایت دارد؛ این‌ها candidate فعلی هستند و baseline قفل‌شده را تغییر نمی‌دهند. قبل از build، خروجی ارزیابی toolchain را نگه دارید و در صورت خطای سازگاری، نسخهٔ دقیق وابستگی را با شاهد واقعی تعیین کنید. این مرحله به‌تنهایی معادل قبولی `check-toolchain.sh` یا تأیید build نیست.
+
+
+## ممیزی read-only بستهٔ ساخته‌شده
+
+پس از ساخت یک `.app`، این ممیزی را روی همان artifact اجرا کنید:
+
+```bash
+bash desktop/macos/InferenceEngines/scripts/verify-bundle.sh "/absolute/path/to/desktop.app"
+```
+
+ممیزی وجود manifest/metadata/SBOM/notices/hash inventory داخل بسته، تطابق inventory و revisionها با قرارداد سورس، پرچم‌های پذیرش صریح، امضای برنامه و کدهای تو‌در‌تو، معماری arm64، وابستگی‌های آشکار Homebrew و SHA-256های اعلام‌شده را بررسی می‌کند. این اسکریپت read-only است و هیچ manifest یا readiness flag را تغییر نمی‌دهد. هر شاهد گمشده یا وضعیت `not_packaged` باعث شکست می‌شود؛ smoke test واقعی همچنان باید جداگانه روی Apple Silicon اجرا و شواهد آن تولید شود.
+
+این ممیزی، **مرحلهٔ build و staging را جایگزین نمی‌کند**. در وضعیت فعلی، چون خروجی‌های چهار موتور، metadata نهایی و hashهای واقعی هنوز تولید نشده‌اند، انتظار می‌رود ممیزی روی بستهٔ فعلی fail شود. این رفتار عمدی است و از پذیرش کاذب جلوگیری می‌کند.
