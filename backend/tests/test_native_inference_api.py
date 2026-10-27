@@ -174,6 +174,21 @@ class NativeInferenceGenerationGateTests(unittest.TestCase):
         )
         generate.assert_not_awaited()
 
+    def test_gguf_generation_still_validates_request_shape(self):
+        app = FastAPI()
+        app.include_router(router)
+
+        response = TestClient(app).post(
+            "/api/v1/native-inference/gguf/generate",
+            json={"prompt": "hello"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INVALID_GGUF_INFERENCE_REQUEST",
+        )
+
 
 class OllamaModelPullApiTests(unittest.TestCase):
     def _client(self):
