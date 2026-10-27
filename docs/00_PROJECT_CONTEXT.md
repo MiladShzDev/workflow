@@ -1,3 +1,10 @@
+## 2026-10-27 — Fail-closed runtime readiness update
+
+
+- Native Inference now separates “executable configured” from “runtime ready”; signature, exact artifact digest and real-generation evidence flags remain false until there is independent proof. Desktop can attempt a prompt but does not label the runtime ready.
+- The source-build fallback clones the fixed official llama.cpp repository at an explicitly supplied immutable commit when no configured checkout is provided, verifies the clean exact revision, and leaves the archive untrusted/uninstallable.
+- Automatic CMake/Ninja installation is consent-gated and currently macOS + preinstalled Homebrew only; Apple Command Line Tools and Windows setup are not silently installed. Validation is pending; see the protocol and validation log.
+
 ## 2026-10-27 — Runtime setup fallback source implementation
 
 
