@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "status": "CANDIDATE_NOT_BUILD_VALIDATED",
+  "target": {
+    "os": "macos",
+    "architecture": "arm64",
+    "minimum_macos": "15.0",
+    "deployment_target": "15.0",
+    "sdk": "macOS 27.0",
+    "build_host": "Developer-reported Apple Silicon arm64; macOS 27.0; candidate only, local build validation required"
+  },
+  "toolchain": {
+    "xcode": "27.1 (27A9275)",
+    "cmake": "3.31.6",
+    "ninja": "1.12.1",
+    "git": "2.54.0",
+    "python": "3.14.6",
+    "llvm": "19.1.7",
+    "policy": "Unvalidated candidate matching the developer-reported current Mac. This is not an accepted baseline. Validate all four pinned engines and smoke tests locally before any promotion. Python 3.14 compatibility, especially MLC-LLM, is unproven."
+  },
+  "sources": {
+    "llama.cpp": {
+      "repository": "https://github.com/ggml-org/llama.cpp",
+      "version": "v0.7.0",
+      "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "license_spdx": "MIT",
+      "submodules": "recursive exact gitlink revisions"
+    },
+    "onnxruntime": {
+      "repository": "https://github.com/microsoft/onnxruntime",
+      "version": "v1.31.1",
+      "commit": "6af1a932e2286d5c58166085d24c68783033edee",
+      "license_spdx": "MIT",
+      "submodules": "recursive exact gitlink revisions"
+    },
+    "mlc-llm": {
+      "repository": "https://github.com/mlc-ai/mlc-llm",
+      "version": "main@2026-10-06",
+      "commit": "8978ea9aec626d64096aaa92fbc89bda2e3ea802",
+      "license_spdx": "Apache-2.0",
+      "submodules": "recursive exact gitlink revisions including TVM/Relax, tokenizers-cpp, xgrammar and stb",
+      "note": "No stable release tag was available through the upstream releases endpoint at pin time; this immutable commit is used instead of a moving branch."
+    },
+    "whisper.cpp": {
+      "repository": "https://github.com/ggml-org/whisper.cpp",
+      "version": "v1.9.5",
+      "commit": "d1be6fde11ac6e0407606b4e42fe72d34add8037",
+      "license_spdx": "MIT",
+      "submodules": "recursive exact gitlink revisions"
+    }
+  },
+  "dependency_policy": {
+    "build_only": [
+      "Xcode",
+      "Apple Clang",
+      "CMake",
+      "Ninja",
+      "Git",
+      "Python",
+      "LLVM",
+      "protobuf",
+      "model compiler tooling"
+    ],
+    "runtime": "Only Apple system frameworks and explicitly declared libraries copied inside Contents/Frameworks/InferenceEngines. No Homebrew or developer-machine absolute paths.",
+    "python": "Isolated environment with exact package versions and hash-locked requirements; no unpinned install during release builds.",
+    "transitives": "Record all recursive submodules, linked/copied libraries and licenses in the generated SBOM and third-party notices."
+  },
+  "release_outputs": {
+    "build_metadata": "Contents/Resources/InferenceEngines/build-metadata.json",
+    "sbom": "Contents/Resources/InferenceEngines/sbom.cdx.json",
+    "license_notices": "Contents/Resources/InferenceEngines/THIRD_PARTY_NOTICES.txt",
+    "artifact_hashes": "Contents/Resources/InferenceEngines/artifacts.sha256",
+    "mlc_model_profiles": "Contents/Resources/InferenceEngines/mlc-llm/model-profiles.json"
+  },
+  "validation_policy": {
+    "sha256": "Compute from actual staged outputs; never fabricate an expected digest.",
+    "architecture": "lipo -archs on every Mach-O; otool -L and recursively audit linked dependencies.",
+    "signature": "Verify each nested executable/library with codesign --verify --strict --verbose=2; sign outer app last; verify outer app and notarization ticket.",
+    "acceptance": "Until local Apple Silicon architecture, signature, digest, provider and smoke tests pass, package_status stays not_packaged and readiness flags stay false."
+  }
+}
