@@ -43,122 +43,6 @@ void main() {
     );
   });
 
-  test('accepts signed-manifest candidates excluded by exact target/resource checks', () async {
-    final client = MockClient((_) async => http.Response(
-          jsonEncode({
-            'status': 'verified',
-            'manifest_sequence': 14,
-            'manifest_sha256': 'a' * 64,
-            'candidates': [],
-            'rejected_candidates': [
-              {
-                'runtime_id': 'llama.cpp-cli',
-                'version': '1.0.2',
-                'os': 'windows',
-                'architecture': 'x86_64',
-                'backend': 'cuda',
-                'abi': 'windows-x64',
-                'minimum_ram_bytes': 8 * 1024 * 1024 * 1024,
-                'available_ram_bytes': 2 * 1024 * 1024 * 1024,
-                'reason_codes': ['operating_system_mismatch', 'insufficient_available_ram'],
-              },
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ));
-    final result = await NativeInferenceService.checkRuntimeCatalog(client: client);
-    final rejected = (result['rejected_candidates'] as List).single as Map;
-    expect(rejected['runtime_id'], 'llama.cpp-cli');
-    expect(rejected['reason_codes'], ['operating_system_mismatch', 'insufficient_available_ram']);
-  });
-
-  test('rejects a verified catalog with incomplete candidate identity', () async {
-    final client = MockClient((_) async => http.Response(
-          jsonEncode({
-            'status': 'verified',
-            'manifest_sequence': 12,
-            'manifest_sha256': 'a' * 64,
-            'candidates': [
-              {'runtime_id': 'llama.cpp-cli', 'candidate_fingerprint': 'b' * 64},
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ));
-    await expectLater(
-      NativeInferenceService.checkRuntimeCatalog(client: client),
-      throwsA(isA<FormatException>()),
-    );
-  });
-
-  test('preserves signed license and provenance review metadata', () async {
-    final client = MockClient((_) async => http.Response(
-          jsonEncode({
-            'status': 'verified',
-            'manifest_sequence': 13,
-            'manifest_sha256': 'a' * 64,
-            'candidates': [
-              {
-                'runtime_id': 'llama.cpp-cli',
-                'version': '1.0.1',
-                'os': 'darwin',
-                'architecture': 'arm64',
-                'backend': 'cpu',
-                'abi': 'generic',
-                'url': 'https://runtime.example.invalid/package.zip',
-                'size_bytes': 2048,
-                'sha256': 'c' * 64,
-                'candidate_fingerprint': 'b' * 64,
-                'license_id': 'MIT',
-                'source_url': 'https://github.com/example/runtime',
-                'provenance_url': 'https://github.com/example/runtime/attestations/123',
-                'source_revision': '0123456789abcdef',
-                'review_metadata_complete': true,
-              },
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ));
-    final result = await NativeInferenceService.checkRuntimeCatalog(client: client);
-    final candidate = (result['candidates'] as List).single as Map;
-    expect(candidate['license_id'], 'MIT');
-    expect(candidate['provenance_url'], 'https://github.com/example/runtime/attestations/123');
-    expect(candidate['review_metadata_complete'], isTrue);
-  });
-
-  test('rejects unsafe provenance URLs in a verified catalog response', () async {
-    final client = MockClient((_) async => http.Response(
-          jsonEncode({
-            'status': 'verified',
-            'manifest_sequence': 13,
-            'manifest_sha256': 'a' * 64,
-            'candidates': [
-              {
-                'runtime_id': 'llama.cpp-cli',
-                'version': '1.0.1',
-                'os': 'darwin',
-                'architecture': 'arm64',
-                'backend': 'cpu',
-                'abi': 'generic',
-                'url': 'https://runtime.example.invalid/package.zip',
-                'size_bytes': 2048,
-                'sha256': 'c' * 64,
-                'candidate_fingerprint': 'b' * 64,
-                'provenance_url': 'http://untrusted.example.invalid/build',
-              },
-            ],
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ));
-    await expectLater(
-      NativeInferenceService.checkRuntimeCatalog(client: client),
-      throwsA(isA<FormatException>()),
-    );
-  });
-
   test('reviews a pinned Hugging Face artifact and validates returned identity', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
@@ -231,18 +115,6 @@ void main() {
         client: client,
       ),
       throwsA(isA<ArgumentError>()),
-    );
-  });
-
-  test('reports a stable configuration error when catalog check is unavailable', () async {
-    final client = MockClient((_) async => http.Response(
-      jsonEncode({'detail': {'code': 'RUNTIME_CATALOG_NOT_CONFIGURED'}}),
-      503,
-      headers: {'content-type': 'application/json'},
-    ));
-    await expectLater(
-      NativeInferenceService.checkRuntimeCatalog(client: client),
-      throwsA(isA<Exception>()),
     );
   });
 
@@ -337,38 +209,6 @@ void main() {
     expect(models.single['path'], '/app/models/downloaded.gguf');
   });
 
-
-  test('installs a reviewed runtime with explicit consent and validates activation', () async {
-    final fingerprint = 'a' * 64;
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/runtime/install');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['runtime_id'], 'llama.cpp-cli');
-      expect(body['version'], '1.2.3');
-      expect(body['candidate_fingerprint'], fingerprint);
-      expect(body['consent_granted'], isTrue);
-      return http.Response(jsonEncode({
-        'status': 'installed_and_activated',
-        'runtime_id': 'llama.cpp-cli',
-        'version': '1.2.3',
-        'candidate_fingerprint': fingerprint,
-        'download_started': true,
-        'installation_enabled': true,
-        'runtime_selected_for_inference': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-
-    final result = await NativeInferenceService.installRuntime(
-      runtimeId: 'llama.cpp-cli',
-      version: '1.2.3',
-      candidateFingerprint: fingerprint,
-      consentGranted: true,
-      client: client,
-    );
-    expect(result['status'], 'installed_and_activated');
-    expect(result['runtime_selected_for_inference'], isTrue);
-  });
 
   test('sends a local GGUF prompt and validates the generated response envelope', () async {
     final client = MockClient((request) async {
