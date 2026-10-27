@@ -22,6 +22,12 @@
 - `89279c4b3642d40e3d5974185b1d8b06eb3fefde` — remove runtime-only artifact downloader helpers.
 - `776ed306cb31b037c9c34a972f55d0b8233bfe25`, `ea6fce62f6600ba69e0b321150cd39c048769447`, `c40eaff25bb84c80a8d78de4fc46ed626210625d` — update protocol status.
 
+**Follow-up commits (main):**
+- `27670a7fc01f922f7516299673ef3295c716c3f4`, `3fc0b4b1b8bb48c87bd120c9869656777b23fd69`, `9f822b957f5cbd8a63a17e523b27e769acefe6c2`, `9b47753c07812ef50ca0238042ee01e1cf4152d7`: bundled-only runtime distribution status and fail-closed contract test.
+- `ea01533550574c8bf017145e96be887fce4c24bf`, `aeedcb9e991f4558fdde0dc64e6f5ea3d05a685e`: remove obsolete downloader tests and restore still-used test fixture import.
+- `aa1e2cb605b868ca845e5cfb4c65a3f4f10557ab`, `65f8cdedfe338d2a146a9f8168088b9a83c4ee06`, `51108ad529f7e411e862f06a11fc9844ebcf8e72`: clarify the no-acquisition contract and make storage UI model-only.
+- Audit record: `218a1d41c4a3c2713a8ab0f841d587b271710a21`, `be21985a26c09961b079819992bb3562d8f8206c`, `6cb91c40088f7479c0acc85b4f3a1456497bee9d`.
+
 **Validation evidence:**
 - Repository source inspection through GitHub Contents confirmed the active Backend router and Desktop service/screen no longer contain the retired endpoint method names/routes.
 - Attempted local checkout: `git clone --depth 1 https://github.com/MiladShzDev/workflow.git /tmp/workflow-validation` — **FAILED**, environment could not resolve `github.com` (`Could not resolve host: github.com`).
