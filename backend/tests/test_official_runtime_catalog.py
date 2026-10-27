@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 
@@ -38,15 +38,15 @@ class OfficialRuntimeCatalogTests(unittest.IsolatedAsyncioTestCase):
         }
         request = httpx.Request("GET", "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest")
         response = httpx.Response(200, request=request, json=payload)
-        mock_client = AsyncMock()
-        stream_context = AsyncMock()
-        stream_context.__aenter__.return_value = response
-        stream_context.__aexit__.return_value = False
+        mock_client = MagicMock()
+        stream_context = MagicMock()
+        stream_context.__aenter__ = AsyncMock(return_value=response)
+        stream_context.__aexit__ = AsyncMock(return_value=False)
         mock_client.stream.return_value = stream_context
         factory = patch("agent.inference.official_runtime_catalog.httpx.AsyncClient").start()
         self.addCleanup(patch.stopall)
-        factory.return_value.__aenter__.return_value = mock_client
-        factory.return_value.__aexit__.return_value = False
+        factory.return_value.__aenter__ = AsyncMock(return_value=mock_client)
+        factory.return_value.__aexit__ = AsyncMock(return_value=False)
 
         result = await OfficialLlamaCppReleaseCatalog().candidates(target, client_factory=factory)
         self.assertFalse(result["install_authorized"])
