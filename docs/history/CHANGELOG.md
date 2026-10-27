@@ -1,3 +1,9 @@
+## 2026-10-27 — Offline runtime release-candidate verification gate
+
+Added an independent offline verifier for the staged trust config, exact manifest payload/signature, manifest contract and local archive digests, plus focused regression tests for signature/config/artifact mismatches. Updated the runtime release protocol with the verification command. Local validation is pending; this does not publish or enable runtime acquisition.
+
+---
+
 ## 2026-10-27 — Explicit Metal target detection source implementation
 
 - Added a conservative macOS Metal-support probe using the OS-reported `Metal Support` field; probe failure or unknown output remains unknown and does not select Metal.
