@@ -1471,3 +1471,21 @@ git diff --check
 **Not run:** source preparation, pinned toolchain setup, any engine build, app staging, script execution, CoreML/Metal checks, model-backed inference/transcription, signing/notarization, or local backend/Flutter tests.
 
 **Status:** BUNDLE AUDIT SCRIPT ADDED; BUILD/STAGING/LOCAL VALIDATION STILL BLOCKED. No runtime is claimed installed or ready. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-27 — اسکریپت candidate ساخت CMake برای llama.cpp و whisper.cpp (کد ثبت شد؛ اجرا نشده)
+
+**فایل:** `desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh`
+
+**رفتار پیاده‌سازی‌شده:**
+- کنترل سخت‌گیرانهٔ toolchain قفل‌شده و بررسی origin، commit دقیق، clean بودن checkout و وضعیت recursive submoduleها.
+- ساخت Release/arm64 با deployment target برابر 15.0؛ llama.cpp با Metal و whisper.cpp با CoreML/Metal و بدون fallback یا قابلیت دریافت شبکه‌ای.
+- بررسی executableهای Mach-O، وجود معماری arm64 و نبودن وابستگی آشکار به مسیرهای Homebrew.
+- تولید metadata محلی candidate شامل SHA-256 واقعی؛ بدون تغییر manifest آمادگی، staging داخل .app، امضا یا notarization.
+- cache ناسازگار CMake باعث توقف می‌شود؛ اسکریپت پوشه‌های build موجود را حذف نمی‌کند.
+
+**محدودیت‌ها:** این مرحله فقط llama.cpp و whisper.cpp را می‌سازد. ONNX Runtime/CoreML و MLC LLM به دلیل lock ناکامل وابستگی‌ها و نیاز به تعیین/اعتبارسنجی روش smoke test هنوز اضافه نشده‌اند. اسکریپت روی مک کاربر اجرا نشده و هیچ ادعایی دربارهٔ build موفق یا runtime آماده وجود ندارد.
+
+**Not run:** shellcheck، اجرای اسکریپت، buildهای CMake، smoke test مدل واقعی، staging، بررسی امضا/notarization، تست Backend/Flutter.
+
+**Status:** CANDIDATE BUILD SCRIPT ADDED; LOCAL EXECUTION AND FOUR-ENGINE PACKAGING OPEN. تمام موتورهای manifest باید `not_packaged` و readiness flagها `false` باقی بمانند؛ Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED.
+
