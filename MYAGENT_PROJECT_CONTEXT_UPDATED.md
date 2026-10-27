@@ -4899,3 +4899,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Developer-reported environment differs from the lock and lacks CMake/Ninja. The script has not been run by the assistant; this is not independent local validation.
 - No engine build, CoreML/Metal smoke test, app packaging, signature or readiness acceptance is claimed. All engines remain `not_packaged`; Phase 25.7 remains OPEN / NOT ACCEPTED.
 - Next: run the report on the target Mac, then build and smoke-test each pinned engine under a reviewed candidate toolchain. Do not promote the baseline before all gates pass.
+
+
+## 2026-10-27 — GGUF execution gate hardened (validation pending)
+
+- The GGUF generation API now fails closed with `BUNDLED_RUNTIME_NOT_VERIFIED` until app-bundle provenance, signature/digest verification, and real generation evidence are available to the backend.
+- Added a regression test asserting the GGUF inference adapter is not invoked. Ollama remains independent and unchanged.
+- Source changes are on `fix/native-inference-bundle-readiness-gate`; local test execution is pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
