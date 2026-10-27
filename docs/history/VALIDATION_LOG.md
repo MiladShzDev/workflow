@@ -1,3 +1,33 @@
+## 2026-10-27 — Fixed macOS arm64 engine packaging contract (SOURCE UPDATED; BUILD VALIDATION NOT RUN)
+
+**Scope:** Pin four engine source revisions and licenses; specify ARM64/Metal/CoreML build settings, toolchain baseline, dependency locking, final .app paths, integrity checks and MLC model compatibility.
+
+**Files committed on main:**
+- `desktop/assets/inference_engines/bundled_engines_manifest.json`: schema v2; immutable source revisions, SPDX licenses, build flags, expected output paths, integrity checks and MLC model profile contract.
+- `desktop/macos/InferenceEngines/build-lock.json`: candidate toolchain and source lock.
+- `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`: complete packaging protocol.
+- `docs/03_ARCHITECTURE_DECISIONS.md`: ADR-066 pin decision.
+- `backend/tests/test_bundled_engine_manifest_contract.py`: four regression tests for manifest/lock consistency, target/no-download policy, fail-closed readiness and MLC compatibility.
+
+**Pinned source revisions:**
+- llama.cpp v0.7.0 — `620d2225cc436ab0b001e3200e590e3b286ef9ab`, MIT.
+- ONNX Runtime v1.31.1 — `6af1a932e2286d5c58166085d24c68783033edee`, MIT; CoreML EP required.
+- MLC LLM immutable commit `8978ea9aec626d64096aaa92fbc89bda2e3ea802` (no stable release tag returned by upstream release lookup), Apache-2.0.
+- whisper.cpp v1.9.5 — `d1be6fde11ac6e0407606b4e42fe72d34add8037`, MIT.
+
+**Source-side structural checks (not local test execution):**
+- JSON parsing for manifest and build lock: PASS.
+- Four engine IDs and matching source revision/version/SPDX license across manifest and lock: PASS.
+- Every engine remains `not_packaged`; artifact SHA-256 is null; signature/digest/smoke/readiness flags remain false: PASS.
+- MLC required compatibility fields include compiled-library/config hashes and the model profile list is empty: PASS.
+- Four focused Python unittest methods are present; they were **not executed**.
+
+**Not run:** Backend unittest suite, Python compilation, `git diff --check`, Flutter analyze/tests, actual Xcode/CMake builds, `lipo`/linkage audit, code signing/notarization, and Apple Silicon inference/transcription smoke tests. The selected toolchain is a pinned candidate baseline and is not build-validated.
+
+**Status:** CONTRACT SPECIFIED; BINARY PACKAGING AND LOCAL VALIDATION OPEN. No engine is claimed bundled or ready. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Runtime engine acquisition route retirement (SOURCE UPDATED; LOCAL VALIDATION BLOCKED)
 
 **Scope:** Remove legacy runtime catalog/install endpoints from the native-inference API, retire the source-build fallback router, remove corresponding Desktop service/UI methods, and preserve model-weight/Ollama workflows.
