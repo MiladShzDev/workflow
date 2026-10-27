@@ -269,9 +269,10 @@ class NativeInferenceStatusTests(unittest.TestCase):
             "mode": "bundled_engine_only",
             "install_scope": "application_bundle",
             "remote_acquisition_enabled": False,
-            "local_runtime_configured": False,
+            "external_runtime_configured": False,
+            "bundled_runtime_verified": False,
             "setup_required": True,
-            "setup_reason_code": "LOCAL_RUNTIME_NOT_CONFIGURED",
+            "setup_reason_code": "BUNDLED_RUNTIME_NOT_VERIFIED",
         })
         self.assertIn("total_ram_bytes", data["system"])
         self.assertIn("available_storage_bytes", data["system"])
