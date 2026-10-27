@@ -4875,3 +4875,11 @@ Added `backend/tests/test_official_runtime_discovery_api.py` and documented focu
 ## 2026-10-27 — Developer-reported validation result
 
 The developer ran the documented focused suite on macOS: 38 tests passed; `compileall` and `git diff --check` completed cleanly. Record this as developer-reported evidence, not assistant-run validation. Actual artifact build, signed release provisioning, clean-device installation, Metal execution and GGUF generation remain unverified. Continue by connecting reviewed source/release selection to signed-manifest preparation without weakening fail-closed trust. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Current Mac toolchain assessment added (validation open)
+
+- Added a read-only toolchain evaluation script that reports current Xcode/SDK and build-tool versions against the pinned candidate baseline without changing it.
+- Developer-reported environment differs from the lock and lacks CMake/Ninja. The script has not been run by the assistant; this is not independent local validation.
+- No engine build, CoreML/Metal smoke test, app packaging, signature or readiness acceptance is claimed. All engines remain `not_packaged`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Next: run the report on the target Mac, then build and smoke-test each pinned engine under a reviewed candidate toolchain. Do not promote the baseline before all gates pass.
