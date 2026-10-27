@@ -1,3 +1,9 @@
+
+## Candidate toolchain جداگانه برای مک فعلی (2026-10-27)
+
+فایل `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` نسخه‌های گزارش‌شدهٔ Xcode 27.1 (27A9275)، SDK 27.0، CMake 3.31.6، Ninja 1.12.1، Git 2.54.0، Python 3.14.6 و LLVM 19.1.7 را ثبت می‌کند. این فایل صرفاً candidate آزمایشی است؛ `build-lock.json` اصلی دست‌نخورده می‌ماند و candidate وضعیت `CANDIDATE_NOT_BUILD_VALIDATED` دارد.
+
+اسکریپت‌های `check-toolchain.sh`، `evaluate-current-toolchain.sh` و `build-cmake-candidates.sh` اکنون می‌توانند مسیر lock را از متغیر `MYAGENT_ENGINE_BUILD_LOCK` دریافت کنند. اگر متغیر تنظیم نشود، lock اصلی استفاده می‌شود. اجرای واقعی ارزیابی، کنترل toolchain، build و smoke test هنوز باید روی مک انجام شود. نسخهٔ Python 3.14.6 به‌خصوص برای MLC-LLM تأییدشده نیست؛ این candidate به‌تنهایی مبنای پذیرش یا تغییر manifest نیست.
 # ممیزی ساخت موتورهای استنتاج macOS ARM64
 
 **وضعیت:** ممیزی سورس انجام شد؛ فرمان‌های ساخت هنوز روی مک هدف اجرا و تأیید نشده‌اند.  
