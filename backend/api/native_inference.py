@@ -86,8 +86,8 @@ async def native_inference_status(
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
         "runtime_distribution": {
-            "mode": "catalog_download_local_install",
-            "install_scope": "user_device",
+            "mode": "bundled_engine_only",
+            "install_scope": "application_bundle",
             "remote_acquisition_enabled": False,
             "local_runtime_configured": bool(resolution.supported),
             "setup_required": not bool(resolution.supported),
