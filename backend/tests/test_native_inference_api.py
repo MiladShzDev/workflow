@@ -149,6 +149,47 @@ class NativeInferenceStatusTests(unittest.TestCase):
         review.assert_not_awaited()
 
 
+class NativeInferenceGenerationGateTests(unittest.TestCase):
+    def test_gguf_generation_is_blocked_until_bundled_runtime_verification(self):
+        from agent.inference.gguf_inference import GGUFInferenceService
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.object(
+            GGUFInferenceService, "generate", new_callable=AsyncMock
+        ) as generate:
+            response = TestClient(app).post(
+                "/api/v1/native-inference/gguf/generate",
+                json={
+                    "model_path": "/tmp/example.gguf",
+                    "prompt": "hello",
+                    "max_tokens": 8,
+                },
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "BUNDLED_RUNTIME_NOT_VERIFIED",
+        )
+        generate.assert_not_awaited()
+
+    def test_gguf_generation_still_validates_request_shape(self):
+        app = FastAPI()
+        app.include_router(router)
+
+        response = TestClient(app).post(
+            "/api/v1/native-inference/gguf/generate",
+            json={"prompt": "hello"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INVALID_GGUF_INFERENCE_REQUEST",
+        )
+
+
 class OllamaModelPullApiTests(unittest.TestCase):
     def _client(self):
         app = FastAPI()
