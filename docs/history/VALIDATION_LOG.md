@@ -1230,3 +1230,11 @@ git diff --check
 - Change was made from source inspection and the developer-provided local test output. The assistant did not execute the repository test suite, compileall, or `git diff --check`.
 - Developer's supplied run reported 88 tests with 3 failures and 1 error. Required next local gate from `backend/`: rerun the four focused unittest modules, targeted `compileall`, and `git diff --check`; report actual results before treating this slice as validated.
 - A passing unit suite would not establish a signed runtime release, real packaged llama.cpp Metal inference, or Native Inference / Phase 25.7 acceptance. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Local-only Runtime distribution status (SOURCE UPDATED; VALIDATION PENDING)
+
+- Updated `backend/api/native_inference.py` to expose `runtime_distribution.mode=local_only`, `remote_acquisition_enabled=false`, local runtime resolution status, and a setup-required reason when no runtime resolves.
+- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` and linked the decision from the runtime release signing protocol.
+- **Validation:** the assistant did not run backend tests, compile checks, or `git diff --check` after this source change. Run from `backend/`: `python -m unittest tests.test_native_inference_api tests.test_native_inference_dependencies -v`; `python -m compileall -q api/native_inference.py`; then `git diff --check`.
+- **Evidence boundary:** this status is diagnostic and does not validate a local runtime binary. No source checkout, built archive, packaged executable, GGUF model, or successful inference output was available. Remote runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
