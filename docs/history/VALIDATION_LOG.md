@@ -1,3 +1,12 @@
+## 2026-10-27 — Correct Runtime Manifest v2 catalog test fixture (VALIDATION PENDING)
+
+- Replaced the v2 catalog test's permissive `SimpleNamespace` package/contract stubs with a parsed `RuntimeManifestContract` containing a real required dependency edge. The test explicitly checks dependency-first closure resolution and retains checks that unsupported adapters and unverified capabilities are rejected, without enabling installation.
+- Updated the device-profile mocks to match the current `SystemProfiler.profile_system()` and `PlatformCapabilityDetector.detect_profile()` path.
+- Test fixture commit on `main`: `7166bf8c6eb47b61523da233dc26913df09f805d`.
+- Validation remains pending; this connector did not execute the Python test suite. Run `python -m unittest tests.test_runtime_catalog_check_api -v` from `backend/` and report the actual result before marking this change validated.
+
+---
+
 ## 2026-10-26 — Include OS-reported CPU model in host profile (VALIDATION PENDING)
 
 The Native Inference status response now exposes `platform.processor()` when the OS/runtime reports a non-empty value, and the runtime catalog shows it alongside CPU architecture, RAM, accelerator identity/memory, and storage. Empty processor strings are reported as unavailable rather than inferred. Commits: backend `09e5d6dd26e1511d03354e3ba63d91295929d964`; Desktop UI `b3c9a1d67cb0c22168d5fc9619d1eb5d308d9db2`. Local validation remains pending.
