@@ -1735,13 +1735,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _section('Readiness', [
                       _statusRow(
                         'Runtime',
-                        runtimeReady ? 'Available' : 'Not available',
+                        runtimeReady ? 'Verified and ready' : (runtime['supported'] == true ? 'Configured; verification pending' : 'Not configured'),
                         color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
                       ),
                       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
                       if (runtime['reason'] is String)
                         _statusRow('Details', runtime['reason'] as String),
-                      _statusRow('GGUF runtime', runtimeReady ? 'CLI found; model compatibility is checked during generation' : 'Not configured',
+                      _statusRow('GGUF runtime', runtimeReady ? 'Trust and real-generation checks passed' : (runtime['supported'] == true ? 'Executable found; trust and real-generation checks pending' : 'Not configured'),
                           color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
                       _statusRow('Runtime acquisition', acquisitionEnabled ? 'Enabled' : 'Disabled',
                           color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
@@ -1769,10 +1769,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
                       _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
                       _statusRow(
-                        'Recommended available engine',
+                        'Runtime status',
                         runtimeReady
-                            ? 'GGUF / llama.cpp'
-                            : _checkingLocalOllama
+                            ? 'GGUF / llama.cpp verified'
+                            : runtime['supported'] == true
+                                ? 'llama.cpp configured; verification pending'
+                                : _checkingLocalOllama
                                 ? 'Checking local Ollama…'
                                 : _localOllamaError == null
                                     ? 'Ollama'
@@ -1831,9 +1833,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         const ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.info_outline, color: MyAgentTokens.warning),
-                          title: Text('Runtime not configured'),
+                          title: Text('Runtime not verified'),
                           subtitle: Text(
-                            'You can continue running Flutter and FastAPI separately during development. This screen reports readiness but does not change your environment.',
+                            'A configured executable is not enough to mark the runtime ready. Verify its trusted signature, artifact digest, and real GGUF generation before relying on it.',
                           ),
                         ),
                     ]),
@@ -2718,7 +2720,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'] is Map
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
-    final runtimeReady = runtime['supported'] == true;
+    final runtimeReady = runtime['ready_for_generation'] == true && runtime['signature_verified'] == true && runtime['artifact_digest_verified'] == true;
     final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
 
     return MyAgentBackdrop(
