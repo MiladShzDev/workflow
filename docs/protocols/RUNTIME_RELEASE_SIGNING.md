@@ -60,3 +60,20 @@ For `sign-manifest`, each `artifact_url` path basename must identify one unique 
 ## Not yet supplied
 
 The repository/tooling environment does not provide a production signing key, approved artifact host/manifest endpoint, approved immutable upstream runtime build, or real target-specific runtime archives. Consequently this change does **not** create a production trust root, sign production packages, publish artifacts, replace the empty app-bundled config, or enable installation. These are intentional security gates, not placeholders to fill with guessed values.
+
+
+## Offline release-candidate verification gate
+
+After rendering the release-owned public config and signing the manifest, run the independent verifier from `backend/` before any publication:
+
+```sh
+python -m scripts.verify_runtime_release \
+  --config '<release-staging>/runtime-acquisition-config.json' \
+  --manifest '<release-staging>/manifest-v2.json' \
+  --envelope '<release-staging>/manifest-envelope.json' \
+  --artifact-dir '<release-staging>/artifacts'
+```
+
+The command verifies the config schema and active public trust roots, exact equality between manifest bytes and the envelope payload, Ed25519 signature and validity window, Runtime Manifest v2 contract/allowlist, required source/license/provenance metadata, and every local archive's measured size and SHA-256. It rejects symlinked inputs/artifacts, duplicate JSON keys, malformed payload encoding, and mismatched/tampered files. A successful result is explicitly a local candidate verification only: it does not publish, inspect/build the executable, prove upstream provenance, provision production replay state, change the app-bundled config, or enable runtime acquisition. The verifier uses a sequence-zero checkpoint only to validate a staged candidate; production replay acceptance must still be tested against the actual provisioned trust-domain checkpoint through the application flow.
+
+Focused tests: `python -m unittest tests.test_runtime_release tests.test_verify_runtime_release -v`. Run these locally from `backend/`; do not treat source commits or CI results as a substitute for local evidence.
