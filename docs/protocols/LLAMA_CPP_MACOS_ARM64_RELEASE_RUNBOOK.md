@@ -20,13 +20,14 @@ Repository evidence:
 - `backend/agent/inference/gguf_inference.py` implements the existing `GGUFInferenceService`. It resolves an executable from `RuntimeRegistry` and invokes it without a shell using `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, and `--simple-io`. It expects generated text on stdout and a successful exit code.
 - `backend/agent/inference/runtime.py` resolves only an executable path from the explicit configuration or the validated active-runtime pointer. The v2 active pointer is hard-bound to runtime ID `llama.cpp-cli` and resolves the declared entrypoint path.
 - `backend/api/native_inference.py` only treats runtime ID `llama.cpp-cli` and entrypoint kind `native_executable` as eligible. Its install-time health check executes only `<entrypoint> --version`; it does not prove the inference argument contract or successful model loading.
-- The host target detector currently calls `PlatformCapabilityDetector.detect_profile(profile)` without backend/ABI evidence; its defaults are `backend=cpu` and `abi=generic`. Consequently, a manifest target of `metal/macos-arm64` will not match the current detected target. Do not publish a Metal-target manifest as compatible until backend capability detection and target ABI policy are explicitly implemented and tested.
+- The host target detector now accepts explicit Metal probe evidence. The macOS profiler checks the `Metal Support` field reported by `system_profiler SPDisplaysDataType`; only a positive report on `darwin/arm64` selects `backend=metal`, `abi=macos-arm64`. Missing, malformed, timed-out, or negative probe results remain `cpu/generic`. Accelerator identity alone does not enable Metal.
+- The ABI label `macos-arm64` is MYAGENT's target-contract identifier for the reviewed Metal package, not a claim that all macOS arm64 binaries are interchangeable. This source change and its regression tests still require local execution and a real Metal inference smoke test.
 
 Upstream documentation evidence:
 - The official CLI README documents `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, and `--simple-io`: https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md
 - This is documentation-level flag agreement only. The upstream branch is moving, so the exact reviewed immutable source revision must still be checked for these flags, executable layout, and stdout behavior.
 
-**Current safe release target:** if proceeding without new capability-detection code, target the exact currently detected tuple `darwin/arm64/cpu/generic` and build/test a CPU-targeted CLI package. A Metal-accelerated artifact requires a separate reviewed change to backend detection/ABI selection plus tests and a real Metal inference smoke test. Even the CPU-targeted package remains blocked until a real packaged CLI passes the end-to-end adapter smoke test.
+**Current target policy:** use `darwin/arm64/metal/macos-arm64` only when the platform-owned Metal probe positively reports support; otherwise use `darwin/arm64/cpu/generic`. The new detector/test sources are not yet locally validated, so no Metal artifact is approved for publication until the focused tests and a real Metal inference smoke test pass. Even a positively detected target remains blocked until the packaged CLI passes the end-to-end adapter smoke test.
 
 ## Gate 0 — prove MYAGENT integration compatibility
 
@@ -84,7 +85,7 @@ Before manifest signing, record actual measurements rather than estimates:
 - required capabilities, dependencies, and minimum MYAGENT app version;
 - upstream source URL, immutable source revision, license identifier, and a durable provenance/release-review URL.
 
-For the initial target under the current detector, use os=darwin, architecture=arm64, backend=cpu, abi=generic. The detector defaults to cpu/generic and does not prove Metal availability; a metal/macos-arm64 tuple is rejected unless backend/ABI detection is explicitly changed and validated. The package contract forbids archive symlinks. All size/hash fields must be measured from the final archive, after the final archive is produced.
+For Apple Silicon, use os=darwin, architecture=arm64, backend=metal, abi=macos-arm64 only when the system profiler explicitly reports Metal support and the new detector tests pass. If the probe is negative or unavailable, use backend=cpu, abi=generic. A Metal target still requires the actual packaged binary to pass a Metal-backed inference smoke test. The package contract forbids archive symlinks. All size/hash fields must be measured from the final archive, after the final archive is produced.
 
 ## Gate 4 — construct the Runtime Manifest v2 payload
 
