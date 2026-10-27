@@ -4807,3 +4807,8 @@ The latest developer-provided local output reports 17 analyzer info findings (do
 ## 2026-10-27 — Embedded official runtime source catalog
 
 Added an internal source policy for llama.cpp, a bounded read-only official release discovery module, and a native-inference endpoint for current-target candidate discovery. All discovered assets remain non-installable until independently represented in the trusted signed runtime manifest. Added focused unit-test source and discovery/trust-boundary documentation. Local validation has not been run by the assistant and is required. No production trust root, reviewed signed runtime artifact, or real install-to-generation evidence was provisioned; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Runtime discovery API tests and target-device validation gate
+
+Added `backend/tests/test_official_runtime_discovery_api.py` and documented focused local test commands plus the pinned-source build, artifact inspection, signed-manifest publication, local install, and real GGUF generation acceptance gate. Tests were not executed: the assistant environment could not resolve `github.com` during a clone attempt. Developer-run tests and actual target-device E2E evidence remain required; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
