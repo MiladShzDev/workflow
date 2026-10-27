@@ -1,6 +1,15 @@
 ## 2026-10-27 — llama.cpp macOS Apple Silicon release runbook (DOCUMENTATION ONLY)
 
 - Added docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md on main (commit 6acc3f8a1f2e00c0ccab254d61da9fefef04576c).
+- Inspected the current release signing tool, Runtime Manifest v2 contract/fetcher/trust code, release-signing protocol, current phase checklist, and latest focused runtime-catalog test evidence. Upstream llama.cpp build guidance was checked; it states Metal is enabled by default on macOS.
+- No local build, test command, artifact audit, signing, publication, packaged-app validation, or inference E2E was run. This entry is not a test PASS.
+- Release remains blocked until adapter compatibility is proven and the reviewed source commit, artifact, production trust inputs, approved hosts, and replay-state provisioning are supplied. Empty bundled config and fail-closed behavior remain unchanged; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
+## 2026-10-27 — llama.cpp macOS Apple Silicon release runbook (DOCUMENTATION ONLY)
+
+- Added docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md on main (commit 6acc3f8a1f2e00c0ccab254d61da9fefef04576c).
 - Repository checks performed: inspected the current release signing tool, Runtime Manifest v2 contract/fetcher/trust code, release-signing protocol, current phase checklist, and latest focused runtime-catalog test evidence. External build guidance was checked against the upstream llama.cpp build documentation, which states Metal is enabled by default on macOS.
 - No local build, test command, artifact audit, signing, publication, packaged-app validation, or inference E2E was run. This entry is not a test PASS.
 - Release remains blocked until adapter compatibility is proven and the actual reviewed source commit, artifact, production trust inputs, approved hosts, and replay-state provisioning are supplied. Empty bundled config and fail-closed behavior remain unchanged; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
