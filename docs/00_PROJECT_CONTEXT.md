@@ -1,3 +1,10 @@
+## 2026-10-27 — آماده‌سازی ابزارهای build قفل‌شده (validation باز)
+
+- bootstrap محلی CMake/Ninja/LLVM با SHA-256 ثابت به repository اضافه شد.
+- نصب/تأیید Xcode، SDK، Git و Python و اجرای واقعی اسکریپت همچنان باقی است؛ موتورهای native build نشده‌اند و `not_packaged` باقی می‌مانند.
+
+---
+
 ## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (validation باز)
 
 - فایل‌های ساخت در commitهای قفل‌شدهٔ چهار موتور بررسی شدند و موانع ONNX CoreML، whisper CoreML و قفل‌گذاری وابستگی‌های MLC ثبت شدند.
