@@ -2515,3 +2515,11 @@ Targeted string-composition lint edits were committed to the two WebView bridge 
 ## 2026-10-26 — WebView test lint validation update
 
 Latest developer-reported `flutter analyze --no-pub` output contains 17 info-level findings, down from 23; `flutter test` reports 414/414 passed. Remaining findings: four embedded-JavaScript string escape lints in `webview_bridge_service.dart` and thirteen string-composition lints in `webview_bridge_service_semantic_extraction_test.dart`. The assistant has not run local Flutter commands. Terminal `TASK QUEUED: success=false status=invalid_request` / `TASK REJECTED: success=false` messages remain undiagnosed.
+
+
+## 2026-10-27 — Local-only Runtime distribution policy (SOURCE UPDATED; VALIDATION PENDING)
+
+- Product direction selected: MYAGENT must use a local llama.cpp runtime and must not download or update runtime artifacts from the internet by default.
+- Native Inference status now reports a `runtime_distribution` object with `mode=local_only`, remote acquisition disabled, whether a runtime resolves, and a local setup-needed reason. This is diagnostic state, not binary provenance verification.
+- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` defining offline source-checkout, target build, archive inspection, and real inference evidence requirements.
+- No local checkout/archive/executable was available in this change, so no runtime was built or activated. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
