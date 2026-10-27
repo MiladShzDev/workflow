@@ -30,6 +30,9 @@ need file
 # downgrade that gate just because candidate builds may work with newer tools.
 bash "${SCRIPT_DIR}/check-toolchain.sh"
 
+if [[ -d "${STAGE_ROOT}" ]] && find "${STAGE_ROOT}" -mindepth 1 -print -quit | grep -q .; then
+  fail "candidate staging directory is not empty; choose a new MYAGENT_ENGINE_ARTIFACT_ROOT to avoid mixing or overwriting artifacts"
+fi
 mkdir -p "${BUILD_ROOT}" "${STAGE_ROOT}" "${LOG_ROOT}"
 
 # Resolve immutable source pins directly from the checked-in lock, then refuse
@@ -119,7 +122,7 @@ build_cmake_engine() {
   # Never delete a build directory. If an existing cache belongs to a different
   # source/toolchain/profile, stop instead of reusing or overwriting it.
   if [[ -f "${build}/CMakeCache.txt" ]]; then
-    python3 - "${build}/CMakeCache.txt" "${source}" <<'PY'
+    python3 - "${build}/CMakeCache.txt" "${source}" "${APPLE_CLANG}" "${APPLE_CLANGXX}" <<'PY'
 import pathlib, sys
 cache = pathlib.Path(sys.argv[1]).read_text(errors="replace")
 source = str(pathlib.Path(sys.argv[2]).resolve())
@@ -128,6 +131,8 @@ required = [
     "CMAKE_BUILD_TYPE:STRING=Release",
     "CMAKE_OSX_ARCHITECTURES:STRING=arm64",
     "CMAKE_OSX_DEPLOYMENT_TARGET:STRING=15.0",
+    f"CMAKE_C_COMPILER:FILEPATH={sys.argv[3]}",
+    f"CMAKE_CXX_COMPILER:FILEPATH={sys.argv[4]}",
 ]
 if "llama.cpp" in source:
     required += [
