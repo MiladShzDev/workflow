@@ -4077,3 +4077,8 @@ Latest developer-reported validation shows 17 info-level analyzer findings (down
 ## 2026-10-27 — Embedded official llama.cpp release discovery (VALIDATION PENDING)
 
 Added an internal source catalog pinned to the official llama.cpp repository, a bounded read-only GitHub Releases API discovery module, and a native-inference endpoint that lists compatible-looking assets as non-installable candidates. Added focused unit tests and protocol documentation. No direct asset installation is authorized by discovery; the signed manifest remains the install trust boundary. Local tests and static checks remain pending.
+
+
+## 2026-10-27 — Official runtime discovery API regression tests and release gate
+
+Added API contract tests for detected target mapping, discovery-only responses, and upstream source failures. Documented the focused local test/compile/diff-check commands and the target-device steps from pinned source build through signed manifest, local installation, and real GGUF generation. Validation has not run; see `docs/history/VALIDATION_LOG.md`.
