@@ -1517,3 +1517,13 @@ git diff --check
 
 **Status:** CANDIDATE BUILD SCRIPT ADDED; LOCAL EXECUTION AND FOUR-ENGINE PACKAGING OPEN. تمام موتورهای manifest باید `not_packaged` و readiness flagها `false` باقی بمانند؛ Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED.
 
+
+
+## 2026-10-27 — CMake candidate binaries built; read-only preflight added
+
+- **Evidence source:** developer-provided `log.txt` from `MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix`.
+- **Build result reported by the log:** llama.cpp completed 408/408 Ninja tasks and produced `llama-cli` and `llama-gguf`; whisper.cpp completed 143/143 tasks and produced `whisper-cli`. The three expected executables passed the script's arm64 candidate checks. The script wrote `candidate-build-metadata.json` and reported three candidate binaries.
+- **Implementation follow-up:** added `desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh` to re-check metadata SHA-256/size, explicit unaccepted status, Mach-O arm64 slices, visible Homebrew linkage, and CLI `--help` startup. It is read-only and does not modify app packaging or readiness.
+- **Validation boundary:** the build result above is developer-provided evidence, not an assistant-executed build. The new preflight script has **not** yet been run locally; its result is pending.
+- **Not proven:** model-backed GGUF generation, actual Metal execution, whisper transcription/CoreML execution, complete runtime dependency closure, ONNX Runtime/CoreML build, MLC LLM build, app staging, signing/notarization, or release readiness.
+- **Status:** llama.cpp and whisper.cpp local build candidates exist; candidate preflight pending; all bundled manifest engines remain `not_packaged`; readiness flags remain false; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
