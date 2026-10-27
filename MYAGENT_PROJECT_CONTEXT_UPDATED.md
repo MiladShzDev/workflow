@@ -1,3 +1,11 @@
+## 2026-10-27 — macOS arm64 engine package contract pinned (validation open)
+
+- Pinned source revisions and licenses for the four target engines and added a candidate toolchain lock, build flags, .app paths, integrity/signing/SBOM rules, and focused regression tests.
+- MLC generation now has an explicit exact-match model-profile contract; no model profile is approved yet.
+- Static source-side JSON/pin/fail-closed checks passed; local tests and actual Apple Silicon builds/smoke tests have not run. Engines remain `not_packaged`. See `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-27 — Legacy runtime catalog/install path retired (validation blocked)
 
 - Removed the active Backend engine catalog/install/security endpoints and source-build fallback router; removed Desktop runtime catalog/install/recovery/cancellation/security-state UI and client methods.
