@@ -145,3 +145,18 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 
 **محدودهٔ فعلی:** این مرحله فقط candidateهای llama.cpp و whisper.cpp را می‌سازد. ONNX Runtime/CoreML و MLC LLM عمداً در این اسکریپت نیستند؛ پیش از اضافه‌کردن آن‌ها باید lock وابستگی‌های انتقالی/پایتون و روش اجرای smoke test تأیید شود. ساخت موفق این دو موتور نیز جایگزین تست مدل واقعی، staging، امضای توزیع یا قبولی Phase 25.7 نیست. `bundled_engines_manifest.json` را بر اساس metadata این candidateها تغییر ندهید و readiness را true نکنید.
 
+
+
+## پیش‌ممیزی read-only برای candidateهای CMake
+
+پس از ساخت موفق candidateها، قبل از رفتن به سمت packaging، این پیش‌ممیزی را اجرا کنید:
+
+```bash
+MYAGENT_ENGINE_BUILD_LOCK=desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json \
+  MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
+  bash desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh
+```
+
+این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، هر سه executable مورد انتظار را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و `llama-cli --help` و `whisper-cli --help` را اجرا می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
+
+**این فقط preflight است، نه smoke test موتور:** هیچ مدل واقعی بارگذاری نمی‌شود و اجرای Metal/CoreML، تولید متن GGUF، transcription، بسته‌بندی، امضا یا notarization اثبات نمی‌شود. موفقیت آن به‌تنهایی مجوز تغییر `bundled_engines_manifest.json` یا readiness flags نیست. اجرای محلی این اسکریپت هنوز باید روی مک انجام و خروجی واقعی آن ثبت شود.
