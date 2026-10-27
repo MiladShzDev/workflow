@@ -4070,6 +4070,5 @@ Latest developer-reported validation shows 17 info-level analyzer findings (down
 
 ## 2026-10-27 — Select local-only Runtime distribution mode
 
-- Native Inference status now reports the local-only distribution decision, whether a runtime is configured, and whether local setup is required; it continues to report remote runtime acquisition disabled.
-- Added a local runtime setup protocol that forbids implicit network retrieval and requires a reviewed local source checkout, target-specific build, artifact inspection, and real adapter inference evidence.
-- No runtime artifact was available to build or activate. Validation is pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Clarification: the runtime catalog's intended behavior is to download a selected inference engine and install it on the user's device. The install destination is local; network retrieval from a configured trusted catalog is allowed by design.
+- Status payload now labels the distribution mode `catalog_download_local_install` and install scope `user_device`. Remote acquisition remains fail-closed until trusted configuration is provisioned. Runtime E2E remains unvalidated.
