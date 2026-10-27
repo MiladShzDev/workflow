@@ -208,7 +208,7 @@ metadata = {
         key: subprocess.check_output(["git", "-C", str(source_root / key), "rev-parse", "HEAD"], text=True).strip()
         for key in ("llama.cpp", "whisper.cpp")
     },
-    "toolchain_lock": lock["toolchain"],
+    "toolchain": lock["toolchain"],
     "artifacts": artifacts,
     "acceptance": {
         "app_packaged": False,
