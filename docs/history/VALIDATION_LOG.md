@@ -1,3 +1,13 @@
+## 2026-10-27 — Offline runtime release-candidate verification gate (DEVELOPER-REPORTED FOCUSED PASS)
+
+- Developer-provided local output from `backend/`: `python -m unittest tests.test_runtime_release tests.test_verify_runtime_release -v` — **9/9 tests passed**, unittest reported `OK` (0.010s).
+- The output shows `python -m compileall -q scripts/verify_runtime_release.py tests/test_verify_runtime_release.py` and `git diff --check` both returned to the shell without reported errors.
+- **Evidence attribution:** this is developer-provided terminal output; the assistant did not independently execute the commands.
+- **Result:** focused tests cover public-only trust-config rendering, allowed-host rejection, manifest signing and artifact digest validation, future-issued manifest rejection, candidate verification, artifact tampering, exact manifest/envelope mismatch, and wrong public trust key.
+- **Evidence boundary:** this does not prove production key custody, approved publication infrastructure, a reviewed immutable runtime build, packaged app trust-config inclusion, production replay-state behavior, actual llama.cpp Metal inference, or install-to-real-generation E2E. No production trust inputs were added; runtime acquisition remains fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Offline runtime release-candidate verification gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added `backend/scripts/verify_runtime_release.py` to independently verify the release-owned public config, exact signed manifest payload bytes, Ed25519 signature/freshness, Runtime Manifest v2 contract and host allowlist, complete source/license/provenance metadata, and local archive size/SHA-256.
