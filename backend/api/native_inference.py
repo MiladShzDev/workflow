@@ -315,32 +315,26 @@ async def generate_with_local_ollama(request: dict):
 
 
 @router.post("/gguf/generate")
-async def generate_with_local_gguf(
-    request: dict,
-    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
-):
-    """Load the explicitly selected local GGUF via llama.cpp and return its prompt response."""
-    from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
-
-    if not isinstance(request, dict) or set(request) - {"model_path", "prompt", "max_tokens"}:
-        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
-    if "model_path" not in request or "prompt" not in request:
-        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
-    try:
-        return await GGUFInferenceService(registry).generate(
-            model_path=request["model_path"],
-            prompt=request["prompt"],
-            max_tokens=request.get("max_tokens", 512),
+async def generate_with_local_gguf(request: dict):
+    """Reject GGUF execution until an app-bundled runtime is independently verified."""
+    if (
+        not isinstance(request, dict)
+        or set(request) - {"model_path", "prompt", "max_tokens"}
+        or "model_path" not in request
+        or "prompt" not in request
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"},
         )
-    except GGUFInferenceError as exc:
-        code = str(exc).upper()
-        if str(exc) == "inference_timeout":
-            status_code = 504
-        elif str(exc) in {"llama_cpp_runtime_not_configured", "model_file_unavailable"}:
-            status_code = 503
-        else:
-            status_code = 400
-        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+
+    # RuntimeRegistry currently resolves an executable path, but does not prove
+    # app-bundle provenance, code-signature validity, artifact digest, or a real
+    # model smoke test. ADR-066 rejects arbitrary external/PATH executables.
+    raise HTTPException(
+        status_code=503,
+        detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"},
+    )
 
 
 @router.get("/hugging-face/review")
