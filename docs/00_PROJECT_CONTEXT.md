@@ -1,3 +1,13 @@
+## 2026-10-27 — Versioned ARM64 engine source bootstrap added (local validation open)
+
+- Added a repository-owned source preparation workflow driven by immutable commits in `desktop/macos/InferenceEngines/build-lock.json`.
+- Added guarded recursive source/submodule checkout and a strict local toolchain gate; these are build-time developer tools, not runtime app dependencies.
+- This stage prepares pinned source only. It does not compile or package engines, and no local Mac validation has been run.
+- Canonical instructions: `desktop/macos/InferenceEngines/README.md`; protocol and release acceptance remain in `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`.
+- Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; all engines remain `not_packaged`.
+
+---
+
 ## 2026-10-27 — Fixed engine packaging contract recorded (build validation open)
 
 - Source versions, immutable commit SHAs and upstream licenses are recorded for llama.cpp, ONNX Runtime/CoreML, MLC LLM and whisper.cpp.

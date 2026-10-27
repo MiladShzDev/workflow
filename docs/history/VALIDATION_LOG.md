@@ -1,3 +1,26 @@
+## 2026-10-27 — Pinned source bootstrap scripts (SOURCE ADDED; LOCAL VALIDATION NOT RUN)
+
+**Scope:** Add versioned source bootstrap and local toolchain gate for the four pinned macOS arm64 inference engines.
+
+**Files added:**
+- `desktop/macos/InferenceEngines/README.md`
+- `desktop/macos/InferenceEngines/scripts/prepare-sources.sh`
+- `desktop/macos/InferenceEngines/scripts/check-toolchain.sh`
+
+**Source review checks:**
+- Scripts read upstream URLs and full source SHAs from `build-lock.json`; no floating branch/tag is used for checkout.
+- Existing dirty source trees and mismatched origin URLs are rejected; scripts do not delete or reset user changes.
+- Recursive submodule status is checked against locked gitlink SHAs.
+- Build-only tools remain host prerequisites and are not added to the app bundle.
+
+**Commands:** Not run. The GitHub connector can edit repository content but cannot execute these scripts on the user's Apple Silicon Mac.
+
+**Not run:** shellcheck, source acquisition, exact toolchain check, engine builds, arm64/linkage audit, signing/notarization, and real engine smoke tests.
+
+**Status:** SOURCE BOOTSTRAP DEFINED; BUILD/ARTIFACT PIPELINE AND LOCAL VALIDATION OPEN. All engines remain `not_packaged`; no readiness is claimed.
+
+---
+
 ## 2026-10-27 — Fixed macOS arm64 engine packaging contract (SOURCE UPDATED; BUILD VALIDATION NOT RUN)
 
 **Scope:** Pin four engine source revisions and licenses; specify ARM64/Metal/CoreML build settings, toolchain baseline, dependency locking, final .app paths, integrity checks and MLC model compatibility.

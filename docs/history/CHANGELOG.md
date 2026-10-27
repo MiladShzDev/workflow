@@ -1,3 +1,13 @@
+## 2026-10-27 — Add pinned-source bootstrap for macOS ARM64 engines
+
+- Added a durable source-management entrypoint under `desktop/macos/InferenceEngines/`, driven only by the committed `build-lock.json`.
+- Added a guarded source preparation script that checks immutable source SHAs, origin URLs, recursive submodule gitlinks, and clean worktrees; it refuses dirty or non-Git existing paths rather than overwriting them.
+- Added a strict local toolchain check for the pinned Apple Silicon/Xcode/CMake/Ninja/Git/Python baseline.
+- Added instructions separating source preparation from native builds, app packaging, artifact storage, signing and smoke tests.
+- Repository edits were not executed on an Apple Silicon Mac; no source checkout, native build, artifact packaging, signing or smoke test is claimed. All engine readiness flags remain false.
+
+---
+
 ## 2026-10-27 — Pin macOS arm64 inference engine packaging contract
 
 - Pinned llama.cpp v0.7.0, ONNX Runtime v1.31.1, whisper.cpp v1.9.5 and MLC LLM to immutable commit SHAs; recorded upstream SPDX licenses.

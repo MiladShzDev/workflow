@@ -1,0 +1,43 @@
+# منبع نسخه‌بندی‌شدهٔ موتورهای استنتاج macOS ARM64
+
+این پوشه مرجع نسخه‌بندی‌شدهٔ **منبع، قفل نسخه‌ها و ابزارهای ساخت** است؛ خروجی‌های باینری محلی در Git ثبت نمی‌شوند. مدل‌ها/وزن‌ها نیز عمداً خارج از این چرخه هستند.
+
+## قرارداد
+
+- منبع حقیقت نسخه‌ها: `build-lock.json`؛ هر مخزن با SHA کامل ۴۰ کاراکتری مشخص می‌شود.
+- دریافت سورس فقط در زمان توسعه/ساخت انجام می‌شود؛ برنامهٔ MYAGENT هنگام اجرا چیزی از اینترنت دریافت نمی‌کند.
+- submoduleها با gitlinkهای همان commit و به‌صورت recursive همگام می‌شوند.
+- سورس موجود و dirty هرگز پاک یا overwrite نمی‌شود. اگر checkout مدیریت‌شده تغییر محلی داشته باشد، اسکریپت متوقف می‌شود.
+- ابزارهای build مانند CMake و Ninja ابزار توسعه‌اند و نباید به `.app` کپی شوند.
+- خروجی‌های پذیرفته‌شده باید بعداً در مخزن artifact نسخه‌بندی‌شده منتشر و با SHA-256، معماری، وابستگی‌ها، مجوزها و شواهد smoke test ثبت شوند.
+- تا زمانی که build، audit و smoke test واقعی روی Apple Silicon اجرا نشده، وضعیت manifest باید `not_packaged` و همهٔ readiness flagها `false` بمانند.
+
+## آماده‌سازی سورس‌ها
+
+از ریشهٔ repository:
+
+```bash
+bash desktop/macos/InferenceEngines/scripts/prepare-sources.sh
+```
+
+پیش‌فرض، سورس‌ها در `build/macos-arm64-inference-sources/` قرار می‌گیرند. برای مسیر دیگری، متغیر `MYAGENT_ENGINE_SOURCE_ROOT` را تنظیم کنید.
+
+## کنترل محیط ساخت
+
+```bash
+bash desktop/macos/InferenceEngines/scripts/check-toolchain.sh
+```
+
+این کنترل برای میزبان Apple Silicon و نسخه‌های قفل‌شده در `build-lock.json` طراحی شده است. نسخهٔ Xcode/SDK باید با baseline قفل‌شده منطبق باشد.
+
+## مرز این مرحله
+
+این ابزارها فقط سورس‌های قفل‌شده و submoduleهایشان را آماده و محیط را بررسی می‌کنند؛ **هنوز build واقعی چهار موتور، ذخیره‌سازی artifact نسخه‌بندی‌شده، انتقال خودکار به Debug/Release `.app`، امضا یا smoke test پیاده‌سازی نشده است**. مرحلهٔ بعد باید build/staging را اضافه کند و فقط پس از validation واقعی artifactها را پذیرفته‌شده اعلام کند.
+
+مسیرهای برنامه‌ریزی‌شده:
+- سورس‌های آماده‌شده: `build/macos-arm64-inference-sources/` (محلی، خارج از Git)
+- خروجی ساخت و staging: `build/macos-arm64-inference-artifacts/` (محلی، خارج از Git)
+- مقصد داخل برنامه: `Contents/Frameworks/InferenceEngines/`
+- metadata، SBOM، notices و digestها: `Contents/Resources/InferenceEngines/`
+
+این README یا وجود سورس، شواهد وجود باینری، امضا، CoreML/Metal یا آمادگی inference محسوب نمی‌شود.

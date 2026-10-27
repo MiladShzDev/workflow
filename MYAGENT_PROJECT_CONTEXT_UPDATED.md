@@ -1,3 +1,12 @@
+## 2026-10-27 — Versioned ARM64 engine source bootstrap added (validation open)
+
+- Added a permanent repository-owned source bootstrap driven by immutable engine commit pins and recursive submodule gitlinks.
+- Added a strict Apple Silicon toolchain check and documentation distinguishing source acquisition from native compilation, app packaging and release validation.
+- These scripts have not been run locally; no engine binary is claimed built or bundled. All readiness flags remain false.
+- See `desktop/macos/InferenceEngines/README.md`, `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-27 — macOS arm64 engine package contract pinned (validation open)
 
 - Pinned source revisions and licenses for the four target engines and added a candidate toolchain lock, build flags, .app paths, integrity/signing/SBOM rules, and focused regression tests.
