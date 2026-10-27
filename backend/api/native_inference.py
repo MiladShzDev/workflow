@@ -596,7 +596,9 @@ async def check_runtime_catalog():
             import shutil
             try:
                 profile_v2 = SystemProfiler().profile_system()
-                target_v2 = PlatformCapabilityDetector.detect_profile(profile_v2)
+                target_v2 = PlatformCapabilityDetector.detect_profile(
+                    profile_v2, metal_supported=SystemProfiler._metal_support()
+                )
                 available_disk_bytes_v2 = shutil.disk_usage(root).free
             except (OSError, RuntimeError, ValueError):
                 profile_v2 = None
@@ -1097,7 +1099,9 @@ async def _execute_trusted_runtime_install(
         # Use the same unified system profile as catalog review. This keeps
         # package selection and installation bound to one normalized host target.
         profile = SystemProfiler().profile_system()
-        target = PlatformCapabilityDetector.detect_profile(profile)
+        target = PlatformCapabilityDetector.detect_profile(
+            profile, metal_supported=SystemProfiler._metal_support()
+        )
         replay_owner = RuntimeManifestReplayStateOwner(
             storage.app_state_root, trust_domain=config.trust_store.trust_domain
         )
