@@ -4189,3 +4189,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - The route now returns `503 BUNDLED_RUNTIME_NOT_VERIFIED` before invoking the inference adapter, while preserving request-shape validation.
 - Added regression tests for the blocked service call and invalid request shape. Ollama generation was not changed.
 - Implementation commit: `7bb5adc22902a4560f70946634b9697927c0a5ea`; test commit: `c56423c72732f607c110165fc15b1f1126a22627`.
+
+
+## 2026-10-27 — Add read-only CMake candidate preflight
+
+- Added `verify-cmake-candidates.sh` for local candidate metadata/hash validation, arm64 Mach-O checks, visible Homebrew linkage rejection, and CLI help-startup checks.
+- The script does not load a model, verify Metal/CoreML execution, stage/sign the app, or promote readiness.
+- Developer-provided build log confirms the llama.cpp and whisper.cpp candidate builds completed; the new preflight itself remains locally unvalidated. All four packaged-engine statuses remain unchanged.
