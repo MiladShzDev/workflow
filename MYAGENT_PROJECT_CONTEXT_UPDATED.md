@@ -4795,3 +4795,11 @@ Targeted string-composition lint edits were committed directly to `main` in the 
 ## 2026-10-26 — WebView test lint validation update
 
 The latest developer-provided local output reports 17 analyzer info findings (down from 23) and 414/414 Flutter tests passing. Remaining findings are four embedded-JavaScript string escape lints in `webview_bridge_service.dart` and thirteen string-composition lints in the semantic extraction test. These are user-reported results, not assistant-run validation. The terminal's `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false` messages have not been diagnosed.
+
+
+## 2026-10-27 — Local-only Runtime distribution mode (SOURCE UPDATED; VALIDATION PENDING)
+
+- User selected a fully local MYAGENT runtime path with no runtime downloads from the internet; runtime availability on the user's machine is currently unknown.
+- Native Inference status now reports local-only distribution mode, remote acquisition disabled, whether the runtime currently resolves, and whether local setup is needed.
+- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` for offline source/build/artifact and real inference gates. The release-signing protocol remains available for release engineering but is not the product's default runtime path.
+- No local source checkout or runtime binary was available; no runtime was built, installed, or activated. Backend tests/compile/diff checks are pending. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
