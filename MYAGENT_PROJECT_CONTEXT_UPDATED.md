@@ -1,3 +1,15 @@
+## 2026-10-27 — Runtime setup/source-build fallback (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added Backend runtime setup diagnostics that distinguish absent/invalid signed catalog configuration, build-tool availability, source checkout status, and false-by-default signature/digest/real-inference/readiness flags.
+- Added explicit-consent macOS build-tool setup using an already-installed Homebrew executable for CMake/Ninja. This does not install Homebrew or Xcode Command Line Tools; Windows automatic build-tool provisioning is not implemented yet.
+- Added explicit-consent source build from the official llama.cpp repository at an immutable 40/64-hex commit. The checkout HEAD and clean Git status are checked before build. The output is always classified as `built_untrusted_candidate`, never installable/activated/ready.
+- Desktop now displays official release discovery results and non-installability reasons, toolchain diagnostics, and explicit fallback controls. Official source discovery remains read-only and cannot bypass the signed Runtime Manifest v2 installer.
+- Commits: router `57f4978501dcf289ed4f24bed3599be7e51dd173`, registration `214c8bce52b52303e0ff5aa9e0b6b19060e549ba`, tests `8e8537bb08b0d5b41d4c2d16be376099b3a2b3f7`, build checkout `929b845be8b1ad94b424a08cb5c13a1d71214a67`, diagnostics config `43fb9160d240aa55a4ded71eb9e0fc3aa74e394c`, Desktop service/UI `470bae2c022fbd229f30e63b89a8d259d58ad41c`, `fc83c9ca56fe28e1a99615ef7d362ba6c8771b09`, `ef89564350ac6a80241ad1da4fb98c49e288ab73`, `b4a8db97765188b3a09f3ca768dddcb30e7e4060`; protocol `d79226b465894b92435f3c6ec09a47ce476ad533`.
+- Local validation has not been run by the assistant. Exact Backend/Flutter commands and evidence limits are in `docs/history/VALIDATION_LOG.md`. No PASS is claimed.
+- Production signing key, public trust config, approved manifest endpoint/host allowlist, signed artifact, Windows toolchain installer and real packaged GGUF generation evidence are still missing. The build output cannot be installed or trusted by this fallback. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Offline runtime release-candidate verification gate (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added `backend/scripts/verify_runtime_release.py` to independently verify staged public trust config, exact manifest/envelope payload equality, Ed25519 signature/freshness, manifest contract and allowlist, source/license/provenance metadata, and local artifact size/SHA-256.
