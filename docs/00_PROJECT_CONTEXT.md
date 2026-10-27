@@ -2,7 +2,7 @@
 
 - طبق log ارائه‌شده توسط توسعه‌دهنده، buildهای llama.cpp (408/408) و whisper.cpp (143/143) تکمیل شده و سه executable مورد انتظار arm64 تولید شده‌اند.
 - اسکریپت read-only جدید `desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh` برای تأیید مجدد hash/size، معماری، linkage آشکار Homebrew و startup/help دو CLI اضافه شد.
-- اجرای این preflight هنوز روی مک لازم است؛ این بررسی smoke test مدل واقعی یا اثبات Metal/CoreML نیست. ONNX Runtime و MLC LLM هنوز build نشده‌اند.
+- توسعه‌دهنده preflight را روی مک اجرا کرد: بررسی hash/size سه artifact، معماری arm64 و linkage آشکار Homebrew موفق بود؛ هر دو CLI با `--help` اجرا شدند. این بررسی smoke test مدل واقعی یا اثبات Metal/CoreML نیست. ONNX Runtime و MLC LLM هنوز build نشده‌اند.
 - manifest و readiness تغییر نکرده‌اند؛ همهٔ موتورها `not_packaged` و Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED هستند.
 
 ---
