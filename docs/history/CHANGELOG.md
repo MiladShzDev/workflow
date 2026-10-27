@@ -1,3 +1,11 @@
+## 2026-10-27 — اصلاح profile ساخت llama.cpp
+
+- علت پیکربندی خطادار ثبت شد: unified app روشن بود، اما LLAMA_BUILD_SERVER خاموش بود؛ در نتیجه app به llama-server-impl لینک می‌داد که اصلاً تعریف نشده بود.
+- profile candidate به LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF تغییر کرد و cache guard هم‌راستا شد.
+- اصلاح هنوز روی مک rebuild نشده؛ خروجی candidate و readiness همچنان تأییدنشده‌اند.
+
+---
+
 ## 2026-10-27 — کاندیدای toolchain مستقل برای macOS 27
 
 - فایل `build-lock.macos-27-candidate.json` برای نسخه‌های گزارش‌شدهٔ مک فعلی اضافه شد؛ baseline اصلی بدون تغییر ماند.
