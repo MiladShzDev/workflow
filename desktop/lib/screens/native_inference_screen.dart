@@ -127,7 +127,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _managedStorage = result;
-        _storageMessage = 'Private model and runtime storage is ready.';
+        _storageMessage = 'Private model storage is ready.';
       });
       await _refreshManagedModels();
     } catch (exception) {
@@ -140,23 +140,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Widget _managedStorageSection() {
     final configured = _managedStorage?['storage_configured'] == true;
-    final runtimeReady = _managedStorage?['runtime_root_ready'] == true;
     final modelReady = _managedStorage?['model_root_ready'] == true;
     final setupRequired = _managedStorage?['setup_required'] != false;
     return _section('App-managed storage', [
       const Text(
-        'MYAGENT creates private per-user storage only after you request setup. This step creates folders; it does not yet download or install the Runtime.',
+        'MYAGENT creates private per-user model storage only after you request setup. Engine binaries are not downloaded or installed at runtime.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
       ),
       const SizedBox(height: 10),
       _statusRow('Application storage root', configured ? 'Available' : 'Unavailable',
           color: configured ? MyAgentTokens.success : MyAgentTokens.warning),
-      _statusRow('Runtime storage', runtimeReady ? 'Ready' : 'Not initialized',
-          color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
       _statusRow('Model storage', modelReady ? 'Ready' : 'Not initialized',
           color: modelReady ? MyAgentTokens.success : MyAgentTokens.warning),
-      if (_managedStorage?['runtime_root'] is String)
-        _statusRow('Runtime location', _managedStorage!['runtime_root'] as String),
       if (_managedStorage?['model_root'] is String)
         _statusRow('Model location', _managedStorage!['model_root'] as String),
       if (_storageError != null) ...[
