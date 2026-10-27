@@ -1,3 +1,22 @@
+## 2026-10-27 — اسکریپت آماده‌سازی محلی CMake/Ninja/LLVM (کد ثبت شد؛ اجرا نشده)
+
+**فایل:** `desktop/macos/InferenceEngines/scripts/prepare-pinned-tools.sh`
+
+**رفتار پیاده‌سازی‌شده:**
+- CMake 3.31.6 از wheel universal2 نسخهٔ قفل‌شدهٔ PyPI با SHA-256 ثابت دریافت و بررسی می‌شود.
+- Ninja 1.12.1 از release رسمی با SHA-256 ثابت دریافت و بررسی می‌شود.
+- LLVM 19.1.7 برای macOS ARM64 از release رسمی با SHA-256 ثابت دریافت و بررسی می‌شود.
+- فایل‌ها و محیط مجزای CMake زیر `build/macos-arm64-inference-toolchain/` نگهداری می‌شوند؛ تغییر سراسری Homebrew و `sudo` انجام نمی‌شود.
+- فایل `activate.sh` برای افزودن ابزارهای محلی به PATH تولید می‌شود.
+
+**Command / Result:** اسکریپت روی مک کاربر اجرا نشده است؛ دانلودها، checksumها، معماری باینری‌ها و اجرای نسخه‌ها هنوز در محیط هدف تأیید نشده‌اند.
+
+**محدودیت روشن:** Xcode/SDK، Git و خود Python توسط این اسکریپت نصب یا قفل نمی‌شوند. baseline در `build-lock.json` تغییر نکرده است.
+
+**Status:** SCRIPT ADDED; LOCAL EXECUTION NOT RUN. هیچ build یا smoke test موتور استنتاج اجرا نشده؛ تمام وضعیت‌های `not_packaged` و readiness flagها حفظ می‌شوند.
+
+---
+
 ## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (بررسی سورس؛ build محلی اجرا نشده)
 
 **محدوده:** بررسی فایل‌های ساخت در commitهای قفل‌شده برای llama.cpp، ONNX Runtime، MLC LLM و whisper.cpp.
