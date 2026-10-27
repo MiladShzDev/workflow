@@ -1237,3 +1237,13 @@ git diff --check
 - Correction: `runtime_distribution.mode` is `catalog_download_local_install`, with `install_scope=user_device`. The earlier `local_only` wording incorrectly conflated the local install destination with network acquisition policy.
 - The catalog/download/install path is intended product behavior, but runtime acquisition remains fail-closed until the trusted catalog endpoint/configuration is provisioned. No target-machine E2E generation was validated.
 - **Validation:** the assistant did not run backend tests, compile checks, or `git diff --check` after this correction. Run from `backend/`: `python -m unittest tests.test_native_inference_api tests.test_native_inference_dependencies -v`; `python -m compileall -q api/native_inference.py`; then `git diff --check`.
+
+
+
+## 2026-10-27 — Embedded llama.cpp official-source discovery (IMPLEMENTED; VALIDATION PENDING)
+
+- Added `backend/agent/inference/runtime_source_catalog.json`, pinning discovery to the official `ggml-org/llama.cpp` release API and declaring supported target tuples without inventing Linux support.
+- Added `backend/agent/inference/official_runtime_catalog.py` and `GET /api/v1/native-inference/runtime-catalog/official-sources`. The path performs bounded, read-only upstream metadata discovery, rejects redirects and unexpected URLs, and labels all assets non-installable.
+- Added focused tests in `backend/tests/test_official_runtime_catalog.py` and documented the source-discovery/trust boundary in `docs/protocols/LLAMA_CPP_OFFICIAL_DISCOVERY.md` and `docs/protocols/LOCAL_RUNTIME_SETUP.md`.
+- **Validation status:** the assistant did not run tests, compile checks, or `git diff --check`. Developer local validation is required for the new discovery module and route.
+- **Security boundary:** this is discovery only, not direct asset download/install. The trusted signed runtime manifest remains the only install authorization path. Runtime acquisition remains disabled without provisioned trust inputs; no real install-to-generation evidence exists. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
