@@ -1,7 +1,7 @@
 ## 2026-10-27 — Explicit Metal target detection source implementation
 
 - Added a conservative macOS Metal-support probe using the OS-reported `Metal Support` field; probe failure or unknown output remains unknown and does not select Metal.
-- Native inference target selection now uses `darwin/arm64/metal/macos-arm64` only for Apple Silicon with positive probe evidence; otherwise it uses `cpu/generic`. Added focused regression test sources.
+- Native inference status, v2 catalog compatibility, and install preflight now use `darwin/arm64/metal/macos-arm64` only for Apple Silicon with positive probe evidence; otherwise they use `cpu/generic`. Added focused regression test sources.
 - Validation is pending; no tests/build or real inference were run. Runtime trust configuration remains empty/fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
