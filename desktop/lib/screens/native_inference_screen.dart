@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/native_inference_service.dart';
-import 'runtime_setup_fallback_section.dart';
+import 'bundled_inference_engines_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -99,7 +99,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       // Use that scan to fetch compatible suggestions and probe the local Ollama
       // daemon, so users do not have to discover either action manually.
       await Future.wait([
-        _checkCatalog(),
         _loadModelRecommendations(),
         _refreshLocalOllamaModels(),
       ]);
@@ -1696,21 +1695,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           _humanBytes(system['available_device_memory_bytes'])),
                     ]),
                     _managedStorageSection(),
-                    _runtimeCatalogSection(),
-                    const RuntimeSetupFallbackSection(),
-      _officialRuntimeSourcesSection(),
+                    const BundledInferenceEnginesSection(),
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(),
                     _section('Setup status', [
                       const Text(
-                        'Device profiling and the signed inference-runtime catalog check run on startup. Model discovery remains separate from runtime discovery; downloads and installation require explicit user action.',
+                        'Engine availability is read from the application bundle. MYAGENT does not query an online inference-engine catalog or download engine binaries at runtime. Model discovery and model-file acquisition remain separate.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'Runtime installation is currently blocked because this build has no release-owned trusted runtime catalog configured. The install and verification flow is present, but it must stay disabled until the signed manifest endpoint, allowed hosts, and public trust key are supplied by a reviewed release. Do not use guessed URLs, digests, or trust keys.',
+                        'Native engine packaging and target-device smoke tests are still pending. The app will not download replacement engines. A runtime remains unavailable until its bundled binary, architecture, signature, digest, and real inference smoke test have been verified.',
                         style: TextStyle(color: MyAgentTokens.textSecondary),
                       ),
                       const SizedBox(height: 14),
