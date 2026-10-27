@@ -1,3 +1,12 @@
+
+## 2026-10-27 — macOS candidate staging script added; integration remains open
+
+- Added `desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh` to stage hash-checked llama.cpp and whisper.cpp candidate binaries into a fresh .app and generate a staged inventory with readiness explicitly false.
+- This is a staging step only. It is not wired into the Xcode build, does not sign/notarize the app, and does not enable the Backend GGUF prompt route. ONNX Runtime and MLC LLM remain absent.
+- The script has not been run on the target Mac. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — CMake candidates built; next gate is read-only preflight
 
 - Developer-provided `log.txt` reports successful llama.cpp and whisper.cpp builds, with three expected arm64 executables and local candidate metadata.
