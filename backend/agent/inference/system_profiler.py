@@ -79,6 +79,36 @@ class SystemProfiler:
         return ", ".join(names), max(memory_values) if memory_values else None
 
     @staticmethod
+    def _metal_support() -> bool | None:
+        """Return Metal support only when macOS explicitly reports it.
+
+        None means unknown and must never select a Metal-targeted runtime.
+        """
+        if sys.platform != "darwin":
+            return None
+        try:
+            result = subprocess.run(
+                ["/usr/sbin/system_profiler", "SPDisplaysDataType"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=1.5,
+            )
+        except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+            return None
+        reports = re.findall(
+            r"^\\s*Metal Support:\\s*(.+?)\\s*$",
+            result.stdout,
+            flags=re.IGNORECASE | re.MULTILINE,
+        )
+        normalized = [value.strip().lower() for value in reports]
+        if any(re.fullmatch(r"metal(?:\\s+\\d+(?:\\.\\d+)?)?", value) for value in normalized):
+            return True
+        if normalized and all(value in {"not supported", "unsupported", "none"} for value in normalized):
+            return False
+        return None
+
+    @staticmethod
     def _memory_bytes() -> tuple[int, int]:
         if os.name == "nt":
             return SystemProfiler._windows_memory_bytes()
