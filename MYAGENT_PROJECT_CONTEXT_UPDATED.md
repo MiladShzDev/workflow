@@ -4802,3 +4802,8 @@ The latest developer-provided local output reports 17 analyzer info findings (do
 - User clarified the intended behavior: MYAGENT's runtime catalog downloads selected inference engines and installs them locally on the user's own computer. Local means install/execution destination, not offline-only operation.
 - Status reports `runtime_distribution.mode=catalog_download_local_install` and `install_scope=user_device`. The intended catalog flow still fails closed until a trusted catalog endpoint/configuration is provisioned.
 - The earlier `local_only` interpretation and offline-only setup guidance were incorrect and have been superseded. No runtime download/install or target-machine generation has been validated; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Embedded official runtime source catalog
+
+Added an internal source policy for llama.cpp, a bounded read-only official release discovery module, and a native-inference endpoint for current-target candidate discovery. All discovered assets remain non-installable until independently represented in the trusted signed runtime manifest. Added focused unit-test source and discovery/trust-boundary documentation. Local validation has not been run by the assistant and is required. No production trust root, reviewed signed runtime artifact, or real install-to-generation evidence was provisioned; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
