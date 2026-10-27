@@ -1,3 +1,11 @@
+## 2026-10-27 — کاندیدای toolchain macOS 27 (validation باز)
+
+- lock مستقل `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` برای نسخه‌های گزارش‌شدهٔ مک اضافه شد؛ `build-lock.json` پذیرفته‌شده تغییر نکرده است.
+- `MYAGENT_ENGINE_BUILD_LOCK` امکان انتخاب صریح candidate برای ارزیابی، کنترل نسخه‌ها و ساخت llama.cpp/whisper.cpp را فراهم می‌کند؛ پیش‌فرض همچنان baseline اصلی است.
+- validation محلی و build اجرا نشده‌اند؛ سازگاری Python 3.14/MLC اثبات نشده است. همهٔ موتورها `not_packaged` و Phase 25.7 همچنان OPEN / NOT ACCEPTED هستند.
+
+---
+
 ## 2026-10-27 — آماده‌سازی ابزارهای build قفل‌شده (validation باز)
 
 - bootstrap محلی CMake/Ninja/LLVM با SHA-256 ثابت به repository اضافه شد.
