@@ -1,3 +1,13 @@
+## 2026-10-27 — Runtime setup/source-build fallback (SOURCE UPDATED; VALIDATION PENDING)
+
+
+- Added `backend/api/runtime_setup.py` with read-only diagnostics, consent-required macOS Homebrew installation of CMake/Ninja, and a source-build fallback that checks immutable revision, clean checkout and target/backend constraints. The source-build output remains `built_untrusted_candidate`, not installable or ready.
+- Registered the router in `backend/main.py`; added `backend/tests/test_runtime_setup.py`; added Desktop service calls and UI for upstream asset discovery, toolchain status, explicit tool installation and source-build consent.
+- Related commits: API router `57f4978501dcf289ed4f24bed3599be7e51dd173`; router registration `214c8bce52b52303e0ff5aa9e0b6b19060e549ba`; API tests `8e8537bb08b0d5b41d4c2d16be376099b3a2b3f7`; Desktop service `470bae2c022fbd229f30e63b89a8d259d58ad41c`, official discovery service `fc83c9ca56fe28e1a99615ef7d362ba6c8771b09`; Desktop UI `ef89564350ac6a80241ad1da4fb98c49e288ab73`, official asset view `b4a8db97765188b3a09f3ca768dddcb30e7e4060`; pinned upstream checkout `929b845be8b1ad94b424a08cb5c13a1d71214a67`; precise config state `43fb9160d240aa55a4ded71eb9e0fc3aa74e394c`; protocol `d79226b465894b92435f3c6ec09a47ce476ad533`.
+- Validation commands to run locally from `backend/`: `python -m unittest tests.test_runtime_setup tests.test_official_runtime_catalog tests.test_official_runtime_discovery_api tests.test_runtime_catalog_check_api tests.test_runtime_install_operations tests.test_runtime_release tests.test_verify_runtime_release -v`; `python -m compileall -q api/runtime_setup.py main.py tests/test_runtime_setup.py`; `git diff --check`. From `desktop/`: run focused tests for `NativeInferenceService` and Native Inference screen, then `flutter analyze --no-pub` and `flutter test`.
+- **Evidence:** the repository connector committed source but did not execute local commands. No test PASS is claimed.
+- **Security/release boundary:** automatic build-tool installation is currently macOS + preinstalled Homebrew only. Windows toolchain provisioning remains incomplete. The official feed remains discovery-only; no production signing key, signed manifest, approved trust config, or artifact was invented. A built archive is not installable/ready. Real packaged llama.cpp + pinned GGUF generation E2E is not evidenced. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-27 — Offline runtime release-candidate verification gate (DEVELOPER-REPORTED FOCUSED PASS)
 
 - Developer-provided local output from `backend/`: `python -m unittest tests.test_runtime_release tests.test_verify_runtime_release -v` — **9/9 tests passed**, unittest reported `OK` (0.010s).
