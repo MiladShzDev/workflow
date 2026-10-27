@@ -175,12 +175,12 @@ async def build_runtime_from_source(request: dict):
             "next_action": "Use the explicit build-tools setup action where supported, then recheck diagnostics.",
         })
     try:
-        storage_root_raw = os.environ.get("MYAGENT_APP_STATE_ROOT", "").strip()
-        if not storage_root_raw:
-            raise ValueError("app_state_root_missing")
-        storage_root = Path(storage_root_raw)
-        if not storage_root.is_absolute() or storage_root.is_symlink() or not storage_root.is_dir():
-            raise ValueError("app_state_root_unsafe")
+        from agent.inference.managed_storage import ManagedInferenceStorage
+        # This endpoint is explicitly user-triggered, so it may provision only
+        # MYAGENT-owned per-user directories before staging the untrusted build.
+        storage = ManagedInferenceStorage.from_environment()
+        storage.provision()
+        storage_root = storage.app_state_root
         build_root = storage_root / "runtime-build-candidates"
         if build_root.is_symlink():
             raise ValueError("build_root_symlink")
