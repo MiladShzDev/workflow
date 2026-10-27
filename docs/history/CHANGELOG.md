@@ -4140,3 +4140,11 @@ Added API contract tests for detected target mapping, discovery-only responses, 
 ## 2026-10-27 — Developer validation of official discovery/release unit slice
 
 Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff --check` completed cleanly. This is not target-device acceptance and does not prove real artifact build, production signing, installation, Metal inference, or GGUF generation. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-27 — Add read-only current macOS toolchain assessment
+
+- Added `evaluate-current-toolchain.sh` to collect the selected Xcode/SDK, host architecture and build-tool versions into a local JSON report and compare them with the current lock.
+- The script is read-only with respect to the pinned baseline and never installs tools or promotes versions.
+- Developer-reported Xcode 27.1 / SDK 27.0 and tool versions differ from the candidate lock; CMake and Ninja are absent. The script itself has not been run by the assistant, and no engine build/test is claimed.
+- Baseline promotion remains gated on real Apple Silicon builds and engine-specific smoke tests for all four engines. Engines remain `not_packaged`.
