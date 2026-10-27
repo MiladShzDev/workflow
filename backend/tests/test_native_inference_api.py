@@ -561,6 +561,36 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             self.assertFalse((Path(home) / '.myagent').exists())
 
 
+class LegacyRuntimeAcquisitionRoutesRetiredTests(unittest.TestCase):
+    def test_native_router_exposes_no_engine_catalog_or_install_routes(self):
+        retired_markers = (
+            "/runtime-catalog/",
+            "/runtime/install",
+            "/runtime/security/setup",
+        )
+        paths = [route.path for route in router.routes]
+        retired = [
+            path for path in paths
+            if any(marker in path for marker in retired_markers)
+        ]
+        self.assertEqual(retired, [])
+
+    def test_application_exposes_no_source_build_setup_routes(self):
+        from main import app
+
+        retired_markers = (
+            "/runtime-setup/",
+            "/runtime/build/source",
+            "/runtime/build-tools/install",
+        )
+        paths = [route.path for route in app.routes]
+        retired = [
+            path for path in paths
+            if any(marker in path for marker in retired_markers)
+        ]
+        self.assertEqual(retired, [])
+
+
 class PublicModelCatalogApiTests(unittest.TestCase):
     def _client(self):
         app = FastAPI()
