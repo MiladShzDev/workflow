@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "target": {
+    "os": "macos",
+    "architecture": "arm64",
+    "distribution": "application_bundle"
+  },
+  "policy": {
+    "runtime_engine_catalog_enabled": false,
+    "runtime_engine_download_enabled": false,
+    "runtime_ready_requires_smoke_test": true
+  },
+  "engines": [
+    {
+      "id": "llama.cpp",
+      "purpose": "GGUF language model inference",
+      "upstream": "https://github.com/ggml-org/llama.cpp",
+      "license": "MIT",
+      "bundle_path": "Contents/Frameworks/InferenceEngines/llama.cpp",
+      "acceleration": ["Metal", "CPU"],
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    },
+    {
+      "id": "ONNX Runtime",
+      "purpose": "ONNX model inference",
+      "upstream": "https://github.com/microsoft/onnxruntime",
+      "license": "MIT",
+      "bundle_path": "Contents/Frameworks/InferenceEngines/onnxruntime",
+      "acceleration": ["CoreML", "CPU"],
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    },
+    {
+      "id": "MLC LLM",
+      "purpose": "Compiled language model inference",
+      "upstream": "https://github.com/mlc-ai/mlc-llm",
+      "license": "Apache-2.0",
+      "bundle_path": "Contents/Frameworks/InferenceEngines/mlc-llm",
+      "acceleration": ["Metal"],
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false,
+      "note": "A compatible model-specific compiled library and config are required."
+    },
+    {
+      "id": "whisper.cpp",
+      "purpose": "Local speech transcription",
+      "upstream": "https://github.com/ggml-org/whisper.cpp",
+      "license": "MIT",
+      "bundle_path": "Contents/Frameworks/InferenceEngines/whisper.cpp",
+      "acceleration": ["Metal", "Core ML", "CPU"],
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    }
+  ]
+}
