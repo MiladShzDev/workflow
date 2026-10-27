@@ -21,6 +21,7 @@ need codesign
 need lipo
 need otool
 need shasum
+need file
 
 APP_PATH="$(cd -- "${APP_PATH}" && pwd -P)"
 BUNDLE_MANIFEST="${APP_PATH}/Contents/Resources/InferenceEngines/bundled_engines_manifest.json"
