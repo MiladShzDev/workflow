@@ -1,3 +1,8 @@
+## 2026-10-27 — Bundled macOS inference engines (implementation partial)
+
+
+For the macOS Apple Silicon target, runtime-engine discovery and engine binary acquisition are being replaced with a local application-bundle inventory. The target engine families are llama.cpp, ONNX Runtime (with CoreML where built and verified), MLC LLM, and whisper.cpp. Engine runtimes and model weights remain separate. A local metadata asset and UI are in place; the native artifacts, build phases, code signing/notarization integration, and real engine smoke tests are not yet accepted. The UI no longer triggers runtime catalog discovery, and external PATH executables do not enable inference while bundled-engine readiness is false. See ADR-066 and docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md.
+
 ## 2026-10-25 — Durable runtime-install operation status (IMPLEMENTED; VALIDATION PENDING)
 
 Runtime-install operation metadata is now stored in a SQLite database under the configured per-user application state root, rather than existing only in process memory. The store retains sanitized identity, progress, terminal status, error code, timestamps, and cancellation intent. Existing app-state storage must already exist and pass private-directory checks; the API fails closed with a service-unavailable response if durable state cannot be opened. It does not create storage as a side effect of starting an operation.
