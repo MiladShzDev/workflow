@@ -2,7 +2,7 @@
 
 - علت خطای llama-server-impl not found در profile CMake ثبت و اصلاح شد: LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF.
 - اسکریپت cache guard را با profile جدید هماهنگ می‌کند؛ build directory قبلی حذف یا overwrite نمی‌شود و اجرای مجدد باید artifact root جدید داشته باشد.
-- اصلاح منبع ثبت شده است، اما rebuild محلی هنوز انجام نشده؛ همهٔ موتورها not_packaged و Phase 25.7 OPEN / NOT ACCEPTED باقی می‌ماند. جزئیات در desktop/macos/InferenceEngines/README.md و docs/history/VALIDATION_LOG.md.
+- اصلاح منبع در commit `ae65935eeba8c494a06087b860f05cbb5e86a215` ثبت شده است، اما rebuild محلی هنوز انجام نشده؛ همهٔ موتورها not_packaged و Phase 25.7 OPEN / NOT ACCEPTED باقی می‌ماند. جزئیات در desktop/macos/InferenceEngines/README.md و docs/history/VALIDATION_LOG.md.
 
 ---
 
