@@ -1,3 +1,11 @@
+## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (validation باز)
+
+- فایل‌های ساخت در commitهای قفل‌شدهٔ چهار موتور بررسی شدند و موانع ONNX CoreML، whisper CoreML و قفل‌گذاری وابستگی‌های MLC ثبت شدند.
+- سند تخصصی: `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md`.
+- build/test محلی اجرا نشده؛ همهٔ موتورهای native همچنان `not_packaged` و Phase 25.7 OPEN / NOT ACCEPTED باقی می‌ماند.
+
+---
+
 ## 2026-10-27 — Versioned ARM64 engine source bootstrap added (local validation open)
 
 - Added a repository-owned source preparation workflow driven by immutable commits in `desktop/macos/InferenceEngines/build-lock.json`.
