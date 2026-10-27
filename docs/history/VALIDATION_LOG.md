@@ -1256,3 +1256,12 @@ git diff --check
 - The assistant could not run the repository tests in its execution environment: a shallow clone from GitHub failed because the environment could not resolve `github.com`. No test pass is claimed. Developer-run validation from `backend/` is required.
 - Required commands are listed in the protocol. Even a passing unit suite does not prove a real package install, Apple Silicon Metal support, or generation through MYAGENT; those require the actual target device. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 - Follow-up source review corrected the discovery unit test's mocked async HTTP context manager before developer execution; validation remains pending.
+
+
+## 2026-10-27 — Developer-reported validation passed for discovery/release unit slice
+
+- The developer reported that the focused unittest command completed successfully: **38 tests passed in 0.241 seconds** across official source discovery, discovery API, signed-catalog API fail-closed behavior, install-operation manager, release preparation/signing, and release verification.
+- The developer also reported `compileall` completed with no output and `git diff --check` completed with no output.
+- Provenance: results were run by the developer on a MacBook Air in the local `.venv`; they were not executed by the assistant. This validates the covered unit/API contracts only.
+- Not validated: real upstream release availability, building a real llama.cpp native package, production signing/provisioned trust config, downloading and installing a package on a clean target app, Apple Silicon Metal execution, or real GGUF generation through MYAGENT.
+- Next gate: connect reviewed source/release selection to the existing release-manifest preparation flow without allowing discovery metadata to authorize installation; then perform target-device E2E. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
