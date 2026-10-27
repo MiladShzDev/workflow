@@ -1,31 +1,33 @@
 # Runtime catalog download and local installation
 
-**Product behavior:** MYAGENT may download a selected inference runtime from its trusted runtime catalog, then store and install it on the user's own device. No separate MYAGENT hosting server is required for the installation destination. Catalog metadata and runtime artifact delivery still need a reachable, approved source.
+**Product behavior:** MYAGENT discovers runtime releases from an embedded source catalog and official upstream APIs, then installs only a separately trusted, signed runtime package on the user's own device. No dedicated MYAGENT artifact-hosting server is required.
 
 ## Intended flow
 
-1. MYAGENT reads the runtime catalog and shows compatible runtimes for the detected OS, CPU architecture, ABI, and verified backend capabilities.
-2. The user selects a runtime and explicitly approves installation.
-3. MYAGENT retrieves the signed manifest and runtime artifact only from configured trusted HTTPS endpoints.
-4. The app verifies the manifest signature, freshness/replay state, target compatibility, artifact size, and SHA-256 before extracting or activating the runtime.
-5. The verified runtime is stored in MYAGENT's managed local runtime directory on the user's device. Runtime binaries must not be installed on a remote server on behalf of the user.
-6. The application validates the installed entrypoint and runs a real generation smoke test with a compatible local GGUF model before reporting inference as operational.
+1. Read the checked-in runtime source catalog and detect OS, CPU architecture, ABI, and verified backend capabilities.
+2. Query the configured official publisher API using bounded HTTPS requests; reject redirects, unexpected hosts, malformed responses, oversized metadata, and incompatible target candidates.
+3. Display discovered release assets as **discovery-only**. A release API response, asset name, source URL, or API-reported digest is not a signed MYAGENT runtime manifest and never authorizes installation.
+4. Require the candidate to be represented by the trusted signed runtime manifest. The app verifies signature, freshness/replay state, target compatibility, dependency closure, artifact size, and SHA-256 before extraction or activation.
+5. Require explicit user consent bound to the selected candidate fingerprint.
+6. Store the verified runtime in MYAGENT's managed local runtime directory and validate the entrypoint.
+7. Run a real generation smoke test with a compatible local GGUF model before reporting inference as operational.
 
-## Hosting vs installation location
+## Source discovery versus installation trust
 
-These are separate concepts:
-- **Installation location:** the user's computer, managed by MYAGENT.
-- **Catalog/artifact source:** a reachable trusted HTTPS endpoint that serves the catalog manifest and runtime archive. It may be a release/static file host; it does not need to be the user's computer.
-- **Application state:** trust roots, anti-replay state, runtime metadata, and managed runtime files remain local to the user's device according to the app storage policy.
+- **Embedded catalog:** declares approved upstream repositories, official API endpoints, supported target tuples, and conservative asset-selection policy. It is policy/configuration, not a source of artifact trust.
+- **Official source discovery:** obtains current release metadata directly from the publisher. Results can change and must be treated as untrusted input.
+- **Signed runtime manifest:** remains the authorization boundary for packages that can be installed. The existing signature, anti-replay, host allowlist, digest, size, dependency and installer checks remain mandatory.
+- **Installation location:** the user's computer. Runtime binaries must not be installed on a remote server on the user's behalf.
+- **Model catalogs:** Hugging Face/Ollama model discovery is separate from inference-runtime discovery.
 
 ## Fail-closed requirements
 
-- Do not install a runtime when trusted catalog configuration, a valid signature, a current manifest, replay state, target compatibility, archive integrity, or safe extraction checks are missing or invalid.
-- Do not accept arbitrary local binaries merely because a filename or user-provided hash looks plausible.
-- Do not report generation enabled until the installed runtime has passed the actual adapter/model smoke test.
-- Keep runtime installation consent explicit and bound to the selected candidate.
-- If the catalog endpoint/trust configuration is not yet provisioned, report the catalog as unavailable; do not silently switch to an untrusted source.
+- Never install directly from a source-discovery result.
+- Never treat a digest supplied by the same unauthenticated metadata response as a substitute for the trusted signed manifest.
+- Do not install when trust configuration, valid signature, freshness/replay state, exact target compatibility, archive integrity, dependency review, explicit consent, or safe extraction checks are missing.
+- Do not report generation enabled until the installed runtime passes the actual adapter/model smoke test.
+- Never infer Linux support unless its target detector, builder, adapter and test coverage explicitly support it.
 
 ## Current implementation status
 
-The repository contains catalog-check/install endpoints, manifest verification, trust/replay controls, managed local storage, and a local runtime build/release toolchain. The runtime status API currently reports `runtime_acquisition_enabled: false`, and the catalog/install flow fails closed when the trusted acquisition configuration is absent or invalid. Therefore the architecture supports local installation as the intended destination, but end-to-end catalog acquisition is not yet accepted as operational until trusted endpoint/configuration and real target-machine generation evidence are available.
+The repository now has an embedded official-source catalog and a read-only llama.cpp release discovery module/API. These report candidates as non-installable; they do not download or activate discovered assets. The existing signed-manifest installation route remains the only installation path. Runtime acquisition is still disabled when trusted configuration is absent. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED until release trust inputs and target-machine installation-to-generation evidence exist.
