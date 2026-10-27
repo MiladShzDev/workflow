@@ -1,3 +1,11 @@
+## 2026-10-27 — Explicit Metal backend/ABI target detection (SOURCE UPDATED; VALIDATION PENDING)
+
+- Native Inference now probes macOS `system_profiler` for an explicit `Metal Support` report. Only a positive report on Apple Silicon selects target `darwin/arm64/metal/macos-arm64`; unknown/negative evidence stays `darwin/arm64/cpu/generic`.
+- Added focused regression test sources for the probe and exact target selection. Tests and compile checks have not been run by the assistant; real packaged Metal inference remains unverified.
+- Runtime acquisition/trust config remains empty/fail-closed. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — CPU model reporting in runtime profile (VALIDATION PENDING)
 
 - The host profile now includes the OS/runtime-reported processor identifier when available; the UI displays it alongside architecture, RAM, accelerator identity/memory and storage.
