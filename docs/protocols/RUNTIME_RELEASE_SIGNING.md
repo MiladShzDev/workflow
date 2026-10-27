@@ -77,3 +77,8 @@ python -m scripts.verify_runtime_release \
 The command verifies the config schema and active public trust roots, exact equality between manifest bytes and the envelope payload, Ed25519 signature and validity window, Runtime Manifest v2 contract/allowlist, required source/license/provenance metadata, and every local archive's measured size and SHA-256. It rejects symlinked inputs/artifacts, duplicate JSON keys, malformed payload encoding, and mismatched/tampered files. A successful result is explicitly a local candidate verification only: it does not publish, inspect/build the executable, prove upstream provenance, provision production replay state, change the app-bundled config, or enable runtime acquisition. The verifier uses a sequence-zero checkpoint only to validate a staged candidate; production replay acceptance must still be tested against the actual provisioned trust-domain checkpoint through the application flow.
 
 Focused tests: `python -m unittest tests.test_runtime_release tests.test_verify_runtime_release -v`. Run these locally from `backend/`; do not treat source commits or CI results as a substitute for local evidence.
+
+
+## Local-only product mode decision — 2026-10-27
+
+The product path selected for the current MYAGENT setup is **local-only runtime execution**. The signing, manifest, and remote artifact tools documented above remain release-engineering utilities; they are not an instruction to enable network acquisition in the desktop app. See [Local Runtime Setup](LOCAL_RUNTIME_SETUP.md) for the offline source/build/validation contract. No runtime artifact or trust root is implied by this decision.
