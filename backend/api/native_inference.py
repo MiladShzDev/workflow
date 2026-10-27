@@ -319,7 +319,16 @@ async def generate_with_local_gguf(
     request: dict,
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
 ):
-    """Load the explicitly selected local GGUF via llama.cpp and return its prompt response."""
+    """Reject GGUF execution until an app-bundled runtime is independently verified."""
+    # The current registry resolves configured executables, but it does not verify
+    # app-bundle provenance, code signature, artifact digest, or a real model smoke
+    # test. ADR-066 explicitly rejects arbitrary external/PATH executables. Keep
+    # this endpoint fail-closed until a bundle verifier supplies those proofs.
+    raise HTTPException(
+        status_code=503,
+        detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"},
+    )
+
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
 
     if not isinstance(request, dict) or set(request) - {"model_path", "prompt", "max_tokens"}:
