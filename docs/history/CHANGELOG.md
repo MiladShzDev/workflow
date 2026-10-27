@@ -4165,3 +4165,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - The script is read-only with respect to the pinned baseline and never installs tools or promotes versions.
 - Developer-reported Xcode 27.1 / SDK 27.0 and tool versions differ from the candidate lock; CMake and Ninja are absent. The script itself has not been run by the assistant, and no engine build/test is claimed.
 - Baseline promotion remains gated on real Apple Silicon builds and engine-specific smoke tests for all four engines. Engines remain `not_packaged`.
+
+
+## 2026-10-27 — Block GGUF execution until bundled runtime verification
+
+- Closed a readiness-gate gap: the GGUF generation route previously invoked the configured CLI even though status and ADR-066 said no runtime was verified and external executables were not accepted.
+- The route now returns `503 BUNDLED_RUNTIME_NOT_VERIFIED` before invoking the inference adapter. Ollama's independent local integration is unchanged.
+- Added a regression test proving the GGUF service is not called. Remote source changes are committed on a feature branch; local tests have not run in this environment.
