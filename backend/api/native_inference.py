@@ -138,12 +138,16 @@ async def native_inference_status(
     profile = SystemProfiler().profile_system(storage_path=storage_probe_path)
     from agent.inference.runtime_packages import PlatformCapabilityDetector
     try:
-        runtime_target = PlatformCapabilityDetector.detect_profile(profile)
+        metal_supported = SystemProfiler._metal_support()
+        runtime_target = PlatformCapabilityDetector.detect_profile(
+            profile, metal_supported=metal_supported
+        )
         runtime_target_payload = {
             "os_name": runtime_target.os_name,
             "architecture": runtime_target.architecture,
             "backend": runtime_target.backend,
             "abi": runtime_target.abi,
+            "metal_supported": metal_supported,
         }
     except ValueError:
         runtime_target_payload = None
