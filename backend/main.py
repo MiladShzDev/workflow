@@ -21,8 +21,8 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Resolve only already-installed runtimes. Startup must never download or install
-# runtime artifacts; acquisition remains a separate explicit-consent workflow.
+# Resolve only already-present executables for diagnostics. Startup never downloads
+# or installs engines; bundled-engine readiness remains fail-closed until verified.
 app.state.native_runtime_registry = build_runtime_registry()
 
 
