@@ -266,7 +266,8 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertFalse(data["generation_enabled"])
         self.assertFalse(data["runtime_acquisition_enabled"])
         self.assertEqual(data["runtime_distribution"], {
-            "mode": "local_only",
+            "mode": "catalog_download_local_install",
+            "install_scope": "user_device",
             "remote_acquisition_enabled": False,
             "local_runtime_configured": False,
             "setup_required": True,
