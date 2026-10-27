@@ -4,7 +4,7 @@
 
 **شواهد محلی گزارش‌شده توسط توسعه‌دهنده:** source preparation و بررسی toolchain candidate موفق بوده‌اند. ساخت llama.cpp در لینک target مربوط به bin/llama شکست خورده است: ld: library 'llama-server-impl' not found. cache گزارش‌شده شامل LLAMA_BUILD_APP=ON و LLAMA_BUILD_SERVER=OFF بود. بررسی source گزارش‌شده نشان داد tools/CMakeLists.txt، زیرپروژه‌های cli و server را فقط داخل شرط LLAMA_BUILD_SERVER اضافه می‌کند، در حالی که app/CMakeLists.txt به llama-server-impl لینک می‌دهد. همچنین log هشدار وابستگی‌های OpenSSL ساخته‌شده برای macOS 26 در حالی که target ساخت macOS 15 بود را نشان داد.
 
-**تغییر:** profile اکنون LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF را برای candidate تنظیم و در cache consistency check الزام می‌کند. build directory قبلی عمداً دست‌نخورده می‌ماند؛ اجرای مجدد باید از artifact root جدید استفاده کند.
+**تغییر:** profile اکنون LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF را برای candidate تنظیم و در cache consistency check الزام می‌کند. build directory قبلی عمداً دست‌نخورده می‌ماند؛ اجرای مجدد باید از artifact root جدید استفاده کند. پیاده‌سازی در commit `ae65935eeba8c494a06087b860f05cbb5e86a215` ثبت شده است.
 
 **Command / Result:** اصلاح منبع در GitHub ثبت شده است. این محیط اسکریپت را روی مک اجرا نکرده است. build مجدد، اعتبار target llama-gguf، audit وابستگی‌های runtime و smoke test هنوز اجرا نشده‌اند.
 
