@@ -219,16 +219,36 @@ class PlatformCapabilityDetector:
         )
 
     @staticmethod
-    def detect_profile(profile: object, *, backend: str = "cpu", abi: str = "generic") -> PlatformTarget:
-        """Build a runtime target from the unified system profile.
+    def detect_profile(
+        profile: object,
+        *,
+        backend: str | None = None,
+        abi: str | None = None,
+        metal_supported: bool | None = None,
+    ) -> PlatformTarget:
+        """Build an exact runtime target from host facts and an explicit Metal probe.
 
-        The profile's OS and CPU architecture are the source of truth for target
-        selection; RAM and accelerator fields never implicitly enable a GPU backend.
+        Metal is selected only when the platform-owned probe positively reports
+        Metal support on macOS arm64. GPU identity alone is not evidence. The
+        ABI label is a MYAGENT package contract, not a claim about arbitrary
+        third-party binary compatibility.
         """
         system = getattr(profile, "os_name", None)
         machine = getattr(profile, "architecture", None)
         if not isinstance(system, str) or not isinstance(machine, str):
             raise ValueError("invalid system profile for runtime target")
+        normalized_os = system.strip().lower()
+        normalized_machine = machine.strip().lower()
+        if backend is None:
+            backend = (
+                "metal"
+                if normalized_os in {"darwin", "macos"}
+                and normalized_machine in {"arm64", "aarch64"}
+                and metal_supported is True
+                else "cpu"
+            )
+        if abi is None:
+            abi = "macos-arm64" if backend == "metal" else "generic"
         return PlatformCapabilityDetector.detect(
             system=system, machine=machine, backend=backend, abi=abi
         )
