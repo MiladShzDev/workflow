@@ -1,3 +1,31 @@
+## ADR-066 — Bundle inference engines in the macOS Apple Silicon application
+
+**Date:** 2026-10-27  
+**Status:** DECIDED; SOURCE IMPLEMENTATION PARTIAL; BINARY PACKAGING AND VALIDATION OPEN  
+**Related:** ADR-064, ADR-065; docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md
+
+### Context
+
+The product direction changed: macOS Apple Silicon users should not be shown an online inference-engine catalog or download runtime executables/libraries at app runtime. The requested engine families are llama.cpp, ONNX Runtime, MLC LLM, and whisper.cpp.
+
+### Decision
+
+1. Package approved native engine artifacts inside the signed macOS application for arm64. Build-time source acquisition belongs to the release pipeline; runtime engine downloads and remote engine discovery are disabled.
+2. Keep engine runtimes separate from model weights. This decision does not silently bundle all models or authorize model downloads. Model catalog/download workflows, if retained, are strictly for model files.
+3. The application may only report an engine as ready after local bundle-path validation, arm64/linked-library checks, signature/digest checks, and a real engine-specific smoke test.
+4. An executable discovered on PATH is not evidence of an app-bundled engine and must not enable inference while the bundled-engine release gate is pending.
+5. ONNX Runtime must report its actual CoreML Execution Provider availability. MLC LLM requires a compatible model-specific compiled library/configuration, not merely a generic engine binary. whisper.cpp requires a separate Whisper model file for transcription.
+6. Do not claim the four engines are bundled until their signed artifacts are included in a macOS arm64 app package and target-device tests pass.
+
+### Consequences
+
+- The Native Inference UI replaces runtime catalog/source-build controls with a local bundled-engine inventory and disables runtime catalog checks and engine acquisition on this path.
+- A build-time inventory asset records expected engines and fail-closed readiness flags. This inventory is metadata, not evidence that native binaries have been delivered.
+- Current code does not yet contain accepted native artifacts/build phases for all four engines. The UI intentionally reports packaging pending and local generation is blocked until a bundled engine is verified.
+- Release acceptance remains open until packaging, code signing/notarization, licenses/SBOM, architecture/dependency checks and real generation/transcription tests are complete.
+
+---
+
 ## ADR-065 — Evidence-based Metal runtime target selection
 
 **Date:** 2026-10-27  
