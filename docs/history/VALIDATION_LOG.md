@@ -1204,8 +1204,8 @@ git diff --check
 
 ## 2026-10-27 — Metal fixture and status-response contract correction (IMPLEMENTED; DEVELOPER LOCAL VALIDATION REQUIRED)
 
-- Corrected the three Metal probe test fixtures to use actual Python newline escapes (\`\\n\` in source) rather than literal backslash-plus-\`n\`, which prevented the parser regex from seeing line-oriented \`Metal Support\` records.
-- Added the explicit \`metal_supported\` probe result to the top level of the native-inference \`system\` status payload while preserving the same value in \`runtime_target\`. Unknown probe results remain \`None\`; this does not enable runtime acquisition or generation.
-- Change was made from source inspection and the developer-provided local test output. The assistant did not execute the repository test suite, compileall, or \`git diff --check\`.
-- Developer's supplied run reported 88 tests with 3 failures and 1 error. Required next local gate from \`backend/\`: rerun the four focused unittest modules, targeted \`compileall\`, and \`git diff --check\`; report actual results before treating this slice as validated.
+- Corrected the three Metal probe test fixtures to use actual Python newline escapes (`\\n` in source) rather than literal backslash-plus-`n`, which prevented the parser regex from seeing line-oriented `Metal Support` records.
+- Added the explicit `metal_supported` probe result to the top level of the native-inference `system` status payload while preserving the same value in `runtime_target`. Unknown probe results remain `None`; this does not enable runtime acquisition or generation.
+- Change was made from source inspection and the developer-provided local test output. The assistant did not execute the repository test suite, compileall, or `git diff --check`.
+- Developer's supplied run reported 88 tests with 3 failures and 1 error. Required next local gate from `backend/`: rerun the four focused unittest modules, targeted `compileall`, and `git diff --check`; report actual results before treating this slice as validated.
 - A passing unit suite would not establish a signed runtime release, real packaged llama.cpp Metal inference, or Native Inference / Phase 25.7 acceptance. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
