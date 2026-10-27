@@ -1,3 +1,10 @@
+## 2026-10-27 — macOS engines move toward application-bundled distribution
+
+
+- Recorded ADR-066: macOS Apple Silicon will bundle llama.cpp, ONNX Runtime, MLC LLM and whisper.cpp in the signed app; runtime engine catalog discovery and runtime engine downloads are disabled for this UI path. Model weights remain a separate lifecycle.
+- Added a local bundled-engine inventory asset and offline UI. Removed startup runtime-catalog checks and runtime-install resumption from this screen. Readiness and local prompt execution remain fail-closed until packaged engine artifacts pass signature, digest, architecture and real inference/transcription checks.
+- This is not yet binary bundling: accepted engine binaries, build phases, signing/notarization, and native smoke tests are still missing. No local Flutter or macOS build/test was run by the assistant.
+
 ## 2026-10-27 — Fail-closed runtime readiness and source checkout hardening
 
 
