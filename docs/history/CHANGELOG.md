@@ -1,3 +1,11 @@
+## 2026-10-27 — کاندیدای toolchain مستقل برای macOS 27
+
+- فایل `build-lock.macos-27-candidate.json` برای نسخه‌های گزارش‌شدهٔ مک فعلی اضافه شد؛ baseline اصلی بدون تغییر ماند.
+- سه اسکریپت ارزیابی، کنترل و ساخت CMake اکنون `MYAGENT_ENGINE_BUILD_LOCK` را برای انتخاب صریح lock می‌پذیرند؛ مقدار پیش‌فرض همچنان lock اصلی است.
+- سازگاری candidate با build و به‌ویژه MLC/Python 3.14 اثبات نشده است. validation محلی، build و smoke test اجرا نشده‌اند؛ موتورها همچنان `not_packaged` هستند.
+
+---
+
 ## 2026-10-27 — افزودن bootstrap محلی ابزارهای قفل‌شده
 
 - اسکریپت `prepare-pinned-tools.sh` برای آماده‌سازی محلی CMake 3.31.6، Ninja 1.12.1 و LLVM 19.1.7 با بررسی SHA-256 اضافه شد.
