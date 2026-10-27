@@ -2,7 +2,7 @@
 
 - Developer-provided `log.txt` reports successful llama.cpp and whisper.cpp builds, with three expected arm64 executables and local candidate metadata.
 - Added `desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh` to verify recorded hashes/sizes, arm64 Mach-O files, visible Homebrew linkage, and CLI help startup without modifying acceptance flags.
-- The new preflight still requires local execution. No model-backed generation/transcription, Metal/CoreML execution, ONNX Runtime/MLC build, app packaging/signing, or release acceptance is proven. Manifest engines remain `not_packaged`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Developer ran the new preflight on the target Mac: metadata/hash checks for three artifacts, arm64 Mach-O and visible Homebrew-linkage checks passed, and both CLI help startup checks passed. No model-backed generation/transcription, actual Metal/CoreML execution, ONNX Runtime/MLC build, app packaging/signing, or release acceptance is proven. Manifest engines remain `not_packaged`; Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ---
 
