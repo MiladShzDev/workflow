@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/native_inference_service.dart';
+import 'runtime_setup_fallback_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -1696,6 +1697,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ]),
                     _managedStorageSection(),
                     _runtimeCatalogSection(),
+                    const RuntimeSetupFallbackSection(),
       _officialRuntimeSourcesSection(),
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
