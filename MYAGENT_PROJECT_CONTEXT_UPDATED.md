@@ -4812,3 +4812,8 @@ Added an internal source policy for llama.cpp, a bounded read-only official rele
 ## 2026-10-27 — Runtime discovery API tests and target-device validation gate
 
 Added `backend/tests/test_official_runtime_discovery_api.py` and documented focused local test commands plus the pinned-source build, artifact inspection, signed-manifest publication, local install, and real GGUF generation acceptance gate. Tests were not executed: the assistant environment could not resolve `github.com` during a clone attempt. Developer-run tests and actual target-device E2E evidence remain required; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Developer-reported validation result
+
+The developer ran the documented focused suite on macOS: 38 tests passed; `compileall` and `git diff --check` completed cleanly. Record this as developer-reported evidence, not assistant-run validation. Actual artifact build, signed release provisioning, clean-device installation, Metal execution and GGUF generation remain unverified. Continue by connecting reviewed source/release selection to signed-manifest preparation without weakening fail-closed trust. Phase 25.7 remains OPEN / NOT ACCEPTED.
