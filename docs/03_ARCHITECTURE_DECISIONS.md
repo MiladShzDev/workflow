@@ -17,6 +17,17 @@ The product direction changed: macOS Apple Silicon users should not be shown an 
 5. ONNX Runtime must report its actual CoreML Execution Provider availability. MLC LLM requires a compatible model-specific compiled library/configuration, not merely a generic engine binary. whisper.cpp requires a separate Whisper model file for transcription.
 6. Do not claim the four engines are bundled until their signed artifacts are included in a macOS arm64 app package and target-device tests pass.
 
+### Fixed source and packaging contract (2026-10-27)
+
+The release baseline is pinned in `desktop/macos/InferenceEngines/build-lock.json`; the per-engine build, license, path and integrity requirements are in `desktop/assets/inference_engines/bundled_engines_manifest.json` and `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`.
+
+- llama.cpp: `v0.7.0`, commit `620d2225cc436ab0b001e3200e590e3b286ef9ab`, MIT.
+- ONNX Runtime: `v1.31.1`, commit `6af1a932e2286d5c58166085d24c68783033edee`, MIT; build must include and exercise CoreML EP.
+- MLC LLM: immutable commit `8978ea9aec626d64096aaa92fbc89bda2e3ea802` (no stable release tag was available from the upstream release endpoint when selected), Apache-2.0; runtime alone is insufficient without an exact model compatibility profile.
+- whisper.cpp: `v1.9.5`, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037`, MIT.
+
+The toolchain values in the lock file are a **pinned candidate baseline, not a validated build**. All engines remain `not_packaged`; no artifact digest is populated until the actual staged output is built. This decision does not mark any engine ready.
+
 ### Consequences
 
 - The Native Inference UI replaces runtime catalog/source-build controls with a local bundled-engine inventory and disables runtime catalog checks and engine acquisition on this path.
