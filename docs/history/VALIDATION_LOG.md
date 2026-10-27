@@ -1,3 +1,18 @@
+
+## 2026-10-27 — اسکریپت stage کردن candidateها داخل بستهٔ macOS (SOURCE ADDED; LOCAL VALIDATION NOT RUN)
+
+**Scope:** افزودن `desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh` برای کپی guarded دو موتور CMake ساخته‌شده به یک `.app` موجود.
+
+**Source checks implemented:** بررسی metadata کاندیدا و hash/size، رد مسیرهای unsafe، جلوگیری از overwrite payload موجود، کپی llama.cpp/whisper.cpp، محاسبهٔ SHA-256 واقعی artifactهای stage‌شده، بررسی Mach-O/arm64 و تولید inventory که readiness را false نگه می‌دارد.
+
+**Command / Result:** اسکریپت فقط در Repository ثبت شده؛ در این نشست روی macOS اجرا نشده است. هیچ ادعایی دربارهٔ stage موفق، امضا، notarization یا اجرای موتور داخل app وجود ندارد.
+
+**Not run:** اجرای script روی .app واقعی، signing nested code، signing outer app، codesign verification، model-backed generation/transcription، اتصال endpoint Backend به executable داخل bundle، Flutter integration test و macOS release validation.
+
+**Status:** SOURCE ADDED; LOCAL EXECUTION NOT RUN; GENERATION DISABLED; Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — اصلاح پیکربندی CMake در candidate مربوط به llama.cpp (validation محلی باز)
 
 **Scope:** اصلاح profile در desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh برای جلوگیری از ساخت unified app ناسازگار و تعریف target لازم برای CLI.
