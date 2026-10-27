@@ -1,3 +1,13 @@
+## اصلاح پیکربندی CMake برای llama.cpp
+
+در revision قفل‌شدهٔ فعلی، target مربوط به tools/cli به llama-server-impl لینک می‌شود و tools/CMakeLists.txt، زیرپروژه‌های CLI و server را فقط وقتی LLAMA_BUILD_SERVER=ON است اضافه می‌کند. هم‌زمان، unified app با LLAMA_BUILD_APP=ON می‌تواند حتی در حالت خاموش‌بودن server به target غایب llama-server-impl لینک کند.
+
+اسکریپت candidate اکنون LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF را تنظیم می‌کند: CLI و targetهای وابسته تعریف می‌شوند، unified app اضافی ساخته نمی‌شود و وابستگی OpenSSL/Homebrew که در log قبلی با deployment target ناسازگار گزارش شد، برای این candidate غیرفعال می‌ماند. این تغییر فقط پیکربندی ساخت candidate است؛ موفقیت build، نبود همهٔ وابستگی‌های خارجی یا smoke test را اثبات نمی‌کند.
+
+Build directory قبلی با profile ناسازگار ساخته شده است و اسکریپت عمداً cache آن را overwrite نمی‌کند. برای اجرای مجدد، از یک MYAGENT_ENGINE_ARTIFACT_ROOT جدید و خالی استفاده کنید.
+
+---
+
 
 ## کاندیدای مستقل برای macOS 27
 
