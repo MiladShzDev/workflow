@@ -2527,3 +2527,8 @@ Latest developer-reported `flutter analyze --no-pub` output contains 17 info-lev
 ## 2026-10-27 — Official runtime source discovery architecture
 
 The internal runtime source catalog now identifies the official llama.cpp repository and release API. The read-only `/api/v1/native-inference/runtime-catalog/official-sources` endpoint discovers release assets and conservatively matches target metadata. Discovery candidates are always non-installable; signed-manifest verification and the existing local installer remain mandatory. Tests and static validation for this slice are pending. Production trust configuration and real target-machine install-to-generation evidence remain missing; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Runtime discovery validation gate prepared
+
+Added focused API tests for the official-source discovery route and documented the local validation commands plus the complete target-device release acceptance gate. The assistant environment could not clone GitHub because DNS/network access was unavailable, so no test execution is claimed. Developer local validation remains pending, and actual Apple Silicon Metal install-to-generation evidence is still required.
