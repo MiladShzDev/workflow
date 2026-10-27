@@ -60,3 +60,19 @@ bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh
 ## ممیزی ساخت هر موتور
 
 یافته‌های سورس قفل‌شده، محدودیت‌های build، ابهام‌های حل‌نشدهٔ وابستگی‌ها و ترتیب اجرای build در [ممیزی ساخت موتورهای macOS ARM64](../../../docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md) ثبت شده است. این سند برنامهٔ ساخت تأییدشده یا شاهد build موفق نیست؛ ساخت و تست محلی روی مک هنوز باید اجرا شود.
+
+## آماده‌سازی ابزارهای باینری نسخه‌قفل‌شده
+
+برای آماده‌سازی محلی CMake، Ninja و LLVM بدون تغییر سراسری Homebrew و بدون `sudo`:
+
+```bash
+bash desktop/macos/InferenceEngines/scripts/prepare-pinned-tools.sh
+source build/macos-arm64-inference-toolchain/activate.sh
+cmake --version
+ninja --version
+llvm-config --version
+```
+
+اسکریپت دانلودهای CMake 3.31.6، Ninja 1.12.1 و LLVM 19.1.7 را با SHA-256 بررسی می‌کند و آن‌ها را زیر `build/macos-arm64-inference-toolchain/` نگه می‌دارد. این ابزارها build-only هستند و به bundle برنامه منتقل نمی‌شوند. مسیر خروجی را می‌توان با `MYAGENT_ENGINE_TOOLCHAIN_ROOT` تغییر داد.
+
+این اسکریپت **Xcode/SDK، Git یا خود Python را نصب یا pin نمی‌کند**. گزارش فعلی مک از Xcode 27.1/SDK 27.0، Git 2.54.0 و Python 3.14.6 حکایت دارد؛ این‌ها candidate فعلی هستند و baseline قفل‌شده را تغییر نمی‌دهند. قبل از build، خروجی ارزیابی toolchain را نگه دارید و در صورت خطای سازگاری، نسخهٔ دقیق وابستگی را با شاهد واقعی تعیین کنید. این مرحله به‌تنهایی معادل قبولی `check-toolchain.sh` یا تأیید build نیست.
