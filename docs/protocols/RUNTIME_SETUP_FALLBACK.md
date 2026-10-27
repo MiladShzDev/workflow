@@ -12,13 +12,13 @@ Provide an explicit, user-approved fallback when MYAGENT cannot install a compat
 1. Detect the exact host target and inspect the official upstream release feed for candidate assets.
 2. Install only a package represented by a valid, fresh, replay-protected, Ed25519-signed Runtime Manifest v2 and passing the existing installer’s exact size/SHA-256, archive policy, dependency-closure, staging, health-check and atomic activation gates.
 3. If no compatible signed package is available, show the catalog/configuration reason and the read-only official-source candidates. These candidates are never installable by source discovery alone.
-4. Offer source-build fallback only after explicit user consent. Require an immutable 40- or 64-hex source commit, the exact official `https://github.com/ggml-org/llama.cpp.git` source, a clean checkout, detected target and required local build tools.
+4. Offer source-build fallback only after explicit user consent. Require an immutable 40- or 64-hex source commit, the exact official `https://github.com/ggml-org/llama.cpp.git` source (cloned into app-managed storage when no configured checkout is supplied), a clean checkout, detected target and required local build tools.
 5. Treat the resulting archive as an **untrusted build candidate**. Do not sign it with a production key, install it, activate it, or report runtime readiness automatically.
 
 ## API contract
 
 - `GET /api/v1/native-inference/runtime-setup/diagnostics`: reports host target, runtime acquisition configuration state, build-tool presence, source checkout readiness, and separate false-by-default trust/inference/ready flags. No network or filesystem mutation.
-- `POST /api/v1/native-inference/runtime/build-tools/install`: requires exactly `{"consent_granted": true}`. Current automatic installation support is macOS only and requires Homebrew already installed at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`. It invokes only the fixed `brew install cmake ninja` argument list with `shell=False`. It does not bootstrap Homebrew or install Xcode Command Line Tools. Windows and other platforms receive an explicit unsupported-platform result rather than a guessed installer.
+- `POST /api/v1/native-inference/runtime/build-tools/install`: requires exactly `{"consent_granted": true}`. Current automatic installation support is macOS only and requires Homebrew already installed at `/opt/homebrew/bin/brew` or `/usr/local/bin/brew`. It invokes only the fixed `brew install cmake ninja` argument list with `shell=False`. It does not bootstrap Homebrew or install Xcode Command Line Tools; if Apple Clang/Command Line Tools are absent, the app reports that separate prerequisite rather than silently triggering Apple's installer. Windows and other platforms receive an explicit unsupported-platform result rather than a guessed installer.
 - `POST /api/v1/native-inference/runtime/build/source`: requires exactly an immutable source revision, an allowlisted backend and explicit consent. Uses the fixed upstream repository and verifies checkout HEAD and clean Git status before calling `build_llama_cpp_runtime.py`. The build output is retained under app-managed state and is returned as `built_untrusted_candidate`, never as installable/ready.
 
 ## Trust and readiness invariants
@@ -34,6 +34,6 @@ Provide an explicit, user-approved fallback when MYAGENT cannot install a compat
 
 - No release-owned production signing key, public trust config, approved manifest endpoint/host allowlist, or signed runtime archive is currently provisioned.
 - Automatic build-tool installation is currently implemented only for macOS with existing Homebrew. Windows toolchain setup remains an explicit platform-specific follow-up.
-- The build endpoint requires the user to provide a pinned immutable source commit; discovery currently returns a release tag and must not be mistaken for that commit.
+- The build endpoint requires the user to provide a pinned immutable source commit; discovery currently returns a release tag and must not be mistaken for that commit. The source checkout is fetched from the fixed official repository only after explicit build consent, then checked for exact HEAD and clean status.
 - A real packaged llama.cpp invocation with a pinned GGUF model and a successful generation response has not been evidenced.
 - Local Backend/Flutter tests, analyzer, build and install-to-generation E2E remain pending. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
