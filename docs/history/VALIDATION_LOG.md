@@ -1443,3 +1443,14 @@ git diff --check
 **Not run:** CMake/Ninja installation, any of the four native builds, CoreML/Metal provider checks, model-backed generation/transcription smoke tests, app staging, architecture/linkage audit, signing or notarization.
 
 **Status:** EVALUATION SCRIPT ADDED; CURRENT ENVIRONMENT DIFFS KNOWN FROM DEVELOPER REPORT; REAL BUILDS NOT STARTED. Baseline remains unchanged; all engines remain `not_packaged`; readiness flags remain false; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — GGUF generation fail-closed gate (source change; local validation not run)
+
+**Scope:** Prevent configured external llama.cpp executables from bypassing the bundled-engine verification gate.
+
+**Changes:** `backend/api/native_inference.py` now returns HTTP 503 / `BUNDLED_RUNTIME_NOT_VERIFIED` before creating the GGUF inference service. `backend/tests/test_native_inference_api.py` adds a regression assertion that the service is not invoked. The bundled-engine protocol and changelog record the behavior. Ollama generation was not changed.
+
+**Command / Result:** No local repository checkout/test runner is available through the GitHub connector workflow used for this edit; Python unit tests and macOS/Flutter validation were **NOT RUN**. The new test is source-added only and must not be reported as passing.
+
+**Status:** SOURCE UPDATED; VALIDATION PENDING. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
