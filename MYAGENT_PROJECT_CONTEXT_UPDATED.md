@@ -1,3 +1,12 @@
+## 2026-10-27 — Offline runtime release-candidate verification gate (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added `backend/scripts/verify_runtime_release.py` to independently verify staged public trust config, exact manifest/envelope payload equality, Ed25519 signature/freshness, manifest contract and allowlist, source/license/provenance metadata, and local artifact size/SHA-256.
+- Added focused regression tests for valid candidate, tampered artifact, manifest/envelope mismatch, and incorrect trust key.
+- Local test/compile/diff checks have not been run by the assistant; exact commands and evidence limits are in `docs/history/VALIDATION_LOG.md`.
+- No production signing key, approved host, runtime archive, or bundled trust config was added. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Explicit Metal backend/ABI target detection (SOURCE UPDATED; VALIDATION PENDING)
 
 - Native Inference now probes macOS `system_profiler` for an explicit `Metal Support` report. Only a positive report on Apple Silicon selects target `darwin/arm64/metal/macos-arm64`; unknown/negative evidence stays `darwin/arm64/cpu/generic`.
