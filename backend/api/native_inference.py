@@ -315,10 +315,7 @@ async def generate_with_local_ollama(request: dict):
 
 
 @router.post("/gguf/generate")
-async def generate_with_local_gguf(
-    request: dict,
-    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
-):
+async def generate_with_local_gguf(request: dict):
     """Reject GGUF execution until an app-bundled runtime is independently verified."""
     # The current registry resolves configured executables, but it does not verify
     # app-bundle provenance, code signature, artifact digest, or a real model smoke
