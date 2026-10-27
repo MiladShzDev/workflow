@@ -1,3 +1,11 @@
+## 2026-10-27 — کاندیدای مستقل toolchain برای macOS 27 (validation محلی باز)
+
+- `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` نسخه‌های گزارش‌شدهٔ مک فعلی را ثبت می‌کند؛ baseline اصلی `build-lock.json` تغییر نکرده است.
+- اسکریپت‌های `check-toolchain.sh`، `evaluate-current-toolchain.sh` و `build-cmake-candidates.sh` انتخاب صریح lock از طریق `MYAGENT_ENGINE_BUILD_LOCK` را پشتیبانی می‌کنند؛ بدون متغیر، lock اصلی استفاده می‌شود.
+- این تغییر فقط مسیر آزمایشی را آماده می‌کند. validation محلی، build و smoke test اجرا نشده‌اند؛ Python 3.14/MLC و سازگاری هر چهار موتور تأیید نشده‌اند. تمام موتورهای bundled همچنان `not_packaged` و Phase 25.7 OPEN / NOT ACCEPTED باقی می‌ماند.
+
+---
+
 ## 2026-10-27 — اسکریپت candidate ساخت دو موتور CMake اضافه شد (اجرای محلی باز)
 
 - `desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh` برای ساخت candidateهای Release/arm64 موتورهای llama.cpp و whisper.cpp اضافه شد.
