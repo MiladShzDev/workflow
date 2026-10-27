@@ -1,3 +1,13 @@
+## 2026-10-27 — llama.cpp adapter contract audit (SOURCE REVIEW + UPSTREAM DOC REVIEW; E2E PENDING)
+
+- Source reviewed: `backend/agent/inference/gguf_inference.py`, `backend/agent/inference/runtime.py`, `backend/api/native_inference.py`, v2 manifest contract/update path, and `backend/tests/test_gguf_inference.py`.
+- Adapter contract found: runtime ID `llama.cpp-cli`; native executable entrypoint; no-shell subprocess invocation with `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, and `--simple-io`; stdout is treated as generated response. Installer health check only executes `--version`.
+- Official upstream CLI README lists those flags: https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md. This is documentation-level compatibility evidence; no immutable upstream commit or actual binary was built/run in this audit.
+- Important target mismatch: `PlatformCapabilityDetector.detect_profile(profile)` defaults to `backend=cpu` and `abi=generic`; a `metal/macos-arm64` manifest will not match the current detected target. Runbook now selects `darwin/arm64/cpu/generic` unless explicit Metal/backend/ABI detection is implemented and tested.
+- No tests were executed by this change. Real packaged-binary `--version` + GGUF inference smoke test on macOS Apple Silicon remains required. No runtime/trust config/artifact was changed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — llama.cpp macOS Apple Silicon release runbook (DOCUMENTATION ONLY)
 
 - Added docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md on main (commit 6acc3f8a1f2e00c0ccab254d61da9fefef04576c).
