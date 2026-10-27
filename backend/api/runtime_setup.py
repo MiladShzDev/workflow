@@ -41,6 +41,15 @@ def _platform_target() -> tuple[str, str]:
 async def runtime_setup_diagnostics():
     """Return actionable setup state without network access or filesystem mutation."""
     raw_config = os.environ.get("MYAGENT_RUNTIME_ACQUISITION_CONFIG", "").strip()
+    config_status = "not_configured"
+    if raw_config:
+        try:
+            import json
+            from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
+            RuntimeAcquisitionConfig.from_mapping(json.loads(raw_config))
+            config_status = "configured_not_yet_verified"
+        except (ImportError, TypeError, ValueError, json.JSONDecodeError):
+            config_status = "invalid_configuration"
     os_name, architecture = _platform_target()
     tools = {name: _tool_status(name) for name in ("git", "cmake", "ninja", "clang")}
     source_raw = os.environ.get("MYAGENT_LLAMA_CPP_SOURCE_ROOT", "").strip()
@@ -52,8 +61,10 @@ async def runtime_setup_diagnostics():
     missing = [name for name, state in tools.items() if not state["available"]]
     if os_name not in {"darwin", "windows"} or architecture not in {"arm64", "x86_64"}:
         fallback_status = "unsupported_target"
-    elif not raw_config:
+    elif config_status == "not_configured":
         fallback_status = "signed_catalog_not_configured"
+    elif config_status == "invalid_configuration":
+        fallback_status = "signed_catalog_configuration_invalid"
     elif missing:
         fallback_status = "build_tools_missing"
     elif not source_ready:
@@ -63,8 +74,8 @@ async def runtime_setup_diagnostics():
     return {
         "target": {"os": os_name, "architecture": architecture},
         "signed_runtime_catalog": {
-            "configured": bool(raw_config),
-            "status": "configured_not_yet_verified" if raw_config else "not_configured",
+            "configured": config_status == "configured_not_yet_verified",
+            "status": config_status,
         },
         "build_tools": tools,
         "missing_build_tools": missing,
