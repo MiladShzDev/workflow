@@ -152,8 +152,7 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 پس از ساخت موفق candidateها، قبل از رفتن به سمت packaging، این پیش‌ممیزی را اجرا کنید:
 
 ```bash
-MYAGENT_ENGINE_BUILD_LOCK=desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json \
-  MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
+MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
   bash desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh
 ```
 
