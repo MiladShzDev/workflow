@@ -1,3 +1,12 @@
+## 2026-10-27 — macOS inference engines will be bundled (implementation partial)
+
+
+- Product direction updated: no online inference-engine catalog or runtime engine downloads on macOS Apple Silicon. Target bundle includes llama.cpp, ONNX Runtime/CoreML, MLC LLM, and whisper.cpp. Model weights remain separate.
+- Added ADR-066, bundled-engine protocol, local inventory manifest and offline UI; startup runtime catalog checks and runtime-install resumption are removed from the Native Inference screen. External PATH executables no longer enable local prompt execution while bundle verification is pending.
+- This is not proof that engines are already bundled. Native artifacts/build phases, app signing/notarization integration and real engine smoke tests remain open. Legacy Backend runtime catalog/installer APIs remain in source pending a dedicated removal. See docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-10-27 — Runtime readiness gate hardening (SOURCE UPDATED; VALIDATION PENDING)
 
 - Native Inference status and Desktop now distinguish a configured executable from an accepted runtime. Signature verification, artifact SHA-256 verification, real generation verification and readiness flags remain false by default.
