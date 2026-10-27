@@ -99,7 +99,12 @@ build_cmake_engine() {
       -DGGML_NATIVE=OFF
       -DLLAMA_BUILD_TESTS=OFF
       -DLLAMA_BUILD_EXAMPLES=ON
-      -DLLAMA_BUILD_SERVER=OFF
+      # In this pinned llama.cpp revision, tools/cli links llama-server-impl,
+      # and tools/CMakeLists.txt only defines that target when server tools are enabled.
+      # Disable the unified app, which otherwise links server-impl while it is absent.
+      -DLLAMA_BUILD_SERVER=ON
+      -DLLAMA_BUILD_APP=OFF
+      -DLLAMA_OPENSSL=OFF
       -DGGML_OPENMP=OFF
       -DBUILD_SHARED_LIBS=OFF
     )
@@ -138,7 +143,8 @@ if "llama.cpp" in source:
     required += [
         "GGML_METAL:BOOL=ON", "GGML_METAL_EMBED_LIBRARY:BOOL=ON",
         "GGML_NATIVE:BOOL=OFF", "LLAMA_BUILD_TESTS:BOOL=OFF",
-        "LLAMA_BUILD_SERVER:BOOL=OFF", "GGML_OPENMP:BOOL=OFF",
+        "LLAMA_BUILD_SERVER:BOOL=ON", "LLAMA_BUILD_APP:BOOL=OFF",
+        "LLAMA_OPENSSL:BOOL=OFF", "GGML_OPENMP:BOOL=OFF",
         "BUILD_SHARED_LIBS:BOOL=OFF",
     ]
 else:
