@@ -97,12 +97,12 @@ class SystemProfiler:
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
             return None
         reports = re.findall(
-            r"^\\s*Metal Support:\\s*(.+?)\\s*$",
+            r"^\s*Metal Support:\s*(.+?)\s*$",
             result.stdout,
             flags=re.IGNORECASE | re.MULTILINE,
         )
         normalized = [value.strip().lower() for value in reports]
-        if any(re.fullmatch(r"metal(?:\\s+\\d+(?:\\.\\d+)?)?", value) for value in normalized):
+        if any(re.fullmatch(r"metal(?:\s+\d+(?:\.\d+)?)?", value) for value in normalized):
             return True
         if normalized and all(value in {"not supported", "unsupported", "none"} for value in normalized):
             return False
