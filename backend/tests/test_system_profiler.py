@@ -38,6 +38,33 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     def test_probe_failure_is_unknown_not_fatal(self, _run):
         self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
 
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_metal_probe_requires_explicit_reported_support(self, run):
+        run.return_value = Mock(stdout="Graphics/Displays:\\n  Apple M-series:\\n    Metal Support: Metal 3\\n")
+        self.assertIs(SystemProfiler._metal_support(), True)
+        self.assertEqual(
+            run.call_args.args[0],
+            ["/usr/sbin/system_profiler", "SPDisplaysDataType"],
+        )
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_metal_probe_reports_explicit_unsupported(self, run):
+        run.return_value = Mock(stdout="Metal Support: Not supported\\n")
+        self.assertIs(SystemProfiler._metal_support(), False)
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_metal_probe_unknown_output_fails_closed(self, run):
+        run.return_value = Mock(stdout="Graphics/Displays: no support field\\n")
+        self.assertIsNone(SystemProfiler._metal_support())
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run", side_effect=TimeoutError("timed out"))
+    def test_metal_probe_timeout_is_unknown(self, _run):
+        self.assertIsNone(SystemProfiler._metal_support())
+
     @patch("agent.inference.system_profiler.sys.platform", "linux")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_non_macos_probe_is_not_attempted(self, run):
