@@ -159,3 +159,19 @@ MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
 این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، هر سه executable مورد انتظار را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و `llama-cli --help` و `whisper-cli --help` را اجرا می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
 
 **این فقط preflight است، نه smoke test موتور:** هیچ مدل واقعی بارگذاری نمی‌شود و اجرای Metal/CoreML، تولید متن GGUF، transcription، بسته‌بندی، امضا یا notarization اثبات نمی‌شود. موفقیت آن به‌تنهایی مجوز تغییر `bundled_engines_manifest.json` یا readiness flags نیست. اجرای محلی این اسکریپت هنوز باید روی مک انجام و خروجی واقعی آن ثبت شود.
+
+
+## Stageٔ candidateهای CMake داخل بستهٔ macOS (هنوز آمادهٔ اجرا نیست)
+
+پس از ساخت Flutter app و موفقیت preflight کاندیداها، می‌توان فقط دو موتور ساخته‌شدهٔ llama.cpp و whisper.cpp را به یک `.app` تازه stage کرد:
+
+```bash
+cd /Users/milad/Documents/Develop/myagent
+MYAGENT_ENGINE_CANDIDATE_ROOT="$PWD/build/macos-arm64-inference-artifacts/candidate" \
+MYAGENT_MACOS_APP_PATH="$PWD/desktop/build/macos/Build/Products/Release/desktop.app" \
+  bash desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh
+```
+
+اگر خروجی Flutter در مسیر دیگری است، `MYAGENT_MACOS_APP_PATH` را به مسیر واقعی `desktop.app` تنظیم کنید. اسکریپت پیش از کپی hash/size و metadata را بررسی می‌کند، در صورت وجود payload قبلی از overwrite خودداری می‌کند و inventory تازه‌ای در `Contents/Resources/InferenceEngines/staged-engine-payload.json` می‌سازد. این inventory عمداً `generation_enabled=false` و تمام readinessهای engine را false نگه می‌دارد. این مرحله هنوز در Xcode build phase خودکار نشده و به‌تنهایی Backend را به موتور وصل نمی‌کند.
+
+پس از stage، باید executableها به‌عنوان nested code امضا شوند، سپس اپ امضا و signatureها بررسی شوند. در پایان باید یک GGUF مجاز از داخل همان اپ با prompt واقعی اجرا شود و خروجی غیرخالی/exit status معتبر ثبت شود. ONNX Runtime و MLC LLM در candidate فعلی وجود ندارند و نباید packaged یا ready گزارش شوند. تا تکمیل این مراحل، این اسکریپت صرفاً staging است و نه engine acceptance.
