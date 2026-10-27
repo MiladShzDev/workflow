@@ -4066,3 +4066,10 @@ Made targeted string interpolation edits in `desktop/test/services/webview_bridg
 ## 2026-10-26 — WebView test lint follow-up
 
 Latest developer-reported validation shows 17 info-level analyzer findings (down from 23) and 414/414 Flutter tests passing. Remaining findings are four embedded-JavaScript string escape lints and thirteen string-composition lints in the semantic extraction test. Local validation is user-reported; the assistant did not run Flutter. The `TASK QUEUED` / `TASK REJECTED` terminal messages remain unexplained.
+
+
+## 2026-10-27 — Select local-only Runtime distribution mode
+
+- Native Inference status now reports the local-only distribution decision, whether a runtime is configured, and whether local setup is required; it continues to report remote runtime acquisition disabled.
+- Added a local runtime setup protocol that forbids implicit network retrieval and requires a reviewed local source checkout, target-specific build, artifact inspection, and real adapter inference evidence.
+- No runtime artifact was available to build or activate. Validation is pending; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
