@@ -1,3 +1,23 @@
+## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (بررسی سورس؛ build محلی اجرا نشده)
+
+**محدوده:** بررسی فایل‌های ساخت در commitهای قفل‌شده برای llama.cpp، ONNX Runtime، MLC LLM و whisper.cpp.
+
+**شواهد بررسی سورس:**
+- llama.cpp و whisper.cpp پروژه‌های مستقل CMake هستند؛ گزینهٔ CoreML در whisper.cpp پیش‌فرض خاموش است و باید صریحاً فعال و در build اثبات شود.
+- اسکریپت macOS در ONNX Runtime به `tools/ci_build/build.py` واگذار می‌شود؛ مسیر manifest از `--use_coreml` استفاده می‌کند. وجود CoreML EP باید از runtime واقعی ساخته‌شده و inference نمونه اثبات شود.
+- MLC LLM در CMake، TVM، tokenizers-cpp و XGrammar را به‌عنوان subproject وارد می‌کند؛ `pyproject.toml` به‌تنهایی lock نسخه/hash وابستگی‌های Python نیست. هیچ model profile پذیرفته‌شده‌ای هنوز تعیین نشده است.
+- وزن‌های مدل خارج از بستهٔ موتور باقی می‌مانند؛ تست‌های inference باید از fixture/model جداگانهٔ مجاز استفاده کنند.
+
+**فایل اضافه‌شده:** `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md`
+
+**Command / Result:** هیچ فرمان build یا تستی روی مک کاربر از این محیط اجرا نشده است. این مرحله فقط بررسی سورس از commitهای مشخص و ثبت یافته‌هاست.
+
+**Not run:** نصب ابزارهای قفل‌شده، CMake configure/build، ONNX CoreML provider smoke test، MLC dependency lock/build/model generation، whisper transcription، arm64/linkage audit، امضا و بسته‌بندی.
+
+**Status:** SOURCE AUDIT RECORDED; LOCAL BUILD VALIDATION NOT RUN. تمام موتورها همچنان `not_packaged` و readiness flagها `false` باقی می‌مانند.
+
+---
+
 ## 2026-10-27 — Pinned source bootstrap scripts (SOURCE ADDED; LOCAL VALIDATION NOT RUN)
 
 **Scope:** Add versioned source bootstrap and local toolchain gate for the four pinned macOS arm64 inference engines.
