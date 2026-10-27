@@ -33,6 +33,7 @@ checks = [
     ("ninja", ["ninja", "--version"], toolchain["ninja"]),
     ("git", ["git", "--version"], f"git version {toolchain['git']}"),
     ("python", ["python3", "--version"], f"Python {toolchain['python']}"),
+    ("llvm", ["llvm-config", "--version"], toolchain["llvm"]),
 ]
 for name, command, expected in checks:
     actual = run(*command).splitlines()[0]
