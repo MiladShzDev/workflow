@@ -771,8 +771,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _localPromptSection() {
-    final runtimeReady = status?['runtime'] is Map &&
-        (status!['runtime'] as Map)['supported'] == true;
+    final runtimeStatus = status?['runtime'] is Map
+        ? Map<String, dynamic>.from(status!['runtime'] as Map)
+        : const <String, dynamic>{};
+    final runtimeConfigured = runtimeStatus['supported'] == true;
+    final runtimeReady = runtimeStatus['ready_for_generation'] == true &&
+        runtimeStatus['signature_verified'] == true &&
+        runtimeStatus['artifact_digest_verified'] == true;
     return _section('Try a local model', [
       const Text(
         'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
@@ -825,7 +830,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         alignment: Alignment.centerLeft,
         child: FilledButton.icon(
           key: const ValueKey<String>('native-inference-run-local-prompt'),
-          onPressed: !_generating && runtimeReady && _selectedModelPath != null &&
+          onPressed: !_generating && runtimeConfigured && _selectedModelPath != null &&
                   _promptController.text.trim().isNotEmpty
               ? _runLocalPrompt
               : null,
@@ -839,7 +844,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text(
-            'A compatible local inference runtime is not currently available. Runtime acquisition remains disabled until trust and installer safety gates pass.',
+            'The executable may be configured, but MYAGENT does not yet have verified signature, artifact-digest, and real-generation evidence. You may run a test prompt, but the runtime is not marked ready until all gates are verified.',
             style: TextStyle(color: MyAgentTokens.warning),
           ),
         ),
@@ -1686,7 +1691,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'] is Map
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
-    final runtimeReady = runtime['supported'] == true;
+    final runtimeReady = runtime['ready_for_generation'] == true && runtime['signature_verified'] == true && runtime['artifact_digest_verified'] == true;
     final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
 
     return MyAgentBackdrop(
