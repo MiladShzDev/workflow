@@ -1,3 +1,12 @@
+
+## 2026-10-27 — اسکریپت stage برای payload موتورهای macOS اضافه شد (validation باز)
+
+- `stage-cmake-candidates-into-app.sh` می‌تواند candidateهای موجود llama.cpp و whisper.cpp را پس از بررسی hash/size داخل یک `.app` تازه کپی کند و inventory جدیدی با readiness خاموش بسازد.
+- این تغییر به‌تنهایی build phase خودکار Xcode، امضا/Notarization یا مسیر generation در Backend را تکمیل نمی‌کند. ONNX Runtime و MLC LLM در candidate موجود نیستند.
+- اسکریپت روی مک اجرا نشده است؛ generation غیرفعال و Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-27 — llama.cpp و whisper.cpp candidate build موفق؛ preflight مرحلهٔ بعد
 
 - طبق log ارائه‌شده توسط توسعه‌دهنده، buildهای llama.cpp (408/408) و whisper.cpp (143/143) تکمیل شده و سه executable مورد انتظار arm64 تولید شده‌اند.
