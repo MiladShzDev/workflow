@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 
 /// Read-only view of the native inference readiness contract.
 ///
-/// This client deliberately exposes no download/install command until the
-/// backend has a configured and trusted runtime release catalog.
+/// This client exposes model lifecycle operations and read-only runtime readiness.
+/// Engine acquisition is intentionally not part of the Desktop client.
 class NativeInferenceService {
   NativeInferenceService._();
 
