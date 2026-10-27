@@ -2519,7 +2519,6 @@ Latest developer-reported `flutter analyze --no-pub` output contains 17 info-lev
 
 ## 2026-10-27 — Local-only Runtime distribution policy (SOURCE UPDATED; VALIDATION PENDING)
 
-- Product direction selected: MYAGENT must use a local llama.cpp runtime and must not download or update runtime artifacts from the internet by default.
-- Native Inference status now reports a `runtime_distribution` object with `mode=local_only`, remote acquisition disabled, whether a runtime resolves, and a local setup-needed reason. This is diagnostic state, not binary provenance verification.
-- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` defining offline source-checkout, target build, archive inspection, and real inference evidence requirements.
-- No local checkout/archive/executable was available in this change, so no runtime was built or activated. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Product direction clarified: MYAGENT's runtime catalog is intended to download a user-selected inference engine and install it on the user's own device; 'local' describes installation/execution location, not a prohibition on network downloads.
+- Native Inference status reports `runtime_distribution.mode=catalog_download_local_install` and `install_scope=user_device`. Acquisition remains disabled until trusted catalog configuration is provisioned; this is an operational security gate, not a change to the intended product flow.
+- `docs/protocols/LOCAL_RUNTIME_SETUP.md` documents the catalog-to-local-install flow and fail-closed requirements. No runtime acquisition or target-machine generation was validated in this change; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
