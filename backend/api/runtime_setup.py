@@ -163,15 +163,6 @@ async def build_runtime_from_source(request: dict):
             "missing_tools": missing,
             "next_action": "Use the explicit build-tools setup action where supported, then recheck diagnostics.",
         })
-    source_raw = os.environ.get("MYAGENT_LLAMA_CPP_SOURCE_ROOT", "").strip()
-    source = Path(source_raw).expanduser() if source_raw else None
-    if source is None or not source.is_absolute() or source.is_symlink() or not source.is_dir():
-        raise HTTPException(status_code=409, detail={"code": "LLAMA_CPP_SOURCE_CHECKOUT_NOT_CONFIGURED"})
-    try:
-        resolved_source = source.resolve(strict=True)
-        resolved_source.relative_to(source)
-    except (OSError, RuntimeError, ValueError) as exc:
-        raise HTTPException(status_code=409, detail={"code": "LLAMA_CPP_SOURCE_CHECKOUT_UNSAFE"}) from exc
     try:
         storage_root_raw = os.environ.get("MYAGENT_APP_STATE_ROOT", "").strip()
         if not storage_root_raw:
@@ -183,6 +174,63 @@ async def build_runtime_from_source(request: dict):
         if build_root.is_symlink():
             raise ValueError("build_root_symlink")
         build_root.mkdir(mode=0o700, exist_ok=True)
+        if build_root.is_symlink() or not build_root.is_dir():
+            raise ValueError("build_root_unsafe")
+        source_raw = os.environ.get("MYAGENT_LLAMA_CPP_SOURCE_ROOT", "").strip()
+        source = Path(source_raw).expanduser() if source_raw else build_root / f"source-{revision}"
+        if source.is_symlink():
+            raise ValueError("source_checkout_symlink")
+        if not source.exists():
+            # The only permitted remote source is the official upstream repository.
+            # The immutable commit is user-selected and checked again after checkout
+            # and by build_llama_cpp_runtime.py before compilation.
+            clone = await run_in_threadpool(
+                subprocess.run,
+                [shutil.which("git") or "git", "clone", "--filter=blob:none", "--no-checkout",
+                 "https://github.com/ggml-org/llama.cpp.git", str(source)],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                timeout=1200, check=False, shell=False, cwd=str(build_root),
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            if clone.returncode != 0:
+                shutil.rmtree(source, ignore_errors=True)
+                raise RuntimeError("official_source_clone_failed")
+            checkout = await run_in_threadpool(
+                subprocess.run,
+                [shutil.which("git") or "git", "-C", str(source), "checkout", "--detach", revision],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                timeout=600, check=False, shell=False, cwd=str(build_root),
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            head = await run_in_threadpool(
+                subprocess.run,
+                [shutil.which("git") or "git", "-C", str(source), "rev-parse", "HEAD"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                timeout=30, check=False, shell=False, cwd=str(build_root),
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            if checkout.returncode != 0 or head.returncode != 0 or head.stdout.decode("ascii", "ignore").strip().lower() != revision:
+                shutil.rmtree(source, ignore_errors=True)
+                raise RuntimeError("immutable_source_revision_checkout_failed")
+        if not source.is_absolute() or not source.is_dir():
+            raise ValueError("source_checkout_unsafe")
+        resolved_source = source.resolve(strict=True)
+        git_status = await run_in_threadpool(
+            subprocess.run,
+            [shutil.which("git") or "git", "-C", str(resolved_source), "status", "--porcelain"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            timeout=30, check=False, shell=False, cwd=str(build_root),
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+        head = await run_in_threadpool(
+            subprocess.run,
+            [shutil.which("git") or "git", "-C", str(resolved_source), "rev-parse", "HEAD"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            timeout=30, check=False, shell=False, cwd=str(build_root),
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+        if git_status.returncode != 0 or git_status.stdout.strip() or head.returncode != 0 or head.stdout.decode("ascii", "ignore").strip().lower() != revision:
+            raise ValueError("source_checkout_not_clean_at_requested_revision")
         output = build_root / f"llama.cpp-{os_name}-{architecture}-{backend}-{revision[:12]}.tar.gz"
         if output.exists() or output.is_symlink():
             raise ValueError("build_candidate_already_exists")
