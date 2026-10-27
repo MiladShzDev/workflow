@@ -1,3 +1,8 @@
+## 2026-10-27 — Runtime setup diagnostics and source-build fallback
+
+
+Added read-only runtime setup diagnostics, a consent-gated macOS Homebrew CMake/Ninja setup operation, a source-build fallback pinned to an immutable llama.cpp commit, and Desktop controls for official release discovery and fallback setup. Source-built archives are explicitly untrusted candidates and are never installed or activated by this path. Updated the runtime setup protocol. Local Backend/Flutter tests and analyzer have not been run; production trust inputs and real generation E2E remain blockers.
+
 ## 2026-10-27 — Offline runtime release-candidate verification gate
 
 Added an independent offline verifier for the staged trust config, exact manifest payload/signature, manifest contract and local archive digests, plus focused regression tests for signature/config/artifact mismatches. Updated the runtime release protocol with the verification command. Local validation is pending; this does not publish or enable runtime acquisition.
