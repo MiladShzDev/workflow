@@ -317,6 +317,17 @@ async def generate_with_local_ollama(request: dict):
 @router.post("/gguf/generate")
 async def generate_with_local_gguf(request: dict):
     """Reject GGUF execution until an app-bundled runtime is independently verified."""
+    if (
+        not isinstance(request, dict)
+        or set(request) - {"model_path", "prompt", "max_tokens"}
+        or "model_path" not in request
+        or "prompt" not in request
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"},
+        )
+
     # The current registry resolves configured executables, but it does not verify
     # app-bundle provenance, code signature, artifact digest, or a real model smoke
     # test. ADR-066 explicitly rejects arbitrary external/PATH executables.
