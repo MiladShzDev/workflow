@@ -23,7 +23,6 @@ need python3
 
 # PyPI universal2 wheel; SHA-256 from the PyPI release metadata.
 CMAKE_WHEEL="cmake-3.31.6-py3-none-macosx_10_10_universal2.whl"
-CMAKE_URL="https://files.pythonhosted.org/packages/$(python3 -c 'print("")')"
 # Resolve the stable PyPI file URL through the release JSON API, then pin the digest
 # before accepting any downloaded wheel. The API response is only used to obtain URL;
 # its digest must match the checked-in constant below.
