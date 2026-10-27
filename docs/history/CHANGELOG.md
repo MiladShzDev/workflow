@@ -1,3 +1,11 @@
+## 2026-10-27 — Fail-closed runtime readiness and source checkout hardening
+
+
+- Native Inference status now reports signature, artifact-digest, real-generation and ready flags as false rather than treating a configured executable as accepted. Desktop readiness labels now distinguish configured from verified.
+- The explicit source-build action can clone only the official llama.cpp repository at the user-supplied immutable commit into app-managed storage, verifies exact checkout HEAD and clean Git status, and never marks its archive installable.
+- The tool-install button is disabled unless macOS CMake/Ninja installation is actually applicable. Missing Apple Clang/Command Line Tools is explained separately.
+- Local validation remains pending; no runtime build, install, signature, digest, or inference PASS is claimed.
+
 ## 2026-10-27 — Runtime setup diagnostics and source-build fallback
 
 
