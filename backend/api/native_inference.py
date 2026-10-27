@@ -89,9 +89,10 @@ async def native_inference_status(
             "mode": "bundled_engine_only",
             "install_scope": "application_bundle",
             "remote_acquisition_enabled": False,
-            "local_runtime_configured": bool(resolution.supported),
-            "setup_required": not bool(resolution.supported),
-            "setup_reason_code": None if resolution.supported else "LOCAL_RUNTIME_NOT_CONFIGURED",
+            "external_runtime_configured": bool(resolution.supported),
+            "bundled_runtime_verified": False,
+            "setup_required": True,
+            "setup_reason_code": "BUNDLED_RUNTIME_NOT_VERIFIED",
         },
         "managed_storage": _managed_storage_status(),
     }
