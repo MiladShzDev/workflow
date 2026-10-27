@@ -81,4 +81,4 @@ Focused tests: `python -m unittest tests.test_runtime_release tests.test_verify_
 
 ## Local-only product mode decision — 2026-10-27
 
-The product path selected for the current MYAGENT setup is **local-only runtime execution**. The signing, manifest, and remote artifact tools documented above remain release-engineering utilities; they are not an instruction to enable network acquisition in the desktop app. See [Local Runtime Setup](LOCAL_RUNTIME_SETUP.md) for the offline source/build/validation contract. No runtime artifact or trust root is implied by this decision.
+The selected product behavior is **catalog download with installation on the user's own device**. The catalog and signed artifact may be served by a trusted HTTPS endpoint; no separate application server is required as the installation destination. Missing trust configuration keeps acquisition disabled (fail-closed). See [Runtime Catalog Download and Local Installation](LOCAL_RUNTIME_SETUP.md).
