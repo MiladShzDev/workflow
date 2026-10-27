@@ -1,3 +1,11 @@
+## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (validation باز)
+
+- نیازمندی‌ها و ریسک‌های ساخت از روی commitهای قفل‌شدهٔ llama.cpp، ONNX Runtime، MLC LLM و whisper.cpp ممیزی شدند.
+- فرمان‌ها و ترتیب اجرای ساخت محلی در `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md` ثبت شده است.
+- این مرحله صرفاً source audit است؛ هیچ build، smoke test یا امضایی اجرا نشده. موتورها `not_packaged` هستند و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-27 — Versioned ARM64 engine source bootstrap added (validation open)
 
 - Added a permanent repository-owned source bootstrap driven by immutable engine commit pins and recursive submodule gitlinks.
