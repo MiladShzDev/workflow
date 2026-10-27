@@ -48,3 +48,79 @@ Initial engine families:
 ## Current implementation status
 
 This document records the intended architecture, not proof that the binaries are already bundled. The active Native Inference UI/API surface no longer exposes runtime catalog checks, runtime install operations, or the source-build fallback. Some legacy internal runtime acquisition modules and historical tests/docs may remain for a later reference-audited cleanup. The repository does not yet contain accepted packaged artifacts for all four engines. Phase acceptance remains blocked until a signed macOS arm64 package includes all four engines and the target-device smoke tests pass.
+
+
+
+## Fixed packaging contract — 2026-10-27
+
+The machine-readable inventory is `desktop/assets/inference_engines/bundled_engines_manifest.json`. The release toolchain/source baseline is `desktop/macos/InferenceEngines/build-lock.json`. Both are **pinned but not build-validated** in this change. The app must continue to report every engine as `not_packaged` until actual artifacts and local Apple Silicon evidence exist.
+
+### Immutable source pins and licenses
+
+| Engine | Version pin | Immutable source commit | Upstream license | Required build profile |
+|---|---|---|---|---|
+| llama.cpp | `v0.7.0` | `620d2225cc436ab0b001e3200e590e3b286ef9ab` | MIT | Release, arm64, macOS 15.0 minimum, Metal embedded/enabled, `GGML_NATIVE=OFF`, CPU fallback; CLI only, no server/network fetch |
+| ONNX Runtime | `v1.31.1` | `6af1a932e2286d5c58166085d24c68783033edee` | MIT | Release shared library, arm64, `--use_coreml`; CoreML EP must be present and actually selected by smoke test |
+| MLC LLM | immutable `main` snapshot dated 2026-10-06 | `8978ea9aec626d64096aaa92fbc89bda2e3ea802` | Apache-2.0 | arm64-apple-darwin, Metal; recursive submodules pinned to source gitlinks. No stable release tag was returned by the upstream releases endpoint when the pin was prepared, so this commit is used instead of a floating branch |
+| whisper.cpp | `v1.9.5` | `d1be6fde11ac6e0407606b4e42fe72d34add8037` | MIT | Release, arm64, `GGML_METAL=ON`, `WHISPER_COREML=ON`, `WHISPER_COREML_ALLOW_FALLBACK=OFF`, `WHISPER_CURL=OFF`, `WHISPER_SDL2=OFF`; CLI enabled, server/tests disabled in release artifact |
+
+The source version and commit are both recorded intentionally: tags are human-readable, while the commit SHA is the identity used for checkout and verification. For annotated tags, the commit above is the dereferenced commit, not the tag-object SHA.
+
+### Toolchain and dependency lock
+
+`desktop/macos/InferenceEngines/build-lock.json` records the pinned baseline: Xcode 16.4 (16F6), macOS SDK 15.5, deployment target 15.0, CMake 3.31.6, Ninja 1.12.1, Git 2.49.0, Python 3.12.9 and LLVM 19.1.7. This is a **candidate lock, not a claim that the selected source commits have already built successfully with it**. A failed build must be resolved by a reviewed lock update and full rerun; do not silently use a newer host toolchain.
+
+Dependency rules:
+
+- Build on a native Apple Silicon host. Set `CMAKE_OSX_ARCHITECTURES=arm64`, `CMAKE_OSX_DEPLOYMENT_TARGET=15.0`, and Release configuration for each CMake-based engine.
+- Recursively initialize submodules at the exact gitlink SHAs in each pinned source commit. Record each submodule revision in build metadata/SBOM; do not use branch heads.
+- ONNX Runtime must be built from the pinned source with CoreML enabled (official build option `--use_coreml`). Pin the transitive source revisions from the checkout and the Python/protobuf/CMake build dependencies; `--skip_submodule_sync` is permitted only after that exact source tree has been materialized and verified.
+- MLC LLM requires its pinned TVM/Relax, tokenizers-cpp, xgrammar and other source submodules, plus a hash-locked isolated Python build environment and pinned LLVM/Metal toolchain. Compiler-only dependencies are not shipped unless a binary dependency scan proves they are needed at runtime.
+- llama.cpp and whisper.cpp use the GGML source pinned through their respective source revisions. Do not link to a separately installed Homebrew copy or share a GGML library between different source revisions unless an ABI and source-revision compatibility check explicitly proves it safe.
+- No Homebrew paths, developer-machine paths, unpinned package installs, build-time downloads during an offline/reproducibility verification run, or undeclared dynamic libraries may remain in the final dependency closure.
+
+### Exact paths inside `desktop.app`
+
+All paths below are relative to `desktop.app/`:
+
+| Payload | Required final path |
+|---|---|
+| llama.cpp executable(s) | `Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli`, `.../bin/llama-gguf` |
+| ONNX Runtime dylib and headers | `Contents/Frameworks/InferenceEngines/onnxruntime/lib/libonnxruntime.dylib`, `.../include/` |
+| MLC LLM runtime libraries | `Contents/Frameworks/InferenceEngines/mlc-llm/lib/libmlc_llm.dylib`, `.../libtvm_runtime.dylib`, `.../libtvm_runtime_extra.dylib` |
+| whisper.cpp executable | `Contents/Frameworks/InferenceEngines/whisper.cpp/bin/whisper-cli` |
+| Engine manifest / build metadata | `Contents/Resources/InferenceEngines/bundled_engines_manifest.json`, `.../build-metadata.json` |
+| Third-party notices / SBOM / hashes | `Contents/Resources/InferenceEngines/THIRD_PARTY_NOTICES.txt`, `.../sbom.cdx.json`, `.../artifacts.sha256` |
+| MLC model compatibility profiles | `Contents/Resources/InferenceEngines/mlc-llm/model-profiles.json` |
+
+The Xcode/macOS packaging phase must copy these paths explicitly; adding the JSON to Flutter assets alone does not package native code. Every executable and dylib is nested code under `Contents/Frameworks` so the code-signing phase can sign it before signing the outer app. Headers and metadata are resources, not executable search paths. Final load commands must use relocatable `@rpath` / `@loader_path` references that resolve only inside the app or to Apple system frameworks.
+
+Model weights remain outside these engine paths and are not included by this contract. A model-specific compiled MLC library is treated as a model compatibility artifact, not a generic runtime binary; it must be explicitly listed in a model profile and approved for distribution before shipping.
+
+### Artifact integrity, signatures and acceptance
+
+The build must generate, from actual staged outputs (never from a guessed value):
+
+1. `build-metadata.json`: source commit, recursive submodule SHAs, exact toolchain versions, complete build flags, target, dependency inventory, build timestamp, and output file list.
+2. `artifacts.sha256`: SHA-256 for every staged executable, dylib, framework, and MLC model library/config. Verify hashes before copying and again after copying into the .app.
+3. CycloneDX SBOM and `THIRD_PARTY_NOTICES.txt`: direct and transitive components, versions/commit SHAs, SPDX licenses, and required notices. Do not infer the license of model weights from the engine license.
+4. Architecture and linkage evidence: `lipo -archs` for every Mach-O, `otool -L` for each executable/library and recursive dependency closure. Reject x86_64-only code, unresolved links, Homebrew paths, undeclared libraries, or unsupported deployment targets.
+5. Code-signing evidence: verify every nested code object using `codesign --verify --strict --verbose=2`; sign nested code before the outer app; verify the outer app after signing and verify the notarization ticket on the final release artifact. Hash/signature verification is not a substitute for runtime smoke tests.
+6. Runtime smoke tests on Apple Silicon: llama.cpp loads a separately provisioned test GGUF and generates non-empty output; ONNX Runtime reports `CoreMLExecutionProvider` and runs a licensed test ONNX model with that provider selected; MLC runs a model whose profile exactly matches its compiled library/config; whisper.cpp transcribes a short fixture using a separately provisioned Whisper model.
+
+A failed or missing check leaves that engine unavailable. Never convert a build-only success, source checkout, presence of a dylib, signature success, or SHA-256 match into `ready=true`.
+
+### MLC LLM: model-specific compatibility contract
+
+MLC LLM does not have a generic “works with every model” binary contract. For each supported model, `model-profiles.json` must pin all of these fields:
+
+- Stable `model_id`, exact upstream model revision, model-weight SHA-256 and tokenizer revision/SHA-256.
+- Exact `mlc-chat-config.json` SHA-256, architecture/model type, quantization, context window and any compile-time overrides.
+- Compiled model-library SHA-256, MLC LLM source commit, TVM/Relax gitlink commit, target triple `arm64-apple-darwin`, and device backend `metal`.
+- License and distribution review for the model weights, tokenizer, configuration and compiled library independently of the Apache-2.0 MLC runtime license.
+
+At load time every identity field and digest must match exactly. Reject wildcard matching and libraries compiled for x86_64, iOS, Android, WebGPU/Vulkan, another MLC/TVM revision, different quantization, tokenizer, or model configuration. Then run a real short-generation smoke test. If no model profile is pinned and validated, MLC may be described as a packaged engine only after its runtime files are present, but **MLC model generation remains unavailable**. Currently the profile list is empty and no MLC model is approved.
+
+### Current truth
+
+The manifest records fixed source revisions and build contracts, but all four engines remain `not_packaged`; artifact hashes are null because no actual outputs exist. The toolchain/source combination has not been built or smoke-tested in this environment. Do not mark the contract as release-accepted until the local Apple Silicon validation evidence described above is committed to the release record.
