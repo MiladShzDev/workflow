@@ -2604,3 +2604,10 @@ The developer reported 38 focused unit/API tests passing, with compileall and di
 - Developer-reported Xcode 27.1 / SDK 27.0 and installed tool versions differ from the candidate baseline; CMake and Ninja are absent. The assessment script has not yet been run locally as independent evidence.
 - No native engine build, CoreML/Metal provider check, model-backed smoke test, signing or packaging is claimed. All four engines remain `not_packaged`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 - Next step: run the environment report, resolve prerequisites under an explicitly reviewed candidate toolchain, then build and smoke-test each pinned engine before any baseline promotion.
+
+
+## Native Inference update — 2026-10-27
+
+The GGUF generation endpoint now fails closed with HTTP 503 / `BUNDLED_RUNTIME_NOT_VERIFIED` until app-bundle provenance, signature/digest verification, and real generation evidence are available to the backend. Request shape validation remains active. Ollama generation is independent and unchanged.
+
+Implementation: `7bb5adc22902a4560f70946634b9697927c0a5ea`. Regression tests added in `c56423c72732f607c110165fc15b1f1126a22627`. Local Python/Flutter/macOS validation has not been run; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
