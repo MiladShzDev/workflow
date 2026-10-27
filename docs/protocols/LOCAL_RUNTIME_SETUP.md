@@ -1,36 +1,31 @@
-# Local-only llama.cpp runtime setup
+# Runtime catalog download and local installation
 
-**Status: setup contract; no runtime artifact is present or accepted yet.**
+**Product behavior:** MYAGENT may download a selected inference runtime from its trusted runtime catalog, then store and install it on the user's own device. No separate MYAGENT hosting server is required for the installation destination. Catalog metadata and runtime artifact delivery still need a reachable, approved source.
 
-## Decision
+## Intended flow
 
-MYAGENT's default distribution mode is local-only. It must not download, update, or bootstrap the llama.cpp runtime from the internet. Model acquisition is a separate lifecycle and is not changed by this decision.
+1. MYAGENT reads the runtime catalog and shows compatible runtimes for the detected OS, CPU architecture, ABI, and verified backend capabilities.
+2. The user selects a runtime and explicitly approves installation.
+3. MYAGENT retrieves the signed manifest and runtime artifact only from configured trusted HTTPS endpoints.
+4. The app verifies the manifest signature, freshness/replay state, target compatibility, artifact size, and SHA-256 before extracting or activating the runtime.
+5. The verified runtime is stored in MYAGENT's managed local runtime directory on the user's device. Runtime binaries must not be installed on a remote server on behalf of the user.
+6. The application validates the installed entrypoint and runs a real generation smoke test with a compatible local GGUF model before reporting inference as operational.
 
-The Native Inference status response reports:
-- `runtime_distribution.mode = local_only`
-- `remote_acquisition_enabled = false`
-- `local_runtime_configured` based on the currently resolved runtime
-- `setup_required` and `LOCAL_RUNTIME_NOT_CONFIGURED` when no runtime resolves
+## Hosting vs installation location
 
-The status fields are diagnostic; they do not certify a binary's provenance. Runtime acquisition remains fail-closed when release trust configuration is absent or invalid.
+These are separate concepts:
+- **Installation location:** the user's computer, managed by MYAGENT.
+- **Catalog/artifact source:** a reachable trusted HTTPS endpoint that serves the catalog manifest and runtime archive. It may be a release/static file host; it does not need to be the user's computer.
+- **Application state:** trust roots, anti-replay state, runtime metadata, and managed runtime files remain local to the user's device according to the app storage policy.
 
-## Supported local preparation path
+## Fail-closed requirements
 
-1. Obtain or prepare a local, clean llama.cpp source checkout through a separately reviewed/offline transfer process. Do not run `git fetch`, `git clone`, package-manager downloads, or other network retrieval as part of MYAGENT setup.
-2. Verify the checkout's immutable commit ID, official upstream origin metadata, clean working tree, and initialized submodules. The source must already exist locally.
-3. On the target machine, run the repository's `backend/scripts/build_llama_cpp_runtime.py` builder against that checkout. For Apple Silicon, the build must target `darwin/arm64/metal/macos-arm64` and use Metal; do not cross-compile or infer Metal support from the device name.
-4. Inspect the resulting local archive and record its SHA-256 and size. A locally calculated digest detects later changes but does not independently prove provenance.
-5. Before runtime activation is implemented for this local-only flow, do not fabricate a signed manifest, replay checkpoint, or active-runtime pointer. Keep the artifact staged and report runtime as not configured.
-6. Validate the actual packaged executable with `--version`, then run the adapter smoke test with a separately available local GGUF model. Only after that may the runtime be considered operational; the broader Native Inference phase remains open until end-to-end generation is demonstrated.
+- Do not install a runtime when trusted catalog configuration, a valid signature, a current manifest, replay state, target compatibility, archive integrity, or safe extraction checks are missing or invalid.
+- Do not accept arbitrary local binaries merely because a filename or user-provided hash looks plausible.
+- Do not report generation enabled until the installed runtime has passed the actual adapter/model smoke test.
+- Keep runtime installation consent explicit and bound to the selected candidate.
+- If the catalog endpoint/trust configuration is not yet provisioned, report the catalog as unavailable; do not silently switch to an untrusted source.
 
-## What is intentionally not provided
+## Current implementation status
 
-- No automatic network download or update of the runtime.
-- No guessed executable path and no trust-by-filename.
-- No activation based only on a user-supplied SHA-256.
-- No claim of Metal support, package provenance, or successful inference without target-machine evidence.
-- No production signing key, remote endpoint, or remote runtime manifest is required for the local-only path.
-
-## Current blocker
-
-No local llama.cpp checkout, built runtime archive, packaged executable, or verified GGUF generation evidence has been supplied. Therefore this repository change records the selected policy and reports setup state; it does not claim to have built, installed, or executed the runtime.
+The repository contains catalog-check/install endpoints, manifest verification, trust/replay controls, managed local storage, and a local runtime build/release toolchain. The runtime status API currently reports `runtime_acquisition_enabled: false`, and the catalog/install flow fails closed when the trusted acquisition configuration is absent or invalid. Therefore the architecture supports local installation as the intended destination, but end-to-end catalog acquisition is not yet accepted as operational until trusted endpoint/configuration and real target-machine generation evidence are available.
