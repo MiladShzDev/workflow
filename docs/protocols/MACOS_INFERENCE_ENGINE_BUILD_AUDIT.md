@@ -1,0 +1,59 @@
+# ممیزی ساخت موتورهای استنتاج macOS ARM64
+
+**وضعیت:** ممیزی سورس انجام شد؛ فرمان‌های ساخت هنوز روی مک هدف اجرا و تأیید نشده‌اند.  
+**مرجع نسخه‌ها:** `build-lock.json` و commitهای immutable آن.  
+**محدوده:** runtime موتورهای native؛ وزن‌های مدل عمداً خارج از بستهٔ برنامه‌اند.
+
+## یافته‌های مبتنی بر سورس قفل‌شده
+
+### llama.cpp — `620d2225cc436ab0b001e3200e590e3b286ef9ab`
+
+- پروژهٔ مستقل CMake است و زیرساخت Metal در سورس ggml قرار دارد.
+- تنظیمات manifest شامل `GGML_METAL=ON`، `GGML_METAL_EMBED_LIBRARY=ON`، `GGML_NATIVE=OFF` و `BUILD_SHARED_LIBS=OFF` است.
+- خروجی هدف فعلی `llama-cli` و `llama-gguf` است؛ وجود و نام واقعی خروجی‌ها باید بعد از build بررسی شود.
+- تست پذیرش باید یک GGUF جداگانهٔ تست را بارگذاری کند و تولید توکن غیرخالی را اثبات کند. وزن مدل داخل bundle موتور قرار نمی‌گیرد.
+
+### ONNX Runtime — `6af1a932e2286d5c58166085d24c68783033edee`
+
+- `build.sh` در macOS، `tools/ci_build/build.py` را اجرا می‌کند.
+- دستور ثبت‌شده در manifest از `--config Release --build_shared_lib --parallel --use_coreml --compile_no_warning_as_error --skip_submodule_sync` استفاده می‌کند.
+- `--skip_submodule_sync` فقط زمانی قابل قبول است که سورس و تمام submoduleها از قبل آماده و با gitlinkهای commit قفل‌شده تطبیق داده شده باشند؛ اسکریپت آماده‌سازی فعلی این شرط را بررسی می‌کند.
+- build موفق به‌تنهایی اثبات CoreML نیست. باید فهرست Execution Providerهای runtime ساخته‌شده و اجرای inference روی یک ONNX نمونهٔ مجاز بررسی شود.
+- وابستگی‌های واقعی build، از جمله protobuf و ابزارهای تولیدشده، باید با سورس قفل‌شده و شواهد build ثبت شوند؛ نسخهٔ آن‌ها در این مرحله به‌صورت حدسی تثبیت نمی‌شود.
+
+### MLC LLM — `8978ea9aec626d64096aaa92fbc89bda2e3ea802`
+
+- `CMakeLists.txt` وابستگی‌های C++ زیر را مستقیماً به‌عنوان subproject می‌سازد: TVM، tokenizers-cpp و XGrammar؛ همچنین از stb و picojson استفاده می‌شود.
+- `pyproject.toml` نسخهٔ پروژه را `0.20.0.dev0` نشان می‌دهد و وابستگی‌هایی نظیر `apache-tvm-ffi`، `torch`، `transformers` و `sentencepiece` دارد. این فهرست، lock کامل نسخه و hash پکیج‌ها نیست.
+- هنوز مدل هدف و model profile پذیرفته‌شده‌ای در manifest انتخاب نشده است. بنابراین انتخاب نسخه‌های Python یا ادعای آمادگی generation پیش از تعیین مسیر ساخت و پروفایل مدل معتبر نیست.
+- باید ابتدا روشن شود که مسیر نهایی بسته‌بندی از runtime بومی C++ استفاده می‌کند یا Python؛ بسته‌بندی Python runtime بدون فهرست وابستگی‌های دقیق و hash-locked قابل پذیرش نیست.
+- پذیرش نهایی به سازگاری دقیق runtime، پیکربندی مدل، tokenizer، کتابخانهٔ کامپایل‌شده و target/backend و تست generation نیاز دارد. فایل وزن مدل در این فرایند به‌عنوان artifact جداگانهٔ مدل باقی می‌ماند.
+
+### whisper.cpp — `d1be6fde11ac6e0407606b4e42fe72d34add8037`
+
+- پروژهٔ مستقل CMake است و گزینهٔ `WHISPER_COREML` در CMake وجود دارد؛ مقدار پیش‌فرض آن `OFF` است.
+- manifest فعلی نیازمند تنظیم صریح CoreML است. باید خروجی configure و گزارش build تأیید کند که گزینه واقعاً فعال شده است؛ صرف وجود گزینه در سورس کافی نیست.
+- smoke test باید با فایل صوتی کوچک و وزن Whisper که جداگانه تأمین شده اجرا شود و متن رونویسی‌شدهٔ غیرخالی را بررسی کند.
+
+## سیاست toolchain در این مرحله
+
+- مک گزارش‌شده Apple Silicon با معماری `arm64` است، اما Xcode/SDK و نسخه‌های ابزار با baseline فعلی برابر نیستند.
+- baseline قفل‌شده تغییر نمی‌کند تا همهٔ موتورهای موردنیاز با یک candidate toolchain ساخته شوند و تست‌های واقعی را بگذرانند.
+- از نصب نسخه‌های شناور یا اجرای `brew install` بدون قفل و بررسی دقیق نسخه/منبع خودداری شود. ابتدا باید archive یا package دقیق، checksum و روش نصب قابل‌تکرار برای ابزارهای موردنیاز ثبت شود.
+- `cmake`، `ninja`، `git`، Python، LLVM، protobuf و model compiler tooling وابستگی‌های زمان ساخت‌اند؛ نباید صرفاً به‌دلیل نیاز build داخل `.app` کپی شوند.
+- تا زمان تأیید محلی، هیچ فرمانی در این سند «ساخت موفق» تلقی نمی‌شود و manifest باید `not_packaged` و تمام readiness flagها `false` بمانند.
+
+## ترتیب اجرایی
+
+1. نصب/آماده‌سازی toolchain نسخه‌قفل‌شده در محیط مجزا و ثبت checksumها؛ بدون تغییر baseline پروژه.
+2. اجرای `check-toolchain.sh` و ثبت خروجی واقعی.
+3. ساخت مستقل llama.cpp و whisper.cpp با گزینه‌های manifest؛ ذخیرهٔ logهای configure/build و ثبت دقیق artifactها.
+4. ساخت ONNX Runtime با CoreML EP و اثبات provider از runtime ساخته‌شده، سپس inference روی مدل نمونهٔ جداگانه.
+5. تعیین تصمیم بسته‌بندی MLC (native C++ یا Python)؛ تهیهٔ lock کامل وابستگی‌ها؛ ساخت runtime و انتخاب model profile مجاز قبل از smoke test generation.
+6. برای هر خروجی، بررسی `lipo -archs`، زنجیرهٔ `otool -L`، وابستگی‌های غیرسیستمی، SHA-256، مجوزها و امضا.
+7. فقط پس از عبور تست‌های واقعی، staging در مسیرهای برنامه، تولید SBOM/notices/metadata و به‌روزرسانی manifest.
+8. اجرای تست‌های محلی روی مک توسعه‌دهنده؛ GitHub Actions به‌تنهایی evidence پذیرش محسوب نمی‌شود.
+
+## وضعیت شواهد
+
+این ممیزی از سورس‌های قابل‌مشاهده در commitهای قفل‌شده و فایل‌های repository تهیه شده است. فرمان ساخت روی مک کاربر اجرا نشده است. نسخه‌های دقیق وابستگی‌های انتقالی، صحت ساخت، خروجی‌های باینری، CoreML/Metal فعال، امضا و smoke test همچنان **تأییدنشده** هستند.
