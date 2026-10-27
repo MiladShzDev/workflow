@@ -2522,3 +2522,8 @@ Latest developer-reported `flutter analyze --no-pub` output contains 17 info-lev
 - Product direction clarified: MYAGENT's runtime catalog is intended to download a user-selected inference engine and install it on the user's own device; 'local' describes installation/execution location, not a prohibition on network downloads.
 - Native Inference status reports `runtime_distribution.mode=catalog_download_local_install` and `install_scope=user_device`. Acquisition remains disabled until trusted catalog configuration is provisioned; this is an operational security gate, not a change to the intended product flow.
 - `docs/protocols/LOCAL_RUNTIME_SETUP.md` documents the catalog-to-local-install flow and fail-closed requirements. No runtime acquisition or target-machine generation was validated in this change; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Official runtime source discovery architecture
+
+The internal runtime source catalog now identifies the official llama.cpp repository and release API. The read-only `/api/v1/native-inference/runtime-catalog/official-sources` endpoint discovers release assets and conservatively matches target metadata. Discovery candidates are always non-installable; signed-manifest verification and the existing local installer remain mandatory. Tests and static validation for this slice are pending. Production trust configuration and real target-machine install-to-generation evidence remain missing; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
