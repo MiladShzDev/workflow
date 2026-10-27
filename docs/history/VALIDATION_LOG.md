@@ -1,3 +1,11 @@
+## 2026-10-27 — GitHub Actions result for Metal detection change (FAILURE; CAUSE UNRESOLVED)
+
+- GitHub Actions reports Backend CI and Desktop CI failures on main head `6441512a25b9131fc13992f809ba17bdce2b1227`. The exposed job metadata contains no step details; retrieving the job log returned NOT_FOUND, so the failure cause and whether test steps began could not be established.
+- This is not a test pass and does not validate the Metal detection changes. Re-run/inspect CI with accessible job logs, then run the focused backend tests and compile checks listed below. No local tests were executed by the assistant.
+- Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Explicit Metal backend/ABI detection (SOURCE UPDATED; VALIDATION PENDING)
 
 - `SystemProfiler._metal_support()` now reads the macOS `system_profiler SPDisplaysDataType` report and returns positive/negative/unknown evidence; unknown or failed probes do not select Metal.
