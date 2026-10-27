@@ -1,3 +1,11 @@
+## 2026-10-27 — Audit llama.cpp CLI adapter compatibility
+
+- Confirmed source-level adapter contract: `llama.cpp-cli` runtime ID, `native_executable` entrypoint, and CLI arguments documented by upstream.
+- Identified target mismatch: current device target detection defaults to `cpu/generic`, so Metal/`macos-arm64` packages are not currently selectable without explicit backend/ABI detection.
+- Runbook now recommends `darwin/arm64/cpu/generic` until Metal target detection is implemented and tested. Real-binary inference E2E remains pending; no runtime code or trust configuration changed.
+
+---
+
 ## 2026-10-26 — Show OS-reported CPU model in runtime catalog (VALIDATION PENDING)
 
 The host profile now includes the OS/runtime-reported processor string when available; the UI displays it with CPU architecture and explicitly detected accelerator facts. No CPU/GPU capability is inferred from this label. Validation remains pending.
