@@ -1454,3 +1454,20 @@ git diff --check
 **Command / Result:** No local repository checkout/test runner was available through the GitHub connector workflow used for these edits. Python unit tests, Flutter tests/analyzer, macOS packaging/signature checks, and Apple Silicon inference were **NOT RUN**. Source-added tests must not be reported as passing.
 
 **Status:** SOURCE UPDATED; VALIDATION PENDING. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Read-only macOS app-bundle acceptance audit (SCRIPT ADDED; NOT EXECUTED)
+
+**Scope:** Add a fail-closed audit entrypoint for a built `.app` before any engine is accepted as bundled.
+
+**Files added/updated:**
+- `desktop/macos/InferenceEngines/scripts/verify-bundle.sh`
+- `desktop/macos/InferenceEngines/README.md`
+
+**Checks encoded in script:** required in-bundle evidence files; exact engine inventory and pinned source revisions; explicit packaged/signature/digest/smoke/readiness flags; concrete artifact SHA-256 values; macOS arm64 build metadata; outer and nested code signatures; arm64 slices for Mach-O files; rejection of visible Homebrew linkage; and artifact checksum verification.
+
+**Command / Result:** Not executed. The GitHub repository connector can commit source changes but cannot run this script against the user's local macOS `.app`. The script requires a real built bundle and will intentionally fail while the manifest/artifacts remain `not_packaged`.
+
+**Not run:** source preparation, pinned toolchain setup, any engine build, app staging, script execution, CoreML/Metal checks, model-backed inference/transcription, signing/notarization, or local backend/Flutter tests.
+
+**Status:** BUNDLE AUDIT SCRIPT ADDED; BUILD/STAGING/LOCAL VALIDATION STILL BLOCKED. No runtime is claimed installed or ready. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
