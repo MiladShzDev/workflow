@@ -19,6 +19,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool loading = true;
   bool checkingCatalog = false;
   Map<String, dynamic>? _runtimeSetupDiagnostics;
+  Map<String, dynamic>? _officialRuntimeDiscovery;
+  bool _loadingOfficialRuntimeDiscovery = false;
+  String? _officialRuntimeDiscoveryError;
   bool _loadingRuntimeSetupDiagnostics = false;
   bool _installingRuntimeBuildTools = false;
   bool _buildingRuntimeFromSource = false;
@@ -90,6 +93,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refreshManagedModels();
     _resumeRuntimeInstallOperation();
     _refreshRuntimeSetupDiagnostics();
+    _refreshOfficialRuntimeDiscovery();
   }
 
   Future<void> _refresh() async {
@@ -944,6 +948,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             )),
       ]);
 
+
+
+  Future<void> _refreshOfficialRuntimeDiscovery() async {
+    if (_loadingOfficialRuntimeDiscovery) return;
+    setState(() {
+      _loadingOfficialRuntimeDiscovery = true;
+      _officialRuntimeDiscoveryError = null;
+    });
+    try {
+      final result = await NativeInferenceService.discoverOfficialRuntimeSources();
+      if (!mounted) return;
+      setState(() => _officialRuntimeDiscovery = result);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _officialRuntimeDiscoveryError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingOfficialRuntimeDiscovery = false);
+    }
+  }
 
   Future<void> _refreshRuntimeSetupDiagnostics() async {
     if (_loadingRuntimeSetupDiagnostics) return;
@@ -1906,6 +1929,54 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       if (_runtimeBuildArtifactPath != null)
         SelectableText('Untrusted build candidate: $_runtimeBuildArtifactPath'),
+      const Divider(height: 24),
+      const Text('Official release discovery', style: TextStyle(fontWeight: FontWeight.w700)),
+      const Text(
+        'Latest upstream assets are inspected for this device. This list is not an installation source: an official project URL or upstream API digest does not replace MYAGENT release-signature verification.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: _loadingOfficialRuntimeDiscovery ? null : _refreshOfficialRuntimeDiscovery,
+          icon: _loadingOfficialRuntimeDiscovery
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.cloud_sync_outlined),
+          label: Text(_loadingOfficialRuntimeDiscovery ? 'Checking official release…' : 'Discover official release assets'),
+        ),
+      ),
+      if (_officialRuntimeDiscoveryError != null)
+        Text(_officialRuntimeDiscoveryError!, style: const TextStyle(color: MyAgentTokens.warning)),
+      if (_officialRuntimeDiscovery != null) ...[
+        _statusRow('Upstream release', '${_officialRuntimeDiscovery!['release_tag'] ?? 'Not available'}'),
+        _statusRow('Discovery status', '${_officialRuntimeDiscovery!['status'] ?? 'Unknown'}'),
+        _statusRow('Installation authorized', 'No'),
+        if ((_officialRuntimeDiscovery!['candidates'] as List? ?? const []).isEmpty)
+          const Text('No matching official release assets were found for the detected target.',
+              style: TextStyle(color: MyAgentTokens.textSecondary)),
+        ...(_officialRuntimeDiscovery!['candidates'] as List? ?? const []).whereType<Map>().map((raw) {
+          final asset = Map<String, dynamic>.from(raw);
+          final reasons = asset['installability_reason_codes'] is List
+              ? (asset['installability_reason_codes'] as List).whereType<String>().join(', ')
+              : 'official_source_discovery_is_not_a_signed_runtime_manifest';
+          return Card(
+            key: ValueKey<String>('official-runtime-asset-${asset['asset_name'] ?? 'unknown'}'),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${asset['asset_name'] ?? 'Unknown asset'}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                _statusRow('Size', _humanBytes(asset['size_bytes'])),
+                _statusRow('SHA-256 reported', asset['sha256'] is String ? 'Available from upstream API' : 'Unavailable'),
+                _statusRow('Trust', 'Unverified upstream artifact'),
+                Text('Not installable: $reasons', style: const TextStyle(color: MyAgentTokens.warning)),
+              ]),
+            ),
+          );
+        }),
+      ],
+      const Divider(height: 24),
+      const Text('Source-build fallback', style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [
         OutlinedButton.icon(
