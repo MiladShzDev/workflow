@@ -1,3 +1,13 @@
+## 2026-10-27 — Runtime engine acquisition paths retired (validation blocked)
+
+- Active Backend routes for runtime engine catalog/install/security setup and source-build fallback are removed; Desktop runtime catalog/install/recovery/cancellation/security-state UI and client methods are removed.
+- Model weights and their explicit-consent review/download flow, Ollama model lifecycle, managed model inventory, and fail-closed inference readiness remain.
+- Legacy internal runtime acquisition modules and historical test/protocol artifacts remain for a later reference-audited cleanup; no engine binaries are proven bundled.
+- Source inspection through GitHub confirms the named active routes/methods are absent. Local validation could not run because the environment cannot resolve github.com to clone a checkout. Backend tests, compile checks, Flutter tests/analyzer, macOS packaging/signing and Apple Silicon smoke tests remain NOT RUN.
+- Status: source updated; validation blocked; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-27 — Fail-closed runtime readiness update
 
 
