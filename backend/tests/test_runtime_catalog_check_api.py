@@ -244,6 +244,8 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
 
 
     def test_v2_catalog_preserves_dependencies_but_never_marks_candidate_installable(self):
+        from agent.inference.runtime_manifest_contract import RuntimeManifestContract
+        from agent.inference.runtime_manifest_v2_dependencies import resolve_required_dependency_closure
         from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 
         with tempfile.TemporaryDirectory() as root:
@@ -262,40 +264,62 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             target = SimpleNamespace(
                 os_name="darwin", architecture="arm64", backend="cpu", abi="generic"
             )
-            dependency = SimpleNamespace(
-                runtime_id="runtime-base", version="2.0.0", required=True
-            )
-            package = SimpleNamespace(
-                target=("darwin", "arm64", "cpu", "generic"),
+
+            def package_document(runtime_id, version, dependencies, required_capabilities):
+                return {
+                    "runtime_id": runtime_id,
+                    "version": version,
+                    "release_id": f"release-{runtime_id}",
+                    "os": "darwin",
+                    "architecture": "arm64",
+                    "backend": "cpu",
+                    "abi": "generic",
+                    "minimum_app_version": "1.0.0",
+                    "artifact_url": f"https://runtime.example/{runtime_id}.zip",
+                    "license_id": "MIT",
+                    "source_url": "https://runtime.example/source",
+                    "source_revision": "a" * 40,
+                    "provenance_url": "https://runtime.example/provenance",
+                    "archive": {
+                        "format": "zip",
+                        "size_bytes": 1024,
+                        "sha256": "a" * 64,
+                        "unpacked_size_bytes": 2048,
+                        "max_entries": 100,
+                        "allow_symlinks": False,
+                    },
+                    "entrypoint": {"path": "bin/runtime", "kind": "native_executable"},
+                    "resources": {
+                        "minimum_ram_bytes": 1024,
+                        "download_bytes": 1024,
+                        "unpacked_bytes": 2048,
+                        "rollback_reserve_bytes": 1024,
+                    },
+                    "dependencies": dependencies,
+                    "required_capabilities": required_capabilities,
+                }
+
+            contract = RuntimeManifestContract.from_dict({
+                "schema_version": 2,
+                "packages": [
+                    package_document("runtime-base", "2.0.0", [], ["unverified-base-feature"]),
+                    package_document("runtime-main", "3.1.0", [{
+                        "runtime_id": "runtime-base",
+                        "version": "2.0.0",
+                        "required": True,
+                    }], ["cpu"]),
+                ],
+            }, allowed_hosts={"runtime.example"})
+            closure = resolve_required_dependency_closure(
+                contract,
                 runtime_id="runtime-main",
-                version="3.1.0",
-                release_id="release-test",
-                os_name="darwin",
-                architecture="arm64",
-                backend="cpu",
-                abi="generic",
-                minimum_app_version="1.0.0",
-                artifact_url="https://runtime.example/runtime.zip",
-                license_id="MIT",
-                source_url="https://runtime.example/source",
-                source_revision="a" * 40,
-                provenance_url="https://runtime.example/provenance",
-                review_metadata_complete=True,
-                archive=SimpleNamespace(
-                    format="zip", size_bytes=1024, sha256="a" * 64,
-                    unpacked_size_bytes=2048, max_entries=100, allow_symlinks=False,
-                ),
-                entrypoint=SimpleNamespace(path="bin/runtime", kind="executable"),
-                resources=SimpleNamespace(
-                    minimum_ram_bytes=1024, download_bytes=1024,
-                    unpacked_bytes=2048, rollback_reserve_bytes=1024,
-                ),
-                dependencies=[dependency],
-                required_capabilities=["cpu"],
+                target=("darwin", "arm64", "cpu", "generic"),
             )
+            self.assertEqual([item.runtime_id for item in closure], ["runtime-base", "runtime-main"])
+
             accepted = SimpleNamespace(
                 verified=SimpleNamespace(manifest_sequence=7, payload_sha256="b" * 64),
-                contract=SimpleNamespace(packages=[package]),
+                contract=contract,
             )
             config = SimpleNamespace(
                 trust_store=trust_store,
@@ -314,7 +338,10 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
                 "agent.inference.runtime_manifest_v2_loader.TrustedRuntimeManifestV2Loader.load_and_verify",
                 return_value=accepted,
             ), patch(
-                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect",
+                "api.native_inference.SystemProfiler.profile_system",
+                return_value=SimpleNamespace(available_ram_bytes=8 * 1024**3),
+            ), patch(
+                "agent.inference.runtime_packages.PlatformCapabilityDetector.detect_profile",
                 return_value=target,
             ):
                 response = self.client.post("/api/v1/native-inference/runtime-catalog/check")
@@ -326,15 +353,10 @@ class RuntimeCatalogCheckEndpointTests(unittest.TestCase):
             self.assertTrue(body["catalog_review_only"])
             self.assertFalse(body["download_started"])
             self.assertFalse(body["installation_started"])
-            self.assertEqual(len(body["candidates"]), 1)
-            candidate = body["candidates"][0]
-            self.assertFalse(candidate["installable"])
-            self.assertIn("runtime_entrypoint_kind_not_supported_for_inference", candidate["installability_reason_codes"])
-            self.assertIn("runtime_adapter_not_supported", candidate["installability_reason_codes"])
-            self.assertEqual(candidate["dependencies"], [
-                {"runtime_id": "runtime-base", "version": "2.0.0", "required": True}
-            ])
-            self.assertEqual(candidate["resources"]["rollback_reserve_bytes"], 1024)
+            self.assertEqual(body["candidates"], [])
+            rejected = {item["runtime_id"]: item for item in body["rejected_candidates"]}
+            self.assertIn("runtime_adapter_not_supported", rejected["runtime-main"]["reason_codes"])
+            self.assertIn("required_capability_unverified", rejected["runtime-base"]["reason_codes"])
             config.fetch_manifest.assert_called_once_with()
 
 
