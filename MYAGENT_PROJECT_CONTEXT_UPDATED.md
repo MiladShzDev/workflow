@@ -1,3 +1,11 @@
+## 2026-10-27 — bootstrap ابزارهای build قفل‌شده اضافه شد (اجرای محلی باز)
+
+- اسکریپت آماده‌سازی محلی CMake/Ninja/LLVM با checksum ثابت اضافه شد.
+- اسکریپت در مک کاربر اجرا نشده؛ baseline و readiness موتورهای native تغییر نکرده‌اند.
+- راهنما: `desktop/macos/InferenceEngines/README.md`.
+
+---
+
 ## 2026-10-27 — ممیزی سورس ساخت موتورهای macOS ARM64 (validation باز)
 
 - نیازمندی‌ها و ریسک‌های ساخت از روی commitهای قفل‌شدهٔ llama.cpp، ONNX Runtime، MLC LLM و whisper.cpp ممیزی شدند.
