@@ -1,9 +1,19 @@
+## 2026-10-27 — Legacy runtime catalog/install path retired (validation blocked)
+
+- Removed the active Backend engine catalog/install/security endpoints and source-build fallback router; removed Desktop runtime catalog/install/recovery/cancellation/security-state UI and client methods.
+- Preserved model-weight catalog/review/download, Ollama model lifecycle, managed model inventory and fail-closed readiness. Native engine binaries are still not proven bundled.
+- Legacy internal runtime acquisition modules and historical tests/docs remain for a later reference-audited cleanup.
+- Local validation is blocked because `git clone` could not resolve `github.com`; Backend tests, Python compile/diff checks, Flutter analyzer/tests, macOS build/signing and Apple Silicon smoke tests were not run.
+- See `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — macOS inference engines will be bundled (implementation partial)
 
 
 - Product direction updated: no online inference-engine catalog or runtime engine downloads on macOS Apple Silicon. Target bundle includes llama.cpp, ONNX Runtime/CoreML, MLC LLM, and whisper.cpp. Model weights remain separate.
 - Added ADR-066, bundled-engine protocol, local inventory manifest and offline UI; startup runtime catalog checks and runtime-install resumption are removed from the Native Inference screen. External PATH executables no longer enable local prompt execution while bundle verification is pending.
-- This is not proof that engines are already bundled. Native artifacts/build phases, app signing/notarization integration and real engine smoke tests remain open. Legacy Backend runtime catalog/installer APIs remain in source pending a dedicated removal. See docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md and docs/history/VALIDATION_LOG.md.
+- This is not proof that engines are already bundled. Native artifacts/build phases, app signing/notarization integration and real engine smoke tests remain open. Legacy Backend runtime catalog/installer endpoints and the Desktop source-build fallback have been removed from the active app/API surface; internal acquisition modules remain pending a reference-audited cleanup. See docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md and docs/history/VALIDATION_LOG.md.
 
 ---
 
