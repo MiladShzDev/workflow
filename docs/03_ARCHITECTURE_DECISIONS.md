@@ -1,3 +1,29 @@
+## ADR-065 — Evidence-based Metal runtime target selection
+
+**Date:** 2026-10-27  
+**Status:** SOURCE IMPLEMENTED; VALIDATION AND RELEASE ACCEPTANCE OPEN  
+**Related:** ADR-062, ADR-060; `docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md`
+
+### Context
+
+The runtime catalog matches exact OS, architecture, backend and ABI dimensions. A macOS/Apple Silicon device profile or GPU name alone does not prove Metal support. Selecting `metal/macos-arm64` without explicit evidence could make an unsupported package appear compatible; always selecting `cpu/generic` prevents a reviewed Metal package from matching.
+
+### Decision
+
+1. The macOS platform probe reads the `Metal Support` field from `system_profiler SPDisplaysDataType`. The result is tri-state: supported, unsupported, or unknown.
+2. Only a positive probe result on `darwin/arm64` selects `backend=metal`, `abi=macos-arm64`. Negative, missing, malformed, timed-out, or unavailable probe output does not select Metal and retains `cpu/generic`.
+3. The `macos-arm64` ABI string is MYAGENT's release target-contract identifier for the reviewed Metal package, not a universal ABI compatibility claim.
+4. Runtime package selection still requires exact target match, verified signed manifest, complete package metadata/dependency closure, resource checks, and a supported adapter. Probe success alone does not make a package trusted, installable, or executable.
+5. Release acceptance additionally requires a real packaged llama.cpp Metal inference smoke test on Apple Silicon. Until tests and this smoke test pass, the source implementation is not release approval.
+
+### Consequences
+
+- `PlatformCapabilityDetector.detect_profile` accepts explicit Metal evidence; Native Inference status exposes the probe result and selected target.
+- Regression test sources cover positive/negative/unknown probe results, timeout, Apple Silicon target selection, non-Apple-Silicon fallback, and status payload.
+- Local validation is pending. The bundled runtime acquisition config remains empty/fail-closed; no release key, manifest, artifact or endpoint is provisioned. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-064 — Independent model source and storage lifecycles
 
 **Date:** 2026-10-26  
