@@ -4083,3 +4083,8 @@ Added an internal source catalog pinned to the official llama.cpp repository, a 
 
 Added API contract tests for detected target mapping, discovery-only responses, and upstream source failures. Documented the focused local test/compile/diff-check commands and the target-device steps from pinned source build through signed manifest, local installation, and real GGUF generation. Validation has not run; see `docs/history/VALIDATION_LOG.md`.
 - Corrected the async HTTP context-manager test double in the official-source discovery test; validation remains pending.
+
+
+## 2026-10-27 — Developer validation of official discovery/release unit slice
+
+Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff --check` completed cleanly. This is not target-device acceptance and does not prove real artifact build, production signing, installation, Metal inference, or GGUF generation. See `docs/history/VALIDATION_LOG.md`.
