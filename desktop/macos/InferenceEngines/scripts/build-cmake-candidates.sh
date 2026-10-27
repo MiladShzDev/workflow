@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # never stages into a .app or changes the readiness manifest.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../../../.." && pwd)"
-LOCK_FILE="${SCRIPT_DIR}/../build-lock.json"
+LOCK_FILE="${MYAGENT_ENGINE_BUILD_LOCK:-${SCRIPT_DIR}/../build-lock.json}"
 SOURCE_ROOT="${MYAGENT_ENGINE_SOURCE_ROOT:-${REPO_ROOT}/build/macos-arm64-inference-sources}"
 OUTPUT_ROOT="${MYAGENT_ENGINE_ARTIFACT_ROOT:-${REPO_ROOT}/build/macos-arm64-inference-artifacts}"
 BUILD_ROOT="${OUTPUT_ROOT}/build"
@@ -28,7 +28,7 @@ need file
 
 # The exact release toolchain is a hard gate. This script intentionally does not
 # downgrade that gate just because candidate builds may work with newer tools.
-bash "${SCRIPT_DIR}/check-toolchain.sh"
+MYAGENT_ENGINE_BUILD_LOCK="${LOCK_FILE}" bash "${SCRIPT_DIR}/check-toolchain.sh"
 
 if [[ -d "${STAGE_ROOT}" ]] && find "${STAGE_ROOT}" -mindepth 1 -print -quit | grep -q .; then
   fail "candidate staging directory is not empty; choose a new MYAGENT_ENGINE_ARTIFACT_ROOT to avoid mixing or overwriting artifacts"
