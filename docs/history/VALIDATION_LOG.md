@@ -1,3 +1,17 @@
+## 2026-10-27 — کاندیدای جداگانهٔ toolchain برای macOS 27 (پیاده‌سازی ثبت شد؛ validation محلی لازم است)
+
+**Scope:** افزودن `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` بر اساس نسخه‌های گزارش‌شدهٔ مک فعلی، بدون تغییر `build-lock.json` اصلی؛ افزودن انتخاب lock صریح با متغیر `MYAGENT_ENGINE_BUILD_LOCK` در اسکریپت ارزیابی، کنترل و ساخت دو موتور CMake.
+
+**تغییرات:** candidate وضعیت `CANDIDATE_NOT_BUILD_VALIDATED` دارد. مسیر پیش‌فرض اسکریپت‌ها همچنان lock اصلی است. ساخت CMake فقط با lock انتخاب‌شده کار می‌کند و readiness manifest را تغییر نمی‌دهد.
+
+**Command / Result:** هیچ فرمانی روی مک توسعه‌دهنده از این محیط اجرا نشده است. GitHub API نوشتن فایل‌ها را تأیید کرد، اما این نتیجه validation محلی نیست. Syntax check، JSON parse، toolchain evaluation با candidate، configure/build، CoreML/Metal verification و smoke test هنوز اجرا نشده‌اند.
+
+**محدودیت‌ها:** سازگاری Python 3.14.6 با MLC-LLM و سازگاری candidate با هر چهار موتور اثبات نشده است. `build-lock.json` اصلی و `bundled_engines_manifest.json` نباید تا پس از evidence واقعی تغییر وضعیت دهند.
+
+**Status:** SOURCE UPDATED; LOCAL VALIDATION NOT RUN; ENGINES NOT PACKAGED.
+
+---
+
 ## 2026-10-27 — اسکریپت آماده‌سازی محلی CMake/Ninja/LLVM (کد ثبت شد؛ اجرا نشده)
 
 **فایل:** `desktop/macos/InferenceEngines/scripts/prepare-pinned-tools.sh`
