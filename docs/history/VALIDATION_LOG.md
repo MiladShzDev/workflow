@@ -1234,7 +1234,6 @@ git diff --check
 
 ## 2026-10-27 — Local-only Runtime distribution status (SOURCE UPDATED; VALIDATION PENDING)
 
-- Updated `backend/api/native_inference.py` to expose `runtime_distribution.mode=local_only`, `remote_acquisition_enabled=false`, local runtime resolution status, and a setup-required reason when no runtime resolves.
-- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` and linked the decision from the runtime release signing protocol.
-- **Validation:** the assistant did not run backend tests, compile checks, or `git diff --check` after this source change. Run from `backend/`: `python -m unittest tests.test_native_inference_api tests.test_native_inference_dependencies -v`; `python -m compileall -q api/native_inference.py`; then `git diff --check`.
-- **Evidence boundary:** this status is diagnostic and does not validate a local runtime binary. No source checkout, built archive, packaged executable, GGUF model, or successful inference output was available. Remote runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Correction: `runtime_distribution.mode` is `catalog_download_local_install`, with `install_scope=user_device`. The earlier `local_only` wording incorrectly conflated the local install destination with network acquisition policy.
+- The catalog/download/install path is intended product behavior, but runtime acquisition remains fail-closed until the trusted catalog endpoint/configuration is provisioned. No target-machine E2E generation was validated.
+- **Validation:** the assistant did not run backend tests, compile checks, or `git diff --check` after this correction. Run from `backend/`: `python -m unittest tests.test_native_inference_api tests.test_native_inference_dependencies -v`; `python -m compileall -q api/native_inference.py`; then `git diff --check`.
