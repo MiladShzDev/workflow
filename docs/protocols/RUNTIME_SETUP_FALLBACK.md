@@ -1,3 +1,5 @@
+> **Status update — 2026-10-27: RETIRED FOR THE BUNDLED macOS ENGINE PATH.** The runtime-catalog API and source-build fallback route/UI have been removed from the active app surface. This document is retained as historical design context only; do not use it as current operational guidance. No claim is made that bundled engine artifacts are present or validated. See `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md` and `docs/history/VALIDATION_LOG.md`.
+
 # Runtime Setup and Source-Build Fallback
 
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION PENDING; RELEASE ACCEPTANCE BLOCKED  
