@@ -84,7 +84,7 @@ Before manifest signing, record actual measurements rather than estimates:
 - required capabilities, dependencies, and minimum MYAGENT app version;
 - upstream source URL, immutable source revision, license identifier, and a durable provenance/release-review URL.
 
-For the initial target, the manifest target tuple is expected to be os=darwin, architecture=arm64, backend=metal, abi=macos-arm64, only if the adapter and runtime ABI review approve those exact values. The package contract forbids archive symlinks. All size/hash fields must be measured from the final archive, after the final archive is produced.
+For the initial target under the current detector, use os=darwin, architecture=arm64, backend=cpu, abi=generic. The detector defaults to cpu/generic and does not prove Metal availability; a metal/macos-arm64 tuple is rejected unless backend/ABI detection is explicitly changed and validated. The package contract forbids archive symlinks. All size/hash fields must be measured from the final archive, after the final archive is produced.
 
 ## Gate 4 — construct the Runtime Manifest v2 payload
 
