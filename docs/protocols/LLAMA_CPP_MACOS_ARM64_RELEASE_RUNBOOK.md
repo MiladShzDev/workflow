@@ -12,6 +12,22 @@ The upstream project documents that Metal is enabled by default on macOS and pro
 
 Do not build from a moving branch or use the current “latest” release as an implicit approval. The release owner must choose an immutable upstream commit/tag, review its license and changes, and record the exact commit SHA before building.
 
+## Adapter contract audit — 2026-10-27
+
+**Verdict: CLI invocation shape is compatible with upstream llama-cli documentation, but release-level compatibility is NOT yet proven.**
+
+Repository evidence:
+- `backend/agent/inference/gguf_inference.py` implements the existing `GGUFInferenceService`. It resolves an executable from `RuntimeRegistry` and invokes it without a shell using `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, and `--simple-io`. It expects generated text on stdout and a successful exit code.
+- `backend/agent/inference/runtime.py` resolves only an executable path from the explicit configuration or the validated active-runtime pointer. The v2 active pointer is hard-bound to runtime ID `llama.cpp-cli` and resolves the declared entrypoint path.
+- `backend/api/native_inference.py` only treats runtime ID `llama.cpp-cli` and entrypoint kind `native_executable` as eligible. Its install-time health check executes only `<entrypoint> --version`; it does not prove the inference argument contract or successful model loading.
+- The host target detector currently calls `PlatformCapabilityDetector.detect_profile(profile)` without backend/ABI evidence; its defaults are `backend=cpu` and `abi=generic`. Consequently, a manifest target of `metal/macos-arm64` will not match the current detected target. Do not publish a Metal-target manifest as compatible until backend capability detection and target ABI policy are explicitly implemented and tested.
+
+Upstream documentation evidence:
+- The official CLI README documents `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, and `--simple-io`: https://github.com/ggml-org/llama.cpp/blob/master/tools/cli/README.md
+- This is documentation-level flag agreement only. The upstream branch is moving, so the exact reviewed immutable source revision must still be checked for these flags, executable layout, and stdout behavior.
+
+**Current safe release target:** if proceeding without new capability-detection code, target the exact currently detected tuple `darwin/arm64/cpu/generic` and build/test a CPU-targeted CLI package. A Metal-accelerated artifact requires a separate reviewed change to backend detection/ABI selection plus tests and a real Metal inference smoke test. Even the CPU-targeted package remains blocked until a real packaged CLI passes the end-to-end adapter smoke test.
+
 ## Gate 0 — prove MYAGENT integration compatibility
 
 Before creating a package that could be signed as installable, confirm in the current MYAGENT code that the selected llama.cpp entrypoint and launch contract are supported by a real MYAGENT inference adapter.
