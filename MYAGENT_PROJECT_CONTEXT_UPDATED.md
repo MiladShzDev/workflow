@@ -4907,3 +4907,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Added regression tests for the adapter not being invoked and request-shape validation. Ollama remains independent and unchanged.
 - Implementation commit: `7bb5adc22902a4560f70946634b9697927c0a5ea`; test commit: `c56423c72732f607c110165fc15b1f1126a22627`.
 - Local tests were not run. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — ممیزی fail-closed بستهٔ macOS اضافه شد (اجرای محلی باز)
+
+- اسکریپت read-only `desktop/macos/InferenceEngines/scripts/verify-bundle.sh` برای ممیزی یک فایل `.app` ساخته‌شده اضافه شد.
+- اسکریپت وجود شواهد داخل bundle، تطابق inventory و source revision، digestهای واقعی، پرچم‌های پذیرش، امضای کدهای تو‌در‌تو، معماری arm64 و وابستگی‌های آشکار Homebrew را کنترل می‌کند؛ readiness را تغییر نمی‌دهد.
+- اسکریپت روی مک اجرا نشده و ساخت/staging چهار موتور همچنان پیاده‌سازی/اعتبارسنجی نشده است. انتظار fail تا زمانی که artifactهای واقعی و شواهد smoke test موجود شوند عمدی است.
+- Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED؛ جزئیات در `desktop/macos/InferenceEngines/README.md` و `docs/history/VALIDATION_LOG.md`.
