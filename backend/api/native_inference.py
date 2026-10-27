@@ -534,6 +534,34 @@ async def download_hugging_face_model_artifact(
         raise HTTPException(status_code=502, detail={"code": message.upper()}) from exc
 
 
+@router.get("/runtime-catalog/official-sources")
+async def discover_official_runtime_sources():
+    """Discover upstream llama.cpp assets for the current target; never authorizes installation."""
+    from fastapi import HTTPException
+    from agent.inference.official_runtime_catalog import (
+        OfficialLlamaCppReleaseCatalog,
+        OfficialRuntimeDiscoveryError,
+    )
+    from agent.inference.runtime_packages import PlatformCapabilityDetector
+
+    try:
+        profile = SystemProfiler().profile_system()
+        target = PlatformCapabilityDetector.detect_profile(
+            profile, metal_supported=SystemProfiler._metal_support()
+        )
+        result = await OfficialLlamaCppReleaseCatalog().candidates({
+            "os": target.os_name,
+            "architecture": target.architecture,
+            "backend": target.backend,
+            "abi": target.abi,
+        })
+        return result
+    except OfficialRuntimeDiscoveryError as exc:
+        raise HTTPException(status_code=502, detail={"code": str(exc).upper()[:96]}) from exc
+    except (OSError, RuntimeError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_TARGET_DISCOVERY_FAILED"}) from exc
+
+
 @router.post("/runtime-catalog/check")
 async def check_runtime_catalog():
     """Explicitly fetch and verify a configured signed runtime catalog; never install."""
