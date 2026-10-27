@@ -22,3 +22,29 @@ Filename classification is deliberately conservative and heuristic. It can miss 
 - The current target allowlist is limited to target tuples represented in the existing platform detector.
 - No official asset is automatically downloaded or installed by this discovery endpoint.
 - Production signing keys, trusted release configuration, a reviewed release artifact and real Apple Silicon Metal install-to-generation evidence remain outstanding.
+
+## Developer validation gate
+
+Run from `backend/` in the developer checkout after syncing `main`:
+
+```bash
+python -m unittest tests.test_official_runtime_catalog tests.test_official_runtime_discovery_api tests.test_runtime_catalog_check_api tests.test_runtime_install_operations tests.test_runtime_release tests.test_verify_runtime_release -v
+python -m compileall -q api/native_inference.py agent/inference/official_runtime_catalog.py agent/inference/runtime_packages.py tests
+git diff --check
+```
+
+These tests validate discovery, endpoint contract, fail-closed catalog checks, install-operation state, and release-signing verification. They do not validate a real upstream download or a native runtime build.
+
+## Target-device release and inference gate
+
+On the actual supported target device, the release owner must:
+
+1. Inspect the discovery endpoint output and select a specific official release asset only after reviewing the release/tag, asset name, target, license and provenance.
+2. Check out the exact official `ggml-org/llama.cpp` source revision in a clean checkout. Build/package it with `backend/scripts/build_llama_cpp_runtime.py` using the immutable source revision and the builder's supported target/backend options.
+3. Inspect the resulting archive with `backend/scripts/inspect_runtime_artifact.py`; retain the report, source revision, build logs, package size and SHA-256.
+4. Create a manifest draft using the repository's runtime-manifest preparation tooling, review the exact package URL/host, target tuple, entrypoint, dependencies and provenance, then sign it with the release-owned Ed25519 key via the existing release tooling. Never create or commit a production private key in the repository.
+5. Publish the signed envelope and artifact to the approved official/release-owned HTTPS host, provision the corresponding public trust configuration and replay-state location through the documented release process, and verify the published envelope with `backend/scripts/verify_runtime_release.py`.
+6. From a clean app install on the target machine, confirm catalog discovery, signed-manifest verification, explicit install consent, download digest/size verification, safe extraction, activation and rollback behavior.
+7. Load a compatible local GGUF model and execute a real prompt through the MYAGENT adapter. Capture the OS/CPU/backend, exact runtime and model revisions, command/test output and logs as acceptance evidence.
+
+Do not mark runtime acquisition or generation operational from unit tests alone. This release gate requires the actual target device; a non-Apple-Silicon environment cannot prove Metal inference.
