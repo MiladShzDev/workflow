@@ -1,3 +1,10 @@
+## 2026-10-27 — Runtime setup fallback source implementation
+
+
+- Added Desktop-visible runtime setup diagnostics and official llama.cpp release-asset discovery, while preserving the rule that upstream candidates are never installable without the signed Runtime Manifest v2 flow.
+- Added consent-gated macOS Homebrew installation of CMake/Ninja and an immutable-commit source-build fallback. Build output remains an untrusted candidate and cannot activate or claim readiness.
+- Source changes are committed; local Backend/Flutter tests and analyzer are pending. Production trust configuration, Windows automatic toolchain setup, and real GGUF generation E2E remain blockers. See `docs/protocols/RUNTIME_SETUP_FALLBACK.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-27 — Runtime release candidate verification gate (VALIDATION PENDING)
 
 Added an offline verifier and focused tests for the staged public trust config, signed manifest, manifest contract, review metadata, and local artifact digests. This is a release-preparation gate only: no production trust inputs were added, no artifacts were published, and runtime acquisition remains fail-closed. Run local focused tests before treating this implementation as validated; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
