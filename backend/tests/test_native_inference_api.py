@@ -265,6 +265,13 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertEqual(data["runtime"]["reason_code"], "RUNTIME_NOT_INSTALLED")
         self.assertFalse(data["generation_enabled"])
         self.assertFalse(data["runtime_acquisition_enabled"])
+        self.assertEqual(data["runtime_distribution"], {
+            "mode": "local_only",
+            "remote_acquisition_enabled": False,
+            "local_runtime_configured": False,
+            "setup_required": True,
+            "setup_reason_code": "LOCAL_RUNTIME_NOT_CONFIGURED",
+        })
         self.assertIn("total_ram_bytes", data["system"])
         self.assertIn("available_storage_bytes", data["system"])
         self.assertIn("metal_supported", data["system"])
