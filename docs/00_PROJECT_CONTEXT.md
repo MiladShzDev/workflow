@@ -1,3 +1,9 @@
+## 2026-10-27 — Runtime release candidate verification gate (VALIDATION PENDING)
+
+Added an offline verifier and focused tests for the staged public trust config, signed manifest, manifest contract, review metadata, and local artifact digests. This is a release-preparation gate only: no production trust inputs were added, no artifacts were published, and runtime acquisition remains fail-closed. Run local focused tests before treating this implementation as validated; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-26 — CPU model reporting in runtime profile (VALIDATION PENDING)
 
 Native Inference now displays the OS/runtime-reported CPU model string when available, CPU architecture, RAM, accelerator identity/memory, and app-volume storage. Capability gating remains conservative and local validation is pending.
