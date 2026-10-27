@@ -92,9 +92,11 @@ class SystemProfiler:
                 check=True,
                 capture_output=True,
                 text=True,
-                timeout=1.5,
+                timeout=3.0,
             )
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+            return None
+        if not isinstance(result.stdout, str):
             return None
         reports = re.findall(
             r"^\s*Metal Support:\s*(.+?)\s*$",
