@@ -1,3 +1,13 @@
+## 2026-10-27 — اسکریپت candidate ساخت دو موتور CMake اضافه شد (اجرای محلی باز)
+
+- `desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh` برای ساخت candidateهای Release/arm64 موتورهای llama.cpp و whisper.cpp اضافه شد.
+- اسکریپت revision/origin/clean tree و submoduleها را بررسی می‌کند، پروفایل Metal/CoreML را اعمال می‌کند، معماری و وابستگی آشکار Homebrew را ممیزی می‌کند و metadata/hash محلی می‌سازد.
+- این اسکریپت ONNX Runtime و MLC LLM را نمی‌سازد، برنامه را stage/sign/notarize نمی‌کند و readiness manifest را تغییر نمی‌دهد.
+- اجرا، shellcheck، build و smoke test روی مک هنوز انجام نشده‌اند. هر چهار موتور همچنان `not_packaged` و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+- راهنما و محدودیت‌ها در `desktop/macos/InferenceEngines/README.md` و `docs/history/VALIDATION_LOG.md` ثبت شده‌اند.
+
+---
+
 ## 2026-10-27 — bootstrap ابزارهای build قفل‌شده اضافه شد (اجرای محلی باز)
 
 - اسکریپت آماده‌سازی محلی CMake/Ninja/LLVM با checksum ثابت اضافه شد.
