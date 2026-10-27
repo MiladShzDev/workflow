@@ -1,3 +1,11 @@
+## 2026-10-27 — CMake candidates built; next gate is read-only preflight
+
+- Developer-provided `log.txt` reports successful llama.cpp and whisper.cpp builds, with three expected arm64 executables and local candidate metadata.
+- Added `desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh` to verify recorded hashes/sizes, arm64 Mach-O files, visible Homebrew linkage, and CLI help startup without modifying acceptance flags.
+- The new preflight still requires local execution. No model-backed generation/transcription, Metal/CoreML execution, ONNX Runtime/MLC build, app packaging/signing, or release acceptance is proven. Manifest engines remain `not_packaged`; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — اصلاح پیکربندی ساخت llama.cpp (اعتبارسنجی محلی باز)
 
 - علت خطای llama-server-impl not found در profile CMake ثبت و اصلاح شد: LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF.
