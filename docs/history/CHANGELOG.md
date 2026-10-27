@@ -4072,3 +4072,8 @@ Latest developer-reported validation shows 17 info-level analyzer findings (down
 
 - Clarification: the runtime catalog's intended behavior is to download a selected inference engine and install it on the user's device. The install destination is local; network retrieval from a configured trusted catalog is allowed by design.
 - Status payload now labels the distribution mode `catalog_download_local_install` and install scope `user_device`. Remote acquisition remains fail-closed until trusted configuration is provisioned. Runtime E2E remains unvalidated.
+
+
+## 2026-10-27 — Embedded official llama.cpp release discovery (VALIDATION PENDING)
+
+Added an internal source catalog pinned to the official llama.cpp repository, a bounded read-only GitHub Releases API discovery module, and a native-inference endpoint that lists compatible-looking assets as non-installable candidates. Added focused unit tests and protocol documentation. No direct asset installation is authorized by discovery; the signed manifest remains the install trust boundary. Local tests and static checks remain pending.
