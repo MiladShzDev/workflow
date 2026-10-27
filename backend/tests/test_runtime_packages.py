@@ -266,6 +266,50 @@ class UnifiedRuntimeTargetProfileTests(unittest.TestCase):
             "cpu",
         )
 
+    def test_explicit_metal_probe_selects_metal_abi_only_for_apple_silicon(self):
+        profile = type("Profile", (), {
+            "os_name": "darwin",
+            "architecture": "arm64",
+            "accelerator": "Apple M-series",
+        })()
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile, metal_supported=True),
+            PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+        )
+
+    def test_unknown_or_negative_metal_probe_fails_back_to_cpu_generic(self):
+        profile = type("Profile", (), {
+            "os_name": "darwin",
+            "architecture": "arm64",
+            "accelerator": "Apple M-series",
+        })()
+        for evidence in (None, False):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(
+                    PlatformCapabilityDetector.detect_profile(profile, metal_supported=evidence),
+                    PlatformTarget("darwin", "arm64", "cpu", "generic"),
+                )
+
+    def test_metal_probe_does_not_select_metal_for_intel_mac(self):
+        profile = type("Profile", (), {
+            "os_name": "darwin",
+            "architecture": "x86_64",
+            "accelerator": "Discrete GPU",
+        })()
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(profile, metal_supported=True),
+            PlatformTarget("darwin", "x86_64", "cpu", "generic"),
+        )
+
+    def test_explicit_backend_and_abi_override_auto_detection(self):
+        profile = type("Profile", (), {"os_name": "darwin", "architecture": "arm64"})()
+        self.assertEqual(
+            PlatformCapabilityDetector.detect_profile(
+                profile, backend="cpu", abi="generic", metal_supported=True
+            ),
+            PlatformTarget("darwin", "arm64", "cpu", "generic"),
+        )
+
     def test_rejects_incomplete_system_profile(self):
         with self.assertRaisesRegex(ValueError, "invalid system profile"):
             PlatformCapabilityDetector.detect_profile(type("Profile", (), {"os_name": "darwin"})())
