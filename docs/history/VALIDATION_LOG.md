@@ -1,3 +1,14 @@
+## 2026-10-27 — Offline runtime release-candidate verification gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/scripts/verify_runtime_release.py` to independently verify the release-owned public config, exact signed manifest payload bytes, Ed25519 signature/freshness, Runtime Manifest v2 contract and host allowlist, complete source/license/provenance metadata, and local archive size/SHA-256.
+- Added `backend/tests/test_verify_runtime_release.py` for valid-candidate verification, post-signing artifact tampering, manifest/envelope byte mismatch, and wrong public trust key.
+- Updated `docs/protocols/RUNTIME_RELEASE_SIGNING.md` with the offline candidate-verification command and explicit scope limits.
+- **Validation:** the assistant did not execute tests, compile checks, or `git diff --check`. Run from `backend/`: `python -m unittest tests.test_runtime_release tests.test_verify_runtime_release -v`; `python -m compileall -q scripts/verify_runtime_release.py tests/test_verify_runtime_release.py`; `git diff --check`.
+- **Evidence boundary:** source and regression tests are committed; no local PASS is claimed. This gate uses a sequence-zero state for staged-candidate verification and does not replace production replay-checkpoint testing, real package build/provenance review, publication, packaged app configuration, or install-to-generation E2E.
+- **Security status:** no production key, endpoint, artifact, or bundled trust config was introduced. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — GitHub Actions result for Metal detection change (FAILURE; CAUSE UNRESOLVED)
 
 - GitHub Actions reports Backend CI and Desktop CI failures on source-change head `dcf7a740d98a65dedb8904b17b5b6184cafd5743` (and the earlier source snapshot `6441512a25b9131fc13992f809ba17bdce2b1227`). The exposed job metadata contains no step details; retrieving the job log returned NOT_FOUND, so the failure cause and whether test steps began could not be established.
