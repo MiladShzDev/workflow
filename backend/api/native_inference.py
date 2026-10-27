@@ -181,6 +181,7 @@ async def native_inference_status(
             "accelerator_memory_bytes": profile.accelerator_memory_bytes,
             "accelerator_memory_kind": "dedicated_total" if profile.accelerator_memory_bytes is not None else None,
             "accelerator_probe": "macos_system_profiler" if profile.os_name == "darwin" else "not_supported",
+            "metal_supported": metal_supported,
             "runtime_target": runtime_target_payload,
         },
         "generation_enabled": False,
