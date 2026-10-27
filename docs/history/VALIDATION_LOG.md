@@ -1,3 +1,35 @@
+## 2026-10-27 — Runtime engine acquisition route retirement (SOURCE UPDATED; LOCAL VALIDATION BLOCKED)
+
+**Scope:** Remove legacy runtime catalog/install endpoints from the native-inference API, retire the source-build fallback router, remove corresponding Desktop service/UI methods, and preserve model-weight/Ollama workflows.
+
+**Source changes on main:**
+- `backend/main.py`: unregistered `runtime_setup_router`.
+- `backend/api/runtime_setup.py`: deleted source-build/tool-install router.
+- `backend/api/native_inference.py`: removed runtime-catalog, runtime-install operation, runtime-security setup endpoints and their exclusive HTTP artifact download/target-rejection helpers.
+- `desktop/lib/screens/native_inference_screen.dart`: removed runtime catalog/source links, runtime installation/cancellation/recovery UI, and runtime security-state action; retained model catalog, model downloads, Ollama, managed model inventory and fail-closed readiness UI.
+- `desktop/lib/services/native_inference_service.dart`: removed runtime catalog/install/security client methods.
+- Deleted `desktop/lib/services/runtime_setup_service.dart` and `desktop/lib/screens/runtime_setup_fallback_section.dart`.
+- Removed API tests for deleted routes and obsolete Desktop tests for removed service methods. Added regression tests asserting the retired routes are absent.
+- Updated bundled-engine protocol and marked source-build setup protocol documents as historical/retired.
+
+**Commits (main):**
+- `48a311459f8c9bcff3c1d3a825b16611f44510ba` — unregister runtime setup router.
+- `97b8a9854595ed9f873dd2bee6eec3ac134bb7cf` — remove runtime catalog/install/security routes.
+- `2ff6a51a4a91bc5a322acf45ad34471c1ebdcda6` — remove Desktop runtime acquisition UI.
+- `df8b1bf7e2cd48b17c7b8ae2ebf89e66d81c549b` — remove Desktop runtime acquisition client APIs.
+- `e68fb10e96b40460def323969e5b77611340ee2d`, `5d823a28c5960f0c8c256b6886230e5addaceecb`, `a287a3b9a9d0fb8f71d28f2f0c0a0cc833427f99`, `39d6d4dd65800107774b61ca29bb2111b2b4e54d`, `071e8c2cadff5ee6caa895eb348b252f62f1bc6b`, `fb3067f75d1299045a487eff767decf3f5673125` — delete obsolete router, focused endpoint tests, Desktop setup service and fallback screen.
+- `f4eeb0e16ef87849104ee5a13fb8c1a461a64c05`, `b0ca0943e4d35d8d2cf791d0ce6e89c012826a5b`, `47b2664e8d044f8f3d22041fbbd83653d90e344e`, `fc430891cf06088eb1e19f2fd11ac5e975153140`, `7fe2567db51bc68868008106e336ca67b372967c` — remove stale test cases and add route-retirement regression assertions.
+- `89279c4b3642d40e3d5974185b1d8b06eb3fefde` — remove runtime-only artifact downloader helpers.
+- `776ed306cb31b037c9c34a972f55d0b8233bfe25`, `ea6fce62f6600ba69e0b321150cd39c048769447`, `c40eaff25bb84c80a8d78de4fc46ed626210625d` — update protocol status.
+
+**Validation evidence:**
+- Repository source inspection through GitHub Contents confirmed the active Backend router and Desktop service/screen no longer contain the retired endpoint method names/routes.
+- Attempted local checkout: `git clone --depth 1 https://github.com/MiladShzDev/workflow.git /tmp/workflow-validation` — **FAILED**, environment could not resolve `github.com` (`Could not resolve host: github.com`).
+- Not run: Backend unittest suite, Python compile checks, `git diff --check`, Flutter analyzer/tests, macOS build/signing, and Apple Silicon engine smoke tests. No PASS is claimed.
+- **Status: SOURCE CHANGES RECORDED; VALIDATION BLOCKED / NOT RUN.** This batch does not prove any engine binary is bundled or ready. The current runtime readiness gate remains fail-closed.
+
+---
+
 ## 2026-10-27 — Bundled engine inventory/UI (SOURCE UPDATED; VALIDATION PENDING)
 
 
