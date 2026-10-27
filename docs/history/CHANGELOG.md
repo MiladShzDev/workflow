@@ -1,3 +1,13 @@
+## 2026-10-27 — Pin macOS arm64 inference engine packaging contract
+
+- Pinned llama.cpp v0.7.0, ONNX Runtime v1.31.1, whisper.cpp v1.9.5 and MLC LLM to immutable commit SHAs; recorded upstream SPDX licenses.
+- Added `desktop/macos/InferenceEngines/build-lock.json` with a fixed candidate toolchain baseline and recursive submodule/dependency lock policy.
+- Expanded the bundled-engine manifest with arm64 build options, CoreML/Metal requirements, exact .app payload paths, integrity/signing checks, SBOM/license outputs and engine-specific smoke-test gates.
+- Defined MLC model compatibility using exact model/tokenizer/config/library hashes, MLC and TVM source revisions, quantization, target triple and Metal backend. No model profile is selected yet.
+- Added four focused manifest/lock regression tests. Source-side JSON/consistency inspection passed, but local Python/Flutter/macOS tests and actual engine builds were not run. All four engines remain `not_packaged`; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-27 — Retire legacy runtime catalog/install UI and API
 
 - Removed active Backend endpoints for engine runtime catalog checks, engine installation/operation recovery/cancellation, runtime security checkpoint setup, and the explicit-consent source-build fallback router.
