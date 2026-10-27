@@ -4799,7 +4799,6 @@ The latest developer-provided local output reports 17 analyzer info findings (do
 
 ## 2026-10-27 — Local-only Runtime distribution mode (SOURCE UPDATED; VALIDATION PENDING)
 
-- User selected a fully local MYAGENT runtime path with no runtime downloads from the internet; runtime availability on the user's machine is currently unknown.
-- Native Inference status now reports local-only distribution mode, remote acquisition disabled, whether the runtime currently resolves, and whether local setup is needed.
-- Added `docs/protocols/LOCAL_RUNTIME_SETUP.md` for offline source/build/artifact and real inference gates. The release-signing protocol remains available for release engineering but is not the product's default runtime path.
-- No local source checkout or runtime binary was available; no runtime was built, installed, or activated. Backend tests/compile/diff checks are pending. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- User clarified the intended behavior: MYAGENT's runtime catalog downloads selected inference engines and installs them locally on the user's own computer. Local means install/execution destination, not offline-only operation.
+- Status reports `runtime_distribution.mode=catalog_download_local_install` and `install_scope=user_device`. The intended catalog flow still fails closed until a trusted catalog endpoint/configuration is provisioned.
+- The earlier `local_only` interpretation and offline-only setup guidance were incorrect and have been superseded. No runtime download/install or target-machine generation has been validated; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
