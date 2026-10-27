@@ -1911,6 +1911,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final missingTools = diagnostics['missing_build_tools'] is List
         ? (diagnostics['missing_build_tools'] as List).whereType<String>().toList()
         : const <String>[];
+    final canInstallBuildTools = target['os'] == 'darwin' &&
+        missingTools.any((name) => name == 'cmake' || name == 'ninja');
     return _section('Runtime setup and source-build fallback', [
       const Text(
         'The official release feed is discovery-only. MYAGENT installs only a package accepted by the signed Runtime Manifest. If no compatible signed package is available, this fallback can prepare build tools and produce a review candidate; it never bypasses signature, digest, install or inference checks.',
@@ -1995,7 +1997,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           label: const Text('Refresh setup status'),
         ),
         FilledButton.icon(
-          onPressed: _installingRuntimeBuildTools || _buildingRuntimeFromSource || missingTools.isEmpty
+          onPressed: _installingRuntimeBuildTools || _buildingRuntimeFromSource || !canInstallBuildTools
               ? null : _installRuntimeBuildTools,
           icon: _installingRuntimeBuildTools
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -2044,7 +2046,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (missingTools.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text('Missing: ${missingTools.join(', ')}. Automatic installation is currently supported only on macOS with Homebrew already installed.',
+          child: Text('Missing: ${missingTools.join(', ')}. CMake/Ninja can be installed automatically only on macOS with Homebrew already installed; missing Clang requires Apple's Command Line Tools and is not installed silently.',
               style: const TextStyle(color: MyAgentTokens.warning)),
         ),
       if (trust['runtime_ready'] != true)
