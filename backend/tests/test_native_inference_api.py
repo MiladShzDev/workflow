@@ -266,6 +266,37 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertFalse(data["runtime_acquisition_enabled"])
         self.assertIn("total_ram_bytes", data["system"])
         self.assertIn("available_storage_bytes", data["system"])
+        self.assertIn("metal_supported", data["system"])
+
+    def test_status_selects_metal_target_only_with_positive_probe(self):
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.include_router(router)
+        profile = SimpleNamespace(
+            os_name="darwin",
+            architecture="arm64",
+            total_ram_bytes=16 * 1024**3,
+            available_ram_bytes=8 * 1024**3,
+            available_storage_bytes=100 * 1024**3,
+            accelerator="Apple M-series",
+            available_device_memory_bytes=None,
+            accelerator_memory_bytes=None,
+        )
+        with patch.object(SystemProfiler, "profile_system", return_value=profile), patch.object(
+            SystemProfiler, "_metal_support", return_value=True
+        ), patch("api.native_inference._managed_storage_status", return_value={"ready": True}):
+            response = TestClient(app).get("/api/v1/native-inference/status")
+
+        self.assertEqual(response.status_code, 200)
+        system = response.json()["system"]
+        self.assertTrue(system["metal_supported"])
+        self.assertEqual(system["runtime_target"], {
+            "os_name": "darwin",
+            "architecture": "arm64",
+            "backend": "metal",
+            "abi": "macos-arm64",
+            "metal_supported": True,
+        })
 
     def test_status_fails_closed_when_registry_missing(self):
         app = FastAPI()
