@@ -1,3 +1,12 @@
+## 2026-10-27 — اصلاح پیکربندی ساخت llama.cpp (اعتبارسنجی محلی باز)
+
+- خطای linker در candidate شناسایی شد: LLAMA_BUILD_APP=ON همراه LLAMA_BUILD_SERVER=OFF باعث شد unified app به target تعریف‌نشدهٔ llama-server-impl لینک شود.
+- اسکریپت candidate اکنون server tools را فعال، unified app را غیرفعال و OpenSSL را برای جلوگیری از وابستگی candidate به کتابخانه‌های Homebrew غیرفعال می‌کند.
+- build directory قبلی حفظ شده است؛ rebuild باید با artifact root جدید انجام شود. build، audit وابستگی‌ها و smoke test هنوز باید روی مک اجرا شوند.
+- همهٔ موتورهای bundled همچنان not_packaged و Phase 25.7 همچنان OPEN / NOT ACCEPTED هستند.
+
+---
+
 ## 2026-10-27 — کاندیدای toolchain macOS 27 (validation باز)
 
 - lock مستقل `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` برای نسخه‌های گزارش‌شدهٔ مک اضافه شد؛ `build-lock.json` پذیرفته‌شده تغییر نکرده است.
