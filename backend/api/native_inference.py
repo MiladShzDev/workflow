@@ -322,34 +322,12 @@ async def generate_with_local_gguf(
     """Reject GGUF execution until an app-bundled runtime is independently verified."""
     # The current registry resolves configured executables, but it does not verify
     # app-bundle provenance, code signature, artifact digest, or a real model smoke
-    # test. ADR-066 explicitly rejects arbitrary external/PATH executables. Keep
-    # this endpoint fail-closed until a bundle verifier supplies those proofs.
+    # test. ADR-066 explicitly rejects arbitrary external/PATH executables.
+    # Keep this endpoint fail-closed until a bundle verifier supplies those proofs.
     raise HTTPException(
         status_code=503,
         detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"},
     )
-
-    from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
-
-    if not isinstance(request, dict) or set(request) - {"model_path", "prompt", "max_tokens"}:
-        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
-    if "model_path" not in request or "prompt" not in request:
-        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
-    try:
-        return await GGUFInferenceService(registry).generate(
-            model_path=request["model_path"],
-            prompt=request["prompt"],
-            max_tokens=request.get("max_tokens", 512),
-        )
-    except GGUFInferenceError as exc:
-        code = str(exc).upper()
-        if str(exc) == "inference_timeout":
-            status_code = 504
-        elif str(exc) in {"llama_cpp_runtime_not_configured", "model_file_unavailable"}:
-            status_code = 503
-        else:
-            status_code = 400
-        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
 
 
 @router.get("/hugging-face/review")
