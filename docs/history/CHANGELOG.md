@@ -4082,3 +4082,4 @@ Added an internal source catalog pinned to the official llama.cpp repository, a 
 ## 2026-10-27 — Official runtime discovery API regression tests and release gate
 
 Added API contract tests for detected target mapping, discovery-only responses, and upstream source failures. Documented the focused local test/compile/diff-check commands and the target-device steps from pinned source build through signed manifest, local installation, and real GGUF generation. Validation has not run; see `docs/history/VALIDATION_LOG.md`.
+- Corrected the async HTTP context-manager test double in the official-source discovery test; validation remains pending.
