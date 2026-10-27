@@ -2581,3 +2581,11 @@ Added focused API tests for the official-source discovery route and documented t
 ## 2026-10-27 — Developer-reported tests passed; native E2E still pending
 
 The developer reported 38 focused unit/API tests passing, with compileall and diff-check clean. This evidence is specifically developer-run. It does not establish real llama.cpp artifact build/install or GGUF inference on Apple Silicon. The next engineering gate is integration of reviewed official-source selection with signed-manifest release preparation while preserving the signed manifest as the only install authority. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Current Mac toolchain assessment added (builds pending)
+
+- Added a read-only environment evaluation script for the current Apple Silicon Mac; it emits a local JSON report and does not change the pinned baseline.
+- Developer-reported Xcode 27.1 / SDK 27.0 and installed tool versions differ from the candidate baseline; CMake and Ninja are absent. The assessment script has not yet been run locally as independent evidence.
+- No native engine build, CoreML/Metal provider check, model-backed smoke test, signing or packaging is claimed. All four engines remain `not_packaged`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Next step: run the environment report, resolve prerequisites under an explicitly reviewed candidate toolchain, then build and smoke-test each pinned engine before any baseline promotion.
