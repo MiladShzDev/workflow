@@ -1,3 +1,13 @@
+## 2026-10-27 — Runtime readiness gate hardening (SOURCE UPDATED; VALIDATION PENDING)
+
+- Native Inference status and Desktop now distinguish a configured executable from an accepted runtime. Signature verification, artifact SHA-256 verification, real generation verification and readiness flags remain false by default.
+- Source-build fallback clones only the official llama.cpp repository at a user-supplied immutable 40/64-hex commit when no configured checkout exists, verifies exact HEAD and clean Git status, and stores its archive as an untrusted candidate under app-managed storage.
+- Build-tool installation is consent-gated and only attempts CMake/Ninja through a known-path Homebrew executable on macOS. Apple Command Line Tools and Windows toolchain installation are not silently performed.
+- Latest hardening commits: `fa5d4c9b5b316c79ace63785f48b4e679ea24f3f`, `b3c47166101dab0d80f62e68ef0733601db1b0cd`, `dac6cd119eede789c07d0c0b18bc28cdea31244c`, `1fd33b8380bb6d3039c051b0de4d0a5be758ff29`, `b11b3e57e7adb50f72541f9ec9681c326b398d20`, `793946eb552b2e7ec6d073dc5f7c32a3180d190b`.
+- Local validation is still pending. No build, install, signature/digest verification or real inference E2E has been executed in this session. Production release trust inputs are absent; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Runtime setup/source-build fallback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added Backend runtime setup diagnostics that distinguish absent/invalid signed catalog configuration, build-tool availability, source checkout status, and false-by-default signature/digest/real-inference/readiness flags.
