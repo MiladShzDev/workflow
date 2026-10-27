@@ -1,7 +1,9 @@
 ## 2026-10-27 — llama.cpp macOS Apple Silicon release path (RUNBOOK ADDED; EXECUTION BLOCKED)
 
 - [x] Add target-specific runbook at docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md covering immutable upstream source selection, Apple Silicon/Metal build, binary and license review, package measurements, Manifest v2, Ed25519 signing, trust-config provisioning, replay state, and clean-machine acceptance.
-- [ ] First prove that the current MYAGENT inference adapter supports the selected llama.cpp entrypoint and lifecycle; do not sign an unsupported binary as installable.
+- [x] Audit existing adapter contract: runtime ID must be `llama.cpp-cli`, entrypoint kind `native_executable`, and invocation uses `--model`, `--prompt`, `--n-predict`, `--no-display-prompt`, `--simple-io`; official upstream CLI docs list these flags. This establishes documented CLI-shape compatibility only, not real-binary E2E acceptance.
+- [ ] Run a real packaged CLI smoke test for version, local GGUF loading, stdout output, timeout/exit handling, and inference through `GGUFInferenceService` on clean macOS arm64.
+- [ ] Decide backend target: current target detector defaults to `cpu/generic`; a `metal/macos-arm64` manifest cannot match without explicit backend/ABI detection and tests. Until then, target only `darwin/arm64/cpu/generic` or implement and validate the Metal target detection.
 - [ ] Obtain a reviewed immutable upstream commit, approved production signing-key custody, approved HTTPS manifest/artifact hosts, and a final smoke-tested arm64 archive.
 - [ ] Execute the runbook locally, record actual validation evidence, provision trust config/replay state through the reviewed app-release path, and complete packaged macOS inference E2E.
 - The runbook is documentation only. No build, signing, publication, trust-config replacement, or local test execution was performed by this change. Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
