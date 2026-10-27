@@ -1,3 +1,17 @@
+## 2026-10-27 — اصلاح پیکربندی CMake در candidate مربوط به llama.cpp (validation محلی باز)
+
+**Scope:** اصلاح profile در desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh برای جلوگیری از ساخت unified app ناسازگار و تعریف target لازم برای CLI.
+
+**شواهد محلی گزارش‌شده توسط توسعه‌دهنده:** source preparation و بررسی toolchain candidate موفق بوده‌اند. ساخت llama.cpp در لینک target مربوط به bin/llama شکست خورده است: ld: library 'llama-server-impl' not found. cache گزارش‌شده شامل LLAMA_BUILD_APP=ON و LLAMA_BUILD_SERVER=OFF بود. بررسی source گزارش‌شده نشان داد tools/CMakeLists.txt، زیرپروژه‌های cli و server را فقط داخل شرط LLAMA_BUILD_SERVER اضافه می‌کند، در حالی که app/CMakeLists.txt به llama-server-impl لینک می‌دهد. همچنین log هشدار وابستگی‌های OpenSSL ساخته‌شده برای macOS 26 در حالی که target ساخت macOS 15 بود را نشان داد.
+
+**تغییر:** profile اکنون LLAMA_BUILD_SERVER=ON، LLAMA_BUILD_APP=OFF و LLAMA_OPENSSL=OFF را برای candidate تنظیم و در cache consistency check الزام می‌کند. build directory قبلی عمداً دست‌نخورده می‌ماند؛ اجرای مجدد باید از artifact root جدید استفاده کند.
+
+**Command / Result:** اصلاح منبع در GitHub ثبت شده است. این محیط اسکریپت را روی مک اجرا نکرده است. build مجدد، اعتبار target llama-gguf، audit وابستگی‌های runtime و smoke test هنوز اجرا نشده‌اند.
+
+**Status:** SOURCE UPDATED; LOCAL REBUILD REQUIRED; CANDIDATE NOT ACCEPTED; bundled manifest unchanged.
+
+---
+
 ## 2026-10-27 — کاندیدای جداگانهٔ toolchain برای macOS 27 (پیاده‌سازی ثبت شد؛ validation محلی لازم است)
 
 **Scope:** افزودن `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` بر اساس نسخه‌های گزارش‌شدهٔ مک فعلی، بدون تغییر `build-lock.json` اصلی؛ افزودن انتخاب lock صریح با متغیر `MYAGENT_ENGINE_BUILD_LOCK` در اسکریپت ارزیابی، کنترل و ساخت دو موتور CMake.
