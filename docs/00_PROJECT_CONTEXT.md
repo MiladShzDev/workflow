@@ -1,3 +1,13 @@
+## 2026-10-27 — Fixed engine packaging contract recorded (build validation open)
+
+- Source versions, immutable commit SHAs and upstream licenses are recorded for llama.cpp, ONNX Runtime/CoreML, MLC LLM and whisper.cpp.
+- Added candidate toolchain/source lock and manifest fields for arm64 build flags, dependency/submodule locking, final .app paths, SHA-256, code-signing, SBOM and smoke-test acceptance.
+- MLC model generation requires a separately pinned model compatibility profile and matching compiled library/config/tokenizer/weights; no profile is selected.
+- Static source-side JSON/pin/fail-closed checks passed. Local tests, actual builds, signing and Apple Silicon smoke tests remain NOT RUN. All engines remain `not_packaged`; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Canonical details: `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`; pins: `desktop/macos/InferenceEngines/build-lock.json`; inventory: `desktop/assets/inference_engines/bundled_engines_manifest.json`.
+
+---
+
 ## 2026-10-27 — Runtime engine acquisition paths retired (validation blocked)
 
 - Active Backend routes for runtime engine catalog/install/security setup and source-build fallback are removed; Desktop runtime catalog/install/recovery/cancellation/security-state UI and client methods are removed.
