@@ -186,6 +186,13 @@ async def native_inference_status(
         },
         "generation_enabled": False,
         "runtime_acquisition_enabled": False,
+        "runtime_distribution": {
+            "mode": "local_only",
+            "remote_acquisition_enabled": False,
+            "local_runtime_configured": bool(resolution.supported),
+            "setup_required": not bool(resolution.supported),
+            "setup_reason_code": None if resolution.supported else "LOCAL_RUNTIME_NOT_CONFIGURED",
+        },
         "managed_storage": _managed_storage_status(),
     }
 
