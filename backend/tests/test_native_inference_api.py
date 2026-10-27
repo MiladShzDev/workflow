@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.system_profiler import SystemProfiler
 from api.native_inference import router
 
 
