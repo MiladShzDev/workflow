@@ -1384,3 +1384,23 @@ git diff --check
 - Provenance: results were run by the developer on a MacBook Air in the local `.venv`; they were not executed by the assistant. This validates the covered unit/API contracts only.
 - Not validated: real upstream release availability, building a real llama.cpp native package, production signing/provisioned trust config, downloading and installing a package on a clean target app, Apple Silicon Metal execution, or real GGUF generation through MYAGENT.
 - Next gate: connect reviewed source/release selection to the existing release-manifest preparation flow without allowing discovery metadata to authorize installation; then perform target-device E2E. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## 2026-10-27 — Read-only evaluation for the developer's current macOS toolchain (SCRIPT ADDED; LOCAL RUN PENDING)
+
+**Scope:** Add a non-mutating environment inventory to compare the current Apple Silicon Mac with the pinned candidate baseline before attempting builds.
+
+**File added:** `desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh`.
+
+**Behavior reviewed from source:**
+- Collects macOS/architecture, selected Xcode, SDK, Clang path and CMake/Ninja/Git/Python/LLVM versions.
+- Writes a JSON report under the local ignored `build/macos-arm64-inference-evaluation/` directory.
+- Does not install tools, modify `build-lock.json`, fetch source, compile artifacts, or change readiness flags.
+
+**Developer-reported environment (not independently executed here):** macOS 27.0; Xcode 27.1; SDK 27.0; arm64; CMake and Ninja absent; Git 2.54.0; Python 3.14.6; LLVM 22.1.8. These differ from the pinned Xcode 16.4 / SDK 15.5 / CMake 3.31.6 / Ninja 1.12.1 / Git 2.49.0 / Python 3.12.9 / LLVM 19.1.7 baseline.
+
+**Command:** `bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh` — NOT RUN by the assistant; developer should run it locally and inspect the JSON report.
+
+**Not run:** CMake/Ninja installation, any of the four native builds, CoreML/Metal provider checks, model-backed generation/transcription smoke tests, app staging, architecture/linkage audit, signing or notarization.
+
+**Status:** EVALUATION SCRIPT ADDED; CURRENT ENVIRONMENT DIFFS KNOWN FROM DEVELOPER REPORT; REAL BUILDS NOT STARTED. Baseline remains unchanged; all engines remain `not_packaged`; readiness flags remain false; Phase 25.7 remains OPEN / NOT ACCEPTED.
