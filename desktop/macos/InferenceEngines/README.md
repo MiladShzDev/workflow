@@ -41,3 +41,18 @@ bash desktop/macos/InferenceEngines/scripts/check-toolchain.sh
 - metadata، SBOM، notices و digestها: `Contents/Resources/InferenceEngines/`
 
 این README یا وجود سورس، شواهد وجود باینری، امضا، CoreML/Metal یا آمادگی inference محسوب نمی‌شود.
+
+
+## ارزیابی مک فعلی بدون تغییر baseline
+
+برای ثبت نسخه‌های واقعی ابزارهای مک و مقایسه با baseline فعلی، بدون نصب ابزار یا تغییر lock:
+
+```bash
+bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh
+```
+
+گزارش JSON در `build/macos-arm64-inference-evaluation/toolchain-report.json` ساخته می‌شود. این ارزیابی فقط اطلاعات محیط را جمع‌آوری می‌کند؛ نه ابزار نصب می‌کند، نه موتور می‌سازد و نه baseline را ارتقا می‌دهد. پوشهٔ `build/` خروجی محلی است.
+
+نسخه‌هایی که توسعه‌دهنده برای مک فعلی گزارش کرده است با baseline قفل‌شده یکسان نیستند: Xcode 27.1 / SDK 27.0 در برابر Xcode 16.4 / SDK 15.5؛ CMake و Ninja نصب نیستند؛ Git برابر 2.54.0، Python برابر 3.14.6 و LLVM برابر 22.1.8 هستند. این اطلاعات گزارش‌شده‌اند، نه اجرای مستقل این اسکریپت توسط نگهدارندهٔ مخزن.
+
+تا زمان build و smoke test واقعی هر چهار موتور، baseline تغییر نمی‌کند و هیچ موتور یا artifact آمادهٔ بسته‌بندی اعلام نمی‌شود. مرحلهٔ بعد باید بر اساس گزارش محیط و خطاهای واقعی build پیش برود؛ به‌ویژه سازگاری وابستگی‌های Python/LLVM در MLC LLM نباید از روی شمارهٔ نسخه حدس زده شود.
