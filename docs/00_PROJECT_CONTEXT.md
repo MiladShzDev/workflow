@@ -2532,3 +2532,8 @@ The internal runtime source catalog now identifies the official llama.cpp reposi
 ## 2026-10-27 — Runtime discovery validation gate prepared
 
 Added focused API tests for the official-source discovery route and documented the local validation commands plus the complete target-device release acceptance gate. The assistant environment could not clone GitHub because DNS/network access was unavailable, so no test execution is claimed. Developer local validation remains pending, and actual Apple Silicon Metal install-to-generation evidence is still required.
+
+
+## 2026-10-27 — Developer-reported tests passed; native E2E still pending
+
+The developer reported 38 focused unit/API tests passing, with compileall and diff-check clean. This evidence is specifically developer-run. It does not establish real llama.cpp artifact build/install or GGUF inference on Apple Silicon. The next engineering gate is integration of reviewed official-source selection with signed-manifest release preparation while preserving the signed manifest as the only install authority. Phase 25.7 remains OPEN / NOT ACCEPTED.
