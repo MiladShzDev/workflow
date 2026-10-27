@@ -1,3 +1,12 @@
+## 2026-10-27 — Runtime readiness and source checkout hardening (SOURCE UPDATED; VALIDATION PENDING)
+
+
+- Added explicit false-by-default `signature_verified`, `artifact_digest_verified`, `verified_for_generation`, and `ready_for_generation` fields to Native Inference status. Desktop now labels a configured executable as unverified and permits an explicit prompt attempt without claiming readiness.
+- The source-build endpoint now clones only `https://github.com/ggml-org/llama.cpp.git` when a configured checkout is absent, checks exact immutable HEAD and clean Git status, and stages output in app-managed storage. CMake/Ninja installation is exposed only on macOS when those tools are missing; it never silently installs Apple's Command Line Tools.
+- Latest related commits: backend status `fa5d4c9b5b316c79ace63785f48b4e679ea24f3f`, app-managed build storage `b3c47166101dab0d80f62e68ef0733601db1b0cd`, Desktop readiness `dac6cd119eede789c07d0c0b18bc28cdea31244c`, status labels `1fd33b8380bb6d3039c051b0de4d0a5be758ff29`, build-tool action gating `b11b3e57e7adb50f72541f9ec9681c326b398d20`, protocol clarification `793946eb552b2e7ec6d073dc5f7c32a3180d190b`.
+- Run the Backend and Flutter commands in the preceding validation entry. These source updates were committed through the repository connector; no local command was executed by the assistant and no PASS is claimed.
+- The production signed manifest/trust root and real GGUF generation verification path are still not provisioned. Readiness remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-27 — Runtime setup/source-build fallback (SOURCE UPDATED; VALIDATION PENDING)
 
 
