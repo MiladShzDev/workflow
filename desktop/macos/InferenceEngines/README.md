@@ -89,3 +89,22 @@ bash desktop/macos/InferenceEngines/scripts/verify-bundle.sh "/absolute/path/to/
 ممیزی وجود manifest/metadata/SBOM/notices/hash inventory داخل بسته، تطابق inventory و revisionها با قرارداد سورس، پرچم‌های پذیرش صریح، امضای برنامه و کدهای تو‌در‌تو، معماری arm64، وابستگی‌های آشکار Homebrew و SHA-256های اعلام‌شده را بررسی می‌کند. این اسکریپت read-only است و هیچ manifest یا readiness flag را تغییر نمی‌دهد. هر شاهد گمشده یا وضعیت `not_packaged` باعث شکست می‌شود؛ smoke test واقعی همچنان باید جداگانه روی Apple Silicon اجرا و شواهد آن تولید شود.
 
 این ممیزی، **مرحلهٔ build و staging را جایگزین نمی‌کند**. در وضعیت فعلی، چون خروجی‌های چهار موتور، metadata نهایی و hashهای واقعی هنوز تولید نشده‌اند، انتظار می‌رود ممیزی روی بستهٔ فعلی fail شود. این رفتار عمدی است و از پذیرش کاذب جلوگیری می‌کند.
+
+## ساخت candidateهای محلی llama.cpp و whisper.cpp
+
+پس از آماده بودن سورس‌های دقیق و عبور از کنترل toolchain، دو موتور CMake که پروفایل ساخت آن‌ها در manifest مشخص است را می‌توان جدا از بستهٔ برنامه ساخت:
+
+\`\`\`bash
+bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
+\`\`\`
+
+مسیر سورس را در صورت نیاز با \`MYAGENT_ENGINE_SOURCE_ROOT\` و مسیر خروجی را با \`MYAGENT_ENGINE_ARTIFACT_ROOT\` مشخص کنید. خروجی پیش‌فرض زیر \`build/macos-arm64-inference-artifacts/candidate/\` و logها زیر \`build/macos-arm64-inference-artifacts/logs/\` هستند. اسکریپت پوشه‌های build موجود را پاک نمی‌کند؛ اگر CMake cache با source یا profile قفل‌شده سازگار نباشد، متوقف می‌شود. برای یک build تازه، مسیر artifact جدید تعیین کنید.
+
+این اسکریپت:
+- فقط revisionهای قفل‌شده و checkoutهای clean با submoduleهای همسان را می‌پذیرد؛
+- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal، بدون fallback، network download، SDL، server یا tests می‌سازد؛
+- معماری arm64 و نبودن وابستگی آشکار به Homebrew را روی executableهای خروجی بررسی می‌کند؛
+- metadata محلی با SHA-256 تولید می‌کند، اما artifactها را امضا، notarize یا وارد \`.app\` نمی‌کند.
+
+**محدودهٔ فعلی:** این مرحله فقط candidateهای llama.cpp و whisper.cpp را می‌سازد. ONNX Runtime/CoreML و MLC LLM عمداً در این اسکریپت نیستند؛ پیش از اضافه‌کردن آن‌ها باید lock وابستگی‌های انتقالی/پایتون و روش اجرای smoke test تأیید شود. ساخت موفق این دو موتور نیز جایگزین تست مدل واقعی، staging، امضای توزیع یا قبولی Phase 25.7 نیست. \`bundled_engines_manifest.json\` را بر اساس metadata این candidateها تغییر ندهید و readiness را true نکنید.
+
