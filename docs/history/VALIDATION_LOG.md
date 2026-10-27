@@ -1,6 +1,6 @@
 ## 2026-10-27 — GitHub Actions result for Metal detection change (FAILURE; CAUSE UNRESOLVED)
 
-- GitHub Actions reports Backend CI and Desktop CI failures on main head `6441512a25b9131fc13992f809ba17bdce2b1227`. The exposed job metadata contains no step details; retrieving the job log returned NOT_FOUND, so the failure cause and whether test steps began could not be established.
+- GitHub Actions reports Backend CI and Desktop CI failures on source-change head `dcf7a740d98a65dedb8904b17b5b6184cafd5743` (and the earlier source snapshot `6441512a25b9131fc13992f809ba17bdce2b1227`). The exposed job metadata contains no step details; retrieving the job log returned NOT_FOUND, so the failure cause and whether test steps began could not be established.
 - This is not a test pass and does not validate the Metal detection changes. Re-run/inspect CI with accessible job logs, then run the focused backend tests and compile checks listed below. No local tests were executed by the assistant.
 - Runtime acquisition remains fail-closed; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
 
