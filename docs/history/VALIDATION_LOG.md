@@ -1,3 +1,12 @@
+## 2026-10-27 — Bundled engine inventory/UI (SOURCE UPDATED; VALIDATION PENDING)
+
+
+- Added ADR-066 and docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md for the requested macOS arm64 bundle strategy covering llama.cpp, ONNX Runtime/CoreML, MLC LLM, and whisper.cpp.
+- Added desktop/assets/inference_engines/bundled_engines_manifest.json and desktop/lib/screens/bundled_inference_engines_section.dart; registered the local asset in pubspec.yaml. Replaced the visible runtime catalog/source-build UI with local inventory, removed startup _checkCatalog() and runtime-install resumption, and forced runtime readiness/local prompt availability false until bundled engine proof exists.
+- Relevant commits: inventory protocol `629e806266ce3fb660a9945f014785940feacea4`; manifest `cf62ace8f6debcf37e5179b5bd0effdc0f069549`; UI `89f0e41fd4bd9ddd9fd70842404cb5096496bd4f`; pubspec `2c7acf19bacec5bbd75b775e9725c6e939b7c2f2`; screen integration `43da8f48486dd6dab30e507f46cab3568ca700e6`; fail-closed UI `265e02f42b79a4d48eb549647291cb9eaf53cd31`, `b634e0e478a5e50b1c888a790217b7027b024be9`; ADR `fe7c2a71d5c6bd11854ac947dfaae61ee46a4948`.
+- Validation is pending. Run `flutter pub get`, `flutter analyze --no-pub`, focused widget tests and `flutter test` from desktop/. Build and inspect the macOS .app on Apple Silicon; verify all native libraries are arm64, nested code is signed, and real model inference/transcription smoke tests pass.
+- Important: the inventory currently marks all engines `not_packaged`. This is deliberately honest; no native engine binaries or build pipeline have yet been accepted. Engine runtime catalog UI is removed from the active screen, but legacy Backend API/installer code still exists in source and should be retired in a dedicated cleanup. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
 ## 2026-10-27 — Runtime readiness and source checkout hardening (SOURCE UPDATED; VALIDATION PENDING)
 
 
