@@ -2,10 +2,10 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-LOCK_FILE="${SCRIPT_DIR}/../build-lock.json"
+LOCK_FILE="${MYAGENT_ENGINE_BUILD_LOCK:-${SCRIPT_DIR}/../build-lock.json}"
 
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required." >&2; exit 2; }
-[[ -f "${LOCK_FILE}" ]] || { echo "ERROR: missing build lock." >&2; exit 2; }
+[[ -f "${LOCK_FILE}" ]] || { echo "ERROR: missing build lock: ${LOCK_FILE}" >&2; exit 2; }
 
 python3 - "${LOCK_FILE}" <<'PY'
 import json
