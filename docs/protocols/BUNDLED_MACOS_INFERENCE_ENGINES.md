@@ -1,3 +1,5 @@
+> **Implementation update — 2026-10-27:** The legacy engine catalog/install endpoints and source-build fallback UI/router have been removed from the active app/API surface in a bounded source batch. This does not mean any native engine is bundled or ready. Runtime readiness remains fail-closed; local Backend/Flutter validation could not be run in this environment. See `docs/history/VALIDATION_LOG.md`.
+
 # Bundled Inference Engines for macOS Apple Silicon
 
 **Status:** ARCHITECTURE DECISION ACCEPTED FOR IMPLEMENTATION; BINARY PACKAGING AND VALIDATION OPEN  
@@ -45,4 +47,4 @@ Initial engine families:
 
 ## Current implementation status
 
-This document records the intended architecture, not proof that the binaries are already bundled. The current repository has runtime-catalog/acquisition/source-build code and does not yet contain accepted packaged artifacts for all four engines. Those UI paths must be removed/hidden for this target as the bundle inspection path is introduced. Phase acceptance remains blocked until a signed macOS arm64 package includes all four engines and the target-device smoke tests pass.
+This document records the intended architecture, not proof that the binaries are already bundled. The active Native Inference UI/API surface no longer exposes runtime catalog checks, runtime install operations, or the source-build fallback. Some legacy internal runtime acquisition modules and historical tests/docs may remain for a later reference-audited cleanup. The repository does not yet contain accepted packaged artifacts for all four engines. Phase acceptance remains blocked until a signed macOS arm64 package includes all four engines and the target-device smoke tests pass.
