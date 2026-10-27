@@ -1,3 +1,12 @@
+## 2026-10-27 — llama.cpp و whisper.cpp candidate build موفق؛ preflight مرحلهٔ بعد
+
+- طبق log ارائه‌شده توسط توسعه‌دهنده، buildهای llama.cpp (408/408) و whisper.cpp (143/143) تکمیل شده و سه executable مورد انتظار arm64 تولید شده‌اند.
+- اسکریپت read-only جدید `desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh` برای تأیید مجدد hash/size، معماری، linkage آشکار Homebrew و startup/help دو CLI اضافه شد.
+- اجرای این preflight هنوز روی مک لازم است؛ این بررسی smoke test مدل واقعی یا اثبات Metal/CoreML نیست. ONNX Runtime و MLC LLM هنوز build نشده‌اند.
+- manifest و readiness تغییر نکرده‌اند؛ همهٔ موتورها `not_packaged` و Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED هستند.
+
+---
+
 ## 2026-10-27 — اصلاح پیکربندی ساخت llama.cpp (اعتبارسنجی محلی باز)
 
 - خطای linker در candidate شناسایی شد: LLAMA_BUILD_APP=ON همراه LLAMA_BUILD_SERVER=OFF باعث شد unified app به target تعریف‌نشدهٔ llama-server-impl لینک شود.
