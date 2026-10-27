@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-LOCK_FILE="${SCRIPT_DIR}/../build-lock.json"
+LOCK_FILE="${MYAGENT_ENGINE_BUILD_LOCK:-${SCRIPT_DIR}/../build-lock.json}"
 REPORT_DIR="${MYAGENT_ENGINE_EVALUATION_ROOT:-${SCRIPT_DIR}/../../../../build/macos-arm64-inference-evaluation}"
 REPORT_FILE="${REPORT_DIR}/toolchain-report.json"
 
@@ -115,6 +115,7 @@ report = {
     "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     "purpose": "read-only comparison; does not modify or promote the pinned baseline",
     "baseline_lock": str(lock_path),
+    "lock_status": lock.get("status", "unknown"),
     "host": checks["host"],
     "checks": checks,
     "baseline_differences": drift,
