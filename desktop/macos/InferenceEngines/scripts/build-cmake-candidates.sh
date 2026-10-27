@@ -120,7 +120,28 @@ build_cmake_engine() {
 import pathlib, sys
 cache = pathlib.Path(sys.argv[1]).read_text(errors="replace")
 source = str(pathlib.Path(sys.argv[2]).resolve())
-for expected in (f"CMAKE_HOME_DIRECTORY:INTERNAL={source}", "CMAKE_BUILD_TYPE:STRING=Release", "CMAKE_OSX_ARCHITECTURES:STRING=arm64", "CMAKE_OSX_DEPLOYMENT_TARGET:STRING=15.0"):
+required = [
+    f"CMAKE_HOME_DIRECTORY:INTERNAL={source}",
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_OSX_ARCHITECTURES:STRING=arm64",
+    "CMAKE_OSX_DEPLOYMENT_TARGET:STRING=15.0",
+]
+if "llama.cpp" in source:
+    required += [
+        "GGML_METAL:BOOL=ON", "GGML_METAL_EMBED_LIBRARY:BOOL=ON",
+        "GGML_NATIVE:BOOL=OFF", "LLAMA_BUILD_TESTS:BOOL=OFF",
+        "LLAMA_BUILD_SERVER:BOOL=OFF", "GGML_OPENMP:BOOL=OFF",
+        "BUILD_SHARED_LIBS:BOOL=OFF",
+    ]
+else:
+    required += [
+        "WHISPER_COREML:BOOL=ON", "WHISPER_COREML_ALLOW_FALLBACK:BOOL=OFF",
+        "WHISPER_CURL:BOOL=OFF", "WHISPER_SDL2:BOOL=OFF",
+        "WHISPER_BUILD_TESTS:BOOL=OFF", "WHISPER_BUILD_SERVER:BOOL=OFF",
+        "GGML_METAL:BOOL=ON", "GGML_NATIVE:BOOL=OFF",
+        "GGML_OPENMP:BOOL=OFF", "BUILD_SHARED_LIBS:BOOL=OFF",
+    ]
+for expected in required:
     if expected not in cache:
         raise SystemExit(f"FAIL: existing CMake cache conflicts with required profile: {expected}; use a new MYAGENT_ENGINE_ARTIFACT_ROOT")
 PY
