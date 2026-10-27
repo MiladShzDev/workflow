@@ -1255,3 +1255,4 @@ git diff --check
 - Added a reproducible local test/compile/diff-check command set and target-device release-to-GGUF-inference acceptance gate to `docs/protocols/LLAMA_CPP_OFFICIAL_DISCOVERY.md`.
 - The assistant could not run the repository tests in its execution environment: a shallow clone from GitHub failed because the environment could not resolve `github.com`. No test pass is claimed. Developer-run validation from `backend/` is required.
 - Required commands are listed in the protocol. Even a passing unit suite does not prove a real package install, Apple Silicon Metal support, or generation through MYAGENT; those require the actual target device. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+- Follow-up source review corrected the discovery unit test's mocked async HTTP context manager before developer execution; validation remains pending.
