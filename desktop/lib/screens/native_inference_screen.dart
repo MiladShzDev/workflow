@@ -80,7 +80,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
-    _resumeRuntimeInstallOperation();
   }
 
   Future<void> _refresh() async {
@@ -1115,7 +1114,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ? 'Private runtime security state was initialized for trust domain ${result['trust_domain']}.'
             : 'Existing runtime security state is valid for trust domain ${result['trust_domain']}.';
       });
-      await _checkCatalog();
+      // Runtime engine acquisition is disabled; this action only prepares local security state.
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeSecurityError = exception.toString());
@@ -1597,8 +1596,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'] is Map
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
-    final runtimeReady = runtime['supported'] == true;
-    final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
+    // A PATH executable is not an app-bundled engine. Readiness remains false
+    // until the packaged-engine manifest and native smoke tests are verified.
+    final runtimeReady = false;
+    const acquisitionEnabled = false;
 
     return MyAgentBackdrop(
       child: Scaffold(
@@ -1641,15 +1642,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _section('Readiness', [
                       _statusRow(
                         'Runtime',
-                        runtimeReady ? 'Available' : 'Not available',
+                        runtimeReady ? 'Bundled and verified' : 'Not bundled/verified',
                         color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
                       ),
                       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
                       if (runtime['reason'] is String)
                         _statusRow('Details', runtime['reason'] as String),
-                      _statusRow('GGUF runtime', runtimeReady ? 'CLI found; model compatibility is checked during generation' : 'Not configured',
+                      _statusRow('GGUF runtime', runtimeReady ? 'Bundled engine smoke test passed' : 'Bundled engine packaging pending',
                           color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
-                      _statusRow('Runtime acquisition', acquisitionEnabled ? 'Enabled' : 'Disabled',
+                      _statusRow('Engine downloads', acquisitionEnabled ? 'Enabled' : 'Disabled by design',
                           color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
                       _statusRow(
                         'Ollama engine',
@@ -1675,7 +1676,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
                       _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
                       _statusRow(
-                        'Recommended available engine',
+                        'Bundled engine status',
                         runtimeReady
                             ? 'GGUF / llama.cpp'
                             : _checkingLocalOllama
@@ -1735,7 +1736,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         const ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.info_outline, color: MyAgentTokens.warning),
-                          title: Text('Runtime not configured'),
+                          title: Text('Bundled runtime not yet verified'),
                           subtitle: Text(
                             'You can continue running Flutter and FastAPI separately during development. This screen reports readiness but does not change your environment.',
                           ),
