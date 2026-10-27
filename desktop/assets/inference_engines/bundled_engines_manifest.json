@@ -44,7 +44,7 @@
           "GGML_METAL_EMBED_LIBRARY": "ON",
           "GGML_NATIVE": "OFF",
           "LLAMA_BUILD_TESTS": "OFF",
-          "LLAMA_BUILD_EXAMPLES": "OFF",
+          "LLAMA_BUILD_EXAMPLES": "ON",
           "LLAMA_BUILD_SERVER": "OFF",
           "GGML_OPENMP": "OFF",
           "BUILD_SHARED_LIBS": "OFF"
@@ -238,14 +238,14 @@
           "CMAKE_BUILD_TYPE": "Release",
           "CMAKE_OSX_ARCHITECTURES": "arm64",
           "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
-          "WHISPER_METAL": "ON",
           "WHISPER_COREML": "ON",
           "WHISPER_COREML_ALLOW_FALLBACK": "OFF",
           "WHISPER_CURL": "OFF",
           "WHISPER_SDL2": "OFF",
           "WHISPER_BUILD_TESTS": "OFF",
           "WHISPER_BUILD_EXAMPLES": "ON",
-          "WHISPER_BUILD_SERVER": "OFF"
+          "WHISPER_BUILD_SERVER": "OFF",
+          "GGML_METAL": "ON"
         },
         "dependency_policy": "Use ggml revisions from the pinned whisper.cpp commit; disable network model download support and SDL. Apple Accelerate/Metal/CoreML are system frameworks, not bundled third-party downloads.",
         "output_paths": [
