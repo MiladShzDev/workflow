@@ -755,8 +755,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _localPromptSection() {
-    final runtimeReady = status?['runtime'] is Map &&
-        (status!['runtime'] as Map)['supported'] == true;
+    // Until a bundled engine is present in the signed app and its smoke test
+    // passes, an executable discovered on PATH must not enable inference.
+    const runtimeReady = false;
     return _section('Try a local model', [
       const Text(
         'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
