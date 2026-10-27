@@ -1,3 +1,12 @@
+
+## 2026-10-27 — اسکریپت stage کردن candidateهای native داخل .app
+
+- اسکریپت `stage-cmake-candidates-into-app.sh` اضافه شد تا artifactهای candidate مربوط به llama.cpp و whisper.cpp را پس از بررسی metadata/hash داخل یک `.app` تازه کپی کند و inventory مختص payload بسازد.
+- inventory صریحاً generation و readiness را غیرفعال نگه می‌دارد؛ ONNX Runtime و MLC LLM به‌عنوان غایب ثبت می‌شوند.
+- این اسکریپت هنوز به Xcode build phase وصل نشده، امضا/Notarization انجام نمی‌دهد و Backend prompt path را فعال نمی‌کند. اجرا و validation محلی لازم است.
+
+---
+
 ## 2026-10-27 — اصلاح profile ساخت llama.cpp
 
 - علت پیکربندی خطادار ثبت شد: unified app روشن بود، اما LLAMA_BUILD_SERVER خاموش بود؛ در نتیجه app به llama-server-impl لینک می‌داد که اصلاً تعریف نشده بود.
