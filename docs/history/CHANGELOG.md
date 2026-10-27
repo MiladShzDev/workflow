@@ -4195,4 +4195,4 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Added `verify-cmake-candidates.sh` for local candidate metadata/hash validation, arm64 Mach-O checks, visible Homebrew linkage rejection, and CLI help-startup checks.
 - The script does not load a model, verify Metal/CoreML execution, stage/sign the app, or promote readiness.
-- Developer-provided build log confirms the llama.cpp and whisper.cpp candidate builds completed; the new preflight itself remains locally unvalidated. All four packaged-engine statuses remain unchanged.
+- Developer-provided build log confirms the llama.cpp and whisper.cpp candidate builds completed; developer subsequently ran the preflight successfully, including three artifact hash/architecture/linkage checks and both CLI help checks. All four packaged-engine statuses remain unchanged.
