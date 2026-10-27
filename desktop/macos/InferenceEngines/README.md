@@ -1,3 +1,30 @@
+
+## کاندیدای مستقل برای macOS 27
+
+فایل `build-lock.macos-27-candidate.json` یک candidate جداگانه بر اساس نسخه‌های گزارش‌شدهٔ مک فعلی است. این فایل **baseline پذیرفته‌شده نیست** و `build-lock.json` اصلی را جایگزین نمی‌کند. وضعیت آن `CANDIDATE_NOT_BUILD_VALIDATED` است؛ به‌ویژه سازگاری Python 3.14 با commit قفل‌شدهٔ MLC-LLM هنوز اثبات نشده است.
+
+ابتدا گزارش محیط را در برابر candidate تولید کنید:
+
+```bash
+MYAGENT_ENGINE_BUILD_LOCK=desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json \
+  bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh
+```
+
+سپس کنترل سخت‌گیرانهٔ نسخه‌ها را با همان candidate اجرا کنید:
+
+```bash
+MYAGENT_ENGINE_BUILD_LOCK=desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json \
+  bash desktop/macos/InferenceEngines/scripts/check-toolchain.sh
+```
+
+پس از آماده‌بودن سورس‌های دقیق، ساخت candidateهای llama.cpp و whisper.cpp نیز همان lock را دریافت می‌کند:
+
+```bash
+MYAGENT_ENGINE_BUILD_LOCK=desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json \
+  bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
+```
+
+انتخاب lock از طریق `MYAGENT_ENGINE_BUILD_LOCK` برای هر سه اسکریپت اختیاری است؛ در صورت تنظیم‌نشدن، رفتار پیش‌فرض همچنان به `build-lock.json` اصلی وابسته است. این قابلیت فقط انتخاب قرارداد نسخه‌ها را کنترل می‌کند و سازگاری یا موفقیت ساخت را تضمین نمی‌کند. baseline و manifest فقط پس از build و smoke test واقعی همهٔ موتورها قابل بررسی برای ارتقا هستند.
 # منبع نسخه‌بندی‌شدهٔ موتورهای استنتاج macOS ARM64
 
 این پوشه مرجع نسخه‌بندی‌شدهٔ **منبع، قفل نسخه‌ها و ابزارهای ساخت** است؛ خروجی‌های باینری محلی در Git ثبت نمی‌شوند. مدل‌ها/وزن‌ها نیز عمداً خارج از این چرخه هستند.
@@ -53,7 +80,7 @@ bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh
 
 گزارش JSON در `build/macos-arm64-inference-evaluation/toolchain-report.json` ساخته می‌شود. این ارزیابی فقط اطلاعات محیط را جمع‌آوری می‌کند؛ نه ابزار نصب می‌کند، نه موتور می‌سازد و نه baseline را ارتقا می‌دهد. پوشهٔ `build/` خروجی محلی است.
 
-نسخه‌هایی که توسعه‌دهنده برای مک فعلی گزارش کرده است با baseline قفل‌شده یکسان نیستند: Xcode 27.1 / SDK 27.0 در برابر Xcode 16.4 / SDK 15.5؛ CMake و Ninja نصب نیستند؛ Git برابر 2.54.0، Python برابر 3.14.6 و LLVM برابر 22.1.8 هستند. این اطلاعات گزارش‌شده‌اند، نه اجرای مستقل این اسکریپت توسط نگهدارندهٔ مخزن.
+نسخه‌هایی که توسعه‌دهنده برای مک فعلی گزارش کرده است با baseline قفل‌شده یکسان نیستند: Xcode 27.1 / SDK 27.0 در برابر Xcode 16.4 / SDK 15.5؛ Git برابر 2.54.0 و Python برابر 3.14.6 هستند. در گزارش فعلی، CMake 3.31.6، Ninja 1.12.1 و LLVM 19.1.7 از مسیرهای محلی ابزارها در دسترس‌اند. این‌ها داده‌های گزارش‌شده‌اند، نه اجرای مستقل یا اثبات سازگاری build.
 
 تا زمان build و smoke test واقعی هر چهار موتور، baseline تغییر نمی‌کند و هیچ موتور یا artifact آمادهٔ بسته‌بندی اعلام نمی‌شود. مرحلهٔ بعد باید بر اساس گزارش محیط و خطاهای واقعی build پیش برود؛ به‌ویژه سازگاری وابستگی‌های Python/LLVM در MLC LLM نباید از روی شمارهٔ نسخه حدس زده شود.
 
