@@ -1,3 +1,15 @@
+## 2026-10-27 — Retire legacy runtime catalog/install UI and API
+
+- Removed active Backend endpoints for engine runtime catalog checks, engine installation/operation recovery/cancellation, runtime security checkpoint setup, and the explicit-consent source-build fallback router.
+- Removed Desktop runtime catalog/install/security service methods and UI, including source project discovery, installer progress/cancellation, operation recovery, and the source-build fallback section.
+- Preserved model catalog/search/review/download flows, Ollama model discovery/pull/generation, managed model inventory, and fail-closed runtime readiness.
+- Replaced obsolete route tests with route-retirement regression assertions; removed Desktop tests that depended on retired service methods.
+- Updated the bundled-engine protocol and marked old runtime setup documents as historical.
+- Validation is **BLOCKED / NOT RUN** in this environment: GitHub clone failed because `github.com` could not be resolved. Backend tests, Python compile/diff checks, Flutter analyze/tests, macOS packaging/signing, and Apple Silicon smoke tests have not been run. See `docs/history/VALIDATION_LOG.md`.
+- Internal legacy runtime acquisition modules and some historical/unit tests remain pending a repository-wide reference audit. No bundled engine readiness is claimed.
+
+---
+
 ## 2026-10-27 — macOS engines move toward application-bundled distribution
 
 
