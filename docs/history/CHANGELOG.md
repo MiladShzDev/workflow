@@ -1,3 +1,11 @@
+## 2026-10-28 — اصلاح fallback کشف candidate برای Debug macOS
+
+- کشف candidateهای versioned دیگر به نبودن خود پوشهٔ پیش‌فرض وابسته نیست؛ وجود `candidate-build-metadata.json` معیار انتخاب مسیر پیش‌فرض است.
+- پوشهٔ پیش‌فرض ناقص/قدیمی در Debug اکنون باعث fallback به کشف candidateهای versioned می‌شود؛ چند candidate مبهم همچنان خودکار انتخاب نمی‌شوند و Release همچنان fail-closed است.
+- Commit: `9b9a1ef3b8020518c171d1c3710d574117bad58c`. اعتبارسنجی محلی macOS هنوز لازم است.
+
+---
+
 ## 2026-10-28 — اصلاح کشف candidate محلی در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - علت محتمل از مسیرهای build مشخص شد: Xcode به‌طور پیش‌فرض فقط `build/macos-arm64-inference-artifacts/candidate` را بررسی می‌کرد، درحالی‌که خروجی محلی گزارش‌شده در پوشهٔ versioned با الگوی `build/macos-arm64-inference-artifacts-candidate-*/candidate` قرار دارد.
