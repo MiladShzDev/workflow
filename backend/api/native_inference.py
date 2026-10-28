@@ -1,8 +1,9 @@
 """Read-only status and local-model discovery for native inference."""
+import os
 import platform
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/api/v1/native-inference", tags=["native-inference"])
 
 @router.get("/status")
 async def native_inference_status(
+    request: Request,
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
 ):
     # Probe free space on the volume that will host app-managed models and runtimes.
@@ -54,19 +56,24 @@ async def native_inference_status(
         reason="Runtime availability probe only.",
     )
     resolution = registry.resolve_runtime(probe, platform.system())
+    verification = _verify_bundled_runtime(registry)
+    generation_verified = bool(getattr(request.app.state, "native_inference_generation_verified", False))
+    runtime_verified = bool(resolution.supported and verification.verified)
+    runtime_reason_code = resolution.reason_code if not resolution.supported else verification.reason_code
     return {
         "runtime": {
-            "supported": resolution.supported,
-            "runtime_id": resolution.runtime_id,
-            "reason_code": resolution.reason_code,
-            "reason": resolution.reason,
+            "supported": runtime_verified,
+            "runtime_id": resolution.runtime_id if runtime_verified else None,
+            "reason_code": runtime_reason_code,
+            "reason": resolution.reason if not resolution.supported else (
+                "The bundled llama.cpp runtime passed integrity checks." if runtime_verified
+                else "The bundled llama.cpp runtime has not passed bundle verification."
+            ),
             "platform": resolution.platform,
-            # A configured executable is not yet evidence of trusted artifact
-            # provenance or successful model generation. Keep readiness fail-closed.
-            "signature_verified": False,
-            "artifact_digest_verified": False,
-            "verified_for_generation": False,
-            "ready_for_generation": False,
+            "signature_verified": verification.signature_verified,
+            "artifact_digest_verified": verification.artifact_digest_verified,
+            "verified_for_generation": generation_verified,
+            "ready_for_generation": runtime_verified,
         },
         "system": {
             "os_name": profile.os_name,
@@ -83,15 +90,15 @@ async def native_inference_status(
             "metal_supported": metal_supported,
             "runtime_target": runtime_target_payload,
         },
-        "generation_enabled": False,
+        "generation_enabled": runtime_verified,
         "runtime_acquisition_enabled": False,
         "runtime_distribution": {
             "mode": "bundled_engine_only",
             "install_scope": "application_bundle",
             "remote_acquisition_enabled": False,
-            "external_runtime_configured": bool(resolution.supported),
-            "bundled_runtime_verified": False,
-            "setup_required": True,
+            "external_runtime_configured": bool(resolution.supported and not verification.executable_is_bundled),
+            "bundled_runtime_verified": runtime_verified,
+            "setup_required": not runtime_verified,
             "setup_reason_code": "BUNDLED_RUNTIME_NOT_VERIFIED",
         },
         "managed_storage": _managed_storage_status(),
@@ -314,27 +321,44 @@ async def generate_with_local_ollama(request: dict):
         raise HTTPException(status_code=status_code, detail={"code": code}) from exc
 
 
-@router.post("/gguf/generate")
-async def generate_with_local_gguf(request: dict):
-    """Reject GGUF execution until an app-bundled runtime is independently verified."""
-    if (
-        not isinstance(request, dict)
-        or set(request) - {"model_path", "prompt", "max_tokens"}
-        or "model_path" not in request
-        or "prompt" not in request
-    ):
-        raise HTTPException(
-            status_code=422,
-            detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"},
-        )
+def _verify_bundled_runtime(registry: RuntimeRegistry):
+    from agent.inference.bundled_runtime import BundledRuntimeVerifier
+    return BundledRuntimeVerifier(os.environ.get("MYAGENT_APP_BUNDLE_PATH"), registry.executable_path).verify()
 
-    # RuntimeRegistry currently resolves an executable path, but does not prove
-    # app-bundle provenance, code-signature validity, artifact digest, or a real
-    # model smoke test. ADR-066 rejects arbitrary external/PATH executables.
-    raise HTTPException(
-        status_code=503,
-        detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"},
-    )
+
+@router.post("/gguf/generate")
+async def generate_with_local_gguf(
+    payload: dict,
+    request: Request,
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+):
+    """Generate only through the verified llama.cpp executable inside this .app."""
+    if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens"}
+            or "model_path" not in payload or "prompt" not in payload):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
+    verification = _verify_bundled_runtime(registry)
+    if not verification.verified:
+        raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
+    from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+    try:
+        result = await GGUFInferenceService(registry).generate(
+            model_path=payload["model_path"], prompt=payload["prompt"], max_tokens=payload.get("max_tokens", 512)
+        )
+    except GGUFInferenceError as exc:
+        code = str(exc)
+        if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "unsupported_model_format",
+                    "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds"}:
+            status_code = 422
+        elif code in {"model_file_unavailable", "model_file_not_readable"}:
+            status_code = 404
+        elif code == "inference_timeout":
+            status_code = 504
+        else:
+            status_code = 503
+        raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+    if result.get("status") == "completed" and isinstance(result.get("response"), str) and result["response"].strip():
+        request.app.state.native_inference_generation_verified = True
+    return result
 
 
 @router.get("/hugging-face/review")
