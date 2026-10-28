@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 
 from fastapi import FastAPI
@@ -16,20 +17,22 @@ from api.project import router as project_router
 from api.task import reconcile_terminal_conversation_turns, router as task_router
 from api.workspace import router as workspace_router
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Reconcile durable Task transcripts before serving requests."""
+    reconcile_terminal_conversation_turns()
+    yield
+
+
 app = FastAPI(
     title="MyAgent",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
 app.state.native_runtime_registry = build_runtime_registry()
-
-
-@app.on_event("startup")
-async def reconcile_recovered_task_conversations() -> None:
-    """Repair terminal transcripts after durable Task recovery, without client polling."""
-    reconcile_terminal_conversation_turns()
 
 
 class HealthResponse(BaseModel):

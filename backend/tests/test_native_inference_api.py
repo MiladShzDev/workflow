@@ -286,21 +286,6 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "INVALID_GGUF_INFERENCE_REQUEST")
 
-    def test_generate_gguf_rejects_unverified_runtime_before_service_invocation(self):
-        from agent.inference.gguf_inference import GGUFInferenceService
-
-        app = FastAPI()
-        app.state.native_runtime_registry = RuntimeRegistry()
-        app.include_router(router)
-        with patch.object(GGUFInferenceService, "generate", new_callable=AsyncMock) as generate:
-            response = TestClient(app).post(
-                "/api/v1/native-inference/gguf/generate",
-                json={"model_path": "/tmp/model.gguf", "prompt": "hello"},
-            )
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
-        generate.assert_not_awaited()
-
 
 class ManagedGGUFModelInventoryTests(unittest.TestCase):
     def test_lists_only_regular_gguf_files_from_managed_store(self):
@@ -348,6 +333,21 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
 
 
 class LegacyRuntimeAcquisitionRoutesRetiredTests(unittest.TestCase):
+    def test_native_router_has_no_duplicate_method_path_pairs(self):
+        from fastapi.routing import APIRoute
+
+        operations = [
+            (method, route.path)
+            for route in router.routes
+            if isinstance(route, APIRoute)
+            for method in (route.methods or set())
+        ]
+        duplicates = sorted(
+            operation for operation in set(operations)
+            if operations.count(operation) > 1
+        )
+        self.assertEqual(duplicates, [])
+
     def test_native_router_exposes_no_engine_catalog_or_install_routes(self):
         retired_markers = (
             "/runtime-catalog/",

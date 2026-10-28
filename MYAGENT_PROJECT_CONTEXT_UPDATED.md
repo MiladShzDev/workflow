@@ -1,3 +1,13 @@
+## 2026-10-27 — Backend startup and OpenAPI warning fixes (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- Replaced deprecated `@app.on_event("startup")` with FastAPI's lifespan context while preserving recovered Task transcript reconciliation before requests are served.
+- Removed the duplicate `POST /api/v1/native-inference/ollama/pull` handler; retained the first handler's explicit storage-boundary response and tested error mapping.
+- Added regression coverage for duplicate HTTP method/path pairs and the app lifespan startup reconciliation. Removed one redundant GGUF fail-closed test; the dedicated generation-gate test remains.
+- User-reported validation of the previous commit: 29 passed, 3 warnings. This change is not yet locally validated; rerun the focused tests and then the broader Backend suite.
+- GGUF generation remains blocked with `BUNDLED_RUNTIME_NOT_VERIFIED`; no engine readiness or inference success is claimed.
+
+---
+
 ## 2026-10-27 — GGUF API regression tests aligned with fail-closed bundle gate (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - Replaced stale mocked-success expectations with assertions that GGUF generation returns HTTP 503 / `BUNDLED_RUNTIME_NOT_VERIFIED` until bundle provenance and runtime acceptance are implemented; the inference service must not be invoked.

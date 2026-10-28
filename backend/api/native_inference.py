@@ -426,28 +426,3 @@ async def download_hugging_face_model_artifact(
         }:
             raise HTTPException(status_code=400, detail={"code": message.upper()}) from exc
         raise HTTPException(status_code=502, detail={"code": message.upper()}) from exc
-
-
-@router.post("/ollama/pull")
-async def pull_ollama_model(request: dict):
-    """Explicitly ask an already-running loopback Ollama daemon to pull a model."""
-    from agent.inference.ollama_model_pull import (
-        OllamaModelPullError,
-        OllamaModelPullService,
-    )
-
-    required = {"model", "consent_granted"}
-    if not isinstance(request, dict) or set(request) != required:
-        raise HTTPException(status_code=422, detail={"code": "INVALID_OLLAMA_PULL_REQUEST"})
-    if request.get("consent_granted") is not True:
-        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
-    try:
-        return await OllamaModelPullService().pull(
-            model=request["model"], consent_granted=True
-        )
-    except OllamaModelPullError as exc:
-        code = str(exc).upper()
-        status_code = 504 if str(exc) == "ollama_model_pull_timeout" else 503
-        if str(exc) in {"invalid_model_identifier", "explicit_download_consent_required"}:
-            status_code = 400
-        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
