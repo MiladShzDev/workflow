@@ -27,7 +27,12 @@ class ProviderDefinitionService {
         )
         .timeout(requestTimeout);
     if (response.statusCode != 200) {
-      throw Exception('Failed to load provider definitions');
+      final data = _decodeMap(response.body);
+      final detail = data?['detail'];
+      final message = detail is String && detail.trim().isNotEmpty
+          ? detail.trim()
+          : 'HTTP ${response.statusCode}';
+      throw Exception('Failed to load provider definitions: $message');
     }
     final data = _decodeMap(response.body);
     final providers = data?['providers'];
