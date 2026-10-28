@@ -1,3 +1,12 @@
+## 2026-10-28 — افزودن مرحلهٔ بسته‌بندی backend به Xcode (VALIDATION PENDING)
+
+- سورس فعلی نشان داد `AppDelegate` فایل `Contents/Resources/backend/myagent-backend` را اجرا می‌کند اما `Runner.xcodeproj/project.pbxproj` مرحلهٔ تولید/کپی این executable را نداشت.
+- یک build phase پیش از مرحلهٔ stage موتور inference اضافه شد. اسکریپت با PyInstaller خروجی onedir می‌سازد، در مسیر مورد انتظار کپی می‌کند و خطاهای پیش‌نیاز را صریح گزارش می‌دهد.
+- Validation در این محیط: تغییرات منبع آماده شده‌اند؛ هنوز Xcode/macOS build، PyInstaller packaging، signing، XCTest/Pytest یا اجرای backend داخل app انجام نشده است. قبل از پذیرش، `bash -n backend/scripts/package_macos_backend.sh`، نصب وابستگی بسته‌بندی، `flutter build macos` و بررسی وجود executable در `Contents/Resources/backend/` باید روی Mac اجرا شوند.
+- Status: SOURCE UPDATED; LOCAL MAC VALIDATION REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — نمایش علت واقعی شکست راه‌اندازی backend
 
 - startup دیگر در صورت شکست supervisor بی‌صدا وارد رابط اصلی نمی‌شود. صفحهٔ خطا اکنون کد نتیجه و راهنمای وابسته به علت (backend executable missing، launch failure، readiness timeout، bundle mismatch و موارد دیگر) را نمایش می‌دهد.

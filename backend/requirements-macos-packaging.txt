@@ -1,0 +1,4 @@
+# Build-time dependencies for the macOS bundled backend.
+# Install with: backend/.venv/bin/python -m pip install -r backend/requirements-macos-packaging.txt
+-r requirements.txt
+pyinstaller==6.16.0

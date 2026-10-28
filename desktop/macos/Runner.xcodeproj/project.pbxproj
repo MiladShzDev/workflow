@@ -219,6 +219,7 @@
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
+				A08000000000000000000001 /* Package Python Backend */,
 				A07000000000000000000001 /* Stage Inference Engine Candidates */,
 			);
 			buildRules = (
@@ -326,6 +327,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "echo \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename && \"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed\n";
+		};
+		A08000000000000000000001 /* Package Python Backend */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../../backend/main.py",
+				"$(SRCROOT)/../../backend/requirements.txt",
+				"$(SRCROOT)/../../backend/requirements-macos-packaging.txt",
+				"$(SRCROOT)/../../backend/scripts/package_macos_backend.sh",
+			);
+			name = "Package Python Backend";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FULL_PRODUCT_NAME)/Contents/Resources/backend/myagent-backend",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/../../backend/scripts/package_macos_backend.sh\"\n";
 		};
 		A07000000000000000000001 /* Stage Inference Engine Candidates */ = {
 			isa = PBXShellScriptBuildPhase;

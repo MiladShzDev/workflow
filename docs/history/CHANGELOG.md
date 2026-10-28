@@ -1,3 +1,11 @@
+## 2026-10-28 — فعال‌سازی بسته‌بندی backend در build macOS
+
+- Xcode اکنون یک build phase اختصاصی برای ساخت backend با PyInstaller و قراردادن خروجی در `Contents/Resources/backend/myagent-backend` دارد؛ این مسیر با قرارداد `AppDelegate` هماهنگ است.
+- نیازمندی‌های بسته‌بندی در فایل جداگانه و با نسخهٔ PyInstaller قفل‌شده ثبت شده‌اند. در صورت نبود virtualenv یا PyInstaller، build با دستور اصلاحی متوقف می‌شود.
+- Validation واقعی روی Mac هنوز انجام نشده است؛ Phase 25.7 همچنان OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — خطای راه‌اندازی backend در UI
 
 - اگر supervisor نتواند backend را اجرا یا آماده تشخیص دهد، برنامه اکنون کد خطا و پیام راهنما را نمایش می‌دهد، به‌جای آنکه رابط اصلی را با اتصال backend قطع‌شده باز کند.

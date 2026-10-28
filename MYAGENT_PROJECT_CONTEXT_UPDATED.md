@@ -1,3 +1,12 @@
+## 2026-10-28 — بسته‌بندی backend در build macOS
+
+- علت خطای `backend_executable_missing` در سورس مشخص شد: Xcode مرحلهٔ بسته‌بندی backend نداشت، درحالی‌که `AppDelegate` فایل `Contents/Resources/backend/myagent-backend` را لازم دارد.
+- مرحلهٔ `Package Python Backend` و اسکریپت `backend/scripts/package_macos_backend.sh` اضافه شد. خروجی PyInstaller به‌صورت onedir در Resources بسته‌بندی می‌شود؛ مرحله پیش از signing اجرا می‌شود و در نبود virtualenv یا PyInstaller، build با پیام روشن متوقف می‌شود.
+- نیازمندی بسته‌بندی جدا از نیازمندی‌های runtime در `backend/requirements-macos-packaging.txt` قفل شده است. Xcode build و اجرای مدل روی Mac باید پس از نصب این وابستگی و rebuild اعتبارسنجی شوند.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — نمایش علت واقعی شکست راه‌اندازی backend
 
 - startup دیگر در صورت شکست supervisor بی‌صدا وارد رابط اصلی نمی‌شود. صفحهٔ خطا اکنون کد نتیجه و راهنمای وابسته به علت (backend executable missing، launch failure، readiness timeout، bundle mismatch و موارد دیگر) را نمایش می‌دهد.
