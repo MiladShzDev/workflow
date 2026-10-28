@@ -219,6 +219,7 @@
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
+				A07000000000000000000001 /* Stage Inference Engine Candidates */,
 			);
 			buildRules = (
 			);
@@ -325,6 +326,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "echo \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename && \"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed\n";
+		};
+		A07000000000000000000001 /* Stage Inference Engine Candidates */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Stage Inference Engine Candidates";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\nREPO_ROOT=\"$(cd \"$SRCROOT/../..\" && pwd)\"\nAPP_PATH=\"$TARGET_BUILD_DIR/$FULL_PRODUCT_NAME\"\nCANDIDATE_ROOT=\"${MYAGENT_ENGINE_CANDIDATE_ROOT:-$REPO_ROOT/build/macos-arm64-inference-artifacts/candidate}\"\nif [ -x \"$APP_PATH/Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli\" ]; then\n  echo \"Inference engine payload already exists; preserving it.\"\nelif [ -d \"$CANDIDATE_ROOT\" ]; then\n  MYAGENT_ENGINE_CANDIDATE_ROOT=\"$CANDIDATE_ROOT\" MYAGENT_MACOS_APP_PATH=\"$APP_PATH\" /bin/bash \"$SRCROOT/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh\"\nelif [ \"$CONFIGURATION\" = \"Release\" ]; then\n  echo \"ERROR: Release build requires a reviewed engine candidate at $CANDIDATE_ROOT\" >&2\n  exit 1\nelse\n  echo \"No local engine candidate; Native Inference remains disabled.\"\nfi\n";
 		};
 		33CC111E2044C6BF0003C045 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
