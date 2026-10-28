@@ -1,3 +1,12 @@
+## 2026-10-28 — Backend lifecycle جداگانه در macOS Debug (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- در Debug، Flutter دیگر backend را از طریق MethodChannel راه‌اندازی نمی‌کند؛ supervisor فقط منتظر health معتبر از backend اجراشدهٔ دستی می‌ماند.
+- backend سالم محلی با `status=ok` و `service=myagent-agent` حتی اگر `app_bundle_path=null` داشته باشد برای چرخهٔ توسعه پذیرفته می‌شود. Release همچنان هویت backend بسته‌بندی‌شده را کنترل می‌کند.
+- خطای نبود backend اکنون دستور اجرای دستی Uvicorn را نشان می‌دهد. تست Flutter و build/integration محلی macOS هنوز اجرا نشده‌اند.
+- Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — رفع مانع کشف Python در macOS Debug (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - locator پیش‌تر backend/.venv/bin/python را فقط در صورت non-symlink بودن می‌پذیرفت. این با ساختار معمول Python virtualenv که bin/python می‌تواند symlink باشد ناسازگار بود و به development_backend_not_found منجر می‌شد.
