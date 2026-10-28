@@ -37,7 +37,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.verifier = BundledRuntimeVerifier(self.app, self.exe)
 
     def _successful_command(self, args, **kwargs):
-        out = b"arm64" if args[1:3] == ["-archs", str(self.exe)] else b""
+        out = b"arm64" if args[0] == "/usr/bin/lipo" and args[1:3] == ["-archs", str(self.exe)] else b""
         return SimpleNamespace(returncode=0, stdout=out, stderr=b"")
 
     def test_verifies_digest_signatures_and_arm64(self):
