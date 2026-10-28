@@ -276,6 +276,27 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
         generate.assert_not_awaited()
 
+    def test_generate_gguf_calls_service_only_after_bundle_verification(self):
+        from types import SimpleNamespace
+        from agent.inference.gguf_inference import GGUFInferenceService
+
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.include_router(router)
+        expected = {"status": "completed", "response": "A real-looking answer", "generation_enabled": True}
+        with patch("api.native_inference._verify_bundled_runtime", return_value=SimpleNamespace(
+            verified=True, signature_verified=True, artifact_digest_verified=True, executable_is_bundled=True,
+        )), patch.object(
+            GGUFInferenceService, "generate", new_callable=AsyncMock, return_value=expected
+        ) as generate:
+            response = TestClient(app).post(
+                "/api/v1/native-inference/gguf/generate",
+                json={"model_path": "/tmp/model.gguf", "prompt": "hello"},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["response"], "A real-looking answer")
+        generate.assert_awaited_once_with(model_path="/tmp/model.gguf", prompt="hello", max_tokens=512)
+
     def test_generate_gguf_rejects_missing_fields(self):
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
