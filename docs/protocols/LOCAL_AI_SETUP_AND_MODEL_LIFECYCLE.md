@@ -1,0 +1,169 @@
+# قرارداد صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها
+
+**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION NOT STARTED  
+**تاریخ ثبت:** 2026-10-28  
+**دامنه:** Flutter Desktop UI، FastAPI Native Inference API، ذخیره‌سازی مدل و چرخهٔ دانلود/لغو  
+**اصل پذیرش:** این سند قرارداد الزام‌آور پیاده‌سازی است. تغییر یا حذف نیازمندی‌های صریح آن بدون تأیید کاربر مجاز نیست.
+
+## 1. هدف و مسئله‌های فعلی
+
+صفحهٔ فعلی Local AI Setup قابل قبول نیست و باید با ساختار این قرارداد بازطراحی شود. مشکلات فعلی که باید حل شوند:
+
+1. backend گزارش می‌کند موتور `llama.cpp` بررسی یکپارچگی را گذرانده، ولی UI ممکن است «Not bundled/verified» یا «No compatible local engine detected» نشان دهد؛ وضعیت‌ها متناقض‌اند.
+2. بررسی امضا/هش موتور به‌تنهایی ثابت نمی‌کند تولید متن واقعی انجام شده است. «موتور شناسایی/اعتبارسنجی شده» و «آمادهٔ تولید» باید جدا باشند.
+3. `GET /api/v1/native-inference/models` در وضعیت فعلی فهرست خالی برمی‌گرداند: `models: []`. کاربر باید بتواند فایل مدل محلی را از سیستم انتخاب و به مسیر مدل‌های مدیریت‌شده وارد کند.
+4. رابط فعلی بخش‌های متعدد و نامتناسبی دارد و باید فقط به بخش‌های تعریف‌شده در این قرارداد محدود شود.
+5. وضعیت فعلی مسیر `/status` در `backend/api/native_inference.py` مقدار `runtime_distribution.setup_reason_code` را همواره `BUNDLED_RUNTIME_NOT_VERIFIED` تنظیم می‌کند، حتی وقتی `bundled_runtime_verified=true` است. این ناسازگاری باید رفع شود؛ reason code فقط در صورت صدق داشتن معنا برگردد و UI نباید از پیام ثابت/قدیمی نتیجه‌گیری کند.
+
+## 2. ساختار اجباری صفحه
+
+صفحه فقط سه بخش سطح‌بالا داشته باشد:
+
+1. **System & Inference Engines**
+2. **Model Storage**
+3. **Models**
+
+بخش‌های فعلی مانند Readiness، This device، Setup status، BundledInferenceEnginesSection، Online Model Catalog، Ollama Model Pull، Hugging Face Download و Local Prompt نباید به‌صورت بخش‌های مستقل قدیمی باقی بمانند. اطلاعات مفید آن‌ها باید در یکی از سه بخش بالا ادغام شود. بخش اضافهٔ سطح‌بالا بدون تأیید کاربر مجاز نیست.
+
+### 2.1 System & Inference Engines
+
+- اطلاعات سیستم‌عامل، معماری، پردازنده/شتاب‌دهنده و حافظه در کارت مشخصات دستگاه نمایش داده شوند:
+  - Operating system
+  - Architecture
+  - Processor / Accelerator (مثلاً Apple M4)
+  - Installed RAM
+  - Available RAM
+  - Available storage on app volume
+  - Reported accelerator memory (total)
+  - Available accelerator memory
+  - قابلیت‌های مرتبط مانند Metal، فقط وقتی backend دادهٔ معتبر دارد.
+- برای هر موتور استنتاج، کارت مستقل نمایش داده شود؛ حداقل موتور داخلی bundled `llama.cpp` و وضعیت Ollama محلی، در صورتی که قابلیت آن در build موجود باشد.
+- هر کارت موتور باید نام، توضیح، کاربرد/خانوادهٔ مدل‌های پشتیبانی‌شده، target سیستم‌عامل/معماری/backend، وضعیت واقعی و علت وضعیت را نمایش دهد.
+- وضعیت با رنگ و متن روشن نشان داده شود: سبز = فعال/قابل استفاده بر اساس شواهد، قرمز = غیرفعال/ناموجود/ناسازگار، و برای وضعیت واقعاً نامعلوم از حالت خنثی استفاده شود. رنگ به‌تنهایی کافی نیست؛ label متنی و دلیل نیز لازم است.
+- برای `llama.cpp` وضعیت‌های مجزا نشان داده شوند: executable کشف شده، bundle/integrity verification، و real generation smoke test. موفقیت integrity نباید به‌عنوان اثبات تولید متن یا readiness نهایی نمایش داده شود.
+- وضعیت Ollama از دسترسی واقعی به سرویس محلی به‌دست آید؛ «Not reachable» با «موتور داخلی غیرفعال» یکی نیست.
+- اطلاعات سیستم باید از API status و داده‌های واقعی backend بیاید؛ UI نباید اطلاعات سخت‌افزار را حدس بزند.
+
+### 2.2 Model Storage
+
+- مسیر فعلی ذخیره و خواندن مدل‌ها توسط برنامه به‌وضوح نمایش داده شود؛ مسیر مدل‌های مدیریت‌شده و در صورت مرتبط بودن مسیر runtime جداگانه مشخص شوند.
+- فضای آزاد قابل استفاده و وضعیت دسترسی مسیر نمایش داده شود، اگر backend آن را ارائه می‌کند.
+- دکمهٔ **Edit** برای تغییر مسیر ذخیرهٔ مدل‌ها وجود داشته باشد.
+- مسیر جدید پیش از ذخیره باید اعتبارسنجی شود: مسیر امن و قابل دسترسی، عدم خروج از سیاست مسیرهای مجاز، symlink/path traversal، امکان نوشتن، و فضای کافی. خطا باید به زبان قابل فهم نمایش داده شود.
+- ذخیرهٔ مسیر باید از طریق قرارداد backend انجام شود؛ صرفاً تغییر local state در Flutter کافی نیست. بعد از ذخیره، UI وضعیت را دوباره بخواند و مسیر مؤثر را نشان دهد.
+- یک action مشخص **Load model from this computer** / «بارگذاری مدل از سیستم» وجود داشته باشد تا کاربر فایل محلی GGUF را از file picker انتخاب کند.
+- بارگذاری فایل محلی با دانلود از اینترنت یکی نیست: منبع `local_file` حفظ شود، فایل بررسی شود و در صورت نیاز به مخزن مدیریت‌شده به‌صورت امن کپی/انتقال یابد. فایل مبدا بدون رضایت کاربر حذف یا جابه‌جا نشود.
+- مدل محلی فقط پس از اعتبارسنجی نوع/اندازه/دسترسی و تکمیل موفق عملیات به Downloaded Models افزوده شود. نام فایل به‌تنهایی اثبات runnable بودن نیست.
+
+### 2.3 Models: layout و رفتار مشترک
+
+- بخش Models دو زیر‌بخش داشته باشد:
+  1. **Downloaded Models**
+  2. **Discovery Models**
+- یک فیلتر/انتخابگر سراسری برای منبع library وجود داشته باشد: **Hugging Face** یا **Ollama**. انتخاب منبع باید واقعی باشد و API، نتایج، اطلاعات و عملیات مناسب همان منبع را تغییر دهد؛ صرفاً تغییر label/ظاهر قابل قبول نیست.
+- مدل‌ها در هر دو زیر‌بخش به‌صورت Grid کارت‌های کوچک نمایش داده شوند.
+- صفحه‌بندی در هر صفحه دقیقاً حداکثر ۲۰ کارت داشته باشد؛ تعداد صفحه‌ها بر اساس تعداد نتایج واقعی محاسبه شود. جست‌وجو/تغییر منبع باید صفحه را به صفحهٔ اول برگرداند.
+- هر کارت باید در حد دادهٔ موجود این اطلاعات را نشان دهد:
+  - تصویر خود مدل؛ اگر تصویر اختصاصی وجود ندارد، تصویر جایگزین خانواده/سازندهٔ مدل (مانند Gemma یا Llama)؛ اگر هیچ‌کدام موجود نیست، placeholder بصری عمومی.
+  - نام مدل و library/repository یا شناسهٔ آن.
+  - توضیح مختصر و کاربرد پیشنهادی (مثلاً general assistant، coding، embedding، vision) بر اساس metadata معتبر؛ اطلاعات غایب باید «نامشخص» باشد، نه حدس.
+  - اندازهٔ فایل/مدل در صورت موجود بودن.
+  - سیستم‌عامل، معماری و نیازمندی سخت‌افزاری توصیه‌شده در صورت وجود دادهٔ معتبر.
+  - نتیجهٔ سازگاری با سیستم جاری و دلیل آن.
+- حاشیهٔ کارت سبز باشد اگر مدل طبق داده‌های معتبر و سیاست سازگاری برای دستگاه پشتیبانی می‌شود؛ قرمز باشد اگر ناسازگار است. نبود اطلاعات کافی نباید به‌اشتباه سبز اعلام شود؛ باید حالت خنثی/نامشخص با دلیل نمایش داده شود. تخمین منابع باید صریحاً تخمینی/راهنما باشد، نه تضمین اجرا.
+- اطلاعات سازگاری باید دست‌کم OS، architecture، RAM در دسترس/کل، فضای ذخیره و backend مورد نیاز را لحاظ کند؛ برای موتور/مدل‌هایی که سخت‌افزار خاص می‌خواهند، همان شرط نیز بررسی شود.
+- کارت‌ها باید در هر دو زیر‌بخش از نظر ساختار و ظاهر هماهنگ باشند؛ تفاوت اصلی Downloaded و Discovery فقط در وضعیت موجود بودن و actionهای مجاز است.
+
+### 2.4 Downloaded Models
+
+- فهرست مدل‌های موجود در مسیر مدیریت‌شده برای Hugging Face/مدل‌های فایل‌محور از inventory واقعی backend بیاید؛ برای Ollama، فهرست مدل‌های نصب‌شده از سرویس محلی Ollama بیاید. این دو storage model نباید به‌اشتباه یک مخزن واحد فرض شوند.
+- کارت مدل دانلودشده همان metadata/compatibility card مربوط به Discovery را استفاده کند، با وضعیت Downloaded/Installed و بدون دکمهٔ Download.
+- فایل انتخاب‌شده از سیستم پس از واردسازی و اعتبارسنجی موفق در بخش Downloaded Models دیده شود.
+- خالی بودن مخزن باید پیام empty-state و action مناسب («Browse discovery models» یا «Load model from this computer») داشته باشد.
+
+### 2.5 Discovery Models
+
+- نمایش مدل‌ها به‌صورت Grid و صفحه‌بندی حداکثر ۲۰ کارت در هر صفحه.
+- برای Hugging Face از کاتالوگ معتبر و metadata مدل/فایل GGUF استفاده شود؛ برای Ollama از کاتالوگ عمومی Ollama استفاده شود. metadata باید منبع و شناسهٔ قابل پیگیری داشته باشد.
+- دکمهٔ Download در کارت‌های قابل دریافت وجود داشته باشد. مدل ناسازگار/غیرقابل دریافت باید علت و وضعیت action مشخصی داشته باشد؛ نباید دکمه‌ای نمایش داده شود که عملیات واقعی ندارد.
+- قبل از شروع دانلود باید رضایت صریح کاربر برای artifact مشخص گرفته شود. برای Hugging Face قرارداد review/pinned revision/SHA-256 فعلی حفظ شود؛ metadata قابل اعتماد و hash مورد انتظار باید قبل از ذخیره نهایی بررسی شوند.
+- پس از تکمیل دانلود و اعتبارسنجی موفق، مدل در Downloaded Models ظاهر شود و در Discovery نیز وضعیت دانلودشده/غیرقابل دانلود مجدد داشته باشد.
+
+## 3. قرارداد UX دانلود و لغو
+
+- کلیک Download باید عملیات واقعی backend را شروع کند و کارت همان مدل را به حالت در حال دانلود ببرد.
+- action دانلود به یک progress ring دایره‌ای تبدیل شود که درصد پیشرفت واقعی را نمایش می‌دهد و در مرکز آن آیکون Stop قرار دارد.
+- درصد باید از bytes دریافت‌شده/کل bytes یا منبع پیشرفت معتبر backend محاسبه شود؛ spinner تزئینی یا درصد ساختگی ممنوع است.
+- با کلیک Stop، همان download task لغو شود؛ UI باید نتیجهٔ cancellation را از backend تأیید کند و وضعیت را به حالت پایدار برگرداند.
+- cancellation باید در backend واقعی باشد، نه فقط مخفی‌کردن progress در Flutter. فایل partial باید به‌صورت امن مدیریت/پاک‌سازی شود و هیچ partial file به‌عنوان مدل دانلودشده فهرست نشود.
+- برای جلوگیری از race condition، هر عملیات download شناسهٔ یکتا و lifecycle روشن داشته باشد: queued/running/cancelling/cancelled/failed/completed. دوبار کلیک، درخواست تکراری، قطع اتصال UI، timeout و خطای دیسک باید مدیریت شوند.
+- در زمان تکمیل، digest/صحت موردنیاز بررسی و فایل به‌صورت اتمیک از نام موقت به نام نهایی منتقل شود؛ فقط بعد از این مرحله inventory به‌روز شود.
+- خطا و لغو باید پیام قابل فهم و امکان retry داشته باشند؛ فایل نهایی معتبر موجود نباید با دانلود ناقص جایگزین شود.
+- UI بعد از شروع، دریافت progress، stop و completion باید وضعیت را از backend sync کند؛ progress local-only قابل قبول نیست.
+
+## 4. مرز Ollama و GGUF
+
+- انتخاب Hugging Face معمولاً به دریافت artifactهای GGUF به مخزن مدیریت‌شده مربوط است.
+- انتخاب Ollama از مدل‌های موجود/قابل دریافت Ollama و daemon محلی استفاده می‌کند. مدل‌های Ollama الزاماً فایل مستقل `.gguf` در مسیر managed GGUF نیستند.
+- UI باید قرارداد هر provider را شفاف کند و نباید مدل Ollama را به‌عنوان فایل GGUF محلی معرفی کند، مگر آنکه backend واقعاً آن artifact را شناسایی کرده باشد.
+- موتورهای inference و مدل‌ها دو چرخهٔ جدا هستند: نصب/اعتبارسنجی runtime، دریافت model artifact، و اثبات real generation هر کدام وضعیت مستقل دارند.
+
+## 5. قرارداد API/backend و امنیت
+
+- پیش از پیاده‌سازی، APIهای موجود در `backend/api/native_inference.py` و سرویس‌های مرتبط دوباره از روی Repository بررسی شوند؛ این سند جایگزین بررسی کد واقعی نیست.
+- برای دانلود قابل توقف، API باید حداقل شروع دانلود، مشاهدهٔ وضعیت/progress، لغو دانلود و فهرست taskهای فعال/نتیجهٔ نهایی را پوشش دهد یا یک transport معادل با semantics قابل تست ارائه کند.
+- برای تغییر مسیر storage، API باید مسیر مؤثر را بخواند، مسیر جدید را اعتبارسنجی/ثبت کند و خطاهای typed برگرداند. تغییر مسیر نباید فایل‌های موجود را بی‌اطلاع جابه‌جا کند.
+- برای واردسازی local file، Flutter file picker و backend باید قرارداد امن و قابل تست داشته باشند؛ هر مسیر ارسالی باید در برابر symlink/path traversal و فایل‌های غیرعادی بررسی شود.
+- هر درخواست غیرقابل اعتماد validate شود. metadata کاتالوگ، نام فایل و مسیر کاربر trusted فرض نشوند. از path traversal، symlink escape، overwrite ناخواسته، archive/path abuse و disk exhaustion جلوگیری شود.
+- دانلود فقط با action صریح کاربر شروع شود؛ هیچ download/install در startup یا صرفاً با نمایش Discovery رخ ندهد.
+- شبکه و فایل‌سیستم نباید روی UI thread مسدود شوند. timeout، retry و cancellation باید bounded باشند.
+- logging شامل token/secret یا اطلاعات حساس نشود.
+- عملیات دانلود، واردسازی و تغییر مسیر idempotency/locking مناسب داشته باشند تا race condition و duplicate work ایجاد نشود.
+
+## 6. قرارداد وضعیت موتور و پیام‌های UI
+
+- API status باید reason code و توضیح سازگار با وضعیت واقعی برگرداند. اگر `bundled_runtime_verified=true` است، نباید هم‌زمان `BUNDLED_RUNTIME_NOT_VERIFIED` گزارش شود.
+- حالت‌های حداقل قابل تفکیک:
+  - executable/runtime یافت نشد؛
+  - runtime یافت شد اما bundle/signature/digest/architecture verification شکست خورد؛
+  - runtime از نظر integrity معتبر است ولی real generation هنوز اثبات نشده؛
+  - real generation smoke test موفق شده و مدل پاسخ غیرخالی داده است؛
+  - موتور Ollama محلی قابل دسترسی است/نیست.
+- UI باید «Not verified»، «Verified; generation not yet proven» و «Ready for generation» را از هم جدا کند.
+- «Active» فقط وقتی نمایش داده شود که معنای آن روشن است: نصب بودن executable با فعال بودن سرویس و با موفقیت real inference یکسان نیست.
+- Phase 25.7 همچنان **OPEN / NOT ACCEPTED** باقی می‌ماند تا native inference واقعی داخل برنامه با یک مدل واقعی روی دستگاه هدف اثبات شود. وجود binary یا پاس شدن hash به‌تنهایی معیار پذیرش نیست.
+
+## 7. Acceptance criteria
+
+این قرارداد زمانی در پیاده‌سازی پذیرفته می‌شود که همهٔ موارد زیر با شواهد واقعی برقرار باشند:
+
+- [ ] صفحه فقط سه بخش سطح‌بالای تعیین‌شده دارد.
+- [ ] مشخصات دستگاه و کارت‌های مجزای موتور، با وضعیت رنگی و توضیحات درست نمایش داده می‌شوند.
+- [ ] تناقض reason code و runtime status رفع شده و regression test دارد.
+- [ ] مسیر مدل‌ها و Edit با validation backend کار می‌کند.
+- [ ] انتخاب فایل محلی GGUF واقعاً انجام می‌شود و مدل معتبر پس از واردسازی در Downloaded Models دیده می‌شود.
+- [ ] منبع Hugging Face/Ollama واقعاً provider و API نتایج را عوض می‌کند.
+- [ ] Discovery و Downloaded به شکل Grid، با تصویر/fallback و metadata/compatibility cards نمایش داده می‌شوند.
+- [ ] حداکثر ۲۰ کارت در هر صفحه و pagination واقعی وجود دارد.
+- [ ] compatibility با OS/architecture/resources/backend سنجیده می‌شود؛ unknown به‌اشتباه سبز نیست.
+- [ ] Download پیشرفت واقعی را در حلقه نشان می‌دهد و Stop همان task را در backend لغو می‌کند.
+- [ ] partial download هیچ‌وقت به‌عنوان مدل نهایی نمایش داده نمی‌شود؛ تکمیل فقط بعد از verification و atomic finalize پذیرفته می‌شود.
+- [ ] تست‌های unit/service/API برای status mapping، pagination/provider switching، local import/path validation، download progress/cancel/failure/completion و inventory refresh اضافه و اجرا شده‌اند.
+- [ ] تست‌های Flutter، backend و integration لازم روی محیط توسعهٔ محلی اجرا و evidence در Validation Log ثبت شده است.
+- [ ] `docs/00_PROJECT_CONTEXT.md`, `docs/03_ARCHITECTURE_DECISIONS.md` در صورت نیاز، `docs/history/CHANGELOG.md`, `docs/history/VALIDATION_LOG.md` و این سند با وضعیت واقعی همگام‌اند.
+
+## 8. ترتیب اجرای batch در چت پیاده‌سازی
+
+1. بررسی مجدد canonical context، قراردادها، APIها، سرویس‌ها، مدل‌های داده و تست‌های فعلی.
+2. تعریف bounded architectural batch برای backend status/storage/model lifecycle/download tasks.
+3. افزودن تست‌های backend برای reason code، storage path contract، local import و lifecycle دانلود/cancel.
+4. افزودن API/service لازم با امنیت و cancellation واقعی.
+5. بازطراحی صفحه Flutter به دقیقاً سه بخش و ساخت reusable model cards/progress ring/pagination.
+6. افزودن تست‌های Flutter برای status mapping، grid/pagination، provider filter، local import و progress/stop states.
+7. اجرای validation محلی مستقیم؛ عدم اتکا به GitHub Actions به‌عنوان evidence پذیرش.
+8. همگام‌سازی مستندات و changelog/validation log؛ ثبت صادقانهٔ تست‌هایی که هنوز روی Mac نیاز دارند.
+9. commit موضوعی مستقیماً روی `main` طبق قوانین پروژه. ایجاد branch جدید ممنوع است.
+
+## 9. وضعیت آغاز
+
+این commit صرفاً نیازمندی و قرارداد محصول را ثبت می‌کند؛ هیچ ادعایی دربارهٔ پیاده‌سازی، دانلود واقعی، اجرای مدل یا پاس شدن تست‌ها ندارد. شروع implementation باید در handoff چت بعدی بر اساس همین قرارداد باشد.
