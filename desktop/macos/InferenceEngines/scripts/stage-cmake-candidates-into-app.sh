@@ -100,7 +100,7 @@ manifest = {
 print(f"Wrote staged inventory: {resources / 'staged-engine-payload.json'}")
 PY
 
-for rel in "llama.cpp/bin/llama-cli" "llama.cpp/bin/llama-gguf" "whisper.cpp/bin/whisper-cli"; do
+for rel in "llama-cli" "llama-gguf" "whisper-cli"; do
   path="$DEST/$rel"
   desc="$(file -b "$path")"
   [[ "$desc" == *"Mach-O"* ]] || fail "staged artifact is not Mach-O: $rel"
