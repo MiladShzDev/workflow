@@ -194,6 +194,34 @@ async def list_managed_gguf_models():
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
 
+@router.put("/models/import", status_code=201)
+async def import_local_gguf_model(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
+    """Import a user-selected local GGUF stream without loading or enabling generation."""
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.local_model_importer import LocalGGUFImportError, LocalGGUFModelImporter
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root.resolve(strict=True)
+        if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+    except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+
+    raw_length = request.headers.get("content-length")
+    try:
+        content_length = int(raw_length) if raw_length is not None else None
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_CONTENT_LENGTH"}) from exc
+
+    try:
+        return await LocalGGUFModelImporter().import_stream(
+            request.stream(), filename=filename, model_store_root=root, content_length=content_length,
+        )
+    except LocalGGUFImportError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code.upper()}) from exc
+
+
 @router.get("/ollama/models")
 async def list_local_ollama_models():
     """List models already present in a loopback Ollama service; never pull or generate."""

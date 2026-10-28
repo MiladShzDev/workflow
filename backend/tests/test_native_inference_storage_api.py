@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -91,6 +92,56 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
             response = self._client().post("/api/v1/native-inference/storage/setup")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "APPLICATION_STATE_ROOT_UNAVAILABLE")
+
+
+
+class LocalGGUFImportApiTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_imports_inspected_gguf_without_enabling_generation_or_deleting_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "models").mkdir()
+            payload = b"test-gguf-stream"
+            metadata = SimpleNamespace(version=3, tensor_count=10, metadata_kv_count=12, architecture="llama", model_name="Test model", context_length=4096, block_count=8, embedding_length=128)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                with patch("agent.inference.local_model_importer.GGUFMetadataParser.parse", return_value=metadata):
+                    response = self._client().put("/api/v1/native-inference/models/import?filename=test-model.gguf", content=payload, headers={"content-type": "application/octet-stream"})
+            self.assertEqual(response.status_code, 201, response.text)
+            result = response.json()
+            self.assertEqual(result["status"], "imported_and_inspected")
+            self.assertEqual(result["model"]["source_kind"], "local_file")
+            self.assertEqual(result["model"]["size_bytes"], len(payload))
+            self.assertFalse(result["generation_enabled"])
+            self.assertFalse(result["model_loaded"])
+            self.assertFalse(result["source_file_deleted"])
+            self.assertEqual((root / "models" / "test-model.gguf").read_bytes(), payload)
+
+    def test_rejects_path_like_filename(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "models").mkdir()
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = self._client().put("/api/v1/native-inference/models/import?filename=..%2Foutside.gguf", content=b"not-a-model")
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json()["detail"]["code"], "INVALID_MODEL_FILENAME")
+            self.assertEqual(list((root / "models").iterdir()), [])
+
+    def test_rejects_existing_destination_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            models = root / "models"
+            models.mkdir()
+            existing = models / "existing.gguf"
+            existing.write_bytes(b"keep-me")
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = self._client().put("/api/v1/native-inference/models/import?filename=existing.gguf", content=b"replacement")
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json()["detail"]["code"], "MODEL_ALREADY_EXISTS")
+            self.assertEqual(existing.read_bytes(), b"keep-me")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:desktop/services/native_inference_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -334,6 +335,34 @@ void main() {
       ),
       throwsA(isA<ArgumentError>()),
     );
+  });
+
+
+  test('streams a selected GGUF file and keeps generation disabled', () async {
+    final directory = await Directory.systemTemp.createTemp('myagent-import-test-');
+    final file = File('${directory.path}/sample.gguf');
+    await file.writeAsBytes([71, 71, 85, 70, 1, 2, 3]);
+    final client = MockClient((request) async {
+      expect(request.method, 'PUT');
+      expect(request.url.path, '/api/v1/native-inference/models/import');
+      expect(request.url.queryParameters['filename'], 'sample.gguf');
+      expect(request.headers['content-type'], 'application/octet-stream');
+      expect(request.bodyBytes, [71, 71, 85, 70, 1, 2, 3]);
+      return http.Response(jsonEncode({
+        'status': 'imported_and_inspected',
+        'model': {'model_id': 'sample.gguf', 'source_kind': 'local_file', 'format': 'gguf', 'size_bytes': 7},
+        'generation_enabled': false, 'model_loaded': false, 'source_file_deleted': false,
+      }), 201, headers: {'content-type': 'application/json'});
+    });
+    try {
+      final result = await NativeInferenceService.importLocalGguf(filePath: file.path, filename: 'sample.gguf', client: client);
+      expect(result['status'], 'imported_and_inspected');
+      expect(result['generation_enabled'], isFalse);
+      expect(result['source_file_deleted'], isFalse);
+      expect(await file.exists(), isTrue);
+    } finally {
+      await directory.delete(recursive: true);
+    }
   });
 
 }

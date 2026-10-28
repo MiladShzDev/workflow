@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
@@ -393,6 +394,50 @@ class NativeInferenceService {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
         throw Exception('Managed storage operation failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> importLocalGguf({
+    required String filePath,
+    required String filename,
+    http.Client? client,
+  }) async {
+    if (filename.trim().isEmpty || !filename.toLowerCase().endsWith('.gguf')) {
+      throw ArgumentError('Select a GGUF model file.');
+    }
+    final file = File(filePath);
+    if (!await file.exists()) throw ArgumentError('The selected model file is no longer available.');
+    final length = await file.length();
+    if (length < 1 || length > 8 * 1024 * 1024 * 1024) {
+      throw ArgumentError('The model file must be between 1 byte and 8 GiB.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/import').replace(queryParameters: {'filename': filename});
+      final request = http.StreamedRequest('PUT', uri);
+      request.headers.addAll({'content-type': 'application/octet-stream', 'content-length': '$length'});
+      final responseFuture = requestClient.send(request).timeout(const Duration(minutes: 30));
+      await request.sink.addStream(file.openRead());
+      await request.sink.close();
+      final response = await responseFuture;
+      final decoded = jsonDecode(await response.stream.bytesToString());
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Local model import response must be a JSON object.');
+      if (response.statusCode != 201) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Local model import failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+      }
+      final model = decoded['model'];
+      if (decoded['status'] != 'imported_and_inspected' || model is! Map ||
+          model['source_kind'] != 'local_file' || model['format'] != 'gguf' ||
+          decoded['generation_enabled'] != false || decoded['model_loaded'] != false ||
+          decoded['source_file_deleted'] != false) {
+        throw const FormatException('Local model import response violates the safety contract.');
       }
       return decoded;
     } finally {

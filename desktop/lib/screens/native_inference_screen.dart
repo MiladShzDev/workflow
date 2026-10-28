@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -41,6 +42,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _artifactError;
   Map<String, dynamic>? _managedStorage;
   bool _settingUpStorage = false;
+  bool _importingLocalModel = false;
   String? _storageError;
   String? _storageMessage;
   List<Map<String, dynamic>> _managedModels = const [];
@@ -138,6 +140,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _importLocalModel() async {
+    if (_importingLocalModel) return;
+    setState(() { _importingLocalModel = true; _storageError = null; _storageMessage = null; });
+    try {
+      final selection = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: const ['gguf'], allowMultiple: false, withData: false);
+      if (selection == null || selection.files.isEmpty) return;
+      final selected = selection.files.single;
+      final path = selected.path;
+      if (path == null || path.isEmpty) throw Exception('The selected file has no accessible local path.');
+      final result = await NativeInferenceService.importLocalGguf(filePath: path, filename: selected.name);
+      if (!mounted) return;
+      final model = result['model'] is Map ? Map<String, dynamic>.from(result['model'] as Map) : const <String, dynamic>{};
+      setState(() {
+        _storageMessage = 'Imported ${model['model_id'] ?? selected.name}. The source file was not moved or deleted; generation remains disabled until runtime verification.';
+      });
+      await _refreshManagedModels();
+    } catch (exception) {
+      if (mounted) setState(() => _storageError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _importingLocalModel = false);
+    }
+  }
+
   Widget _managedStorageSection() {
     final configured = _managedStorage?['storage_configured'] == true;
     final modelReady = _managedStorage?['model_root_ready'] == true;
@@ -176,6 +201,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           label: Text(_settingUpStorage
               ? 'Preparing private storage…'
               : setupRequired ? 'Set up storage' : 'Storage ready'),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          key: const ValueKey<String>('native-inference-import-local-model'),
+          onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
+          icon: _importingLocalModel ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.file_open_outlined),
+          label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
         ),
       ),
       if (!configured)
