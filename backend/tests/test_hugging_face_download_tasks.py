@@ -127,4 +127,3 @@ class HuggingFaceDownloadTaskManagerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(protected.task_id, manager._tasks)
         self.assertLessEqual(len(manager._tasks), 100)
         self.assertNotIn("terminal-0", manager._tasks)
-
