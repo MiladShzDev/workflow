@@ -1,3 +1,11 @@
+## 2026-10-28 — اعتبارسنجی کامل‌بودن payload موتور در app bundle
+
+- مرحلهٔ Xcode اکنون payload موجود را فقط در صورت وجود `llama-cli`، `llama-gguf`، `whisper-cli`، metadata و inventory حفظ می‌کند؛ payload ناقص با خطای صریح fail-closed می‌شود.
+- این اصلاح از staging ناقصِ بی‌صدا جلوگیری می‌کند، اما به‌تنهایی اثبات نمی‌کند موتور داخل app کار می‌کند. اجرای build/staging/signing و inference واقعی روی Mac هنوز لازم است.
+- Status: SOURCE UPDATED; LOCAL MAC VALIDATION REQUIRED; Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — اصلاح fallback کشف candidate برای Debug macOS
 
 - کشف candidateهای versioned دیگر به نبودن خود پوشهٔ پیش‌فرض وابسته نیست؛ وجود `candidate-build-metadata.json` معیار انتخاب مسیر پیش‌فرض است.

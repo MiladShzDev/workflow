@@ -1,3 +1,11 @@
+## 2026-10-28 — جلوگیری از پذیرش payload ناقص موتور در app bundle (SOURCE UPDATED; MAC VALIDATION REQUIRED)
+
+- مرحلهٔ Xcode دیگر با دیدن صرفِ `llama-cli` payload را کامل فرض نمی‌کند؛ وجود `llama-gguf`، `whisper-cli`، metadata و inventory نیز بررسی می‌شود. payload ناقص با خطای روشن متوقف می‌شود تا app ظاهراً ساخته‌شده اما فاقد اجزای لازم باقی نماند. payload کامل حفظ می‌شود و staging برای app تمیز همچنان از مسیر candidate عبور می‌کند.
+- اعتبارسنجی این تغییر فقط با بررسی سورس و assertionهای متنی انجام شده است؛ Xcode build، staging، code signing و inference واقعی روی macOS اجرا نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — پوشش مسیرهای نام‌گذاری‌شدهٔ candidate در Debug macOS
 
 - علت: الگوی کشف قبلی فقط `build/macos-arm64-inference-artifacts-candidate-*/candidate` را می‌پذیرفت و candidate گزارش‌شده در `build/macos-arm64-inference-artifacts-llama-fix/candidate` را پیدا نمی‌کرد؛ در نتیجه موتور سالم در Terminal می‌توانست از app bundle جا بماند.
