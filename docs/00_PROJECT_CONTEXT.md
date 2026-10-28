@@ -1,3 +1,10 @@
+## 2026-10-28 — Fix first-generation UI gate (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- Local AI Setup now derives bundled-runtime integrity and generation readiness from the backend status contract instead of hardcoding both as false.
+- The first prompt is enabled when the bundled runtime has passed integrity verification; successful non-empty generation remains a separate readiness signal, avoiding the circular gate where the first generation could never be attempted.
+- Runtime acquisition visibility follows the backend status payload. Source commit: `d7c3589b2e739ee4f30048770d88ea641fc7f353`.
+- Flutter tests/analyzer and target-macOS inference have not been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Download task retention race fix (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - Fixed bounded-history pruning so the task that has just transitioned to a terminal state is protected from immediate eviction. This avoids losing the task ID from status history when the retention limit is reached.
