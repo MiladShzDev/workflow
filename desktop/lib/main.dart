@@ -29,15 +29,32 @@ void main() async {
   // MyAgent backend is already available. Development can keep using its
   // explicitly launched backend; startup never downloads or installs assets.
   final backendResult = await BackendSupervisor.ensureStarted();
-  if (backendResult.code == 'backend_identity_mismatch') {
-    runApp(const MaterialApp(
+  if (!backendResult.isReady) {
+    final message = switch (backendResult.code) {
+      'backend_identity_mismatch' =>
+        'A different MyAgent backend is already using port 8765. Stop the manually launched backend, then reopen MyAgent.',
+      'backend_executable_missing' =>
+        'The bundled backend executable is missing. Rebuild the macOS app with the backend packaging step enabled.',
+      'development_backend_launch_failed' =>
+        'The development backend could not be launched. Check the backend Python environment and dependencies.',
+      'backend_launch_failed' =>
+        'The bundled backend process could not be launched. Rebuild the macOS app and check its permissions.',
+      'backend_readiness_timeout' =>
+        'The backend process started but did not become ready. Check backend startup logs and packaging.',
+      'backend_bundle_unavailable' =>
+        'The app bundle resources are unavailable. Rebuild the macOS app.',
+      'supervisor_unavailable' =>
+        'The native backend supervisor is unavailable. Rebuild and relaunch the latest macOS app.',
+      _ => 'Backend startup failed (${backendResult.code}). Rebuild the latest macOS app and inspect backend startup logs.',
+    };
+    runApp(MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         body: Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
-            child: Text(
-              'A different MyAgent backend is already using port 8765. Stop the manually launched backend, then reopen MyAgent.',
+            padding: const EdgeInsets.all(32),
+            child: SelectableText(
+              'MyAgent backend could not start.\\n\\n$message\\n\\nError code: ${backendResult.code}',
               textAlign: TextAlign.center,
             ),
           ),

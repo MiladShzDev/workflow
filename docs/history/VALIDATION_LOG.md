@@ -1,3 +1,11 @@
+## 2026-10-28 — نمایش علت واقعی شکست راه‌اندازی backend
+
+- startup دیگر در صورت شکست supervisor بی‌صدا وارد رابط اصلی نمی‌شود. صفحهٔ خطا اکنون کد نتیجه و راهنمای وابسته به علت (backend executable missing، launch failure، readiness timeout، bundle mismatch و موارد دیگر) را نمایش می‌دهد.
+- این تغییر تشخیص خطای اتصال را به UI می‌رساند؛ به‌تنهایی علت اجرا نشدن backend روی دستگاه را مشخص یا inference را تأیید نمی‌کند. اجرای build و تست macOS لازم است.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — شناسایی backend متعلق به app bundle فعلی
 
 - پاسخ `/health` مسیر app bundle را گزارش می‌کند؛ supervisor آن را با bundle اجرای فعلی مقایسه می‌کند. backend سالمی که خارج از bundle فعلی اجرا شده باشد، دیگر `already_running` نمی‌گیرد و با `backend_identity_mismatch` مشخص می‌شود. برنامه نیز در این حالت به‌جای ادامه با backend اشتباه، پیام توقف backend متعارض را نمایش می‌دهد.

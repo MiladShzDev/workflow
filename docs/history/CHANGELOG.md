@@ -1,3 +1,11 @@
+## 2026-10-28 — خطای راه‌اندازی backend در UI
+
+- اگر supervisor نتواند backend را اجرا یا آماده تشخیص دهد، برنامه اکنون کد خطا و پیام راهنما را نمایش می‌دهد، به‌جای آنکه رابط اصلی را با اتصال backend قطع‌شده باز کند.
+- این اصلاح visibility و عیب‌یابی را بهتر می‌کند؛ build، تست macOS و inference واقعی هنوز انجام نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC VALIDATION REQUIRED; Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — جلوگیری از پذیرش backend خارج از app bundle
 
 - `/health` مسیر app bundle را گزارش می‌کند و supervisor آن را با bundle فعلی تطبیق می‌دهد. در صورت backend سالم اما متعلق به اجرای دیگری، برنامه با پیام روشن متوقف می‌شود تا به backend اشتباه متصل نشود.
