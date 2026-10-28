@@ -427,19 +427,10 @@ async def review_hugging_face_model(
         ) from exc
 
 
-@router.post("/hugging-face/download")
-async def download_hugging_face_model_artifact(
-    request: dict,
-):
-    """Explicitly download one pinned HF artifact after consent and SHA-256 confirmation."""
-    from agent.inference.managed_storage import (
-        ManagedInferenceStorage,
-        ManagedInferenceStorageError,
-    )
-    from agent.inference.model_artifact_downloader import (
-        HuggingFaceModelArtifactDownloader,
-        ModelArtifactDownloadError,
-    )
+async def _prepare_hugging_face_download(request: dict) -> tuple[Path, dict[str, str]]:
+    """Validate explicit consent and source-pinned metadata before any transfer starts."""
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService, HuggingFaceReviewError
 
     required = {"repo_id", "revision", "filename", "expected_sha256", "consent_granted"}
     if not isinstance(request, dict) or set(request) != required:
@@ -449,41 +440,34 @@ async def download_hugging_face_model_artifact(
     try:
         storage = ManagedInferenceStorage.from_environment()
         root = storage.model_root.resolve(strict=True)
-        if not root.is_dir() or root != storage.model_root:
+        if not root.is_dir() or root != storage.model_root or storage.model_root.is_symlink():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
     except (OSError, TypeError, ValueError, ManagedInferenceStorageError) as exc:
-        # Keep configuration failures distinct from an existing but unready store.
-        code = (
-            "MODEL_STORE_NOT_CONFIGURED"
-            if isinstance(exc, ManagedInferenceStorageError)
-            and str(exc) == "application_state_root_unavailable"
-            else "MODEL_STORE_NOT_READY"
-        )
+        code = "MODEL_STORE_NOT_CONFIGURED" if isinstance(exc, ManagedInferenceStorageError) and str(exc) == "application_state_root_unavailable" else "MODEL_STORE_NOT_READY"
         raise HTTPException(status_code=503, detail={"code": code}) from exc
-    from agent.inference.hugging_face_review import (
-        HuggingFaceMetadataReviewService,
-        HuggingFaceReviewError,
-    )
     try:
-        reviewed = await HuggingFaceMetadataReviewService().review(
-            request["repo_id"], request["revision"], request["filename"]
-        )
+        reviewed = await HuggingFaceMetadataReviewService().review(request["repo_id"], request["revision"], request["filename"])
     except HuggingFaceReviewError as exc:
         raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_REVIEW_FAILED"}) from exc
     reviewed_digest = reviewed.get("expected_sha256") if isinstance(reviewed, dict) else None
-    if (
-        not isinstance(reviewed, dict)
-        or reviewed.get("review_metadata_complete") is not True
-        or not isinstance(reviewed_digest, str)
-        or reviewed_digest.lower() != str(request["expected_sha256"]).lower()
-    ):
+    if (not isinstance(reviewed, dict) or reviewed.get("review_metadata_complete") is not True
+            or not isinstance(reviewed_digest, str)
+            or reviewed_digest.lower() != str(request["expected_sha256"]).lower()):
         raise HTTPException(status_code=400, detail={"code": "MODEL_DIGEST_NOT_CONFIRMED_BY_SOURCE_METADATA"})
+    return root, {key: str(request[key]) for key in ("repo_id", "revision", "filename", "expected_sha256")}
+
+
+@router.post("/hugging-face/download")
+async def download_hugging_face_model_artifact(request: dict):
+    """Explicitly download one pinned HF artifact after consent and SHA-256 confirmation."""
+    from agent.inference.model_artifact_downloader import HuggingFaceModelArtifactDownloader, ModelArtifactDownloadError
+    root, artifact = await _prepare_hugging_face_download(request)
     try:
         return await HuggingFaceModelArtifactDownloader().download(
-            repo_id=request["repo_id"],
-            revision=request["revision"],
-            filename=request["filename"],
-            expected_sha256=request["expected_sha256"],
+            repo_id=artifact["repo_id"],
+            revision=artifact["revision"],
+            filename=artifact["filename"],
+            expected_sha256=artifact["expected_sha256"],
             model_store_root=root,
             consent_granted=True,
         )
@@ -495,3 +479,66 @@ async def download_hugging_face_model_artifact(
         }:
             raise HTTPException(status_code=400, detail={"code": message.upper()}) from exc
         raise HTTPException(status_code=502, detail={"code": message.upper()}) from exc
+
+
+@router.post("/hugging-face/download-tasks", status_code=202)
+async def start_hugging_face_download_task(request: dict, http_request: Request):
+    """Queue a consented, pinned download and return a task id for progress/cancellation."""
+    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+
+    root, artifact = await _prepare_hugging_face_download(request)
+    manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
+    if manager is None:
+        manager = HuggingFaceDownloadTaskManager()
+        http_request.app.state.hugging_face_download_tasks = manager
+    try:
+        task = await manager.start(
+            repo_id=artifact["repo_id"],
+            revision=artifact["revision"],
+            filename=artifact["filename"],
+            expected_sha256=artifact["expected_sha256"],
+            model_store_root=str(root),
+        )
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 409 if code == "model_download_already_active" else 429
+        raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+    return {"status": task["status"], "download": task, "generation_enabled": False}
+
+
+@router.get("/hugging-face/download-tasks")
+async def list_hugging_face_download_tasks(http_request: Request):
+    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+
+    manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
+    if manager is None:
+        manager = HuggingFaceDownloadTaskManager()
+        http_request.app.state.hugging_face_download_tasks = manager
+    return {"downloads": await manager.list_tasks(), "generation_enabled": False}
+
+
+@router.get("/hugging-face/download-tasks/{task_id}")
+async def get_hugging_face_download_task(task_id: str, http_request: Request):
+    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+
+    manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
+    if manager is None:
+        manager = HuggingFaceDownloadTaskManager()
+        http_request.app.state.hugging_face_download_tasks = manager
+    task = await manager.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
+    return {"download": task, "generation_enabled": False}
+
+
+@router.delete("/hugging-face/download-tasks/{task_id}")
+async def cancel_hugging_face_download_task(task_id: str, http_request: Request):
+    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+
+    manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
+    if manager is None:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
+    task = await manager.cancel(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
+    return {"download": task, "generation_enabled": False}

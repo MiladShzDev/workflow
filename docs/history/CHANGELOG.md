@@ -1,3 +1,12 @@
+## 2026-10-28 — Cancellable Hugging Face download task API (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added process-local task lifecycle endpoints for starting, listing, inspecting and cancelling a consented Hugging Face artifact download.
+- Download tasks expose queued/running/cancelling/cancelled/failed/completed states, byte counts, percentage only when a valid total length is available, bounded concurrency, duplicate-active-task rejection, and retained terminal results.
+- Downloader cancellation follows its existing temporary-file cleanup path; publication remains digest-verified and atomic/no-overwrite. Legacy synchronous download endpoint remains for compatibility.
+- Added manager regression test source for progress, completion, cancellation and concurrency/duplicate guards. Tests have not been run locally for this change.
+- Task state is in-memory and does not survive backend process restart; no durable recovery claim is made. Desktop progress/Stop UI wiring is a subsequent slice.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Local GGUF import focused validation (DEVELOPER-REPORTED PASS)
 
 - After commit `ba841eae03229471394818e233fdd3fd9e20e34d`, developer-reported backend focused tests passed **42/42** (`OK`) and `python -m compileall -q api agent/inference tests` returned without a reported error.

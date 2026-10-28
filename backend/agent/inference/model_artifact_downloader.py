@@ -75,6 +75,7 @@ class HuggingFaceModelArtifactDownloader:
         expected_sha256: str,
         model_store_root: str | Path,
         consent_granted: bool,
+        progress_callback=None,
     ) -> dict[str, object]:
         if consent_granted is not True:
             raise ModelArtifactDownloadError("explicit_download_consent_required")
@@ -142,9 +143,11 @@ class HuggingFaceModelArtifactDownloader:
                             continue
                         response.raise_for_status()
                         declared_length = response.headers.get("content-length")
+                        total_bytes = None
                         if declared_length is not None:
                             try:
-                                if int(declared_length) > self.max_artifact_bytes:
+                                total_bytes = int(declared_length)
+                                if total_bytes > self.max_artifact_bytes:
                                     raise ModelArtifactDownloadError("model_artifact_exceeds_size_limit")
                             except ValueError as exc:
                                 raise ModelArtifactDownloadError("invalid_download_content_length") from exc
@@ -158,6 +161,8 @@ class HuggingFaceModelArtifactDownloader:
                                     raise ModelArtifactDownloadError("model_artifact_exceeds_size_limit")
                                 digest.update(chunk)
                                 output.write(chunk)
+                                if progress_callback is not None:
+                                    progress_callback(total, total_bytes)
                             output.flush()
                             os.fsync(output.fileno())
                         break

@@ -1,3 +1,11 @@
+## 2026-10-28 — Cancellable Hugging Face download task API (VALIDATION PENDING)
+
+- Source changes add `backend/agent/inference/hugging_face_download_tasks.py`, downloader byte-progress callbacks, and `POST/GET/DELETE /api/v1/native-inference/hugging-face/download-tasks` lifecycle endpoints (plus task-specific GET/DELETE).
+- New tests cover progress snapshots, completion, cancellation, duplicate active task rejection, and a two-task concurrency bound.
+- Not run locally by the assistant: backend unit tests, API regression suite, compileall, Flutter tests/analyzer and diff check. Do not mark this batch PASS until local evidence is supplied.
+- The manager is process-local/in-memory; backend restart recovery is not implemented. Existing synchronous download endpoint remains unchanged in intent. Flutter progress ring and Stop action are not wired in this batch.
+- Phase 25.7 remains OPEN / NOT ACCEPTED; no real-model inference is established.
+
 ## 2026-10-28 — Local GGUF import focused validation (DEVELOPER-REPORTED PASS; ANALYZER WARNINGS REMAIN)
 
 - After commit `ba841eae03229471394818e233fdd3fd9e20e34d`, developer-reported command `python -m unittest tests.test_native_inference_storage_api tests.test_native_inference_api tests.test_model_artifact_downloader -v`: **42 tests passed** in 1.057 seconds, `OK`.

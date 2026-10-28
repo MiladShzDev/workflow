@@ -1,3 +1,11 @@
+## 2026-10-28 — Cancellable model-download backend task lifecycle (VALIDATION PENDING)
+
+- Added process-local, bounded Hugging Face download tasks with byte-based progress, cancellation and task-state inspection endpoints. Added regression test source.
+- Backend task lifecycle source updated; local validation pending. Flutter still uses the legacy synchronous download action, so progress-ring/Stop UI integration remains the next slice.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Backend lifecycle جداگانه در macOS Debug (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - در Debug، Flutter دیگر backend را از طریق MethodChannel راه‌اندازی نمی‌کند؛ supervisor فقط منتظر health معتبر از backend اجراشدهٔ دستی می‌ماند.

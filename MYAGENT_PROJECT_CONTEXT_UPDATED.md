@@ -1,3 +1,12 @@
+## 2026-10-28 — Cancellable model-download backend task lifecycle (VALIDATION PENDING)
+
+- Implemented on main: byte-progress callback in the pinned HF downloader; process-local task manager with queued/running/cancelling/cancelled/failed/completed states; GET/list/DELETE lifecycle endpoints; duplicate active-task and bounded concurrency guards; digest-verified no-overwrite publication remains unchanged.
+- Added test source for progress, completion, cancellation, duplicate task and concurrency limit. Local tests/compile/static checks are pending.
+- Limitations: task state is process-local and not persisted; desktop has not yet switched to task polling and Stop UI.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Local GGUF import focused validation results
 
 - Developer-reported validation after the file-picker v12 API fix: backend focused tests 42/42 passed, Python compileall returned without reported errors, Flutter service tests 18/18 passed, and `git diff --check HEAD~1..HEAD` returned no output.
