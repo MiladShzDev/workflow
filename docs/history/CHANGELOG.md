@@ -1,3 +1,10 @@
+## 2026-10-28 — اجرای backend از سورس در macOS Debug
+
+- در حالت Debug، نبودن `backend/main.py` یا `backend/.venv/bin/python` اکنون با خطای مشخص `development_backend_not_found` متوقف می‌شود؛ برنامه دیگر بی‌صدا به executable بسته‌بندی‌شدهٔ Release برنمی‌گردد.
+- stdout و stderr فرایند Uvicorn در Debug به ترمینالی که `flutter run -d macos` را اجرا کرده متصل می‌شوند؛ خطاهای startup در همان چرخهٔ توسعه قابل مشاهده‌اند.
+- Commit کد: `3f80e9656f5f8f036bf57dcd7d1ad20e9afee140`. اجرای build و تست روی مک هنوز انجام نشده است.
+
+---
 ## 2026-10-28 — ثبت لاگ backend برای startup macOS
 
 - stdout و stderr backend در هر دو مسیر Debug و Release به فایل‌های جداگانه در `~/Library/Application Support/MyAgent/logs/` هدایت می‌شوند، به‌جای آنکه به `/dev/null` فرستاده شوند.
