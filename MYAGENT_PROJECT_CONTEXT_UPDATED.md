@@ -1,3 +1,12 @@
+## 2026-10-28 — Backend مستقل از Flutter در Debug
+
+- Flutter Debug دیگر مسئول اجرای backend نیست. backend باید از سورس و در ترمینال جدا اجرا شود؛ supervisor فقط health معتبر MyAgent را بررسی می‌کند. Release همچنان backend بسته‌بندی‌شده را مدیریت می‌کند.
+- AppDelegate در Debug درخواست startBackend را رد می‌کند تا backend دوم ساخته نشود.
+- Source commits: `ea9a982c0c3d146755bb0fd1d2ada3af57f9fa12`, `1b78d9c0b769d8539848a335d4cd51419988ff21`, `9265c4fe95fea432196d68014e2c374301e1dba6`, `961a949a90897adb91e293d03059d4b91ab554fe`.
+- Flutter tests، build و integration روی مک هنوز اجرا نشده‌اند. Phase 25.7 همچنان OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — اصلاح کشف Python در macOS Debug
 
 - علت ریشه‌ای در locator سورس مشخص شد: مسیر backend/.venv/bin/python با شرط فایل عادیِ غیر-symlink بررسی می‌شد؛ در حالی که virtualenvهای Python معمولاً این مسیر را به interpreter پایه symlink می‌کنند. در نتیجه locator حتی با وجود backend و محیط توسعهٔ معتبر، development_backend_not_found می‌داد.
