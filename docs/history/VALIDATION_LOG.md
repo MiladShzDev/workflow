@@ -1,3 +1,11 @@
+## 2026-10-28 — Developer-reported Flutter validation on prior main revision (EVIDENCE RECORDED; LATEST COMMIT RETEST REQUIRED)
+
+- Developer reported `flutter test test/native_inference_service_test.dart` passed with `00:01 +20: All tests passed!` after pulling `51aac67a`.
+- Developer-reported `flutter analyze` completed with 19 info-level issues, including interpolation/style suggestions, flow-control braces, string escapes, deprecated mock-handler usage, and string composition preferences. Analyzer is not clean; this output does not itself establish a compile failure.
+- The attempted `cd desktop` failed because the shell was already in the `desktop` directory; the subsequent relative Flutter commands ran from that existing directory.
+- No visible output was provided for `git diff --check HEAD~4..HEAD`, so its result is not recorded as passed.
+- This evidence is for the checkout at `51aac67a`, not the later runtime-warning fix `e86cf64c8c5775ba34dae0ad7880537d0c9b0af9`. Retest the latest `main` before attributing validation to that commit. macOS real-model generation was not demonstrated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Correct Local AI Setup runtime warning (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - Fixed the Setup status warning so it no longer says the bundled runtime is unverified after integrity verification has succeeded. Before a successful non-empty generation, the warning now distinguishes “Runtime integrity verified; generation not yet proven” from “Bundled runtime not yet verified”.
