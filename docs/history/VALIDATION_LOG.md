@@ -1,3 +1,11 @@
+## 2026-10-28 — ثبت لاگ startup backend (VALIDATION PENDING)
+
+- stdout و stderr backend در مسیرهای Debug و Release به `~/Library/Application Support/MyAgent/logs/backend.stdout.log` و `backend.stderr.log` منتقل شدند؛ قبلاً هر دو به null device می‌رفتند و خطای واقعی پنهان بود.
+- مسیر log با مجوزهای محدود و بررسی symlink ساخته/باز می‌شود. بررسی کامپایل Swift و اجرای اپ روی macOS در این محیط انجام نشده است.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/LOG REVIEW REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — اصلاح نقطهٔ ورود backend بسته‌بندی‌شده (VALIDATION PENDING)
 
 - علت از سورس مشخص شد: اسکریپت PyInstaller، `backend/main.py` را اجرا می‌کرد که فقط FastAPI app را تعریف می‌کند؛ بنابراین executable می‌توانست بدون اجرای HTTP server با کد خروج صفر تمام شود.
