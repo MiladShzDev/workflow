@@ -16,7 +16,7 @@ void main() {
     channel.setMockMethodCallHandler(null);
   });
 
-  test('reuses a healthy MyAgent backend without starting another process', () async {
+  test('accepts a healthy external MyAgent backend in Debug', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     channel.setMockMethodCallHandler((call) async => '/Applications/MyAgent.app');
     final client = MockClient((request) async {
