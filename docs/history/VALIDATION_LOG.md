@@ -1,3 +1,14 @@
+## 2026-10-28 — تشخیص و اصلاح symlink در Python virtualenv برای macOS Debug (VALIDATION PENDING)
+
+- بررسی سورس desktop/macos/Runner/AppDelegate.swift نشان داد locator مسیر backend/.venv/bin/python را با تابعی بررسی می‌کرد که symlink را صریحاً رد می‌کرد. این با چیدمان متداول virtualenv سازگار نیست و توضیحی مستقیم برای development_backend_not_found فراهم می‌کند.
+- اصلاح: برای interpreter، symlink پذیرفته می‌شود فقط اگر مقصد resolve‌شده فایل عادی و executable باشد. backend/main.py همچنان non-symlink می‌ماند؛ هیچ fallback به Release اضافه نشده است.
+- Command: تست Swift، flutter run -d macos، بررسی endpoint /health و prompt/inference در این محیط اجرا نشده‌اند.
+- Result: علت سورسی اصلاح شد؛ رفتار روی مک هنوز اثبات نشده است.
+- Status: SOURCE UPDATED; LOCAL MAC VALIDATION REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+- Commit: 08bd5a0ed2e66edc0866caef432d547abd98742e.
+
+---
+
 ## 2026-10-28 — مسیر توسعهٔ macOS Debug (VALIDATION PENDING)
 
 - تغییر سورس: Debug فقط backend موجود در checkout و virtualenv آن را اجرا می‌کند؛ اگر locator نتواند آن‌ها را بیابد، با `development_backend_not_found` متوقف می‌شود و به executable Release fallback نمی‌کند.
