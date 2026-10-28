@@ -37,7 +37,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.verifier = BundledRuntimeVerifier(self.app, self.exe)
 
     def _successful_command(self, args, **kwargs):
-        out = b"arm64" if args[0] == "/usr/bin/lipo" and args[1:3] == ["-archs", str(self.exe)] else b""
+        out = b"arm64" if args and args[0].endswith("/lipo") and len(args) == 3 and args[1] == "-archs" and Path(args[2]).resolve() == self.exe.resolve() else b""
         return SimpleNamespace(returncode=0, stdout=out, stderr=b"")
 
     def test_verifies_digest_signatures_and_arm64(self):
@@ -45,7 +45,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
             "agent.inference.bundled_runtime.subprocess.run", side_effect=self._successful_command
         ) as run:
             result = self.verifier.verify()
-        self.assertTrue(result.verified)
+        self.assertTrue(result.verified, result.reason_code)
         self.assertTrue(result.signature_verified)
         self.assertTrue(result.artifact_digest_verified)
         self.assertTrue(result.architecture_verified)
