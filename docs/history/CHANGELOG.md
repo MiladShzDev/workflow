@@ -4380,3 +4380,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Fixed a false rejection of valid writable storage directories when macOS resolves standard path aliases such as `/var` to `/private/var`.
 - The selected directory is still resolved strictly and checked for directory type, writability, final-path symlinks, unsafe managed children, and a successful write probe. Existing model files are not moved or deleted.
 - Developer ran the focused unit suite and reported 35/36 tests passing before this fix; the storage-path persistence test failed with `422 UNSAFE_STORAGE_PATH`. Re-run is pending; no post-fix pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-28 — Make storage-path regression portable across macOS aliases
+
+- Updated the storage-path persistence test to compare the API response and effective model root against the canonical resolved path. macOS may resolve a temporary directory under `/var` to `/private/var`; both refer to the same directory.
+- The API continues to return and persist the canonical effective path. No production security checks were weakened in this follow-up.
+- Developer-reported post-fix result before this test correction: 35/36 focused tests passed; only the raw-path assertion failed. Re-run is pending; no complete validation pass is claimed.

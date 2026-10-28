@@ -58,11 +58,11 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
                 client = self._client()
                 response = client.post("/api/v1/native-inference/storage/path", json={"app_state_root": str(target)})
                 self.assertEqual(response.status_code, 200, response.text)
-                self.assertEqual(response.json()["app_state_root"], str(target))
+                self.assertEqual(response.json()["app_state_root"], str(target.resolve()))
                 self.assertFalse(response.json()["files_moved"])
                 status = client.get("/api/v1/native-inference/storage/status")
             self.assertEqual(status.status_code, 200)
-            self.assertEqual(status.json()["model_root"], str(target / "models"))
+            self.assertEqual(status.json()["model_root"], str(target.resolve() / "models"))
             self.assertEqual(sentinel.read_bytes(), b"existing-model")
 
     def test_storage_path_update_rejects_missing_path(self):
