@@ -1,3 +1,12 @@
+## 2026-10-28 — اصلاح مسیر staging برای Code Signing macOS (SOURCE UPDATED; LOCAL BUILD REQUIRED)
+
+- خروجی مک نشان داد `whisper.cpp` به‌صورت یک پوشهٔ غیر-bundle داخل `Contents/Frameworks/InferenceEngines/` stage شده و Xcode در Code Signing خطای `bundle format unrecognized` داده است.
+- مقصد باینری‌های stageشده به فایل‌های مستقیم `llama-cli`، `llama-gguf` و `whisper-cli` تغییر کرد؛ مسیر verifier، runtime bootstrap و شرط build phase با مقصد جدید هماهنگ شدند. ساختار candidate ورودی تغییر نکرده و readiness همچنان fail-closed است.
+- تست رگرسیون مسیر app bundle اضافه/به‌روز شد. تست‌ها، build و codesign واقعی روی مک هنوز اجرا نشده‌اند.
+- وضعیت: SOURCE UPDATED; MACOS RETEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — GGUF runtime verification test failures triaged (FIXES COMMITTED; RETEST REQUIRED)
 
 - Developer-reported local result for the focused pytest run: 33 passed, 4 failed. Two failures were stale API test setup (missing `app.state.native_runtime_registry`); two were verifier-test issues around digest-vs-size failure classification and lipo mock matching.

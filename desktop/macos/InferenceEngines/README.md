@@ -1,3 +1,7 @@
+## ساختار اجرایی داخل app bundle و امضای کد
+
+در مقصد `Contents/Frameworks/InferenceEngines/` فقط فایل‌های اجرایی Mach-O قرار می‌گیرند: `llama-cli`، `llama-gguf` و `whisper-cli`. پوشه‌های سورس‌مانند `llama.cpp/` و `whisper.cpp/` در این مسیر stage نمی‌شوند؛ این پوشه‌ها bundleهای قابل‌شناسایی macOS نیستند و می‌توانند باعث خطای `bundle format unrecognized` هنگام Code Signing شوند. ساختار سورس candidate در مسیر artifact محلی بدون تغییر می‌ماند. مسیر backend verifier و bootstrap باید با این مقصد flat یکسان باشد. پس از build، امضای nested executables و سپس امضای outer app همچنان الزامی است؛ این تغییر به‌تنهایی موفقیت امضا یا inference را ثابت نمی‌کند.
+
 ## اصلاح پیکربندی CMake برای llama.cpp
 
 در revision قفل‌شدهٔ فعلی، target مربوط به tools/cli به llama-server-impl لینک می‌شود و tools/CMakeLists.txt، زیرپروژه‌های CLI و server را فقط وقتی LLAMA_BUILD_SERVER=ON است اضافه می‌کند. هم‌زمان، unified app با LLAMA_BUILD_APP=ON می‌تواند حتی در حالت خاموش‌بودن server به target غایب llama-server-impl لینک کند.

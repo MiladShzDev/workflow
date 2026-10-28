@@ -95,10 +95,10 @@ All paths below are relative to `desktop.app/`:
 
 | Payload | Required final path |
 |---|---|
-| llama.cpp executable(s) | `Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli`, `.../bin/llama-gguf` |
+| llama.cpp executable(s) | `Contents/Frameworks/InferenceEngines/llama-cli`, `.../bin/llama-gguf` |
 | ONNX Runtime dylib and headers | `Contents/Frameworks/InferenceEngines/onnxruntime/lib/libonnxruntime.dylib`, `.../include/` |
 | MLC LLM runtime libraries | `Contents/Frameworks/InferenceEngines/mlc-llm/lib/libmlc_llm.dylib`, `.../libtvm_runtime.dylib`, `.../libtvm_runtime_extra.dylib` |
-| whisper.cpp executable | `Contents/Frameworks/InferenceEngines/whisper.cpp/bin/whisper-cli` |
+| whisper.cpp executable | `Contents/Frameworks/InferenceEngines/whisper-cli` |
 | Engine manifest / build metadata | `Contents/Resources/InferenceEngines/bundled_engines_manifest.json`, `.../build-metadata.json` |
 | Third-party notices / SBOM / hashes | `Contents/Resources/InferenceEngines/THIRD_PARTY_NOTICES.txt`, `.../sbom.cdx.json`, `.../artifacts.sha256` |
 | MLC model compatibility profiles | `Contents/Resources/InferenceEngines/mlc-llm/model-profiles.json` |
