@@ -1,0 +1,81 @@
+import hashlib, json, tempfile, unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from agent.inference.bundled_runtime import BundledRuntimeVerifier
+
+PINNED_LLAMA_REVISION = "620d2225cc436ab0b001e3200e590e3b286ef9ab"
+
+
+class BundledRuntimeVerifierTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.app = Path(temp.name) / "desktop.app"
+        self.exe = self.app / "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli"
+        self.resources = self.app / "Contents/Resources/InferenceEngines"
+        self.exe.parent.mkdir(parents=True)
+        self.resources.mkdir(parents=True)
+        self.exe.write_bytes(b"test executable")
+        self.exe.chmod(0o755)
+        digest = hashlib.sha256(self.exe.read_bytes()).hexdigest()
+        (self.resources / "staged-engine-payload.json").write_text(json.dumps({
+            "schema_version": 1, "status": "staged_unsigned_not_ready",
+            "target": {"os": "macos", "architecture": "arm64"},
+            "artifacts": [{"path": "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
+                           "sha256": digest, "size_bytes": self.exe.stat().st_size}],
+            "engines": {"llama.cpp": {"packaged": True, "signature_verified": False, "digest_verified": True}},
+            "generation_enabled": False,
+        }), encoding="utf-8")
+        (self.resources / "candidate-build-metadata.json").write_text(json.dumps({
+            "schema_version": 1, "status": "unsigned_local_candidate_not_packaged",
+            "target": {"os": "macos", "architecture": "arm64"},
+            "source_revisions": {"llama.cpp": PINNED_LLAMA_REVISION},
+            "acceptance": {"app_packaged": False, "signed_for_distribution": False,
+                           "notarized": False, "smoke_tested": False, "ready": False},
+        }), encoding="utf-8")
+        self.verifier = BundledRuntimeVerifier(self.app, self.exe)
+
+    def _successful_command(self, args, **kwargs):
+        out = b"arm64" if args[1:3] == ["-archs", str(self.exe)] else b""
+        return SimpleNamespace(returncode=0, stdout=out, stderr=b"")
+
+    def test_verifies_digest_signatures_and_arm64(self):
+        with patch("agent.inference.bundled_runtime.sys.platform", "darwin"), patch(
+            "agent.inference.bundled_runtime.subprocess.run", side_effect=self._successful_command
+        ) as run:
+            result = self.verifier.verify()
+        self.assertTrue(result.verified)
+        self.assertTrue(result.signature_verified)
+        self.assertTrue(result.artifact_digest_verified)
+        self.assertTrue(result.architecture_verified)
+        self.assertTrue(result.executable_is_bundled)
+        self.assertEqual(run.call_count, 3)
+
+    def test_rejects_tampered_executable_before_signature_checks(self):
+        self.exe.write_bytes(b"tampered")
+        with patch("agent.inference.bundled_runtime.sys.platform", "darwin"), patch(
+            "agent.inference.bundled_runtime.subprocess.run"
+        ) as run:
+            result = self.verifier.verify()
+        self.assertEqual(result.reason_code, "RUNTIME_ARTIFACT_DIGEST_MISMATCH")
+        run.assert_not_called()
+
+    def test_rejects_wrong_source_revision(self):
+        path = self.resources / "candidate-build-metadata.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["source_revisions"]["llama.cpp"] = "0" * 40
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with patch("agent.inference.bundled_runtime.sys.platform", "darwin"):
+            result = self.verifier.verify()
+        self.assertEqual(result.reason_code, "RUNTIME_SOURCE_REVISION_MISMATCH")
+
+    def test_rejects_missing_bundle_and_non_macos(self):
+        with patch("agent.inference.bundled_runtime.sys.platform", "darwin"):
+            self.assertEqual(BundledRuntimeVerifier(None, None).verify().reason_code, "APP_BUNDLE_PATH_UNAVAILABLE")
+        with patch("agent.inference.bundled_runtime.sys.platform", "linux"):
+            self.assertEqual(self.verifier.verify().reason_code, "UNSUPPORTED_PLATFORM")
+
+
+if __name__ == "__main__":
+    unittest.main()
