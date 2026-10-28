@@ -94,12 +94,14 @@ class BackendSupervisor {
   /// true: this app's backend; false: healthy backend from another bundle;
   /// null: no healthy MyAgent backend responded.
   static Future<bool?> _healthIdentity(http.Client client, String expectedBundlePath) async {
-    if (!await _healthyMyAgentBackend(client)) return null;
     try {
       final response = await client.get(_healthUri).timeout(const Duration(milliseconds: 800));
+      if (response.statusCode != 200) return null;
       final decoded = jsonDecode(response.body);
-      return decoded is Map<String, dynamic> &&
-          decoded['app_bundle_path'] == expectedBundlePath;
+      if (decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'ok' ||
+          decoded['service'] != 'myagent-agent') return null;
+      return decoded['app_bundle_path'] == expectedBundlePath;
     } catch (_) {
       return null;
     }
