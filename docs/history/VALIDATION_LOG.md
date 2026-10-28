@@ -1,3 +1,13 @@
+## 2026-10-28 — Local GGUF import focused validation (DEVELOPER-REPORTED PASS; ANALYZER WARNINGS REMAIN)
+
+- After commit `ba841eae03229471394818e233fdd3fd9e20e34d`, developer-reported command `python -m unittest tests.test_native_inference_storage_api tests.test_native_inference_api tests.test_model_artifact_downloader -v`: **42 tests passed** in 1.057 seconds, `OK`.
+- Developer-reported `python -m compileall -q api agent/inference tests` returned to the shell prompt without a reported error.
+- Developer-reported `flutter test test/native_inference_service_test.dart`: **18 tests passed**.
+- Developer-reported `git diff --check HEAD~1..HEAD`: no output, indicating no whitespace errors in that checked commit range.
+- `flutter analyze`: the prior `FilePicker.platform` error is gone, but analysis reports **28 issues** (10 `dead_code` warnings and 18 infos, including style/deprecation items). Attribution to the current batch versus existing code has not been established; analyzer is not clean.
+- Evidence is reported by the developer, not independently executed by the assistant. These focused checks do not prove full-suite health, macOS app integration, import of a real GGUF through the UI, or successful real-model inference. Local import remains implementation-complete only for the current slice; broader lifecycle acceptance remains pending.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED** until real inference with a real model is demonstrated in-app.
+
 ## 2026-10-28 — Local GGUF import validation report and correction (VALIDATION PENDING)
 
 - Developer-reported backend command: `python -m unittest tests.test_native_inference_storage_api tests.test_native_inference_api tests.test_model_artifact_downloader -v`; result: **42 tests passed** in 0.967 seconds, `OK`.

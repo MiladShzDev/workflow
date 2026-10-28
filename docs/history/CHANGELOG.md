@@ -1,3 +1,11 @@
+## 2026-10-28 — Local GGUF import focused validation (DEVELOPER-REPORTED PASS)
+
+- After commit `ba841eae03229471394818e233fdd3fd9e20e34d`, developer-reported backend focused tests passed **42/42** (`OK`) and `python -m compileall -q api agent/inference tests` returned without a reported error.
+- Developer-reported `flutter test test/native_inference_service_test.dart` passed **18 tests**.
+- Developer-reported `git diff --check HEAD~1..HEAD` returned no output after the trailing-whitespace correction.
+- `flutter analyze` now reports no errors, but reports **28 issues**: 10 `dead_code` warnings and 18 infos. The source of these diagnostics has not yet been established; analyzer is not clean.
+- Scope is limited to the focused suites and static checks reported above. Full Flutter suite, macOS app launch, local GGUF import through the UI, and real inference with a real model have not been demonstrated. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Local GGUF import API compatibility fix (VALIDATION PENDING)
 
 - Updated the Flutter file selection call to the static `FilePicker.pickFile()` API required by the repository's `file_picker: ^12.1.2` dependency; the v12 API returns a nullable `PlatformFile`, not the older `FilePickerResult` wrapper.

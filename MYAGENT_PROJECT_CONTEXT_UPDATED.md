@@ -1,3 +1,11 @@
+## 2026-10-28 — Local GGUF import focused validation results
+
+- Developer-reported validation after the file-picker v12 API fix: backend focused tests 42/42 passed, Python compileall returned without reported errors, Flutter service tests 18/18 passed, and `git diff --check HEAD~1..HEAD` returned no output.
+- `flutter analyze` has no errors but still reports 28 warnings/info diagnostics (10 dead-code warnings and 18 infos); clean analysis is not claimed.
+- Full Flutter suite, macOS app/UI integration, and real-model inference remain unverified. Phase 25.7 stays OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Local GGUF import validation follow-up
 
 - Developer-reported validation of the initial import implementation: backend focused suite 42/42 and targeted Flutter service tests 18/18 passed; `flutter analyze` found the file-picker API mismatch, and `git diff --check` found trailing whitespace in the protocol contract.
