@@ -865,6 +865,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       if (!mounted) return;
       setState(() => _generationResponse = result['response'] as String);
+      // The backend records generation verification only after a non-empty
+      // response. Refresh its lifecycle state so the readiness label updates.
+      await _refresh();
     } catch (exception) {
       if (!mounted) return;
       setState(() => _generationError = exception.toString());
@@ -1111,14 +1114,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
                       _statusRow(
                         'Bundled engine status',
-                        runtimeReady
+                        runtimeVerified
                             ? 'GGUF / llama.cpp'
                             : _checkingLocalOllama
                                 ? 'Checking local Ollama…'
                                 : _localOllamaError == null
                                     ? 'Ollama'
                                     : 'No compatible local engine detected',
-                        color: runtimeReady ||
+                        color: runtimeVerified ||
                                 (!_checkingLocalOllama && _localOllamaError == null)
                             ? MyAgentTokens.success
                             : MyAgentTokens.warning,
