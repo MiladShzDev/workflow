@@ -1,3 +1,11 @@
+## 2026-10-28 — ثبت خروجی startup برای عیب‌یابی backend macOS
+
+- خروجی stdout و stderr فرایند backend دیگر دور ریخته نمی‌شود؛ در launchهای Debug و Release به فایل‌های مجزا در `~/Library/Application Support/MyAgent/logs/` نوشته می‌شود.
+- فایل‌ها و پوشهٔ log با مجوزهای محدود ساخته/بررسی می‌شوند و symlink یا مسیر دارای نوع نامعتبر پذیرفته نمی‌شود.
+- هدف این تغییر آشکار کردن علت واقعی `backend_readiness_timeout` در اجرای بعدی است؛ علت نهایی هنوز از روی لاگ‌های دستگاه تعیین نشده است. Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — اصلاح نقطهٔ ورود backend بسته‌بندی‌شده
 
 - علت مستقیم `backend_readiness_timeout` در بسته‌بندی مشخص شد: PyInstaller فایل `backend/main.py` را به‌عنوان executable entry point اجرا می‌کرد؛ این فایل فقط شیء FastAPI را تعریف می‌کند و سرور Uvicorn را شروع نمی‌کند، بنابراین process می‌تواند با exit code صفر خارج شود.
