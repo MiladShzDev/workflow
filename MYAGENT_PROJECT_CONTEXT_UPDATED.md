@@ -5128,3 +5128,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - مرجع UI: `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`. Project Context و Validation/Changelog نیز sync شده‌اند.
 - وضعیت: CONTRACT RECORDED; IMPLEMENTATION NOT STARTED; Phase 25.7 OPEN / NOT ACCEPTED.
 
+
+
+## 2026-10-28 — Local GGUF import source implementation
+
+- Added streamed local GGUF import from the desktop file picker to the managed model store, including bounded size, GGUF metadata inspection, hash reporting, temporary cleanup, and no-overwrite publication.
+- Source commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local backend/Flutter validation remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`.

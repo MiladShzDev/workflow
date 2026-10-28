@@ -4393,3 +4393,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer reran the focused native-inference and managed-storage suite after the macOS canonical-path test correction: 36/36 tests passed.
 - Developer also ran Python compile checks and `git diff --check`; no errors were reported.
 - This is focused backend validation only. Full product acceptance and real model inference/generation remain unproven; Phase 25.7 stays OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-28 — Add streamed local GGUF import (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added a bounded backend import service and `PUT /api/v1/native-inference/models/import`; the upload is streamed to a private temporary file, size-limited, hashed, inspected by the bounded GGUF metadata parser, and published without overwriting an existing model.
+- Added the Flutter file-picker action in Model Storage and a streamed HTTP upload. The original local file is not moved or deleted; import does not enable model loading or generation.
+- Added backend API regression tests and a Flutter service test source. These tests have not been run in the local developer environment; do not treat the source changes as PASS.
+- Source commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and real in-app inference evidence.

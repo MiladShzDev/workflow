@@ -11,3 +11,12 @@
 - Developer also ran `python -m compileall -q api agent/inference tests` and `git diff --check`; both returned to the shell prompt without reported errors.
 - Scope is limited to these focused backend tests and static checks. This does not establish full-suite status, Flutter/UI integration, downloadable model lifecycle completion, or real model inference/generation in the app.
 - Phase 25.7 remains **OPEN / NOT ACCEPTED** until real inference with a real model is demonstrated in-app.
+
+
+## 2026-10-28 — Local GGUF import slice (VALIDATION PENDING)
+
+- Source commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`.
+- Source changes add streamed local GGUF import, safe temporary-file cleanup, bounded upload size, GGUF metadata inspection before publication, no-overwrite publication, and Flutter file-picker integration.
+- Regression test sources were added in `backend/tests/test_native_inference_storage_api.py` and `desktop/test/native_inference_service_test.dart`.
+- No local test command has been executed by the assistant in this environment. Backend tests, `compileall`, Flutter test/analyzer, and macOS UI integration remain pending. Status: **NOT VALIDATED**.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**.

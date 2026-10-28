@@ -1,6 +1,6 @@
 # قرارداد صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها
 
-**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION NOT STARTED  
+**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT VALIDATION PENDING  
 **تاریخ ثبت:** 2026-10-28  
 **دامنه:** Flutter Desktop UI، FastAPI Native Inference API، ذخیره‌سازی مدل و چرخهٔ دانلود/لغو  
 **اصل پذیرش:** این سند قرارداد الزام‌آور پیاده‌سازی است. تغییر یا حذف نیازمندی‌های صریح آن بدون تأیید کاربر مجاز نیست.
@@ -167,3 +167,10 @@
 ## 9. وضعیت آغاز
 
 این commit صرفاً نیازمندی و قرارداد محصول را ثبت می‌کند؛ هیچ ادعایی دربارهٔ پیاده‌سازی، دانلود واقعی، اجرای مدل یا پاس شدن تست‌ها ندارد. شروع implementation باید در handoff چت بعدی بر اساس همین قرارداد باشد.
+
+
+## 7. Implementation progress — local GGUF import slice (2026-10-28)
+
+The local-file import slice is implemented in source: the backend accepts a streamed GGUF upload, enforces a bounded size and safe filename, inspects GGUF metadata before publication, hashes the bytes, publishes without overwriting an existing model, and removes temporary partial files on failure. The Flutter screen uses the native file picker and streams the selected file; it does not move or delete the original. Import success does not enable generation or mark a runtime ready.
+
+Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local execution of the new tests, Flutter analyzer/tests, and macOS integration remains required before this slice can be marked validated.

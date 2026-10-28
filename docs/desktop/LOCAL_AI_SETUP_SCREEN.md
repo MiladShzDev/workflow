@@ -82,3 +82,10 @@ The proposed API and UI boundary is specified in `docs/protocols/RUNTIME_INSTALL
 - این سند فقط قرارداد محصول/مهندسی را ثبت می‌کند؛ پیاده‌سازی هنوز آغاز نشده و validation یا real inference موفق ادعا نمی‌شود.
 - Phase 25.7 همچنان OPEN / NOT ACCEPTED باقی می‌ماند تا inference واقعی روی مدل واقعی اثبات شود.
 
+
+
+## 2026-10-28 — Local GGUF import source integration (VALIDATION PENDING)
+
+The Model Storage section now exposes **Load model from this computer** when managed model storage is ready. The file picker accepts one `.gguf` file and streams it to the backend import endpoint. The backend inspects metadata before publishing it to the managed store, refuses path-like names and overwrites, and never deletes the source file. Import is not equivalent to runtime verification or real generation.
+
+Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focused backend and Flutter tests locally before accepting the change.

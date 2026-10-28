@@ -2749,3 +2749,10 @@ Implementation: `7bb5adc22902a4560f70946634b9697927c0a5ea`. Regression tests add
 - باگ status reason code که `BUNDLED_RUNTIME_NOT_VERIFIED` را حتی در حالت verified گزارش می‌کند، باید اصلاح و تست regression شود. integrity verification از real generation readiness مستقل است.
 - ثبت مستندات به معنی پیاده‌سازی یا validation نیست. Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
 
+
+
+## 2026-10-28 — Local GGUF import implementation (SOURCE UPDATED; VALIDATION PENDING)
+
+- Local GGUF file import is wired from the Flutter Model Storage section to a streamed backend endpoint. The backend inspects metadata before publishing and refuses overwrites; source files remain untouched.
+- New backend/Flutter regression tests are authored but have not been run locally. This does not prove generation readiness. Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Details: `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, and `docs/history/VALIDATION_LOG.md`.
