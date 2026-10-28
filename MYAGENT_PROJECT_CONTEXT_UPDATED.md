@@ -5121,3 +5121,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - اسکریپت وجود شواهد داخل bundle، تطابق inventory و source revision، digestهای واقعی، پرچم‌های پذیرش، امضای کدهای تو‌در‌تو، معماری arm64 و وابستگی‌های آشکار Homebrew را کنترل می‌کند؛ readiness را تغییر نمی‌دهد.
 - اسکریپت روی مک اجرا نشده و ساخت/staging چهار موتور همچنان پیاده‌سازی/اعتبارسنجی نشده است. انتظار fail تا زمانی که artifactهای واقعی و شواهد smoke test موجود شوند عمدی است.
 - Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED؛ جزئیات در `desktop/macos/InferenceEngines/README.md` و `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-28 — قرارداد Local AI Setup برای handoff پیاده‌سازی
+
+- قرارداد canonical با جزئیات کامل در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` ثبت شد؛ برای scope، رفتار دقیق UI، providerها، دانلود/cancellation، امنیت و acceptance criteria این سند باید پیش از implementation خوانده شود.
+- مرجع UI: `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`. Project Context و Validation/Changelog نیز sync شده‌اند.
+- وضعیت: CONTRACT RECORDED; IMPLEMENTATION NOT STARTED; Phase 25.7 OPEN / NOT ACCEPTED.
+
