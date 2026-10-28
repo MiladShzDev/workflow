@@ -1,3 +1,12 @@
+## 2026-10-28 — Debug backend lifecycle جداگانه (SOURCE UPDATED; VALIDATION PENDING)
+
+- تغییرات: supervisor در Debug دیگر `getAppBundlePath` یا `startBackend` را فراخوانی نمی‌کند؛ health سرویس MyAgent را تشخیص می‌دهد و در صورت نبود آن `backend_not_running` می‌دهد. AppDelegate نیز شروع backend در Debug را رد می‌کند. تست‌های regression برای پذیرش backend دستی و عدم فراخوانی channel به‌روزرسانی شدند.
+- Command: Flutter tests، `flutter analyze`، `flutter run -d macos` و اجرای backend دستی در این محیط اجرا نشده‌اند.
+- Result: فقط source/docs به‌روزرسانی شده‌اند؛ رفتار روی مک هنوز اثبات نشده است.
+- Status: SOURCE UPDATED; LOCAL VALIDATION REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — تشخیص و اصلاح symlink در Python virtualenv برای macOS Debug (VALIDATION PENDING)
 
 - بررسی سورس desktop/macos/Runner/AppDelegate.swift نشان داد locator مسیر backend/.venv/bin/python را با تابعی بررسی می‌کرد که symlink را صریحاً رد می‌کرد. این با چیدمان متداول virtualenv سازگار نیست و توضیحی مستقیم برای development_backend_not_found فراهم می‌کند.
