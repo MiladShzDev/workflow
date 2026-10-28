@@ -1,3 +1,12 @@
+## 2026-10-28 — پوشش مسیرهای نام‌گذاری‌شدهٔ candidate در Debug macOS
+
+- علت: الگوی کشف قبلی فقط `build/macos-arm64-inference-artifacts-candidate-*/candidate` را می‌پذیرفت و candidate گزارش‌شده در `build/macos-arm64-inference-artifacts-llama-fix/candidate` را پیدا نمی‌کرد؛ در نتیجه موتور سالم در Terminal می‌توانست از app bundle جا بماند.
+- اصلاح: الگو به `build/macos-arm64-inference-artifacts-*/candidate` گسترش یافت. کنترل ایمنی انتخاب بدون تغییر است: تنها یک candidate دارای metadata به‌طور خودکار انتخاب می‌شود؛ در حالت چندگانه انتخاب صریح لازم است و Release auto-discovery ندارد.
+- Validation انجام‌شده: بررسی سورس روی شاخهٔ `main` و کنترل وجود الگوی جدید و حفظ guardهای metadata/تعداد candidateها در متن Xcode build phase. Xcode build، staging، code signing و inference واقعی در macOS از این محیط اجرا نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — fallback کشف candidate در Debug هنگام وجود پوشهٔ پیش‌فرض ناقص
 
 - علت سورسی مشخص شد: مرحلهٔ Xcode فقط وقتی پوشهٔ پیش‌فرض candidate وجود نداشت، candidateهای versioned را جست‌وجو می‌کرد. وجود یک پوشهٔ قدیمی/ناقص بدون `candidate-build-metadata.json` مانع کشف candidate معتبر می‌شد.

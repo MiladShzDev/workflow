@@ -1,3 +1,12 @@
+## 2026-10-28 — گسترش کشف candidateهای نام‌گذاری‌شده در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
+
+- الگوی کشف candidate با مسیر واقعی گزارش‌شده، `build/macos-arm64-inference-artifacts-llama-fix/candidate`، هم‌راستا شد؛ Debug اکنون همهٔ پوشه‌های `build/macos-arm64-inference-artifacts-*/candidate` را بررسی می‌کند، از جمله نام‌گذاری‌های `candidate-27` و `llama-fix`.
+- انتخاب خودکار همچنان فقط برای دقیقاً یک candidate دارای `candidate-build-metadata.json` مجاز است؛ اگر چند مورد وجود داشته باشد، مسیر باید با `MYAGENT_ENGINE_CANDIDATE_ROOT` صریح تعیین شود. Release همچنان auto-discovery ندارد.
+- این اصلاح فقط کشف مسیر build را پوشش می‌دهد؛ staging، امضای app و تولید پاسخ واقعی از داخل MYAGENT هنوز باید روی Mac اعتبارسنجی شوند.
+- Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — اصلاح fallback کشف candidate در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - نقص مسیر build اصلاح شد: اگر پوشهٔ پیش‌فرض candidate وجود داشته باشد اما `candidate-build-metadata.json` نداشته باشد، Debug اکنون candidateهای versioned را نیز بررسی می‌کند.
