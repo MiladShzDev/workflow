@@ -4387,3 +4387,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Updated the storage-path persistence test to compare the API response and effective model root against the canonical resolved path. macOS may resolve a temporary directory under `/var` to `/private/var`; both refer to the same directory.
 - The API continues to return and persist the canonical effective path. No production security checks were weakened in this follow-up.
 - Developer-reported post-fix result before this test correction: 35/36 focused tests passed; only the raw-path assertion failed. Re-run is pending; no complete validation pass is claimed.
+
+## 2026-10-28 — Focused storage-path validation passes
+
+- Developer reran the focused native-inference and managed-storage suite after the macOS canonical-path test correction: 36/36 tests passed.
+- Developer also ran Python compile checks and `git diff --check`; no errors were reported.
+- This is focused backend validation only. Full product acceptance and real model inference/generation remain unproven; Phase 25.7 stays OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
