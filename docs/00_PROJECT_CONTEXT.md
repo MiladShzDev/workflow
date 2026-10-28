@@ -2734,3 +2734,11 @@ The developer reported 38 focused unit/API tests passing, with compileall and di
 The GGUF generation endpoint now fails closed with HTTP 503 / `BUNDLED_RUNTIME_NOT_VERIFIED` until app-bundle provenance, signature/digest verification, and real generation evidence are available to the backend. Request shape validation remains active. Ollama generation is independent and unchanged.
 
 Implementation: `7bb5adc22902a4560f70946634b9697927c0a5ea`. Regression tests added in `c56423c72732f607c110165fc15b1f1126a22627`. Local Python/Flutter/macOS validation has not been run; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-28 — قرارداد Local AI Setup و Model Lifecycle (CONTRACT RECORDED; IMPLEMENTATION NOT STARTED)
+
+- قرارداد canonical و جزئیات الزامی UX/API در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` ثبت شد؛ مستند تخصصی UI نیز به آن ارجاع می‌دهد.
+- محدودهٔ صفحه به سه بخش محدود است: System & Inference Engines، Model Storage و Models؛ مدل‌ها باید به صورت Grid با pagination حداکثر ۲۰ کارت، Downloaded/Discovery، provider filter واقعی Hugging Face/Ollama، انتخاب فایل محلی، و دانلود با progress واقعی و cancellation سمت backend ارائه شوند.
+- باگ status reason code که `BUNDLED_RUNTIME_NOT_VERIFIED` را حتی در حالت verified گزارش می‌کند، باید اصلاح و تست regression شود. integrity verification از real generation readiness مستقل است.
+- ثبت مستندات به معنی پیاده‌سازی یا validation نیست. Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
