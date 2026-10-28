@@ -1,3 +1,11 @@
+## 2026-10-28 — ثبت لاگ backend برای startup macOS
+
+- stdout و stderr backend در هر دو مسیر Debug و Release به فایل‌های جداگانه در `~/Library/Application Support/MyAgent/logs/` هدایت می‌شوند، به‌جای آنکه به `/dev/null` فرستاده شوند.
+- ایجاد مسیر و فایل log با permission محدود و بررسی symlink انجام می‌شود تا خطای startup در اجرای بعدی قابل تشخیص باشد.
+- لاگ دستگاه هنوز دریافت نشده؛ این تغییر تشخیصی است و به‌تنهایی readiness یا inference را اثبات نمی‌کند.
+
+---
+
 ## 2026-10-28 — راه‌اندازی واقعی سرور در backend بسته‌بندی‌شده
 
 - نقطهٔ ورود PyInstaller از `backend/main.py` به `backend/packaged_entrypoint.py` تغییر کرد؛ نقطهٔ ورود جدید Uvicorn را روی `127.0.0.1:8765` اجرا می‌کند.
