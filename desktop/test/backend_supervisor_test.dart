@@ -29,7 +29,7 @@ void main() {
 
     final result = await BackendSupervisor.ensureStarted(client: client);
 
-    expect(result.code, 'already_running');
+    expect(result.code, 'external_backend_ready');
     expect(result.isReady, isTrue);
     client.close();
   });
