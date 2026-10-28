@@ -1,3 +1,24 @@
+## ADR-067 — External backend lifecycle for macOS Debug
+
+**Date:** 2026-10-28  
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION REQUIRED  
+**Related:** ADR-066; `desktop/lib/services/backend_supervisor.dart`, `desktop/macos/Runner/AppDelegate.swift`
+
+### Decision
+
+1. In Flutter Debug sessions, the backend is launched separately from the source checkout; Flutter must not spawn Uvicorn or Python.
+2. Debug accepts only a responding loopback service whose health payload identifies `service=myagent-agent` and `status=ok`. A missing or unrelated service fails with `backend_not_running`.
+3. Release behavior remains unchanged: the macOS supervisor may start the backend bundled with the app and verifies its app-bundle identity.
+4. This development lifecycle does not relax native-inference bundle verification or mark any inference engine ready.
+
+### Consequences
+
+- Start the development backend explicitly with `cd backend && python3 -m uvicorn main:app --host 127.0.0.1 --port 8765`, then run Flutter.
+- Debug UI reports the manual startup command instead of asking the user to stop a backend and retry.
+- Flutter tests, macOS build, manual-backend integration, and inference validation remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## ADR-066 — Bundle inference engines in the macOS Apple Silicon application
 
 **Date:** 2026-10-27  
