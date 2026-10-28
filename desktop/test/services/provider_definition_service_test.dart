@@ -35,6 +35,20 @@ void main() {
     expect(providers.single['id'], 'google_ai_studio');
   });
 
+  test('list reports provider definition HTTP failures', () async {
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async => http.Response(
+        jsonEncode({'detail': 'Provider registry unavailable'}),
+        503,
+      )),
+    );
+
+    await expectLater(
+      ProviderDefinitionService.list(),
+      throwsA(predicate((error) => error.toString().contains('Provider registry unavailable'))),
+    );
+  });
+
   test('list rejects malformed provider entries', () async {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
