@@ -1,3 +1,14 @@
+## 2026-10-28 — اصلاح کشف candidate محلی در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
+
+- علت محتمل از مسیرهای build مشخص شد: Xcode به‌طور پیش‌فرض فقط `build/macos-arm64-inference-artifacts/candidate` را بررسی می‌کرد، درحالی‌که خروجی محلی گزارش‌شده در پوشهٔ versioned با الگوی `build/macos-arm64-inference-artifacts-candidate-*/candidate` قرار دارد.
+- در buildهای Debug، اگر مسیر پیش‌فرض وجود نداشته باشد، Xcode اکنون فقط وقتی دقیقاً یک candidate دارای `candidate-build-metadata.json` پیدا کند، آن را انتخاب می‌کند. اگر چند candidate باشد، انتخاب خودکار انجام نمی‌شود و باید `MYAGENT_ENGINE_CANDIDATE_ROOT` صریح تنظیم شود.
+- Release همچنان auto-discovery ندارد و fail-closed باقی می‌ماند. اعتبارسنجی metadata/hash و مرحلهٔ staging موجود بدون تغییر اجرا می‌شوند؛ readiness یا موفقیت inference فعال/ادعا نشده است.
+- Validation: تغییر سورس روی GitHub ثبت شد؛ اجرای Xcode build، staging، امضا و تست مدل روی Mac در این محیط انجام نشده است.
+- Status: SOURCE UPDATED; LOCAL MAC VALIDATION REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+- Commit: `427b763055829545e0bbfa7b66d22f4482559233`.
+
+---
+
 ## 2026-10-28 — اصلاح مسیر staging برای Code Signing macOS (SOURCE UPDATED; LOCAL BUILD REQUIRED)
 
 - خروجی مک نشان داد `whisper.cpp` به‌صورت یک پوشهٔ غیر-bundle داخل `Contents/Frameworks/InferenceEngines/` stage شده و Xcode در Code Signing خطای `bundle format unrecognized` داده است.
