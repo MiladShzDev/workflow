@@ -336,6 +336,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../../backend/main.py",
+				"$(SRCROOT)/../../backend/packaged_entrypoint.py",
 				"$(SRCROOT)/../../backend/requirements.txt",
 				"$(SRCROOT)/../../backend/requirements-macos-packaging.txt",
 				"$(SRCROOT)/../../backend/scripts/package_macos_backend.sh",
