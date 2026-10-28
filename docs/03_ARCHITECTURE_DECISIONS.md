@@ -2120,3 +2120,30 @@ A complete dependency closure prevents a nominally installed executable from fai
 
 This ADR records the product direction and implementation plan only. It does **not** enable downloading or inference. The checked-in empty acquisition configuration must remain fail-closed until release-owned trust material, endpoint/host allowlist and replay-state lifecycle receive explicit review. Every batch needs focused local validation and evidence in `docs/history/VALIDATION_LOG.md`. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
 
+---
+
+## ADR-068 — قرارداد یکپارچهٔ Local AI Setup و lifecycle مدل‌ها
+
+**Date:** 2026-10-28  
+**Status:** ACCEPTED AS PRODUCT/ARCHITECTURE CONTRACT; IMPLEMENTATION NOT STARTED
+
+### Decision
+
+صفحهٔ Local AI Setup به سه بخش سطح‌بالا محدود می‌شود: (1) System & Inference Engines، (2) Model Storage، و (3) Models. بخش Models شامل Downloaded Models و Discovery Models است و یک provider selector واقعی برای Hugging Face و Ollama دارد. جزئیات قطعی UI، API، امنیت، دانلود/cancellation و acceptance criteria در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` تعریف شده است.
+
+### Context
+
+وضعیت فعلی runtime ممکن است پیام‌های متناقض نمایش دهد؛ integrity verification با real generation proof یکی نیست. مخزن مدیریت‌شدهٔ GGUF می‌تواند خالی باشد و UI فعلی هم انتخاب فایل محلی و چرخهٔ دانلود کامل و قابل توقف را در تجربهٔ واحد فراهم نمی‌کند.
+
+### Rationale
+
+یک قرارداد مشترک مانع از آن می‌شود که UI وضعیت موتور را حدس بزند، درصد دانلود ساختگی نشان دهد، مدل ناقص را نصب‌شده اعلام کند یا storage مدل‌های Ollama را با فایل‌های GGUF یکی فرض کند. status، model inventory، runtime verification و generation proof باید معنای مستقل و قابل تست داشته باشند.
+
+### Consequences
+
+- Backend باید reason code سازگار، status واقعی storage، local model import و lifecycle دانلود دارای progress/cancellation ارائه دهد.
+- Flutter باید فقط سه بخش تعیین‌شده، engine/system cards، storage path editor/local file picker و model grids/pagination/provider filter را پیاده‌سازی کند.
+- دانلود فقط با رضایت صریح کاربر شروع می‌شود؛ تکمیل، verification و انتقال اتمیک پیش‌شرط نمایش مدل به‌عنوان دانلودشده است.
+- اجرای موفق inference واقعی داخل برنامه همچنان معیار جداگانهٔ پذیرش Native Inference است.
+- ثبت این ADR به معنی پیاده‌سازی یا validation نیست؛ Phase 25.7 همچنان OPEN / NOT ACCEPTED باقی می‌ماند.
+
