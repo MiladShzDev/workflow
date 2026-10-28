@@ -1,3 +1,11 @@
+## 2026-10-28 — اصلاح نقطهٔ ورود backend بسته‌بندی‌شده
+
+- علت مستقیم `backend_readiness_timeout` در بسته‌بندی مشخص شد: PyInstaller فایل `backend/main.py` را به‌عنوان executable entry point اجرا می‌کرد؛ این فایل فقط شیء FastAPI را تعریف می‌کند و سرور Uvicorn را شروع نمی‌کند، بنابراین process می‌تواند با exit code صفر خارج شود.
+- `backend/packaged_entrypoint.py` اکنون برنامه را با Uvicorn روی `127.0.0.1:8765` اجرا می‌کند؛ اسکریپت PyInstaller و ورودی‌های build phase در Xcode هم‌راستا شدند.
+- این اصلاح هنوز روی macOS ساخته یا اجرا نشده است. Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED باقی می‌ماند تا readiness و inference واقعی تأیید شوند.
+
+---
+
 ## 2026-10-28 — بسته‌بندی backend در build macOS
 
 - علت خطای `backend_executable_missing` در سورس مشخص شد: Xcode مرحلهٔ بسته‌بندی backend نداشت، درحالی‌که `AppDelegate` فایل `Contents/Resources/backend/myagent-backend` را لازم دارد.
