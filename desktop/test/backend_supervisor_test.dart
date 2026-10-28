@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:desktop/services/backend_supervisor.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -44,8 +45,8 @@ void main() {
       200,
     ));
 
-    // No native channel handler is installed, so the service must fail closed
-    // with a stable supervisor-unavailable result instead of claiming ready.
+    // The channel can report the bundle path but cannot start a backend, so the
+    // service must fail closed instead of claiming readiness.
     final result = await BackendSupervisor.ensureStarted(
       client: client,
       readinessTimeout: const Duration(milliseconds: 1),
