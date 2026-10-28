@@ -310,8 +310,7 @@ enum DevelopmentBackendLocator {
       let python = backendRoot.appendingPathComponent(".venv/bin/python")
       if fileManager.fileExists(atPath: mainModule.path),
          isRegularNonSymlinkFile(mainModule, fileManager: fileManager),
-         isRegularNonSymlinkFile(python, fileManager: fileManager),
-         fileManager.isExecutableFile(atPath: python.path) {
+         isExecutablePython(python, fileManager: fileManager) {
         return (backendRoot, python)
       }
 
@@ -321,6 +320,27 @@ enum DevelopmentBackendLocator {
       }
     }
     return nil
+  }
+
+  // Python virtual environments commonly expose bin/python as a symlink
+  // to the base interpreter. Accept that standard layout, but require the
+  // resolved target to be a regular executable file before launching it.
+  private static func isExecutablePython(
+    _ url: URL,
+    fileManager: FileManager
+  ) -> Bool {
+    guard fileManager.fileExists(atPath: url.path),
+          fileManager.isExecutableFile(atPath: url.path) else {
+      return false
+    }
+    let resolved = url.resolvingSymlinksInPath().standardizedFileURL
+    do {
+      let values = try resolved.resourceValues(forKeys: [.isRegularFileKey])
+      return values.isRegularFile == true &&
+        fileManager.isExecutableFile(atPath: resolved.path)
+    } catch {
+      return false
+    }
   }
 
   private static func isRegularNonSymlinkFile(
