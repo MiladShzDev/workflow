@@ -131,11 +131,12 @@ class BundledRuntimeVerifier:
             size = exe.stat().st_size
         except OSError:
             return RuntimeVerification(False, "BUNDLED_EXECUTABLE_UNAVAILABLE", exe, executable_is_bundled=True)
-        if (not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest)
-                or artifact.get("size_bytes") != size):
+        if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
             return RuntimeVerification(False, "RUNTIME_ARTIFACT_DIGEST_MISSING", exe, executable_is_bundled=True)
         if self._sha256(exe) != digest:
             return RuntimeVerification(False, "RUNTIME_ARTIFACT_DIGEST_MISMATCH", exe, executable_is_bundled=True)
+        if artifact.get("size_bytes") != size:
+            return RuntimeVerification(False, "RUNTIME_ARTIFACT_SIZE_MISMATCH", exe, executable_is_bundled=True)
         outer, _ = self._run(["/usr/bin/codesign", "--verify", "--strict", "--verbose=2", str(app)])
         nested, _ = self._run(["/usr/bin/codesign", "--verify", "--strict", "--verbose=2", str(exe)])
         if not outer or not nested:
