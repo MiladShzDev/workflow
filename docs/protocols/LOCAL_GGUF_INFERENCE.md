@@ -1,3 +1,9 @@
+## 2026-10-28 — Bundled runtime verification integrated (LOCAL VALIDATION REQUIRED)
+
+The macOS Desktop passes its own `.app` path to Backend. Runtime bootstrap selects only the bundled llama.cpp entrypoint, and the generation API checks pinned source metadata, inventory digest/size, nested/outer code signatures, and arm64 before invoking GGUFInferenceService. `ready_for_generation` remains false until a real non-empty response is produced. These source changes have not yet been validated by local Python tests, an Xcode build, or real-model generation. Publisher Team ID trust pin/notarization and the complete four-engine release gate remain open.
+
+---
+
 ## 2026-10-25 — Explicit Ollama model pull path added (VALIDATION PENDING)
 
 The Native Inference screen now offers an explicit-consent action to request a model pull from the already-running loopback Ollama daemon through `POST /api/v1/native-inference/ollama/pull`. The backend validates the model identifier, restricts the target to the configured loopback Ollama endpoint, and waits for Ollama's successful pull response. Focused service tests were added but have not been executed locally. This downloads a model only when Ollama is already installed and running; it does not install the Ollama runtime, provide streaming progress/cancellation, or close the app-managed runtime acquisition gap. Runtime/llama.cpp acquisition remains blocked by the empty trusted runtime config and Phase 25.7 remains OPEN / NOT ACCEPTED.
@@ -17,15 +23,16 @@ Implementation source is committed on `main`; local validation is pending. This 
 1. The user selects one `.gguf` file through the native file picker.
 2. Desktop submits the exact selected absolute path and prompt to `POST /api/v1/native-inference/gguf/generate`.
 3. Backend validates that the path is absolute, resolves to a readable regular non-symlink file, has a `.gguf` suffix, and is non-empty and no larger than 64 GiB.
-4. Backend requires the already-resolved executable from `MYAGENT_LLAMA_CPP_EXECUTABLE` or the existing validated managed-runtime pointer. It never downloads or installs an executable.
-5. Backend invokes the executable with an argument list (no shell), bounded prompt/token counts and a 10-minute generation timeout. A timeout kills the child process.
+4. When launched by the macOS Desktop app, Backend resolves only `Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli` from `MYAGENT_APP_BUNDLE_PATH`; it does not fall back to `MYAGENT_LLAMA_CPP_EXECUTABLE`, PATH, or a managed external runtime.
+5. Before invocation, Backend validates the staged inventory and candidate metadata, the pinned llama.cpp source revision, exact executable path, SHA-256 and size, nested and outer `codesign` verification, and arm64 architecture. Any failed check returns HTTP 503 `BUNDLED_RUNTIME_NOT_VERIFIED` without launching inference.
+6. After those gates pass, Backend invokes the executable with an argument list (no shell), bounded prompt/token counts and a 10-minute generation timeout. A timeout kills the child process. A non-empty response marks the in-process real-generation verification flag; it resets on backend restart.
 6. Desktop displays the returned response or a stable error code.
 
 The CLI loads the selected GGUF for the request. This first implementation does not keep a model resident between prompts; each prompt starts a CLI process and may reload the model.
 
 ## Download-to-inference connection
 
-After the existing Hugging Face download endpoint verifies the pinned commit metadata and SHA-256, the Desktop selects the returned local artifact path in the GGUF runner. The current implementation still requires an existing store configured through `MYAGENT_MODEL_STORE_ROOT` and a compatible preconfigured llama.cpp executable. These are known implementation gaps, not acceptable end-user requirements; the app-managed setup contract supersedes them.
+After the existing Hugging Face download endpoint verifies the pinned commit metadata and SHA-256, the Desktop selects the returned local artifact path in the GGUF runner. The macOS launcher configures `MYAGENT_MODEL_STORE_ROOT` under app-managed user storage. The llama.cpp executable must be staged and signed inside the app bundle; a shell-configured executable or managed external runtime cannot enable prompt generation from the Desktop app.
 
 ## API contract
 
