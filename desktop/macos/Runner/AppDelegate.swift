@@ -51,11 +51,18 @@ class AppDelegate: FlutterAppDelegate {
     // keeps Flutter development self-contained and passes the same private
     // application-state root used by packaged macOS builds. No dependency is
     // installed or downloaded here.
-    if let development = DevelopmentBackendLocator.locate(startingAt: [
+    guard let development = DevelopmentBackendLocator.locate(startingAt: [
       Bundle.main.bundleURL,
       URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-    ]) {
-      do {
+    ]) else {
+      result(FlutterError(
+        code: "development_backend_not_found",
+        message: "Could not locate backend/main.py and backend/.venv/bin/python from the source checkout.",
+        details: nil
+      ))
+      return
+    }
+    do {
         let appStateRoot = try applicationStateRoot()
         let process = Process()
         process.executableURL = development.python
@@ -86,12 +93,11 @@ class AppDelegate: FlutterAppDelegate {
         }
         process.environment = childEnvironment
         process.standardInput = FileHandle.nullDevice
-        let logHandles = try backendLogHandles(appStateRoot: appStateRoot)
-        process.standardOutput = logHandles.stdout
-        process.standardError = logHandles.stderr
-        process.terminationHandler = { [weak self, stdoutLog = logHandles.stdout, stderrLog = logHandles.stderr] terminated in
-          try? stdoutLog.close()
-          try? stderrLog.close()
+        // In Debug, inherit the launching terminal so Uvicorn startup errors
+        // are immediately visible during `flutter run -d macos`.
+        process.standardOutput = FileHandle.standardOutput
+        process.standardError = FileHandle.standardError
+        process.terminationHandler = { [weak self] terminated in
           DispatchQueue.main.async {
             if self?.backendProcess === terminated {
               self?.backendProcess = nil
@@ -110,7 +116,6 @@ class AppDelegate: FlutterAppDelegate {
         ))
         return
       }
-    }
     #endif
 
     guard let resources = Bundle.main.resourceURL else {
