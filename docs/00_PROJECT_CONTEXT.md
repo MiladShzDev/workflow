@@ -1,3 +1,12 @@
+## 2026-10-28 — رفع مانع کشف Python در macOS Debug (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- locator پیش‌تر backend/.venv/bin/python را فقط در صورت non-symlink بودن می‌پذیرفت. این با ساختار معمول Python virtualenv که bin/python می‌تواند symlink باشد ناسازگار بود و به development_backend_not_found منجر می‌شد.
+- اکنون symlink برای interpreter مجاز است، اما مقصد resolve‌شده باید فایل عادی و executable باشد. backend/main.py همچنان باید فایل عادی غیر-symlink باشد؛ هیچ fallback به backend بسته‌بندی‌شده اضافه نشده است.
+- Commit: 08bd5a0ed2e66edc0866caef432d547abd98742e.
+- فقط سورس GitHub بازبینی/به‌روزرسانی شده است؛ تست Swift، build macOS، readiness و inference هنوز اجرا نشده‌اند. Phase 25.7: OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — اصلاح کشف candidate محلی در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - علت محتمل از مسیرهای build مشخص شد: Xcode به‌طور پیش‌فرض فقط `build/macos-arm64-inference-artifacts/candidate` را بررسی می‌کرد، درحالی‌که خروجی محلی گزارش‌شده در پوشهٔ versioned با الگوی `build/macos-arm64-inference-artifacts-candidate-*/candidate` قرار دارد.
