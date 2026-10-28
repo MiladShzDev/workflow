@@ -1,3 +1,14 @@
+## 2026-10-28 — بهبود تشخیص خطای اتصال Desktop به Backend (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- خطاهای بارگذاری Provider و Conversation اکنون متن exception واقعی را در debug log ثبت می‌کنند، نه فقط نوع exception؛ این کار برای تشخیص خطاهای Socket/HTTP در محیط macOS لازم است.
+- خطای HTTP در فهرست Provider Definition اکنون جزئیات امن پاسخ سرور یا status code را گزارش می‌کند.
+- تست رگرسیون برای پاسخ HTTP 503 از Provider Definition API اضافه شد.
+- این تغییرات ابزار تشخیص خطا را بهبود می‌دهند؛ علت ریشه‌ای خطای اتصال در macOS هنوز با شواهد محلی تأیید نشده است. تست Flutter، اجرای اپ، رفع RUNTIME_NOT_INSTALLED، بسته‌بندی runtime و آزمون واقعی مدل در این محیط اجرا نشده‌اند.
+- وضعیت: SOURCE UPDATED; LOCAL VALIDATION REQUIRED; Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED.
+- Source commits: `213e6ab94a474ff2a2a574e08725d0a55a80730e`, `6785b02062d1fbb17e9b3c74099a039e16c6116b`, `60015dc7ae1417fa50bb49e849e718ed7d292f48`, `33a63428cc168daa8e9620468ba14b4c083f1a7e`.
+
+---
+
 ## 2026-10-28 — اصلاح مسیر staging برای Code Signing macOS (SOURCE UPDATED; LOCAL BUILD REQUIRED)
 
 - خروجی مک نشان داد `whisper.cpp` به‌صورت یک پوشهٔ غیر-bundle داخل `Contents/Frameworks/InferenceEngines/` stage شده و Xcode در Code Signing خطای `bundle format unrecognized` داده است.
