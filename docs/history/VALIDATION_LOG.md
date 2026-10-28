@@ -1702,3 +1702,11 @@ git diff --check
 - **Validation boundary:** the build result and preflight output below were provided by the developer from the target Mac; neither was executed by the assistant. On 2026-10-27 the developer ran `verify-cmake-candidates.sh`: metadata/hash check passed for 3 artifacts; `llama-cli`, `llama-gguf`, and `whisper-cli` passed arm64 Mach-O and visible Homebrew-linkage checks; `llama-cli --help` and `whisper-cli --help` both passed. Final script status: `CANDIDATE PREFLIGHT PASS (NOT ENGINE ACCEPTANCE)`.
 - **Not proven:** model-backed GGUF generation, actual Metal execution, whisper transcription/CoreML execution, complete runtime dependency closure, ONNX Runtime/CoreML build, MLC LLM build, app staging, signing/notarization, or release readiness.
 - **Status:** llama.cpp and whisper.cpp local build candidates exist; candidate preflight pending; all bundled manifest engines remain `not_packaged`; readiness flags remain false; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## 2026-10-28 — ثبت قرارداد Local AI Setup (DOCUMENTATION ONLY)
+
+- Command: تست یا build اجرا نشد؛ این تغییر فقط قرارداد محصول/مهندسی را در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` و ارجاعات مستندات ثبت می‌کند.
+- Result: قرارداد به Repository اضافه شد؛ implementation و validation رفتاری انجام نشده‌اند.
+- Evidence: commit مستندات در main؛ هیچ ادعایی دربارهٔ موفقیت inference، دانلود، UI یا تست‌ها وجود ندارد.
+- Status: DOCUMENTATION RECORDED; IMPLEMENTATION NOT STARTED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
