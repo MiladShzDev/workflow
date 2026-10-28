@@ -149,6 +149,32 @@ class NativeInferenceStatusTests(unittest.TestCase):
         review.assert_not_awaited()
 
 
+class NativeInferenceStatusReasonCodeTests(unittest.TestCase):
+    def test_verified_runtime_does_not_report_setup_required_reason(self):
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.include_router(router)
+        resolution = SimpleNamespace(
+            supported=True, runtime_id="bundled-llama", reason_code="RUNTIME_VERIFIED",
+            reason="verified", platform="macos-arm64",
+        )
+        verification = SimpleNamespace(
+            verified=True, reason_code="BUNDLED_RUNTIME_VERIFIED",
+            signature_verified=True, artifact_digest_verified=True, executable_is_bundled=True,
+        )
+        with patch.object(RuntimeRegistry, "resolve_runtime", return_value=resolution), patch(
+            "api.native_inference._verify_bundled_runtime", return_value=verification
+        ):
+            response = TestClient(app).get("/api/v1/native-inference/status")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["runtime_distribution"]["bundled_runtime_verified"])
+        self.assertFalse(body["runtime_distribution"]["setup_required"])
+        self.assertIsNone(body["runtime_distribution"]["setup_reason_code"])
+        self.assertFalse(body["runtime"]["ready_for_generation"])
+        self.assertFalse(body["runtime"]["verified_for_generation"])
+
+
 class NativeInferenceGenerationGateTests(unittest.TestCase):
     def test_gguf_generation_is_blocked_until_bundled_runtime_verification(self):
         from agent.inference.gguf_inference import GGUFInferenceService

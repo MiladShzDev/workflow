@@ -99,7 +99,7 @@ async def native_inference_status(
             "external_runtime_configured": bool(resolution.supported and not verification.executable_is_bundled),
             "bundled_runtime_verified": runtime_verified,
             "setup_required": not runtime_verified,
-            "setup_reason_code": "BUNDLED_RUNTIME_NOT_VERIFIED",
+            "setup_reason_code": None if runtime_verified else runtime_reason_code,
         },
         "managed_storage": _managed_storage_status(),
     }
@@ -126,6 +126,23 @@ def _managed_storage_status() -> dict[str, object]:
 async def managed_inference_storage_status():
     """Read-only managed storage status; does not create any files."""
     return _managed_storage_status()
+
+
+@router.post("/storage/path")
+async def update_managed_inference_storage_path(request: dict):
+    """Persist a validated storage root without moving or deleting existing files."""
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    if not isinstance(request, dict) or set(request) != {"app_state_root"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_STORAGE_PATH_REQUEST"})
+    try:
+        ManagedInferenceStorage.configure_app_state_root(request["app_state_root"])
+        storage = ManagedInferenceStorage.from_environment()
+        return {"status": "storage_path_updated", **storage.status(), "files_moved": False}
+    except ManagedInferenceStorageError as exc:
+        code = str(exc).upper()
+        status_code = 409 if str(exc) == "storage_path_environment_override" else 422
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
 
 
 @router.post("/storage/setup")

@@ -45,6 +45,47 @@ class ManagedInferenceStorageApiTests(unittest.TestCase):
             self.assertTrue((root / "runtimes").is_dir())
             self.assertTrue((root / "models").is_dir())
 
+    def test_storage_path_update_persists_and_does_not_move_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary) / "home"
+            home.mkdir()
+            target = Path(temporary) / "chosen-model-storage"
+            target.mkdir()
+            sentinel = target / "existing.gguf"
+            sentinel.write_bytes(b"existing-model")
+            env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+            with patch.dict(os.environ, env, clear=True):
+                client = self._client()
+                response = client.post("/api/v1/native-inference/storage/path", json={"app_state_root": str(target)})
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.json()["app_state_root"], str(target))
+                self.assertFalse(response.json()["files_moved"])
+                status = client.get("/api/v1/native-inference/storage/status")
+            self.assertEqual(status.status_code, 200)
+            self.assertEqual(status.json()["model_root"], str(target / "models"))
+            self.assertEqual(sentinel.read_bytes(), b"existing-model")
+
+    def test_storage_path_update_rejects_missing_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary) / "home"
+            home.mkdir()
+            env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+            with patch.dict(os.environ, env, clear=True):
+                response = self._client().post(
+                    "/api/v1/native-inference/storage/path",
+                    json={"app_state_root": str(Path(temporary) / "missing")},
+                )
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json()["detail"]["code"], "STORAGE_PATH_NOT_WRITABLE")
+
+    def test_storage_path_update_rejects_environment_override(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}):
+                response = self._client().post("/api/v1/native-inference/storage/path", json={"app_state_root": str(root)})
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json()["detail"]["code"], "STORAGE_PATH_ENVIRONMENT_OVERRIDE")
+
     def test_setup_fails_closed_when_application_root_missing(self):
         with patch.dict(os.environ, {}, clear=True):
             response = self._client().post("/api/v1/native-inference/storage/setup")

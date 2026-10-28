@@ -1,3 +1,9 @@
+## 2026-10-28 — Local AI Setup Batch 1: runtime status and storage path API
+
+- Fixed the status contract so `setup_reason_code` is null after bundled runtime verification succeeds; generation readiness remains independently gated on a non-empty real inference response.
+- Added a persisted storage-root update endpoint with validation and an explicit guarantee that existing files are not moved or deleted.
+- Added backend regression tests. Local test execution and compile/diff checks are pending; no validation pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — جداسازی چرخهٔ backend در Debug
 
 - Flutter در Debug دیگر Uvicorn را از AppDelegate اجرا نمی‌کند؛ backend باید جداگانه از checkout اجرا شود.

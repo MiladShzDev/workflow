@@ -1,3 +1,14 @@
+## 2026-10-28 — Local AI Setup Batch 1: runtime status and storage path API (VALIDATION PENDING)
+
+- Source changes prepared directly on `main`: the runtime setup reason code is now absent when bundled runtime verification succeeds; storage path can be read through the existing status API and updated through `POST /api/v1/native-inference/storage/path`.
+- Storage path update validates an existing absolute writable directory, rejects traversal/symlink and unsafe managed child paths, persists the selection in the platform user config location, respects an explicit `MYAGENT_APP_STATE_ROOT` override, and never moves or deletes existing model files.
+- Regression tests added for verified-runtime reason-code consistency, storage-path persistence/no-move, invalid path rejection, and environment override handling.
+- Validation commands have **not** been run in this environment: `python -m unittest tests.test_native_inference_api tests.test_native_inference_storage_api tests.test_managed_inference_storage -v`, `python -m compileall -q api agent/inference tests`, and `git diff --check`.
+- Result: source/test edits only; no test pass is claimed. Packaged macOS validation and real model inference remain outstanding.
+- Status: SOURCE UPDATED; LOCAL VALIDATION REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Debug backend lifecycle جداگانه (SOURCE UPDATED; VALIDATION PENDING)
 
 - تغییرات: supervisor در Debug دیگر `getAppBundlePath` یا `startBackend` را فراخوانی نمی‌کند؛ health سرویس MyAgent را تشخیص می‌دهد و در صورت نبود آن `backend_not_running` می‌دهد. AppDelegate نیز شروع backend در Debug را رد می‌کند. تست‌های regression برای پذیرش backend دستی و عدم فراخوانی channel به‌روزرسانی شدند.
