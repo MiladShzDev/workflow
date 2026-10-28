@@ -1,3 +1,11 @@
+## 2026-10-28 — Desktop download progress and cancellation UI (VALIDATION PENDING)
+
+- Desktop now consumes backend Hugging Face download task IDs and polls backend progress; the circular progress control places Stop in the center and calls the backend cancellation endpoint. Completed downloads refresh inventory only after digest-verified completion.
+- Flutter service tests added for start/status/cancel contract. Local tests and analyzer pending.
+- Task lifecycle remains process-local/in-memory; restart recovery and real inference remain open. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Cancellable model-download backend task lifecycle (VALIDATION PENDING)
 
 - Implemented on main: byte-progress callback in the pinned HF downloader; process-local task manager with queued/running/cancelling/cancelled/failed/completed states; GET/list/DELETE lifecycle endpoints; duplicate active-task and bounded concurrency guards; digest-verified no-overwrite publication remains unchanged.

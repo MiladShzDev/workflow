@@ -252,6 +252,47 @@ void main() {
   });
 
 
+
+  test('starts and inspects a cancellable Hugging Face download task', () async {
+    final client = MockClient((request) async {
+      if (request.method == 'POST') {
+        expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks');
+        expect(jsonDecode(request.body)['consent_granted'], isTrue);
+        return http.Response(jsonEncode({
+          'status': 'queued',
+          'download': {'task_id': 'task-123', 'status': 'queued'},
+          'generation_enabled': false,
+        }), 202, headers: {'content-type': 'application/json'});
+      }
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks/task-123');
+      return http.Response(jsonEncode({
+        'download': {'task_id': 'task-123', 'status': 'running', 'bytes_received': 25, 'total_bytes': 100, 'progress_percent': 25},
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final started = await NativeInferenceService.startHuggingFaceDownloadTask(
+      repoId: 'org/model', revision: 'a' * 40, filename: 'model.gguf',
+      expectedSha256: 'b' * 64, consentGranted: true, client: client,
+    );
+    expect(started['task_id'], 'task-123');
+    final status = await NativeInferenceService.getHuggingFaceDownloadTask(taskId: 'task-123', client: client);
+    expect(status['progress_percent'], 25);
+  });
+
+  test('cancels a Hugging Face download through backend task API', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'DELETE');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks/task-123');
+      return http.Response(jsonEncode({
+        'download': {'task_id': 'task-123', 'status': 'cancelled', 'error_code': 'MODEL_DOWNLOAD_CANCELLED'},
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(taskId: 'task-123', client: client);
+    expect(result['status'], 'cancelled');
+  });
+
   test('searches public Hugging Face catalog without enabling downloads', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');

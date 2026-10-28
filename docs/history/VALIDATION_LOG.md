@@ -1,3 +1,11 @@
+## 2026-10-28 — Desktop download progress and Stop control (VALIDATION PENDING)
+
+- Desktop service adds start/status/cancel calls for the backend Hugging Face task API. The screen polls backend byte counts and shows progress only when the backend supplies a valid total; otherwise it uses indeterminate progress. Stop requests real backend cancellation.
+- Added Flutter service tests for task start, progress status and cancellation.
+- Not run locally by the assistant: Flutter focused tests/analyzer, backend manager/API tests, compileall and diff check. Validate the UI/backend contract after pulling the commit.
+- Cancellation and task records are process-local; process-restart recovery is not implemented. The legacy synchronous endpoint remains for compatibility.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Cancellable Hugging Face download task API (VALIDATION PENDING)
 
 - Source changes add `backend/agent/inference/hugging_face_download_tasks.py`, downloader byte-progress callbacks, and `POST/GET/DELETE /api/v1/native-inference/hugging-face/download-tasks` lifecycle endpoints (plus task-specific GET/DELETE).

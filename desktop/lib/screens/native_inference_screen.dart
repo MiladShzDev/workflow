@@ -37,6 +37,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _reviewedArtifact;
   bool _reviewingArtifact = false;
   bool _downloadingArtifact = false;
+  bool _cancellingArtifactDownload = false;
+  String? _activeArtifactDownloadTaskId;
+  int? _artifactDownloadProgressPercent;
+  int _artifactDownloadBytesReceived = 0;
+  int? _artifactDownloadTotalBytes;
   bool _downloadConsent = false;
   String? _artifactMessage;
   String? _artifactError;
@@ -268,34 +273,101 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _downloadReviewedArtifact() async {
     final review = _reviewedArtifact;
-    if (review == null || review['review_metadata_complete'] != true || !_downloadConsent) return;
+    if (review == null || review['review_metadata_complete'] != true || !_downloadConsent || _downloadingArtifact) return;
     setState(() {
       _downloadingArtifact = true;
+      _cancellingArtifactDownload = false;
+      _activeArtifactDownloadTaskId = null;
+      _artifactDownloadProgressPercent = null;
+      _artifactDownloadBytesReceived = 0;
+      _artifactDownloadTotalBytes = null;
       _artifactError = null;
       _artifactMessage = null;
     });
     try {
-      final result = await NativeInferenceService.downloadHuggingFaceArtifact(
+      final task = await NativeInferenceService.startHuggingFaceDownloadTask(
         repoId: review['model_id'] as String,
         revision: review['revision'] as String,
         filename: review['artifact_filename'] as String,
         expectedSha256: review['expected_sha256'] as String,
         consentGranted: true,
       );
+      final taskId = task['task_id'] as String;
       if (!mounted) return;
-      await _refreshManagedModels(preferredPath: result['path'] is String ? result['path'] as String : null);
+      setState(() => _activeArtifactDownloadTaskId = taskId);
+      var current = task;
+      while (mounted && current['status'] is String &&
+          const {'queued', 'running', 'cancelling'}.contains(current['status'])) {
+        if (current['bytes_received'] is int) {
+          setState(() {
+            _artifactDownloadBytesReceived = current['bytes_received'] as int;
+            _artifactDownloadTotalBytes = current['total_bytes'] is int ? current['total_bytes'] as int : null;
+            _artifactDownloadProgressPercent = current['progress_percent'] is int ? current['progress_percent'] as int : null;
+          });
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (!mounted) return;
+        current = await NativeInferenceService.getHuggingFaceDownloadTask(taskId: taskId);
+      }
       if (!mounted) return;
-      setState(() {
-        _artifactMessage = 'Download completed and SHA-256 verified. Saved '
-            '${result['artifact_filename']} (${_humanBytes(result['size_bytes'])}). '
-            'The file is now available in the local prompt runner below; a compatible llama.cpp runtime is still required.';
-        _downloadConsent = false;
-      });
+      if (current['status'] == 'completed') {
+        final result = current['result'];
+        if (result is! Map || result['status'] != 'downloaded_and_digest_verified') {
+          throw const FormatException('Completed task omitted the verified artifact result.');
+        }
+        final completed = Map<String, dynamic>.from(result);
+        await _refreshManagedModels(preferredPath: completed['path'] is String ? completed['path'] as String : null);
+        if (!mounted) return;
+        setState(() {
+          _artifactMessage = 'Download completed and SHA-256 verified. Saved '
+              '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
+              'The file is available in managed storage; a compatible verified llama.cpp runtime is still required.';
+          _downloadConsent = false;
+        });
+      } else if (current['status'] == 'cancelled') {
+        setState(() {
+          _artifactMessage = 'Download cancelled. The incomplete file was not added to the model library; you can retry when ready.';
+          _cancellingArtifactDownload = false;
+        });
+      } else {
+        throw Exception('Model download failed: ${current['error_code'] ?? current['status'] ?? 'unknown task state'}');
+      }
     } catch (exception) {
       if (!mounted) return;
       setState(() => _artifactError = exception.toString());
     } finally {
-      if (mounted) setState(() => _downloadingArtifact = false);
+      if (mounted) {
+        setState(() {
+          _downloadingArtifact = false;
+          _cancellingArtifactDownload = false;
+          _activeArtifactDownloadTaskId = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _cancelReviewedArtifactDownload() async {
+    final taskId = _activeArtifactDownloadTaskId;
+    if (taskId == null || _cancellingArtifactDownload) return;
+    setState(() {
+      _cancellingArtifactDownload = true;
+      _artifactError = null;
+    });
+    try {
+      final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(taskId: taskId);
+      if (!mounted) return;
+      if (result['status'] == 'cancelled') {
+        setState(() => _artifactMessage = 'Cancellation confirmed by the backend.');
+      } else if (result['status'] == 'completed') {
+        setState(() => _artifactMessage = 'The download completed before cancellation could take effect.');
+      } else {
+        setState(() => _artifactMessage = 'Cancellation requested; waiting for the backend task to settle.');
+      }
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _artifactError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _cancellingArtifactDownload = false);
     }
   }
 
@@ -669,19 +741,54 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'Source review is incomplete. Download is disabled because a verified SHA-256 or required metadata is missing.',
             style: TextStyle(color: MyAgentTokens.warning),
           ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
-            key: const ValueKey<String>('hf-model-download-button'),
-            onPressed: modelStorageReady && reviewComplete && _downloadConsent && !_downloadingArtifact
-                ? _downloadReviewedArtifact
-                : null,
-            icon: _downloadingArtifact
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.download_outlined),
-            label: Text(_downloadingArtifact ? 'Downloading and verifying…' : 'Download reviewed artifact'),
+        if (_downloadingArtifact)
+          Row(
+            children: [
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      value: _artifactDownloadProgressPercent == null
+                          ? null
+                          : _artifactDownloadProgressPercent! / 100,
+                      strokeWidth: 3,
+                    ),
+                    IconButton(
+                      tooltip: _cancellingArtifactDownload ? 'Cancelling download' : 'Stop download',
+                      onPressed: _cancellingArtifactDownload ? null : _cancelReviewedArtifactDownload,
+                      icon: const Icon(Icons.stop_circle_outlined, size: 22),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _artifactDownloadProgressPercent == null
+                      ? 'Downloading… ${_humanBytes(_artifactDownloadBytesReceived)} received'
+                      : 'Downloading… ${_artifactDownloadProgressPercent}% '
+                          '(${_humanBytes(_artifactDownloadBytesReceived)} / ${_humanBytes(_artifactDownloadTotalBytes)})',
+                ),
+              ),
+            ],
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const ValueKey<String>('hf-model-download-button'),
+              onPressed: modelStorageReady && reviewComplete && _downloadConsent
+                  ? _downloadReviewedArtifact
+                  : null,
+              icon: const Icon(Icons.download_outlined),
+              label: const Text('Download reviewed artifact'),
+            ),
           ),
-        ),
       ],
       if (_artifactMessage != null) ...[
         const SizedBox(height: 8),

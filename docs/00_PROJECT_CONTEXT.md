@@ -1,3 +1,11 @@
+## 2026-10-28 — Desktop download progress and cancellation UI (VALIDATION PENDING)
+
+- The Hugging Face download control now uses backend task start/status/cancel endpoints, displays backend-derived byte progress in a circular indicator with a Stop action, and refreshes inventory after verified completion.
+- Flutter service regression tests added. Local validation pending; the task manager is in-memory only and no real-model inference is established.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Cancellable model-download backend task lifecycle (VALIDATION PENDING)
 
 - Added process-local, bounded Hugging Face download tasks with byte-based progress, cancellation and task-state inspection endpoints. Added regression test source.

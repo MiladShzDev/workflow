@@ -1,3 +1,10 @@
+## 2026-10-28 — Desktop download progress and Stop control (SOURCE UPDATED; VALIDATION PENDING)
+
+- Desktop now starts the backend-owned Hugging Face download task, polls its state and byte progress, and renders a progress ring with a Stop control.
+- Stop invokes the backend cancellation endpoint and displays the reported terminal result; completed downloads refresh the managed-model inventory only after backend digest verification.
+- Added service tests for task start/status/cancel response contracts. Local Flutter and backend validation remains pending; this UI must not be treated as validated until the developer reruns the focused tests.
+- Backend task state remains in-memory and does not survive process restart. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Cancellable Hugging Face download task API (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added process-local task lifecycle endpoints for starting, listing, inspecting and cancelling a consented Hugging Face artifact download.

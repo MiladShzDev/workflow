@@ -291,6 +291,106 @@ class NativeInferenceService {
   }
 
 
+  static Future<Map<String, dynamic>> startHuggingFaceDownloadTask({
+    required String repoId,
+    required String revision,
+    required String filename,
+    required String expectedSha256,
+    required bool consentGranted,
+    http.Client? client,
+  }) async {
+    if (!consentGranted) throw ArgumentError('Explicit download consent is required.');
+    if (!_sha256Pattern.hasMatch(expectedSha256)) {
+      throw const FormatException('A reviewed SHA-256 digest is required before download.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/download-tasks'),
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({
+          'repo_id': repoId.trim(),
+          'revision': revision.trim(),
+          'filename': filename.trim(),
+          'expected_sha256': expectedSha256,
+          'consent_granted': true,
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Download task response must be a JSON object.');
+      }
+      if (response.statusCode != 202) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Could not start model download: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      final task = decoded['download'];
+      if (task is! Map || task['task_id'] is! String ||
+          task['status'] is! String || decoded['generation_enabled'] != false) {
+        throw const FormatException('Download task response violates the lifecycle contract.');
+      }
+      return Map<String, dynamic>.from(task);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> getHuggingFaceDownloadTask({
+    required String taskId,
+    http.Client? client,
+  }) async {
+    if (taskId.trim().isEmpty || taskId.length > 128) {
+      throw ArgumentError('A valid download task id is required.');
+    }
+    return _huggingFaceDownloadTaskRequest('GET', taskId, client: client);
+  }
+
+  static Future<Map<String, dynamic>> cancelHuggingFaceDownloadTask({
+    required String taskId,
+    http.Client? client,
+  }) async {
+    if (taskId.trim().isEmpty || taskId.length > 128) {
+      throw ArgumentError('A valid download task id is required.');
+    }
+    return _huggingFaceDownloadTaskRequest('DELETE', taskId, client: client);
+  }
+
+  static Future<Map<String, dynamic>> _huggingFaceDownloadTaskRequest(
+    String method,
+    String taskId, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/native-inference/hugging-face/download-tasks/${Uri.encodeComponent(taskId)}',
+      );
+      final response = method == 'DELETE'
+          ? await requestClient.delete(uri).timeout(const Duration(seconds: 30))
+          : await requestClient.get(uri).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Download task status must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Download task request failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      final task = decoded['download'];
+      if (task is! Map || task['task_id'] != taskId || task['status'] is! String ||
+          decoded['generation_enabled'] != false) {
+        throw const FormatException('Download task status violates the lifecycle contract.');
+      }
+      return Map<String, dynamic>.from(task);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<List<Map<String, dynamic>>> searchHuggingFaceCatalog({
     required String query, int limit = 10, http.Client? client,
   }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit'}, client: client);
