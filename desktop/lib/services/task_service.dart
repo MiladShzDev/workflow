@@ -87,7 +87,7 @@ class TaskService {
       if (decoded is! Map<String, dynamic> || decoded['success'] != true || raw is! List) return const <Map<String, dynamic>>[];
       return raw.whereType<Map<String, dynamic>>().toList(growable: false);
     } catch (error) {
-      debugPrint('CONVERSATION LIST ERROR: ${error.runtimeType}');
+      debugPrint('CONVERSATION LIST ERROR: $error');
       return const <Map<String, dynamic>>[];
     }
   }
@@ -100,7 +100,7 @@ class TaskService {
       if (decoded is! Map<String, dynamic> || decoded['success'] != true || decoded['conversation'] is! Map<String, dynamic>) return null;
       return decoded['conversation'] as Map<String, dynamic>;
     } catch (error) {
-      debugPrint('CONVERSATION CREATE ERROR: ${error.runtimeType}');
+      debugPrint('CONVERSATION CREATE ERROR: $error');
       return null;
     }
   }
@@ -114,7 +114,7 @@ class TaskService {
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> && decoded['success'] == true;
     } catch (error) {
-      debugPrint('CONVERSATION APPEND ERROR: ${error.runtimeType}');
+      debugPrint('CONVERSATION APPEND ERROR: $error');
       return false;
     }
   }
@@ -127,7 +127,7 @@ class TaskService {
       if (decoded is! Map<String, dynamic> || decoded['success'] != true || decoded['conversation'] is! Map<String, dynamic>) return null;
       return decoded['conversation'] as Map<String, dynamic>;
     } catch (error) {
-      debugPrint('CONVERSATION OPEN ERROR: ${error.runtimeType}');
+      debugPrint('CONVERSATION OPEN ERROR: $error');
       return null;
     }
   }
