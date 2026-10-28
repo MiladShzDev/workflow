@@ -18,6 +18,7 @@ need python3
 need shasum
 need file
 need lipo
+need codesign
 
 # Never overwrite an existing engine payload: it may contain user/test artifacts.
 DEST="$APP_PATH/Contents/Frameworks/InferenceEngines"
@@ -57,6 +58,14 @@ install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama.cpp/bin/ll
 install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-gguf" "$DEST/llama.cpp/bin/llama-gguf"
 install -m 755 "$CANDIDATE_ROOT/whisper.cpp/bin/whisper-cli" "$DEST/whisper.cpp/bin/whisper-cli"
 cp "$CANDIDATE_ROOT/candidate-build-metadata.json" "$APP_PATH/Contents/Resources/InferenceEngines/candidate-build-metadata.json"
+
+# Sign nested executables before Xcode signs the outer application bundle.
+SIGN_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}"
+for rel in "llama.cpp/bin/llama-cli" "llama.cpp/bin/llama-gguf" "whisper.cpp/bin/whisper-cli"; do
+  path="$DEST/$rel"
+  codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp=none "$path"
+  codesign --verify --strict --verbose=2 "$path"
+done
 
 # Generate a fresh payload inventory from the staged files. Hashes are evidence
 # of byte identity only; readiness remains false until signature and model smoke
