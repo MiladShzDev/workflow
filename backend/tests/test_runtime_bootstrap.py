@@ -20,7 +20,7 @@ class RuntimeBootstrapTests(unittest.TestCase):
             app = Path(temp) / "desktop.app"
             executable = app / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
             executable.parent.mkdir(parents=True)
-            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             executable.chmod(0o700)
             registry = build_runtime_registry({APP_BUNDLE_ENV: str(app)})
             self.assertEqual(registry._executable, executable.resolve())
