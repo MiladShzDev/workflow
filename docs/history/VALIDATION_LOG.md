@@ -5,6 +5,7 @@
 - Backend resolves only the executable inside the app bundle when launched by Desktop, verifies it before generation, invokes the no-shell GGUF service only after verification, and records generation verification only after a non-empty response.
 - Added focused API and bundle-verifier regression tests. No local Python tests, Xcode build, signature verification, or model-backed generation were run in this environment. Current candidates include llama.cpp and whisper.cpp only; ONNX Runtime/MLC LLM and the all-engine release gate remain open. A production Developer ID Team ID trust pin/notarization is not provisioned by this change.
 - Status: SOURCE UPDATED; LOCAL VALIDATION REQUIRED; no real inference success is claimed until target-Mac checks pass.
+- Source commits: verifier `0e3f63f4a433f4cf85bf1a201ac6219f5737ace9`; bootstrap `be3f25866e0e657ba22cb39e20223feec5e07386`; API `45c3092007b84065c7b7309bd74fb81966c93948` / readiness `b5d9abe19afbba97518f0ca85107df7709b50b7c`; macOS environment `41b93cfa031be2eaecbcbf6edf6988f1ac736b89`; staging `fb133269e9dc88e8a9581cde8036fa2728a55a7b` / comment correction `91f2aa6a9780c92242eba051dcf41eceb14bb03c`; Xcode phase `35ece55fc238fead930f2cf14fdc0baad57747d6`; tests `5cf7732e0dea59615c18d98fe67f1a55dd1b50a7`, `6b15c69c1c2b8b71c789e0f27fac11693ca5a191`, `3c756f2fa5bcc6642930f40fd1e1c591abf4eb77`.
 
 ---
 
