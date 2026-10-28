@@ -1,3 +1,11 @@
+## 2026-10-28 — راه‌اندازی واقعی سرور در backend بسته‌بندی‌شده
+
+- نقطهٔ ورود PyInstaller از `backend/main.py` به `backend/packaged_entrypoint.py` تغییر کرد؛ نقطهٔ ورود جدید Uvicorn را روی `127.0.0.1:8765` اجرا می‌کند.
+- ورودی‌های build phase در Xcode به‌روزرسانی شدند تا تغییر فایل نقطهٔ ورود بسته‌بندی را دوباره اجرا کند.
+- اعتبارسنجی محلی macOS هنوز لازم است؛ Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — فعال‌سازی بسته‌بندی backend در build macOS
 
 - Xcode اکنون یک build phase اختصاصی برای ساخت backend با PyInstaller و قراردادن خروجی در `Contents/Resources/backend/myagent-backend` دارد؛ این مسیر با قرارداد `AppDelegate` هماهنگ است.
