@@ -4354,3 +4354,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added `verify-cmake-candidates.sh` for local candidate metadata/hash validation, arm64 Mach-O checks, visible Homebrew linkage rejection, and CLI help-startup checks.
 - The script does not load a model, verify Metal/CoreML execution, stage/sign the app, or promote readiness.
 - Developer-provided build log confirms the llama.cpp and whisper.cpp candidate builds completed; developer subsequently ran the preflight successfully, including three artifact hash/architecture/linkage checks and both CLI help checks. All four packaged-engine statuses remain unchanged.
+
+## 2026-10-28 — ثبت قرارداد بازطراحی Local AI Setup
+
+- قرارداد کامل و الزام‌آور صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` ثبت شد و مستند UI و Project Context به آن ارجاع می‌دهند.
+- قرارداد شامل سه بخش سطح‌بالا، کارت‌های سیستم/موتور، ویرایش مسیر storage، واردسازی فایل محلی، Downloaded/Discovery Grid، pagination بیست‌تایی، provider filter، ارزیابی سازگاری و دانلود واقعی قابل لغو است.
+- این commit مستندسازی است؛ implementation/test انجام نشده و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
