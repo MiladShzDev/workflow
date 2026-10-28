@@ -52,7 +52,7 @@ mkdir -p "$DIST_ROOT" "$WORK_ROOT" "$SPEC_ROOT" "$RESOURCES_PATH"
   --collect-submodules api \
   --collect-submodules core \
   --add-data "$REPO_ROOT/backend/data:backend/data" \
-  "$REPO_ROOT/backend/main.py"
+  "$REPO_ROOT/backend/packaged_entrypoint.py"
 
 PACKAGED_EXECUTABLE="$DIST_ROOT/myagent-backend/myagent-backend"
 if [[ ! -x "$PACKAGED_EXECUTABLE" ]]; then
