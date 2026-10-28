@@ -12,6 +12,7 @@ from agent.inference.runtime import RuntimeRegistry
 
 EXECUTABLE_ENV = "MYAGENT_LLAMA_CPP_EXECUTABLE"
 MANAGED_ROOT_ENV = "MYAGENT_MANAGED_RUNTIME_ROOT"
+APP_BUNDLE_ENV = "MYAGENT_APP_BUNDLE_PATH"
 
 
 def build_runtime_registry(
@@ -23,6 +24,16 @@ def build_runtime_registry(
     Empty or whitespace-only environment values are treated as unset.
     """
     values = os.environ if environ is None else environ
+    app_bundle = values.get(APP_BUNDLE_ENV, "").strip()
+    if app_bundle:
+        # Desktop-launched inference never falls back to PATH, shell overrides, or
+        # a user-managed runtime; the API independently verifies this exact path.
+        from pathlib import Path
+        bundle = Path(app_bundle).expanduser()
+        candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama.cpp" / "bin" / "llama-cli"
+        executable = str(candidate) if bundle.is_absolute() and not bundle.is_symlink() and candidate.is_file() else None
+        return RuntimeRegistry(llama_cpp_executable=executable, managed_runtime_root=None)
+
     executable = values.get(EXECUTABLE_ENV, "").strip() or None
     managed_root = values.get(MANAGED_ROOT_ENV, "").strip() or None
     if managed_root is None:
