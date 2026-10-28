@@ -34,9 +34,11 @@ void main() {
     client.close();
   });
 
-  test('does not treat an unrelated HTTP 200 service as MyAgent', () async {
+  test('does not start a backend when Debug has no healthy external backend', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    var startBackendCalled = false;
     channel.setMockMethodCallHandler((call) async {
+      if (call.method == 'startBackend') startBackendCalled = true;
       if (call.method == 'getAppBundlePath') return '/Applications/MyAgent.app';
       throw MissingPluginException();
     });
@@ -45,27 +47,32 @@ void main() {
       200,
     ));
 
-    // The channel can report the bundle path but cannot start a backend, so the
-    // service must fail closed instead of claiming readiness.
     final result = await BackendSupervisor.ensureStarted(
       client: client,
       readinessTimeout: const Duration(milliseconds: 1),
     );
 
-    expect(result.code, 'supervisor_unavailable');
+    expect(result.code, 'backend_not_running');
     expect(result.isReady, isFalse);
+    expect(startBackendCalled, isFalse);
     client.close();
   });
-  test('rejects a healthy backend launched outside the current app bundle', () async {
+
+  test('accepts a manually launched source backend without bundle identity in Debug', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    channel.setMockMethodCallHandler((_) async => '/Applications/MyAgent.app');
+    var channelCalled = false;
+    channel.setMockMethodCallHandler((_) async {
+      channelCalled = true;
+      throw MissingPluginException();
+    });
     final client = MockClient((_) async => http.Response(
       jsonEncode({'status': 'ok', 'service': 'myagent-agent', 'app_bundle_path': null}),
       200,
     ));
     final result = await BackendSupervisor.ensureStarted(client: client);
-    expect(result.code, 'backend_identity_mismatch');
-    expect(result.isReady, isFalse);
+    expect(result.code, 'external_backend_ready');
+    expect(result.isReady, isTrue);
+    expect(channelCalled, isFalse);
     client.close();
   });
 }
