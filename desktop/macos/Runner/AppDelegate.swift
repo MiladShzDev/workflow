@@ -66,6 +66,7 @@ class AppDelegate: FlutterAppDelegate {
           "TMPDIR": NSTemporaryDirectory(),
           "PYTHONPATH": development.backendRoot.path,
           "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
+          "MYAGENT_APP_BUNDLE_PATH": Bundle.main.bundleURL.path,
           "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
           "MYAGENT_MODEL_STORE_ROOT": appStateRoot.appendingPathComponent("models").path
         ]
@@ -133,6 +134,7 @@ class AppDelegate: FlutterAppDelegate {
         "HOME": NSHomeDirectory(),
         "TMPDIR": NSTemporaryDirectory(),
         "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
+          "MYAGENT_APP_BUNDLE_PATH": Bundle.main.bundleURL.path,
         "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path
       ]
       // A missing or invalid release-owned resource intentionally leaves the variable
