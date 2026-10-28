@@ -1,3 +1,11 @@
+## 2026-10-28 — شناسایی backend متعلق به app bundle فعلی
+
+- پاسخ `/health` مسیر app bundle را گزارش می‌کند؛ supervisor آن را با bundle اجرای فعلی مقایسه می‌کند. backend سالمی که خارج از bundle فعلی اجرا شده باشد، دیگر `already_running` نمی‌گیرد و با `backend_identity_mismatch` مشخص می‌شود. برنامه نیز در این حالت به‌جای ادامه با backend اشتباه، پیام توقف backend متعارض را نمایش می‌دهد.
+- آزمون supervisor برای backend منطبق، سرویس نامرتبط و backend بدون هویت bundle گسترش یافت. آزمون‌های Flutter/Python و تست macOS در این محیط اجرا نشده‌اند؛ assertionهای متنی سورس بررسی شده‌اند.
+- Status: SOURCE UPDATED; LOCAL TESTS REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — جلوگیری از پذیرش payload ناقص موتور در app bundle (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - مرحلهٔ Xcode دیگر با دیدن صرفِ `llama-cli` payload را کامل فرض نمی‌کند؛ وجود `llama-gguf`، `whisper-cli`، metadata و inventory نیز بررسی می‌شود. payload ناقص با خطای روشن متوقف می‌شود تا app ظاهراً ساخته‌شده اما فاقد اجزای لازم باقی نماند. payload کامل حفظ می‌شود و staging برای app تمیز همچنان از مسیر candidate عبور می‌کند.

@@ -28,7 +28,24 @@ void main() async {
   // In packaged macOS builds, start the bundled backend when no healthy
   // MyAgent backend is already available. Development can keep using its
   // explicitly launched backend; startup never downloads or installs assets.
-  await BackendSupervisor.ensureStarted();
+  final backendResult = await BackendSupervisor.ensureStarted();
+  if (backendResult.code == 'backend_identity_mismatch') {
+    runApp(const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Text(
+              'A different MyAgent backend is already using port 8765. Stop the manually launched backend, then reopen MyAgent.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    ));
+    return;
+  }
   await BridgeServer.start();
   runApp(ChangeNotifierProvider(create: (_) => AIWebViewManager(), child: const MyAgentApp()));
 }

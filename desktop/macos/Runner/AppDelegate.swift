@@ -20,6 +20,10 @@ class AppDelegate: FlutterAppDelegate {
     )
     backendChannel = channel
     channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "getAppBundlePath" {
+        result(Bundle.main.bundleURL.path)
+        return
+      }
       guard call.method == "startBackend" else {
         result(FlutterMethodNotImplemented)
         return

@@ -1,3 +1,11 @@
+## 2026-10-28 — جلوگیری از پذیرش backend خارج از app bundle
+
+- `/health` مسیر app bundle را گزارش می‌کند و supervisor آن را با bundle فعلی تطبیق می‌دهد. در صورت backend سالم اما متعلق به اجرای دیگری، برنامه با پیام روشن متوقف می‌شود تا به backend اشتباه متصل نشود.
+- آزمون‌های supervisor برای backend هم‌هویت، سرویس نامرتبط و backend بدون هویت اضافه شد. اجرای تست‌های Flutter/Python و تست macOS هنوز انجام نشده است.
+- Status: SOURCE UPDATED; LOCAL TESTS REQUIRED; Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — اعتبارسنجی کامل‌بودن payload موتور در app bundle
 
 - مرحلهٔ Xcode اکنون payload موجود را فقط در صورت وجود `llama-cli`، `llama-gguf`، `whisper-cli`، metadata و inventory حفظ می‌کند؛ payload ناقص با خطای صریح fail-closed می‌شود.

@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
+import os
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -39,6 +40,7 @@ class HealthResponse(BaseModel):
     status: str
     service: str
     timestamp: str
+    app_bundle_path: str | None = None
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -47,6 +49,7 @@ async def health():
         status="ok",
         service="myagent-agent",
         timestamp=datetime.now().isoformat(),
+        app_bundle_path=os.environ.get("MYAGENT_APP_BUNDLE_PATH") or None,
     )
 
 

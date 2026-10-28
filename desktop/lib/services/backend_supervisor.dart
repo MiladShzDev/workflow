@@ -27,8 +27,16 @@ class BackendSupervisor {
     final ownsClient = client == null;
     final healthClient = client ?? http.Client();
     try {
-      if (await _isHealthy(healthClient)) {
+      final expectedBundlePath = await _channel.invokeMethod<String>('getAppBundlePath');
+      if (expectedBundlePath == null || expectedBundlePath.isEmpty) {
+        return const BackendSupervisorResult('app_bundle_path_unavailable');
+      }
+      final initialHealth = await _healthIdentity(healthClient, expectedBundlePath);
+      if (initialHealth == true) {
         return const BackendSupervisorResult('already_running');
+      }
+      if (initialHealth == false) {
+        return const BackendSupervisorResult('backend_identity_mismatch');
       }
 
       try {
@@ -42,8 +50,12 @@ class BackendSupervisor {
       final deadline = DateTime.now().add(readinessTimeout);
       while (DateTime.now().isBefore(deadline)) {
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        if (await _isHealthy(healthClient)) {
+        final health = await _healthIdentity(healthClient, expectedBundlePath);
+        if (health == true) {
           return const BackendSupervisorResult('started');
+        }
+        if (health == false) {
+          return const BackendSupervisorResult('backend_identity_mismatch');
         }
       }
       return const BackendSupervisorResult('backend_readiness_timeout');
@@ -52,18 +64,19 @@ class BackendSupervisor {
     }
   }
 
-  static Future<bool> _isHealthy(http.Client client) async {
+  /// true: this app's backend; false: healthy backend from another bundle;
+  /// null: no healthy MyAgent backend responded.
+  static Future<bool?> _healthIdentity(http.Client client, String expectedBundlePath) async {
     try {
-      final response = await client
-          .get(_healthUri)
-          .timeout(const Duration(milliseconds: 800));
-      if (response.statusCode != 200) return false;
+      final response = await client.get(_healthUri).timeout(const Duration(milliseconds: 800));
+      if (response.statusCode != 200) return null;
       final decoded = jsonDecode(response.body);
-      return decoded is Map<String, dynamic> &&
-          decoded['status'] == 'ok' &&
-          decoded['service'] == 'myagent-agent';
+      if (decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'ok' ||
+          decoded['service'] != 'myagent-agent') return null;
+      return decoded['app_bundle_path'] == expectedBundlePath;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 }
