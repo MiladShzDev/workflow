@@ -1,3 +1,12 @@
+## 2026-10-28 — اصلاح کشف Python در macOS Debug
+
+- علت ریشه‌ای در locator سورس مشخص شد: مسیر backend/.venv/bin/python با شرط فایل عادیِ غیر-symlink بررسی می‌شد؛ در حالی که virtualenvهای Python معمولاً این مسیر را به interpreter پایه symlink می‌کنند. در نتیجه locator حتی با وجود backend و محیط توسعهٔ معتبر، development_backend_not_found می‌داد.
+- locator اکنون برای interpreter، symlink را می‌پذیرد اما مقصد resolve‌شده را به فایل عادی و executable محدود می‌کند؛ بررسی backend/main.py همچنان symlink را رد می‌کند. مسیر Debug همچنان فقط backend سورس را اجرا می‌کند و fallback به Release ندارد.
+- Commit سورس: 08bd5a0ed2e66edc0866caef432d547abd98742e.
+- Validation محلی macOS، build، readiness و inference هنوز اجرا/تأیید نشده‌اند؛ Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — مسیر توسعهٔ واقعی برای macOS Debug
 
 - اجرای Debug به backend سورس checkout و `backend/.venv/bin/python` محدود شد؛ در صورت نبودن این‌ها خطای واضح `development_backend_not_found` نشان داده می‌شود و Debug از executable بسته‌بندی‌شده استفاده نمی‌کند.
