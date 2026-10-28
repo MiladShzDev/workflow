@@ -69,7 +69,7 @@ bash desktop/macos/InferenceEngines/scripts/check-toolchain.sh
 
 ## مرز این مرحله
 
-این ابزارها فقط سورس‌های قفل‌شده و submoduleهایشان را آماده و محیط را بررسی می‌کنند؛ **هنوز build واقعی چهار موتور، ذخیره‌سازی artifact نسخه‌بندی‌شده، انتقال خودکار به Debug/Release `.app`، امضا یا smoke test پیاده‌سازی نشده است**. مرحلهٔ بعد باید build/staging را اضافه کند و فقط پس از validation واقعی artifactها را پذیرفته‌شده اعلام کند.
+اسکریپت‌های source/toolchain فقط سورس و محیط را آماده می‌کنند؛ `build-cmake-candidates.sh` فعلاً candidateهای llama.cpp و whisper.cpp را می‌سازد. مرحلهٔ Xcode با شناسهٔ `Stage Inference Engine Candidates`، در صورت وجود candidate، آن‌ها را در `.app` stage می‌کند، باینری‌های تو‌در‌تو را امضا می‌کند و inventory محلی می‌سازد؛ سپس Xcode امضای بیرونی برنامه را انجام می‌دهد. این مسیر هنوز ONNX Runtime/CoreML یا MLC LLM را نمی‌سازد، manifest نهایی چهارموتوره را تأیید نمی‌کند، notarization/Team ID trust pin یا smoke test مدل واقعی را اثبات نمی‌کند. برای Release، نبود candidate موجب fail-closed شدن build می‌شود؛ حتی با وجود candidate نیز release acceptance تا زمان موفقیت `verify-bundle.sh` و تست واقعی مدل باز است.
 
 مسیرهای برنامه‌ریزی‌شده:
 - سورس‌های آماده‌شده: `build/macos-arm64-inference-sources/` (محلی، خارج از Git)
