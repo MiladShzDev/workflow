@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 # Stage locally built, pinned CMake candidates into an already-built .app.
-# This does not sign, notarize, or mark any engine ready. Run before the
-# app's final codesign step; a subsequent native smoke test is still required.
+# This signs nested executable code with the active Xcode identity but does not
+# sign/notarize the outer app or mark engines ready. Xcode signs the app after this phase.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../../../.." && pwd)"
 CANDIDATE_ROOT="${MYAGENT_ENGINE_CANDIDATE_ROOT:-${REPO_ROOT}/build/macos-arm64-inference-artifacts/candidate}"
@@ -112,4 +112,4 @@ echo
 echo "STAGING COMPLETE (NOT ENGINE ACCEPTANCE)"
 echo "App: $APP_PATH"
 echo "Payload: $DEST"
-echo "Next: sign nested code, sign the outer app, verify signatures, then run model-backed smoke tests."
+echo "Next: Xcode signs the outer app; then run verify-bundle.sh and a real model-backed GGUF smoke test."
