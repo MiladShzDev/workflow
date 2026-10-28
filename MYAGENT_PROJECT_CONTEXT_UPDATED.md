@@ -1,3 +1,12 @@
+## 2026-10-28 — اصلاح fallback کشف candidate در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
+
+- نقص مسیر build اصلاح شد: اگر پوشهٔ پیش‌فرض candidate وجود داشته باشد اما `candidate-build-metadata.json` نداشته باشد، Debug اکنون candidateهای versioned را نیز بررسی می‌کند.
+- فقط یک candidate دارای metadata به‌طور خودکار انتخاب می‌شود؛ حالت چند candidate مبهم و Release همچنان fail-closed باقی می‌مانند.
+- Commit: `9b9a1ef3b8020518c171d1c3710d574117bad58c`.
+- Xcode build، staging، signing و آزمون واقعی مدل در محیط macOS هنوز اجرا نشده‌اند؛ Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
+
 ## 2026-10-28 — اصلاح کشف candidate محلی در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - علت محتمل از مسیرهای build مشخص شد: Xcode به‌طور پیش‌فرض فقط `build/macos-arm64-inference-artifacts/candidate` را بررسی می‌کرد، درحالی‌که خروجی محلی گزارش‌شده در پوشهٔ versioned با الگوی `build/macos-arm64-inference-artifacts-candidate-*/candidate` قرار دارد.
