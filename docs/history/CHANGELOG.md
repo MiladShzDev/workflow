@@ -1,3 +1,11 @@
+## 2026-10-28 — جداسازی چرخهٔ backend در Debug
+
+- Flutter در Debug دیگر Uvicorn را از AppDelegate اجرا نمی‌کند؛ backend باید جداگانه از checkout اجرا شود.
+- Supervisor در Debug فقط health endpoint را بررسی می‌کند و سرویس معتبر MyAgent را بدون وابستگی به `app_bundle_path` می‌پذیرد. رفتار Release حفظ شده است.
+- Validation محلی هنوز لازم است؛ Phase 25.7 همچنان OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — رفع خطای locator در macOS Debug
 
 - DevelopmentBackendLocator دیگر backend/.venv/bin/python را به‌علت symlink بودن رد نمی‌کند. مقصد resolve‌شده همچنان باید فایل عادی و executable باشد؛ backend سورس و مسیرهای Debug/Release از هم جدا باقی می‌مانند.
