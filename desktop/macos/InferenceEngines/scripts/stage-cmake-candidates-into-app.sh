@@ -22,6 +22,7 @@ need codesign
 
 # Never overwrite an existing engine payload: it may contain user/test artifacts.
 DEST="$APP_PATH/Contents/Frameworks/InferenceEngines"
+[[ ! -e "$DEST/llama.cpp" && ! -e "$DEST/whisper.cpp" ]] || fail "legacy nested engine payload found; rebuild a clean .app before staging"
 [[ ! -e "$DEST/llama-cli" && ! -e "$DEST/llama-gguf" && ! -e "$DEST/whisper-cli" ]] || fail "engine payload already exists; use a fresh .app build"
 python3 - "$CANDIDATE_ROOT" <<'PY'
 import hashlib, json, pathlib, sys
