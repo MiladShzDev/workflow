@@ -261,35 +261,20 @@ class OllamaModelPullApiTests(unittest.TestCase):
 
 
 class LocalGGUFInferenceApiTests(unittest.TestCase):
-    def test_generate_gguf_returns_model_response(self):
+    def test_generate_gguf_fails_closed_until_bundled_runtime_is_verified(self):
         from agent.inference.gguf_inference import GGUFInferenceService
 
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
         app.include_router(router)
-        expected = {
-            "status": "completed",
-            "model_id": "model.gguf",
-            "model_path": "/tmp/model.gguf",
-            "model_size_bytes": 100,
-            "response": "hello",
-            "generation_enabled": True,
-            "model_loaded": True,
-            "runtime_id": "llama.cpp-cli",
-            "runtime_acquisition_enabled": False,
-            "max_tokens": 512,
-        }
         with patch.object(GGUFInferenceService, "generate", new_callable=AsyncMock) as generate:
-            generate.return_value = expected
             response = TestClient(app).post(
                 "/api/v1/native-inference/gguf/generate",
                 json={"model_path": "/tmp/model.gguf", "prompt": "hello"},
             )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), expected)
-        generate.assert_awaited_once_with(
-            model_path="/tmp/model.gguf", prompt="hello", max_tokens=512
-        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
+        generate.assert_not_awaited()
 
     def test_generate_gguf_rejects_missing_fields(self):
         app = FastAPI()
@@ -301,20 +286,20 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "INVALID_GGUF_INFERENCE_REQUEST")
 
-    def test_generate_gguf_maps_runtime_missing_to_service_unavailable(self):
-        from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+    def test_generate_gguf_rejects_unverified_runtime_before_service_invocation(self):
+        from agent.inference.gguf_inference import GGUFInferenceService
 
         app = FastAPI()
         app.state.native_runtime_registry = RuntimeRegistry()
         app.include_router(router)
         with patch.object(GGUFInferenceService, "generate", new_callable=AsyncMock) as generate:
-            generate.side_effect = GGUFInferenceError("llama_cpp_runtime_not_configured")
             response = TestClient(app).post(
                 "/api/v1/native-inference/gguf/generate",
                 json={"model_path": "/tmp/model.gguf", "prompt": "hello"},
             )
         self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()["detail"]["code"], "LLAMA_CPP_RUNTIME_NOT_CONFIGURED")
+        self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
+        generate.assert_not_awaited()
 
 
 class ManagedGGUFModelInventoryTests(unittest.TestCase):
@@ -384,7 +369,9 @@ class LegacyRuntimeAcquisitionRoutesRetiredTests(unittest.TestCase):
             "/runtime/build/source",
             "/runtime/build-tools/install",
         )
-        paths = [route.path for route in app.routes]
+        # FastAPI may expose internal included-router wrappers without a .path
+        # attribute; OpenAPI contains the actual registered HTTP paths.
+        paths = list(app.openapi()["paths"])
         retired = [
             path for path in paths
             if any(marker in path for marker in retired_markers)

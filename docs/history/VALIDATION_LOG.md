@@ -1,3 +1,12 @@
+## 2026-10-27 — GGUF API regression tests aligned with fail-closed bundle gate (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- Replaced stale mocked-success expectations with assertions that GGUF generation returns HTTP 503 / `BUNDLED_RUNTIME_NOT_VERIFIED` until bundle provenance and runtime acceptance are implemented; the inference service must not be invoked.
+- Updated the retired-route regression test to inspect `app.openapi()["paths"]`, avoiding assumptions that every FastAPI internal route wrapper has a `.path` attribute.
+- User-reported baseline before this change: focused Backend suite had 26 passed / 3 failed under FastAPI 0.141.1, Starlette 1.6.0 and pytest 9.1.1. The changed tests have NOT been run against this commit by the assistant.
+- No inference readiness or generation behavior was enabled. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED; run the focused Backend tests on the target checkout.
+
+---
+
 
 ## 2026-10-27 — اسکریپت stage کردن candidateها داخل بستهٔ macOS (SOURCE ADDED; LOCAL VALIDATION NOT RUN)
 
