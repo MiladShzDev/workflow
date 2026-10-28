@@ -154,6 +154,7 @@ class NativeInferenceGenerationGateTests(unittest.TestCase):
         from agent.inference.gguf_inference import GGUFInferenceService
 
         app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
         app.include_router(router)
         with patch.object(
             GGUFInferenceService, "generate", new_callable=AsyncMock
@@ -176,6 +177,7 @@ class NativeInferenceGenerationGateTests(unittest.TestCase):
 
     def test_gguf_generation_still_validates_request_shape(self):
         app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
         app.include_router(router)
 
         response = TestClient(app).post(
