@@ -873,10 +873,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Widget _localPromptSection() {
-    // Until a bundled engine is present in the signed app and its smoke test
-    // passes, an executable discovered on PATH must not enable inference.
-    const runtimeReady = false;
+  Widget _localPromptSection({required bool runtimeVerified}) {
     return _section('Try a local model', [
       const Text(
         'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
@@ -929,7 +926,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         alignment: Alignment.centerLeft,
         child: FilledButton.icon(
           key: const ValueKey<String>('native-inference-run-local-prompt'),
-          onPressed: !_generating && runtimeReady && _selectedModelPath != null &&
+          onPressed: !_generating && runtimeVerified && _selectedModelPath != null &&
                   _promptController.text.trim().isNotEmpty
               ? _runLocalPrompt
               : null,
@@ -939,7 +936,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           label: Text(_generating ? 'Generating…' : 'Send prompt'),
         ),
       ),
-      if (!runtimeReady)
+      if (!runtimeVerified)
         const Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text(
@@ -1021,10 +1018,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'] is Map
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
-    // A PATH executable is not an app-bundled engine. Readiness remains false
-    // until the packaged-engine manifest and native smoke tests are verified.
-    final runtimeReady = false;
-    const acquisitionEnabled = false;
+    // The backend is the source of truth: integrity verification and successful
+    // non-empty generation are separate lifecycle states. Generation must be
+    // allowed after integrity verification so the first smoke test can occur.
+    final runtimeVerified = runtime['supported'] == true;
+    final runtimeReady = runtime['ready_for_generation'] == true;
+    final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
 
     return MyAgentBackdrop(
       child: Scaffold(
@@ -1067,13 +1066,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _section('Readiness', [
                       _statusRow(
                         'Runtime',
-                        runtimeReady ? 'Bundled and verified' : 'Not bundled/verified',
-                        color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
+                        runtimeReady
+                            ? 'Ready for generation'
+                            : runtimeVerified
+                                ? 'Verified; generation not yet proven'
+                                : 'Not bundled/verified',
+                        color: runtimeReady || runtimeVerified
+                            ? MyAgentTokens.success
+                            : MyAgentTokens.warning,
                       ),
                       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
                       if (runtime['reason'] is String)
                         _statusRow('Details', runtime['reason'] as String),
-                      _statusRow('GGUF runtime', runtimeReady ? 'Bundled engine smoke test passed' : 'Bundled engine packaging pending',
+                      _statusRow('GGUF runtime', runtimeReady
+                          ? 'Real generation smoke test passed'
+                          : runtimeVerified
+                              ? 'Integrity verified; real generation pending'
+                              : 'Bundled engine verification pending',
                           color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
                       _statusRow('Engine downloads', acquisitionEnabled ? 'Enabled' : 'Disabled by design',
                           color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
@@ -1125,7 +1134,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
-                    _localPromptSection(),
+                    _localPromptSection(runtimeVerified: runtimeVerified),
                     _section('Setup status', [
                       const Text(
                         'Engine availability is read from the application bundle. MYAGENT does not query an online inference-engine catalog or download engine binaries at runtime. Model discovery and model-file acquisition remain separate.',
