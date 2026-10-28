@@ -27,6 +27,20 @@ class BackendSupervisor {
     final ownsClient = client == null;
     final healthClient = client ?? http.Client();
     try {
+      // Debug development deliberately uses a separately launched source backend.
+      // Never ask the macOS host to spawn Python/Uvicorn from Flutter in Debug.
+      if (kDebugMode) {
+        final deadline = DateTime.now().add(readinessTimeout);
+        do {
+          if (await _healthyMyAgentBackend(healthClient)) {
+            return const BackendSupervisorResult('external_backend_ready');
+          }
+          if (!DateTime.now().isBefore(deadline)) break;
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        } while (DateTime.now().isBefore(deadline));
+        return const BackendSupervisorResult('backend_not_running');
+      }
+
       final expectedBundlePath = await _channel.invokeMethod<String>('getAppBundlePath');
       if (expectedBundlePath == null || expectedBundlePath.isEmpty) {
         return const BackendSupervisorResult('app_bundle_path_unavailable');
@@ -64,17 +78,28 @@ class BackendSupervisor {
     }
   }
 
+  static Future<bool> _healthyMyAgentBackend(http.Client client) async {
+    try {
+      final response = await client.get(_healthUri).timeout(const Duration(milliseconds: 800));
+      if (response.statusCode != 200) return false;
+      final decoded = jsonDecode(response.body);
+      return decoded is Map<String, dynamic> &&
+          decoded['status'] == 'ok' &&
+          decoded['service'] == 'myagent-agent';
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// true: this app's backend; false: healthy backend from another bundle;
   /// null: no healthy MyAgent backend responded.
   static Future<bool?> _healthIdentity(http.Client client, String expectedBundlePath) async {
+    if (!await _healthyMyAgentBackend(client)) return null;
     try {
       final response = await client.get(_healthUri).timeout(const Duration(milliseconds: 800));
-      if (response.statusCode != 200) return null;
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'ok' ||
-          decoded['service'] != 'myagent-agent') return null;
-      return decoded['app_bundle_path'] == expectedBundlePath;
+      return decoded is Map<String, dynamic> &&
+          decoded['app_bundle_path'] == expectedBundlePath;
     } catch (_) {
       return null;
     }
@@ -86,5 +111,8 @@ class BackendSupervisorResult {
 
   final String code;
 
-  bool get isReady => code == 'already_running' || code == 'started';
+  bool get isReady =>
+      code == 'already_running' ||
+      code == 'started' ||
+      code == 'external_backend_ready';
 }
