@@ -88,7 +88,8 @@ class ManagedInferenceStorage:
                 raise ManagedInferenceStorageError("unsafe_storage_config_file")
             fd, temporary_name = tempfile.mkstemp(prefix=".storage-", dir=config_path.parent)
             try:
-                os.fchmod(fd, 0o600)
+                if os.name != "nt":
+                    os.fchmod(fd, 0o600)
                 with os.fdopen(fd, "w", encoding="utf-8") as stream:
                     json.dump({"app_state_root": str(resolved)}, stream)
                     stream.flush()

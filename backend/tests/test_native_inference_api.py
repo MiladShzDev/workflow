@@ -31,7 +31,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
             "external_runtime_configured": False,
             "bundled_runtime_verified": False,
             "setup_required": True,
-            "setup_reason_code": "BUNDLED_RUNTIME_NOT_VERIFIED",
+            "setup_reason_code": "RUNTIME_NOT_INSTALLED",
         })
         self.assertIn("total_ram_bytes", data["system"])
         self.assertIn("available_storage_bytes", data["system"])

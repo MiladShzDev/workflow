@@ -1,5 +1,7 @@
 ## 2026-10-28 — Local AI Setup Batch 1: runtime status and storage path API (VALIDATION PENDING)
 
+- Main commit: `1a372e00870ec9723f40240692ca7d1ed803cfbb`; follow-up portability/test assertion correction is included in the next commit.
+
 - Source changes prepared directly on `main`: the runtime setup reason code is now absent when bundled runtime verification succeeds; storage path can be read through the existing status API and updated through `POST /api/v1/native-inference/storage/path`.
 - Storage path update validates an existing absolute writable directory, rejects traversal/symlink and unsafe managed child paths, persists the selection in the platform user config location, respects an explicit `MYAGENT_APP_STATE_ROOT` override, and never moves or deletes existing model files.
 - Regression tests added for verified-runtime reason-code consistency, storage-path persistence/no-move, invalid path rejection, and environment override handling.
