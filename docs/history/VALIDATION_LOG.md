@@ -1,3 +1,9 @@
+## 2026-10-28 — Download task retention race fix (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- Fixed bounded-history pruning so the task that has just transitioned to a terminal state is protected from immediate eviction. This avoids losing the task ID from status history when the retention limit is reached.
+- Added a regression test simulating a newly completed task at the retention boundary.
+- Local backend tests, compileall, Flutter tests/analyzer and `git diff --check` have not been run in this environment. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Desktop download progress and Stop control (VALIDATION PENDING)
 
 - Desktop service adds start/status/cancel calls for the backend Hugging Face task API. The screen polls backend byte counts and shows progress only when the backend supplies a valid total; otherwise it uses indeterminate progress. Stop requests real backend cancellation.

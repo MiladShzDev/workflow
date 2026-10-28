@@ -119,7 +119,7 @@ class HuggingFaceDownloadTaskManager:
             record.status = "failed"
             record.error_code = "MODEL_DOWNLOAD_FAILED"
         finally:
-            self._prune_terminal_tasks()
+            self._prune_terminal_tasks(protected_task_id=record.task_id)
 
     async def get(self, task_id: str) -> dict[str, Any] | None:
         async with self._lock:
@@ -156,7 +156,12 @@ class HuggingFaceDownloadTaskManager:
                 current.error_code = "MODEL_DOWNLOAD_CANCELLED"
         return await self.get(task_id)
 
-    def _prune_terminal_tasks(self) -> None:
-        terminal = [key for key, value in self._tasks.items() if value.status in _TERMINAL_STATES]
-        for key in terminal[: max(0, len(self._tasks) - _MAX_RETAINED_TASKS)]:
+    def _prune_terminal_tasks(self, *, protected_task_id: str | None = None) -> None:
+        """Bound history without deleting the task whose terminal state just changed."""
+        terminal = [
+            key for key, value in self._tasks.items()
+            if value.status in _TERMINAL_STATES and key != protected_task_id
+        ]
+        excess = max(0, len(self._tasks) - _MAX_RETAINED_TASKS)
+        for key in terminal[:excess]:
             self._tasks.pop(key, None)

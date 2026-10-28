@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager, _DownloadTask
 
 
 class _ControlledDownloader:
@@ -95,3 +95,36 @@ class HuggingFaceDownloadTaskManagerTests(unittest.IsolatedAsyncioTestCase):
             await downloader.started.wait()
             with self.assertRaisesRegex(ValueError, "model_download_concurrency_limit"):
                 await manager.start(repo_id="org/model-third", revision="a" * 40, filename="model.gguf", expected_sha256="b" * 64, model_store_root=root)
+
+    async def test_pruning_never_removes_task_that_just_completed(self):
+        manager = HuggingFaceDownloadTaskManager(downloader=_ControlledDownloader())
+        protected = _DownloadTask(
+            task_id="newly-completed",
+            fingerprint=("org/model", "a" * 40, "model.gguf", "b" * 64),
+            repo_id="org/model",
+            revision="a" * 40,
+            filename="model.gguf",
+            expected_sha256="b" * 64,
+            model_store_root="/tmp/models",
+            status="completed",
+        )
+        manager._tasks[protected.task_id] = protected
+        for index in range(100):
+            record = _DownloadTask(
+                task_id=f"terminal-{index}",
+                fingerprint=(f"org/model-{index}", "a" * 40, "model.gguf", "b" * 64),
+                repo_id=f"org/model-{index}",
+                revision="a" * 40,
+                filename="model.gguf",
+                expected_sha256="b" * 64,
+                model_store_root="/tmp/models",
+                status="failed",
+            )
+            manager._tasks[record.task_id] = record
+
+        manager._prune_terminal_tasks(protected_task_id=protected.task_id)
+
+        self.assertIn(protected.task_id, manager._tasks)
+        self.assertLessEqual(len(manager._tasks), 100)
+        self.assertNotIn("terminal-0", manager._tasks)
+
