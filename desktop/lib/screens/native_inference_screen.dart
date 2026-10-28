@@ -144,9 +144,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_importingLocalModel) return;
     setState(() { _importingLocalModel = true; _storageError = null; _storageMessage = null; });
     try {
-      final selection = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: const ['gguf'], allowMultiple: false, withData: false);
-      if (selection == null || selection.files.isEmpty) return;
-      final selected = selection.files.single;
+      final selected = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['gguf'],
+      );
+      if (selected == null) return;
       final path = selected.path;
       if (path == null || path.isEmpty) throw Exception('The selected file has no accessible local path.');
       final result = await NativeInferenceService.importLocalGguf(filePath: path, filename: selected.name);

@@ -1,3 +1,13 @@
+## 2026-10-28 — Local GGUF import validation report and correction (VALIDATION PENDING)
+
+- Developer-reported backend command: `python -m unittest tests.test_native_inference_storage_api tests.test_native_inference_api tests.test_model_artifact_downloader -v`; result: **42 tests passed** in 0.967 seconds, `OK`.
+- Developer-reported `python -m compileall -q api agent/inference tests` returned to the shell prompt without a reported error.
+- Developer-reported `flutter test test/native_inference_service_test.dart` passed **18 tests**.
+- `flutter analyze` failed with one error at `desktop/lib/screens/native_inference_screen.dart:147`: `FilePicker.platform` is not defined by the installed `file_picker: ^12.1.2` API. The source has been corrected to use `FilePicker.pickFile()`; rerun analyzer and tests against the correction before considering this slice validated.
+- `git diff --check HEAD~2..HEAD` reported trailing whitespace on line 3 of `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`; the whitespace was removed in the correction. Re-run the diff check.
+- Analyzer also reported pre-existing-looking dead-code warnings and infos in other locations; attribution to this batch is not yet established. Do not treat the analyzer as clean until rerun and comparison.
+- This is developer-reported evidence, not assistant-executed validation. Local GGUF import and UI integration remain **VALIDATION PENDING**. Phase 25.7 remains **OPEN / NOT ACCEPTED** because real inference with a real model has not been demonstrated in-app.
+
 ## 2026-10-28 — Canonical path assertion correction (VALIDATION PENDING)
 
 - Developer-reported rerun after the storage-path guard fix: 36 tests ran; 35 passed. The remaining failure was an assertion expecting the uncanonicalized `/var/...` input, while the API returned the effective canonical `/private/var/...` path.

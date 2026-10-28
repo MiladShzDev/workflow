@@ -1,3 +1,10 @@
+## 2026-10-28 — Local GGUF import API compatibility fix (VALIDATION PENDING)
+
+- Updated the Flutter file selection call to the static `FilePicker.pickFile()` API required by the repository's `file_picker: ^12.1.2` dependency; the v12 API returns a nullable `PlatformFile`, not the older `FilePickerResult` wrapper.
+- Removed trailing whitespace reported in `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`.
+- Developer-reported validation before this correction: 42 backend tests passed; the focused Flutter service test passed 18/18; `flutter analyze` failed on the incompatible picker API. Re-run the analyzer, targeted Flutter test, backend focused suite, compileall and diff check after pulling this commit. This change is not yet validated.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Local AI Setup Batch 1: runtime status and storage path API
 
 - Fixed the status contract so `setup_reason_code` is null after bundled runtime verification succeeds; generation readiness remains independently gated on a non-empty real inference response.

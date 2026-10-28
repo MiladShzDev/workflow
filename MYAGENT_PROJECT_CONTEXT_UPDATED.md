@@ -1,3 +1,11 @@
+## 2026-10-28 — Local GGUF import validation follow-up
+
+- Developer-reported validation of the initial import implementation: backend focused suite 42/42 and targeted Flutter service tests 18/18 passed; `flutter analyze` found the file-picker API mismatch, and `git diff --check` found trailing whitespace in the protocol contract.
+- Correction committed to use `FilePicker.pickFile()` for the resolved `file_picker: ^12.1.2` API and remove the trailing whitespace. Revalidation is pending; do not claim a clean analyzer until rerun.
+- Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — Backend مستقل از Flutter در Debug
 
 - Flutter Debug دیگر مسئول اجرای backend نیست. backend باید از سورس و در ترمینال جدا اجرا شود؛ supervisor فقط health معتبر MyAgent را بررسی می‌کند. Release همچنان backend بسته‌بندی‌شده را مدیریت می‌کند.

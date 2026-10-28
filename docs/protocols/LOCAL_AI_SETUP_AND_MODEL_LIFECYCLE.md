@@ -1,8 +1,8 @@
 # قرارداد صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها
 
-**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT VALIDATION PENDING  
-**تاریخ ثبت:** 2026-10-28  
-**دامنه:** Flutter Desktop UI، FastAPI Native Inference API، ذخیره‌سازی مدل و چرخهٔ دانلود/لغو  
+**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT VALIDATION PENDING
+**تاریخ ثبت:** 2026-10-28
+**دامنه:** Flutter Desktop UI، FastAPI Native Inference API، ذخیره‌سازی مدل و چرخهٔ دانلود/لغو
 **اصل پذیرش:** این سند قرارداد الزام‌آور پیاده‌سازی است. تغییر یا حذف نیازمندی‌های صریح آن بدون تأیید کاربر مجاز نیست.
 
 ## 1. هدف و مسئله‌های فعلی
