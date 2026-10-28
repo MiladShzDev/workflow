@@ -1,3 +1,13 @@
+## 2026-10-28 — fallback کشف candidate در Debug هنگام وجود پوشهٔ پیش‌فرض ناقص
+
+- علت سورسی مشخص شد: مرحلهٔ Xcode فقط وقتی پوشهٔ پیش‌فرض candidate وجود نداشت، candidateهای versioned را جست‌وجو می‌کرد. وجود یک پوشهٔ قدیمی/ناقص بدون `candidate-build-metadata.json` مانع کشف candidate معتبر می‌شد.
+- اصلاح شد: در Debug، پوشهٔ پیش‌فرض فقط در صورت وجود metadata معتبرِ مورد انتظار انتخاب می‌شود؛ در غیر این صورت کشف versioned candidateها انجام می‌شود. انتخاب خودکار فقط برای یک candidate دارای metadata انجام می‌شود؛ چند candidate همچنان به انتخاب صریح نیاز دارند. Release همچنان auto-discovery ندارد.
+- Validation در این محیط: سورس `project.pbxproj` از GitHub خوانده و تغییر هدفمند ثبت شد؛ Xcode build، shell phase واقعی، staging، signing و inference روی macOS اجرا نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+- Commit: `9b9a1ef3b8020518c171d1c3710d574117bad58c`.
+
+---
+
 ## 2026-10-28 — اصلاح کشف candidate محلی در Debug macOS (SOURCE UPDATED; MAC VALIDATION REQUIRED)
 
 - علت محتمل از مسیرهای build مشخص شد: Xcode به‌طور پیش‌فرض فقط `build/macos-arm64-inference-artifacts/candidate` را بررسی می‌کرد، درحالی‌که خروجی محلی گزارش‌شده در پوشهٔ versioned با الگوی `build/macos-arm64-inference-artifacts-candidate-*/candidate` قرار دارد.
