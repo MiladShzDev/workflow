@@ -86,9 +86,12 @@ class AppDelegate: FlutterAppDelegate {
         }
         process.environment = childEnvironment
         process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        process.terminationHandler = { [weak self] terminated in
+        let logHandles = try backendLogHandles(appStateRoot: appStateRoot)
+        process.standardOutput = logHandles.stdout
+        process.standardError = logHandles.stderr
+        process.terminationHandler = { [weak self, stdoutLog = logHandles.stdout, stderrLog = logHandles.stderr] terminated in
+          try? stdoutLog.close()
+          try? stderrLog.close()
           DispatchQueue.main.async {
             if self?.backendProcess === terminated {
               self?.backendProcess = nil
@@ -152,9 +155,12 @@ class AppDelegate: FlutterAppDelegate {
       }
       process.environment = childEnvironment
       process.standardInput = FileHandle.nullDevice
-      process.standardOutput = FileHandle.nullDevice
-      process.standardError = FileHandle.nullDevice
-      process.terminationHandler = { [weak self] terminated in
+      let logHandles = try backendLogHandles(appStateRoot: appStateRoot)
+      process.standardOutput = logHandles.stdout
+      process.standardError = logHandles.stderr
+      process.terminationHandler = { [weak self, stdoutLog = logHandles.stdout, stderrLog = logHandles.stderr] terminated in
+        try? stdoutLog.close()
+        try? stderrLog.close()
         DispatchQueue.main.async {
           if self?.backendProcess === terminated {
             self?.backendProcess = nil
@@ -169,6 +175,56 @@ class AppDelegate: FlutterAppDelegate {
                           message: "The packaged backend could not be started.",
                           details: nil))
     }
+  }
+
+  // Keep backend startup failures inspectable instead of discarding Python/Uvicorn output.
+  // Logs live in the app's private Application Support area.
+  private func backendLogHandles(appStateRoot: URL) throws -> (stdout: FileHandle, stderr: FileHandle) {
+    let fileManager = FileManager.default
+    let logDirectory = appStateRoot.appendingPathComponent("logs", isDirectory: true)
+    if fileManager.fileExists(atPath: logDirectory.path) {
+      guard !isSymbolicLink(logDirectory) else {
+        throw NSError(domain: "MyAgentBackendSupervisor", code: 10)
+      }
+      var isDirectory: ObjCBool = false
+      guard fileManager.fileExists(atPath: logDirectory.path, isDirectory: &isDirectory),
+            isDirectory.boolValue else {
+        throw NSError(domain: "MyAgentBackendSupervisor", code: 11)
+      }
+    } else {
+      try fileManager.createDirectory(
+        at: logDirectory,
+        withIntermediateDirectories: true,
+        attributes: [.posixPermissions: 0o700]
+      )
+    }
+    try fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: logDirectory.path)
+
+    func openLog(_ name: String) throws -> FileHandle {
+      let url = logDirectory.appendingPathComponent(name, isDirectory: false)
+      if fileManager.fileExists(atPath: url.path) {
+        guard !isSymbolicLink(url) else {
+          throw NSError(domain: "MyAgentBackendSupervisor", code: 12)
+        }
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+              !isDirectory.boolValue else {
+          throw NSError(domain: "MyAgentBackendSupervisor", code: 13)
+        }
+      } else if !fileManager.createFile(
+        atPath: url.path,
+        contents: Data(),
+        attributes: [.posixPermissions: 0o600]
+      ) {
+        throw NSError(domain: "MyAgentBackendSupervisor", code: 14)
+      }
+      try fileManager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+      let handle = try FileHandle(forWritingTo: url)
+      try handle.seekToEnd()
+      return handle
+    }
+
+    return (try openLog("backend.stdout.log"), try openLog("backend.stderr.log"))
   }
 
   private func applicationStateRoot() throws -> URL {
