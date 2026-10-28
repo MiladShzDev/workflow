@@ -1,3 +1,13 @@
+## 2026-10-27 — Bundle-to-GGUF prompt path wired; target-Mac validation required
+
+- Added a macOS-only verifier for the staged llama.cpp payload: app-bundle path, pinned source revision metadata, inventory path/size/SHA-256, nested and outer code signatures, symlink/path containment, and arm64 architecture.
+- Xcode now stages available candidates before signing the outer app; nested executables are signed first. Debug builds without a candidate remain buildable but Native Inference stays disabled; Release builds fail closed if no candidate payload exists.
+- Backend resolves only the executable inside the app bundle when launched by Desktop, verifies it before generation, invokes the no-shell GGUF service only after verification, and records generation verification only after a non-empty response.
+- Added focused API and bundle-verifier regression tests. No local Python tests, Xcode build, signature verification, or model-backed generation were run in this environment. Current candidates include llama.cpp and whisper.cpp only; ONNX Runtime/MLC LLM and the all-engine release gate remain open. A production Developer ID Team ID trust pin/notarization is not provisioned by this change.
+- Status: SOURCE UPDATED; LOCAL VALIDATION REQUIRED; no real inference success is claimed until target-Mac checks pass.
+
+---
+
 ## 2026-10-27 — Backend startup and OpenAPI warning fixes (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - Replaced deprecated `@app.on_event("startup")` with FastAPI's lifespan context while preserving recovered Task transcript reconciliation before requests are served.
