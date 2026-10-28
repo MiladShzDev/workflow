@@ -1,3 +1,10 @@
+## 2026-10-28 — Storage path canonicalization regression (VALIDATION PENDING)
+
+- Developer-reported command: `python -m unittest tests.test_native_inference_api tests.test_native_inference_storage_api tests.test_managed_inference_storage -v`.
+- Result before fix: 36 tests ran; 35 passed and `test_storage_path_update_persists_and_does_not_move_files` failed with HTTP 422 `UNSAFE_STORAGE_PATH` on macOS.
+- Root cause identified by inspection: strict equality between the resolved path and `abspath(requested)` rejects legitimate macOS filesystem aliases (for example, `/var` resolving to `/private/var`). The fix removes only that equality condition; strict resolution, directory check, final-path symlink rejection, writability probe, and managed-child checks remain.
+- Post-fix test rerun, `compileall`, and `git diff --check` are pending. No validation PASS is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Local AI Setup Batch 1: runtime status and storage path API (VALIDATION PENDING)
 
 - Main commit: `1a372e00870ec9723f40240692ca7d1ed803cfbb`; follow-up portability/test assertion correction is included in the next commit.

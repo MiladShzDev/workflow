@@ -64,7 +64,7 @@ class ManagedInferenceStorage:
             raise ManagedInferenceStorageError("unsafe_storage_path")
         try:
             resolved = requested.resolve(strict=True)
-            if not resolved.is_dir() or resolved != Path(os.path.abspath(requested)):
+            if not resolved.is_dir():
                 raise ManagedInferenceStorageError("unsafe_storage_path")
             if not os.access(resolved, os.W_OK | os.X_OK):
                 raise ManagedInferenceStorageError("storage_path_not_writable")

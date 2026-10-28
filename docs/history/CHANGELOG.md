@@ -4373,3 +4373,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - قرارداد شامل سه بخش سطح‌بالا، کارت‌های سیستم/موتور، ویرایش مسیر storage، واردسازی فایل محلی، Downloaded/Discovery Grid، pagination بیست‌تایی، provider filter، ارزیابی سازگاری و دانلود واقعی قابل لغو است.
 - این commit مستندسازی است؛ implementation/test انجام نشده و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
 
+
+
+## 2026-10-28 — Fix macOS canonical storage path validation
+
+- Fixed a false rejection of valid writable storage directories when macOS resolves standard path aliases such as `/var` to `/private/var`.
+- The selected directory is still resolved strictly and checked for directory type, writability, final-path symlinks, unsafe managed children, and a successful write probe. Existing model files are not moved or deleted.
+- Developer ran the focused unit suite and reported 35/36 tests passing before this fix; the storage-path persistence test failed with `422 UNSAFE_STORAGE_PATH`. Re-run is pending; no post-fix pass is claimed. Phase 25.7 remains OPEN / NOT ACCEPTED.
