@@ -32,7 +32,9 @@ void main() async {
   if (!backendResult.isReady) {
     final message = switch (backendResult.code) {
       'backend_identity_mismatch' =>
-        'A different MyAgent backend is already using port 8765. Stop the manually launched backend, then reopen MyAgent.',
+        'A different MyAgent backend is already using port 8765. Stop the conflicting backend, then reopen MyAgent.',
+      'backend_not_running' =>
+        'Debug mode does not start the backend. In another terminal run: cd backend && python3 -m uvicorn main:app --host 127.0.0.1 --port 8765',
       'backend_executable_missing' =>
         'The bundled backend executable is missing. Rebuild the macOS app with the backend packaging step enabled.',
       'development_backend_launch_failed' =>
