@@ -1,7 +1,7 @@
 ## 2026-10-28 — Cancellable model-download backend task lifecycle (VALIDATION PENDING)
 
 - Implemented on main: byte-progress callback in the pinned HF downloader; process-local task manager with queued/running/cancelling/cancelled/failed/completed states; GET/list/DELETE lifecycle endpoints; duplicate active-task and bounded concurrency guards; digest-verified no-overwrite publication remains unchanged.
-- Added test source for progress, completion, cancellation, duplicate task and concurrency limit. Local tests/compile/static checks are pending.
+- Added manager and API test sources for progress, completion, cancellation, duplicate task/concurrency limits, task listing/lookup/cancel and not-found handling. Local tests/compile/static checks are pending.
 - Limitations: task state is process-local and not persisted; desktop has not yet switched to task polling and Stop UI.
 - Phase 25.7 remains OPEN / NOT ACCEPTED.
 

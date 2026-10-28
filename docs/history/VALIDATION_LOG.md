@@ -1,7 +1,7 @@
 ## 2026-10-28 — Cancellable Hugging Face download task API (VALIDATION PENDING)
 
 - Source changes add `backend/agent/inference/hugging_face_download_tasks.py`, downloader byte-progress callbacks, and `POST/GET/DELETE /api/v1/native-inference/hugging-face/download-tasks` lifecycle endpoints (plus task-specific GET/DELETE).
-- New tests cover progress snapshots, completion, cancellation, duplicate active task rejection, and a two-task concurrency bound.
+- New tests cover manager progress snapshots, completion, cancellation, duplicate active task rejection, a two-task concurrency bound, API start/list/get/cancel behavior, and missing-task 404 handling.
 - Not run locally by the assistant: backend unit tests, API regression suite, compileall, Flutter tests/analyzer and diff check. Do not mark this batch PASS until local evidence is supplied.
 - The manager is process-local/in-memory; backend restart recovery is not implemented. Existing synchronous download endpoint remains unchanged in intent. Flutter progress ring and Stop action are not wired in this batch.
 - Phase 25.7 remains OPEN / NOT ACCEPTED; no real-model inference is established.
