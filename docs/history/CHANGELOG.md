@@ -1,3 +1,11 @@
+## 2026-10-28 — رفع خطای locator در macOS Debug
+
+- DevelopmentBackendLocator دیگر backend/.venv/bin/python را به‌علت symlink بودن رد نمی‌کند. مقصد resolve‌شده همچنان باید فایل عادی و executable باشد؛ backend سورس و مسیرهای Debug/Release از هم جدا باقی می‌مانند.
+- Commit: 08bd5a0ed2e66edc0866caef432d547abd98742e.
+- اعتبارسنجی روی macOS هنوز لازم است؛ این commit به‌تنهایی startup یا Native Inference را ثابت نمی‌کند.
+
+---
+
 ## 2026-10-28 — اجرای backend از سورس در macOS Debug
 
 - در حالت Debug، نبودن `backend/main.py` یا `backend/.venv/bin/python` اکنون با خطای مشخص `development_backend_not_found` متوقف می‌شود؛ برنامه دیگر بی‌صدا به executable بسته‌بندی‌شدهٔ Release برنمی‌گردد.
