@@ -2742,3 +2742,10 @@ Implementation: `7bb5adc22902a4560f70946634b9697927c0a5ea`. Regression tests add
 - باگ status reason code که `BUNDLED_RUNTIME_NOT_VERIFIED` را حتی در حالت verified گزارش می‌کند، باید اصلاح و تست regression شود. integrity verification از real generation readiness مستقل است.
 - ثبت مستندات به معنی پیاده‌سازی یا validation نیست. Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
 
+## 2026-10-28 — قرارداد Local AI Setup و Model Lifecycle (CONTRACT RECORDED; IMPLEMENTATION NOT STARTED)
+
+- قرارداد canonical و جزئیات الزامی UX/API در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` ثبت شد؛ مستند تخصصی UI نیز به آن ارجاع می‌دهد.
+- محدودهٔ صفحه به سه بخش محدود است: System & Inference Engines، Model Storage و Models؛ مدل‌ها باید به صورت Grid با pagination حداکثر ۲۰ کارت، Downloaded/Discovery، provider filter واقعی Hugging Face/Ollama، انتخاب فایل محلی، و دانلود با progress واقعی و cancellation سمت backend ارائه شوند.
+- باگ status reason code که `BUNDLED_RUNTIME_NOT_VERIFIED` را حتی در حالت verified گزارش می‌کند، باید اصلاح و تست regression شود. integrity verification از real generation readiness مستقل است.
+- ثبت مستندات به معنی پیاده‌سازی یا validation نیست. Native Inference / Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
