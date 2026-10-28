@@ -1,3 +1,13 @@
+## 2026-10-28 — مسیر توسعهٔ macOS Debug (VALIDATION PENDING)
+
+- تغییر سورس: Debug فقط backend موجود در checkout و virtualenv آن را اجرا می‌کند؛ اگر locator نتواند آن‌ها را بیابد، با `development_backend_not_found` متوقف می‌شود و به executable Release fallback نمی‌کند.
+- stdout/stderr backend در Debug به ترمینال `flutter run -d macos` متصل شده‌اند.
+- Command: هنوز روی macOS اجرا نشده است.
+- Result: هنوز build، backend readiness، ارسال prompt یا پاسخ واقعی اعتبارسنجی نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC DEBUG BUILD/INFERENCE REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+- Commit کد: `3f80e9656f5f8f036bf57dcd7d1ad20e9afee140`.
+
+---
 ## 2026-10-28 — ثبت لاگ startup backend (VALIDATION PENDING)
 
 - stdout و stderr backend در مسیرهای Debug و Release به `~/Library/Application Support/MyAgent/logs/backend.stdout.log` و `backend.stderr.log` منتقل شدند؛ قبلاً هر دو به null device می‌رفتند و خطای واقعی پنهان بود.
