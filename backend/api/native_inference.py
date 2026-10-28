@@ -73,7 +73,7 @@ async def native_inference_status(
             "signature_verified": verification.signature_verified,
             "artifact_digest_verified": verification.artifact_digest_verified,
             "verified_for_generation": generation_verified,
-            "ready_for_generation": runtime_verified,
+            "ready_for_generation": runtime_verified and generation_verified,
         },
         "system": {
             "os_name": profile.os_name,
