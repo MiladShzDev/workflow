@@ -65,3 +65,12 @@ Editing the repository ID, immutable revision, or artifact filename now clears t
 ## Runtime installation consent contract (DESIGN ONLY)
 
 The proposed API and UI boundary is specified in `docs/protocols/RUNTIME_INSTALL_CONSENT_API_CONTRACT.md`. The current screen remains review-only: no runtime-specific approval/decline submission or installation action is implemented. Candidate consent must be bound to the exact manifest and fingerprint shown, invalidated when the candidate changes, and revalidated by the backend against a fresh trusted manifest. Do not expose install controls until the backend orchestration, release trust/replay lifecycle, schema-specific installer and health-check/rollback policy are implemented and tested. Runtime acquisition remains disabled.
+
+## 2026-10-28 — قرارداد الزام‌آور بازطراحی Local AI Setup
+
+- قرارداد کامل و canonical رابط و چرخهٔ عمر مدل‌ها در [`docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`](../protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md) ثبت شد.
+- صفحهٔ نهایی فقط سه بخش سطح‌بالا دارد: System & Inference Engines، Model Storage و Models. Models شامل Downloaded Models و Discovery Models، انتخابگر Hugging Face/Ollama، Grid کارت‌ها، صفحه‌بندی حداکثر ۲۰ مدل، سازگاری سخت‌افزاری رنگی، بارگذاری فایل محلی، و دانلود دارای progress واقعی و Stop واقعی است.
+- تناقض status/reason code موتور، تفاوت integrity verification با real generation، مسیر storage قابل ویرایش و جدایی lifecycle مدل Ollama از فایل GGUF صریحاً در قرارداد تعریف شده‌اند.
+- این سند فقط قرارداد محصول/مهندسی را ثبت می‌کند؛ پیاده‌سازی هنوز آغاز نشده و validation یا real inference موفق ادعا نمی‌شود.
+- Phase 25.7 همچنان OPEN / NOT ACCEPTED باقی می‌ماند تا inference واقعی روی مدل واقعی اثبات شود.
+
