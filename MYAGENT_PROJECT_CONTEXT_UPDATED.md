@@ -1,3 +1,11 @@
+## 2026-10-28 — مسیر توسعهٔ واقعی برای macOS Debug
+
+- اجرای Debug به backend سورس checkout و `backend/.venv/bin/python` محدود شد؛ در صورت نبودن این‌ها خطای واضح `development_backend_not_found` نشان داده می‌شود و Debug از executable بسته‌بندی‌شده استفاده نمی‌کند.
+- stdout/stderr backend در Debug به ترمینال `flutter run -d macos` متصل می‌شوند تا خطاهای راه‌اندازی همان‌جا دیده شوند. Release همچنان مسیر بسته‌بندی‌شدهٔ مستقل خود را دارد.
+- Commit کد: `3f80e9656f5f8f036bf57dcd7d1ad20e9afee140`.
+- Validation روی مک هنوز pending است؛ build Debug، readiness، ارسال prompt و inference واقعی هنوز تأیید نشده‌اند. Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
+---
 ## 2026-10-28 — ثبت خروجی startup برای عیب‌یابی backend macOS
 
 - خروجی stdout و stderr فرایند backend دیگر دور ریخته نمی‌شود؛ در launchهای Debug و Release به فایل‌های مجزا در `~/Library/Application Support/MyAgent/logs/` نوشته می‌شود.
