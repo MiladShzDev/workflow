@@ -4361,3 +4361,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - قرارداد شامل سه بخش سطح‌بالا، کارت‌های سیستم/موتور، ویرایش مسیر storage، واردسازی فایل محلی، Downloaded/Discovery Grid، pagination بیست‌تایی، provider filter، ارزیابی سازگاری و دانلود واقعی قابل لغو است.
 - این commit مستندسازی است؛ implementation/test انجام نشده و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
 
+## 2026-10-28 — ثبت قرارداد بازطراحی Local AI Setup
+
+- قرارداد کامل و الزام‌آور صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها در `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` ثبت شد و مستند UI و Project Context به آن ارجاع می‌دهند.
+- قرارداد شامل سه بخش سطح‌بالا، کارت‌های سیستم/موتور، ویرایش مسیر storage، واردسازی فایل محلی، Downloaded/Discovery Grid، pagination بیست‌تایی، provider filter، ارزیابی سازگاری و دانلود واقعی قابل لغو است.
+- این commit مستندسازی است؛ implementation/test انجام نشده و Phase 25.7 همچنان OPEN / NOT ACCEPTED است.
+
