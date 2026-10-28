@@ -1,3 +1,12 @@
+## 2026-10-28 — اصلاح نقطهٔ ورود backend بسته‌بندی‌شده (VALIDATION PENDING)
+
+- علت از سورس مشخص شد: اسکریپت PyInstaller، `backend/main.py` را اجرا می‌کرد که فقط FastAPI app را تعریف می‌کند؛ بنابراین executable می‌توانست بدون اجرای HTTP server با کد خروج صفر تمام شود.
+- نقطهٔ ورود اختصاصی `backend/packaged_entrypoint.py` اضافه شد تا Uvicorn را روی `127.0.0.1:8765` اجرا کند؛ اسکریپت بسته‌بندی و ورودی build phase در Xcode به‌روزرسانی شدند.
+- Validation: فقط تغییرات سورس در GitHub ثبت شده‌اند. Build، آزمون process، readiness endpoint و inference روی macOS هنوز اجرا نشده‌اند.
+- Status: SOURCE UPDATED; LOCAL MAC BUILD/TEST REQUIRED; Native Inference / Phase 25.7 OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-28 — افزودن مرحلهٔ بسته‌بندی backend به Xcode (VALIDATION PENDING)
 
 - سورس فعلی نشان داد `AppDelegate` فایل `Contents/Resources/backend/myagent-backend` را اجرا می‌کند اما `Runner.xcodeproj/project.pbxproj` مرحلهٔ تولید/کپی این executable را نداشت.
