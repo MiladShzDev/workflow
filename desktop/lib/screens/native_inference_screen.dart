@@ -1150,11 +1150,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       ),
                       const SizedBox(height: 14),
                       if (!runtimeReady)
-                        const ListTile(
+                        ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.info_outline, color: MyAgentTokens.warning),
-                          title: Text('Bundled runtime not yet verified'),
-                          subtitle: Text(
+                          leading: const Icon(Icons.info_outline, color: MyAgentTokens.warning),
+                          title: Text(
+                            runtimeVerified
+                                ? 'Runtime integrity verified; generation not yet proven'
+                                : 'Bundled runtime not yet verified',
+                          ),
+                          subtitle: const Text(
                             'You can continue running Flutter and FastAPI separately during development. This screen reports readiness but does not change your environment.',
                           ),
                         ),

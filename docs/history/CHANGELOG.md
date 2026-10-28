@@ -1,3 +1,9 @@
+## 2026-10-28 — Correct Local AI Setup runtime warning (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
+
+- Fixed the Setup status warning so it no longer says the bundled runtime is unverified after integrity verification has succeeded. Before a successful non-empty generation, the warning now distinguishes “Runtime integrity verified; generation not yet proven” from “Bundled runtime not yet verified”.
+- The prompt gate remains based on the backend's `runtime.supported` integrity-verification signal; the readiness label remains based on `runtime.ready_for_generation`. Runtime acquisition stays controlled by the backend response and fail-closed policy.
+- Validation in this environment: repository source/contract inspection only. Flutter tests, analyzer, backend tests, macOS build, and real-model generation were not run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Fix first-generation UI gate (SOURCE UPDATED; LOCAL VALIDATION REQUIRED)
 
 - Local AI Setup now derives bundled-runtime integrity and generation readiness from backend status instead of hardcoding both as false. The first prompt is enabled after integrity verification, while successful non-empty generation remains a separate readiness signal; this removes the circular gate that otherwise prevents the first generation attempt.
