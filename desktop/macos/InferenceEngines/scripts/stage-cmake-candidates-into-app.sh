@@ -22,7 +22,7 @@ need codesign
 
 # Never overwrite an existing engine payload: it may contain user/test artifacts.
 DEST="$APP_PATH/Contents/Frameworks/InferenceEngines"
-[[ ! -e "$DEST/llama.cpp" && ! -e "$DEST/whisper.cpp" ]] || fail "engine payload already exists; use a fresh .app build"
+[[ ! -e "$DEST/llama-cli" && ! -e "$DEST/llama-gguf" && ! -e "$DEST/whisper-cli" ]] || fail "engine payload already exists; use a fresh .app build"
 python3 - "$CANDIDATE_ROOT" <<'PY'
 import hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1]).resolve(strict=True)
@@ -53,15 +53,16 @@ if not required.issubset(seen):
 print("PASS: candidate metadata and artifact digests")
 PY
 
-mkdir -p "$DEST/llama.cpp/bin" "$DEST/whisper.cpp/bin" "$APP_PATH/Contents/Resources/InferenceEngines"
-install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama.cpp/bin/llama-cli"
-install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-gguf" "$DEST/llama.cpp/bin/llama-gguf"
-install -m 755 "$CANDIDATE_ROOT/whisper.cpp/bin/whisper-cli" "$DEST/whisper.cpp/bin/whisper-cli"
+mkdir -p "$DEST" "$APP_PATH/Contents/Resources/InferenceEngines"
+# Keep Mach-O files as direct children of the code-signing directory.
+install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama-cli"
+install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-gguf" "$DEST/llama-gguf"
+install -m 755 "$CANDIDATE_ROOT/whisper.cpp/bin/whisper-cli" "$DEST/whisper-cli"
 cp "$CANDIDATE_ROOT/candidate-build-metadata.json" "$APP_PATH/Contents/Resources/InferenceEngines/candidate-build-metadata.json"
 
 # Sign nested executables before Xcode signs the outer application bundle.
 SIGN_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}"
-for rel in "llama.cpp/bin/llama-cli" "llama.cpp/bin/llama-gguf" "whisper.cpp/bin/whisper-cli"; do
+for rel in "llama-cli" "llama-gguf" "whisper-cli"; do
   path="$DEST/$rel"
   codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp=none "$path"
   codesign --verify --strict --verbose=2 "$path"
@@ -76,7 +77,7 @@ app = pathlib.Path(sys.argv[1]).resolve(strict=True)
 frameworks = app / "Contents/Frameworks/InferenceEngines"
 resources = app / "Contents/Resources/InferenceEngines"
 artifacts = []
-for rel in ("llama.cpp/bin/llama-cli", "llama.cpp/bin/llama-gguf", "whisper.cpp/bin/whisper-cli"):
+for rel in ("llama-cli", "llama-gguf", "whisper-cli"):
     path = frameworks / rel
     if not path.is_file():
         raise SystemExit(f"FAIL: staged artifact missing: {path}")

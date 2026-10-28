@@ -30,7 +30,7 @@ def build_runtime_registry(
         # a user-managed runtime; the API independently verifies this exact path.
         from pathlib import Path
         bundle = Path(app_bundle).expanduser()
-        candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama.cpp" / "bin" / "llama-cli"
+        candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
         executable = str(candidate) if bundle.is_absolute() and not bundle.is_symlink() and candidate.is_file() else None
         return RuntimeRegistry(llama_cpp_executable=executable, managed_runtime_root=None)
 

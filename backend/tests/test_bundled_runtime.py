@@ -12,7 +12,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.app = Path(temp.name) / "desktop.app"
-        self.exe = self.app / "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli"
+        self.exe = self.app / "Contents/Frameworks/InferenceEngines/llama-cli"
         self.resources = self.app / "Contents/Resources/InferenceEngines"
         self.exe.parent.mkdir(parents=True)
         self.resources.mkdir(parents=True)
@@ -22,7 +22,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         (self.resources / "staged-engine-payload.json").write_text(json.dumps({
             "schema_version": 1, "status": "staged_unsigned_not_ready",
             "target": {"os": "macos", "architecture": "arm64"},
-            "artifacts": [{"path": "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
+            "artifacts": [{"path": "Contents/Frameworks/InferenceEngines/llama-cli",
                            "sha256": digest, "size_bytes": self.exe.stat().st_size}],
             "engines": {"llama.cpp": {"packaged": True, "signature_verified": False, "digest_verified": True}},
             "generation_enabled": False,

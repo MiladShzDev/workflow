@@ -5,6 +5,7 @@ from pathlib import Path
 from agent.inference.runtime_bootstrap import (
     EXECUTABLE_ENV,
     MANAGED_ROOT_ENV,
+    APP_BUNDLE_ENV,
     build_runtime_registry,
 )
 
@@ -13,6 +14,16 @@ class RuntimeBootstrapTests(unittest.TestCase):
     def test_empty_configuration_leaves_runtime_unavailable(self):
         registry = build_runtime_registry({})
         self.assertIsNone(registry._executable)
+
+    def test_app_bundle_uses_flat_bundled_executable_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            app = Path(temp) / "desktop.app"
+            executable = app / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
+            executable.parent.mkdir(parents=True)
+            executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            executable.chmod(0o700)
+            registry = build_runtime_registry({APP_BUNDLE_ENV: str(app)})
+            self.assertEqual(registry._executable, executable.resolve())
 
     def test_explicit_executable_is_resolved(self):
         with tempfile.TemporaryDirectory() as temp:

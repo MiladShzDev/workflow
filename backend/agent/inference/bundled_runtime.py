@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 PINNED_LLAMA_REVISION = "620d2225cc436ab0b001e3200e590e3b286ef9ab"
-EXE = Path("Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli")
+EXE = Path("Contents/Frameworks/InferenceEngines/llama-cli")
 INVENTORY = Path("Contents/Resources/InferenceEngines/staged-engine-payload.json")
 CANDIDATE = Path("Contents/Resources/InferenceEngines/candidate-build-metadata.json")
 MAX_JSON_BYTES = 2 * 1024 * 1024
