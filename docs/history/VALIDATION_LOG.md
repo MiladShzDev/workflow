@@ -1,3 +1,13 @@
+## 2026-10-28 — GGUF runtime verification test failures triaged (FIXES COMMITTED; RETEST REQUIRED)
+
+- Developer-reported local result for the focused pytest run: 33 passed, 4 failed. Two failures were stale API test setup (missing `app.state.native_runtime_registry`); two were verifier-test issues around digest-vs-size failure classification and lipo mock matching.
+- Corrected verifier behavior to report a real hash mismatch before reporting a separate size mismatch; corrected API tests to configure the registry; made the lipo mock path matching robust and included the verifier reason code in assertion failures.
+- Fix commits: `eeba45752f125f347987320490d82d2cef4908cc`, `e4220a1c41337241a0510e9db31e6f50e67a0702`, `bdf3cc00ea67181c725bbbcd95319c1c01da9606`, `bd06caa904a394ae83fbd128543acc0df23e719a`.
+- The fixes have NOT been run locally by the assistant or developer yet. Re-run the same focused pytest command and compileall on the Mac. No real model inference, Xcode build, app signing, or readiness acceptance is established by this test correction.
+- Status: SOURCE UPDATED; RETEST REQUIRED; Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-27 — Bundle-to-GGUF prompt path wired; target-Mac validation required
 
 - Added a macOS-only verifier for the staged llama.cpp payload: app-bundle path, pinned source revision metadata, inventory path/size/SHA-256, nested and outer code signatures, symlink/path containment, and arm64 architecture.
