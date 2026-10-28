@@ -70,6 +70,34 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
             result = self.verifier.verify()
         self.assertEqual(result.reason_code, "RUNTIME_SOURCE_REVISION_MISMATCH")
 
+    def test_desktop_bootstrap_ignores_external_executable_and_managed_runtime(self):
+        from agent.inference.runtime_bootstrap import build_runtime_registry
+        with tempfile.TemporaryDirectory() as temp:
+            external = Path(temp) / "external-llama"
+            external.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            external.chmod(0o755)
+            app_without_engine = Path(temp) / "empty.app"
+            app_without_engine.mkdir()
+            registry = build_runtime_registry({
+                "MYAGENT_APP_BUNDLE_PATH": str(app_without_engine),
+                "MYAGENT_LLAMA_CPP_EXECUTABLE": str(external),
+                "MYAGENT_MANAGED_RUNTIME_ROOT": str(Path(temp) / "managed-runtimes"),
+            })
+        self.assertIsNone(registry.executable_path)
+
+    def test_desktop_bootstrap_selects_only_the_bundled_entrypoint(self):
+        from agent.inference.runtime_bootstrap import build_runtime_registry
+        with tempfile.TemporaryDirectory() as temp:
+            external = Path(temp) / "external-llama"
+            external.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            external.chmod(0o755)
+            registry = build_runtime_registry({
+                "MYAGENT_APP_BUNDLE_PATH": str(self.app),
+                "MYAGENT_LLAMA_CPP_EXECUTABLE": str(external),
+                "MYAGENT_MANAGED_RUNTIME_ROOT": str(Path(temp) / "managed-runtimes"),
+            })
+        self.assertEqual(registry.executable_path, self.exe.resolve())
+
     def test_rejects_missing_bundle_and_non_macos(self):
         with patch("agent.inference.bundled_runtime.sys.platform", "darwin"):
             self.assertEqual(BundledRuntimeVerifier(None, None).verify().reason_code, "APP_BUNDLE_PATH_UNAVAILABLE")
