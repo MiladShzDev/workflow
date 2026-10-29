@@ -625,22 +625,26 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required String emptyMessage,
   }) {
     const pageSize = 20;
+    const cardFill = Color(0xB84DE0CE);
+    const cardImageFallback = Color(0xFF087F78);
+    const teal = Color(0xFF00BEB7);
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
     final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
     final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (models.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Text(emptyMessage, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(emptyMessage, style: const TextStyle(color: Color(0xFF173B3A))),
           )
         else ...[
           LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final columns = width >= 1000 ? 4 : width >= 680 ? 3 : width >= 420 ? 2 : 1;
+              final columns = width >= 1100 ? 4 : width >= 790 ? 3 : width >= 500 ? 2 : 1;
               return GridView.builder(
                 key: ValueKey<String>('model-grid-page-$safePage-${models.length}'),
                 shrinkWrap: true,
@@ -648,70 +652,88 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 itemCount: visibleModels.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  mainAxisExtent: 250,
+                  crossAxisSpacing: 20,
+                  mainAxisSpacing: 20,
+                  mainAxisExtent: 348,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final compatibility = _modelCompatibility(model);
                   final borderColor = compatibility == 'Compatible'
-                      ? MyAgentTokens.success
+                      ? const Color(0xFF149B63)
                       : compatibility == 'Incompatible'
-                          ? MyAgentTokens.danger
-                          : MyAgentTokens.border;
-                  final description = model['description'] is String && (model['description'] as String).trim().isNotEmpty
+                          ? const Color(0xFFC83F53)
+                          : const Color(0x663B8E89);
+                  final description = model['description'] is String &&
+                          (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
                       : 'Description unavailable';
                   final size = model['size_bytes'] ?? model['size'];
                   final sourceLabel = model['source_kind']?.toString() ??
                       model['library']?.toString() ??
                       (_catalogSource == 'ollama' ? 'Ollama library' : 'Hugging Face');
+                  final imageUrl = model['thumbnail_url'] ?? model['image_url'] ?? model['avatar_url'];
+
                   return Card(
                     key: ValueKey<String>('model-card-$modelId'),
+                    color: cardFill,
+                    elevation: 0,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: borderColor, width: 1.5),
+                      borderRadius: BorderRadius.circular(28),
+                      side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: MyAgentTokens.surfaceRaised,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(Icons.memory_outlined),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  modelId,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                            ],
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: SizedBox(
+                              height: 130,
+                              child: imageUrl is String && imageUrl.startsWith('https://')
+                                  ? Image.network(
+                                      imageUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => _modelImageFallback(cardImageFallback),
+                                    )
+                                  : _modelImageFallback(cardImageFallback),
+                            ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(sourceLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12)),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 12),
+                          Text(
+                            modelId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF041C1D),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            sourceLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF153E3D), fontSize: 12),
+                          ),
+                          const SizedBox(height: 3),
                           Expanded(
-                            child: Text(description, maxLines: 3, overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF092E2D), fontSize: 12),
+                            ),
                           ),
-                          Text('Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
-                              style: const TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary)),
-                          const SizedBox(height: 4),
+                          Text(
+                            'Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF153E3D)),
+                          ),
+                          const SizedBox(height: 3),
                           Row(
                             children: [
                               Icon(
@@ -720,17 +742,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                     : compatibility == 'Incompatible'
                                         ? Icons.cancel_outlined
                                         : Icons.help_outline,
-                                size: 16,
+                                size: 15,
                                 color: borderColor,
                               ),
                               const SizedBox(width: 5),
                               Expanded(
-                                child: Text(compatibility, maxLines: 2, overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 11, color: borderColor)),
+                                child: Text(
+                                  compatibility,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 11, color: borderColor, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              IconTheme(
+                                data: const IconThemeData(color: Color(0xFF003F3B)),
+                                child: DefaultTextStyle(
+                                  style: const TextStyle(color: Color(0xFF003F3B), fontSize: 12),
+                                  child: actionBuilder(model),
+                                ),
                               ),
                             ],
                           ),
-                          Align(alignment: Alignment.centerRight, child: actionBuilder(model)),
                         ],
                       ),
                     ),
@@ -740,7 +772,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             },
           ),
           if (pageCount > 1) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -749,7 +781,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   onPressed: safePage > 0 ? () => onPageChanged(safePage - 1) : null,
                   icon: const Icon(Icons.chevron_left),
                 ),
-                Text('Page ${safePage + 1} of $pageCount · ${models.length} models'),
+                Text(
+                  'Page ${safePage + 1} of $pageCount · ${models.length} models',
+                  style: const TextStyle(color: Color(0xFF073D3A), fontWeight: FontWeight.w600),
+                ),
                 IconButton(
                   tooltip: 'Next page',
                   onPressed: safePage + 1 < pageCount ? () => onPageChanged(safePage + 1) : null,
@@ -762,6 +797,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
     );
   }
+
+  Widget _modelImageFallback(Color background) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [background, const Color(0xFF20B9B0), const Color(0xFF055E59)],
+          ),
+        ),
+        child: const Center(
+          child: Icon(Icons.memory_rounded, size: 56, color: Color(0xFFB7FFF5)),
+        ),
+      );
 
   List<Map<String, dynamic>> get _downloadedModelCards => [
         ..._managedModels,
@@ -1299,17 +1347,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       );
 
-  Widget _section(String title, List<Widget> children) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              ...children,
-            ],
-          ),
+  Widget _section(String title, List<Widget> children) => Padding(
+        padding: const EdgeInsets.only(bottom: 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 2, bottom: 16),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: Color(0xFF031C1D),
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.35,
+                ),
+              ),
+            ),
+            ...children,
+          ],
         ),
       );
 
@@ -1328,10 +1384,37 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final runtimeReady = runtime['ready_for_generation'] == true;
     final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
 
-    return MyAgentBackdrop(
-      child: Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF00BEB7),
+          brightness: Brightness.light,
+        ),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: const Color(0xFF031C1D),
+          displayColor: const Color(0xFF031C1D),
+        ),
+      ),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF00BDAA),
+              Color(0xFF008B7D),
+              Color(0xFF00564F),
+            ],
+            stops: [0.0, 0.52, 1.0],
+          ),
+        ),
+        child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
+          foregroundColor: const Color(0xFF031C1D),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           title: const Text('Local AI setup'),
           leading: IconButton(
             tooltip: 'Back',
@@ -1453,6 +1536,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   ]),
                 ],
               ),
+      ),
       ),
     );
   }
