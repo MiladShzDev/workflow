@@ -1,3 +1,12 @@
+## 2026-10-29 — Direct bundled llama-cli smoke test; adapter compatibility fix (PARTIAL EVIDENCE)
+
+- Developer-reported command used the bundled Debug executable and `dolphin3-ollama.gguf`, with `--model`, `--prompt`, `--n-predict 16`, `--no-display-prompt`, `--simple-io`, and stdin redirected from `/dev/null`.
+- Observed output contained `MYAGENT_NATIVE_OK`; CLI exit code was `0`. The CLI identified build `b11669-620d2225c`.
+- Negative compatibility evidence: adding `--no-conversation` yielded `error: invalid argument: --no-conversation`, exit code `1`.
+- Source fix on main removes `--no-conversation` and preserves `stdin=asyncio.subprocess.DEVNULL`; test now asserts the unsupported flag is absent. Commits: `17e39fa9510b5598848c07f6b23c14aca5f4f1b0`, `0d0f9e8df6b66dda1608be9fed8bafe0e9ce3125`.
+- Not yet validated: focused Python unit test after the latest change, API generation request after pulling it, and app/UI generation. This is partial CLI evidence only; Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — GGUF CLI interactive-stdin hang (SOURCE UPDATED; VALIDATION PENDING)
 
 - Evidence supplied from local macOS: the real-model HTTP request timed out after 300 seconds with no response. Sampling the child process showed its main thread waiting in cli_context::run -> ui::user_turn::read_input -> console::readline -> std::getline -> getchar.
