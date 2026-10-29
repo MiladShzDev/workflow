@@ -761,17 +761,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Widget _modelImageFallback(Color background) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [background, const Color(0xFF20B9B0), const Color(0xFF055E59)],
-          ),
-        ),
-        child: const Center(
-          child: Icon(Icons.memory_rounded, size: 56, color: Color(0xFFB7FFF5)),
-        ),
+  Widget _modelImageFallback(Color background) => CustomPaint(
+        painter: _CyberpunkModelArtworkPainter(baseColor: background),
+        child: const SizedBox.expand(),
       );
 
   List<Map<String, dynamic>> get _downloadedModelCards => [
@@ -1690,4 +1682,129 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ),
     );
   }
+}
+
+
+/// A local, dependency-free neon thumbnail used when a catalog does not supply
+/// an image. It keeps the reference's cyan/magenta cyberpunk language without
+/// inventing a remote URL or making a network request.
+class _CyberpunkModelArtworkPainter extends CustomPainter {
+  const _CyberpunkModelArtworkPainter({required this.baseColor});
+
+  final Color baseColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF162B70), Color(0xFF00BFC9), Color(0xFF32134F)],
+        ).createShader(rect),
+    );
+
+    final cyan = Paint()..color = const Color(0xFF31F5FF);
+    final pink = Paint()..color = const Color(0xFFFF4FCB);
+    final dark = Paint()..color = const Color(0xFF101A35);
+    final glow = Paint()
+      ..color = const Color(0xAA31F5FF)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+
+    // Neon server-city silhouettes.
+    for (var i = 0; i < 7; i++) {
+      final x = size.width * i / 7;
+      final height = size.height * (0.28 + (i % 3) * 0.12);
+      final building = Rect.fromLTWH(
+        x,
+        size.height - height,
+        size.width / 8,
+        height,
+      );
+      canvas.drawRect(building, Paint()..color = const Color(0x77331B70));
+      canvas.drawRect(building, glow);
+      for (var row = 1; row < 5; row++) {
+        final y = building.top + height * row / 5;
+        canvas.drawLine(Offset(x + 2, y), Offset(x + building.width - 2, y), pink);
+      }
+    }
+
+    // Helmet and torso silhouette behind the keyboard.
+    final head = Rect.fromCircle(
+      center: Offset(size.width * .58, size.height * .28),
+      radius: size.height * .19,
+    );
+    canvas.drawCircle(head.center, head.width * .5, dark);
+    canvas.drawCircle(head.center, head.width * .5, cyan..style = PaintingStyle.stroke..strokeWidth = 2);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(size.width * .57, size.height * .64),
+          width: size.width * .43,
+          height: size.height * .47,
+        ),
+        const Radius.circular(18),
+      ),
+      dark,
+    );
+    canvas.drawLine(
+      Offset(size.width * .48, size.height * .42),
+      Offset(size.width * .28, size.height * .56),
+      pink..strokeWidth = 7..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(size.width * .68, size.height * .43),
+      Offset(size.width * .83, size.height * .55),
+      cyan..strokeWidth = 7..strokeCap = StrokeCap.round,
+    );
+
+    // Angled illuminated keyboard.
+    canvas.save();
+    canvas.translate(size.width * .51, size.height * .58);
+    canvas.rotate(-.22);
+    final keyboard = Rect.fromCenter(
+      center: Offset.zero,
+      width: size.width * .66,
+      height: size.height * .25,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(keyboard, const Radius.circular(6)),
+      dark,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(keyboard, const Radius.circular(6)),
+      cyan..style = PaintingStyle.stroke..strokeWidth = 2,
+    );
+    final keyPaint = Paint()..color = const Color(0xFFE0FFFF);
+    for (var row = 0; row < 3; row++) {
+      for (var col = 0; col < 12; col++) {
+        final keyWidth = keyboard.width / 14;
+        final keyHeight = keyboard.height / 5;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              keyboard.left + 4 + col * (keyWidth + 1),
+              keyboard.top + 3 + row * (keyHeight + 1),
+              keyWidth,
+              keyHeight,
+            ),
+            const Radius.circular(1.5),
+          ),
+          keyPaint,
+        );
+      }
+    }
+    canvas.restore();
+
+    // Fine neon traces add texture at small card-thumbnail sizes.
+    canvas.drawLine(Offset(0, size.height * .15), Offset(size.width * .26, 0), pink);
+    canvas.drawLine(Offset(size.width * .8, size.height), Offset(size.width, size.height * .72), cyan);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
+      oldDelegate.baseColor != baseColor;
 }
