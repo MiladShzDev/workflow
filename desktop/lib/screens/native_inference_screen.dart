@@ -675,7 +675,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                   ? Image.network(
                                       imageUrl,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => _modelImageFallback(cardImageFallback),
+                                      errorBuilder: (_, _, _) => _modelImageFallback(cardImageFallback),
                                     )
                                   : _modelImageFallback(cardImageFallback),
                             ),
@@ -877,7 +877,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               children: [
                 if (_catalogSource == 'hugging_face')
                   TextButton.icon(
-                    tooltip: 'Review model files before downloading',
                     onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline, size: 16),
                     label: const Text('Review & download'),
