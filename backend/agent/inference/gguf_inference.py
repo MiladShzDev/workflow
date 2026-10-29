@@ -71,7 +71,8 @@ class GGUFInferenceService:
         return output
 
     async def generate(
-        self, *, model_path: Any, prompt: Any, max_tokens: Any = 512
+        self, *, model_path: Any, prompt: Any, max_tokens: Any = 512,
+        threads: Any = 4, gpu_layers: Any = 0, context_size: Any = 4096
     ) -> dict[str, Any]:
         if not isinstance(prompt, str):
             raise GGUFInferenceError("invalid_prompt")
@@ -80,6 +81,13 @@ class GGUFInferenceService:
             raise GGUFInferenceError("invalid_prompt")
         if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= _MAX_GENERATION_TOKENS:
             raise GGUFInferenceError("invalid_max_tokens")
+
+        if isinstance(threads, bool) or not isinstance(threads, int) or not 1 <= threads <= 64:
+            raise GGUFInferenceError("invalid_threads")
+        if isinstance(gpu_layers, bool) or not isinstance(gpu_layers, int) or not 0 <= gpu_layers <= 999:
+            raise GGUFInferenceError("invalid_gpu_layers")
+        if isinstance(context_size, bool) or not isinstance(context_size, int) or not 512 <= context_size <= 32768:
+            raise GGUFInferenceError("invalid_context_size")
 
         model, model_size = self._validate_model_path(model_path)
         executable = self._registry.executable_path
@@ -92,6 +100,9 @@ class GGUFInferenceService:
                 "--model", str(model),
                 "--prompt", prompt,
                 "--n-predict", str(max_tokens),
+                "--threads", str(threads),
+                "--n-gpu-layers", str(gpu_layers),
+                "--ctx-size", str(context_size),
                 "--no-display-prompt",
                 "--simple-io",
                 stdin=asyncio.subprocess.DEVNULL,
@@ -134,4 +145,5 @@ class GGUFInferenceService:
             "runtime_id": "llama.cpp-cli",
             "runtime_acquisition_enabled": False,
             "max_tokens": max_tokens,
+            "inference_settings": {"threads": threads, "gpu_layers": gpu_layers, "context_size": context_size},
         }
