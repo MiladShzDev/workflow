@@ -79,13 +79,15 @@ def _size(item: dict) -> int | None:
 class HuggingFaceModelCatalog:
     """Search and inspect public GGUF model metadata without downloading artifacts."""
 
-    async def search(self, query: str, limit: int = 10) -> list[dict[str, object]]:
+    async def search(self, query: str, limit: int = 10, *, offset: int = 0) -> list[dict[str, object]]:
         limit = _limit(limit)
+        if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= 10000:
+            raise ValueError("offset must be between 0 and 10000")
         query = _text(query, 120)
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
         payload = await _json_get(_HF_API, {
-            "search": query, "filter": "gguf", "sort": "downloads", "direction": "-1", "limit": limit,
+            "search": query, "filter": "gguf", "sort": "downloads", "direction": "-1", "limit": limit, "offset": offset,
         })
         if not isinstance(payload, list):
             raise ModelCatalogError("hugging_face_catalog_shape_invalid")
@@ -239,8 +241,10 @@ class _OllamaModelLinks(HTMLParser):
 class OllamaPublicCatalog:
     """Read-only search of Ollama's public library page; never contacts local Ollama."""
 
-    async def search(self, query: str, limit: int = 10) -> list[dict[str, object]]:
+    async def search(self, query: str, limit: int = 10, *, offset: int = 0) -> list[dict[str, object]]:
         limit, query = _limit(limit), _text(query, 100)
+        if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= 10000:
+            raise ValueError("offset must be between 0 and 10000")
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
         try:
@@ -267,4 +271,4 @@ class OllamaPublicCatalog:
         return [{"model_id": name, "source_kind": "ollama_catalog", "source_url": url,
                  "trust_tier": "user_supplied", "download_started": False,
                  "generation_enabled": False, "details_available": True}
-                for name, url in list(parser.models.items())[:limit]]
+                for name, url in list(parser.models.items())[offset:offset + limit]]
