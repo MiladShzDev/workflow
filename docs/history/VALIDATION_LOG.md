@@ -1,3 +1,10 @@
+## 2026-10-29 — Reference-matching UI refinement pass (VALIDATION PENDING)
+
+- Code changes on `main`: responsive two-column system/runtime facts, compact storage actions, reference-aligned teal gradient, smaller mint engine cards, and a local neon illustration fallback for model cards without provider thumbnails.
+- Visual intent was checked against the four supplied screenshots. No rendered app screenshot was available to verify pixel-level parity after this change.
+- Not run after this pass: `dart format`, `flutter test`, `flutter analyze`, `flutter build macos --debug`. The previous user-reported run had 23 service tests passing and a successful Debug build before this pass; those results do not validate these latest UI changes.
+- Known remaining visual gap: the exact cyberpunk source artwork from the reference is not bundled; a procedural fallback is used instead. Status remains PARTIAL / NOT ACCEPTED.
+
 ## 2026-10-29 — Hardware & Model Tuning controls (VALIDATION PENDING)
 
 - Fifth rail destination now exposes the hardware tuning view. Local prompt was moved into Downloaded Models so it remains reachable without consuming the hardware-settings dot.
