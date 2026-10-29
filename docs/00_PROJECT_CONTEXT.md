@@ -1,3 +1,10 @@
+## 2026-10-29 — GGUF API real generation observed; response cleanup added (REVALIDATION PENDING)
+
+- Developer reported the focused GGUF adapter suite passed 5/5, `compileall` and `git diff --check` completed without reported errors, and the real generation API returned HTTP 200 with `status=completed` and non-empty generated text.
+- The observed API response contained CLI banner/prompt/timing noise. A stdout parser and regression tests have been committed to return only the generated answer when the known interactive CLI markers are present.
+- Parser and added regression tests still require local validation. App/UI generation and native-inference status verification remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Remove unsupported llama-cli flag after direct runtime smoke test (SOURCE UPDATED; API E2E PENDING)
 
 - Developer's direct invocation of the bundled Debug CLI against the imported GGUF model exited 0 and generated `MYAGENT_NATIVE_OK` with `--simple-io` and stdin from `/dev/null`.
