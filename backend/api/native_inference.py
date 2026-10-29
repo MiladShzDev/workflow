@@ -243,11 +243,11 @@ async def list_local_ollama_models():
 
 
 @router.get("/hugging-face/catalog/search")
-async def search_hugging_face_catalog(q: str = Query(..., min_length=2, max_length=120), limit: int = Query(10, ge=1, le=20)):
+async def search_hugging_face_catalog(q: str = Query(..., min_length=2, max_length=120), limit: int = Query(10, ge=1, le=20), offset: int = Query(0, ge=0, le=10000)):
     """Search public GGUF model metadata; discovery never grants trust or consent."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
-        models = await HuggingFaceModelCatalog().search(q, limit)
+        models = await HuggingFaceModelCatalog().search(q, limit, offset=offset)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_SEARCH"}) from exc
     except ModelCatalogError as exc:
@@ -306,11 +306,11 @@ async def recommend_models_for_device(q: str = Query("instruct", min_length=2, m
 
 
 @router.get("/ollama/catalog/search")
-async def search_ollama_public_catalog(q: str = Query(..., min_length=2, max_length=100), limit: int = Query(10, ge=1, le=20)):
+async def search_ollama_public_catalog(q: str = Query(..., min_length=2, max_length=100), limit: int = Query(10, ge=1, le=20), offset: int = Query(0, ge=0, le=10000)):
     """Search Ollama's public library page, separate from local installed inventory."""
     from agent.inference.model_catalog import ModelCatalogError, OllamaPublicCatalog
     try:
-        models = await OllamaPublicCatalog().search(q, limit)
+        models = await OllamaPublicCatalog().search(q, limit, offset=offset)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_SEARCH"}) from exc
     except ModelCatalogError as exc:
