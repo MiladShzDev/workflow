@@ -1,3 +1,10 @@
+## 2026-10-29 — Discovery catalog pagination (SOURCE UPDATED; VALIDATION PENDING)
+
+- Current focus: verify first-load discovery results, provider switching, arbitrary-name search, and 8-model backend pagination for Hugging Face and Ollama.
+- Source changes are on main; implementation is not accepted until local API/unit tests and Flutter checks pass.
+
+---
+
 ## 2026-10-29 — Local AI backdrop and back navigation (SOURCE UPDATED; VALIDATION PENDING)
 
 - Local AI Setup now uses the shared main-app backdrop component instead of its independent teal gradient.
