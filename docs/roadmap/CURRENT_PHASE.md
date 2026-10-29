@@ -1,3 +1,15 @@
+## 2026-10-29 — Local AI Setup visual redesign pass (VALIDATION PENDING)
+
+- [x] Apply teal/green gradient and light mint model-card visual treatment based on supplied references.
+- [x] Increase model card image area and roundness; use HTTPS metadata thumbnails when available and a generic fallback otherwise.
+- [x] Improve contrast for system and storage status values; align bundled engine card surfaces with the teal palette.
+- [ ] Add the exact approved model artwork as a tracked asset and match the reference's left navigation treatment where appropriate to the existing app shell.
+- [ ] Run Dart formatting, Flutter service tests, Flutter analyze, and macOS Debug build locally.
+- [ ] Capture the actual screen and compare it against all four reference images at matching viewport sizes.
+- Status: visual redesign source updated on `main`; not visually verified; contract remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Local AI setup contract continuation: model cards and storage editing (VALIDATION PENDING)
 
 - [x] Add responsive model-card grids for managed GGUF, installed Ollama, discovery results and advisory recommendations.
