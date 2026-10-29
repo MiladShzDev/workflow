@@ -5305,3 +5305,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Added streamed local GGUF import from the desktop file picker to the managed model store, including bounded size, GGUF metadata inspection, hash reporting, temporary cleanup, and no-overwrite publication.
 - Source commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local backend/Flutter validation remains pending. Phase 25.7 remains OPEN / NOT ACCEPTED. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`.
+
+## 2026-10-29 — Ollama public discovery endpoint correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- Local diagnostics provided by the developer showed the original `ollama.com/search` endpoint returning HTTP 403, while `registry.ollama.com/search` returned HTTP 200 with an HTML search page.
+- Updated `OllamaPublicCatalog` to fetch from the accessible registry host and added a regression test for the configured endpoint. Canonical model detail links remain `ollama.com/library/...`.
+- Backend tests and live API pagination/search have not yet been run after this change. Status remains PARTIAL / NOT ACCEPTED until local validation confirms non-empty catalog results.
