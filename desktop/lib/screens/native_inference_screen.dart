@@ -1335,13 +1335,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           children: [
             Expanded(
               flex: 2,
-              child: Text(label, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+              child: Text(
+                label,
+                style: const TextStyle(color: Color(0xFF174A47), fontWeight: FontWeight.w600),
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
               flex: 3,
-              child: SelectableText(value,
-                  style: TextStyle(color: color ?? MyAgentTokens.textPrimary)),
+              child: SelectableText(
+                value,
+                style: TextStyle(color: color == null ? const Color(0xFF031C1D) : color, fontWeight: FontWeight.w500),
+              ),
             ),
           ],
         ),
