@@ -1,3 +1,11 @@
+## 2026-10-29 — Fix Flutter analyzer error in model discovery actions
+
+- Removed the unsupported `tooltip` argument from `TextButton.icon` in the Hugging Face discovery action; the visible `Review & download` label remains the accessible action text.
+- Simplified the `Image.network` error-builder parameters to avoid unnecessary multiple-underscore lint findings.
+- Source commit: `4fdde4a90ca333d49ef941cd6c1c5b480d5939c9`. Local Flutter validation is pending.
+
+---
+
 ## 2026-10-29 — Discovery catalog defaults and pagination
 
 - Discovery now starts with a useful default search (llama) so the Hugging Face and Ollama catalog areas do not appear blank on first open.
