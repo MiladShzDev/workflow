@@ -891,7 +891,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           emptyMessage: 'No discovery results. Search the selected library.',
           actionBuilder: (model) {
             final modelId = model['model_id']?.toString() ?? '';
-            final sourceUrl = model['source_url'];
             return Wrap(
               alignment: WrapAlignment.end,
               spacing: 4,
