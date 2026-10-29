@@ -1,3 +1,13 @@
+## 2026-10-29 — Discovery catalog defaults and pagination
+
+- Discovery now starts with a useful default search (llama) so the Hugging Face and Ollama catalog areas do not appear blank on first open.
+- Search remains editable and runs against the selected provider.
+- Discovery requests 8 visible cards per page plus one look-ahead result; Previous/Next fetch the selected page from the backend using an offset.
+- Added bounded offset support to both catalog API routes and catalog services.
+- Local runtime validation is pending.
+
+---
+
 ## 2026-10-29 — Local AI backdrop and back navigation
 
 - Local AI Setup now uses the shared main-app backdrop component instead of its independent teal gradient.
