@@ -378,7 +378,7 @@ async def generate_with_local_gguf(
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
 ):
     """Generate only through the verified llama.cpp executable inside this .app."""
-    if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens"}
+    if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens", "threads", "gpu_layers", "context_size"}
             or "model_path" not in payload or "prompt" not in payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
     verification = _verify_bundled_runtime(registry)
@@ -387,11 +387,14 @@ async def generate_with_local_gguf(
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
     try:
         result = await GGUFInferenceService(registry).generate(
-            model_path=payload["model_path"], prompt=payload["prompt"], max_tokens=payload.get("max_tokens", 512)
+            model_path=payload["model_path"], prompt=payload["prompt"], max_tokens=payload.get("max_tokens", 512),
+            threads=payload.get("threads", 4), gpu_layers=payload.get("gpu_layers", 0),
+            context_size=payload.get("context_size", 4096)
         )
     except GGUFInferenceError as exc:
         code = str(exc)
-        if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "unsupported_model_format",
+        if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "invalid_threads", "invalid_gpu_layers",
+                    "invalid_context_size", "unsupported_model_format",
                     "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds"}:
             status_code = 422
         elif code in {"model_file_unavailable", "model_file_not_readable"}:
