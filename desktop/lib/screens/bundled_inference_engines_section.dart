@@ -65,6 +65,9 @@ class _BundledInferenceEnginesSectionState
         ? (_manifest!['engines'] as List).whereType<Map>().toList()
         : const <Map>[];
     return Card(
+      color: const Color(0xA94DE0CE),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -72,7 +75,7 @@ class _BundledInferenceEnginesSectionState
           children: [
             const Text(
               'Bundled inference engines',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF031C1D)),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -88,7 +91,11 @@ class _BundledInferenceEnginesSectionState
               const Divider(height: 20),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.memory_outlined),
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFF007D75),
+                  foregroundColor: Color(0xFFE0FFFA),
+                  child: Icon(Icons.memory_outlined),
+                ),
                 title: Text('${engine['id'] ?? 'Unknown engine'}'),
                 subtitle: Text(
                   '${engine['purpose'] ?? ''}\n'
@@ -100,7 +107,7 @@ class _BundledInferenceEnginesSectionState
                 isThreeLine: true,
                 trailing: Icon(
                   engine['ready'] == true ? Icons.check_circle : Icons.pending_outlined,
-                  color: engine['ready'] == true ? Colors.green : Colors.orange,
+                  color: engine['ready'] == true ? const Color(0xFF087A4B) : const Color(0xFF8B6411),
                 ),
               ),
               if (engine['note'] is String)
