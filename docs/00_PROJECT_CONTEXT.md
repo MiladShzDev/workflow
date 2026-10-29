@@ -1,3 +1,11 @@
+## 2026-10-29 — Remove unsupported llama-cli flag after direct runtime smoke test (SOURCE UPDATED; API E2E PENDING)
+
+- Developer's direct invocation of the bundled Debug CLI against the imported GGUF model exited 0 and generated `MYAGENT_NATIVE_OK` with `--simple-io` and stdin from `/dev/null`.
+- Bundled build `b11669-620d2225c` rejects `--no-conversation`. Removed this unsupported flag from the adapter and changed its regression assertion; retained `stdin=asyncio.subprocess.DEVNULL`.
+- Commits on main: source `17e39fa9510b5598848c07f6b23c14aca5f4f1b0`; test `0d0f9e8df6b66dda1608be9fed8bafe0e9ce3125`.
+- Local unit tests and generation through the Debug app's backend remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Prevent GGUF CLI from blocking on interactive stdin (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - A developer-local generation request timed out after 300 seconds with no HTTP response; process sampling showed llama-cli blocked in interactive input handling rather than emitting a response.
