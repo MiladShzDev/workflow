@@ -1,3 +1,9 @@
+## 2026-10-29 — Hardware & Model Tuning destination
+
+- Fifth navigation dot now opens Hardware & Model Tuning; local prompt stays inside Downloaded Models.
+- Added llama.cpp controls for approximate CPU thread budget, CPU/automatic/GPU-layer targeting, context window, and response profiles. The API validates thread/GPU/context ranges and passes the selected values to the local GGUF runtime.
+- Accelerator installation and persistent preferences are not implemented. Hardware tuning is GGUF-specific and still requires local runtime validation.
+
 ## 2026-10-29 — Local AI Setup navigation and reference layout
 
 - Replaced the long vertically stacked Local AI Setup content with five selectable views and the five-dot left rail visible in the supplied references.
