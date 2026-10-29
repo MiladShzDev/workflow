@@ -1,3 +1,11 @@
+## 2026-10-29 — Correct temporary suffix for local GGUF import
+
+- Fixed an import failure where the GGUF parser rejected a valid model because the temporary upload path ended in `.partial` rather than `.gguf`.
+- Temporary uploads now use `.partial.gguf`; the final model filename, bounded streaming, parser checks, atomic no-overwrite publication, and source-file preservation remain unchanged.
+- Added a regression assertion for the parser's temporary path suffix. Local validation is pending; see `docs/history/VALIDATION_LOG.md`. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Batch A: developer diff review (TRIAGE COMPLETED; LOCAL DATA PRESERVED)
 
 - Reviewed the developer-supplied local diffs. Three files under `backend/data/requests/` show persisted request records transitioned to `failed` with reason `Execution interrupted by process restart`; because these are runtime-state files and no test-fixture ownership was established, do not commit or reset them as part of Batch A.
