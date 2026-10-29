@@ -1,3 +1,13 @@
+## 2026-10-29 — Local AI Setup reference-driven navigation/layout pass (SOURCE UPDATED; VISUAL VALIDATION PENDING)
+
+- Reworked the screen from one long stacked page into five navigable views, matching the four supplied reference views plus the existing local prompt view: System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and Try a local model. The navigation rail uses the reference's five circular selection markers.
+- Moved the Hugging Face/Ollama provider selector into the Discovery heading row, retained provider-specific search and reset behavior, and made Discovery search populate when the screen refreshes.
+- Removed duplicate inner headings so each view has a single primary heading. Model grids retain responsive 1–4 column behavior and a maximum of 20 cards per page. Bundled engine inventory now renders as a responsive card grid with separate integrity/readiness labels.
+- Reference artwork is not yet tracked as an app asset; model cards still use supplied HTTPS metadata thumbnails or a generic fallback. No screenshot comparison, Dart formatter, Flutter tests/analyzer, or macOS build was run in this environment.
+- Next: add the approved reference artwork as a tracked asset, visually compare all four screens on macOS at the reference viewport, refine device-specification two-column layout and card-level discovery download interaction, then run required local validation. Status remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Local AI Setup visual redesign pass (VALIDATION PENDING)
 
 - [x] Apply teal/green gradient and light mint model-card visual treatment based on supplied references.
