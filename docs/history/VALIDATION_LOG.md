@@ -1,3 +1,11 @@
+## 2026-10-29 — GGUF CLI interactive-stdin hang (SOURCE UPDATED; VALIDATION PENDING)
+
+- Evidence supplied from local macOS: the real-model HTTP request timed out after 300 seconds with no response. Sampling the child process showed its main thread waiting in cli_context::run -> ui::user_turn::read_input -> console::readline -> std::getline -> getchar.
+- Source fix: GGUFInferenceService now adds --no-conversation and stdin=asyncio.subprocess.DEVNULL; focused regression assertions were added.
+- Commits: source 737a3da28a31d2ee00cdc29d7aa89b3bbe555662; tests a01a23d15aa6576b5a0527ea66ba597fe7c31d70.
+- Required local validation (not yet run / no PASS claimed): cd backend && python -m unittest tests.test_gguf_inference -v; then python -m compileall -q api agent/inference tests; then git diff --check. After those pass, retry a real request through the Debug app's bundled runtime and inspect /api/v1/native-inference/status for generation verification. Keep Phase 25.7 OPEN until non-empty real-model output is observed.
+
+---
 ## 2026-10-29 — Local GGUF import temporary-suffix correction (VALIDATION PENDING)
 
 - Source change: `backend/agent/inference/local_model_importer.py` now creates temporary files ending in `.partial.gguf`, matching the parser's required `.gguf` final suffix while retaining the temporary marker.
