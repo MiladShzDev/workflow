@@ -1,3 +1,10 @@
+## 2026-10-29 — Reference-driven Local AI Setup layout (VALIDATION PENDING)
+
+- Source updated on `main` to show distinct System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and local prompt views behind a five-dot navigation rail. Provider selector moved into the Discovery heading; engine cards are now responsive cards rather than a vertical list.
+- Reference inspection confirms the supplied screenshots show four views with the same teal-to-dark-green background, inactive pale circular nav markers, a cyan active marker, dark headings, mint translucent cards, and large model image regions. The fifth marker is assigned to the existing local prompt feature as an implementation inference.
+- Not run by the assistant: Dart formatting, Flutter tests, Flutter analyzer, macOS Debug build, and rendered screenshot comparison. Model artwork is still not bundled; image fallback remains in use where metadata has no thumbnail. Therefore visual fidelity is unverified and acceptance remains blocked.
+- Required local commands are listed in the handoff response; do not mark this entry PASS until outputs and matching-viewport screenshots are reviewed.
+
 ## 2026-10-29 — Local AI Setup visual redesign pass (VALIDATION PENDING)
 
 - Source changes: teal/green gradient screen, light mint model-card surfaces, image slot with metadata-backed HTTPS thumbnails/fallback, dark typography, and contrast updates for device/storage status rows; bundled engine cards were aligned with the new visual palette.
