@@ -1,3 +1,11 @@
+## 2026-10-29 — Local AI backdrop and back navigation (VALIDATION PENDING)
+
+- Replaced the Local AI-specific turquoise gradient with the shared `MyAgentBackdrop` used by the main app.
+- Added a visible “Back to MyAgent” control at the top of the content area using route pop navigation.
+- Not validated locally after this change; run Dart format, targeted Flutter tests, analyzer, and macOS Debug build. Visual contrast on the shared dark backdrop must be checked in the running app.
+
+---
+
 ## 2026-10-29 — Reference-matching UI refinement pass (VALIDATION PENDING)
 
 - Code changes on `main`: responsive two-column system/runtime facts, compact storage actions, reference-aligned teal gradient, smaller mint engine cards, and a local neon illustration fallback for model cards without provider thumbnails.
