@@ -541,9 +541,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     try {
       final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
-      if (mounted) setState(() => _onlineModelDetail = detail);
+      if (mounted && _loadingOnlineDetailModelId == repoId) {
+        setState(() => _onlineModelDetail = detail);
+      }
     } catch (exception) {
-      if (mounted) setState(() => _catalogError = exception.toString());
+      if (mounted && _loadingOnlineDetailModelId == repoId) {
+        setState(() => _catalogError = exception.toString());
+      }
     } finally {
       if (mounted && _loadingOnlineDetailModelId == repoId) {
         setState(() => _loadingOnlineDetailModelId = null);
