@@ -1,3 +1,12 @@
+## 2026-10-29 — Hardware & Model Tuning rail destination (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reassigned the fifth navigation dot from the local prompt page to **Hardware & Model Tuning**, as clarified by the user. The local prompt remains available within Downloaded Models.
+- Added controls for automatic/CPU/GPU-layer targeting, approximate CPU thread budget, context window, and Fast/Balanced/Complex Reasoning generation profiles. The screen clearly labels CPU share as approximate thread allocation, not a hard OS resource quota; GPU offload is marked unconfirmed unless backend Metal capability is reported.
+- Extended the GGUF generation API to validate and pass `--threads`, `--n-gpu-layers`, and `--ctx-size` into the existing bundled llama.cpp CLI. Added backend tests for these arguments and invalid ranges, plus a desktop service request test.
+- Accelerator/driver installation remains disabled by design; settings currently apply to GGUF requests and are not a global Ollama configuration. The controls are session state (not persisted across app restart). No local tests/build or visual comparison has yet been run after these changes. Status remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Discovery card actions connected (SOURCE UPDATED; VALIDATION PENDING)
 
 - Ollama Discovery cards now start the existing consent-confirmed local Ollama pull flow for the selected model ID. Hugging Face model details can select a GGUF artifact and reveal the pinned-metadata/digest review and consent workflow in the Discovery view.
