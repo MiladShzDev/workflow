@@ -62,7 +62,7 @@ Exiting..."""
 
     async def test_preserves_plain_model_output(self):
         self.assertEqual(
-            GGUFInferenceService._extract_response("model answer\\n", "Say hello"),
+            GGUFInferenceService._extract_response("model answer\n", "Say hello"),
             "model answer",
         )
 
