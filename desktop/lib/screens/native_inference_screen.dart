@@ -784,6 +784,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_ollamaPullMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(_ollamaPullMessage!, style: const TextStyle(color: Color(0xFF087A4B), fontWeight: FontWeight.w600)),
+          ),
+        if (_ollamaPullError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(_ollamaPullError!, style: const TextStyle(color: Color(0xFF9A343D), fontWeight: FontWeight.w600)),
+          ),
         _modelCardsGrid(
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
@@ -1461,24 +1471,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
         _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
         _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-        _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-      ]),
-      _statusRow(
-        'Bundled engine',
-        runtimeVerified
+        _statusRow('Bundled engine', runtimeVerified
             ? 'GGUF / llama.cpp'
             : _checkingLocalOllama
                 ? 'Checking local Ollama…'
                 : _localOllamaError == null
                     ? 'Ollama reachable'
                     : 'No verified bundled runtime; Ollama not reachable',
-        color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
-            ? MyAgentTokens.success
-            : MyAgentTokens.warning,
-      ),
-      _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
-      _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
-      _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+            color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
+                ? const Color(0xFF078A50)
+                : const Color(0xFF9B5C00)),
+        _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+        _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+        _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
+        _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+      ]),
       const SizedBox(height: 14),
       const BundledInferenceEnginesSection(),
     ]);
