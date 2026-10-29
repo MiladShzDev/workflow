@@ -1,3 +1,13 @@
+## 2026-10-29 — Parse clean text from llama-cli stdout (SOURCE UPDATED; REVALIDATION PENDING)
+
+- Developer-local validation after the prior compatibility fix: `tests.test_gguf_inference` passed 5/5; `compileall` and `git diff --check` reported no errors.
+- A real POST to `/api/v1/native-inference/gguf/generate` returned HTTP 200, `status=completed`, `generation_enabled=true`, and generated `MYAGENT_NATIVE_OK`. The response field also included the CLI banner, echoed prompt, timing statistics, and exit text.
+- Added a bounded stdout parser that extracts the text after the echoed prompt and before the CLI timing block; added regression tests for the captured CLI shape and plain output.
+- Source commits: `db381b6154b9da612ffe96a5b25d9db6828358a7`, follow-up regex correction `d5b280fe9a8ea1b917e30e6bf4e9a9a0c8e5dbb9`. Test commits: `0f1b90ad4011880716f62db48ba88e68f7b6d580`, fixture correction `32ac8a965c83d5678b97ececd40258afc1483d3a`.
+- New parser/tests have not yet been run locally. Phase 25.7 remains OPEN / NOT ACCEPTED until revalidation and the app/UI path are verified.
+
+---
+
 ## 2026-10-29 — Remove unsupported llama-cli flag after direct runtime smoke test (SOURCE UPDATED; API E2E PENDING)
 
 - Developer ran the bundled Debug `llama-cli` directly against `~/.myagent/models/dolphin3-ollama.gguf` with `--model`, `--prompt`, `--n-predict 16`, `--no-display-prompt`, `--simple-io`, and stdin redirected from `/dev/null`. It exited 0 and emitted `MYAGENT_NATIVE_OK`; this proves the binary can load this model and generate text using that invocation.
