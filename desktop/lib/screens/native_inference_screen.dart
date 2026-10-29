@@ -1149,7 +1149,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _huggingFaceDownloadSection(),
                     _localPromptSection(runtimeVerified: runtimeVerified),
                   ]),
-                ]
                 ],
               ),
       ),
