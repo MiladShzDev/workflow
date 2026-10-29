@@ -398,8 +398,8 @@ class NativeInferenceService {
   }
 
   static Future<List<Map<String, dynamic>>> searchHuggingFaceCatalog({
-    required String query, int limit = 10, http.Client? client,
-  }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit'}, client: client);
+    required String query, int limit = 10, int offset = 0, http.Client? client,
+  }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit', 'offset': '$offset'}, client: client);
 
   static Future<Map<String, dynamic>> getHuggingFaceCatalogDetail({
     required String repoId, http.Client? client,
@@ -431,8 +431,8 @@ class NativeInferenceService {
   }) async => _catalogListRequest('/models/recommendations', {'q': query.trim(), 'limit': '$limit'}, client: client);
 
   static Future<List<Map<String, dynamic>>> searchOllamaCatalog({
-    required String query, int limit = 10, http.Client? client,
-  }) async => _catalogListRequest('/ollama/catalog/search', {'q': query.trim(), 'limit': '$limit'}, client: client);
+    required String query, int limit = 10, int offset = 0, http.Client? client,
+  }) async => _catalogListRequest('/ollama/catalog/search', {'q': query.trim(), 'limit': '$limit', 'offset': '$offset'}, client: client);
 
   static Future<List<Map<String, dynamic>>> _catalogListRequest(
     String path, Map<String, String> query, {http.Client? client}
