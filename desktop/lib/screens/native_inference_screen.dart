@@ -238,7 +238,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final configured = _managedStorage?['storage_configured'] == true;
     final modelReady = _managedStorage?['model_root_ready'] == true;
     final setupRequired = _managedStorage?['setup_required'] != false;
-    return _section('App-managed storage', [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
         'MYAGENT creates private per-user model storage only after you request setup. Engine binaries are not downloaded or installed at runtime.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
@@ -308,7 +308,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
     ]);
   }
-
   void _invalidateArtifactReview() {
     if (_reviewedArtifact == null && !_downloadConsent) return;
     setState(() {
@@ -654,7 +653,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 20,
                   mainAxisSpacing: 20,
-                  mainAxisExtent: 348,
+                  mainAxisExtent: 342,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
@@ -681,7 +680,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     elevation: 0,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(36),
                       side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
                     ),
                     child: Padding(
@@ -855,30 +854,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final files = detail?['gguf_files'] is List
         ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
-    return _section('Discover models online', [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
         'Search public Hugging Face GGUF metadata or the Ollama library. Search and recommendations are advisory only; downloading still requires a pinned revision, verified SHA-256 and explicit consent.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 10),
-      SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'hugging_face', label: Text('Hugging Face')),
-          ButtonSegment(value: 'ollama', label: Text('Ollama library')),
-        ],
-        selected: {_catalogSource},
-        onSelectionChanged: _searchingOnlineModels ? null : (selection) {
-          setState(() {
-            _catalogSource = selection.first;
-            _onlineModels = const [];
-            _discoveryModelsPage = 0;
-            _recommendationsPage = 0;
-            _onlineModelDetail = null;
-          });
-          if (_catalogQueryController.text.trim().length >= 2) {
-            _searchOnlineModels();
-          }
-        },
       ),
       const SizedBox(height: 10),
       TextField(
@@ -910,8 +889,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       if (_onlineModels.isNotEmpty) ...[
         const Divider(height: 24),
-        const Text('Discovery Models', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-        const SizedBox(height: 8),
         _modelCardsGrid(
           models: _onlineModels,
           page: _discoveryModelsPage,
@@ -1009,7 +986,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
     ]);
   }
-
   Widget _huggingFaceDownloadSection() {
     final review = _reviewedArtifact;
     final reviewComplete = review?['review_metadata_complete'] == true;
