@@ -551,7 +551,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }) {
     const pageSize = 20;
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
-    final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1);
+    final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
     final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -611,7 +611,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: MyAgentTokens.surfaceElevated,
+                                  color: MyAgentTokens.surfaceRaised,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const Icon(Icons.memory_outlined),
@@ -688,6 +688,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
+  List<Map<String, dynamic>> get _downloadedModelCards => [
+        ..._managedModels,
+        ..._localOllamaModels.map((model) => {
+              ...model,
+              'source_kind': 'Ollama installed',
+            }),
+      ];
+
   Widget _downloadedModelsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -695,22 +703,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Text('Downloaded Models', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         const SizedBox(height: 8),
         _modelCardsGrid(
-          models: _managedModels,
+          models: _downloadedModelCards,
           page: _downloadedModelsPage,
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
           emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
-          actionBuilder: (model) => TextButton.icon(
-            onPressed: _generating ? null : () {
-              final path = model['path'];
-              if (path is String) setState(() {
+          actionBuilder: (model) {
+            final path = model['path'];
+            if (path is! String) {
+              return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
+            }
+            return TextButton.icon(
+              onPressed: _generating ? null : () => setState(() {
                 _selectedModelPath = path;
                 _generationResponse = null;
                 _generationError = null;
-              });
-            },
-            icon: const Icon(Icons.play_arrow, size: 16),
-            label: const Text('Select'),
-          ),
+              }),
+              icon: const Icon(Icons.play_arrow, size: 16),
+              label: const Text('Select'),
+            );
+          },
         ),
       ],
     );
@@ -838,27 +849,41 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_recommendedModels.isNotEmpty) ...[
         const Divider(height: 24),
         const Text('Device-aware recommendations (advisory)', style: TextStyle(fontWeight: FontWeight.w700)),
-        ..._recommendedModels.map((model) {
-          final artifact = model['recommended_artifact'] is Map
-              ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
-              : const <String, dynamic>{};
-          final storageFits = artifact['fits_available_storage'];
-          final memoryEstimate = _humanBytes(artifact['estimated_required_ram_bytes']);
-          final storageEstimate = _humanBytes(artifact['estimated_required_storage_bytes']);
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(model['recommended'] == true ? Icons.check_circle_outline : Icons.info_outline),
-            title: Text(model['model_id'].toString()),
-            subtitle: Text(
-              '${artifact['filename']?.toString() ?? 'No size-verified GGUF file'} · ${_humanBytes(artifact['size_bytes'])} · RAM est. $memoryEstimate · storage est. $storageEstimate · ${model['recommended'] == true ? 'fits estimates' : storageFits == false ? 'storage/RAM fit failed' : 'fit not established'}',
-            ),
-            trailing: IconButton(
-              tooltip: 'View details',
-              onPressed: () => _showOnlineModelDetail(model['model_id'].toString()),
-              icon: const Icon(Icons.info_outline),
-            ),
-          );
-        }),
+        const SizedBox(height: 8),
+        _modelCardsGrid(
+          models: _recommendedModels.map((model) {
+            final artifact = model['recommended_artifact'] is Map
+                ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
+                : const <String, dynamic>{};
+            return <String, dynamic>{
+              ...model,
+              'size_bytes': artifact['size_bytes'],
+              'description': model['description'] is String
+                  ? model['description']
+                  : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
+              'compatibility_status': model['recommended'] == true
+                  ? 'compatible'
+                  : artifact['fits_available_storage'] == false
+                      ? 'incompatible'
+                      : 'unknown',
+              'compatibility': {
+                'reason': model['recommended'] == true
+                    ? 'Backend recommendation based on available device data'
+                    : artifact['fits_available_storage'] == false
+                        ? 'Reported resource/storage fit failed'
+                        : 'Backend could not establish a fit',
+              },
+            };
+          }).toList(growable: false),
+          page: _recommendationsPage,
+          onPageChanged: (page) => setState(() => _recommendationsPage = page),
+          emptyMessage: 'No recommendations available.',
+          actionBuilder: (model) => IconButton(
+            tooltip: 'View details',
+            onPressed: () => _showOnlineModelDetail(model['model_id'].toString()),
+            icon: const Icon(Icons.info_outline),
+          ),
+        ),
       ],
     ]);
   }
