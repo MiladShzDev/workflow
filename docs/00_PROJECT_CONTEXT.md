@@ -1,3 +1,13 @@
+## 2026-10-29 — Fix local GGUF import temporary suffix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Root cause identified from the source and observed `422 INVALID_GGUF_FILE`: the importer wrote its temporary file with suffix `.partial`, while `GGUFMetadataParser.parse()` requires a `.gguf` suffix. The same blob passed the parser when inspected directly under its original blob path.
+- Changed the temporary suffix to `.partial.gguf`; final destination naming, bounded streaming, metadata validation, atomic no-overwrite publication, and source-file preservation are unchanged.
+- Added a regression assertion to `backend/tests/test_native_inference_storage_api.py` verifying that the parser receives a temporary path whose final suffix is `.gguf`.
+- Validation has **not** been run by the assistant because the repository checkout and runtime are not available in this execution environment. Required local command: `cd backend && python -m unittest tests.test_native_inference_storage_api -v`, followed by `python -m compileall -q api agent/inference tests` and `git diff --check`. Do not mark PASS until actual output is reviewed.
+- Phase 25.7 remains **OPEN / NOT ACCEPTED**. Import success would not by itself prove real in-app generation.
+
+---
+
 ## 2026-10-29 — Batch A: developer diff review (TRIAGE COMPLETED; LOCAL DATA PRESERVED)
 
 - Reviewed the developer-supplied local diffs. Three files under `backend/data/requests/` show persisted request records transitioned to `failed` with reason `Execution interrupted by process restart`; because these are runtime-state files and no test-fixture ownership was established, do not commit or reset them as part of Batch A.
