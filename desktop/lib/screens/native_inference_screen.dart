@@ -55,6 +55,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _managedModels = const [];
   int _downloadedModelsPage = 0;
   int _discoveryModelsPage = 0;
+  bool _discoveryHasNextPage = false;
   int _recommendationsPage = 0;
   String? _selectedModelPath;
   bool _loadingModels = false;
@@ -69,6 +70,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   @override
   void initState() {
     super.initState();
+    _catalogQueryController.text = 'llama';
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
@@ -92,7 +94,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       await Future.wait([
         _loadModelRecommendations(),
         _refreshLocalOllamaModels(),
-        if (_catalogQueryController.text.trim().length >= 2) _searchOnlineModels(),
+        _searchOnlineModels(page: 0),
       ]);
     } catch (exception) {
       if (!mounted) return;
@@ -499,18 +501,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _searchOnlineModels() async {
+  Future<void> _searchOnlineModels({int page = 0}) async {
     final query = _catalogQueryController.text.trim();
     if (query.length < 2) {
       setState(() => _catalogError = 'Enter at least two characters to search.');
       return;
     }
-    setState(() { _searchingOnlineModels = true; _catalogError = null; _onlineModelDetail = null; _onlineModels = const []; _discoveryModelsPage = 0; });
+    setState(() {
+      _searchingOnlineModels = true;
+      _catalogError = null;
+      _onlineModelDetail = null;
+      _onlineModels = const [];
+      _discoveryModelsPage = page;
+      _discoveryHasNextPage = false;
+    });
     try {
       final results = _catalogSource == 'ollama'
-          ? await NativeInferenceService.searchOllamaCatalog(query: query)
-          : await NativeInferenceService.searchHuggingFaceCatalog(query: query);
-      if (mounted) setState(() => _onlineModels = results);
+          ? await NativeInferenceService.searchOllamaCatalog(query: query, limit: 9, offset: page * 8)
+          : await NativeInferenceService.searchHuggingFaceCatalog(query: query, limit: 9, offset: page * 8);
+      if (mounted) {
+        setState(() {
+          _discoveryHasNextPage = results.length > 8;
+          _onlineModels = results.take(8).toList(growable: false);
+        });
+      }
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally {
@@ -852,8 +866,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Divider(height: 24),
         _modelCardsGrid(
           models: _onlineModels,
-          page: _discoveryModelsPage,
-          onPageChanged: (page) => setState(() => _discoveryModelsPage = page),
+          page: 0,
+          onPageChanged: (_) {},
           emptyMessage: 'No discovery results. Search the selected library.',
           actionBuilder: (model) {
             final modelId = model['model_id']?.toString() ?? '';
@@ -879,6 +893,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             );
           },
         ),
+        if (_onlineModels.isNotEmpty || _discoveryModelsPage > 0) ...[
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _searchingOnlineModels || _discoveryModelsPage == 0
+                    ? null
+                    : () => _searchOnlineModels(page: _discoveryModelsPage - 1),
+                icon: const Icon(Icons.chevron_left),
+                label: const Text('Previous'),
+              ),
+              const SizedBox(width: 16),
+              Text('Page ' + (_discoveryModelsPage + 1).toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(width: 16),
+              OutlinedButton.icon(
+                onPressed: _searchingOnlineModels || !_discoveryHasNextPage
+                    ? null
+                    : () => _searchOnlineModels(page: _discoveryModelsPage + 1),
+                icon: const Icon(Icons.chevron_right),
+                label: const Text('Next 8 models'),
+              ),
+            ],
+          ),
+        ],
       ],
       if (_loadingOnlineDetail) const LinearProgressIndicator(),
       if (detail != null) ...[
@@ -1609,6 +1648,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             _catalogSource = selection.first;
             _onlineModels = const [];
             _discoveryModelsPage = 0;
+            _discoveryHasNextPage = false;
             _recommendationsPage = 0;
             _onlineModelDetail = null;
           });
