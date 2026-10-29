@@ -1,6 +1,6 @@
 # قرارداد صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها
 
-**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT VALIDATION PENDING
+**وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT FIX APPLIED; VALIDATION PENDING
 **تاریخ ثبت:** 2026-10-28
 **دامنه:** Flutter Desktop UI، FastAPI Native Inference API، ذخیره‌سازی مدل و چرخهٔ دانلود/لغو
 **اصل پذیرش:** این سند قرارداد الزام‌آور پیاده‌سازی است. تغییر یا حذف نیازمندی‌های صریح آن بدون تأیید کاربر مجاز نیست.
@@ -174,3 +174,8 @@
 The local-file import slice is implemented in source: the backend accepts a streamed GGUF upload, enforces a bounded size and safe filename, inspects GGUF metadata before publication, hashes the bytes, publishes without overwriting an existing model, and removes temporary partial files on failure. The Flutter screen uses the native file picker and streams the selected file; it does not move or delete the original. Import success does not enable generation or mark a runtime ready.
 
 Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local execution of the new tests, Flutter analyzer/tests, and macOS integration remains required before this slice can be marked validated.
+
+## یادداشت پیاده‌سازی — پسوند فایل موقت در import GGUF (2026-10-29)
+
+- parser متادیتای GGUF عمداً فقط مسیرهایی با پسوند نهایی `.gguf` را می‌پذیرد. فایل موقت واردسازی باید پسوند `.partial.gguf` داشته باشد تا موقت‌بودن آن مشخص بماند و parser فایل را رد نکند؛ نام نهایی و انتشار اتمیک مدل تغییر نمی‌کند.
+- برای این رفتار regression assertion اضافه شده است. اجرای تست‌ها روی checkout محلی توسعه‌دهنده هنوز لازم است؛ تا دریافت شواهد واقعی، این اصلاح **VALIDATION PENDING** است و به معنی فعال شدن generation نیست.
