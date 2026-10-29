@@ -29,7 +29,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _ollamaPullError;
   String _catalogSource = 'hugging_face';
   bool _searchingOnlineModels = false;
-  bool _loadingOnlineDetail = false;
+  String? _loadingOnlineDetailModelId;
   bool _loadingRecommendations = false;
   List<Map<String, dynamic>> _onlineModels = const [];
   List<Map<String, dynamic>> _recommendedModels = const [];
@@ -511,6 +511,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _searchingOnlineModels = true;
       _catalogError = null;
       _onlineModelDetail = null;
+      _loadingOnlineDetailModelId = null;
       _onlineModels = const [];
       _discoveryModelsPage = page;
       _discoveryHasNextPage = false;
@@ -533,14 +534,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _showOnlineModelDetail(String repoId) async {
-    setState(() { _loadingOnlineDetail = true; _catalogError = null; });
+    setState(() {
+      _loadingOnlineDetailModelId = repoId;
+      _onlineModelDetail = null;
+      _catalogError = null;
+    });
     try {
       final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
       if (mounted) setState(() => _onlineModelDetail = detail);
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally {
-      if (mounted) setState(() => _loadingOnlineDetail = false);
+      if (mounted && _loadingOnlineDetailModelId == repoId) {
+        setState(() => _loadingOnlineDetailModelId = null);
+      }
     }
   }
 
@@ -877,9 +884,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               children: [
                 if (_catalogSource == 'hugging_face')
                   TextButton.icon(
-                    onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
-                    icon: const Icon(Icons.info_outline, size: 16),
-                    label: const Text('Review & download'),
+                    onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
+                    icon: _loadingOnlineDetailModelId == modelId
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.folder_open_outlined, size: 16),
+                    label: Text(_loadingOnlineDetailModelId == modelId ? 'Loading files…' : 'View GGUF files'),
                   )
                 else
                   TextButton.icon(
@@ -936,7 +945,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ),
         ],
       ],
-      if (_loadingOnlineDetail) const LinearProgressIndicator(),
+      if (_loadingOnlineDetailModelId != null) const LinearProgressIndicator(),
       if (detail != null) ...[
         const Divider(height: 24),
         Text('${detail['model_id']} details', style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -953,10 +962,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           contentPadding: EdgeInsets.zero,
           title: Text(file['filename'].toString()),
           subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · SHA-256: ${file['sha256']?.toString() ?? 'not provided'}'),
-          trailing: IconButton(
-            tooltip: 'Use this artifact in the verified download form',
+          trailing: FilledButton.tonalIcon(
             onPressed: file['downloadable'] == true ? () => _selectCatalogArtifact(detail, file) : null,
-            icon: const Icon(Icons.file_download_outlined),
+            icon: const Icon(Icons.check_circle_outline, size: 18),
+            label: const Text('Select file'),
           ),
         )),
         const Text(
