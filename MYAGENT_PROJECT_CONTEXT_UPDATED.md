@@ -1,3 +1,11 @@
+## 2026-10-29 — Remove unsupported llama-cli flag after direct runtime smoke test (SOURCE UPDATED; API E2E PENDING)
+
+- Developer ran the bundled Debug `llama-cli` directly against `~/.myagent/models/dolphin3-ollama.gguf` with `--model`, `--prompt`, `--n-predict 16`, `--no-display-prompt`, `--simple-io`, and stdin redirected from `/dev/null`. It exited 0 and emitted `MYAGENT_NATIVE_OK`; this proves the binary can load this model and generate text using that invocation.
+- The same smoke test confirmed `--no-conversation` is unsupported by bundled build `b11669-620d2225c`. Removed that argument from `GGUFInferenceService`; kept `stdin=asyncio.subprocess.DEVNULL` to avoid waiting for terminal input. Updated regression test to assert the unsupported argument is absent.
+- Commits on main: source `17e39fa9510b5598848c07f6b23c14aca5f4f1b0`; test `0d0f9e8df6b66dda1608be9fed8bafe0e9ce3125`.
+- Local focused tests and the real API/UI generation path have not yet been rerun after this fix. Direct CLI success is not equivalent to in-app generation acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Prevent GGUF CLI from blocking on interactive stdin (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Developer-local real-model attempt timed out after 300 seconds with no HTTP response. Process sampling showed the bundled llama-cli main thread blocked in interactive input (read_input / std::getline / getchar) instead of returning generation output.
