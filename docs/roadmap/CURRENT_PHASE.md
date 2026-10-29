@@ -1,3 +1,10 @@
+## 2026-10-29 — Discovery card actions connected (SOURCE UPDATED; VALIDATION PENDING)
+
+- Ollama Discovery cards now start the existing consent-confirmed local Ollama pull flow for the selected model ID. Hugging Face model details can select a GGUF artifact and reveal the pinned-metadata/digest review and consent workflow in the Discovery view.
+- The UI still needs target-device rendering review; the exact cyberpunk model artwork is not yet tracked as an app asset. No Flutter tests, formatter, analyzer or macOS build have been run by the assistant.
+
+---
+
 ## 2026-10-29 — Local AI Setup reference-driven navigation/layout pass (SOURCE UPDATED; VISUAL VALIDATION PENDING)
 
 - Reworked the screen from one long stacked page into five navigable views, matching the four supplied reference views plus the existing local prompt view: System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and Try a local model. The navigation rail uses the reference's five circular selection markers.
