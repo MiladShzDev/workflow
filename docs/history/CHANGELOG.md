@@ -4577,3 +4577,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added the Flutter file-picker action in Model Storage and a streamed HTTP upload. The original local file is not moved or deleted; import does not enable model loading or generation.
 - Added backend API regression tests and a Flutter service test source. These tests have not been run in the local developer environment; do not treat the source changes as PASS.
 - Source commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Phase 25.7 remains OPEN / NOT ACCEPTED pending local validation and real in-app inference evidence.
+
+## 2026-10-29 — Ollama public catalog upstream endpoint
+
+- Switched public Ollama discovery search from `ollama.com/search` to `registry.ollama.com/search` after local diagnostics showed HTTP 403 from the former and HTTP 200 with HTML search results from the latter.
+- Model links continue to use canonical `https://ollama.com/library/<slug>` URLs; only the backend search fetch endpoint changed.
+- Added a regression assertion for the configured search host. Local backend tests and live API pagination/search validation are still pending.
