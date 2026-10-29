@@ -1,3 +1,12 @@
+## 2026-10-29 — Real GGUF API generation after stdout cleanup (DEVELOPER-REPORTED PASS; UI PENDING)
+
+- `python -m unittest tests.test_gguf_inference -v`: 7 tests passed.
+- `python -m compileall -q api agent/inference tests`: completed without reported errors.
+- `git diff --check`: completed without reported errors.
+- Real POST to `/api/v1/native-inference/gguf/generate`: HTTP 200; JSON reported `status=completed`, `generation_enabled=true`, `model_loaded=true`, and `response=MYAGENT_NATIVE_OK`.
+- These are developer-provided local results, not independently executed in the assistant environment. The API path is verified by the supplied evidence. Still required: GET `/api/v1/native-inference/status` and generation from the actual Debug Desktop UI. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — GGUF API generation and output parser (PARTIAL EVIDENCE; PARSER RETEST PENDING)
 
 - Developer-reported command: `python -m unittest tests.test_gguf_inference -v`; result: 5 tests passed on the revision before the output-parser change.
