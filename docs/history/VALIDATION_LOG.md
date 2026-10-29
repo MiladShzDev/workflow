@@ -251,3 +251,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Regression test sources were added in `backend/tests/test_native_inference_storage_api.py` and `desktop/test/native_inference_service_test.dart`.
 - No local test command has been executed by the assistant in this environment. Backend tests, `compileall`, Flutter test/analyzer, and macOS UI integration remain pending. Status: **NOT VALIDATED**.
 - Phase 25.7 remains **OPEN / NOT ACCEPTED**.
+
+## 2026-10-29 — Ollama public catalog endpoint adjustment (VALIDATION PENDING)
+
+- Developer-provided local evidence: `https://ollama.com/search?q=llama` returned HTTP 403 in both curl and httpx; `https://registry.ollama.com/search?q=llama` returned HTTP 200 and an HTML page titled `llama · Ollama` (75,122 bytes).
+- Updated the public catalog fetch endpoint and added a regression assertion for the configured URL.
+- The implementation agent has not run the backend tests or verified the API response after the change. Run `python -m unittest tests.test_model_catalog tests.test_native_inference_api -v`, then query `/api/v1/native-inference/ollama/catalog/search?q=llama&limit=8&offset=0` and verify non-empty model results and page offsets.
+- Status: SOURCE UPDATED / VALIDATION PENDING; not accepted yet.
