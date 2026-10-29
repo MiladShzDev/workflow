@@ -1,3 +1,11 @@
+## 2026-10-29 — Local AI backdrop and back navigation
+
+- Local AI Setup now uses the shared main-app backdrop component instead of its independent teal gradient.
+- Added a visible “Back to MyAgent” button to the top of the Local AI content area.
+- Validation remains pending; check contrast and navigation behavior in the running macOS Debug app.
+
+---
+
 ## 2026-10-29 — Reference-matching UI refinement pass (SOURCE UPDATED; VALIDATION PENDING)
 
 - Shifted the Local AI backdrop toward the reference's brighter turquoise upper field and deep green lower field.
