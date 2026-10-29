@@ -115,7 +115,7 @@ class HuggingFaceModelCatalog:
                 "tags": [t[:100] for t in tags if isinstance(t, str)][:40],
                 "last_modified": _text(item.get("lastModified"), 64),
                 "source_url": f"{_HF_WEB}/{repo}",
-                "provenance_url": f"{_HF_WEB}/{repo}/commit/{revision.lower()}",
+                "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False,
             })
         return results
