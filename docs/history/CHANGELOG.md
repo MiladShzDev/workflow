@@ -1,3 +1,11 @@
+## 2026-10-29 — Strip llama-cli presentation noise from GGUF response
+
+- Added response extraction for the bundled CLI's echoed-prompt format, stopping before generation timing output while preserving plain model output from other CLI shapes.
+- Added regression coverage for the observed CLI output and plain output.
+- Source commits: `db381b6154b9da612ffe96a5b25d9db6828358a7`, `d5b280fe9a8ea1b917e30e6bf4e9a9a0c8e5dbb9`; test commits: `0f1b90ad4011880716f62db48ba88e68f7b6d580`, `32ac8a965c83d5678b97ececd40258afc1483d3a`.
+- Local parser validation pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Match GGUF adapter arguments to bundled llama-cli
 
 - Removed `--no-conversation`, which the bundled Debug CLI rejects as an invalid argument.
