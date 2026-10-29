@@ -1,3 +1,13 @@
+## 2026-10-29 — Local AI setup three-section UI grouping (SOURCE UPDATED; VALIDATION PENDING)
+
+- Updated `desktop/lib/screens/native_inference_screen.dart` so the screen's three top-level content sections are `System & Inference Engines`, `Model Storage`, and `Models`.
+- Moved runtime status, device information, and the bundled-engine inventory under System & Inference Engines; grouped managed storage under Model Storage; grouped discovery, model acquisition, and local generation controls under Models.
+- Removed the former top-level Readiness, This device, Backend connection, and Setup status section wrappers. The old controls remain nested within the three required sections; this change is a structural UI refactor, not proof that all card-grid, pagination, compatibility, or lifecycle requirements in the contract are complete.
+- Static source check: fetched the committed file from GitHub and confirmed each required top-level section wrapper occurs once. This is not a Dart parser or Flutter test.
+- Validation NOT RUN in this environment: `flutter test test/native_inference_service_test.dart`, `flutter analyze`, `git diff --check`, and Debug macOS build. Do not infer a PASS from the source inspection. Three-section contract remains PARTIAL / NOT ACCEPTED pending local validation and remaining contract requirements.
+
+---
+
 ## 2026-10-29 — Debug Desktop real GGUF generation (DEVELOPER-REPORTED PASS)
 
 - Evidence: developer supplied a screenshot of the actual MyAgent Debug Desktop `Try a local model` screen.
