@@ -1,3 +1,14 @@
+## 2026-10-29 — Debug Desktop real GGUF generation (DEVELOPER-REPORTED PASS)
+
+- Evidence: developer supplied a screenshot of the actual MyAgent Debug Desktop `Try a local model` screen.
+- Selected model: `dolphin3-ollama.gguf` (UI displayed 4.6 GB).
+- Submitted prompt: `Reply with exactly: MYAGENT_DESKTOP_OK`.
+- Observed `Model response`: exactly `MYAGENT_DESKTOP_OK`.
+- Combined with previously recorded local results (7/7 focused GGUF tests, compileall and `git diff --check` without reported errors, real API response `MYAGENT_NATIVE_OK`, and status `verified_for_generation=true` / `ready_for_generation=true`), this verifies the tested macOS Debug Desktop local-model generation path.
+- Evidence is developer-supplied, not independently executed by the assistant. No Release build or release testing was performed. This is Native Inference smoke-test acceptance only; broader Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Real GGUF API generation and status readiness (DEVELOPER-REPORTED PASS; DESKTOP UI PENDING)
 
 - Developer ran `POST /api/v1/native-inference/gguf/generate` against the running local backend with `dolphin3-ollama.gguf`; response was `status=completed`, `model_loaded=true`, and `response=MYAGENT_NATIVE_OK`.
