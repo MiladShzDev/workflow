@@ -876,23 +876,41 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               spacing: 4,
               children: [
                 if (_catalogSource == 'hugging_face')
-                  IconButton(
-                    tooltip: 'View model details',
+                  TextButton.icon(
+                    tooltip: 'Review model files before downloading',
                     onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
-                    icon: const Icon(Icons.info_outline),
+                    icon: const Icon(Icons.info_outline, size: 16),
+                    label: const Text('Review files'),
                   )
                 else
                   TextButton.icon(
                     onPressed: _pullingOllamaModel || modelId.isEmpty
                         ? null
                         : () => _pullOllamaModel(modelOverride: modelId),
-                    icon: const Icon(Icons.download_outlined, size: 16),
-                    label: const Text('Download'),
+                    icon: _pullingOllamaModel
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.download_outlined, size: 16),
+                    label: Text(_pullingOllamaModel ? 'Downloading…' : 'Download'),
                   ),
               ],
             );
           },
         ),
+        if (_pullingOllamaModel || _ollamaPullError != null || _ollamaPullMessage != null) ...[
+          const SizedBox(height: 12),
+          if (_pullingOllamaModel)
+            const Row(
+              children: [
+                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                SizedBox(width: 10),
+                Expanded(child: Text('Downloading through the local Ollama service. Large models may take several minutes.')),
+              ],
+            ),
+          if (_ollamaPullMessage != null)
+            Text(_ollamaPullMessage!, style: const TextStyle(color: Color(0xFF087A4B), fontWeight: FontWeight.w600)),
+          if (_ollamaPullError != null)
+            Text(_ollamaPullError!, style: const TextStyle(color: Color(0xFF9A343D), fontWeight: FontWeight.w600)),
+        ],
         if (_onlineModels.isNotEmpty || _discoveryModelsPage > 0) ...[
           const SizedBox(height: 16),
           Row(
