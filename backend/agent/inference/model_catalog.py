@@ -9,7 +9,7 @@ import httpx
 
 _HF_API = "https://huggingface.co/api/models"
 _HF_WEB = "https://huggingface.co"
-_OLLAMA_SEARCH = "https://ollama.com/search"
+_OLLAMA_SEARCH = "https://registry.ollama.com/search"
 _MAX_BODY = 2 * 1024 * 1024
 _REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$")
 _SHA = re.compile(r"^[0-9a-fA-F]{40}$")
