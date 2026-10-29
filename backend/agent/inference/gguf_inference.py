@@ -54,7 +54,7 @@ class GGUFInferenceService:
     @staticmethod
     def _extract_response(stdout: str, prompt: str) -> str:
         """Remove llama-cli's interactive banner, echoed prompt and token stats."""
-        marker = re.compile(r"(?:^|\\n)>\\s*" + re.escape(prompt) + r"\\s*\\r?\\n")
+        marker = re.compile(r"(?:^|\n)>\s*" + re.escape(prompt) + r"\s*\r?\n")
         matches = list(marker.finditer(stdout))
         if matches:
             output = stdout[matches[-1].end():]
@@ -62,9 +62,9 @@ class GGUFInferenceService:
             output = stdout
 
         # llama-cli prints generation timing after the model's answer.
-        output = re.split(r"\\n\\s*\\[\\s*Prompt\\s*:", output, maxsplit=1)[0]
+        output = re.split(r"\n\s*\[\s*Prompt\s*:", output, maxsplit=1)[0]
         output = output.strip()
-        if output.endswith("\\n>"):
+        if output.endswith("\n>"):
             output = output[:-2].rstrip()
         elif output == ">":
             output = ""
