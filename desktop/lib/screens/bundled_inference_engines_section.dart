@@ -93,7 +93,7 @@ class _BundledInferenceEnginesSectionState
               crossAxisCount: columns,
               crossAxisSpacing: 18,
               mainAxisSpacing: 18,
-              mainAxisExtent: 214,
+              mainAxisExtent: 166,
             ),
             itemBuilder: (context, index) {
               final engine = engines[index];
@@ -112,7 +112,7 @@ class _BundledInferenceEnginesSectionState
                 color: const Color(0xA94DE0CE),
                 elevation: 0,
                 clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -123,13 +123,13 @@ class _BundledInferenceEnginesSectionState
                         width: double.infinity,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF073C3A),
+                          color: const Color(0xFFE8FFF9),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                          style: const TextStyle(color: Color(0xFF063B37), fontSize: 18, fontWeight: FontWeight.w800),
                         ),
                       ),
                       const SizedBox(height: 10),
