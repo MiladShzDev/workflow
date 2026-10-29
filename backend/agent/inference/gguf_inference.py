@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,25 @@ class GGUFInferenceService:
             raise GGUFInferenceError("model_file_size_out_of_bounds")
         return resolved, stat.st_size
 
+    @staticmethod
+    def _extract_response(stdout: str, prompt: str) -> str:
+        """Remove llama-cli's interactive banner, echoed prompt and token stats."""
+        marker = re.compile(r"(?:^|\\n)>\\s*" + re.escape(prompt) + r"\\s*\\r?\\n")
+        matches = list(marker.finditer(stdout))
+        if matches:
+            output = stdout[matches[-1].end():]
+        else:
+            output = stdout
+
+        # llama-cli prints generation timing after the model's answer.
+        output = re.split(r"\\n\\s*\\[\\s*Prompt\\s*:", output, maxsplit=1)[0]
+        output = output.strip()
+        if output.endswith("\\n>"):
+            output = output[:-2].rstrip()
+        elif output == ">":
+            output = ""
+        return output
+
     async def generate(
         self, *, model_path: Any, prompt: Any, max_tokens: Any = 512
     ) -> dict[str, Any]:
@@ -91,7 +111,8 @@ class GGUFInferenceService:
             await process.communicate()
             raise GGUFInferenceError("inference_timeout") from exc
 
-        output = stdout.decode("utf-8", errors="replace").strip()
+        raw_output = stdout.decode("utf-8", errors="replace")
+        output = self._extract_response(raw_output, prompt)
         if process.returncode != 0:
             # Avoid returning arbitrary stderr to the UI; it may contain local paths.
             raise GGUFInferenceError(f"llama_cpp_exit_{process.returncode}")
