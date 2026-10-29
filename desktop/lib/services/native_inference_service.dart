@@ -154,13 +154,16 @@ class NativeInferenceService {
     required String modelPath,
     required String prompt,
     int maxTokens = 512,
+    int threads = 4,
+    int gpuLayers = 0,
+    int contextSize = 4096,
     http.Client? client,
   }) async {
     if (modelPath.trim().isEmpty ||
         prompt.trim().isEmpty ||
         prompt.length > 100000 ||
         maxTokens < 1 ||
-        maxTokens > 2048) {
+        maxTokens > 2048 || threads < 1 || threads > 64 || gpuLayers < 0 || gpuLayers > 999 || contextSize < 512 || contextSize > 32768) {
       throw ArgumentError('Choose a GGUF file and enter a prompt; max tokens must be 1–2048.');
     }
     final ownsClient = client == null;
@@ -174,6 +177,9 @@ class NativeInferenceService {
               'model_path': modelPath.trim(),
               'prompt': prompt,
               'max_tokens': maxTokens,
+              'threads': threads,
+              'gpu_layers': gpuLayers,
+              'context_size': contextSize,
             }),
           )
           .timeout(const Duration(minutes: 11));
