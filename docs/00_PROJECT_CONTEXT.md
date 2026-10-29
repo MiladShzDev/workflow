@@ -1,3 +1,11 @@
+## Latest validation update — 2026-10-29
+
+- Real GGUF generation through the backend API is developer-verified: HTTP success, `status=completed`, `model_loaded=true`, response `MYAGENT_NATIVE_OK`.
+- A subsequent status request against the same running backend reports `runtime.verified_for_generation=true` and `runtime.ready_for_generation=true`; bundled runtime integrity checks are true and runtime acquisition remains disabled.
+- Remaining acceptance gap: generate a prompt through the actual Flutter Debug Desktop UI and capture the result. Phase 25.7 is still OPEN / NOT ACCEPTED pending that end-to-end UI evidence.
+
+---
+
 ## 2026-10-29 — GGUF API generation and response parser validated (DESKTOP STATUS/UI PENDING)
 
 - Developer-reported local focused tests passed 7/7. `compileall` and `git diff --check` completed without reported errors.
