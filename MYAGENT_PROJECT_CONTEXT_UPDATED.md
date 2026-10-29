@@ -1,3 +1,12 @@
+## 2026-10-29 — Prevent GGUF CLI from blocking on interactive stdin (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Developer-local real-model attempt timed out after 300 seconds with no HTTP response. Process sampling showed the bundled llama-cli main thread blocked in interactive input (read_input / std::getline / getchar) instead of returning generation output.
+- Updated backend/agent/inference/gguf_inference.py to pass --no-conversation and stdin=asyncio.subprocess.DEVNULL, so the CLI cannot wait for terminal input. Added regression assertions in backend/tests/test_gguf_inference.py for both launch requirements.
+- Source commit: 737a3da28a31d2ee00cdc29d7aa89b3bbe555662; test commit: a01a23d15aa6576b5a0527ea66ba597fe7c31d70.
+- Validation is PENDING: the assistant environment does not have the developer's macOS checkout, venv, bundled executable or local model. Run the focused unit test and then retry the real-model API request locally. A successful mock test is not real inference evidence.
+- Phase 25.7 remains OPEN / NOT ACCEPTED until a real model returns non-empty output through the app's bundled runtime and generation status is verified.
+
+---
 ## 2026-10-29 — Fix local GGUF import temporary suffix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Root cause identified from the source and observed `422 INVALID_GGUF_FILE`: the importer wrote its temporary file with suffix `.partial`, while `GGUFMetadataParser.parse()` requires a `.gguf` suffix. The same blob passed the parser when inspected directly under its original blob path.
