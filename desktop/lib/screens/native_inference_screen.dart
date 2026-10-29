@@ -450,8 +450,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
 
-  Future<void> _pullOllamaModel() async {
-    final model = _ollamaPullController.text.trim();
+  Future<void> _pullOllamaModel({String? modelOverride}) async {
+    final model = (modelOverride ?? _ollamaPullController.text).trim();
     if (_pullingOllamaModel || model.isEmpty) return;
     final approved = await showDialog<bool>(
       context: context,
@@ -902,16 +902,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline),
                   )
-                else if (sourceUrl is String)
-                  IconButton(
-                    tooltip: 'Copy Ollama library URL',
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: sourceUrl));
-                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Ollama library URL copied.')),
-                      );
-                    },
-                    icon: const Icon(Icons.copy_outlined),
+                else
+                  TextButton.icon(
+                    onPressed: _pullingOllamaModel || modelId.isEmpty
+                        ? null
+                        : () => _pullOllamaModel(modelOverride: modelId),
+                    icon: const Icon(Icons.download_outlined, size: 16),
+                    label: const Text('Download'),
                   ),
               ],
             );
@@ -1516,6 +1513,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _pageHeading('Discovery models', trailing: _providerPills()),
           _onlineModelCatalogSection(),
+          if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
+            _huggingFaceDownloadSection(),
         ]);
       case 3:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
