@@ -4599,3 +4599,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported local API checks returned HTTP 200 and eight models for each of `offset=0` and `offset=8`; the two pages contained distinct model IDs.
 - Search responses continue to report `download_started=false` and `generation_enabled=false`.
 - This is focused catalog/API validation, not full product acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-29 — Model download UI feedback fixes (validation pending)
+
+- Hugging Face discovery cards now label the guarded artifact-selection flow `Review & download` instead of showing an unlabeled info-only icon. The existing pinned-revision, GGUF selection, metadata review, and explicit-consent requirements remain in place.
+- Ollama discovery cards now show a downloading indicator/label while the request is active and display the pull success/error message directly beside discovery results, rather than requiring users to find feedback in the separate installed-model section.
+- Source updated on `main`; local Flutter analysis/tests and a real Ollama pull have not yet been run for this change. Do not treat this as validated or accepted yet.
