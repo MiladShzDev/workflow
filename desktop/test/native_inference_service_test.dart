@@ -273,6 +273,30 @@ void main() {
     expect(result['model_loaded'], isTrue);
   });
 
+  test('sends hardware tuning settings with a local GGUF prompt', () async {
+    final client = MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['threads'], 6);
+      expect(body['gpu_layers'], 24);
+      expect(body['context_size'], 8192);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_path': '/app/models/downloaded.gguf',
+        'response': 'Configured response',
+        'generation_enabled': true,
+        'model_loaded': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    await NativeInferenceService.generateWithLocalGGUF(
+      modelPath: '/app/models/downloaded.gguf',
+      prompt: 'Test tuned inference',
+      threads: 6,
+      gpuLayers: 24,
+      contextSize: 8192,
+      client: client,
+    );
+  });
+
   test('rejects local GGUF prompt requests with invalid arguments before network access', () async {
     final client = MockClient((_) async {
       fail('Invalid prompt arguments must be rejected before a request is sent.');
