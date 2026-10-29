@@ -1365,7 +1365,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 34,
             mainAxisSpacing: 2,
-            childAspectRatio: columns == 2 ? 4.9 : 5.8,
+            childAspectRatio: columns == 2 ? 10.5 : 5.8,
             children: rows,
           );
         },
