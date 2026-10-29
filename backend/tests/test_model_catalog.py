@@ -1,9 +1,15 @@
 import unittest
 from unittest.mock import AsyncMock, patch
-from agent.inference.model_catalog import HuggingFaceModelCatalog, _OllamaModelLinks, _size, _sha256
+from agent.inference.model_catalog import (
+    HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
+    _OllamaModelLinks, _size, _sha256,
+)
 
 
 class ModelCatalogParsingTests(unittest.TestCase):
+    def test_ollama_search_uses_accessible_registry_host(self):
+        self.assertEqual(_OLLAMA_SEARCH, "https://registry.ollama.com/search")
+
     def test_ollama_parser_only_accepts_safe_library_slugs(self):
         parser = _OllamaModelLinks()
         parser.feed('<a href="/library/llama3.2">Llama</a><a href="/library/../settings">bad</a><a href="https://attacker.invalid/library/evil">bad</a><a href="https://ollama.com/library/deepseek-r1">DeepSeek</a><a href="/library/qwen2.5/">Qwen</a>')
