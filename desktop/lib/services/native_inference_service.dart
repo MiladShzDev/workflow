@@ -474,6 +474,41 @@ class NativeInferenceService {
     return _managedStorageRequest('POST', '/storage/setup', client: client);
   }
 
+  static Future<Map<String, dynamic>> updateManagedStoragePath({
+    required String appStateRoot,
+    http.Client? client,
+  }) async {
+    final path = appStateRoot.trim();
+    if (path.isEmpty || path.length > 4096 || !path.startsWith('/')) {
+      throw ArgumentError('Enter an absolute, existing storage directory path.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/storage/path');
+      final response = await requestClient.post(
+        uri,
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({'app_state_root': path}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Managed storage response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Storage path update failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'storage_path_updated' || decoded['files_moved'] != false) {
+        throw const FormatException('Storage path response violates the no-move contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> _managedStorageRequest(
     String method,
     String path, {
