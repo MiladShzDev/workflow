@@ -1,3 +1,12 @@
+## Latest implementation update — 2026-10-29 (SOURCE UPDATED; VALIDATION PENDING)
+
+- Local AI Setup is grouped into the three required top-level sections.
+- Model cards and client-side pagination (maximum 20 cards/page) now cover managed GGUF inventory, installed Ollama inventory, discovery search results and advisory recommendations. Compatibility is Unknown unless explicit metadata establishes a result.
+- Managed storage location editing now calls the backend's validated storage-path API and verifies that the response says files were not moved. Service regression tests were added.
+- Local Dart/Flutter tests, analyzer, formatting, backend tests, `git diff --check`, and macOS Debug build have not been run by the assistant. Contract remains PARTIAL / NOT ACCEPTED pending local validation and remaining card download, compatibility, import and lifecycle requirements.
+
+---
+
 ## Latest validation update — 2026-10-29
 
 - Real GGUF generation through the backend API is developer-verified: HTTP success, `status=completed`, `model_loaded=true`, response `MYAGENT_NATIVE_OK`.
