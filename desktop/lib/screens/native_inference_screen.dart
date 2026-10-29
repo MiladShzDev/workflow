@@ -2,9 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/native_inference_service.dart';
 import 'bundled_inference_engines_section.dart';
@@ -1598,6 +1596,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _pageHeading('Downloaded models'),
           _downloadedModelsSection(),
+          _section('Try a local model', [_localPromptSection(runtimeVerified: runtimeVerified)]),
         ]);
       default:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
