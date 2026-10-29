@@ -1,3 +1,12 @@
+## 2026-10-29 — Discovery catalog defaults and pagination (VALIDATION PENDING)
+
+- Added a default initial catalog query, editable provider-specific search, and backend offset pagination with 8 visible models per page.
+- Both providers request one extra model to determine whether Next should be enabled.
+- No tests, analyzer, or macOS build were run by the implementation agent after this change.
+- Validate live catalog connectivity for both providers, pagination beyond the first page, and searches for known model IDs. Check errors are visible when upstream catalogs are unavailable.
+
+---
+
 ## 2026-10-29 — Local AI backdrop and back navigation (VALIDATION PENDING)
 
 - Replaced the Local AI-specific turquoise gradient with the shared `MyAgentBackdrop` used by the main app.
