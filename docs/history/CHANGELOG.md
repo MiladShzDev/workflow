@@ -1,3 +1,12 @@
+## 2026-10-29 — Clarify Hugging Face model-to-file selection flow
+
+- Changed the Hugging Face discovery-card action to `View GGUF files`; it no longer implies that a card click directly starts a download.
+- Scoped the loading indicator to the selected repository and ignored stale detail responses when users open another model before the previous request completes.
+- Changed each eligible file action to the explicit `Select file` label. The existing pinned-revision, digest review, explicit consent, and managed-storage download gates remain required.
+- Source commits: `5e3836dbb2c66fa46f186daf959619d92abf4d39`, `c96d03f1895f78ef54fbda45b04ff9541b1bf60a`. Local validation pending.
+
+---
+
 ## 2026-10-29 — Fix Flutter analyzer error in model discovery actions
 
 - Removed the unsupported `tooltip` argument from `TextButton.icon` in the Hugging Face discovery action; the visible `Review & download` label remains the accessible action text.
