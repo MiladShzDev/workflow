@@ -1,3 +1,11 @@
+## 2026-10-29 — Local AI Setup visual redesign pass (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reworked the Local AI Setup page into a teal/green gradient presentation inspired by the supplied reference screenshots, with light mint model cards, larger rounded image areas, dark readable card typography, and higher-contrast system/storage rows.
+- Model cards render a secure HTTPS thumbnail when the catalog supplies one and use a built-in family-neutral fallback when no image metadata exists. The supplied cyberpunk artwork is not yet packaged as a repository asset, so exact image-artwork parity remains pending.
+- Kept the three contract sections and existing model/storage actions. This is a visual implementation pass, not contract acceptance.
+
+---
+
 ## 2026-10-29 — Continue Local AI setup contract: model cards, pagination and storage editing
 
 - Added a reusable responsive model-card grid for managed GGUF models, installed Ollama models, discovery results, and device-aware recommendations.
