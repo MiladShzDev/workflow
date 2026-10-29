@@ -1,3 +1,9 @@
+## 2026-10-29 — Discovery card actions connected (VALIDATION PENDING)
+
+- Wired Ollama Discovery cards to the existing confirmation-gated local pull action. Hugging Face artifact selection reveals the existing review, digest, consent, progress and cancellation workflow without requiring a separate legacy top-level section.
+- Static source inspection only: the two edited Dart files have balanced delimiter counts; this is not a Dart parse or compile test. Local Flutter tests, analyzer, formatting and macOS rendering remain unverified.
+- Exact reference artwork is not bundled yet, so model cards may still display metadata thumbnails or the generic fallback. Do not mark visual acceptance PASS before capturing and comparing the app at the reference viewport.
+
 ## 2026-10-29 — Reference-driven Local AI Setup layout (VALIDATION PENDING)
 
 - Source updated on `main` to show distinct System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and local prompt views behind a five-dot navigation rail. Provider selector moved into the Discovery heading; engine cards are now responsive cards rather than a vertical list.
