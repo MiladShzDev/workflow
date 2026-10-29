@@ -5319,3 +5319,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Live local API requests returned HTTP 200 with eight results each for `q=llama`, `limit=8`, `offset=0` and `offset=8`; the second page contained distinct results.
 - Both pages retain `download_started=false` and `generation_enabled=false`.
 - Status for this slice: focused catalog/API validation passed based on developer-provided output. Overall Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED pending broader lifecycle and real in-app inference evidence.
+
+
+## 2026-10-29 — Model download UI feedback fixes
+
+- Hugging Face discovery cards now clearly expose the `Review & download` action while preserving mandatory artifact metadata review and explicit consent before download.
+- Ollama discovery now displays in-progress, success, and error feedback beside the download action. This improves observability but does not by itself prove that the local Ollama daemon is reachable or that a model pull succeeds.
+- Source commits: `39b30f70bd395077290e16318fc906da591e656c`, `d474b3b745c6a09ae12b20dc82d4835bc3af540a`.
+- Validation: PENDING local Flutter tests/analyze/build and real Ollama pull smoke test. Overall Phase 25.7 remains OPEN / NOT ACCEPTED.
