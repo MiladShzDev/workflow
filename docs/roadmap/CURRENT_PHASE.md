@@ -1,3 +1,13 @@
+## 2026-10-29 — GGUF CLI non-interactive launch correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- [x] Reproduce the reported hang from process evidence: the bundled CLI was blocked in interactive input handling after the HTTP request exceeded 300 seconds.
+- [x] Update GGUFInferenceService to pass --no-conversation and stdin=asyncio.subprocess.DEVNULL; add regression assertions for both.
+- [ ] Run focused unit tests, compile checks and git diff --check on the developer's local checkout.
+- [ ] Retry generation through the bundled runtime from the Debug app and record a non-empty real-model response plus the resulting native-inference status.
+- Source commit: 737a3da28a31d2ee00cdc29d7aa89b3bbe555662; test commit: a01a23d15aa6576b5a0527ea66ba597fe7c31d70.
+- Phase 25.7 remains OPEN / NOT ACCEPTED. No release build or launch/release testing is included.
+
+---
 ## 2026-10-27 — llama.cpp macOS Apple Silicon release path (RUNBOOK ADDED; EXECUTION BLOCKED)
 
 - [x] Add target-specific runbook at docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md covering immutable upstream source selection, Apple Silicon/Metal build, binary and license review, package measurements, Manifest v2, Ed25519 signing, trust-config provisioning, replay state, and clean-machine acceptance.
