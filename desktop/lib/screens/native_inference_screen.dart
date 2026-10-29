@@ -51,6 +51,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _storageError;
   String? _storageMessage;
   List<Map<String, dynamic>> _managedModels = const [];
+  int _downloadedModelsPage = 0;
+  int _discoveryModelsPage = 0;
+  int _recommendationsPage = 0;
   String? _selectedModelPath;
   bool _loadingModels = false;
   bool _generating = false;
@@ -462,7 +465,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _catalogError = 'Enter at least two characters to search.');
       return;
     }
-    setState(() { _searchingOnlineModels = true; _catalogError = null; _onlineModelDetail = null; _onlineModels = const []; });
+    setState(() { _searchingOnlineModels = true; _catalogError = null; _onlineModelDetail = null; _onlineModels = const []; _discoveryModelsPage = 0; });
     try {
       final results = _catalogSource == 'ollama'
           ? await NativeInferenceService.searchOllamaCatalog(query: query)
@@ -511,12 +514,206 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() { _loadingRecommendations = true; _catalogError = null; });
     try {
       final results = await NativeInferenceService.getModelRecommendations(query: query);
-      if (mounted) setState(() => _recommendedModels = results);
+      if (mounted) setState(() { _recommendedModels = results; _recommendationsPage = 0; });
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally {
       if (mounted) setState(() => _loadingRecommendations = false);
     }
+  }
+
+  String _modelCompatibility(Map<String, dynamic> model) {
+    final raw = model['compatibility_status'] ?? model['compatibility'];
+    if (raw is String) {
+      final normalized = raw.toLowerCase();
+      if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
+      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
+    }
+    if (raw is Map) {
+      final status = raw['status'];
+      if (status is String) {
+        final normalized = status.toLowerCase();
+        if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
+        if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
+      }
+      final reason = raw['reason'];
+      if (reason is String && reason.trim().isNotEmpty) return 'Unknown · $reason';
+    }
+    return 'Unknown · compatibility metadata unavailable';
+  }
+
+  Widget _modelCardsGrid({
+    required List<Map<String, dynamic>> models,
+    required int page,
+    required ValueChanged<int> onPageChanged,
+    required Widget Function(Map<String, dynamic>) actionBuilder,
+    required String emptyMessage,
+  }) {
+    const pageSize = 20;
+    final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
+    final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1);
+    final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (models.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(emptyMessage, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+          )
+        else ...[
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final columns = width >= 1000 ? 4 : width >= 680 ? 3 : width >= 420 ? 2 : 1;
+              return GridView.builder(
+                key: ValueKey<String>('model-grid-page-$safePage-${models.length}'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visibleModels.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: 250,
+                ),
+                itemBuilder: (context, index) {
+                  final model = visibleModels[index];
+                  final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
+                  final compatibility = _modelCompatibility(model);
+                  final borderColor = compatibility == 'Compatible'
+                      ? MyAgentTokens.success
+                      : compatibility == 'Incompatible'
+                          ? MyAgentTokens.danger
+                          : MyAgentTokens.border;
+                  final description = model['description'] is String && (model['description'] as String).trim().isNotEmpty
+                      ? model['description'] as String
+                      : 'Description unavailable';
+                  final size = model['size_bytes'] ?? model['size'];
+                  final sourceLabel = model['source_kind']?.toString() ??
+                      model['library']?.toString() ??
+                      (_catalogSource == 'ollama' ? 'Ollama library' : 'Hugging Face');
+                  return Card(
+                    key: ValueKey<String>('model-card-$modelId'),
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: borderColor, width: 1.5),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: MyAgentTokens.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.memory_outlined),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  modelId,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(sourceLabel, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12)),
+                          const SizedBox(height: 6),
+                          Expanded(
+                            child: Text(description, maxLines: 3, overflow: TextOverflow.ellipsis),
+                          ),
+                          Text('Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
+                              style: const TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary)),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Icon(
+                                compatibility == 'Compatible'
+                                    ? Icons.check_circle_outline
+                                    : compatibility == 'Incompatible'
+                                        ? Icons.cancel_outlined
+                                        : Icons.help_outline,
+                                size: 16,
+                                color: borderColor,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(compatibility, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 11, color: borderColor)),
+                              ),
+                            ],
+                          ),
+                          Align(alignment: Alignment.centerRight, child: actionBuilder(model)),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          if (pageCount > 1) ...[
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Previous page',
+                  onPressed: safePage > 0 ? () => onPageChanged(safePage - 1) : null,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text('Page ${safePage + 1} of $pageCount · ${models.length} models'),
+                IconButton(
+                  tooltip: 'Next page',
+                  onPressed: safePage + 1 < pageCount ? () => onPageChanged(safePage + 1) : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _downloadedModelsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('Downloaded Models', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        const SizedBox(height: 8),
+        _modelCardsGrid(
+          models: _managedModels,
+          page: _downloadedModelsPage,
+          onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
+          emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
+          actionBuilder: (model) => TextButton.icon(
+            onPressed: _generating ? null : () {
+              final path = model['path'];
+              if (path is String) setState(() {
+                _selectedModelPath = path;
+                _generationResponse = null;
+                _generationError = null;
+              });
+            },
+            icon: const Icon(Icons.play_arrow, size: 16),
+            label: const Text('Select'),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _onlineModelCatalogSection() {
@@ -539,6 +736,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onSelectionChanged: _searchingOnlineModels ? null : (selection) => setState(() {
           _catalogSource = selection.first;
           _onlineModels = const [];
+          _discoveryModelsPage = 0;
+          _recommendationsPage = 0;
           _onlineModelDetail = null;
         }),
       ),
@@ -572,39 +771,41 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       if (_onlineModels.isNotEmpty) ...[
         const Divider(height: 24),
-        Text('${_onlineModels.length} catalog result(s)', style: const TextStyle(fontWeight: FontWeight.w700)),
-        ..._onlineModels.map((model) {
-          final modelId = model['model_id'] as String;
-          final downloads = model['downloads'];
-          final sourceUrl = model['source_url'];
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(modelId),
-            subtitle: Text(_catalogSource == 'ollama'
-                ? 'Ollama public library · ${sourceUrl is String ? sourceUrl : 'metadata only'}'
-                : 'Downloads: ${downloads?.toString() ?? 'unknown'} · License: ${model['license_id']?.toString() ?? 'not provided'}'),
-            trailing: _catalogSource == 'hugging_face'
-                ? IconButton(
+        const Text('Discovery Models', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        const SizedBox(height: 8),
+        _modelCardsGrid(
+          models: _onlineModels,
+          page: _discoveryModelsPage,
+          onPageChanged: (page) => setState(() => _discoveryModelsPage = page),
+          emptyMessage: 'No discovery results. Search the selected library.',
+          actionBuilder: (model) {
+            final modelId = model['model_id']?.toString() ?? '';
+            final sourceUrl = model['source_url'];
+            return Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              children: [
+                if (_catalogSource == 'hugging_face')
+                  IconButton(
                     tooltip: 'View model details',
-                    onPressed: _loadingOnlineDetail ? null : () => _showOnlineModelDetail(modelId),
+                    onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline),
                   )
-                : (sourceUrl is String
-                    ? IconButton(
-                        tooltip: 'Copy Ollama library URL',
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: sourceUrl));
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Ollama library URL copied.')),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.copy_outlined),
-                      )
-                    : null),
-          );
-        }),
+                else if (sourceUrl is String)
+                  IconButton(
+                    tooltip: 'Copy Ollama library URL',
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: sourceUrl));
+                      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Ollama library URL copied.')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_outlined),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
       if (_loadingOnlineDetail) const LinearProgressIndicator(),
       if (detail != null) ...[
@@ -1144,6 +1345,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     _managedStorageSection(),
                   ]),
                   _section('Models', [
+                    _downloadedModelsSection(),
+                    const Divider(height: 28),
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
