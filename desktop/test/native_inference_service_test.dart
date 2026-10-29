@@ -119,6 +119,42 @@ void main() {
     );
   });
 
+  test('updates managed storage path through backend validation without moving files', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/storage/path');
+      expect(request.headers['content-type'], 'application/json');
+      expect(jsonDecode(request.body), {'app_state_root': '/tmp/myagent-state'});
+      return http.Response(jsonEncode({
+        'status': 'storage_path_updated',
+        'app_state_root': '/tmp/myagent-state',
+        'model_root': '/tmp/myagent-state/models',
+        'model_root_ready': true,
+        'files_moved': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.updateManagedStoragePath(
+      appStateRoot: '/tmp/myagent-state',
+      client: client,
+    );
+    expect(result['status'], 'storage_path_updated');
+    expect(result['files_moved'], isFalse);
+  });
+
+  test('rejects relative managed storage paths before network access', () async {
+    final client = MockClient((_) async {
+      fail('Invalid paths must be rejected before a request is sent.');
+    });
+    await expectLater(
+      NativeInferenceService.updateManagedStoragePath(
+        appStateRoot: '../unsafe',
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('reads managed storage status without mutating it', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
