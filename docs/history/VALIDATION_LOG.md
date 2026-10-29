@@ -1,3 +1,9 @@
+## 2026-10-29 — Hardware & Model Tuning controls (VALIDATION PENDING)
+
+- Fifth rail destination now exposes the hardware tuning view. Local prompt was moved into Downloaded Models so it remains reachable without consuming the hardware-settings dot.
+- API supports validated `threads` (1–64), `gpu_layers` (0–999), and `context_size` (512–32768), forwarded to llama.cpp CLI flags. Desktop service sends those values; tests added for the request payload and backend flag/range behavior.
+- Not run here: Python unittest, Flutter tests, Dart formatting, Flutter analyzer, macOS Debug build, and rendered screenshot comparison. UI settings are currently in-memory only. CPU percentage is an approximate mapping to logical processor threads, not an enforced process CPU quota. GPU support and layer offload require runtime/device validation. Engine/driver installation remains unavailable in this build.
+
 ## 2026-10-29 — Discovery card actions connected (VALIDATION PENDING)
 
 - Wired Ollama Discovery cards to the existing confirmation-gated local pull action. Hugging Face artifact selection reveals the existing review, digest, consent, progress and cancellation workflow without requiring a separate legacy top-level section.
