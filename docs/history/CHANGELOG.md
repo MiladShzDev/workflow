@@ -4583,3 +4583,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Switched public Ollama discovery search from `ollama.com/search` to `registry.ollama.com/search` after local diagnostics showed HTTP 403 from the former and HTTP 200 with HTML search results from the latter.
 - Model links continue to use canonical `https://ollama.com/library/<slug>` URLs; only the backend search fetch endpoint changed.
 - Added a regression assertion for the configured search host. Local backend tests and live API pagination/search validation are still pending.
+
+
+## 2026-10-29 — Ollama public catalog API validation
+
+- Developer-reported focused backend suite passed: 35 tests across `tests.test_model_catalog` and `tests.test_native_inference_api`.
+- Developer-reported local API checks returned HTTP 200 and eight models for each of `offset=0` and `offset=8`; the two pages contained distinct model IDs.
+- Search responses continue to report `download_started=false` and `generation_enabled=false`.
+- This is focused catalog/API validation, not full product acceptance. Phase 25.7 remains OPEN / NOT ACCEPTED.
