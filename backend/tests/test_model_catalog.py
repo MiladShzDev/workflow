@@ -8,6 +8,11 @@ class ModelCatalogParsingTests(unittest.TestCase):
         parser = _OllamaModelLinks()
         parser.feed('<a href="/library/llama3.2">Llama</a><a href="/library/../settings">bad</a><a href="https://attacker.invalid/library/evil">bad</a><a href="/library/qwen2.5/">Qwen</a>')
         self.assertEqual(list(parser.models.items()), [("llama3.2", "https://ollama.com/library/llama3.2"), ("qwen2.5", "https://ollama.com/library/qwen2.5")])
+ 
+    def test_ollama_parser_reads_serialized_result_routes(self):
+        parser = _OllamaModelLinks()
+        parser.feed('<script>window.__data = { "href": "/library/qwen2.5", "bad": "/library/../settings" }</script>')
+        self.assertEqual(list(parser.models.items()), [("qwen2.5", "https://ollama.com/library/qwen2.5")])
 
     def test_lfs_digest_and_size_are_validated(self):
         self.assertEqual(_sha256({"lfs": {"oid": "sha256:" + "A" * 64}}), "a" * 64)
