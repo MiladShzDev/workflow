@@ -71,7 +71,7 @@ class LocalGGUFModelImporter:
             if destination.exists() or destination.is_symlink():
                 raise LocalGGUFImportError("model_already_exists", 409)
 
-            fd, temporary_name = tempfile.mkstemp(prefix=".myagent-import-", suffix=".partial", dir=str(resolved_root))
+            fd, temporary_name = tempfile.mkstemp(prefix=".myagent-import-", suffix=".partial.gguf", dir=str(resolved_root))
             temporary_path = Path(temporary_name)
             digest = hashlib.sha256()
             received = 0
