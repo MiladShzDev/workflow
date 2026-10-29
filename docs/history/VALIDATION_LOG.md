@@ -1,3 +1,12 @@
+## 2026-10-29 — Flutter analyzer follow-up: model discovery action (SOURCE FIXED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported `flutter analyze` output identified one compile/analyzer error: `tooltip` is not a supported named parameter for `TextButton.icon` at `native_inference_screen.dart:880`.
+- Removed that argument and simplified the image error-builder underscore parameters in commit `4fdde4a90ca333d49ef941cd6c1c5b480d5939c9`.
+- The supplied analyzer output also contains info-level lints across the screen, backend supervisor, WebView bridge, and tests. These unrelated findings were not mass-edited in this focused fix.
+- No analyzer, formatter, Flutter tests, or macOS build were run by the assistant. Re-run `flutter analyze` locally to verify the error is gone and capture the remaining diagnostics. Status: FIX COMMITTED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-29 — Discovery catalog defaults and pagination (VALIDATION PENDING)
 
 - Added a default initial catalog query, editable provider-specific search, and backend offset pagination with 8 visible models per page.
