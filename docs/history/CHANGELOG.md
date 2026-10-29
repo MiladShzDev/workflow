@@ -1,3 +1,9 @@
+## 2026-10-29 — Local AI Setup navigation and reference layout
+
+- Replaced the long vertically stacked Local AI Setup content with five selectable views and the five-dot left rail visible in the supplied references.
+- Discovery provider pills now sit in the heading row; downloaded/discovery model grids remain paginated and bundled engines use responsive cards.
+- This is a source implementation pass, not a claim of pixel-perfect acceptance. Reference artwork has not yet been added as a project asset, and local rendering/tests remain pending.
+
 ## 2026-10-29 — Local AI Setup visual redesign pass (SOURCE UPDATED; VALIDATION PENDING)
 
 - Reworked the Local AI Setup page into a teal/green gradient presentation inspired by the supplied reference screenshots, with light mint model cards, larger rounded image areas, dark readable card typography, and higher-contrast system/storage rows.
