@@ -1374,6 +1374,219 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       );
 
+  Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+    return     _section('System & Inference Engines', [
+      if (error != null) ...[
+        Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: loading ? null : _refresh,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ),
+        const Divider(height: 28),
+      ],
+      const Text('Runtime status', style: TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      _statusRow(
+        'Runtime',
+        runtimeReady
+            ? 'Ready for generation'
+            : runtimeVerified
+                ? 'Verified; generation not yet proven'
+                : 'Not bundled/verified',
+        color: runtimeReady || runtimeVerified
+            ? MyAgentTokens.success
+            : MyAgentTokens.warning,
+      ),
+      _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
+      if (runtime['reason'] is String)
+        _statusRow('Details', runtime['reason'] as String),
+      _statusRow(
+        'GGUF runtime',
+        runtimeReady
+            ? 'Real generation smoke test passed'
+            : runtimeVerified
+                ? 'Integrity verified; real generation pending'
+                : 'Bundled engine verification pending',
+        color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
+      ),
+      _statusRow(
+        'Engine downloads',
+        acquisitionEnabled ? 'Enabled' : 'Disabled by design',
+        color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
+      ),
+      _statusRow(
+        'Ollama service',
+        _checkingLocalOllama
+            ? 'Checking local service…'
+            : _localOllamaError != null
+                ? 'Not reachable'
+                : 'Available (${_localOllamaModels.length} model(s))',
+        color: !_checkingLocalOllama && _localOllamaError == null
+            ? MyAgentTokens.success
+            : MyAgentTokens.warning,
+      ),
+      if (_localOllamaModels.isNotEmpty)
+        _statusRow(
+          'Installed Ollama models',
+          _localOllamaModels.map((model) => model['model_id']).join(', '),
+        ),
+      const Divider(height: 28),
+      const Text('Device specifications', style: TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
+      _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
+      _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
+      _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
+      _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+      _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+      _statusRow(
+        'Bundled engine',
+        runtimeVerified
+            ? 'GGUF / llama.cpp'
+            : _checkingLocalOllama
+                ? 'Checking local Ollama…'
+                : _localOllamaError == null
+                    ? 'Ollama reachable'
+                    : 'No verified bundled runtime; Ollama not reachable',
+        color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
+            ? MyAgentTokens.success
+            : MyAgentTokens.warning,
+      ),
+      _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+      _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
+      _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+      const SizedBox(height: 14),
+      const BundledInferenceEnginesSection(),
+    ]);
+  }
+
+  int _selectedNavigationIndex = 2;
+
+  Widget _navigationRail() {
+    const labels = <String>[
+      'System & Inference Engines',
+      'Model Storage',
+      'Discovery Models',
+      'Downloaded Models',
+      'Try a local model',
+    ];
+    return Container(
+      width: 92,
+      padding: const EdgeInsets.only(top: 42),
+      child: Column(
+        children: [
+          for (var index = 0; index < labels.length; index++) ...[
+            Tooltip(
+              message: labels[index],
+              child: Semantics(
+                button: true,
+                selected: _selectedNavigationIndex == index,
+                label: labels[index],
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => setState(() => _selectedNavigationIndex = index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _selectedNavigationIndex == index
+                          ? const Color(0xFF00C4D0)
+                          : const Color(0xFFD9DEDE),
+                      border: _selectedNavigationIndex == index
+                          ? Border.all(color: const Color(0x5500E6E2), width: 2)
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (index != labels.length - 1) const SizedBox(height: 34),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _pageHeading(String title, {Widget? trailing}) => Padding(
+        padding: const EdgeInsets.only(bottom: 30),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(title, style: const TextStyle(
+                color: Color(0xFF031C1D), fontSize: 28,
+                fontWeight: FontWeight.w800, letterSpacing: -0.5,
+              )),
+            ),
+            if (trailing != null) trailing,
+          ],
+        ),
+      );
+
+  Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+    switch (_selectedNavigationIndex) {
+      case 0:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _pageHeading('System & Inference Engines'),
+          _systemAndEnginesSection(runtime: runtime, system: system, runtimeVerified: runtimeVerified, runtimeReady: runtimeReady, acquisitionEnabled: acquisitionEnabled),
+        ]);
+      case 1:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _pageHeading('Model Storage'),
+          _managedStorageSection(),
+        ]);
+      case 2:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _pageHeading('Discovery models', trailing: _providerPills()),
+          _onlineModelCatalogSection(),
+        ]);
+      case 3:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _pageHeading('Downloaded models'),
+          _downloadedModelsSection(),
+        ]);
+      default:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _pageHeading('Try a local model'),
+          _localPromptSection(runtimeVerified: runtimeVerified),
+        ]);
+    }
+  }
+
+  Widget _providerPills() => SegmentedButton<String>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          backgroundColor: const Color(0xFF007A6E),
+          foregroundColor: Colors.white,
+          selectedForegroundColor: Colors.white,
+          selectedBackgroundColor: const Color(0xFF005F56),
+          side: BorderSide.none,
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
+        ),
+        segments: const [
+          ButtonSegment(value: 'hugging_face', label: Text('Hugging Face')),
+          ButtonSegment(value: 'ollama', label: Text('Ollama Library')),
+        ],
+        selected: {_catalogSource},
+        onSelectionChanged: _searchingOnlineModels ? null : (selection) {
+          setState(() {
+            _catalogSource = selection.first;
+            _onlineModels = const [];
+            _discoveryModelsPage = 0;
+            _recommendationsPage = 0;
+            _onlineModelDetail = null;
+          });
+          if (_catalogQueryController.text.trim().length >= 2) _searchOnlineModels();
+        },
+      );
+
   @override
   Widget build(BuildContext context) {
     final runtime = status?['runtime'] is Map
@@ -1382,9 +1595,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'] is Map
         ? Map<String, dynamic>.from(status!['system'] as Map)
         : const <String, dynamic>{};
-    // The backend is the source of truth: integrity verification and successful
-    // non-empty generation are separate lifecycle states. Generation must be
-    // allowed after integrity verification so the first smoke test can occur.
     final runtimeVerified = runtime['supported'] == true;
     final runtimeReady = runtime['ready_for_generation'] == true;
     final acquisitionEnabled = status?['runtime_acquisition_enabled'] == true;
@@ -1392,156 +1602,55 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Theme(
       data: Theme.of(context).copyWith(
         brightness: Brightness.light,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF00BEB7),
-          brightness: Brightness.light,
-        ),
-        textTheme: Theme.of(context).textTheme.apply(
-          bodyColor: const Color(0xFF031C1D),
-          displayColor: const Color(0xFF031C1D),
-        ),
+        scaffoldBackgroundColor: Colors.transparent,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00BEB7), brightness: Brightness.light),
+        textTheme: Theme.of(context).textTheme.apply(bodyColor: const Color(0xFF031C1D), displayColor: const Color(0xFF031C1D)),
       ),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF00BDAA),
-              Color(0xFF008B7D),
-              Color(0xFF00564F),
-            ],
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF00BDAA), Color(0xFF008B7D), Color(0xFF00564F)],
             stops: [0.0, 0.52, 1.0],
           ),
         ),
         child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          foregroundColor: const Color(0xFF031C1D),
           backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: const Text('Local AI setup'),
-          leading: IconButton(
-            tooltip: 'Back',
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          actions: [
-            IconButton(
-              key: const ValueKey<String>('native-inference-refresh-button'),
-              tooltip: 'Refresh status',
-              onPressed: loading ? null : _refresh,
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-        body: loading && status == null
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  _section('System & Inference Engines', [
-                    if (error != null) ...[
-                      Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: OutlinedButton.icon(
-                          onPressed: loading ? null : _refresh,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Retry'),
-                        ),
+          body: SafeArea(
+            child: loading && status == null
+                ? const Center(child: CircularProgressIndicator())
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _navigationRail(),
+                      Expanded(
+                        child: LayoutBuilder(builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            padding: EdgeInsets.fromLTRB(
+                              constraints.maxWidth > 1150 ? 48 : 28,
+                              30,
+                              constraints.maxWidth > 1150 ? 50 : 28,
+                              40,
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 1450),
+                                child: _pageContent(
+                                  runtime: runtime,
+                                  system: system,
+                                  runtimeVerified: runtimeVerified,
+                                  runtimeReady: runtimeReady,
+                                  acquisitionEnabled: acquisitionEnabled,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
                       ),
-                      const Divider(height: 28),
                     ],
-                    const Text('Runtime status', style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 8),
-                    _statusRow(
-                      'Runtime',
-                      runtimeReady
-                          ? 'Ready for generation'
-                          : runtimeVerified
-                              ? 'Verified; generation not yet proven'
-                              : 'Not bundled/verified',
-                      color: runtimeReady || runtimeVerified
-                          ? MyAgentTokens.success
-                          : MyAgentTokens.warning,
-                    ),
-                    _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
-                    if (runtime['reason'] is String)
-                      _statusRow('Details', runtime['reason'] as String),
-                    _statusRow(
-                      'GGUF runtime',
-                      runtimeReady
-                          ? 'Real generation smoke test passed'
-                          : runtimeVerified
-                              ? 'Integrity verified; real generation pending'
-                              : 'Bundled engine verification pending',
-                      color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
-                    ),
-                    _statusRow(
-                      'Engine downloads',
-                      acquisitionEnabled ? 'Enabled' : 'Disabled by design',
-                      color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
-                    ),
-                    _statusRow(
-                      'Ollama service',
-                      _checkingLocalOllama
-                          ? 'Checking local service…'
-                          : _localOllamaError != null
-                              ? 'Not reachable'
-                              : 'Available (${_localOllamaModels.length} model(s))',
-                      color: !_checkingLocalOllama && _localOllamaError == null
-                          ? MyAgentTokens.success
-                          : MyAgentTokens.warning,
-                    ),
-                    if (_localOllamaModels.isNotEmpty)
-                      _statusRow(
-                        'Installed Ollama models',
-                        _localOllamaModels.map((model) => model['model_id']).join(', '),
-                      ),
-                    const Divider(height: 28),
-                    const Text('Device specifications', style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 8),
-                    _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
-                    _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
-                    _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
-                    _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-                    _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-                    _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
-                    _statusRow(
-                      'Bundled engine',
-                      runtimeVerified
-                          ? 'GGUF / llama.cpp'
-                          : _checkingLocalOllama
-                              ? 'Checking local Ollama…'
-                              : _localOllamaError == null
-                                  ? 'Ollama reachable'
-                                  : 'No verified bundled runtime; Ollama not reachable',
-                      color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
-                          ? MyAgentTokens.success
-                          : MyAgentTokens.warning,
-                    ),
-                    _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
-                    _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
-                    _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
-                    const SizedBox(height: 14),
-                    const BundledInferenceEnginesSection(),
-                  ]),
-                  _section('Model Storage', [
-                    _managedStorageSection(),
-                  ]),
-                  _section('Models', [
-                    _downloadedModelsSection(),
-                    const Divider(height: 28),
-                    _onlineModelCatalogSection(),
-                    _ollamaModelPullSection(),
-                    _huggingFaceDownloadSection(),
-                    _localPromptSection(runtimeVerified: runtimeVerified),
-                  ]),
-                ],
-              ),
-      ),
+                  ),
+          ),
+        ),
       ),
     );
   }
