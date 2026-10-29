@@ -91,6 +91,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       await Future.wait([
         _loadModelRecommendations(),
         _refreshLocalOllamaModels(),
+        if (_catalogQueryController.text.trim().length >= 2) _searchOnlineModels(),
       ]);
     } catch (exception) {
       if (!mounted) return;
