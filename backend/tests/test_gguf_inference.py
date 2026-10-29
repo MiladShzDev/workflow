@@ -40,6 +40,32 @@ class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(spawn.await_args.kwargs["stdin"], asyncio.subprocess.DEVNULL)
         self.assertNotIn("shell", spawn.await_args.kwargs)
 
+    async def test_extracts_answer_from_interactive_cli_output(self):
+        prompt = "Reply with exactly: MYAGENT_NATIVE_OK"
+        raw = """Loading model...
+
+build      : b11669-620d2225c
+available commands:
+  /exit or Ctrl+C     stop or exit
+
+> Reply with exactly: MYAGENT_NATIVE_OK
+MYAGENT_NATIVE_OK
+
+[ Prompt: 29.4 t/s | Generation: 3.7 t/s ]
+
+>
+Exiting..."""
+        self.assertEqual(
+            GGUFInferenceService._extract_response(raw, prompt),
+            "MYAGENT_NATIVE_OK",
+        )
+
+    async def test_preserves_plain_model_output(self):
+        self.assertEqual(
+            GGUFInferenceService._extract_response("model answer\\n", "Say hello"),
+            "model answer",
+        )
+
     async def test_rejects_non_gguf_and_non_absolute_paths(self):
         service = GGUFInferenceService(self.registry)
         with self.assertRaisesRegex(GGUFInferenceError, "model_path_must_be_absolute"):
