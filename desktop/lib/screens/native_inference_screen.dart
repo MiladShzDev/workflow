@@ -1638,8 +1638,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xFF00BDAA), Color(0xFF008B7D), Color(0xFF00564F)],
-            stops: [0.0, 0.52, 1.0],
+            colors: [Color(0xFF009C8A), Color(0xFF00C8B2), Color(0xFF00584F)],
+            stops: [0.0, 0.43, 1.0],
           ),
         ),
         child: Scaffold(
