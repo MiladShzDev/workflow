@@ -180,9 +180,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: controller.text.trim().isEmpty
-                  ? null
-                  : () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
               child: const Text('Validate and save'),
             ),
           ],
