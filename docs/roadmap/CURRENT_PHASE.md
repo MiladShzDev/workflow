@@ -1,3 +1,12 @@
+## 2026-10-29 — Reference UI refinement (SOURCE UPDATED; VALIDATION PENDING)
+
+- Continued the five-destination Local AI navigation pass using the supplied discovery, storage, downloaded-model, and system/engine references.
+- Wide layouts now group status/specification fields in two columns; Model Storage emphasizes its location edit action and keeps setup/import controls compact; engine cards are shorter with pale logo surfaces; the background gradient was retuned to the reference palette.
+- Added a local procedural cyberpunk thumbnail as the fallback when catalog data has no usable image URL. It is not the exact artwork shown in the reference.
+- No local visual QA or runtime tests were run after this update. The contract remains PARTIAL / NOT ACCEPTED until user verifies a fresh Debug screenshot and remaining functionality.
+
+---
+
 ## 2026-10-29 — Hardware & Model Tuning rail destination (SOURCE UPDATED; VALIDATION PENDING)
 
 - Reassigned the fifth navigation dot from the local prompt page to **Hardware & Model Tuning**, as clarified by the user. The local prompt remains available within Downloaded Models.
