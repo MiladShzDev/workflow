@@ -880,7 +880,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     tooltip: 'Review model files before downloading',
                     onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
                     icon: const Icon(Icons.info_outline, size: 16),
-                    label: const Text('Review files'),
+                    label: const Text('Review & download'),
                   )
                 else
                   TextButton.icon(
