@@ -1,3 +1,11 @@
+## 2026-10-29 — Hugging Face discovery selection UX correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- Clarified Hugging Face card action as `View GGUF files`, scoped its loading indicator to the selected repository, and guarded against stale async detail responses replacing a newer selection.
+- Changed file selection controls to the explicit `Select file` action. The existing verified-download sequence (pinned source review, SHA-256, consent, and managed storage) is retained.
+- Commits: `5e3836dbb2c66fa46f186daf959619d92abf4d39`, `c96d03f1895f78ef54fbda45b04ff9541b1bf60a`. No local Flutter validation or real model download has been performed. Native Inference remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Flutter analyzer correction for discovery action (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed the unsupported `tooltip` named argument on `TextButton.icon` in the Hugging Face discovery action and simplified redundant underscore parameters in the image error builder.
