@@ -855,11 +855,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text(
-        'Search public Hugging Face GGUF metadata or the Ollama library. Search and recommendations are advisory only; downloading still requires a pinned revision, verified SHA-256 and explicit consent.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 2),
       TextField(
         controller: _catalogQueryController,
         enabled: !_searchingOnlineModels,
@@ -1496,7 +1492,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           children: [
             Expanded(
               child: Text(title, style: const TextStyle(
-                color: Color(0xFF031C1D), fontSize: 28,
+                color: Color(0xFF031C1D), fontSize: 27,
                 fontWeight: FontWeight.w800, letterSpacing: -0.5,
               )),
             ),
@@ -1509,7 +1505,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     switch (_selectedNavigationIndex) {
       case 0:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('System & Inference Engines'),
+          const SizedBox(height: 0),
           _systemAndEnginesSection(runtime: runtime, system: system, runtimeVerified: runtimeVerified, runtimeReady: runtimeReady, acquisitionEnabled: acquisitionEnabled),
         ]);
       case 1:
