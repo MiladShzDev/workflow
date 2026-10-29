@@ -235,7 +235,7 @@ class _OllamaModelLinks(HTMLParser):
         href = dict(attrs).get("href")
         if isinstance(href, str):
             match = re.fullmatch(
-                r"(?:https://ollama\\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})/?",
+                r"(?:https://ollama\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})/?",
                 href,
             )
             if match:
@@ -245,7 +245,7 @@ class _OllamaModelLinks(HTMLParser):
     def handle_data(self, data: str) -> None:
         # Search results may also be embedded in serialized page data.
         for match in re.finditer(
-            r"(?:https://ollama\\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})(?![A-Za-z0-9._-])",
+            r"(?:https://ollama\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})(?![A-Za-z0-9._-])",
             data,
         ):
             name = match.group(1)
