@@ -496,6 +496,449 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _searchOnlineModels() async {
+    final query = _catalogQueryController.text.trim();
+    if (query.length < 2) {
+      setState(() => _catalogError = 'Enter at least two characters to search.');
+      return;
+    }
+    setState(() { _searchingOnlineModels = true; _catalogError = null; _onlineModelDetail = null; _onlineModels = const []; _discoveryModelsPage = 0; });
+    try {
+      final results = _catalogSource == 'ollama'
+          ? await NativeInferenceService.searchOllamaCatalog(query: query)
+          : await NativeInferenceService.searchHuggingFaceCatalog(query: query);
+      if (mounted) setState(() => _onlineModels = results);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _searchingOnlineModels = false);
+    }
+  }
+
+  Future<void> _showOnlineModelDetail(String repoId) async {
+    setState(() { _loadingOnlineDetail = true; _catalogError = null; });
+    try {
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
+      if (mounted) setState(() => _onlineModelDetail = detail);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingOnlineDetail = false);
+    }
+  }
+
+  void _selectCatalogArtifact(Map<String, dynamic> detail, Map<String, dynamic> file) {
+    final repo = detail['model_id'];
+    final revision = detail['revision'];
+    final filename = file['filename'];
+    if (repo is! String || revision is! String || filename is! String) return;
+    setState(() {
+      _repoController.text = repo;
+      _revisionController.text = revision;
+      _filenameController.text = filename;
+      _reviewedArtifact = null;
+      _downloadConsent = false;
+      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
+      _artifactError = null;
+    });
+  }
+
+  Future<void> _loadModelRecommendations() async {
+    if (_loadingRecommendations) return;
+    final query = _catalogQueryController.text.trim().length >= 2
+        ? _catalogQueryController.text.trim()
+        : 'instruct';
+    setState(() { _loadingRecommendations = true; _catalogError = null; });
+    try {
+      final results = await NativeInferenceService.getModelRecommendations(query: query);
+      if (mounted) setState(() { _recommendedModels = results; _recommendationsPage = 0; });
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _loadingRecommendations = false);
+    }
+  }
+
+  String _modelCompatibility(Map<String, dynamic> model) {
+    final raw = model['compatibility_status'] ?? model['compatibility'];
+    if (raw is String) {
+      final normalized = raw.toLowerCase();
+      if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
+      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
+    }
+    if (raw is Map) {
+      final status = raw['status'];
+      if (status is String) {
+        final normalized = status.toLowerCase();
+        if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
+        if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
+      }
+      final reason = raw['reason'];
+      if (reason is String && reason.trim().isNotEmpty) return 'Unknown · $reason';
+    }
+    return 'Unknown · compatibility metadata unavailable';
+  }
+
+  Widget _modelCardsGrid({
+    required List<Map<String, dynamic>> models,
+    required int page,
+    required ValueChanged<int> onPageChanged,
+    required Widget Function(Map<String, dynamic>) actionBuilder,
+    required String emptyMessage,
+  }) {
+    const pageSize = 20;
+    const cardFill = Color(0xB84DE0CE);
+    const cardImageFallback = Color(0xFF087F78);
+    const teal = Color(0xFF00BEB7);
+    final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
+    final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
+    final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (models.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(emptyMessage, style: const TextStyle(color: Color(0xFF173B3A))),
+          )
+        else ...[
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final columns = width >= 1100 ? 4 : width >= 790 ? 3 : width >= 500 ? 2 : 1;
+              return GridView.builder(
+                key: ValueKey<String>('model-grid-page-$safePage-${models.length}'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visibleModels.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 20,
+                  mainAxisSpacing: 20,
+                  mainAxisExtent: 342,
+                ),
+                itemBuilder: (context, index) {
+                  final model = visibleModels[index];
+                  final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
+                  final compatibility = _modelCompatibility(model);
+                  final borderColor = compatibility == 'Compatible'
+                      ? const Color(0xFF149B63)
+                      : compatibility == 'Incompatible'
+                          ? const Color(0xFFC83F53)
+                          : const Color(0x663B8E89);
+                  final description = model['description'] is String &&
+                          (model['description'] as String).trim().isNotEmpty
+                      ? model['description'] as String
+                      : 'Description unavailable';
+                  final size = model['size_bytes'] ?? model['size'];
+                  final sourceLabel = model['source_kind']?.toString() ??
+                      model['library']?.toString() ??
+                      (_catalogSource == 'ollama' ? 'Ollama library' : 'Hugging Face');
+                  final imageUrl = model['thumbnail_url'] ?? model['image_url'] ?? model['avatar_url'];
+
+                  return Card(
+                    key: ValueKey<String>('model-card-$modelId'),
+                    color: cardFill,
+                    elevation: 0,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(36),
+                      side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: SizedBox(
+                              height: 130,
+                              child: imageUrl is String && imageUrl.startsWith('https://')
+                                  ? Image.network(
+                                      imageUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => _modelImageFallback(cardImageFallback),
+                                    )
+                                  : _modelImageFallback(cardImageFallback),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            modelId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF041C1D),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            sourceLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF153E3D), fontSize: 12),
+                          ),
+                          const SizedBox(height: 3),
+                          Expanded(
+                            child: Text(
+                              description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF092E2D), fontSize: 12),
+                            ),
+                          ),
+                          Text(
+                            'Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF153E3D)),
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(
+                                compatibility == 'Compatible'
+                                    ? Icons.check_circle_outline
+                                    : compatibility == 'Incompatible'
+                                        ? Icons.cancel_outlined
+                                        : Icons.help_outline,
+                                size: 15,
+                                color: borderColor,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  compatibility,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 11, color: borderColor, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              IconTheme(
+                                data: const IconThemeData(color: Color(0xFF003F3B)),
+                                child: DefaultTextStyle(
+                                  style: const TextStyle(color: Color(0xFF003F3B), fontSize: 12),
+                                  child: actionBuilder(model),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          if (pageCount > 1) ...[
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Previous page',
+                  onPressed: safePage > 0 ? () => onPageChanged(safePage - 1) : null,
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text(
+                  'Page ${safePage + 1} of $pageCount · ${models.length} models',
+                  style: const TextStyle(color: Color(0xFF073D3A), fontWeight: FontWeight.w600),
+                ),
+                IconButton(
+                  tooltip: 'Next page',
+                  onPressed: safePage + 1 < pageCount ? () => onPageChanged(safePage + 1) : null,
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _modelImageFallback(Color background) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [background, const Color(0xFF20B9B0), const Color(0xFF055E59)],
+          ),
+        ),
+        child: const Center(
+          child: Icon(Icons.memory_rounded, size: 56, color: Color(0xFFB7FFF5)),
+        ),
+      );
+
+  List<Map<String, dynamic>> get _downloadedModelCards => [
+        ..._managedModels,
+        ..._localOllamaModels.map((model) => {
+              ...model,
+              'source_kind': 'Ollama installed',
+            }),
+      ];
+
+  Widget _downloadedModelsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _modelCardsGrid(
+          models: _downloadedModelCards,
+          page: _downloadedModelsPage,
+          onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
+          emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
+          actionBuilder: (model) {
+            final path = model['path'];
+            if (path is! String) {
+              return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
+            }
+            return TextButton.icon(
+              onPressed: _generating ? null : () => setState(() {
+                _selectedModelPath = path;
+                _generationResponse = null;
+                _generationError = null;
+              }),
+              icon: const Icon(Icons.play_arrow, size: 16),
+              label: const Text('Select'),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _onlineModelCatalogSection() {
+    final detail = _onlineModelDetail;
+    final files = detail?['gguf_files'] is List
+        ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
+        : const <Map<String, dynamic>>[];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 2),
+      TextField(
+        controller: _catalogQueryController,
+        enabled: !_searchingOnlineModels,
+        decoration: const InputDecoration(labelText: 'Model search', hintText: 'small instruct, llama, qwen…'),
+        onSubmitted: (_) => _searchOnlineModels(),
+      ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        OutlinedButton.icon(
+          onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
+          icon: _searchingOnlineModels
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.search),
+          label: Text(_searchingOnlineModels ? 'Searching…' : 'Search catalog'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
+          icon: _loadingRecommendations
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.recommend_outlined),
+          label: const Text('Recommend for this device'),
+        ),
+      ]),
+      if (_catalogError != null) ...[
+        const SizedBox(height: 8),
+        Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      ],
+      if (_onlineModels.isNotEmpty) ...[
+        const Divider(height: 24),
+        _modelCardsGrid(
+          models: _onlineModels,
+          page: _discoveryModelsPage,
+          onPageChanged: (page) => setState(() => _discoveryModelsPage = page),
+          emptyMessage: 'No discovery results. Search the selected library.',
+          actionBuilder: (model) {
+            final modelId = model['model_id']?.toString() ?? '';
+            return Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              children: [
+                if (_catalogSource == 'hugging_face')
+                  IconButton(
+                    tooltip: 'View model details',
+                    onPressed: _loadingOnlineDetail || modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
+                    icon: const Icon(Icons.info_outline),
+                  )
+                else
+                  TextButton.icon(
+                    onPressed: _pullingOllamaModel || modelId.isEmpty
+                        ? null
+                        : () => _pullOllamaModel(modelOverride: modelId),
+                    icon: const Icon(Icons.download_outlined, size: 16),
+                    label: const Text('Download'),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+      if (_loadingOnlineDetail) const LinearProgressIndicator(),
+      if (detail != null) ...[
+        const Divider(height: 24),
+        Text('${detail['model_id']} details', style: const TextStyle(fontWeight: FontWeight.w700)),
+        _statusRow('Pinned revision', detail['revision'].toString()),
+        _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
+        _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
+        _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
+        _statusRow('Source', detail['source_url']?.toString() ?? 'Unavailable'),
+        _statusRow('Provenance', detail['provenance_url']?.toString() ?? 'Unavailable'),
+        if (detail['description'] is String)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
+        if (files.isEmpty) const Text('No GGUF files were listed for this revision.'),
+        ...files.map((file) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(file['filename'].toString()),
+          subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · SHA-256: ${file['sha256']?.toString() ?? 'not provided'}'),
+          trailing: IconButton(
+            tooltip: 'Use this artifact in the verified download form',
+            onPressed: file['downloadable'] == true ? () => _selectCatalogArtifact(detail, file) : null,
+            icon: const Icon(Icons.file_download_outlined),
+          ),
+        )),
+        const Text(
+          'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
+          style: TextStyle(color: MyAgentTokens.textSecondary),
+        ),
+      ],
+      if (_recommendedModels.isNotEmpty) ...[
+        const Divider(height: 24),
+        const Text('Device-aware recommendations (advisory)', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        _modelCardsGrid(
+          models: _recommendedModels.map((model) {
+            final artifact = model['recommended_artifact'] is Map
+                ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
+                : const <String, dynamic>{};
+            return <String, dynamic>{
+              ...model,
+              'size_bytes': artifact['size_bytes'],
+              'description': model['description'] is String
+                  ? model['description']
+                  : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
+              // Recommendation is advisory and is not a complete runtime
+              // compatibility verdict. Preserve unknown unless the backend
+              // explicitly supplies a compatibility result.
+              'compatibility_status': model['compatibility_status'] ?? 'unknown',
+              if (model['compatibility'] is Map)
+                'compatibility': model['compatibility'],
+            };
+          }).toList(growable: false),
+          page: _recommendationsPage,
+          onPageChanged: (page) => setState(() => _recommendationsPage = page),
+          emptyMessage: 'No recommendations available.',
+          actionBuilder: (model) => IconButton(
+            tooltip: 'View details',
+            onPressed: () => _showOnlineModelDetail(model['model_id'].toString()),
+            icon: const Icon(Icons.info_outline),
+          ),
+        ),
+      ],
+    ]);
+  }
   Widget _huggingFaceDownloadSection() {
     final review = _reviewedArtifact;
     final reviewComplete = review?['review_metadata_complete'] == true;
