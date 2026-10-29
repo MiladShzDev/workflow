@@ -1,3 +1,11 @@
+## 2026-10-29 — Reference-matching UI refinement pass (SOURCE UPDATED; VALIDATION PENDING)
+
+- Shifted the Local AI backdrop toward the reference's brighter turquoise upper field and deep green lower field.
+- Reorganized runtime status and device information into responsive two-column rows on wide windows, while retaining single-column behavior on narrow widths.
+- Simplified Model Storage visual hierarchy: clearer dark text on the teal background, a prominent storage-location action, and compact secondary setup/import actions.
+- Tightened bundled inference engine cards and replaced the generic memory-icon model thumbnail with a local, dependency-free neon cyberpunk illustration when providers do not supply an image.
+- No local formatter, Flutter tests/analyzer, macOS build, or screenshot comparison has been run after this visual pass. Exact source artwork is not bundled; fallback artwork is a custom illustration. Acceptance remains pending.
+
 ## 2026-10-29 — Hardware & Model Tuning destination
 
 - Fifth navigation dot now opens Hardware & Model Tuning; local prompt stays inside Downloaded Models.
