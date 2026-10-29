@@ -1,3 +1,16 @@
+## 2026-10-29 — Local AI Setup visual redesign pass (VALIDATION PENDING)
+
+- Source changes: teal/green gradient screen, light mint model-card surfaces, image slot with metadata-backed HTTPS thumbnails/fallback, dark typography, and contrast updates for device/storage status rows; bundled engine cards were aligned with the new visual palette.
+- Automated/local validation was not run by the assistant. No PASS is claimed for Dart formatting, Flutter tests/analyzer, macOS Debug build, or visual comparison against the four supplied screenshots.
+- Required local validation commands:
+  - `cd ~/Documents/Develop/myagent/desktop && dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart`
+  - `cd ~/Documents/Develop/myagent/desktop && flutter test test/native_inference_service_test.dart`
+  - `cd ~/Documents/Develop/myagent/desktop && flutter analyze`
+  - `cd ~/Documents/Develop/myagent/desktop && flutter build macos --debug`
+- Visual acceptance is still pending. Exact cyberpunk artwork parity requires adding the approved reference artwork as a tracked asset or providing actual thumbnail URLs from trusted model metadata; the fallback is intentionally not presented as the reference artwork.
+
+---
+
 ## 2026-10-29 — Model cards/pagination and managed storage path editor (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added a responsive reusable grid card for managed GGUF inventory, local Ollama installed models, Hugging Face/Ollama discovery results, and advisory recommendations.
