@@ -242,9 +242,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
         'MYAGENT creates private per-user model storage only after you request setup. Engine binaries are not downloaded or installed at runtime.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
+        style: TextStyle(color: Color(0xFF103F3C), fontSize: 14, height: 1.35),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 24),
       _statusRow('Application storage root', configured ? 'Available' : 'Unavailable',
           color: configured ? MyAgentTokens.success : MyAgentTokens.warning),
       _statusRow('Model storage', modelReady ? 'Ready' : 'Not initialized',
@@ -262,7 +262,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       const SizedBox(height: 12),
       Align(
         alignment: Alignment.centerLeft,
-        child: OutlinedButton.icon(
+        child: FilledButton.icon(
           key: const ValueKey<String>('native-inference-edit-managed-storage'),
           onPressed: _editingStoragePath || _settingUpStorage || !configured
               ? null
@@ -292,7 +292,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       const SizedBox(height: 8),
       Align(
         alignment: Alignment.centerLeft,
-        child: OutlinedButton.icon(
+        child: FilledButton.icon(
           key: const ValueKey<String>('native-inference-import-local-model'),
           onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
           icon: _importingLocalModel ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.file_open_outlined),
@@ -589,7 +589,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     const pageSize = 20;
     const cardFill = Color(0xB84DE0CE);
     const cardImageFallback = Color(0xFF087F78);
-    const teal = Color(0xFF00BEB7);
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
     final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
     final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
@@ -1351,6 +1350,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ],
         ),
+      );
+
+  Widget _statusGrid(List<Widget> rows) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 760 ? 2 : 1;
+          return GridView.count(
+            crossAxisCount: columns,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 34,
+            mainAxisSpacing: 2,
+            childAspectRatio: columns == 2 ? 4.9 : 5.8,
+            children: rows,
+          );
+        },
       );
 
   Widget _section(String title, List<Widget> children) => Padding(
