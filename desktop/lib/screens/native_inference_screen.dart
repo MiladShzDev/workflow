@@ -819,13 +819,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ButtonSegment(value: 'ollama', label: Text('Ollama library')),
         ],
         selected: {_catalogSource},
-        onSelectionChanged: _searchingOnlineModels ? null : (selection) => setState(() {
-          _catalogSource = selection.first;
-          _onlineModels = const [];
-          _discoveryModelsPage = 0;
-          _recommendationsPage = 0;
-          _onlineModelDetail = null;
-        }),
+        onSelectionChanged: _searchingOnlineModels ? null : (selection) {
+          setState(() {
+            _catalogSource = selection.first;
+            _onlineModels = const [];
+            _discoveryModelsPage = 0;
+            _recommendationsPage = 0;
+            _onlineModelDetail = null;
+          });
+          if (_catalogQueryController.text.trim().length >= 2) {
+            _searchOnlineModels();
+          }
+        },
       ),
       const SizedBox(height: 10),
       TextField(
@@ -936,18 +941,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               'description': model['description'] is String
                   ? model['description']
                   : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
-              'compatibility_status': model['recommended'] == true
-                  ? 'compatible'
-                  : artifact['fits_available_storage'] == false
-                      ? 'incompatible'
-                      : 'unknown',
-              'compatibility': {
-                'reason': model['recommended'] == true
-                    ? 'Backend recommendation based on available device data'
-                    : artifact['fits_available_storage'] == false
-                        ? 'Reported resource/storage fit failed'
-                        : 'Backend could not establish a fit',
-              },
+              // Recommendation is advisory and is not a complete runtime
+              // compatibility verdict. Preserve unknown unless the backend
+              // explicitly supplies a compatibility result.
+              'compatibility_status': model['compatibility_status'] ?? 'unknown',
+              if (model['compatibility'] is Map)
+                'compatibility': model['compatibility'],
             };
           }).toList(growable: false),
           page: _recommendationsPage,
