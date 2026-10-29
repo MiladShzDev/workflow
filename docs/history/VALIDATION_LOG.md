@@ -1,3 +1,11 @@
+## 2026-10-28 — Batch A: focused validation and working-tree triage (PARTIAL; local diff review pending)
+
+- Developer-reported on checkout `e86cf64c8c5775ba34dae0ad7880537d0c9b0af9`: `flutter test test/native_inference_service_test.dart` completed with `00:01 +20: All tests passed!`. The current `main` source tree is based on that code commit; the newer `629378237ec62e5d661d96f919889ebce5fd4ad8` commit only records validation documentation.
+- Developer-reported `flutter analyze` completed with 19 info-level diagnostics and no errors shown in the supplied output. Analysis is not clean; style/deprecation infos remain.
+- Developer-reported `git diff --check HEAD~4..HEAD` emitted no output. This is recorded as reported evidence for that range, not as an independently executed check.
+- The reported working tree contains local modifications to `backend/data/requests/request-state-persistence-failure-cancel.json`, `backend/data/requests/request-state-persistence-failure-response.json`, `backend/data/requests/request-transition-test.json`, `desktop/analysis_options.yaml`, `desktop/macos/Flutter/GeneratedPluginRegistrant.swift`, and `desktop/pubspec.lock`, plus untracked `backend/data/conversations/`. Their local diffs are not visible through the remote repository view. They were not reset, overwritten, or included in this documentation commit; the untracked data is to be preserved pending review.
+- Batch A is **PARTIAL**, not PASS: the local dirty diffs still need review from the developer checkout before deciding whether any changes are test artifacts, generated files, dependency updates, or intentional edits. No backend test suite, macOS build, or real-model generation evidence was supplied. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
+
 ## 2026-10-28 — Developer-reported Flutter validation on prior main revision (EVIDENCE RECORDED; LATEST COMMIT RETEST REQUIRED)
 
 - Developer reported `flutter test test/native_inference_service_test.dart` passed with `00:01 +20: All tests passed!` after pulling `51aac67a`.
