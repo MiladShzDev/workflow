@@ -1,3 +1,12 @@
+## 2026-10-29 — Match GGUF adapter arguments to bundled llama-cli
+
+- Removed `--no-conversation`, which the bundled Debug CLI rejects as an invalid argument.
+- Retained detached stdin (`asyncio.subprocess.DEVNULL`) so the child process cannot wait for terminal input.
+- Updated the focused regression test to require the unsupported option to be absent.
+- Developer's direct CLI smoke test generated `MYAGENT_NATIVE_OK` and exited 0 without that option. Adapter unit tests and API/UI E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Commits: `17e39fa9510b5598848c07f6b23c14aca5f4f1b0`, `0d0f9e8df6b66dda1608be9fed8bafe0e9ce3125`.
+
+---
 ## 2026-10-29 — Prevent GGUF inference from waiting for terminal input
 
 - Fixed the GGUF CLI launch configuration to use --no-conversation and stdin=asyncio.subprocess.DEVNULL, preventing a prompt-bearing generation process from waiting for interactive stdin.
