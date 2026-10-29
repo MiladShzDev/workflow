@@ -1,3 +1,13 @@
+## 2026-10-29 — Hugging Face discovery action state and selection clarity (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the misleading `Review & download` card label with `View GGUF files`; model cards now show a spinner only for the repository whose details are loading.
+- Prevented an older asynchronous model-detail response from overwriting the currently selected repository's detail/error state.
+- Replaced the per-file icon-only action with `Select file`. Selecting a file populates the existing verified-download form; it does not bypass pinned metadata review, SHA-256 checks, explicit consent, or managed-storage readiness.
+- Source commits: `5e3836dbb2c66fa46f186daf959619d92abf4d39`, `c96d03f1895f78ef54fbda45b04ff9541b1bf60a`.
+- Flutter format, tests, analyzer, macOS build, and a real Hugging Face download have not been run here. Status remains FIX COMMITTED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-29 — Flutter analyzer follow-up: model discovery action (SOURCE FIXED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported `flutter analyze` output identified one compile/analyzer error: `tooltip` is not a supported named parameter for `TextButton.icon` at `native_inference_screen.dart:880`.
