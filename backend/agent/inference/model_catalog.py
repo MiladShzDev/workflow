@@ -36,10 +36,8 @@ def _text(value: object, limit: int = 500) -> str | None:
 
 async def _json_get(url: str, params: dict | None = None) -> object:
     try:
-        async with httpx.AsyncClient(timeout=8, trust_env=False, follow_redirects=False) as client:
+        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
             async with client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response:
-                if response.status_code in {301, 302, 303, 307, 308}:
-                    raise ModelCatalogError("catalog_redirect_rejected")
                 response.raise_for_status()
                 declared = response.headers.get("content-length")
                 if declared is not None and int(declared) > _MAX_BODY:
@@ -232,10 +230,22 @@ class _OllamaModelLinks(HTMLParser):
             return
         href = dict(attrs).get("href")
         if isinstance(href, str):
-            match = re.fullmatch(r"/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})/?", href)
+            match = re.fullmatch(
+                r"(?:https://ollama\\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})/?",
+                href,
+            )
             if match:
                 name = match.group(1)
                 self.models.setdefault(name, f"https://ollama.com/library/{name}")
+
+    def handle_data(self, data: str) -> None:
+        # Search results may also be embedded in serialized page data.
+        for match in re.finditer(
+            r"(?:https://ollama\\.com)?/library/([A-Za-z0-9][A-Za-z0-9._-]{0,127})(?![A-Za-z0-9._-])",
+            data,
+        ):
+            name = match.group(1)
+            self.models.setdefault(name, f"https://ollama.com/library/{name}")
 
 
 class OllamaPublicCatalog:
@@ -248,10 +258,8 @@ class OllamaPublicCatalog:
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
         try:
-            async with httpx.AsyncClient(timeout=8, trust_env=False, follow_redirects=False) as client:
+            async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
                 async with client.stream("GET", _OLLAMA_SEARCH, params={"q": query}, headers={"Accept": "text/html"}) as response:
-                    if response.status_code in {301, 302, 303, 307, 308}:
-                        raise ModelCatalogError("ollama_catalog_redirect_rejected")
                     response.raise_for_status()
                     declared = response.headers.get("content-length")
                     if declared is not None and int(declared) > _MAX_BODY:
