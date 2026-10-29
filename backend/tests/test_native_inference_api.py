@@ -323,7 +323,10 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["response"], "A real-looking answer")
-        generate.assert_awaited_once_with(model_path="/tmp/model.gguf", prompt="hello", max_tokens=512)
+        generate.assert_awaited_once_with(
+            model_path="/tmp/model.gguf", prompt="hello", max_tokens=512,
+            threads=4, gpu_layers=0, context_size=4096,
+        )
 
     def test_generate_gguf_rejects_missing_fields(self):
         app = FastAPI()
