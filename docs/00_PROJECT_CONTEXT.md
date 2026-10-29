@@ -1,3 +1,10 @@
+## 2026-10-29 — Prevent GGUF CLI from blocking on interactive stdin (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- A developer-local generation request timed out after 300 seconds with no HTTP response; process sampling showed llama-cli blocked in interactive input handling rather than emitting a response.
+- GGUFInferenceService now launches with --no-conversation and stdin=asyncio.subprocess.DEVNULL; regression assertions cover both. Source commit 737a3da28a31d2ee00cdc29d7aa89b3bbe555662; test commit a01a23d15aa6576b5a0527ea66ba597fe7c31d70.
+- Local focused tests and real-model generation remain unverified by the assistant. Phase 25.7 remains OPEN / NOT ACCEPTED pending actual generation evidence.
+
+---
 ## 2026-10-29 — Fix local GGUF import temporary suffix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Root cause identified from the source and observed `422 INVALID_GGUF_FILE`: the importer wrote its temporary file with suffix `.partial`, while `GGUFMetadataParser.parse()` requires a `.gguf` suffix. The same blob passed the parser when inspected directly under its original blob path.
