@@ -32,6 +32,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             results = await service.search("llama", limit=8)
         self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
         self.assertIsNone(results[0]["revision"])
+        self.assertIsNone(results[0]["provenance_url"])
 
 
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
