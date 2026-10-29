@@ -22,6 +22,18 @@ class ModelCatalogParsingTests(unittest.TestCase):
         self.assertIsNone(_size({"size": True}))
 
 
+class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_search_keeps_valid_repo_when_revision_is_not_expanded(self):
+        service = HuggingFaceModelCatalog()
+        with patch("agent.inference.model_catalog._json_get", new_callable=AsyncMock, return_value=[
+            {"id": "meta-llama/Llama-3.2-1B", "downloads": 1000},
+            {"id": "../unsafe", "downloads": 5},
+        ]):
+            results = await service.search("llama", limit=8)
+        self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
+        self.assertIsNone(results[0]["revision"])
+
+
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
     async def test_recommendations_prioritize_fitting_size_verified_artifact(self):
         service = HuggingFaceModelCatalog()
