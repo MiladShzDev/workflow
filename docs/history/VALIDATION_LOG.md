@@ -276,3 +276,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The same query with `offset=8` returned HTTP 200 and a second set of eight entries, with no overlap between the two displayed pages.
 - Both responses preserve `download_started=false` and `generation_enabled=false`; discovery did not initiate downloads or enable generation.
 - This validates the focused catalog tests and the reported local API search/pagination behavior only. It does not establish full-suite status, Flutter/UI integration, real model download, or real in-app inference. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
+
+
+## 2026-10-29 — Model download UI feedback fixes (PENDING)
+
+- Source inspection found Hugging Face discovery cards intentionally exposed only an info icon, while actual downloads require opening details, selecting a downloadable GGUF file, reviewing pinned metadata, and explicitly consenting in the download form. The card action is now explicitly labeled `Review & download`; the safe review flow is unchanged.
+- Ollama pull errors/success were rendered in the separate installed-model section, away from the discovery button. Feedback and an in-progress indicator are now also rendered inline with discovery results.
+- No local Flutter test/analyze/build command or real Ollama pull was executed as part of this source update. Required validation remains pending.
