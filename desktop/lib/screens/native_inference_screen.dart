@@ -274,30 +274,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       ),
       const SizedBox(height: 8),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
-          key: const ValueKey<String>('native-inference-setup-managed-storage'),
-          onPressed: _settingUpStorage || !configured || !setupRequired
-              ? null
-              : _setupManagedStorage,
-          icon: _settingUpStorage
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.folder_open),
-          label: Text(_settingUpStorage
-              ? 'Preparing private storage…'
-              : setupRequired ? 'Set up storage' : 'Storage ready'),
-        ),
-      ),
-      const SizedBox(height: 8),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
-          key: const ValueKey<String>('native-inference-import-local-model'),
-          onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
-          icon: _importingLocalModel ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.file_open_outlined),
-          label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
-        ),
+      Wrap(
+        spacing: 18,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          TextButton.icon(
+            key: const ValueKey<String>('native-inference-setup-managed-storage'),
+            onPressed: _settingUpStorage || !configured || !setupRequired
+                ? null
+                : _setupManagedStorage,
+            icon: _settingUpStorage
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.folder_open, size: 18),
+            label: Text(_settingUpStorage
+                ? 'Preparing private storage…'
+                : setupRequired ? 'Set up storage' : 'Storage ready'),
+          ),
+          TextButton.icon(
+            key: const ValueKey<String>('native-inference-import-local-model'),
+            onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
+            icon: _importingLocalModel
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.file_open_outlined, size: 18),
+            label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
+          ),
+        ],
       ),
       if (!configured)
         const Padding(
