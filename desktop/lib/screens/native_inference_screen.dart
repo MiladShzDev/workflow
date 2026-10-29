@@ -823,8 +823,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Downloaded Models', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-        const SizedBox(height: 8),
         _modelCardsGrid(
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
@@ -1198,7 +1196,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _localPromptSection({required bool runtimeVerified}) {
-    return _section('Try a local model', [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
         'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
         style: TextStyle(color: MyAgentTokens.textSecondary),
