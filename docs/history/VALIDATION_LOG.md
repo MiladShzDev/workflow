@@ -1,3 +1,13 @@
+## 2026-10-29 — Model cards/pagination and managed storage path editor (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added a responsive reusable grid card for managed GGUF inventory, local Ollama installed models, Hugging Face/Ollama discovery results, and advisory recommendations.
+- Added page-size enforcement at 20 cards, next/previous controls, and page reset when search results or provider selection changes. Compatibility uses explicit metadata only; absent metadata is shown as Unknown and does not receive a green compatibility border.
+- Added an Edit storage location dialog and `NativeInferenceService.updateManagedStoragePath`, using the backend's existing `POST /api/v1/native-inference/storage/path` contract. The service rejects non-absolute paths before network access and checks `files_moved=false` in successful responses.
+- Added focused Dart service tests for the storage-path update request/response and invalid relative path.
+- Static source inspection only. Tests, analyzer, formatting, backend validation, `git diff --check`, and macOS Debug build have NOT been run by the assistant. The repository connection provides source editing, not the developer's local Flutter/macOS runtime. Contract remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Local AI setup three-section UI grouping (SOURCE UPDATED; VALIDATION PENDING)
 
 - Updated `desktop/lib/screens/native_inference_screen.dart` so the screen's three top-level content sections are `System & Inference Engines`, `Model Storage`, and `Models`.
