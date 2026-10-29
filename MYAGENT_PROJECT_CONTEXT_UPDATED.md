@@ -1,3 +1,11 @@
+## 2026-10-29 — Local AI Setup visual redesign pass (SOURCE UPDATED; VALIDATION PENDING)
+
+- Updated the Local AI Setup screen styling toward the supplied teal/green gradient and rounded mint-card references; system/storage status rows and bundled engine cards now use higher-contrast dark text and matching surfaces.
+- Model cards use HTTPS image metadata when supplied and a neutral fallback otherwise. The exact reference artwork and left-rail parity are not complete yet.
+- No local Flutter validation or screenshot comparison was run by the assistant. The UI contract remains PARTIAL / NOT ACCEPTED pending local commands and visual review.
+
+---
+
 ## 2026-10-29 — Local AI Setup contract implementation continued (SOURCE UPDATED; VALIDATION PENDING)
 
 - On `main`, the Local AI Setup page now has exactly three top-level sections: `System & Inference Engines`, `Model Storage`, and `Models`.
