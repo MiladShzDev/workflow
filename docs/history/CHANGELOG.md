@@ -1,3 +1,10 @@
+## 2026-10-29 — Verify clean GGUF response through real backend API
+
+- Developer confirmed the new stdout parser's focused test suite passed 7/7 and static Python checks completed without reported errors.
+- A real GGUF generation request returned HTTP 200 and the clean answer `MYAGENT_NATIVE_OK`; the CLI banner and timing noise are no longer present in the API response.
+- Status endpoint readiness and Flutter Desktop UI generation remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Strip llama-cli presentation noise from GGUF response
 
 - Added response extraction for the bundled CLI's echoed-prompt format, stopping before generation timing output while preserving plain model output from other CLI shapes.
