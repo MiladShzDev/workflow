@@ -74,6 +74,8 @@ class GGUFInferenceService:
                 "--n-predict", str(max_tokens),
                 "--no-display-prompt",
                 "--simple-io",
+                "--no-conversation",
+                stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env={**os.environ, "NO_COLOR": "1"},
