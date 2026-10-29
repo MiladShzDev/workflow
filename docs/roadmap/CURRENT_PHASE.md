@@ -1,3 +1,18 @@
+## 2026-10-29 — Local AI setup contract continuation: model cards and storage editing (VALIDATION PENDING)
+
+- [x] Add responsive model-card grids for managed GGUF, installed Ollama, discovery results and advisory recommendations.
+- [x] Enforce at most 20 cards per page; add previous/next pagination and reset the discovery page on provider/search changes.
+- [x] Keep compatibility unknown/neutral when metadata does not explicitly establish compatible or incompatible.
+- [x] Add backend-validated storage location editing without moving existing files; add service-level regression tests for the request contract and relative-path rejection.
+- [ ] Run `cd desktop && dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- [ ] Run `cd desktop && flutter test test/native_inference_service_test.dart`.
+- [ ] Run `cd desktop && flutter analyze`; review all findings.
+- [ ] Run `git diff --check` and a Debug macOS build on the developer checkout.
+- [ ] Complete card-level explicit download actions and metadata-backed OS/architecture/RAM/storage/backend compatibility; verify storage path/import behaviors and lifecycle cancellation/progress.
+- Source was updated directly on `main`; local execution has not been performed by the assistant. Contract remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — GGUF CLI non-interactive launch correction (SOURCE UPDATED; VALIDATION PENDING)
 
 - [x] Reproduce the reported hang from process evidence: the bundled CLI was blocked in interactive input handling after the HTTP request exceeded 300 seconds.
