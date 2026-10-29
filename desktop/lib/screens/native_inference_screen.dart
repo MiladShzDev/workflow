@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1174,9 +1176,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _generationResponse = null;
     });
     try {
+      final processorCount = Platform.numberOfProcessors.clamp(1, 64);
+      final threads = ((processorCount * _hardwareBudgetPercent) / 100).round().clamp(1, 64);
+      final system = status?['system'] is Map ? status!['system'] as Map : const {};
+      final gpuLayers = _hardwareTarget == 'cpu' ? 0 : _hardwareTarget == 'gpu' ? _gpuLayers : (system['metal_supported'] == true ? 999 : 0);
+      final contextSize = _responseProfile == 'fast' ? 2048 : _contextSize;
+      final maxTokens = _responseProfile == 'fast' ? 256 : _responseProfile == 'reasoning' ? 1024 : 512;
       final result = await NativeInferenceService.generateWithLocalGGUF(
         modelPath: modelPath,
         prompt: prompt,
+        maxTokens: maxTokens,
+        threads: threads,
+        gpuLayers: gpuLayers,
+        contextSize: contextSize,
       );
       if (!mounted) return;
       setState(() => _generationResponse = result['response'] as String);
@@ -1280,6 +1292,68 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           label: const Text('Refresh downloaded models'),
         ),
       ),
+    ]);
+  }
+
+  Widget _hardwareTuningSection({required Map<String, dynamic> system}) {
+    final metalSupported = system['metal_supported'] == true;
+    final processorCount = Platform.numberOfProcessors.clamp(1, 64);
+    final threads = ((processorCount * _hardwareBudgetPercent) / 100).round().clamp(1, 64);
+    final gpuLayers = _hardwareTarget == 'cpu' ? 0 : _hardwareTarget == 'gpu' ? _gpuLayers : (metalSupported ? 999 : 0);
+    final contextSize = _responseProfile == 'fast' ? 2048 : _contextSize;
+    final maxTokens = _responseProfile == 'fast' ? 256 : _responseProfile == 'reasoning' ? 1024 : 512;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section('Hardware target', [
+        _statusRow('Processor', (system['processor'] ?? 'Unknown').toString()),
+        _statusRow('Accelerator', (system['accelerator'] ?? 'Not detected').toString()),
+        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? const Color(0xFF087A4B) : const Color(0xFF8B6411)),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          value: _hardwareTarget,
+          decoration: const InputDecoration(labelText: 'Inference hardware', border: OutlineInputBorder()),
+          items: const [
+            DropdownMenuItem(value: 'auto', child: Text('Automatic (recommended)')),
+            DropdownMenuItem(value: 'cpu', child: Text('CPU only')),
+            DropdownMenuItem(value: 'gpu', child: Text('GPU / Metal offload layers')),
+          ],
+          onChanged: _generating ? null : (value) => setState(() => _hardwareTarget = value ?? 'auto'),
+        ),
+        if (_hardwareTarget == 'gpu' && !metalSupported)
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('The backend has not reported Metal support. GPU offload is not confirmed on this device.', style: TextStyle(color: Color(0xFF8B6411)))),
+        if (_hardwareTarget == 'gpu') ...[
+          const SizedBox(height: 10),
+          Text('GPU offload layers: ' + _gpuLayers.toString()),
+          Slider(value: _gpuLayers.toDouble(), min: 1, max: 999, divisions: 998, label: _gpuLayers.toString(), onChanged: _generating ? null : (value) => setState(() => _gpuLayers = value.round())),
+        ],
+        const Text('Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+      ]),
+      _section('Resource budget', [
+        Text('CPU thread budget: ' + _hardwareBudgetPercent.toString() + '% · ' + threads.toString() + ' of ' + processorCount.toString() + ' logical processors'),
+        Slider(value: _hardwareBudgetPercent.toDouble(), min: 10, max: 100, divisions: 18, label: _hardwareBudgetPercent.toString() + '%', onChanged: _generating ? null : (value) => setState(() => _hardwareBudgetPercent = value.round())),
+        const Text('Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+        const SizedBox(height: 10),
+        Text('Context window: ' + _contextSize.toString() + ' tokens'),
+        Slider(value: _contextSize.toDouble(), min: 512, max: 16384, divisions: 31, label: _contextSize.toString(), onChanged: _generating ? null : (value) => setState(() => _contextSize = value.round())),
+      ]),
+      _section('Response behavior', [
+        DropdownButtonFormField<String>(
+          value: _responseProfile,
+          decoration: const InputDecoration(labelText: 'Optimization profile', border: OutlineInputBorder()),
+          items: const [
+            DropdownMenuItem(value: 'fast', child: Text('Fast response · lower token budget')),
+            DropdownMenuItem(value: 'balanced', child: Text('Balanced · default')),
+            DropdownMenuItem(value: 'reasoning', child: Text('Complex reasoning · larger token budget')),
+          ],
+          onChanged: _generating ? null : (value) => setState(() => _responseProfile = value ?? 'balanced'),
+        ),
+        const SizedBox(height: 8),
+        _statusRow('Max generated tokens', maxTokens.toString()),
+        _statusRow('Applied threads', threads.toString()),
+        _statusRow('Applied GPU layers', gpuLayers.toString()),
+        _statusRow('Applied context size', contextSize.toString()),
+        const SizedBox(height: 8),
+        const Text('These settings are sent to llama.cpp for the next GGUF generation request. Ollama models use a separate runtime and are not controlled by these GGUF-specific parameters.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+      ]),
     ]);
   }
 
@@ -1433,6 +1507,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   int _selectedNavigationIndex = 2;
+  int _hardwareBudgetPercent = 70;
+  int _gpuLayers = 32;
+  int _contextSize = 4096;
+  String _hardwareTarget = 'auto';
+  String _responseProfile = 'balanced';
 
   Widget _navigationRail() {
     const labels = <String>[
@@ -1440,7 +1519,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'Model Storage',
       'Discovery Models',
       'Downloaded Models',
-      'Try a local model',
+      'Hardware & Model Tuning',
     ];
     return Container(
       width: 92,
@@ -1522,8 +1601,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ]);
       default:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Try a local model'),
-          _localPromptSection(runtimeVerified: runtimeVerified),
+          _pageHeading('Hardware & Model Tuning'),
+          _hardwareTuningSection(system: system),
         ]);
     }
   }
