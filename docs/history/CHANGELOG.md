@@ -1,3 +1,10 @@
+## 2026-10-29 — Prevent GGUF inference from waiting for terminal input
+
+- Fixed the GGUF CLI launch configuration to use --no-conversation and stdin=asyncio.subprocess.DEVNULL, preventing a prompt-bearing generation process from waiting for interactive stdin.
+- Added focused regression assertions for the non-interactive flag and detached stdin. Validation and real-model E2E remain pending; Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Source commit: 737a3da28a31d2ee00cdc29d7aa89b3bbe555662; test commit: a01a23d15aa6576b5a0527ea66ba597fe7c31d70.
+
+---
 ## 2026-10-29 — Correct temporary suffix for local GGUF import
 
 - Fixed an import failure where the GGUF parser rejected a valid model because the temporary upload path ended in `.partial` rather than `.gguf`.
