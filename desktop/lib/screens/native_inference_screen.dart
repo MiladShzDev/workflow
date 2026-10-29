@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
+import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
 import 'bundled_inference_engines_section.dart';
 
@@ -1634,14 +1635,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00BEB7), brightness: Brightness.light),
         textTheme: Theme.of(context).textTheme.apply(bodyColor: const Color(0xFF031C1D), displayColor: const Color(0xFF031C1D)),
       ),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
-            colors: [Color(0xFF009C8A), Color(0xFF00C8B2), Color(0xFF00584F)],
-            stops: [0.0, 0.43, 1.0],
-          ),
-        ),
+      child: MyAgentBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -1656,19 +1650,38 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           return SingleChildScrollView(
                             padding: EdgeInsets.fromLTRB(
                               constraints.maxWidth > 1150 ? 48 : 28,
-                              30,
+                              18,
                               constraints.maxWidth > 1150 ? 50 : 28,
                               40,
                             ),
                             child: Center(
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 1450),
-                                child: _pageContent(
-                                  runtime: runtime,
-                                  system: system,
-                                  runtimeVerified: runtimeVerified,
-                                  runtimeReady: runtimeReady,
-                                  acquisitionEnabled: acquisitionEnabled,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton.icon(
+                                        key: const ValueKey<String>('local-ai-setup-back-button'),
+                                        onPressed: () => Navigator.of(context).maybePop(),
+                                        icon: const Icon(Icons.arrow_back_rounded),
+                                        label: const Text('Back to MyAgent'),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: MyAgentTokens.textPrimary,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _pageContent(
+                                      runtime: runtime,
+                                      system: system,
+                                      runtimeVerified: runtimeVerified,
+                                      runtimeReady: runtimeReady,
+                                      acquisitionEnabled: acquisitionEnabled,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
