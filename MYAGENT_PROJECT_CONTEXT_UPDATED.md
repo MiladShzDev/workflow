@@ -1,3 +1,11 @@
+## 2026-10-29 — Local AI Setup reference-driven navigation/layout pass (SOURCE UPDATED; VALIDATION PENDING)
+
+- Rebuilt the screen shell around a five-dot left navigation rail and separate System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and local prompt views, based on the four user-provided screenshots.
+- Moved provider pills to the Discovery heading and converted bundled engine inventory to responsive cards. Existing provider APIs, storage/import actions, model pagination and local prompt logic were retained.
+- The reference artwork is not yet bundled; model cards still rely on provider metadata images or a generic fallback. No local formatting, tests, analyzer, macOS build or screenshot comparison has been run. Status: PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Local AI Setup visual redesign pass (SOURCE UPDATED; VALIDATION PENDING)
 
 - Updated the Local AI Setup screen styling toward the supplied teal/green gradient and rounded mint-card references; system/storage status rows and bundled engine cards now use higher-contrast dark text and matching surfaces.
