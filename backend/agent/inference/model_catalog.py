@@ -94,8 +94,12 @@ class HuggingFaceModelCatalog:
             if not isinstance(item, dict):
                 continue
             repo, revision = item.get("id"), item.get("sha")
-            if not isinstance(repo, str) or not _REPO.fullmatch(repo) or not isinstance(revision, str) or not _SHA.fullmatch(revision):
+            if not isinstance(repo, str) or not _REPO.fullmatch(repo):
                 continue
+            # Search responses can omit expanded revision metadata. Keep the
+            # discoverable model visible; detail/download still pin and verify
+            # a concrete revision before any artifact transfer.
+            pinned_revision = revision.lower() if isinstance(revision, str) and _SHA.fullmatch(revision) else None
             if repo in seen:
                 continue
             seen.add(repo)
@@ -103,7 +107,7 @@ class HuggingFaceModelCatalog:
             tags = item.get("tags") if isinstance(item.get("tags"), list) else []
             downloads, likes = item.get("downloads"), item.get("likes")
             results.append({
-                "model_id": repo, "revision": revision.lower(),
+                "model_id": repo, "revision": pinned_revision,
                 "downloads": downloads if isinstance(downloads, int) and not isinstance(downloads, bool) and downloads >= 0 else None,
                 "likes": likes if isinstance(likes, int) and not isinstance(likes, bool) and likes >= 0 else None,
                 "pipeline_tag": _text(item.get("pipeline_tag"), 100),
