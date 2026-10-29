@@ -1406,17 +1406,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       const Text('Runtime status', style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
-      _statusRow(
-        'Runtime',
-        runtimeReady
-            ? 'Ready for generation'
-            : runtimeVerified
-                ? 'Verified; generation not yet proven'
-                : 'Not bundled/verified',
-        color: runtimeReady || runtimeVerified
-            ? MyAgentTokens.success
-            : MyAgentTokens.warning,
-      ),
+      _statusGrid([
+        _statusRow(
+          'Runtime',
+          runtimeReady
+              ? 'Ready for generation'
+              : runtimeVerified
+                  ? 'Verified; generation not yet proven'
+                  : 'Not bundled/verified',
+          color: runtimeReady || runtimeVerified
+              ? const Color(0xFF078A50)
+              : const Color(0xFF9B5C00),
+        ),
       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
       if (runtime['reason'] is String)
         _statusRow('Details', runtime['reason'] as String),
@@ -1450,15 +1451,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           'Installed Ollama models',
           _localOllamaModels.map((model) => model['model_id']).join(', '),
         ),
+      ]),
       const Divider(height: 28),
       const Text('Device specifications', style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
-      _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
-      _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
-      _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
-      _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-      _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-      _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+      _statusGrid([
+        _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
+        _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+        _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
+        _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
+        _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
+        _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+      ]),
       _statusRow(
         'Bundled engine',
         runtimeVerified
