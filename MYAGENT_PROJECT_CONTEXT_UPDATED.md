@@ -1,3 +1,11 @@
+## 2026-10-29 — Batch A: developer diff review (TRIAGE COMPLETED; LOCAL DATA PRESERVED)
+
+- Reviewed the developer-supplied local diffs. Three files under `backend/data/requests/` show persisted request records transitioned to `failed` with reason `Execution interrupted by process restart`; because these are runtime-state files and no test-fixture ownership was established, do not commit or reset them as part of Batch A.
+- The 18 untracked files under `backend/data/conversations/` are local conversation records. Their contents were not inspected or uploaded; preserve them as local user/runtime data and keep them out of commits.
+- `desktop/analysis_options.yaml` adds exclusions for `build/**` and `macos/**`. Do not retain this change merely to suppress diagnostics; the supplied analyzer output had 19 info-level findings, and no evidence established that these exclusions are needed. It remains local pending the developer's intent.
+- `desktop/pubspec.yaml` on remote `main` already declares `flutter_html`, `html`, `markdown`, and `url_launcher`; the local lockfile additions and `url_launcher_macos` generated registrant entry are consistent with resolving/registering declared dependencies. They are generated/local dependency state and should be regenerated/validated with Flutter tooling rather than hand-edited or selectively committed without checking the full local diff.
+- No user working-tree files were reset, overwritten, or committed. Batch A's review/triage is complete, but local dependency regeneration and validation remain developer-side tasks. The previously reported 20 focused Flutter tests and 19 analyzer infos remain developer-reported evidence; no backend tests, macOS build, or real-model inference were run. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-10-28 — Batch A: focused validation and working-tree triage (PARTIAL; local diff review pending)
 
 - Developer-reported on checkout `e86cf64c8c5775ba34dae0ad7880537d0c9b0af9`: `flutter test test/native_inference_service_test.dart` completed with `00:01 +20: All tests passed!`. The current `main` source tree is based on that code commit; the newer `629378237ec62e5d661d96f919889ebce5fd4ad8` commit only records validation documentation.
