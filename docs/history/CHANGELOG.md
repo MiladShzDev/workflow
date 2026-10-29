@@ -1,3 +1,12 @@
+## 2026-10-29 — Continue Local AI setup contract: model cards, pagination and storage editing
+
+- Added a reusable responsive model-card grid for managed GGUF models, installed Ollama models, discovery results, and device-aware recommendations.
+- Added client-side pagination with a hard maximum of 20 cards per page and page reset on catalog search/provider changes. Unknown compatibility metadata remains neutral; green/red card borders are reserved for explicit compatibility states.
+- Added a managed storage location editor backed by `POST /api/v1/native-inference/storage/path`; the service validates the response contract that existing files are not moved. Added service tests for the request/response and relative-path rejection.
+- Validation remains pending: no Flutter tests/analyzer, backend tests, `git diff --check`, or macOS Debug build were executed by the assistant. This is an implementation increment, not contract acceptance.
+
+---
+
 ## 2026-10-29 — Confirm real GGUF generation and runtime readiness
 
 - Recorded developer verification that the bundled llama.cpp runtime generated `MYAGENT_NATIVE_OK` through the backend API using the local GGUF model.
