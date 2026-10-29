@@ -1,3 +1,13 @@
+## 2026-10-29 — Local AI Setup contract implementation continued (SOURCE UPDATED; VALIDATION PENDING)
+
+- On `main`, the Local AI Setup page now has exactly three top-level sections: `System & Inference Engines`, `Model Storage`, and `Models`.
+- Added responsive model cards and pagination capped at 20 per page for managed GGUF models, installed Ollama models, catalog search results, and advisory recommendations. Missing compatibility evidence stays Unknown/neutral; recommendations are not treated as a compatibility guarantee.
+- Added provider-switch-triggered catalog search and a managed storage location editor using the backend validation API. The UI/service contract requires that existing files are not moved.
+- Added service tests for storage-path update request/response and rejection of relative paths.
+- Not validated locally by the assistant: Dart formatting, Flutter tests/analyzer, backend tests, `git diff --check`, and macOS Debug build. Remaining contract items include complete card-level download action flow, metadata-backed OS/architecture/resource/backend compatibility, and full lifecycle/security acceptance. Contract remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Real GGUF API generation and runtime readiness confirmed (API PASS; DESKTOP UI PENDING)
 
 - Developer ran a real POST to `/api/v1/native-inference/gguf/generate` using `dolphin3-ollama.gguf`; it returned `status=completed`, `model_loaded=true`, and the clean response `MYAGENT_NATIVE_OK`.
