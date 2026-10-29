@@ -1,3 +1,12 @@
+## 2026-10-29 — GGUF adapter tests and real API output cleanup verified (API PASS; DESKTOP STATUS PENDING)
+
+- Developer-local validation on the pulled revision: `python -m unittest tests.test_gguf_inference -v` passed 7/7; `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
+- A real request to `POST /api/v1/native-inference/gguf/generate` returned HTTP 200 with `status=completed`, `model_loaded=true`, `generation_enabled=true`, and the clean response `MYAGENT_NATIVE_OK`.
+- This verifies real GGUF generation through the backend API and confirms the stdout cleanup. It does not yet verify the status endpoint's `ready_for_generation` state or the Flutter Desktop UI end-to-end.
+- Phase 25.7 remains OPEN / NOT ACCEPTED pending status endpoint and in-app generation evidence.
+
+---
+
 ## 2026-10-29 — Parse clean text from llama-cli stdout (SOURCE UPDATED; REVALIDATION PENDING)
 
 - Developer-local validation after the prior compatibility fix: `tests.test_gguf_inference` passed 5/5; `compileall` and `git diff --check` reported no errors.
