@@ -258,3 +258,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated the public catalog fetch endpoint and added a regression assertion for the configured URL.
 - The implementation agent has not run the backend tests or verified the API response after the change. Run `python -m unittest tests.test_model_catalog tests.test_native_inference_api -v`, then query `/api/v1/native-inference/ollama/catalog/search?q=llama&limit=8&offset=0` and verify non-empty model results and page offsets.
 - Status: SOURCE UPDATED / VALIDATION PENDING; not accepted yet.
+
+
+## 2026-10-29 — Ollama public catalog API validation (focused PASS)
+
+- Developer-reported command: `python -m unittest tests.test_model_catalog tests.test_native_inference_api -v`; result: **35 tests passed** in 0.997 seconds, `OK`.
+- Developer-reported live API request to `/api/v1/native-inference/ollama/catalog/search?q=llama&limit=8&offset=0` returned HTTP 200 and eight model entries.
+- The same query with `offset=8` returned HTTP 200 and a second set of eight entries, with no overlap between the two displayed pages.
+- Both responses preserve `download_started=false` and `generation_enabled=false`; discovery did not initiate downloads or enable generation.
+- This validates the focused catalog tests and the reported local API search/pagination behavior only. It does not establish full-suite status, Flutter/UI integration, real model download, or real in-app inference. Phase 25.7 remains **OPEN / NOT ACCEPTED**.
