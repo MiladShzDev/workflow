@@ -1,3 +1,11 @@
+## 2026-10-29 — GGUF API generation and output parser (PARTIAL EVIDENCE; PARSER RETEST PENDING)
+
+- Developer-reported command: `python -m unittest tests.test_gguf_inference -v`; result: 5 tests passed on the revision before the output-parser change.
+- Developer-reported commands `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors on that earlier revision.
+- Developer-reported real API request to `/api/v1/native-inference/gguf/generate`: HTTP 200, `status=completed`, `generation_enabled=true`, `model_loaded=true`; response included `MYAGENT_NATIVE_OK` but also CLI banner, echoed prompt, timing statistics and exit text.
+- Added response extraction and two regression tests to address that output pollution. Those changes have not yet been locally validated; no PASS is claimed for the new parser revision. App/UI and status endpoint verification remain pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+---
 ## 2026-10-29 — Direct bundled llama-cli smoke test; adapter compatibility fix (PARTIAL EVIDENCE)
 
 - Developer-reported command used the bundled Debug executable and `dolphin3-ollama.gguf`, with `--model`, `--prompt`, `--n-predict 16`, `--no-display-prompt`, `--simple-io`, and stdin redirected from `/dev/null`.
