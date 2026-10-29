@@ -1,3 +1,12 @@
+## 2026-10-29 — Real GGUF API generation and runtime readiness confirmed (API PASS; DESKTOP UI PENDING)
+
+- Developer ran a real POST to `/api/v1/native-inference/gguf/generate` using `dolphin3-ollama.gguf`; it returned `status=completed`, `model_loaded=true`, and the clean response `MYAGENT_NATIVE_OK`.
+- Immediately afterward, GET `/api/v1/native-inference/status` on the same running backend returned `runtime.verified_for_generation=true` and `runtime.ready_for_generation=true`; bundled runtime signature and artifact digest verification are also true.
+- This resolves the earlier status discrepancy: readiness is set after successful non-empty generation and is visible to the status endpoint in the same backend process.
+- Still pending: real prompt generation from the Flutter Debug Desktop UI. Phase 25.7 remains OPEN / NOT ACCEPTED until the in-app path is verified.
+
+---
+
 ## 2026-10-29 — GGUF adapter tests and real API output cleanup verified (API PASS; DESKTOP STATUS PENDING)
 
 - Developer-local validation on the pulled revision: `python -m unittest tests.test_gguf_inference -v` passed 7/7; `python -m compileall -q api agent/inference tests` and `git diff --check` completed without reported errors.
