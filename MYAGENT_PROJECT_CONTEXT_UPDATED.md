@@ -1,3 +1,11 @@
+## 2026-10-29 — Flutter analyzer correction for discovery action (SOURCE UPDATED; VALIDATION PENDING)
+
+- Fixed the unsupported `tooltip` named argument on `TextButton.icon` in the Hugging Face discovery action and simplified redundant underscore parameters in the image error builder.
+- Commit: `4fdde4a90ca333d49ef941cd6c1c5b480d5939c9`.
+- Developer-reported analyzer output also included info-level lints in other files; these were not included in this focused source correction. Local re-run of `flutter analyze`, tests, and macOS build remains pending. Overall Native Inference acceptance remains OPEN / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Hardware & Model Tuning destination (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced fifth navigation destination with Hardware & Model Tuning per user clarification; local prompt is now grouped under Downloaded Models.
