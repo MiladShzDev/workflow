@@ -40,6 +40,33 @@ class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(spawn.await_args.kwargs["stdin"], asyncio.subprocess.DEVNULL)
         self.assertNotIn("shell", spawn.await_args.kwargs)
 
+    async def test_applies_validated_hardware_tuning_arguments(self):
+        process = AsyncMock()
+        process.communicate.return_value = (b"model answer", b"")
+        process.returncode = 0
+        with patch("agent.inference.gguf_inference.asyncio.create_subprocess_exec", new=AsyncMock(return_value=process)) as spawn:
+            result = await GGUFInferenceService(self.registry).generate(
+                model_path=str(self.model), prompt="hello", max_tokens=256,
+                threads=6, gpu_layers=24, context_size=8192,
+            )
+        args = list(spawn.await_args.args)
+        self.assertIn("--threads", args)
+        self.assertEqual(args[args.index("--threads") + 1], "6")
+        self.assertEqual(args[args.index("--n-gpu-layers") + 1], "24")
+        self.assertEqual(args[args.index("--ctx-size") + 1], "8192")
+        self.assertEqual(result["inference_settings"], {"threads": 6, "gpu_layers": 24, "context_size": 8192})
+
+    async def test_rejects_out_of_range_hardware_tuning(self):
+        service = GGUFInferenceService(self.registry)
+        for key, value, reason in [
+            ("threads", 0, "invalid_threads"),
+            ("gpu_layers", -1, "invalid_gpu_layers"),
+            ("context_size", 100, "invalid_context_size"),
+        ]:
+            with self.subTest(setting=key):
+                with self.assertRaisesRegex(GGUFInferenceError, reason):
+                    await service.generate(model_path=str(self.model), prompt="hello", **{key: value})
+
     async def test_extracts_answer_from_interactive_cli_output(self):
         prompt = "Reply with exactly: MYAGENT_NATIVE_OK"
         raw = """Loading model...
