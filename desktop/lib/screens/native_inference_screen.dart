@@ -1052,8 +1052,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             : ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  if (error != null)
-                    _section('Backend connection', [
+                  _section('System & Inference Engines', [
+                    if (error != null) ...[
                       Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
                       const SizedBox(height: 12),
                       Align(
@@ -1064,106 +1064,92 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           label: const Text('Retry'),
                         ),
                       ),
-                    ]),
-                  if (status != null) ...[
-                    _section('Readiness', [
-                      _statusRow(
-                        'Runtime',
-                        runtimeReady
-                            ? 'Ready for generation'
-                            : runtimeVerified
-                                ? 'Verified; generation not yet proven'
-                                : 'Not bundled/verified',
-                        color: runtimeReady || runtimeVerified
-                            ? MyAgentTokens.success
-                            : MyAgentTokens.warning,
-                      ),
-                      _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
-                      if (runtime['reason'] is String)
-                        _statusRow('Details', runtime['reason'] as String),
-                      _statusRow('GGUF runtime', runtimeReady
+                      const Divider(height: 28),
+                    ],
+                    const Text('Runtime status', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    _statusRow(
+                      'Runtime',
+                      runtimeReady
+                          ? 'Ready for generation'
+                          : runtimeVerified
+                              ? 'Verified; generation not yet proven'
+                              : 'Not bundled/verified',
+                      color: runtimeReady || runtimeVerified
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                    ),
+                    _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
+                    if (runtime['reason'] is String)
+                      _statusRow('Details', runtime['reason'] as String),
+                    _statusRow(
+                      'GGUF runtime',
+                      runtimeReady
                           ? 'Real generation smoke test passed'
                           : runtimeVerified
                               ? 'Integrity verified; real generation pending'
                               : 'Bundled engine verification pending',
-                          color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning),
-                      _statusRow('Engine downloads', acquisitionEnabled ? 'Enabled' : 'Disabled by design',
-                          color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning),
+                      color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
+                    ),
+                    _statusRow(
+                      'Engine downloads',
+                      acquisitionEnabled ? 'Enabled' : 'Disabled by design',
+                      color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
+                    ),
+                    _statusRow(
+                      'Ollama service',
+                      _checkingLocalOllama
+                          ? 'Checking local service…'
+                          : _localOllamaError != null
+                              ? 'Not reachable'
+                              : 'Available (${_localOllamaModels.length} model(s))',
+                      color: !_checkingLocalOllama && _localOllamaError == null
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                    ),
+                    if (_localOllamaModels.isNotEmpty)
                       _statusRow(
-                        'Ollama engine',
-                        _checkingLocalOllama
-                            ? 'Checking local service…'
-                            : _localOllamaError != null
-                                ? 'Not reachable'
-                                : 'Available (${_localOllamaModels.length} model(s))',
-                        color: !_checkingLocalOllama && _localOllamaError == null
-                            ? MyAgentTokens.success
-                            : MyAgentTokens.warning,
+                        'Installed Ollama models',
+                        _localOllamaModels.map((model) => model['model_id']).join(', '),
                       ),
-                      if (_localOllamaModels.isNotEmpty)
-                        _statusRow(
-                          'Installed Ollama models',
-                          _localOllamaModels.map((model) => model['model_id']).join(', '),
-                        ),
-                    ]),
-                    _section('This device', [
-                      _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
-                      _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
-                      _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-                      _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-                      _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
-                      _statusRow(
-                        'Bundled engine status',
-                        runtimeVerified
-                            ? 'GGUF / llama.cpp'
-                            : _checkingLocalOllama
-                                ? 'Checking local Ollama…'
-                                : _localOllamaError == null
-                                    ? 'Ollama'
-                                    : 'No compatible local engine detected',
-                        color: runtimeVerified ||
-                                (!_checkingLocalOllama && _localOllamaError == null)
-                            ? MyAgentTokens.success
-                            : MyAgentTokens.warning,
-                      ),
-                      _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
-                      _statusRow('Reported accelerator memory (total)',
-                          _humanBytes(system['accelerator_memory_bytes'])),
-                      _statusRow('Available accelerator memory',
-                          _humanBytes(system['available_device_memory_bytes'])),
-                    ]),
-                    _managedStorageSection(),
+                    const Divider(height: 28),
+                    const Text('Device specifications', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
+                    _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
+                    _statusRow('Processor / Accelerator', '${system['processor'] ?? system['accelerator'] ?? 'Unknown'}'),
+                    _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
+                    _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
+                    _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
+                    _statusRow(
+                      'Bundled engine',
+                      runtimeVerified
+                          ? 'GGUF / llama.cpp'
+                          : _checkingLocalOllama
+                              ? 'Checking local Ollama…'
+                              : _localOllamaError == null
+                                  ? 'Ollama reachable'
+                                  : 'No verified bundled runtime; Ollama not reachable',
+                      color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
+                          ? MyAgentTokens.success
+                          : MyAgentTokens.warning,
+                    ),
+                    _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+                    _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
+                    _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+                    const SizedBox(height: 14),
                     const BundledInferenceEnginesSection(),
+                  ]),
+                  _section('Model Storage', [
+                    _managedStorageSection(),
+                  ]),
+                  _section('Models', [
                     _onlineModelCatalogSection(),
                     _ollamaModelPullSection(),
                     _huggingFaceDownloadSection(),
                     _localPromptSection(runtimeVerified: runtimeVerified),
-                    _section('Setup status', [
-                      const Text(
-                        'Engine availability is read from the application bundle. MYAGENT does not query an online inference-engine catalog or download engine binaries at runtime. Model discovery and model-file acquisition remain separate.',
-                        style: TextStyle(color: MyAgentTokens.textSecondary),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Native engine packaging and target-device smoke tests are still pending. The app will not download replacement engines. A runtime remains unavailable until its bundled binary, architecture, signature, digest, and real inference smoke test have been verified.',
-                        style: TextStyle(color: MyAgentTokens.textSecondary),
-                      ),
-                      const SizedBox(height: 14),
-                      if (!runtimeReady)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.info_outline, color: MyAgentTokens.warning),
-                          title: Text(
-                            runtimeVerified
-                                ? 'Runtime integrity verified; generation not yet proven'
-                                : 'Bundled runtime not yet verified',
-                          ),
-                          subtitle: const Text(
-                            'You can continue running Flutter and FastAPI separately during development. This screen reports readiness but does not change your environment.',
-                          ),
-                        ),
-                    ]),
-                  ],
+                  ]),
+                ]
                 ],
               ),
       ),
