@@ -5311,3 +5311,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Local diagnostics provided by the developer showed the original `ollama.com/search` endpoint returning HTTP 403, while `registry.ollama.com/search` returned HTTP 200 with an HTML search page.
 - Updated `OllamaPublicCatalog` to fetch from the accessible registry host and added a regression test for the configured endpoint. Canonical model detail links remain `ollama.com/library/...`.
 - Backend tests and live API pagination/search have not yet been run after this change. Status remains PARTIAL / NOT ACCEPTED until local validation confirms non-empty catalog results.
+
+
+## 2026-10-29 — Ollama public catalog API validation (focused PASS)
+
+- Developer-reported focused backend suite passed: 35 tests across `tests.test_model_catalog` and `tests.test_native_inference_api`.
+- Live local API requests returned HTTP 200 with eight results each for `q=llama`, `limit=8`, `offset=0` and `offset=8`; the second page contained distinct results.
+- Both pages retain `download_started=false` and `generation_enabled=false`.
+- Status for this slice: focused catalog/API validation passed based on developer-provided output. Overall Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED pending broader lifecycle and real in-app inference evidence.
