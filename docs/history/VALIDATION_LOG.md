@@ -649,3 +649,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Removed the expanding layout constraint so each task label wraps its text rather than filling the card width; added compact all-side padding.
 - Updated semantic accents to more vivid hues and added an opaque two-stop gradient with restrained colored shadow for a jelly-like appearance. Reduced text whitening to preserve the label's hue. No border was added.
 - Updated color/gradient regression assertions. Not run here: `dart format`, focused Flutter test, `flutter analyze`, full Flutter tests, macOS build or in-app visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
+
+
+## 2026-10-30 — Discovery GGUF aggregate size (VALIDATION PENDING)
+
+- Updated the Hugging Face Hub tree summary to sum the byte sizes of all GGUF entries at the pinned revision. Updated the detail-manifest fallback to sum all valid GGUF file sizes as well.
+- Changed the backend size caption to `Total size` and adjusted the tree-summary regression test to expect 6,000 bytes for two GGUF artifacts sized 2,000 and 4,000 bytes.
+- Not run here: focused backend unit tests, full backend suite, Flutter tests/analyzer, or desktop visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
