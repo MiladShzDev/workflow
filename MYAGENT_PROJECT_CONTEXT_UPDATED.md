@@ -1,7 +1,7 @@
 ## 2026-10-30 — Discovery recommendations filter (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the separate recommendations list from Discovery Models. The Recommend icon toggles a recommendation-only filter in the shared model grid; search input/button refresh the currently active view, and recommendations are fetched only when requested.
-- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending.
+- Source commit: `a8d58074ae1abef519099a3cc2e10804c342bd96`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending.
 
 ---
 
