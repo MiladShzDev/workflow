@@ -261,7 +261,7 @@ class HuggingFaceModelCatalog:
             raise ValueError("invalid_cursor")
         params = {
             "search": query, "filter": "gguf", "sort": "downloads",
-            "direction": "-1", "limit": limit,
+            "direction": "-1", "limit": limit, "expand": "sha,cardData",
         }
         if cursor is not None:
             params["cursor"] = cursor
@@ -482,7 +482,11 @@ class _OllamaModelLinks(HTMLParser):
 
 
 class _OllamaModelImage(HTMLParser):
-    """Extract only model-scoped images hosted by the official Ollama library."""
+    """Extract official model-page image, README prose, and default artifact size."""
+
+    _SIZE_PATTERN = re.compile(
+        r"(?i)\b\d+(?:[.,]\d+)?\s*(?:bytes?|kb|mb|gb|tb)\b"
+    )
 
     def __init__(self, model_name: str):
         super().__init__(convert_charrefs=True)
@@ -490,19 +494,25 @@ class _OllamaModelImage(HTMLParser):
         self.image_url: str | None = None
         self.description: str | None = None
         self.size_bytes: int | None = None
+        self._heading_parts: list[str] = []
+        self._capturing_heading = False
+        self._in_readme = False
+        self._readme_parts: list[str] = []
+        self._page_text_parts: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
-        if tag.lower() == "meta":
+        normalized_tag = tag.lower()
+        if normalized_tag in {"h1", "h2", "h3"}:
+            self._heading_parts = []
+            self._capturing_heading = True
+        if normalized_tag == "meta":
             key = (values.get("property") or values.get("name") or "").lower()
             content = values.get("content")
             if key in {"description", "og:description", "twitter:description"} and self.description is None:
                 self.description = _text(content, 2000)
-            if key in {"og:image", "twitter:image"} and self.image_url is None:
-                source = content
-            else:
-                source = None
-        elif tag.lower() == "img" and self.image_url is None:
+            source = content if key in {"og:image", "twitter:image"} else None
+        elif normalized_tag == "img" and self.image_url is None:
             source = values.get("src")
         else:
             source = None
@@ -517,9 +527,32 @@ class _OllamaModelImage(HTMLParser):
             ):
                 self.image_url = candidate.geturl()
 
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in {"h1", "h2", "h3"} and self._capturing_heading:
+            heading = " ".join(" ".join(self._heading_parts).split()).lower()
+            if heading == "readme":
+                self._in_readme = True
+            elif self._in_readme and tag.lower() == "h2":
+                self._in_readme = False
+            self._capturing_heading = False
+            self._heading_parts = []
+
     def handle_data(self, data: str) -> None:
+        if self._capturing_heading:
+            self._heading_parts.append(data)
+        if self._in_readme and data.strip():
+            self._readme_parts.append(data.strip())
+        if data.strip():
+            self._page_text_parts.append(data.strip())
+
+    def finalize_metadata(self) -> None:
+        if self.description is None and self._readme_parts:
+            self.description = _model_card_description(" ".join(self._readme_parts))
         if self.size_bytes is None:
-            self.size_bytes = _human_size_bytes(data)
+            page_text = " ".join(self._page_text_parts)
+            match = self._SIZE_PATTERN.search(page_text)
+            if match:
+                self.size_bytes = _human_size_bytes(match.group(0))
 
 
 class OllamaPublicCatalog:
@@ -593,6 +626,7 @@ class OllamaPublicCatalog:
                             parser = _OllamaModelImage(name)
                             parser.feed(body.decode("utf-8", errors="strict"))
                             parser.close()
+                            parser.finalize_metadata()
                             return {
                                 "thumbnail_url": parser.image_url,
                                 "description": parser.description,
