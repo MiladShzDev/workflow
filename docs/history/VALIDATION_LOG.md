@@ -1,3 +1,12 @@
+## 2026-10-30 — Developer-reported Flutter analyzer findings and source correction (RETEST REQUIRED)
+
+- Developer supplied `flutter analyze` output for the pre-fix checkout: 70 issues, including parser errors beginning around `native_inference_screen.dart:1758`, unresolved package lifecycle methods/painter references, and additional info/warning diagnostics.
+- Root cause confirmed in the repository source: the `build()` method's `_pageContent(...)` invocation and enclosing widget tree had been truncated before the package task methods. Restored the missing required arguments and widget/class boundary in commit `d36a2087e1425491976b00b27dc3b8a0bb8c8d54`.
+- This is a source-level correction only. The analyzer output was collected before the fix; no post-fix formatter, analyzer, Flutter tests, backend tests, or macOS build result has been supplied or executed here.
+- Required developer retest from `desktop/`: `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, then `flutter test`. Capture the complete new output. Status: PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Hugging Face package download UI and inventory (SOURCE UPDATED; VALIDATION NOT RUN)
 
 - Implemented desktop package-task start/status/cancel calls, aggregate progress ring, Stop action, and Download/Resume action for the complete pinned GGUF file set.
