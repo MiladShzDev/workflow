@@ -1,3 +1,12 @@
+## 2026-10-30 — Developer-reported backend Python validation
+
+- Targeted Hugging Face package downloader and recovery suites: **6 tests passed**. Coverage shown includes revision-scoped storage, duplicate/oversized metadata rejection, path traversal and invalid hash rejection, symlinked model-store rejection, interrupted-task recovery with partial-byte retention, and symlinked journal rejection.
+- `python -m compileall -q api agent/inference tests`: completed successfully; no compile errors were reported.
+- Full backend discovery: **2083 tests passed; 6 skipped** (`Ran 2083 tests in 9.933s`, `OK (skipped=6)`). Skipped tests are not counted as passes.
+- Results are developer-provided from the local backend virtual environment and were not independently reproduced here. These results strengthen backend unit/contract and syntax-validation evidence but do not establish live Hugging Face network transfer, process-restart integration beyond the tested recovery fixtures, or actual model loading/generation in the desktop app. Native Inference / Phase 25.7 remains **PARTIAL / NOT ACCEPTED**.
+
+---
+
 ## 2026-10-30 — Developer-reported formatting, analyzer, Flutter tests, and macOS Debug build
 
 - `dart format lib test`: 81 files checked; 78 files formatted.
