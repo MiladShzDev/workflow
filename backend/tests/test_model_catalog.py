@@ -20,6 +20,21 @@ class ModelCatalogParsingTests(unittest.TestCase):
         parser.feed('<script>window.__data = { "href": "/library/qwen2.5", "bad": "/library/../settings" }</script>')
         self.assertEqual(list(parser.models.items()), [("qwen2.5", "https://ollama.com/library/qwen2.5")])
 
+    def test_model_card_image_parser_reads_html_and_open_graph_metadata(self):
+        from agent.inference.model_catalog import _ModelCardImage
+        parser = _ModelCardImage("https://huggingface.co/org/model/raw/main/README.md")
+        parser.feed('<meta property="og:image" content="https://cdn.example/model.png">')
+        self.assertEqual(parser.image_url, "https://cdn.example/model.png")
+
+    def test_model_card_image_parser_resolves_relative_html_images(self):
+        from agent.inference.model_catalog import _ModelCardImage
+        parser = _ModelCardImage("https://huggingface.co/org/model/raw/main/README.md")
+        parser.feed('<img src="./assets/preview.png">')
+        self.assertEqual(
+            parser.image_url,
+            "https://huggingface.co/org/model/raw/main/assets/preview.png",
+        )
+
     def test_ollama_image_parser_accepts_only_model_scoped_library_assets(self):
         parser = _OllamaModelImage("llava-llama3")
         parser.feed('<img src="/assets/library/llava-llama3/image-id">')
