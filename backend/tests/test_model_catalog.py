@@ -195,7 +195,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         ) as request:
             await HuggingFaceModelCatalog().search_page("model", limit=8)
         params = request.await_args.args[1]
-        self.assertEqual(params["expand"], "sha,cardData")
+        self.assertEqual(params["expand"], "sha,cardData,downloads,likes,pipeline_tag,tags,lastModified")
         self.assertEqual(params["filter"], "gguf")
 
     async def test_hugging_face_tree_api_returns_smallest_downloadable_gguf_size(self):
