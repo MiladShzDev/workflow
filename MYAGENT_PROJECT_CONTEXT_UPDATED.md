@@ -5639,3 +5639,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Local Dart formatting, Flutter analyzer/tests, macOS build and visual verification remain pending.
 
 
+
+## 2026-10-30 — Discovery task label solid-color refinement
+
+- Discovery model task labels use an opaque darkened fill from the semantic task color, near-white same-hue text, rounded corners and compact padding; border and translucent/glass treatment are removed.
+- Added regression assertions for opaque fill and text contrast. Dart formatting, Flutter tests/analyzer, macOS build and visual verification have not yet been run. Status: SOURCE UPDATED / VALIDATION PENDING.
