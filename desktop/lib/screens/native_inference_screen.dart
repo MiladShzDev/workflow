@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
+import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
@@ -660,63 +661,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return 'Unknown · compatibility metadata unavailable';
   }
 
-  String _modelTaskLabel(Map<String, dynamic> model) {
-    final explicit = model['task_label'];
-    if (explicit is String && explicit.trim().isNotEmpty) return explicit;
-    final pipeline = model['pipeline_tag']?.toString().toLowerCase().replaceAll('_', '-');
-    const labels = <String, String>{
-      'text-generation': 'Text generation',
-      'text2text-generation': 'Text generation',
-      'conversational': 'Text generation',
-      'text-to-image': 'Image generation',
-      'image-generation': 'Image generation',
-      'image-to-text': 'Image understanding',
-      'image-text-to-text': 'Vision & text',
-      'text-to-video': 'Video generation',
-      'text-embedding': 'Embeddings',
-      'feature-extraction': 'Embeddings',
-      'automatic-speech-recognition': 'Speech recognition',
-      'text-to-speech': 'Speech generation',
-      'fill-mask': 'Text completion',
-      'text-classification': 'Text classification',
-      'image-classification': 'Image classification',
-      'object-detection': 'Object detection',
-    };
-    if (pipeline != null &&
-        labels.containsKey(pipeline) &&
-        !const {'text-generation', 'text2text-generation', 'conversational'}.contains(pipeline)) {
-      return labels[pipeline]!;
-    }
-    final tags = model['tags'] is List
-        ? (model['tags'] as List).whereType<String>().join(' ').toLowerCase()
-        : '';
-    final haystack = '${model['model_id'] ?? model['name'] ?? ''} ${model['description'] ?? ''} $tags'.toLowerCase();
-    if (['stable-diffusion', 'stable diffusion', 'text-to-image', 'image generation', 'flux'].any(haystack.contains)) {
-      return 'Image generation';
-    }
-    if (['embedding', 'embedder'].any(haystack.contains)) return 'Embeddings';
-    if (['vision', 'multimodal', 'image understanding', 'llava'].any(haystack.contains)) return 'Vision & text';
-    if (['code', 'coding', 'programming', 'coder', 'codestral', 'starcoder'].any(haystack.contains)) {
-      return 'Code generation';
-    }
-    if (['whisper', 'transcription', 'speech recognition'].any(haystack.contains)) return 'Speech recognition';
-    if (['text-to-speech', 'speech synthesis', 'tts'].any(haystack.contains)) return 'Speech generation';
-    if (pipeline != null && labels.containsKey(pipeline)) return labels[pipeline]!;
-    if (['language model', 'large language model', 'llm', 'chat', 'assistant', 'instruct'].any(haystack.contains)) {
-      return 'Text generation';
-    }
-    return 'Task unspecified';
-  }
-
-  String _compactModelCount(dynamic value) {
-    if (value is! num || !value.isFinite || value < 0) return '—';
-    final count = value.round();
-    if (count >= 1000000000) return '${(count / 1000000000).toStringAsFixed(1)}B';
-    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
-    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
-    return count.toString();
-  }
-
   Widget _modelCardsGrid({
     required List<Map<String, dynamic>> models,
     required int page,
@@ -781,7 +725,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           (model['size_label'] as String).trim().isNotEmpty
                       ? model['size_label'] as String
                       : 'Download size';
-                  final taskLabel = _modelTaskLabel(model);
+                  final taskLabel = ModelCatalogPresentation.taskLabel(model);
                   final trustedPublisher = model['trust_tier'] == 'verified_publisher';
                   final publisherLabel = model['publisher_label'] is String &&
                           (model['publisher_label'] as String).trim().isNotEmpty
@@ -897,7 +841,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               Tooltip(
                                 message: 'Downloads',
                                 child: Text(
-                                  _compactModelCount(model['downloads']),
+                                  ModelCatalogPresentation.compactCount(model['downloads']),
                                   style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
                                 ),
                               ),
@@ -907,7 +851,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               Tooltip(
                                 message: 'Likes',
                                 child: Text(
-                                  _compactModelCount(model['likes']),
+                                  ModelCatalogPresentation.compactCount(model['likes']),
                                   style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
                                 ),
                               ),
