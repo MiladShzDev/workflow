@@ -838,13 +838,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           children: [
             SizedBox(
               width: constraints.maxWidth * 0.25,
+              height: 40,
               child: TextField(
                 controller: _catalogQueryController,
                 enabled: !_searchingOnlineModels,
+                textAlignVertical: TextAlignVertical.center,
                 decoration: const InputDecoration(
                   hintText: 'Search models…',
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
                 ),
                 onSubmitted: (_) => _searchOnlineModels(),
               ),
