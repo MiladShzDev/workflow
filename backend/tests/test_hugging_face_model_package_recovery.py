@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,34 @@ class HuggingFaceModelPackageRecoveryTests(unittest.TestCase):
             self.assertEqual(task["error_code"], "PROCESS_RESTARTED_PARTIAL_RETAINED")
             self.assertEqual(task["bytes_received"], 512)
             self.assertEqual(task["progress_percent"], 50)
+
+    def test_recovery_skips_invalid_size_journal_and_continues_scanning(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            manager = HuggingFaceModelPackageTaskManager()
+            valid = _Task(
+                task_id="1" * 32, repo_id="org/valid-model", revision="a" * 40,
+                files=[{"filename": "model.gguf", "sha256": "a" * 64, "size_bytes": 1024}],
+                root=str(root), status="completed",
+            )
+            invalid = _Task(
+                task_id="2" * 32, repo_id="org/invalid-model", revision="b" * 40,
+                files=[{"filename": "model.gguf", "sha256": "b" * 64, "size_bytes": 1024}],
+                root=str(root), status="completed",
+            )
+            manager._persist(valid)
+            manager._persist(invalid)
+
+            invalid_journal = manager._journal_path(invalid)
+            payload = json.loads(invalid_journal.read_text("utf-8"))
+            payload["files"][0]["size_bytes"] = 0
+            invalid_journal.write_text(json.dumps(payload), encoding="utf-8")
+
+            asyncio.run(manager.recover(str(root)))
+            tasks = asyncio.run(manager.list_tasks())
+
+            self.assertEqual([task["task_id"] for task in tasks], [valid.task_id])
+            self.assertTrue(invalid_journal.is_file())
 
     def test_recovery_ignores_symlinked_task_journal(self):
         with tempfile.TemporaryDirectory() as temporary:
