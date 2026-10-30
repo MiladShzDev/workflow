@@ -1,3 +1,12 @@
+## 2026-10-30 — Backend Python validation recorded (DEVELOPER-REPORTED)
+
+- Targeted Hugging Face downloader/recovery tests: 6 passed.
+- `python -m compileall -q api agent/inference tests`: passed.
+- Full backend unittest discovery: 2083 passed, 6 skipped.
+- Evidence was supplied from the developer's local virtual environment and not independently reproduced. This does not demonstrate live network transfer or actual desktop model loading/generation. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Developer Flutter retest: analyzer errors cleared and tests pass
 
 - Developer-reported `flutter analyze`: **0 errors, 0 warnings, 14 infos**. Remaining infos are style suggestions for null-aware collection elements, JavaScript string escapes, and test string interpolation.
