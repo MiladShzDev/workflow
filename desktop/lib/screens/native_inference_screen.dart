@@ -960,7 +960,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               alignment: WrapAlignment.end,
               spacing: 4,
               children: [
-                if (_catalogSource == 'hugging_face')
+                if (_showRecommendedOnly)
+                  IconButton(
+                    tooltip: 'View details',
+                    onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
+                    icon: const Icon(Icons.info_outline),
+                  )
+                else if (_catalogSource == 'hugging_face')
                   TextButton.icon(
                     onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
                     icon: _loadingOnlineDetailModelId == modelId
