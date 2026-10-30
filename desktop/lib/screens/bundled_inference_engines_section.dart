@@ -64,8 +64,14 @@ class _BundledInferenceEnginesSectionState
   Widget _engineCard(Map engine) {
     final id = (engine['id'] ?? 'Unknown engine').toString();
     final ready = engine['ready'] == true;
-    final verified = engine['signature_verified'] == true &&
-        engine['digest_verified'] == true;
+    final signatureVerified = engine['signature_verified'] == true;
+    final digestVerified = engine['digest_verified'] == true;
+    final smokeTestPassed = engine['smoke_test_passed'] == true;
+    final packageStatus = (engine['package_status'] ?? 'unknown').toString();
+    final version = (engine['version'] ?? 'Version not pinned').toString();
+    final acceleration = engine['acceleration'] is List
+        ? (engine['acceleration'] as List).join(' · ')
+        : 'Acceleration details unavailable';
     final title = switch (id.toLowerCase()) {
       final value when value.contains('llama') => 'LLaMA.cpp',
       final value when value.contains('onnx') => 'ONNX Runtime',
@@ -74,80 +80,136 @@ class _BundledInferenceEnginesSectionState
       _ => id,
     };
     final purpose = (engine['purpose'] ?? 'Local inference engine').toString();
+    final note = engine['note'] is String ? engine['note'] as String : null;
+    final statusLabel = ready
+        ? 'READY'
+        : packageStatus == 'not_packaged'
+            ? 'NOT PACKAGED'
+            : !signatureVerified || !digestVerified
+                ? 'INTEGRITY CHECK PENDING'
+                : !smokeTestPassed
+                    ? 'SMOKE TEST PENDING'
+                    : 'NOT READY';
+    final statusColor = ready
+        ? MyAgentTokens.success
+        : MyAgentTokens.warning;
+    final integrityLabel = signatureVerified && digestVerified
+        ? 'Signature & digest verified'
+        : 'Signature and digest checks pending';
 
     return Card(
-        color: MyAgentTokens.surfaceRaised,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
-          side: BorderSide(color: MyAgentTokens.glassBorder),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 32,
-                width: double.infinity,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: MyAgentTokens.surfaceInset,
-                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusSmall),
-                ),
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: MyAgentTokens.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+      color: MyAgentTokens.surfaceRaised,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+        side: BorderSide(color: MyAgentTokens.glassBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                purpose,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: MyAgentTokens.textSecondary,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    statusLabel,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 7),
+            Text(
+              purpose,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 1.3,
+                color: MyAgentTokens.textSecondary,
               ),
-              const Spacer(),
-              Text(
-                ready
-                    ? 'READY'
-                    : verified
-                        ? 'VERIFIED · SMOKE TEST PENDING'
-                        : 'NOT VERIFIED',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: ready
-                      ? MyAgentTokens.success
-                      : verified
-                          ? MyAgentTokens.warning
-                          : MyAgentTokens.danger,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 9,
-                ),
-              ),
-              if (engine['note'] is String)
+            ),
+            const SizedBox(height: 9),
+            Wrap(
+              spacing: 12,
+              runSpacing: 5,
+              children: [
                 Text(
-                  engine['note'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  version,
                   style: const TextStyle(
-                    fontSize: 9,
+                    fontSize: 10,
                     color: MyAgentTokens.textMuted,
                   ),
                 ),
+                Text(
+                  acceleration,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: MyAgentTokens.textMuted,
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              integrityLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10,
+                color: MyAgentTokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              smokeTestPassed ? 'Runtime smoke test passed' : 'Runtime smoke test pending',
+              style: const TextStyle(
+                fontSize: 10,
+                color: MyAgentTokens.textSecondary,
+              ),
+            ),
+            if (note != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                note,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10,
+                  height: 1.25,
+                  color: MyAgentTokens.textMuted,
+                ),
+              ),
             ],
-          ),
+          ],
         ),
+      ),
     );
   }
 
@@ -185,8 +247,8 @@ class _BundledInferenceEnginesSectionState
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 260,
-              mainAxisExtent: 116,
+              maxCrossAxisExtent: 320,
+              mainAxisExtent: 190,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
             ),
