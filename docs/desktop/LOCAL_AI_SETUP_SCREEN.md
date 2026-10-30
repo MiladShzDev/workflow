@@ -1,3 +1,12 @@
+## 2026-10-30 — Ignore malformed legacy download journals during recovery
+
+- Package-task recovery now treats an invalid persisted task journal as an isolated stale record: `ModelPackageDownloadError` raised while validating its manifest is caught for that journal, and scanning continues for other valid tasks.
+- Invalid journal files are retained unchanged for diagnosis; their file-size/hash validation rules are not relaxed, and they are not restored into task history.
+- Added regression coverage for a zero-byte `size_bytes` value in one journal while confirming a separate valid journal is still recovered.
+- Backend source commit: `6ca94ae2f9b7a7d3824c5cd6e2e94ffd2702f531`; regression test commit: `f10feb047282779c8e57fe8c8013493bd476d7ac`.
+- Local backend tests and live model-download verification remain pending.
+---
+
 ## 2026-10-30 — Unified Discovery model filters (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the standalone Recommend for this device toolbar button and replaced it with one filter menu beside Search.
