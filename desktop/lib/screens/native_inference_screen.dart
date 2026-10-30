@@ -1132,7 +1132,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 child: Text(
                   _artifactDownloadProgressPercent == null
                       ? 'Downloading… ${_humanBytes(_artifactDownloadBytesReceived)} received'
-                      : 'Downloading… ${_artifactDownloadProgressPercent}% '
+                      : 'Downloading… $_artifactDownloadProgressPercent% '
                           '(${_humanBytes(_artifactDownloadBytesReceived)} / ${_humanBytes(_artifactDownloadTotalBytes)})',
                 ),
               ),
