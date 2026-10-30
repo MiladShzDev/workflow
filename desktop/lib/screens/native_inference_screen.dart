@@ -697,7 +697,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
     if (['whisper', 'transcription', 'speech recognition'].any(haystack.contains)) return 'Speech recognition';
     if (['text-to-speech', 'speech synthesis', 'tts'].any(haystack.contains)) return 'Speech generation';
-    return 'Text generation';
+    if (['language model', 'large language model', 'llm', 'chat', 'assistant', 'instruct'].any(haystack.contains)) {
+      return 'Text generation';
+    }
+    return 'Task unspecified';
   }
 
   String _compactModelCount(dynamic value) {
