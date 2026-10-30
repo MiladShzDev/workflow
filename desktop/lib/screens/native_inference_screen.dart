@@ -2122,7 +2122,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally { if (mounted) setState(() => _packageStoppingModels.remove(repo)); }
   }
-
+}
 
 /// Model-specific abstract artwork for catalogs that publish no thumbnail.
 class _CyberpunkModelArtworkPainter extends CustomPainter {
@@ -2224,4 +2224,3 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
   bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
       oldDelegate.background != background || oldDelegate.seed != seed;
 }
-
