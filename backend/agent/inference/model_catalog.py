@@ -399,7 +399,7 @@ class _OllamaModelImage(HTMLParser):
             return
         values = dict(attrs)
         source = values.get("src")
-        if tag.lower() == "meta" and values.get("property", "").lower() in {
+        if tag.lower() == "meta" and (values.get("property") or "").lower() in {
             "og:image", "twitter:image",
         }:
             source = values.get("content")
