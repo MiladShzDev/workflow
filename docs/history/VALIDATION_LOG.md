@@ -3,7 +3,7 @@
 - Changed Backend catalog records to expose task labels and explicit publisher trust tiers. Hugging Face download/Like values use upstream API counters; Ollama counters are parsed from the official public model page when published.
 - Changed Flutter Discovery cards to show the task label instead of the provider/library name, include download and Like counters, and show a gold verified icon only for allowlisted publishers/model families. Unknown task/counter values are not fabricated.
 - Added regression test source for task classification, compact counters, publisher allowlist behavior, and Ollama page counter extraction.
-- NOT RUN in this environment: cd backend && python -m unittest tests.test_model_catalog -v; python -m compileall -q agent/inference tests; git diff --check; cd desktop && dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart; flutter analyze; relevant Flutter tests; macOS debug build; live catalog/UI verification.
+- NOT RUN in this environment: cd backend && python -m unittest tests.test_model_catalog -v; python -m compileall -q agent/inference tests; git diff --check; cd desktop && dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/models/model_catalog_presentation.dart; flutter test test/models/model_catalog_presentation_test.dart; flutter analyze; full Flutter tests; macOS debug build; live catalog/UI verification. A local checkout attempt (git clone https://github.com/MiladShzDev/workflow.git) failed because this environment could not resolve github.com; GitHub source writes are not local test evidence.
 - Source commits are recorded in docs/history/CHANGELOG.md. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted as tested.
 
 ---
