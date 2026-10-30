@@ -541,3 +541,9 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Source change sets the search field outer height and both adjacent icon buttons to 52 px; vertical input padding is 14 px and search width remains 25%.
 - Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`.
 - Not run: `dart format`, `flutter analyze`, Flutter tests, desktop build and visual verification. Status: PENDING.
+
+## 2026-10-30 — Discovery model cards glass treatment (VALIDATION PENDING)
+
+- Updated `desktop/lib/screens/native_inference_screen.dart` so the normal Discovery grid and recommendation-filter grid opt into translucent layered card surfaces with a 14 px `BackdropFilter` blur and a subtle highlight gradient. Downloaded Models uses the default non-glassy style.
+- Preserved model card content, provider actions, compatibility-state colors, image fallback, and pagination behavior.
+- Not run in this environment: `dart format`, `flutter analyze`, Flutter tests, macOS Debug build, and in-app visual comparison. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
