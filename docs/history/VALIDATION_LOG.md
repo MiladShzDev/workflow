@@ -1,3 +1,14 @@
+## 2026-10-30 — Hugging Face package download UI and inventory (SOURCE UPDATED; VALIDATION NOT RUN)
+
+- Implemented desktop package-task start/status/cancel calls, aggregate progress ring, Stop action, and Download/Resume action for the complete pinned GGUF file set.
+- Implemented atomic package completion metadata and inventory discovery restricted to completed package directories. Partial artifacts are not inventory entries; completed downloads remain `ready=false`, `model_loaded=false`, and `generation_enabled=false`.
+- Added download hardening: symlink rejection for resume manifest/completion marker, mandatory known file sizes, 64 GiB aggregate cap, corrupt partial cleanup, and progress update for already verified files.
+- Commits: `ff029e123fe80a8a81ea3f226dc18a036b00aed5`, `fbeabe3dad5920ca1a6db70d49f5143f71c73b27`, `68e1f4ea8bf33c07fb21087c60399fa620b3f4b4`, `4b1ba0116b9243e0102abf41f61e2553e4629e0d`.
+- Not run: Python tests, Flutter format/analyze/tests, macOS build, API integration tests, live Hugging Face multi-file transfer, cancellation/resume test, and backend-restart recovery test.
+- Outstanding: task state is in-memory; after restart the user must re-submit the same pinned package to resume retained bytes. GGUF parsing/preparation and Ready registration are not implemented. Status: PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Hugging Face discovery action state and selection clarity (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced the misleading `Review & download` card label with `View GGUF files`; model cards now show a spinner only for the repository whose details are loading.
