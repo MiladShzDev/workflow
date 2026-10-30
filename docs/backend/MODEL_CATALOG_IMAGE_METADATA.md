@@ -21,6 +21,12 @@ Discovery cards should display real upstream model artwork when the model publis
 
 The model grid consumes `thumbnail_url` (and retains the existing `image_url`/`avatar_url` compatibility fields). A failed or missing image displays the model's own initial, not a generic artwork shared by every card.
 
+## Implementation commits on `main`
+
+- Backend catalog metadata: `b9e82c1c38d64a375155297a12350133c48dd426`.
+- Desktop thumbnail rendering: `851113499881f53c20890ad55c59f291814ad349`.
+- Regression tests: `c179f617be9aeb18698286bab5b9ebfaa2dff29d`.
+
 ## Validation
 
 Focused tests cover Hugging Face HTTPS thumbnail validation, Ollama model-scoped image parsing, and thumbnail enrichment. Run locally from `backend/`:
