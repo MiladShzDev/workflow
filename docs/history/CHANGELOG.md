@@ -1,3 +1,14 @@
+## 2026-10-30 — Hugging Face package download UI and inventory (VALIDATION PENDING)
+
+- Added a desktop client for package task start/status/cancel and wired the Hugging Face detail card to one-click download of all digest-pinned GGUF artifacts for the selected immutable revision.
+- Active package downloads render an aggregate progress ring with a Stop control; cancelled/failed tasks can be restarted against the same package manifest and retained partial files.
+- Hardened package manifests/partial handling, bounded aggregate package size to 64 GiB, and wrote an atomic completion marker only after every artifact passes size and SHA-256 verification.
+- Managed-model inventory now exposes package GGUF files only when the completion marker exists; entries explicitly remain not Ready, not loaded, and generation-disabled.
+- Source commits: `ff029e123fe80a8a81ea3f226dc18a036b00aed5`, `fbeabe3dad5920ca1a6db70d49f5143f71c73b27`, `68e1f4ea8bf33c07fb21087c60399fa620b3f4b4`, `4b1ba0116b9243e0102abf41f61e2553e4629e0d`.
+- Remaining: persistent task journal/recovery after backend restart; GGUF package inspection/preparation and Ready registration; automated regression tests, Flutter format/analyze/tests, backend tests, macOS build, and a real multi-file download. Status: PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Clarify Hugging Face model-to-file selection flow
 
 - Changed the Hugging Face discovery-card action to `View GGUF files`; it no longer implies that a card click directly starts a download.
