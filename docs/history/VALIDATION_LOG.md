@@ -426,3 +426,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated the Local AI Setup navigation rail: Discovery Models uses `Icons.travel_explore_rounded`, Downloaded Models uses `Icons.inventory_2_rounded`; removed the top `M` mark and divider; centered the five navigation controls vertically. Existing dimensions, selected/inactive styling, tooltips/semantics and index-based navigation were retained.
 - Source commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8` (icon/header change), `875abcd8a199b9e927fd6b095da6d1621d2ea630` (centering correction).
 - Validation not run in this environment: `dart format`, `flutter analyze`, Flutter tests, macOS build and screenshot/visual comparison. Status: PENDING; no PASS is claimed.
+
+
+## 2026-10-30 — Sidebar icon reference correction (VALIDATION PENDING)
+
+- Discovery Models now renders a magnifying glass with a small sparkle overlay (`Icons.search_rounded` + `Icons.auto_awesome_rounded`). Downloaded Models now uses `Icons.download_for_offline_rounded` to match the supplied circular download-arrow reference.
+- Source commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`.
+- `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification were not run in this environment. Status: PENDING.
