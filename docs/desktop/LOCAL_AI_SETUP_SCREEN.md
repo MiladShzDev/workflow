@@ -297,4 +297,4 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Hugging Face Discovery cards expose a download icon instead of the file-detail action. Activating it fetches the pinned model manifest internally and starts the complete verified GGUF package task without rendering the file list.
 - While a package task is active, the card action becomes a stop control inside a circular progress indicator. Completed packages show a verified completion icon; cancelled/failed packages can be retried and resume retained partial data.
-- The card size caption is `Total size`; its value must represent the sum of all downloadable GGUF files in the pinned revision. Local Flutter/backend validation and visual verification are pending.
+- The card size caption is `Total size`; the backend sums the sizes of all GGUF entries at the pinned revision, with the detail-manifest fallback also summing all reported GGUF files. Local backend/Flutter validation and visual verification are pending.
