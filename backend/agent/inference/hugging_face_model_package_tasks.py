@@ -149,7 +149,7 @@ class HuggingFaceModelPackageTaskManager:
                     self._tasks.setdefault(task_id, record)
                     if record.status == "cancelled" and error == "PROCESS_RESTARTED_PARTIAL_RETAINED":
                         self._persist(record)
-                except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+                except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError, ModelPackageDownloadError):
                     continue
             self._prune()
 
