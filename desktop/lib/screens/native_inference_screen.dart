@@ -558,24 +558,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
-    final repo = detail['model_id']; final revision = detail['revision']; final rawFiles = detail['gguf_files'];
-    if (repo is! String || revision is! String || rawFiles is! List || !RegExp(r'^[0-9a-f]{40}
-    final repo = detail['model_id'];
-    final revision = detail['revision'];
-    final filename = file['filename'];
-    if (repo is! String || revision is! String || filename is! String) return;
-    setState(() {
-      _repoController.text = repo;
-      _revisionController.text = revision;
-      _filenameController.text = filename;
-      _reviewedArtifact = null;
-      _downloadConsent = false;
-      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
-      _artifactError = null;
-    });
-  }
-
   Future<void> _loadModelRecommendations() async {
     if (_loadingRecommendations) return;
     final query = _catalogQueryController.text.trim().length >= 2
