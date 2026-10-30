@@ -1,4 +1,5 @@
 import 'package:desktop/models/model_catalog_presentation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -38,6 +39,41 @@ void main() {
       expect(
         ModelCatalogPresentation.taskLabel({'model_id': 'org/model'}),
         'Task unspecified',
+      );
+    });
+  });
+
+  group('ModelCatalogPresentation task colors', () {
+    test('uses distinct semantic accents for image and text generation', () {
+      expect(
+        ModelCatalogPresentation.taskAccentColor('Image generation'),
+        const Color(0xFF62D39A),
+      );
+      expect(
+        ModelCatalogPresentation.taskAccentColor('Text generation'),
+        const Color(0xFF4DA8FF),
+      );
+      expect(
+        ModelCatalogPresentation.taskAccentColor('Image generation'),
+        isNot(ModelCatalogPresentation.taskAccentColor('Text generation')),
+      );
+    });
+
+    test('softens task text toward white for contrast', () {
+      final textColor = ModelCatalogPresentation.taskTextColor('Image generation');
+      expect(textColor.red, greaterThan(0x62));
+      expect(textColor.green, greaterThan(0xD3));
+      expect(textColor.blue, greaterThan(0x9A));
+    });
+
+    test('uses a neutral accent for unknown task labels', () {
+      expect(
+        ModelCatalogPresentation.taskAccentColor('Task unspecified'),
+        const Color(0xFF9AA4B2),
+      );
+      expect(
+        ModelCatalogPresentation.taskAccentColor('A future task'),
+        const Color(0xFF9AA4B2),
       );
     });
   });
