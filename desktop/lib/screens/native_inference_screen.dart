@@ -637,10 +637,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final compatibility = _modelCompatibility(model);
                   final borderColor = compatibility == 'Compatible'
-                      ? const MyAgentTokens.success
+                      ? MyAgentTokens.success
                       : compatibility == 'Incompatible'
-                          ? const MyAgentTokens.danger
-                          : const MyAgentTokens.glassBorder;
+                          ? MyAgentTokens.danger
+                          : MyAgentTokens.glassBorder;
                   final description = model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
@@ -1350,7 +1350,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _section('Hardware target', [
         _statusRow('Processor', (system['processor'] ?? 'Unknown').toString()),
         _statusRow('Accelerator', (system['accelerator'] ?? 'Not detected').toString()),
-        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? const MyAgentTokens.success : const MyAgentTokens.warning),
+        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? MyAgentTokens.success : MyAgentTokens.warning),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           initialValue: _hardwareTarget,
@@ -1430,7 +1430,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               flex: 3,
               child: SelectableText(
                 value,
-                style: TextStyle(color: color ?? const MyAgentTokens.textPrimary, fontWeight: FontWeight.w500),
+                style: TextStyle(color: color ?? MyAgentTokens.textPrimary, fontWeight: FontWeight.w500),
               ),
             ),
           ],
@@ -1500,8 +1500,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   ? 'Verified; generation not yet proven'
                   : 'Not bundled/verified',
           color: runtimeReady || runtimeVerified
-              ? const MyAgentTokens.success
-              : const MyAgentTokens.warning,
+              ? MyAgentTokens.success
+              : MyAgentTokens.warning,
         ),
       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
       if (runtime['reason'] is String)
@@ -1554,8 +1554,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ? 'Ollama reachable'
                     : 'No verified bundled runtime; Ollama not reachable',
             color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
-                ? const MyAgentTokens.success
-                : const MyAgentTokens.warning),
+                ? MyAgentTokens.success
+                : MyAgentTokens.warning),
         _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
         _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
         _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
