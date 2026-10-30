@@ -171,6 +171,17 @@ def _size(item: dict) -> int | None:
     return None
 
 
+def _human_size_bytes(value: str) -> int | None:
+    match = re.search(r"(?i)(\\d+(?:[.,]\\d+)?)\\s*(bytes?|kb|mb|gb|tb)", value)
+    if not match:
+        return None
+    amount = float(match.group(1).replace(",", "."))
+    unit = match.group(2).lower()
+    power = 1 if unit.startswith("byte") else {"kb": 1, "mb": 2, "gb": 3, "tb": 4}[unit]
+    multiplier = 1 if unit.startswith("byte") else 1024 ** power
+    return int(amount * multiplier) if amount > 0 else None
+
+
 class HuggingFaceModelCatalog:
     """Search and inspect public GGUF model metadata without downloading artifacts."""
 
@@ -229,6 +240,8 @@ class HuggingFaceModelCatalog:
             downloads, likes = item.get("downloads"), item.get("likes")
             results.append({
                 "model_id": repo, "revision": pinned_revision,
+                "description": _text(card.get("description") or card.get("summary"), 2000),
+                "size_bytes": None,
                 "downloads": downloads if isinstance(downloads, int) and not isinstance(downloads, bool) and downloads >= 0 else None,
                 "likes": likes if isinstance(likes, int) and not isinstance(likes, bool) and likes >= 0 else None,
                 "pipeline_tag": _text(item.get("pipeline_tag"), 100),
@@ -252,13 +265,45 @@ class HuggingFaceModelCatalog:
                 )
 
         await asyncio.gather(*(enrich_thumbnail(item) for item in missing_images))
+
+        # Search summaries do not include GGUF artifact sizes. Enrich each card
+        # from its pinned model revision, with bounded concurrency and isolation.
+        semaphore = asyncio.Semaphore(4)
+
+        async def enrich_download_metadata(item: dict[str, object]) -> None:
+            async with semaphore:
+                try:
+                    detail = await self.detail(
+                        str(item["model_id"]),
+                        revision=item.get("revision") if isinstance(item.get("revision"), str) else None,
+                    )
+                    if not item.get("description"):
+                        item["description"] = detail.get("description")
+                    files = detail.get("gguf_files")
+                    if isinstance(files, list):
+                        sizes = [
+                            file.get("size_bytes") for file in files
+                            if isinstance(file, dict)
+                            and isinstance(file.get("size_bytes"), int)
+                            and not isinstance(file.get("size_bytes"), bool)
+                            and file["size_bytes"] > 0
+                        ]
+                        item["size_bytes"] = sum(sizes) if sizes else None
+                except (ModelCatalogError, ValueError, TypeError):
+                    # Discovery remains useful when one publisher's detail is unavailable.
+                    return
+
+        await asyncio.gather(*(enrich_download_metadata(item) for item in results))
         return results, _hugging_face_next_cursor(headers)
 
-    async def detail(self, repo_id: str) -> dict[str, object]:
+    async def detail(self, repo_id: str, revision: str | None = None) -> dict[str, object]:
         if not isinstance(repo_id, str) or not _REPO.fullmatch(repo_id.strip()):
             raise ValueError("invalid_repository_id")
+        if revision is not None and (not isinstance(revision, str) or not _SHA.fullmatch(revision)):
+            raise ValueError("invalid_revision")
         repo_id = repo_id.strip()
-        payload = await _json_get(f"{_HF_API}/{quote(repo_id, safe='/')}?blobs=true")
+        params = "?blobs=true" + (f"&revision={quote(revision)}" if revision else "")
+        payload = await _json_get(f"{_HF_API}/{quote(repo_id, safe='/')}{params}")
         if not isinstance(payload, dict):
             raise ModelCatalogError("hugging_face_detail_shape_invalid")
         revision, siblings = payload.get("sha"), payload.get("siblings")
@@ -393,27 +438,38 @@ class _OllamaModelImage(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.model_name = model_name
         self.image_url: str | None = None
+        self.description: str | None = None
+        self.size_bytes: int | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() not in {"img", "meta"} or self.image_url is not None:
-            return
         values = dict(attrs)
-        source = values.get("src")
-        if tag.lower() == "meta" and (values.get("property") or "").lower() in {
-            "og:image", "twitter:image",
-        }:
-            source = values.get("content")
-        if not isinstance(source, str):
-            return
-        candidate = urlsplit(source if source.startswith("https://") else f"https://ollama.com{source}")
-        expected_path = f"/assets/library/{self.model_name}/"
-        if (
-            candidate.scheme == "https"
-            and candidate.hostname == "ollama.com"
-            and candidate.path.startswith(expected_path)
-            and len(candidate.path) > len(expected_path)
-        ):
-            self.image_url = candidate.geturl()
+        if tag.lower() == "meta":
+            key = (values.get("property") or values.get("name") or "").lower()
+            content = values.get("content")
+            if key in {"description", "og:description", "twitter:description"} and self.description is None:
+                self.description = _text(content, 2000)
+            if key in {"og:image", "twitter:image"} and self.image_url is None:
+                source = content
+            else:
+                source = None
+        elif tag.lower() == "img" and self.image_url is None:
+            source = values.get("src")
+        else:
+            source = None
+        if isinstance(source, str):
+            candidate = urlsplit(source if source.startswith("https://") else f"https://ollama.com{source}")
+            expected_path = f"/assets/library/{self.model_name}/"
+            if (
+                candidate.scheme == "https"
+                and candidate.hostname == "ollama.com"
+                and candidate.path.startswith(expected_path)
+                and len(candidate.path) > len(expected_path)
+            ):
+                self.image_url = candidate.geturl()
+
+    def handle_data(self, data: str) -> None:
+        if self.size_bytes is None:
+            self.size_bytes = _human_size_bytes(data)
 
 
 class OllamaPublicCatalog:
@@ -469,7 +525,7 @@ class OllamaPublicCatalog:
                 # without one keep the normal per-card fallback.
                 semaphore = asyncio.Semaphore(4)
 
-                async def load_thumbnail(name: str, page_url: str) -> str | None:
+                async def load_model_metadata(name: str, page_url: str) -> dict[str, object]:
                     async with semaphore:
                         try:
                             async with client.stream(
@@ -478,34 +534,40 @@ class OllamaPublicCatalog:
                                 response.raise_for_status()
                                 declared = response.headers.get("content-length")
                                 if declared is not None and int(declared) > _MAX_BODY:
-                                    return None
+                                    return {}
                                 body = bytearray()
                                 async for chunk in response.aiter_bytes():
                                     if len(body) + len(chunk) > _MAX_BODY:
-                                        return None
+                                        return {}
                                     body.extend(chunk)
-                            image_parser = _OllamaModelImage(name)
-                            image_parser.feed(body.decode("utf-8", errors="strict"))
-                            image_parser.close()
-                            return image_parser.image_url
+                            parser = _OllamaModelImage(name)
+                            parser.feed(body.decode("utf-8", errors="strict"))
+                            parser.close()
+                            return {
+                                "thumbnail_url": parser.image_url,
+                                "description": parser.description,
+                                "size_bytes": parser.size_bytes,
+                            }
                         except (httpx.HTTPError, UnicodeDecodeError, ValueError):
-                            return None
+                            return {}
 
-                thumbnails = await asyncio.gather(*(
-                    load_thumbnail(name, url) for name, url in selected_models[:limit]
+                metadata = await asyncio.gather(*(
+                    load_model_metadata(name, url) for name, url in selected_models[:limit]
                 ))
         except ModelCatalogError:
             raise
         except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
             raise ModelCatalogError("ollama_catalog_unavailable_or_invalid") from exc
         results = []
-        for (name, url), thumbnail in zip(selected_models[:limit], thumbnails):
+        for (name, url), model_metadata in zip(selected_models[:limit], metadata):
             result = {
                 "model_id": name, "source_kind": "ollama_catalog", "source_url": url,
+                "description": model_metadata.get("description"),
+                "size_bytes": model_metadata.get("size_bytes"),
                 "trust_tier": "user_supplied", "download_started": False,
                 "generation_enabled": False, "details_available": True,
             }
-            if thumbnail is not None:
-                result["thumbnail_url"] = thumbnail
+            if model_metadata.get("thumbnail_url") is not None:
+                result["thumbnail_url"] = model_metadata["thumbnail_url"]
             results.append(result)
         return results
