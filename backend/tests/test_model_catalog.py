@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from agent.inference.model_catalog import (
     HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description,
+    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description, _hugging_face_gguf_size_summary,
 )
 
 
@@ -183,8 +183,36 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         ) as detail:
             results, _ = await service.search_page("model", limit=8)
         self.assertEqual(results[0]["description"], "A useful model summary")
-        self.assertEqual(results[0]["size_bytes"], 3000)
+        self.assertEqual(results[0]["size_bytes"], 1000)
+        self.assertEqual(results[0]["size_label"], "Smallest GGUF download")
         detail.assert_awaited_once_with("org/model", revision=revision)
+
+    async def test_search_page_requests_revision_fields_explicitly(self):
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{"id": "org/model"}], {}),
+        ) as request:
+            await HuggingFaceModelCatalog().search_page("model", limit=8)
+        params = request.await_args.args[1]
+        self.assertEqual(params["expand"], "sha,cardData")
+        self.assertEqual(params["filter"], "gguf")
+
+    async def test_hugging_face_tree_api_returns_smallest_downloadable_gguf_size(self):
+        revision = "c" * 40
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=[
+                {"path": "model-Q4.gguf", "size": 2_000},
+                {"path": "model-Q8.gguf", "lfs": {"size": 4_000}},
+                {"path": "README.md", "size": 10},
+                {"path": "subdir/mmproj.gguf"},
+            ],
+        ) as request:
+            size, count = await _hugging_face_gguf_size_summary("org/model", revision)
+        self.assertEqual((size, count), (2_000, 2))
+        self.assertIn(f"/api/models/org/model/tree/{revision}", request.await_args.args[0])
 
     async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
         service = HuggingFaceModelCatalog()
