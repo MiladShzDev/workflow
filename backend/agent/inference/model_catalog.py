@@ -27,17 +27,17 @@ def _infer_task_label(pipeline_tag, tags, model_id, description=None):
             return label
     tag_values = {str(tag).lower() for tag in tags} if isinstance(tags, (list, tuple, set)) else set()
     text = (str(model_id) + " " + (description if isinstance(description, str) else "")).lower()
-    if tag_values.intersection({"text-to-image", "image-generation", "stable-diffusion"}) or re.search(r"\\b(stable[- ]diffusion|image generation|text[- ]to[- ]image|flux)\\b", text):
+    if tag_values.intersection({"text-to-image", "image-generation", "stable-diffusion"}) or any(value in text for value in ("stable diffusion", "stable-diffusion", "image generation", "text-to-image", "flux")):
         return "Image generation"
-    if tag_values.intersection({"text-embedding", "embedding", "embeddings"}) or re.search(r"\\b(embedding|embedder)\\b", text):
+    if tag_values.intersection({"text-embedding", "embedding", "embeddings"}) or any(value in text for value in ("embedding", "embedder")):
         return "Embeddings"
-    if tag_values.intersection({"automatic-speech-recognition", "speech"}) or re.search(r"\\b(speech recognition|transcription|whisper)\\b", text):
+    if tag_values.intersection({"automatic-speech-recognition", "speech"}) or any(value in text for value in ("speech recognition", "transcription", "whisper")):
         return "Speech recognition"
-    if tag_values.intersection({"text-to-speech", "tts"}) or re.search(r"\\b(text[- ]to[- ]speech|speech synthesis|tts)\\b", text):
+    if tag_values.intersection({"text-to-speech", "tts"}) or any(value in text for value in ("text-to-speech", "speech synthesis", "tts")):
         return "Speech generation"
-    if tag_values.intersection({"vision", "image-text-to-text"}) or re.search(r"\\b(vision|multimodal|image understanding)\\b", text):
+    if tag_values.intersection({"vision", "image-text-to-text"}) or any(value in text for value in ("vision", "multimodal", "image understanding")):
         return "Vision & text"
-    if tag_values.intersection({"code", "coding"}) or re.search(r"\\b(code|coding|programming|coder)\\b", text):
+    if tag_values.intersection({"code", "coding"}) or any(value in text for value in ("code", "coding", "programming", "coder")):
         return "Code generation"
     return "Text generation"
 
@@ -48,13 +48,16 @@ def _publisher_trust(model_id, trusted_publishers):
 
 
 def _parse_compact_count(value):
-    match = re.fullmatch(r"(\\d+(?:\\.\\d+)?)([KMB]?)", value.strip().replace(",", "").replace(" ", "").upper())
-    if not match:
+    normalized = value.strip().replace(",", "").replace(" ", "").upper()
+    suffix = normalized[-1:] if normalized and normalized[-1] in "KMB" else ""
+    number = normalized[:-1] if suffix else normalized
+    try:
+        amount = float(number)
+    except ValueError:
         return None
-    return int(float(match.group(1)) * {"": 1, "K": 1000, "M": 1000000, "B": 1000000000}[match.group(2)])
-
-
-
+    if amount < 0:
+        return None
+    return int(amount * {"": 1, "K": 1000, "M": 1000000, "B": 1000000000}[suffix])
 
 
 class ModelCatalogError(RuntimeError):
