@@ -1,3 +1,10 @@
+## 2026-10-30 — Discovery toolbar button sizing correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reduced the two icon-only Discovery toolbar actions to 44×44; the search field remains 52 px high and 25% of the available toolbar width. Search/recommend callbacks and tooltips are unchanged.
+- Source commit: `f1f6c0dc5438f66ccec4cab429369ac04b259e21`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending.
+
+---
+
 ## 2026-10-30 — Discovery library filter visual refinement (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced the Discovery Models dropdown with a compact filter icon and the active source label. Clicking the icon opens a small vertically stacked popup card with Hugging Face and Ollama Library; the current source is marked.
