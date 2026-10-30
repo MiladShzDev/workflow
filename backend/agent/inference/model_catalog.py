@@ -454,7 +454,11 @@ class HuggingFaceModelCatalog:
         async def load_detail(candidate: dict[str, object]) -> dict[str, object] | None:
             try:
                 async with semaphore:
-                    return await self.detail(str(candidate["model_id"]))
+                    revision = candidate.get("revision")
+                    return await self.detail(
+                        str(candidate["model_id"]),
+                        revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
+                    )
             except (ModelCatalogError, ValueError):
                 return None
 
