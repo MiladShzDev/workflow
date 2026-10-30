@@ -1,3 +1,11 @@
+## 2026-10-30 — Flutter Hugging Face package task source repair (VALIDATION PENDING)
+
+- Restored package task service methods and the screen lifecycle handlers to their owning Dart classes; repaired a truncated duplicate handler and hardened polling failure behavior.
+- Commits: `9abc1d2b8c7312aeadca79d16c1ab052e883dab0`, `965798a208ed69dff8fa678636462b08813e6fde`.
+- No local Dart/Flutter validation has been run. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Hugging Face package download UI and inventory (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added package-task APIs to the Flutter service and wired model details to download every eligible GGUF artifact at the pinned immutable revision with one explicit card action.
