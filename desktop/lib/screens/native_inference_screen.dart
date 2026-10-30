@@ -682,7 +682,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'image-classification': 'Image classification',
       'object-detection': 'Object detection',
     };
-    if (pipeline != null && labels.containsKey(pipeline)) return labels[pipeline]!;
+    if (pipeline != null &&
+        labels.containsKey(pipeline) &&
+        !const {'text-generation', 'text2text-generation', 'conversational'}.contains(pipeline)) {
+      return labels[pipeline]!;
+    }
     final tags = model['tags'] is List
         ? (model['tags'] as List).whereType<String>().join(' ').toLowerCase()
         : '';
@@ -697,6 +701,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
     if (['whisper', 'transcription', 'speech recognition'].any(haystack.contains)) return 'Speech recognition';
     if (['text-to-speech', 'speech synthesis', 'tts'].any(haystack.contains)) return 'Speech generation';
+    if (pipeline != null && labels.containsKey(pipeline)) return labels[pipeline]!;
     if (['language model', 'large language model', 'llm', 'chat', 'assistant', 'instruct'].any(haystack.contains)) {
       return 'Text generation';
     }
