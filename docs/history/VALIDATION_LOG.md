@@ -1,3 +1,12 @@
+## 2026-10-30 — Follow-up analyzer retest evidence and cleanup (RETEST REQUIRED)
+
+- Developer ran `flutter analyze` after pulling `f96ffa09...`; report: 31 diagnostics, no `error` entries, one `unused_element` warning for `_selectCatalogArtifact`, and remaining infos including style/deprecation notices.
+- Removed the unused helper, updated dropdowns to `initialValue`, simplified interpolation/null handling, added braces to the backend identity guard, and migrated deprecated MethodChannel test mocks to `TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler`.
+- Source commits: `1a06bc308d435eb4a79ef5b7e4765f02e8ce85a2`, `19be81338f5016973b2b6c96c576c4546f37ea5c`, `10091411e8604785267ddb1cc376e7fd88c44358`, `6d9f38979da5c9deb6bf61e971bed240f7b9f163`.
+- No post-cleanup format/analyzer/test output is available. Existing 31-diagnostic evidence is pre-cleanup and cannot be treated as validation of current HEAD. Flutter tests and macOS build remain unverified. Status: PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Developer-reported Flutter analyzer findings and source correction (RETEST REQUIRED)
 
 - Developer supplied `flutter analyze` output for the pre-fix checkout: 70 issues, including parser errors beginning around `native_inference_screen.dart:1758`, unresolved package lifecycle methods/painter references, and additional info/warning diagnostics.
