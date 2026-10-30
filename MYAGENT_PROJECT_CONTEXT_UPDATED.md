@@ -1,3 +1,14 @@
+## 2026-10-30 — Hugging Face package download UI and inventory (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added package-task APIs to the Flutter service and wired model details to download every eligible GGUF artifact at the pinned immutable revision with one explicit card action.
+- Added aggregated progress ring, Stop, and Download/Resume behavior. Backend download bytes resume from retained `.myagent.partial` files; task IDs/status are still process-local and are not restored automatically after restart.
+- Added safe package completion marker and inventory exposure only after all package artifacts pass size and SHA-256 verification. Inventory entries remain not Ready and cannot be loaded or used for generation.
+- Hardened symlink handling, mandatory sizes, aggregate package cap, and corrupt partial handling.
+- Commits: `ff029e123fe80a8a81ea3f226dc18a036b00aed5`, `fbeabe3dad5920ca1a6db70d49f5143f71c73b27`, `68e1f4ea8bf33c07fb21087c60399fa620b3f4b4`, `4b1ba0116b9243e0102abf41f61e2553e4629e0d`.
+- Not complete: persistent task recovery; GGUF inspection/preparation and Ready registration; regression tests and all local validation. No test/build success is claimed. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-29 — Hugging Face discovery selection UX correction (SOURCE UPDATED; VALIDATION PENDING)
 
 - Clarified Hugging Face card action as `View GGUF files`, scoped its loading indicator to the selected repository, and guarded against stale async detail responses replacing a newer selection.
