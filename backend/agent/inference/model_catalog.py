@@ -302,8 +302,10 @@ class HuggingFaceModelCatalog:
         if revision is not None and (not isinstance(revision, str) or not _SHA.fullmatch(revision)):
             raise ValueError("invalid_revision")
         repo_id = repo_id.strip()
-        params = "?blobs=true" + (f"&revision={quote(revision)}" if revision else "")
-        payload = await _json_get(f"{_HF_API}/{quote(repo_id, safe='/')}{params}")
+        revision_path = f"/revision/{quote(revision)}" if revision else ""
+        payload = await _json_get(
+            f"{_HF_API}/{quote(repo_id, safe='/')}{revision_path}?blobs=true"
+        )
         if not isinstance(payload, dict):
             raise ModelCatalogError("hugging_face_detail_shape_invalid")
         revision, siblings = payload.get("sha"), payload.get("siblings")
