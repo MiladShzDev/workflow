@@ -13,12 +13,17 @@ void main() {
 
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
-    channel.setMockMethodCallHandler(null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
   });
 
   test('accepts a healthy external MyAgent backend in Debug', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    channel.setMockMethodCallHandler((call) async => '/Applications/MyAgent.app');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      channel,
+      (call) async => '/Applications/MyAgent.app',
+    );
     final client = MockClient((request) async {
       expect(request.url.path, '/health');
       return http.Response(
@@ -37,7 +42,8 @@ void main() {
   test('does not start a backend when Debug has no healthy external backend', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     var startBackendCalled = false;
-    channel.setMockMethodCallHandler((call) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'startBackend') startBackendCalled = true;
       if (call.method == 'getAppBundlePath') return '/Applications/MyAgent.app';
       throw MissingPluginException();
@@ -61,7 +67,8 @@ void main() {
   test('accepts a manually launched source backend without bundle identity in Debug', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     var channelCalled = false;
-    channel.setMockMethodCallHandler((_) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async {
       channelCalled = true;
       throw MissingPluginException();
     });
