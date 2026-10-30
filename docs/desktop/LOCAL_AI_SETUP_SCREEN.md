@@ -132,3 +132,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Replaced the previous Discovery Models icon with a magnifying-glass search icon and a small `auto_awesome` sparkle overlay, matching the supplied AI-search reference more closely.
 - Replaced the Downloaded Models icon with `Icons.download_for_offline_rounded`, matching the circular download-arrow reference.
 - Both icons inherit the existing selected/inactive icon colors from their `IconButton`; button dimensions, rail centering and navigation behavior are unchanged. Local Flutter validation and visual verification remain pending.
+
+
+## 2026-10-30 — Compact inference-engine inventory
+
+- Replaced the horizontally scrolling engine-card row with a shrink-wrapped responsive grid. Cards wrap to additional rows within the available content width and the grid does not create its own scrollable viewport.
+- Reduced each engine card to a 116 px grid extent (maximum cross-axis extent 260 px), tighter internal padding, a 32 px title strip and smaller supporting/status text. Engine inventory semantics and readiness/verification labels are unchanged.
+- Source commit: `661d1ce6cfcb84381be0eb999a6e80529abfe13a`. Flutter formatting, analyzer/tests and desktop visual verification remain pending.
