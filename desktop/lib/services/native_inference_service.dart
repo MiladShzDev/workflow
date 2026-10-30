@@ -397,6 +397,282 @@ class NativeInferenceService {
     }
   }
 
+  static Future<Map<String, dynamic>> startHuggingFaceModelPackageTask({
+    required String repoId, required String revision, required List<Map<String, dynamic>> files,
+    http.Client? client,
+  }) async {
+    if (!RegExp(r'^[0-9a-f]{40}
+    required String query, int limit = 10, int offset = 0, http.Client? client,
+  }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit', 'offset': '$offset'}, client: client);
+
+  static Future<Map<String, dynamic>> getHuggingFaceCatalogDetail({
+    required String repoId, http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/catalog/detail')
+          .replace(queryParameters: {'repo_id': repoId.trim()});
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Model detail response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Model detail unavailable: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['model_id'] != repoId.trim() || decoded['revision'] is! String ||
+          (decoded['revision'] as String).length != 40 || decoded['gguf_files'] is! List ||
+          decoded['download_started'] != false || decoded['generation_enabled'] != false) {
+        throw const FormatException('Model detail response violates the read-only catalog contract.');
+      }
+      return decoded;
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
+  static Future<List<Map<String, dynamic>>> getModelRecommendations({
+    String query = 'instruct', int limit = 8, http.Client? client,
+  }) async => _catalogListRequest('/models/recommendations', {'q': query.trim(), 'limit': '$limit'}, client: client);
+
+  static Future<List<Map<String, dynamic>>> searchOllamaCatalog({
+    required String query, int limit = 10, int offset = 0, http.Client? client,
+  }) async => _catalogListRequest('/ollama/catalog/search', {'q': query.trim(), 'limit': '$limit', 'offset': '$offset'}, client: client);
+
+  static Future<List<Map<String, dynamic>>> _catalogListRequest(
+    String path, Map<String, String> query, {http.Client? client}
+  ) async {
+    if (query['q'] == null || query['q']!.trim().length < 2) {
+      throw ArgumentError('Enter at least two characters to search the model catalog.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference$path')
+          .replace(queryParameters: query);
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 45));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Model catalog response must be a JSON object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Model catalog unavailable: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+      }
+      final models = decoded['models'];
+      if (models is! List || decoded['download_started'] != false || decoded['generation_enabled'] != false) {
+        throw const FormatException('Model catalog response violates the metadata-only contract.');
+      }
+      return models.map((raw) {
+        if (raw is! Map) throw const FormatException('Model catalog entry is malformed.');
+        final model = Map<String, dynamic>.from(raw);
+        if (model['model_id'] is! String || (model['model_id'] as String).trim().isEmpty) {
+          throw const FormatException('Model catalog entry omitted its identifier.');
+        }
+        return model;
+      }).toList(growable: false);
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
+  static Future<Map<String, dynamic>> getManagedStorageStatus({
+    http.Client? client,
+  }) async {
+    return _managedStorageRequest('GET', '/storage/status', client: client);
+  }
+
+  static Future<Map<String, dynamic>> setupManagedStorage({
+    http.Client? client,
+  }) async {
+    return _managedStorageRequest('POST', '/storage/setup', client: client);
+  }
+
+  static Future<Map<String, dynamic>> updateManagedStoragePath({
+    required String appStateRoot,
+    http.Client? client,
+  }) async {
+    final path = appStateRoot.trim();
+    if (path.isEmpty || path.length > 4096 || !path.startsWith('/')) {
+      throw ArgumentError('Enter an absolute, existing storage directory path.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/storage/path');
+      final response = await requestClient.post(
+        uri,
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({'app_state_root': path}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Managed storage response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Storage path update failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'storage_path_updated' || decoded['files_moved'] != false) {
+        throw const FormatException('Storage path response violates the no-move contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> _managedStorageRequest(
+    String method,
+    String path, {
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference$path');
+      final response = method == 'POST'
+          ? await requestClient.post(uri).timeout(const Duration(seconds: 15))
+          : await requestClient.get(uri).timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Managed storage response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Managed storage operation failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> importLocalGguf({
+    required String filePath,
+    required String filename,
+    http.Client? client,
+  }) async {
+    if (filename.trim().isEmpty || !filename.toLowerCase().endsWith('.gguf')) {
+      throw ArgumentError('Select a GGUF model file.');
+    }
+    final file = File(filePath);
+    if (!await file.exists()) throw ArgumentError('The selected model file is no longer available.');
+    final length = await file.length();
+    if (length < 1 || length > 8 * 1024 * 1024 * 1024) {
+      throw ArgumentError('The model file must be between 1 byte and 8 GiB.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/import').replace(queryParameters: {'filename': filename});
+      final request = http.StreamedRequest('PUT', uri);
+      request.headers.addAll({'content-type': 'application/octet-stream', 'content-length': '$length'});
+      final responseFuture = requestClient.send(request).timeout(const Duration(minutes: 30));
+      await request.sink.addStream(file.openRead());
+      await request.sink.close();
+      final response = await responseFuture;
+      final decoded = jsonDecode(await response.stream.bytesToString());
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Local model import response must be a JSON object.');
+      if (response.statusCode != 201) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Local model import failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+      }
+      final model = decoded['model'];
+      if (decoded['status'] != 'imported_and_inspected' || model is! Map ||
+          model['source_kind'] != 'local_file' || model['format'] != 'gguf' ||
+          decoded['generation_enabled'] != false || decoded['model_loaded'] != false ||
+          decoded['source_file_deleted'] != false) {
+        throw const FormatException('Local model import response violates the safety contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> getStatus({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(_statusUri)
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) {
+        throw Exception('Native inference status returned HTTP ${response.statusCode}.');
+      }
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Native inference status response must be a JSON object.');
+      }
+      if (decoded['runtime'] is! Map || decoded['system'] is! Map) {
+        throw const FormatException('Native inference status is missing runtime or system details.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+}
+).hasMatch(revision) || files.isEmpty || files.length > 256) {
+      throw ArgumentError('A pinned commit and non-empty package file list are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/model-download-tasks'),
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({'repo_id': repoId.trim(), 'revision': revision, 'files': files, 'consent_granted': true}),
+      ).timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Package task response must be an object.');
+      if (response.statusCode != 202) {
+        final detail = decoded['detail']; final code = detail is Map ? detail['code'] : null;
+        throw Exception('Could not start package download: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      final task = decoded['download'];
+      if (task is! Map || task['task_id'] is! String || task['status'] is! String ||
+          decoded['generation_enabled'] != false || decoded['model_loaded'] != false) {
+        throw const FormatException('Package task response violates the lifecycle contract.');
+      }
+      return Map<String, dynamic>.from(task);
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
+  static Future<Map<String, dynamic>> getHuggingFaceModelPackageTask({required String taskId, http.Client? client}) =>
+      _huggingFaceModelPackageTaskRequest('GET', taskId, client: client);
+
+  static Future<Map<String, dynamic>> cancelHuggingFaceModelPackageTask({required String taskId, http.Client? client}) =>
+      _huggingFaceModelPackageTaskRequest('DELETE', taskId, client: client);
+
+  static Future<Map<String, dynamic>> _huggingFaceModelPackageTaskRequest(
+    String method, String taskId, {http.Client? client}
+  ) async {
+    if (taskId.trim().isEmpty || taskId.length > 128) throw ArgumentError('Invalid package task id.');
+    final ownsClient = client == null; final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/model-download-tasks/${Uri.encodeComponent(taskId)}');
+      final response = method == 'DELETE'
+          ? await requestClient.delete(uri).timeout(const Duration(seconds: 30))
+          : await requestClient.get(uri).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) throw const FormatException('Package task status must be an object.');
+      if (response.statusCode != 200) {
+        final detail = decoded['detail']; final code = detail is Map ? detail['code'] : null;
+        throw Exception('Package task request failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      final task = decoded['download'];
+      if (task is! Map || task['task_id'] != taskId || task['status'] is! String ||
+          decoded['generation_enabled'] != false) {
+        throw const FormatException('Package task status violates the lifecycle contract.');
+      }
+      return Map<String, dynamic>.from(task);
+    } finally { if (ownsClient) requestClient.close(); }
+  }
+
   static Future<List<Map<String, dynamic>>> searchHuggingFaceCatalog({
     required String query, int limit = 10, int offset = 0, http.Client? client,
   }) async => _catalogListRequest('/hugging-face/catalog/search', {'q': query.trim(), 'limit': '$limit', 'offset': '$offset'}, client: client);
