@@ -308,7 +308,7 @@ class HuggingFaceModelCatalog:
             downloads, likes = item.get("downloads"), item.get("likes")
             results.append({
                 "model_id": repo, "revision": pinned_revision,
-                "description": _text(card.get("description") or card.get("summary"), 2000),
+                "description": _text(item.get("description") or card.get("description") or card.get("summary"), 2000),
                 "size_bytes": None,
                 "downloads": downloads if isinstance(downloads, int) and not isinstance(downloads, bool) and downloads >= 0 else None,
                 "likes": likes if isinstance(likes, int) and not isinstance(likes, bool) and likes >= 0 else None,
