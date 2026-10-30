@@ -169,6 +169,28 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsNone(results[0]["size_bytes"])
 
+    async def test_search_exposes_task_popularity_and_publisher_metadata(self):
+        service = HuggingFaceModelCatalog()
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "meta-llama/model",
+                "sha": "a" * 40,
+                "description": "An image generation model",
+                "pipeline_tag": "text-to-image",
+                "tags": ["text-to-image"],
+                "downloads": 1200,
+                "likes": 35,
+                "cardData": {"thumbnail": "https://cdn.example/model.png"},
+            }], {}),
+        ):
+            results = await service.search("image", limit=8)
+        self.assertEqual(results[0]["task_label"], "Image generation")
+        self.assertEqual(results[0]["downloads"], 1200)
+        self.assertEqual(results[0]["likes"], 35)
+        self.assertEqual(results[0]["trust_tier"], "verified_publisher")
+
     async def test_search_ignores_non_https_model_card_thumbnail(self):
         service = HuggingFaceModelCatalog()
         with patch(
