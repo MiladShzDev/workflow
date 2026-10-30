@@ -3028,3 +3028,5 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Task recovery additionally validates bounded journal size/schema, pinned repository/revision, every persisted file entry, progress counters, and model-store symlink boundaries. Local validation remains pending.
 
 - Discovery Models task labels now use opaque rounded semantic-color fills with near-white same-hue text; no border or glass/translucent effect. Source is updated and local Flutter validation/visual verification remain pending.
+
+- Discovery task labels now use intrinsic text width, compact all-side padding, more vivid semantic hues and a two-tone jelly gradient with a restrained color shadow. Text whitening is reduced and no border is present. Local validation remains pending.
