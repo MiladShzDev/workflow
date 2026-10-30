@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery filter interaction polish (SOURCE REVIEW; LOCAL VALIDATION PENDING)
+
+- Removed the filter trigger's visible container/border and configured its hover/pressed overlay to transparent. Simplified the popup options to text-only rows; the active option uses the primary text color and stronger weight instead of radio controls.
+- Source commit: `f53f169814ae7a11eac4197c2e6647f8e545f4b5`.
+- `dart format`, `flutter analyze`, `flutter test`, and visual verification have not been run here. Local validation remains pending.
+
+---
+
 ## 2026-10-30 — Compact Discovery library filter (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 - Repository source inspection confirmed the previous `DropdownButtonFormField` selector and the existing provider-switch search flow.
