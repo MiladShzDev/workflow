@@ -433,3 +433,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Discovery Models now renders a magnifying glass with a small sparkle overlay (`Icons.search_rounded` + `Icons.auto_awesome_rounded`). Downloaded Models now uses `Icons.download_for_offline_rounded` to match the supplied circular download-arrow reference.
 - Source commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`.
 - `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification were not run in this environment. Status: PENDING.
+
+
+## 2026-10-30 — Compact inference-engine inventory (VALIDATION PENDING)
+
+- Removed the nested horizontal `SingleChildScrollView` around bundled inference engines and replaced it with a responsive `GridView.builder` using `shrinkWrap: true` and `NeverScrollableScrollPhysics`. Cards wrap within the available width instead of forcing horizontal scrolling.
+- Reduced card dimensions/content density: 116 px grid extent, maximum 260 px cross-axis extent, 10 px padding, 32 px title strip and smaller purpose/status text. Inventory validation and readiness semantics remain unchanged.
+- Source commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
+- Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
