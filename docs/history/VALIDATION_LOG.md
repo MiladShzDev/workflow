@@ -379,3 +379,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Developer-reported `flutter analyze` output identified invalid `const MyAgentTokens.<token>` expressions in `desktop/lib/screens/native_inference_screen.dart`. `MyAgentTokens` exposes static const color values; the values are not constructors and must not be prefixed with `const`.
 - Replaced the 10 invalid `const MyAgentTokens.` prefixes with valid static-member references. Source commit: `b7aa2a0e5e8a9796e28a05755ad913f7b9e3baf2`.
 - The assistant could not run Flutter/Dart locally. Re-run `flutter analyze` from `desktop/`; analyzer status remains **PENDING** until developer-run output confirms the correction. Unrelated info-level diagnostics from the supplied output were not changed.
+
+
+## 2026-10-30 — Discovery provider dropdown (VALIDATION PENDING)
+
+- Replaced the two visible provider buttons in the Discovery Models heading with a labeled Model library dropdown showing the current Hugging Face or Ollama Library selection.
+- Provider change still resets discovery pagination/results/details and triggers a search for the selected source when the current query is eligible; no backend/provider semantics were changed.
+- Source commit: 52a35179ea3f96ea64978cf69c02560304d4c650. UX documentation commit: bff87c6915dd1288ce3664fa23ba1e7718990bce.
+- Flutter format/analyze/tests and manual desktop visual verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
