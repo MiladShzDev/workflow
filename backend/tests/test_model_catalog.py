@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from agent.inference.model_catalog import (
     HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _size, _sha256,
+    _OllamaModelLinks, _OllamaModelImage, _size, _sha256,
 )
 
 
@@ -19,6 +19,17 @@ class ModelCatalogParsingTests(unittest.TestCase):
         parser = _OllamaModelLinks()
         parser.feed('<script>window.__data = { "href": "/library/qwen2.5", "bad": "/library/../settings" }</script>')
         self.assertEqual(list(parser.models.items()), [("qwen2.5", "https://ollama.com/library/qwen2.5")])
+
+    def test_ollama_image_parser_accepts_only_model_scoped_library_assets(self):
+        parser = _OllamaModelImage("llava-llama3")
+        parser.feed('<img src="/assets/library/llava-llama3/image-id">')
+        self.assertEqual(
+            parser.image_url,
+            "https://ollama.com/assets/library/llava-llama3/image-id",
+        )
+        external = _OllamaModelImage("llava-llama3")
+        external.feed('<img src="https://attacker.invalid/assets/library/llava-llama3/evil">')
+        self.assertIsNone(external.image_url)
 
     def test_lfs_digest_and_size_are_validated(self):
         self.assertEqual(_sha256({"lfs": {"oid": "sha256:" + "A" * 64}}), "a" * 64)
@@ -40,6 +51,33 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(results[0]["revision"])
         self.assertIsNone(results[0]["provenance_url"])
 
+
+    async def test_search_exposes_valid_model_card_thumbnail(self):
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "org/model",
+                "cardData": {"thumbnail": "https://cdn-uploads.huggingface.co/model.png"},
+            }], {}),
+        ):
+            results = await HuggingFaceModelCatalog().search("llama", limit=8)
+        self.assertEqual(
+            results[0]["thumbnail_url"],
+            "https://cdn-uploads.huggingface.co/model.png",
+        )
+
+    async def test_search_ignores_non_https_model_card_thumbnail(self):
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "org/model",
+                "cardData": {"thumbnail": "http://example.com/model.png"},
+            }], {}),
+        ):
+            results = await HuggingFaceModelCatalog().search("llama", limit=8)
+        self.assertIsNone(results[0]["thumbnail_url"])
 
     async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
         service = HuggingFaceModelCatalog()
@@ -163,6 +201,20 @@ class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.requests[0][2], {"q": "llama", "page": 2})
         self.assertEqual([item["model_id"] for item in results], [f"model-{i}" for i in range(4, 13)])
 
+    async def test_search_adds_real_model_readme_image_when_available(self):
+        search_html = b'<a href="/library/llava-llama3">LLaVA</a>'
+        model_html = b'<img src="/assets/library/llava-llama3/model-image-id">'
+        client = _FakeAsyncClient([
+            _FakeStreamResponse(search_html),
+            _FakeStreamResponse(model_html),
+        ])
+        with patch("agent.inference.model_catalog.httpx.AsyncClient", return_value=client):
+            results = await OllamaPublicCatalog().search("llava", limit=1)
+        self.assertEqual(
+            results[0]["thumbnail_url"],
+            "https://ollama.com/assets/library/llava-llama3/model-image-id",
+        )
+
     async def test_search_continues_on_next_upstream_page_when_ui_page_crosses_boundary(self):
         first_page = "".join(f'<a href="/library/first-{i}">First {i}</a>' for i in range(20)).encode()
         second_page = "".join(f'<a href="/library/second-{i}">Second {i}</a>' for i in range(20)).encode()
@@ -172,7 +224,10 @@ class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
         ])
         with patch("agent.inference.model_catalog.httpx.AsyncClient", return_value=client):
             results = await OllamaPublicCatalog().search("llama", limit=9, offset=16)
-        self.assertEqual([request[2]["page"] for request in client.requests], [1, 2])
+        self.assertEqual(
+            [request[2]["page"] for request in client.requests if request[1] == _OLLAMA_SEARCH],
+            [1, 2],
+        )
         self.assertEqual(
             [item["model_id"] for item in results],
             ["first-16", "first-17", "first-18", "first-19", "second-0", "second-1", "second-2", "second-3", "second-4"],
