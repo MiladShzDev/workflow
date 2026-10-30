@@ -147,3 +147,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Cards now show the engine's purpose, pinned version, acceleration backends, signature/digest verification state, and runtime smoke-test state. Engine-specific manifest notes are displayed when present.
 - Replaced the generic `NOT VERIFIED` label with an accurate lifecycle label such as `NOT PACKAGED`, `INTEGRITY CHECK PENDING`, or `SMOKE TEST PENDING`. No engine is promoted to Ready: the current manifest explicitly has no packaged artifacts and all verification/smoke-test flags are false.
 - Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`. Flutter formatting, analyzer/tests and desktop visual verification remain pending.
+
+
+## 2026-10-30 — Compact Discovery Models search toolbar
+
+- Reduced the model search input to 25% of the available toolbar width and placed both actions inline beside it.
+- Converted Search catalog and Recommend for this device into compact icon-only outlined controls. Tooltips preserve their accessible action names; the search/recommend callbacks, disabled states and loading indicators are unchanged. Pressing Enter in the query field still starts catalog search.
+- Source commit: `15e917999061b7abcee429b0ea6112e932608626`. Dart formatting, Flutter analyzer/tests and desktop visual verification remain pending.
