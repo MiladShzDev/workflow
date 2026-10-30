@@ -60,6 +60,17 @@ def _parse_compact_count(value):
     return int(amount * {"": 1, "K": 1000, "M": 1000000, "B": 1000000000}[suffix])
 
 
+def _published_count(page_text, label):
+    words = page_text.replace(",", " ").split()
+    for index, word in enumerate(words):
+        if word.casefold().rstrip(":") == label and index:
+            candidate = words[index - 1].strip("()[]{}")
+            parsed = _parse_compact_count(candidate)
+            if parsed is not None:
+                return parsed
+    return None
+
+
 class ModelCatalogError(RuntimeError):
     """An upstream catalog is unavailable or returned malformed metadata."""
 
@@ -658,13 +669,9 @@ class _OllamaModelImage(HTMLParser):
             if match:
                 self.size_bytes = _human_size_bytes(match.group(0))
         if self.downloads is None:
-            match = re.search(r"(?i)([0-9][0-9,.]*\\s*[kmb]?)\\s+pulls?\\b", page_text)
-            if match:
-                self.downloads = _parse_compact_count(match.group(1))
+            self.downloads = _published_count(page_text, "pulls")
         if self.likes is None:
-            match = re.search(r"(?i)([0-9][0-9,.]*\\s*[kmb]?)\\s+likes?\\b", page_text)
-            if match:
-                self.likes = _parse_compact_count(match.group(1))
+            self.likes = _published_count(page_text, "likes")
 
 
 class OllamaPublicCatalog:
