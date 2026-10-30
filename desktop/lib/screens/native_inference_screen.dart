@@ -899,6 +899,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             child: Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
           ),
         _modelCardsGrid(
+          glassy: true,
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
