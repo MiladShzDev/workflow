@@ -166,3 +166,8 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Corrected the overly thin search field: restored 10 px vertical input padding and set its outer height to 44 px. Both adjacent icon buttons now use matching 44×44 px bounds. The search field remains 25% width.
 - Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`. Flutter formatting/analyzer/tests and visual verification remain pending.
+
+## 2026-10-30 — Discovery search controls increased to 52 px (SOURCE UPDATED; VALIDATION PENDING)
+
+- Increased the Discovery Models search field outer height and both adjacent icon-button bounds to 52 px; increased vertical input padding to 14 px. The search field remains 25% of the available toolbar width and existing actions are unchanged.
+- Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`. Dart formatting, Flutter analyzer/tests, desktop build and visual verification remain pending.
