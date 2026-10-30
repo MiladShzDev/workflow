@@ -322,3 +322,6 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - No local command was executed for this revision. Therefore there is no PASS evidence. Required local commands from backend/: python -m unittest tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_recovery -v; python -m compileall -q api agent/inference tests; and git diff --check. Then run the relevant API tests and full Flutter format/analyze/test/macOS build suite.
 - Required integration evidence: download a real multi-file pinned HF GGUF package; stop during a file; restart backend; confirm task restores as interrupted and retry resumes without re-downloading prior bytes; confirm invalid GGUF metadata prevents completion marker/inventory publication; confirm valid GGUF appears with metadata but remains not Ready until runtime verification and real generation gates pass.
 - Status: NOT RUN / VALIDATION PENDING. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+- Follow-up source hardening validates persisted journal size and schema, immutable model identity, each file's path/digest/size, progress counters, symlink boundaries, and the configured storage root. These checks have not been executed locally; they do not change the validation status above.
