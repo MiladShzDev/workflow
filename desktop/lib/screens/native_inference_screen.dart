@@ -248,7 +248,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text(
         'MYAGENT creates private per-user model storage only after you request setup. Engine binaries are not downloaded or installed at runtime.',
-        style: TextStyle(color: Color(0xFF103F3C), fontSize: 14, height: 1.35),
+        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 14, height: 1.35),
       ),
       const SizedBox(height: 24),
       _statusRow('Application storage root', configured ? 'Available' : 'Unavailable',
@@ -637,10 +637,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final compatibility = _modelCompatibility(model);
                   final borderColor = compatibility == 'Compatible'
-                      ? const Color(0xFF149B63)
+                      ? const MyAgentTokens.success
                       : compatibility == 'Incompatible'
-                          ? const Color(0xFFC83F53)
-                          : const Color(0x663B8E89);
+                          ? const MyAgentTokens.danger
+                          : const MyAgentTokens.glassBorder;
                   final description = model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
@@ -794,12 +794,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (_ollamaPullMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_ollamaPullMessage!, style: const TextStyle(color: Color(0xFF087A4B), fontWeight: FontWeight.w600)),
+            child: Text(_ollamaPullMessage!, style: const TextStyle(color: MyAgentTokens.success, fontWeight: FontWeight.w600)),
           ),
         if (_ollamaPullError != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_ollamaPullError!, style: const TextStyle(color: Color(0xFF9A343D), fontWeight: FontWeight.w600)),
+            child: Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
           ),
         _modelCardsGrid(
           models: _downloadedModelCards,
@@ -906,9 +906,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               ],
             ),
           if (_ollamaPullMessage != null)
-            Text(_ollamaPullMessage!, style: const TextStyle(color: Color(0xFF087A4B), fontWeight: FontWeight.w600)),
+            Text(_ollamaPullMessage!, style: const TextStyle(color: MyAgentTokens.success, fontWeight: FontWeight.w600)),
           if (_ollamaPullError != null)
-            Text(_ollamaPullError!, style: const TextStyle(color: Color(0xFF9A343D), fontWeight: FontWeight.w600)),
+            Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
         ],
         if (_onlineModels.isNotEmpty || _discoveryModelsPage > 0) ...[
           const SizedBox(height: 16),
@@ -1350,7 +1350,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _section('Hardware target', [
         _statusRow('Processor', (system['processor'] ?? 'Unknown').toString()),
         _statusRow('Accelerator', (system['accelerator'] ?? 'Not detected').toString()),
-        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? const Color(0xFF087A4B) : const Color(0xFF8B6411)),
+        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? const MyAgentTokens.success : const MyAgentTokens.warning),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           initialValue: _hardwareTarget,
@@ -1363,18 +1363,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           onChanged: _generating ? null : (value) => setState(() => _hardwareTarget = value ?? 'auto'),
         ),
         if (_hardwareTarget == 'gpu' && !metalSupported)
-          const Padding(padding: EdgeInsets.only(top: 8), child: Text('The backend has not reported Metal support. GPU offload is not confirmed on this device.', style: TextStyle(color: Color(0xFF8B6411)))),
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('The backend has not reported Metal support. GPU offload is not confirmed on this device.', style: TextStyle(color: MyAgentTokens.warning))),
         if (_hardwareTarget == 'gpu') ...[
           const SizedBox(height: 10),
           Text('GPU offload layers: $_gpuLayers'),
           Slider(value: _gpuLayers.toDouble(), min: 1, max: 999, divisions: 998, label: _gpuLayers.toString(), onChanged: _generating ? null : (value) => setState(() => _gpuLayers = value.round())),
         ],
-        const Text('Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+        const Text('Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
       ]),
       _section('Resource budget', [
         Text('CPU thread budget: $_hardwareBudgetPercent% · $threads of $processorCount logical processors'),
         Slider(value: _hardwareBudgetPercent.toDouble(), min: 10, max: 100, divisions: 18, label: '$_hardwareBudgetPercent%', onChanged: _generating ? null : (value) => setState(() => _hardwareBudgetPercent = value.round())),
-        const Text('Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+        const Text('Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
         const SizedBox(height: 10),
         Text('Context window: $_contextSize tokens'),
         Slider(value: _contextSize.toDouble(), min: 512, max: 16384, divisions: 31, label: _contextSize.toString(), onChanged: _generating ? null : (value) => setState(() => _contextSize = value.round())),
@@ -1396,7 +1396,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Applied GPU layers', gpuLayers.toString()),
         _statusRow('Applied context size', contextSize.toString()),
         const SizedBox(height: 8),
-        const Text('These settings are sent to llama.cpp for the next GGUF generation request. Ollama models use a separate runtime and are not controlled by these GGUF-specific parameters.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
+        const Text('These settings are sent to llama.cpp for the next GGUF generation request. Ollama models use a separate runtime and are not controlled by these GGUF-specific parameters.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
       ]),
     ]);
   }
@@ -1422,7 +1422,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               flex: 2,
               child: Text(
                 label,
-                style: const TextStyle(color: Color(0xFF174A47), fontWeight: FontWeight.w600),
+                style: const TextStyle(color: MyAgentTokens.textSecondary, fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(width: 16),
@@ -1430,7 +1430,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               flex: 3,
               child: SelectableText(
                 value,
-                style: TextStyle(color: color ?? const Color(0xFF031C1D), fontWeight: FontWeight.w500),
+                style: TextStyle(color: color ?? const MyAgentTokens.textPrimary, fontWeight: FontWeight.w500),
               ),
             ),
           ],
@@ -1462,7 +1462,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               child: Text(
                 title,
                 style: const TextStyle(
-                  color: Color(0xFF031C1D),
+                  color: MyAgentTokens.textPrimary,
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.35,
@@ -1500,8 +1500,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   ? 'Verified; generation not yet proven'
                   : 'Not bundled/verified',
           color: runtimeReady || runtimeVerified
-              ? const Color(0xFF078A50)
-              : const Color(0xFF9B5C00),
+              ? const MyAgentTokens.success
+              : const MyAgentTokens.warning,
         ),
       _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
       if (runtime['reason'] is String)
@@ -1554,8 +1554,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ? 'Ollama reachable'
                     : 'No verified bundled runtime; Ollama not reachable',
             color: runtimeVerified || (!_checkingLocalOllama && _localOllamaError == null)
-                ? const Color(0xFF078A50)
-                : const Color(0xFF9B5C00)),
+                ? const MyAgentTokens.success
+                : const MyAgentTokens.warning),
         _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
         _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
         _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
