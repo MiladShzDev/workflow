@@ -3,7 +3,7 @@
 - Removed the standalone Recommend for this device icon and added a filter menu beside Search.
 - Added Device match, Popular (Likes descending), Most downloaded (Downloads descending), and model-specialty filters, with an All models reset option.
 - Added pure presentation helpers and regression tests for task filtering and deterministic sorting. Device match retains the existing recommendation API; other filters apply to currently loaded results.
-- Commits: helper `39e9140770b60613b48cc558afd1c30f209cebdb`, screen `8537b0785c06debc3b604bc6d0c12e6a617d6982`, tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+- Commits: helper `ab17380772d1f10b8c6f581eb9144edb2ff40d7c`, screen `8537b0785c06debc3b604bc6d0c12e6a617d6982`, tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
 - Local Flutter validation and visual verification remain pending.
 ---
 
