@@ -1,3 +1,12 @@
+## 2026-10-30 — Restore Native Inference screen build boundary (VALIDATION PENDING)
+
+- Developer-provided analyzer output exposed a truncated `build()` expression that caused cascading parser errors and made package handlers/painter appear in the wrong scope.
+- Restored `runtimeReady` and `acquisitionEnabled` arguments and the missing widget/build closures before the package lifecycle methods.
+- Source commit: `d36a2087e1425491976b00b27dc3b8a0bb8c8d54`.
+- The 70-issue analyzer report predates this fix. Post-fix formatting, analyzer, Flutter tests, and macOS build remain unverified. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Flutter Hugging Face package task source repair (VALIDATION PENDING)
 
 - Restored package task service methods and the screen lifecycle handlers to their owning Dart classes; repaired a truncated duplicate handler and hardened polling failure behavior.
