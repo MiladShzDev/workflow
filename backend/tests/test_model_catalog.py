@@ -182,21 +182,15 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             "agent.inference.model_catalog._hugging_face_model_card_image",
             new_callable=AsyncMock,
             return_value=None,
-        ), patch.object(
-            service, "detail", new_callable=AsyncMock,
-            return_value={
-                "description": "Detailed model card",
-                "gguf_files": [
-                    {"filename": "model-Q4.gguf", "size_bytes": 1000},
-                    {"filename": "model-Q8.gguf", "size_bytes": 2000},
-                ],
-            },
-        ) as detail:
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_gguf_size_summary",
+            new_callable=AsyncMock, return_value=(1000, 2),
+        ) as size_summary:
             results, _ = await service.search_page("model", limit=8)
         self.assertEqual(results[0]["description"], "A useful model summary")
         self.assertEqual(results[0]["size_bytes"], 1000)
         self.assertEqual(results[0]["size_label"], "Smallest GGUF download")
-        detail.assert_awaited_once_with("org/model", revision=revision)
+        size_summary.assert_awaited_once_with("org/model", revision)
 
     async def test_search_page_resolves_missing_revision_and_reads_pinned_readme(self):
         service = HuggingFaceModelCatalog()
@@ -214,10 +208,10 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             return_value="Model description from its pinned README.",
         ) as readme, patch.object(
             service, "detail", new_callable=AsyncMock,
-            return_value={
-                "revision": revision,
-                "gguf_files": [{"filename": "model-Q4.gguf", "size_bytes": 1234}],
-            },
+            return_value={"revision": revision, "gguf_files": []},
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_gguf_size_summary",
+            new_callable=AsyncMock, return_value=(1234, 1),
         ):
             results, _ = await service.search_page("model", limit=8)
         self.assertEqual(results[0]["revision"], revision)
