@@ -81,7 +81,7 @@ class ModelCatalogPresentation {
   }
 
   static bool _containsAny(String value, List<String> terms) =>
-      terms.any(value.contains);
+      terms.any((term) => value.contains(term));
 
   static String compactCount(dynamic value) {
     if (value is! num || !value.isFinite || value < 0) return '—';
