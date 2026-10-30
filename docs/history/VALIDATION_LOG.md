@@ -412,3 +412,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Replaced the text-labeled Back to MyAgent button with an icon-only back button and retained an accessibility tooltip.
 - Removed the duplicate in-content heading for System & Inference Engines while preserving its section content.
 - Dart formatting, Flutter analyze/tests, and macOS visual verification have not been run here; local validation remains pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar styling (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Matched the Local AI Setup navigation rail to the home AgentSidebar dimensions and button treatment: 76 px rail, 42 px circular controls, matching vertical spacing, selected/unselected colors, and active glow.
+- Added distinct topic-appropriate icons for all five destinations; retained semantic labels, tooltips, and existing selection behavior.
+- Dart formatting, Flutter analyze/tests, and visual verification have not been run in this environment. Local validation remains pending.
