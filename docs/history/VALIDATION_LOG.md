@@ -1,3 +1,13 @@
+## 2026-10-30 — Discovery card task, popularity and publisher metadata (VALIDATION PENDING)
+
+- Changed Backend catalog records to expose task labels and explicit publisher trust tiers. Hugging Face download/Like values use upstream API counters; Ollama counters are parsed from the official public model page when published.
+- Changed Flutter Discovery cards to show the task label instead of the provider/library name, include download and Like counters, and show a gold verified icon only for allowlisted publishers/model families. Unknown task/counter values are not fabricated.
+- Added regression test source for task classification, compact counters, publisher allowlist behavior, and Ollama page counter extraction.
+- NOT RUN in this environment: cd backend && python -m unittest tests.test_model_catalog -v; python -m compileall -q agent/inference tests; git diff --check; cd desktop && dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart; flutter analyze; relevant Flutter tests; macOS debug build; live catalog/UI verification.
+- Source commits are recorded in docs/history/CHANGELOG.md. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted as tested.
+
+---
+
 ## 2026-10-30 — Hugging Face expand parameter correction (VALIDATION PENDING)
 
 - Evidence from developer-run `curl`: the basic public models endpoint returned HTTP 200; the catalog request with `expand=sha,cardData,...` returned HTTP 400 and explicitly rejected the comma-joined first value at `expand[0]`.
