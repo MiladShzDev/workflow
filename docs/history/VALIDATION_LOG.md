@@ -1,7 +1,7 @@
 ## 2026-10-30 — Discovery recommendations consolidated into filter (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 - Removed the separate recommendations grid. The recommendation icon now toggles a recommendation-only view in the existing Discovery model grid; search actions follow the active mode and recommendations load on demand.
-- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`.
+- Source commit: `a8d58074ae1abef519099a3cc2e10804c342bd96`.
 - No local `dart format`, `flutter analyze`, `flutter test`, or desktop visual verification was run for this change. Validation remains PENDING.
 
 ---
