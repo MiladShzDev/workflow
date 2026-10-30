@@ -5432,3 +5432,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - تکمیل package اکنون به SHA-256/size verification و GGUF metadata parsing محدودشده وابسته است؛ inventory متادیتای parseشده را نشان می‌دهد اما Ready/generation را فعال نمی‌کند.
 - task journal پایدار و bounded است؛ recovery پس از restart، ورودی‌ها و symlinkها را validate می‌کند و taskهای فعال را به حالت interrupted برمی‌گرداند، با حفظ partial bytes برای retry.
 - آزمون‌ها و validation محلی برای این batch اجرا نشده‌اند. وضعیت PARTIAL / NOT ACCEPTED است. UI/Flutter integration، تست‌های API و E2E واقعی چندفایلی و real generation هنوز نیازمند validation هستند.
+
+
+## 2026-10-30 — Local AI Setup header refinement
+
+- All five destination titles are displayed in the top header row alongside the icon-only back control; Discovery retains its provider filter at the trailing edge. Local Flutter validation and visual verification remain pending.
