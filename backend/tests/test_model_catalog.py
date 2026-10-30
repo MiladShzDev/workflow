@@ -113,6 +113,21 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             results = await HuggingFaceModelCatalog().search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
 
+    async def test_detail_fetches_the_exact_catalog_revision(self):
+        revision = "b" * 40
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value={
+                "sha": revision,
+                "siblings": [],
+                "cardData": {"description": "Pinned revision"},
+            },
+        ) as request:
+            detail = await HuggingFaceModelCatalog().detail("org/model", revision=revision)
+        self.assertEqual(detail["revision"], revision)
+        self.assertIn(f"/api/models/org/model/revision/{revision}?blobs=true", request.await_args.args[0])
+
     async def test_search_page_enriches_description_and_total_gguf_download_size(self):
         revision = "a" * 40
         service = HuggingFaceModelCatalog()
