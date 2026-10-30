@@ -731,7 +731,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                 ),
                               ),
                               IconTheme(
-                                data: const IconThemeData(color: Color(0xFF003F3B)),
+                                data: const IconThemeData(color: MyAgentTokens.textPrimary),
                                 child: DefaultTextStyle(
                                   style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
                                   child: actionBuilder(model),
