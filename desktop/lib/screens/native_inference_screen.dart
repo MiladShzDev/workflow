@@ -838,7 +838,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           children: [
             SizedBox(
               width: constraints.maxWidth * 0.25,
-              height: 40,
+              height: 44,
               child: TextField(
                 controller: _catalogQueryController,
                 enabled: !_searchingOnlineModels,
@@ -846,7 +846,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Search models…',
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 onSubmitted: (_) => _searchOnlineModels(),
               ),
@@ -855,13 +858,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             Tooltip(
               message: 'Search catalog',
               child: SizedBox(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 child: OutlinedButton(
                   onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(40, 40),
+                    minimumSize: const Size(44, 44),
                   ),
                   child: _searchingOnlineModels
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -873,13 +876,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             Tooltip(
               message: 'Recommend for this device',
               child: SizedBox(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 child: OutlinedButton(
                   onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(40, 40),
+                    minimumSize: const Size(44, 44),
                   ),
                   child: _loadingRecommendations
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
