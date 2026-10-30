@@ -1,3 +1,13 @@
+## 2026-10-30 — Discovery task-chip color presentation (VALIDATION PENDING)
+
+- Updated the task label in each Discovery model card to a compact colored chip with a subtle category-tinted background/border and near-white softened label text.
+- Added semantic color mapping and regression coverage for Image generation (green), Text generation (blue), softened text contrast, and neutral unknown-task fallback.
+- Source commits: presentation model `de5fc76449a00145ba4ae9e21eb617e6f73fbcc0`; Discovery card `77714adddf362fb19c6e8a467286bf821bb1c74c`; tests `9902297332792a5a8d23f4214d043e65643ac352`.
+- NOT RUN in this environment: `dart format --output=none --set-exit-if-changed lib test`, focused Flutter tests, `flutter analyze`, full `flutter test`, and macOS visual verification. These must be run from `desktop/` on the developer's Mac. No validation PASS is claimed.
+- Status: SOURCE UPDATED / LOCAL VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
 
 - Developer ran the full backend unittest discovery suite from `backend/`.
