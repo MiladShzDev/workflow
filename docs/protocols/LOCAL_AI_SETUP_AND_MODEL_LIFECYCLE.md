@@ -200,3 +200,8 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - صفحه‌بندی Ollama از پارامتر صفحهٔ ۱-مبنای صفحهٔ جست‌وجوی عمومی استفاده می‌کند. چون UI هشت کارت و یک مورد look-ahead می‌خواهد، Backend باید در مرز صفحه‌های upstream نتایج باقی‌مانده را از صفحهٔ بعد تکمیل کند؛ محدود بودن تعداد لینک‌های HTML یک پاسخ نباید به‌عنوان انتهای کل کاتالوگ تفسیر شود.
 - اندازهٔ صفحهٔ upstream Ollama در قرارداد فعلی ۲۰ مدل است؛ هر تغییر در ساختار صفحهٔ سایت باید با fixture و تست رگرسیون به‌روزرسانی شود. این مسیر همچنان discovery-only است و نباید دانلود یا generation را آغاز کند.
 - [ ] اعتبارسنجی محلی تست‌های Python و Flutter، formatting، analyzer و بررسی زندهٔ چندین صفحه از هر دو upstream انجام شود.
+
+## 2026-10-30 — Hugging Face catalog API query encoding
+
+- The Hub models endpoint defines `expand` as a multi-value query parameter. Backend requests must encode each requested property as a separate `expand` value (for example, `expand=sha&expand=cardData`), not as one comma-separated value. A comma-separated string is rejected with HTTP 400 (`Invalid option ... at expand[0]`).
+- A failure in the catalog's primary search request is surfaced by the Native Inference API as `502 HUGGING_FACE_CATALOG_UNAVAILABLE`; enrichment requests remain best-effort and must not invalidate otherwise valid search results.
