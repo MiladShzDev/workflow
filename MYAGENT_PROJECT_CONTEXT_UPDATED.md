@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery library filter visual refinement (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the Discovery Models dropdown with a compact filter icon and the active source label. Clicking the icon opens a small vertically stacked popup card with Hugging Face and Ollama Library; the current source is marked.
+- Provider switching continues to clear stale results/details, reset pagination, and trigger a search for a valid existing query.
+- Source commit: `bed11c27ebcefd85ad3635011cec8ba667c93e32`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending. Native Inference acceptance remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Backend Python validation (DEVELOPER-REPORTED PASS; ACCEPTANCE PARTIAL)
 
 - Targeted Hugging Face downloader/recovery suites: 6 tests passed.
