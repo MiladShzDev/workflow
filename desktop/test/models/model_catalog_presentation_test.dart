@@ -79,8 +79,38 @@ void main() {
       );
       expect(
         ModelCatalogPresentation.taskAccentColor('A future task'),
-        const Color(0xFF9AA4B2),
+        const Color(0xFFB9C8D8),
       );
+    });
+  });
+
+  group('ModelCatalogPresentation Discovery filters', () {
+    final models = <Map<String, dynamic>>[
+      {'model_id': 'text-a', 'task_label': 'Text generation', 'likes': 12, 'downloads': 100},
+      {'model_id': 'image-a', 'task_label': 'Image generation', 'likes': 30, 'downloads': 50},
+      {'model_id': 'text-b', 'task_label': 'Text generation', 'likes': 5, 'downloads': 500},
+    ];
+
+    test('filters models by their specialty label', () {
+      final filtered = ModelCatalogPresentation.filterAndSortModels(
+        models,
+        taskLabel: 'Text generation',
+      );
+      expect(filtered.map((model) => model['model_id']), ['text-a', 'text-b']);
+    });
+
+    test('sorts popular models by likes without mutating the source list', () {
+      final sorted = ModelCatalogPresentation.filterAndSortModels(models, sortBy: 'popular');
+      expect(sorted.map((model) => model['model_id']), ['image-a', 'text-a', 'text-b']);
+      expect(models.first['model_id'], 'text-a');
+    });
+
+    test('sorts most downloaded models by download count', () {
+      final sorted = ModelCatalogPresentation.filterAndSortModels(
+        models,
+        sortBy: 'most_downloaded',
+      );
+      expect(sorted.map((model) => model['model_id']), ['text-b', 'text-a', 'image-a']);
     });
   });
 
