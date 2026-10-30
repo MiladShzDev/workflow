@@ -37,6 +37,7 @@ class ModelCatalogParsingTests(unittest.TestCase):
     def test_verified_publisher_badge_uses_allowlist(self):
         from agent.inference.model_catalog import _publisher_trust, _TRUSTED_HF_PUBLISHERS
         self.assertEqual(_publisher_trust("meta-llama/model", _TRUSTED_HF_PUBLISHERS)[0], "verified_publisher")
+        self.assertEqual(_publisher_trust("openai/model", _TRUSTED_HF_PUBLISHERS)[0], "verified_publisher")
         self.assertEqual(_publisher_trust("unlisted/model", _TRUSTED_HF_PUBLISHERS)[0], "community")
 
     def test_ollama_search_uses_official_library_host(self):
