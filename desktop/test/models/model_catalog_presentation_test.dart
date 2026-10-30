@@ -59,7 +59,7 @@ void main() {
       );
     });
 
-    test('uses vivid opaque jelly gradient colors and a hue-preserving text tint', () {
+    test('uses bright opaque jelly gradient colors and vivid hue-matched text', () {
       final accent = ModelCatalogPresentation.taskAccentColor('Image generation');
       final gradient = ModelCatalogPresentation.taskGradientColors('Image generation');
       final textColor = ModelCatalogPresentation.taskTextColor('Image generation');
@@ -67,17 +67,16 @@ void main() {
       expect(gradient, hasLength(2));
       expect(gradient.every((color) => color.alpha == 0xFF), isTrue);
       expect(gradient.first.computeLuminance(), greaterThan(gradient.last.computeLuminance()));
-      expect(textColor.red, greaterThan(accent.red));
-      expect(textColor.green, greaterThan(accent.green));
-      expect(textColor.blue, greaterThan(accent.blue));
-      expect(textColor.computeLuminance(), greaterThan(gradient.last.computeLuminance()));
-      expect(textColor.computeLuminance(), lessThan(0.9));
+      expect(gradient.last.computeLuminance(), greaterThan(0.45));
+      expect(gradient.every((color) => color.computeLuminance() > 0.45), isTrue);
+      expect(textColor.computeLuminance(), greaterThan(0.20));
+      expect(textColor.computeLuminance(), lessThan(gradient.last.computeLuminance()));
     });
 
     test('uses a neutral accent for unknown task labels', () {
       expect(
         ModelCatalogPresentation.taskAccentColor('Task unspecified'),
-        const Color(0xFF9AA4B2),
+        const Color(0xFFB9C8D8),
       );
       expect(
         ModelCatalogPresentation.taskAccentColor('A future task'),
