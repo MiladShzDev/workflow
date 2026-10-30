@@ -100,7 +100,9 @@ class BackendSupervisor {
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic> ||
           decoded['status'] != 'ok' ||
-          decoded['service'] != 'myagent-agent') return null;
+          decoded['service'] != 'myagent-agent') {
+        return null;
+      }
       return decoded['app_bundle_path'] == expectedBundlePath;
     } catch (_) {
       return null;
