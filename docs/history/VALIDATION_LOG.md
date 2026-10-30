@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery toolbar button size correction (SOURCE REVIEW; LOCAL VALIDATION PENDING)
+
+- Reduced both icon-only toolbar buttons to 44×44 while retaining the search field at 52 px high. Button callbacks, loading indicators, and tooltips are unchanged.
+- Source commit: `f1f6c0dc5438f66ccec4cab429369ac04b259e21`.
+- `dart format`, `flutter analyze`, `flutter test`, and desktop visual verification have not been run for this change. Validation remains PENDING.
+
+---
+
 ## 2026-10-30 — Discovery filter interaction polish (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 - Removed the filter trigger's visible container/border and configured its hover/pressed overlay to transparent. Simplified the popup options to text-only rows; the active option uses the primary text color and stronger weight instead of radio controls.
