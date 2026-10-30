@@ -59,11 +59,17 @@ void main() {
       );
     });
 
-    test('softens task text toward white for contrast', () {
+    test('uses an opaque dark task fill and near-white text in the same hue', () {
+      final accent = ModelCatalogPresentation.taskAccentColor('Image generation');
+      final background = ModelCatalogPresentation.taskBackgroundColor('Image generation');
       final textColor = ModelCatalogPresentation.taskTextColor('Image generation');
-      expect(textColor.red, greaterThan(0x62));
-      expect(textColor.green, greaterThan(0xD3));
-      expect(textColor.blue, greaterThan(0x9A));
+
+      expect(background.alpha, 0xFF);
+      expect(background.computeLuminance(), lessThan(accent.computeLuminance()));
+      expect(textColor.red, greaterThan(accent.red));
+      expect(textColor.green, greaterThan(accent.green));
+      expect(textColor.blue, greaterThan(accent.blue));
+      expect(textColor.computeLuminance(), greaterThan(background.computeLuminance()));
     });
 
     test('uses a neutral accent for unknown task labels', () {
