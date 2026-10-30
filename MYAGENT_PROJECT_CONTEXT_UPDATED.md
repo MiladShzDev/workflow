@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery model task chip visual differentiation (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model cards now show task labels in compact category-colored chips with subtle tinted surfaces/borders and near-white softened text. Image generation is green; Text generation is blue; additional task categories have stable semantic accents; unknown labels remain neutral.
+- The change is presentation-only and leaves task classification/provider metadata unchanged. Regression tests cover category accents, text tint and unknown fallback.
+- Source commits: presentation model `de5fc76449a00145ba4ae9e21eb617e6f73fbcc0`; card UI `77714adddf362fb19c6e8a467286bf821bb1c74c`; tests `9902297332792a5a8d23f4214d043e65643ac352`.
+- Local Dart formatting, focused/full Flutter tests, analyzer and macOS visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
 
 - Developer ran the full backend unittest discovery suite from `backend/`.
