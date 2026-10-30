@@ -1,4 +1,12 @@
-## 2026-10-30 — Ollama README section-boundary parser fix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-10-30 — Ollama README section-boundary parser fix (FOCUSED VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Corrected README section capture so the next top-level heading is excluded from model description text; nested `h3` subsections remain eligible README content.
+- Existing model-catalog regression test now passes in the developer's local run. Reported result: 35/35 model-catalog tests passed; `compileall` and `git diff --check HEAD~5..HEAD` completed without errors.
+- Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- Validation evidence is developer-reported and has not been independently reproduced here. This is focused backend validation, not full application acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 
 - Corrected README section capture so the next top-level heading is excluded from model description text; nested `h3` subsections remain eligible README content.
 - Existing model-catalog regression test covers the reported description contamination and independent split-node size extraction.
