@@ -190,6 +190,42 @@ async def list_managed_gguf_models():
                 models.append({"model_id": path.name, "path": str(resolved), "size_bytes": resolved.stat().st_size, "source_kind": "managed_model_store"})
             except (OSError, RuntimeError, ValueError):
                 continue
+        # Package directories are visible only after the downloader atomically writes
+        # its completion marker; partial files and manifests are never inventory entries.
+        import json
+        for package_dir in sorted(root.iterdir(), key=lambda item: item.name.lower()):
+            try:
+                if package_dir.is_symlink() or not package_dir.is_dir():
+                    continue
+                package_root = package_dir.resolve(strict=True)
+                if package_root.parent != root:
+                    continue
+                marker = package_root / ".myagent-package-complete.json"
+                if marker.is_symlink() or not marker.is_file():
+                    continue
+                manifest = json.loads(marker.read_text("utf-8"))
+                if manifest.get("status") != "downloaded_and_digest_verified" or not isinstance(manifest.get("files"), list):
+                    continue
+                for entry in manifest["files"]:
+                    if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
+                        continue
+                    relative = Path(entry["filename"])
+                    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".gguf":
+                        continue
+                    artifact = package_root.joinpath(*relative.parts)
+                    if artifact.is_symlink() or not artifact.is_file():
+                        continue
+                    resolved = artifact.resolve(strict=True)
+                    if package_root not in resolved.parents or resolved.stat().st_size != entry.get("size_bytes"):
+                        continue
+                    models.append({
+                        "model_id": f"{manifest.get('repo_id')}:{relative.name}",
+                        "path": str(resolved), "size_bytes": resolved.stat().st_size,
+                        "source_kind": "managed_model_store", "package_status": "downloaded_and_digest_verified",
+                        "ready": False, "model_loaded": False, "generation_enabled": False,
+                    })
+            except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
+                continue
         return {"source_kind": "managed_model_store", "models": models, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
