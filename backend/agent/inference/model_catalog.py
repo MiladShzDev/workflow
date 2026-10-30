@@ -78,7 +78,7 @@ def _model_card_description(markdown: str) -> str | None:
         value = block.strip()
         if not value or value.startswith(("#", "|", "<!--", "![", "<")) or value.startswith(chr(96) * 3):
             continue
-        value = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", value)
+        value = re.sub(r"!?\[([^\]]*)\]\([^)]+\)", r"\1", value)
         value = re.sub(r"<[^>]+>", " ", value)
         value = re.sub(r"[*_>#]", "", value)
         value = _text(value, 2000)
