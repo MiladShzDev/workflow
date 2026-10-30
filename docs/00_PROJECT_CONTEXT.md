@@ -1,3 +1,13 @@
+## Latest validation update — 2026-10-30 (FORMAT / TEST / MACOS DEBUG BUILD PASS; ANALYZER INFOS REMAIN)
+
+- Developer reports 78 of 81 files formatted; the follow-up `dart format --output=none --set-exit-if-changed lib test` check reported 0 changed files.
+- `flutter analyze`: 63 info-level diagnostics, no errors or warnings. Analysis is not free of infos.
+- `flutter test`: 407 tests passed (`00:09 +407: All tests passed!`).
+- `flutter build macos --debug`: succeeded; artifact reported at `build/macos/Build/Products/Debug/desktop.app`.
+- Evidence is developer-reported, not independently reproduced. Real package lifecycle/recovery and in-app generation remain unverified. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## Latest validation update — 2026-10-30 (DEVELOPER-REPORTED FLUTTER PASS; FULL ACCEPTANCE PENDING)
 
 - Developer reports `flutter analyze` completed without errors or warnings; 14 info-level style diagnostics remain.
