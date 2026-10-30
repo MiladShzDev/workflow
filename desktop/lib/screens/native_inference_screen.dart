@@ -940,9 +940,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(44, 44),
                   ),
-                  child: _searchingOnlineModels
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.search, size: 20),
+                  child: const Icon(Icons.search, size: 20),
                 ),
               ),
             ),
@@ -979,12 +977,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
-      if (_onlineModels.isNotEmpty || _showRecommendedOnly) ...[
+      if (_onlineModels.isNotEmpty || _showRecommendedOnly ||
+          (_searchingOnlineModels && !_showRecommendedOnly && _discoveryModelsPage > 0)) ...[
         const Divider(height: 24),
         if (_showRecommendedOnly && _loadingRecommendations)
           const LinearProgressIndicator(),
-        _modelCardsGrid(
-          models: displayedModels,
+        if (_searchingOnlineModels && !_showRecommendedOnly && _discoveryModelsPage > 0)
+          const SizedBox(
+            height: 240,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          _modelCardsGrid(
+            models: displayedModels,
           page: _showRecommendedOnly ? _recommendationsPage : 0,
           onPageChanged: (page) => setState(() => _recommendationsPage = page),
           emptyMessage: _showRecommendedOnly
