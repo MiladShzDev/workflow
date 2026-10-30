@@ -1,3 +1,10 @@
+## 2026-10-30 — Reduce Discovery toolbar action buttons
+
+- Reduced the Search catalog and Recommend icon buttons from 52×52 to 44×44 to make them visually secondary to the search field. Search field dimensions and all interaction behavior remain unchanged.
+- Source commit: `f1f6c0dc5438f66ccec4cab429369ac04b259e21`. Local Flutter validation pending.
+
+---
+
 ## 2026-10-30 — Simplify Discovery filter appearance (VALIDATION PENDING)
 
 - Removed the filter icon's border/background container and disabled the hover/pressed overlay. Removed radio icons from the popup; options are now plain text with a subtle active-state emphasis.
