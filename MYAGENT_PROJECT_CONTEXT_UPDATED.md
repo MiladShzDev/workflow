@@ -1,9 +1,16 @@
+## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; VALIDATION PENDING)
+
+- Catalog page navigation displays a centered loader in the results area; the Search button always keeps its magnifying-glass icon and never displays a spinner. Detail and download progress indicators remain independent.
+- Source commit on `main`: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Flutter validation and desktop visual verification remain pending.
+
+---
+
 ## 2026-10-30 — Discovery catalog pagination correction (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed Hugging Face discovery to use the upstream Link/rel="next" cursor instead of the ineffective offset-only request. Flutter keeps cursor history per visited page and resets it on a new search/provider switch.
 - Fixed Ollama discovery to request the upstream 1-based page and combine results across the 20-model upstream boundary when filling an 8-card UI page.
 - Added backend and Flutter regression test source; updated Local AI Setup protocol, Desktop documentation, changelog, and validation log.
-- Branch: fix/local-ai-catalog-pagination-squashed; latest source commit before documentation sync: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Source commit on `main`: `d1c62e62b8eb2a06d3c1172ef43f1cce4b8fe939`.
 - Local test/format/analyzer/build and live upstream validation are NOT RUN. Status remains SOURCE UPDATED / VALIDATION PENDING, not accepted.
 
 ---
