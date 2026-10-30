@@ -4727,3 +4727,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Replaced the Discovery Models and Downloaded Models sidebar icons with catalog-exploration and model-inventory metaphors, respectively.
 - Removed the Local AI Setup sidebar's top brand mark/divider and vertically centered its five navigation buttons without changing their dimensions or interaction styling.
 - Commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8`, `875abcd8a199b9e927fd6b095da6d1621d2ea630`. Local Flutter validation remains pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar icon reference correction
+
+- Updated Discovery Models to a magnifier-plus-sparkle AI-search icon and Downloaded Models to a circular download-arrow icon, based on the user's supplied references. Existing button styling and alignment are preserved.
+- Commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`. Local Flutter validation remains pending.
