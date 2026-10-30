@@ -285,7 +285,8 @@ class HuggingFaceModelCatalog:
             raise ValueError("invalid_cursor")
         params = {
             "search": query, "filter": "gguf", "sort": "downloads",
-            "direction": "-1", "limit": limit, "expand": "sha,cardData",
+            "direction": "-1", "limit": limit,
+            "expand": "sha,cardData,downloads,likes,pipeline_tag,tags,lastModified",
         }
         if cursor is not None:
             params["cursor"] = cursor
