@@ -545,3 +545,85 @@ async def cancel_hugging_face_download_task(task_id: str, http_request: Request)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False}
+
+
+# Hugging Face package downloads are distinct from Ollama pulls. A single
+# explicit card action consents to the complete, pinned and reviewed file set.
+_hf_model_package_tasks = None
+
+
+def _get_hf_model_package_tasks():
+    global _hf_model_package_tasks
+    if _hf_model_package_tasks is None:
+        from agent.inference.hugging_face_model_package_tasks import HuggingFaceModelPackageTaskManager
+        _hf_model_package_tasks = HuggingFaceModelPackageTaskManager()
+    return _hf_model_package_tasks
+
+
+@router.post("/hugging-face/model-download-tasks", status_code=202)
+async def start_hugging_face_model_package_download(payload: dict):
+    """Start/resume a complete reviewed package; one click is explicit package consent."""
+    from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService, HuggingFaceReviewError
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    if not isinstance(payload, dict) or set(payload) != {"repo_id", "revision", "files", "consent_granted"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
+    if payload.get("consent_granted") is not True:
+        raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
+    repo_id, revision, files = payload.get("repo_id"), payload.get("revision"), payload.get("files")
+    if not isinstance(files, list) or not 1 <= len(files) <= 256:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_FILES"})
+    reviewed = []
+    seen = set()
+    try:
+        reviewer = HuggingFaceMetadataReviewService()
+        for item in files:
+            if not isinstance(item, dict) or set(item) != {"filename", "expected_sha256", "size_bytes"}:
+                raise ValueError("invalid_package_file")
+            filename = item["filename"]
+            if not isinstance(filename, str) or filename in seen:
+                raise ValueError("invalid_package_filename")
+            seen.add(filename)
+            review = await reviewer.review(repo_id, revision, filename)
+            if review.get("review_metadata_complete") is not True or review.get("expected_sha256") != item["expected_sha256"]:
+                raise ValueError("package_metadata_or_digest_mismatch")
+            size = item["size_bytes"]
+            if size is not None and (isinstance(size, bool) or not isinstance(size, int) or size < 1):
+                raise ValueError("invalid_package_size")
+            reviewed.append({"filename": filename, "sha256": review["expected_sha256"], "size_bytes": size})
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root.resolve(strict=True)
+        if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+    except (ValueError, TypeError, HuggingFaceReviewError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_PACKAGE_REVIEW_FAILED"}) from exc
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+    try:
+        return await _get_hf_model_package_tasks().start(
+            repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root),
+        )
+    except ValueError as exc:
+        code = str(exc).upper()
+        raise HTTPException(status_code=409 if "ACTIVE" in code else 429, detail={"code": code}) from exc
+
+
+@router.get("/hugging-face/model-download-tasks")
+async def list_hugging_face_model_package_downloads():
+    return {"tasks": await _get_hf_model_package_tasks().list_tasks()}
+
+
+@router.get("/hugging-face/model-download-tasks/{task_id}")
+async def get_hugging_face_model_package_download(task_id: str):
+    task = await _get_hf_model_package_tasks().get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
+    return task
+
+
+@router.delete("/hugging-face/model-download-tasks/{task_id}")
+async def cancel_hugging_face_model_package_download(task_id: str):
+    task = await _get_hf_model_package_tasks().cancel(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
+    return task

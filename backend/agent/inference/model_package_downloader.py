@@ -1,0 +1,249 @@
+"""Resumable, digest-verified Hugging Face model package acquisition.
+
+A package is pinned to one immutable revision and a reviewed file manifest.
+Partial bytes are retained across cancellation/restart and are never inventory
+entries. Only digest-verified files are atomically published.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+from typing import Any, Callable
+from urllib.parse import quote, urljoin, urlsplit
+
+import httpx
+
+from agent.inference.model_sources import (
+    ModelSourceValidationError,
+    validate_hugging_face_repo_id,
+    validate_hugging_face_revision,
+    validate_sha256,
+)
+
+_HF_ROOT = "https://huggingface.co"
+_ALLOWED_SUFFIXES = (".huggingface.co", ".xethub.hf.co", ".cdn.hf.co")
+_CHUNK = 1024 * 1024
+_MAX_FILE_BYTES = 8 * 1024**3
+_MAX_FILES = 256
+_REDIRECTS = {301, 302, 303, 307, 308}
+
+
+class ModelPackageDownloadError(RuntimeError):
+    """A package could not be acquired safely."""
+
+
+def _safe_url(url: str) -> bool:
+    try:
+        p = urlsplit(url)
+        host = (p.hostname or "").lower().rstrip(".")
+        return (
+            p.scheme == "https" and p.username is None and p.password is None
+            and p.port in (None, 443) and not p.fragment
+            and (host == "huggingface.co" or any(host.endswith(s) for s in _ALLOWED_SUFFIXES))
+        )
+    except ValueError:
+        return False
+
+
+def _validate_file(item: dict[str, Any]) -> tuple[str, str, int | None]:
+    if not isinstance(item, dict) or set(item) - {"filename", "sha256", "size_bytes"}:
+        raise ModelPackageDownloadError("invalid_package_file")
+    name = item.get("filename")
+    if (not isinstance(name, str) or not name or len(name) > 512 or name.startswith("/")
+            or "\\" in name or any(part in {"", ".", ".."} for part in name.split("/"))
+            or any(ord(ch) < 32 for ch in name)):
+        raise ModelPackageDownloadError("invalid_package_filename")
+    try:
+        digest = validate_sha256(item.get("sha256"))
+    except (ModelSourceValidationError, TypeError) as exc:
+        raise ModelPackageDownloadError("invalid_package_digest") from exc
+    size = item.get("size_bytes")
+    if size is not None and (isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= _MAX_FILE_BYTES):
+        raise ModelPackageDownloadError("invalid_package_size")
+    return name, digest, size
+
+
+class HuggingFaceModelPackageDownloader:
+    """Download a reviewed set of files into a revision-specific model directory."""
+
+    def __init__(self, *, timeout_seconds: float = 30.0, max_file_bytes: int = _MAX_FILE_BYTES):
+        if not 0.1 <= timeout_seconds <= 300 or not 1 <= max_file_bytes <= _MAX_FILE_BYTES:
+            raise ValueError("invalid_downloader_limits")
+        self.timeout_seconds = timeout_seconds
+        self.max_file_bytes = max_file_bytes
+
+    @staticmethod
+    def model_directory(root: str | Path, repo_id: str, revision: str) -> Path:
+        repo = validate_hugging_face_repo_id(repo_id)
+        rev = validate_hugging_face_revision(revision)
+        identity = hashlib.sha256(f"{repo}@{rev}".encode()).hexdigest()[:20]
+        slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", repo.replace("/", "--")).strip(".-")[:72] or "model"
+        base = Path(root).expanduser()
+        if not base.is_absolute() or base.is_symlink():
+            raise ModelPackageDownloadError("unsafe_model_store_root")
+        base = base.resolve(strict=True)
+        if not base.is_dir() or base.is_symlink():
+            raise ModelPackageDownloadError("unsafe_model_store_root")
+        target = base / f"{slug}-{identity}"
+        target.mkdir(mode=0o700, parents=False, exist_ok=True)
+        resolved = target.resolve(strict=True)
+        if resolved.parent != base or target.is_symlink() or not resolved.is_dir():
+            raise ModelPackageDownloadError("unsafe_model_directory")
+        return resolved
+
+    async def download(
+        self, *, repo_id: str, revision: str, files: list[dict[str, Any]],
+        model_store_root: str | Path, consent_granted: bool,
+        progress_callback: Callable[[int, int | None, str], None] | None = None,
+    ) -> dict[str, Any]:
+        if consent_granted is not True:
+            raise ModelPackageDownloadError("explicit_download_consent_required")
+        repo_id = validate_hugging_face_repo_id(repo_id)
+        revision = validate_hugging_face_revision(revision)
+        if not isinstance(files, list) or not 1 <= len(files) <= _MAX_FILES:
+            raise ModelPackageDownloadError("invalid_package_file_count")
+        validated = [_validate_file(item) for item in files]
+        if len({name for name, _, _ in validated}) != len(validated):
+            raise ModelPackageDownloadError("duplicate_package_filename")
+        folder = self.model_directory(model_store_root, repo_id, revision)
+        manifest = folder / ".myagent-package.json"
+        manifest_data = {
+            "repo_id": repo_id, "revision": revision,
+            "files": [{"filename": n, "sha256": h, "size_bytes": s} for n, h, s in validated],
+        }
+        if manifest.exists():
+            try:
+                prior = json.loads(manifest.read_text("utf-8"))
+            except (OSError, ValueError) as exc:
+                raise ModelPackageDownloadError("invalid_resume_manifest") from exc
+            if prior != manifest_data:
+                raise ModelPackageDownloadError("resume_manifest_mismatch")
+        else:
+            fd, temp = tempfile.mkstemp(prefix=".manifest-", dir=folder)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                    json.dump(manifest_data, stream, sort_keys=True)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temp, manifest)
+            finally:
+                Path(temp).unlink(missing_ok=True)
+
+        total_expected = sum(size or 0 for _, _, size in validated)
+        total_done = 0
+        results = []
+        for filename, expected_hash, expected_size in validated:
+            destination = folder.joinpath(*filename.split("/"))
+            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            resolved_parent = destination.parent.resolve(strict=True)
+            if folder not in (resolved_parent, *resolved_parent.parents) or destination.is_symlink():
+                raise ModelPackageDownloadError("unsafe_package_destination")
+            if destination.exists():
+                if not destination.is_file() or await asyncio.to_thread(_sha256_file, destination) != expected_hash:
+                    raise ModelPackageDownloadError("existing_package_file_digest_mismatch")
+                size = destination.stat().st_size
+                total_done += size
+                results.append({"filename": filename, "path": str(destination), "size_bytes": size, "sha256": expected_hash})
+                continue
+            partial = destination.with_name(destination.name + ".myagent.partial")
+            if partial.is_symlink() or (partial.exists() and not partial.is_file()):
+                raise ModelPackageDownloadError("unsafe_partial_file")
+            offset = partial.stat().st_size if partial.exists() else 0
+            if offset > self.max_file_bytes or (expected_size is not None and offset > expected_size):
+                partial.unlink(missing_ok=True)
+                offset = 0
+            digest = hashlib.sha256()
+            if offset:
+                with partial.open("rb") as existing:
+                    while True:
+                        chunk = existing.read(_CHUNK)
+                        if not chunk: break
+                        digest.update(chunk)
+            encoded_repo = "/".join(quote(part, safe="") for part in repo_id.split("/"))
+            encoded_name = "/".join(quote(part, safe="") for part in filename.split("/"))
+            url = f"{_HF_ROOT}/{encoded_repo}/resolve/{revision}/{encoded_name}?download=true"
+            current = url
+            received = offset
+            headers = {"Accept-Encoding": "identity"}
+            if offset:
+                headers["Range"] = f"bytes={offset}-"
+            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client:
+                for _ in range(6):
+                    async with client.stream("GET", current, headers=headers) as response:
+                        if response.status_code in _REDIRECTS:
+                            location = response.headers.get("location")
+                            next_url = urljoin(str(response.url), location or "")
+                            if not location or not _safe_url(next_url):
+                                raise ModelPackageDownloadError("download_redirect_rejected")
+                            current = next_url
+                            continue
+                        if not _safe_url(str(response.url)):
+                            raise ModelPackageDownloadError("download_url_rejected")
+                        if offset and response.status_code == 200:
+                            # Server ignored Range: restart safely, never append a full body.
+                            offset = received = 0
+                            digest = hashlib.sha256()
+                            mode = "wb"
+                        elif offset and response.status_code == 206:
+                            content_range = response.headers.get("content-range", "")
+                            if not content_range.startswith(f"bytes {offset}-"):
+                                raise ModelPackageDownloadError("invalid_resume_content_range")
+                            mode = "ab"
+                        elif not offset and response.status_code == 200:
+                            mode = "wb"
+                        else:
+                            response.raise_for_status()
+                            raise ModelPackageDownloadError("unexpected_download_status")
+                        declared = response.headers.get("content-length")
+                        if declared is not None:
+                            try: declared_size = int(declared)
+                            except ValueError as exc: raise ModelPackageDownloadError("invalid_download_content_length") from exc
+                            if declared_size < 0 or received + declared_size > self.max_file_bytes:
+                                raise ModelPackageDownloadError("model_artifact_exceeds_size_limit")
+                        with partial.open(mode) as output:
+                            async for chunk in response.aiter_bytes(_CHUNK):
+                                if not chunk: continue
+                                received += len(chunk)
+                                if received > self.max_file_bytes or (expected_size is not None and received > expected_size):
+                                    raise ModelPackageDownloadError("model_artifact_exceeds_size_limit")
+                                output.write(chunk)
+                                digest.update(chunk)
+                                if progress_callback:
+                                    progress_callback(total_done + received, total_expected or None, filename)
+                            output.flush()
+                            os.fsync(output.fileno())
+                        break
+                else:
+                    raise ModelPackageDownloadError("too_many_download_redirects")
+            if received == 0 or (expected_size is not None and received != expected_size):
+                raise ModelPackageDownloadError("model_artifact_size_mismatch")
+            actual = digest.hexdigest()
+            if actual != expected_hash:
+                raise ModelPackageDownloadError("model_artifact_digest_mismatch")
+            try:
+                os.link(partial, destination)
+            except FileExistsError as exc:
+                raise ModelPackageDownloadError("package_destination_race") from exc
+            partial.unlink()
+            total_done += received
+            results.append({"filename": filename, "path": str(destination), "size_bytes": received, "sha256": actual})
+        return {
+            "status": "downloaded_and_digest_verified", "model_id": repo_id,
+            "revision": revision, "model_directory": str(folder),
+            "files": results, "bytes_received": total_done,
+            "total_bytes": total_expected or None, "generation_enabled": False,
+            "model_loaded": False, "ready": False,
+        }
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(_CHUNK), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
