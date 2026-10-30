@@ -87,6 +87,30 @@ def _model_card_description(markdown: str) -> str | None:
     return None
 
 
+async def _hugging_face_gguf_size_summary(
+    repo: str, revision: str,
+) -> tuple[int | None, int]:
+    """Use the Hub tree API for exact per-file GGUF sizes at the pinned revision."""
+    url = f"{_HF_API}/{quote(repo, safe='/')}/tree/{quote(revision)}"
+    try:
+        payload = await _json_get(url, {"recursive": "true"})
+    except ModelCatalogError:
+        return None, 0
+    if not isinstance(payload, list):
+        return None, 0
+    sizes = []
+    for entry in payload:
+        if not isinstance(entry, dict):
+            continue
+        path = entry.get("path")
+        if not isinstance(path, str) or not path.lower().endswith(".gguf"):
+            continue
+        size = _size(entry)
+        if size is not None:
+            sizes.append(size)
+    return (min(sizes), len(sizes)) if sizes else (None, 0)
+
+
 async def _hugging_face_model_card_description(repo: str, revision: str) -> str | None:
     """Read prose from the README pinned to the catalog result's immutable revision."""
     raw_url = (
@@ -336,7 +360,16 @@ class HuggingFaceModelCatalog:
                             and not isinstance(file.get("size_bytes"), bool)
                             and file["size_bytes"] > 0
                         ]
-                        item["size_bytes"] = sum(sizes) if sizes else None
+                        item["size_bytes"] = min(sizes) if sizes else None
+                    if item.get("size_bytes") is None:
+                        tree_size, file_count = await _hugging_face_gguf_size_summary(
+                            str(item["model_id"]), revision,
+                        )
+                        item["size_bytes"] = tree_size
+                        item["gguf_file_count"] = file_count
+                    else:
+                        item["gguf_file_count"] = len(sizes)
+                    item["size_label"] = "Smallest GGUF download"
                 except (ModelCatalogError, ValueError, TypeError):
                     # Discovery remains useful when one publisher's detail is unavailable.
                     return
@@ -648,6 +681,7 @@ class OllamaPublicCatalog:
                 "model_id": name, "source_kind": "ollama_catalog", "source_url": url,
                 "description": model_metadata.get("description"),
                 "size_bytes": model_metadata.get("size_bytes"),
+                "size_label": "Default Ollama tag",
                 "trust_tier": "user_supplied", "download_started": False,
                 "generation_enabled": False, "details_available": True,
             }
