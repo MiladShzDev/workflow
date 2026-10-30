@@ -2,7 +2,7 @@
 
 - Reduced task-chip padding to 4×2 logical pixels and removed dark gradient colors. The jelly surface now uses two bright accent-to-white stops; task text is vivid and hue-matched.
 - Updated unknown-task fallback and regression tests. Task classification/provider metadata remain unchanged.
-- Source commits: presentation model `b736cdb6c5859ca37eb02bae7c69a4a4c9edaaa4`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
+- Source commits: presentation model `d860ffd19f88aa0d6a175a92dd1cdd27908ff7c9`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
 - Local formatting, focused/full Flutter tests, analyzer, and macOS visual verification remain pending. See Desktop screen documentation and Validation Log.
 ---
 
