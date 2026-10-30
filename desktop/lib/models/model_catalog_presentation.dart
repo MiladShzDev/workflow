@@ -102,8 +102,8 @@ class ModelCatalogPresentation {
   static List<Color> taskGradientColors(String label) {
     final accent = taskAccentColor(label);
     return [
-      Color.lerp(accent, Colors.white, 0.36) ?? accent,
-      Color.lerp(accent, Colors.white, 0.22) ?? accent,
+      Color.lerp(accent, Colors.white, 0.55) ?? accent,
+      Color.lerp(accent, Colors.white, 0.40) ?? accent,
     ];
   }
 
