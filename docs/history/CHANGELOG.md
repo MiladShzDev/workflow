@@ -3,7 +3,7 @@
 - Reduced chip padding to 4×2 logical pixels (from 9×5).
 - Removed dark gradient tones; both jelly-gradient stops are bright accent/white blends, with saturated hue-matched text and a lighter unknown-task fallback.
 - Task classification and model behavior are unchanged. Local Flutter validation and visual verification remain pending.
-- Commits: presentation model `b736cdb6c5859ca37eb02bae7c69a4a4c9edaaa4`, card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`, tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
+- Commits: presentation model `d860ffd19f88aa0d6a175a92dd1cdd27908ff7c9`, card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`, tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
 ---
 
 ## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
