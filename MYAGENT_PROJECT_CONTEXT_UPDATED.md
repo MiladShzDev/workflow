@@ -5560,3 +5560,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Discovery Models search field outer height and both adjacent icon buttons are now 52 px; vertical input padding is 14 px. Search width remains 25% and behavior is unchanged.
 - Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`. Formatting, analyzer, tests, desktop build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-10-30 — Discovery model cards glass treatment
+
+- Discovery Models and its recommendation-filter grid now use frosted-glass model cards: translucent layered gradient, subtle highlight and 14 px backdrop blur.
+- The shared grid exposes an explicit style flag; Downloaded Models retains its previous opaque surface. Card data, compatibility indicators, actions and pagination are unchanged.
+- Source commit: `cce6db954d4f02e0e5bdbd629cd83080aa8ed840`. Local Dart formatting, Flutter analyzer/tests, macOS build and desktop visual verification remain pending; status is SOURCE UPDATED / VALIDATION PENDING.
