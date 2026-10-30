@@ -449,14 +449,14 @@ class HuggingFaceModelCatalog:
                             and not isinstance(file.get("size_bytes"), bool)
                             and file["size_bytes"] > 0
                         ] if isinstance(files, list) else []
-                        item["size_bytes"] = min(sizes) if sizes else None
+                        item["size_bytes"] = sum(sizes) if sizes else None
                         if not item["gguf_file_count"]:
                             item["gguf_file_count"] = len(sizes)
-                    item["size_label"] = "Smallest GGUF download"
+                    item["size_label"] = "Total size"
                 except (ModelCatalogError, ValueError, TypeError):
                     # Keep any description already retrieved; a failed size lookup
                     # must not discard the model card from the discovery response.
-                    item["size_label"] = "Smallest GGUF download"
+                    item["size_label"] = "Total size"
                     return
 
         await asyncio.gather(*(enrich_download_metadata(item) for item in results))
