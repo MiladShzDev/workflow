@@ -1,9 +1,13 @@
-## 2026-10-30 — Discovery model descriptions and download sizes (SOURCE UPDATED; VALIDATION PENDING)
+## 2026-10-30 — Correct Discovery provider metadata extraction (SOURCE UPDATED; VALIDATION PENDING)
 
-- Hugging Face Discovery cards now receive model-card descriptions and the aggregate size of GGUF artifacts from the exact pinned model revision, with bounded metadata enrichment.
-- Ollama Discovery cards now extract official model-page descriptions and a declared artifact size when available. Missing metadata is not invented.
-- Regression tests were added for both provider metadata paths. Backend tests, compile checks, Flutter validation, and visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
-- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`, `96a0ebd6b6df71de65430e1f680c46b2a2aa4253`, `34eb7d66ddd0caf01451925ff8487ca35cb761b5`, `7f483939b1b73322a3e6ddd7c73667bff9f297e0`, `51636b3f3851c9b3c640a9a9a8ff087ac97a9e69`, `103d87da3a51ef0fab41ac26faaa2232cf9ec4ef`, `6ed3a3a3121e39271ffdf3d065d77a7989d8fed9`, `e7ee2174be4157a5824ed72038cf7a2cc22689fc`, `80bfdbb882006d826717e3c2152aac4980217ae0`.
+- Hugging Face Discovery explicitly requests revision/card metadata, resolves missing revisions, reads README descriptions at the pinned revision, and displays the smallest GGUF file size rather than the sum of alternative quantizations. The pinned tree API is the size fallback.
+- Ollama Discovery now queries the official public `ollama.com/search` page and extracts README prose plus default-tag size from model pages. The parser joins text split across HTML nodes.
+- Flutter cards show provider-specific size labels and use recommendation artifact size as a fallback when present.
+- Runtime propagation is separate from Git source updates: Debug requires restarting the separately launched source backend; Release requires rebuilding/reinstalling the app containing `Contents/Resources/backend/myagent-backend`.
+- Regression tests were added/updated but have NOT been executed. No live provider or desktop UI verification has been completed. Status: SOURCE UPDATED / VALIDATION PENDING.
+- Key source commits: backend `8e36fc730441aaec97000350576ab8df60b4e9bf`, Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `ed24edc5968afa836eacaa36f82e96a539007d75`.
+
+---
 
 ---
 
