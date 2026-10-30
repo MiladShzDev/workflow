@@ -627,3 +627,9 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS Debug build and in-app visual comparison. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
 
 
+
+## 2026-10-30 — Discovery task label solid-color refinement (VALIDATION PENDING)
+
+- Updated task-label presentation to use a fully opaque darkened task-color fill, near-white same-hue text, rounded corners and compact padding. Removed the chip border and translucent fill.
+- Added focused color/contrast assertions for opaque fill and bright text. Task classification and model-card behavior are unchanged.
+- Not run here: `dart format`, focused Flutter test, `flutter analyze`, full Flutter tests, macOS build or in-app visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
