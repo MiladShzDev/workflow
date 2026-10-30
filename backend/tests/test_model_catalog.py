@@ -146,7 +146,7 @@ class _FakeAsyncClient:
     async def __aexit__(self, exc_type, exc, traceback):
         return False
 
-    def stream(self, method, url, *, params, headers):
+    def stream(self, method, url, *, params=None, headers=None):
         self.requests.append((method, url, params, headers))
         response_index = min(len(self.requests) - 1, len(self.responses) - 1)
         return _FakeStreamContext(self.responses[response_index])
