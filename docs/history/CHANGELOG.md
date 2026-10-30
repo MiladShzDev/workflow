@@ -4740,3 +4740,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Reduced bundled inference-engine card size and replaced the horizontally scrolling strip with a responsive, non-scrollable grid that wraps cards within the available width.
 - Preserved engine inventory data and all verification/readiness labels. Flutter validation remains pending.
 - Commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
+
+
+## 2026-10-30 — Inference-engine card information and status labels
+
+- Increased engine card height and width to restore room for descriptions and metadata. Cards now show purpose, version, acceleration, integrity checks, smoke-test state and manifest notes.
+- Replaced generic `NOT VERIFIED` with lifecycle-accurate labels such as `NOT PACKAGED`. No engine is marked Ready without packaged artifacts and successful verification.
+- Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`; Flutter validation pending.
