@@ -1,8 +1,8 @@
-## 2026-10-30 — Discovery catalog pagination correction (SOURCE UPDATED; VALIDATION PENDING)
+## 2026-10-30 — Discovery pagination and loading feedback (SOURCE UPDATED; VALIDATION PENDING)
 
-- Hugging Face Discovery now uses the Hub's Link: rel="next" cursor instead of repeating an offset-only request. The screen keeps a per-search cursor stack for Previous/Next navigation and resets it on a new search or provider switch.
-- Ollama Discovery now requests upstream search pages and fills an 8-card UI page across the 20-result upstream boundary, including the look-ahead item used to enable Next.
-- The source change is on fix/local-ai-catalog-pagination-squashed; local Dart formatting, Flutter tests/analyzer, backend tests, and live upstream pagination checks remain pending.
+- Hugging Face Discovery follows the Hub's Link: rel="next" cursor, and Ollama Discovery requests upstream search pages across the 20-result boundary when filling an 8-card UI page.
+- While moving between catalog pages, the results area shows a centered progress indicator; the Search button always retains its search icon and never displays a loading spinner. Model-detail and download progress indicators remain independent.
+- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Dart formatting, Flutter tests/analyzer, backend tests, live upstream pagination checks, and desktop visual verification remain pending.
 
 ---
 
