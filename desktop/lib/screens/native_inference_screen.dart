@@ -1668,45 +1668,98 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Widget _providerSelector() => SizedBox(
-        width: 250,
-        child: DropdownButtonFormField<String>(
-          initialValue: _catalogSource,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Model library',
-            helperText: 'Choose a discovery source',
-            isDense: true,
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          ),
-          dropdownColor: MyAgentTokens.surfaceRaised,
-          items: const [
-            DropdownMenuItem(
-              value: 'hugging_face',
-              child: Text('Hugging Face'),
+  Widget _providerSelector() => PopupMenuButton<String>(
+        tooltip: 'Filter model library',
+        position: PopupMenuPosition.under,
+        offset: const Offset(0, 8),
+        color: MyAgentTokens.surfaceRaised,
+        elevation: 10,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: MyAgentTokens.glassBorder),
+        ),
+        constraints: const BoxConstraints(minWidth: 184, maxWidth: 200),
+        onSelected: (source) {
+          if (source == _catalogSource || _searchingOnlineModels) return;
+          setState(() {
+            _catalogSource = source;
+            _onlineModels = const [];
+            _discoveryModelsPage = 0;
+            _discoveryHasNextPage = false;
+            _recommendationsPage = 0;
+            _onlineModelDetail = null;
+          });
+          if (_catalogQueryController.text.trim().length >= 2) {
+            _searchOnlineModels();
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem<String>(
+            value: 'hugging_face',
+            height: 48,
+            child: Row(
+              children: [
+                Icon(
+                  _catalogSource == 'hugging_face'
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: _catalogSource == 'hugging_face'
+                      ? MyAgentTokens.primary
+                      : MyAgentTokens.textSecondary,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('Hugging Face')),
+              ],
             ),
-            DropdownMenuItem(
-              value: 'ollama',
-              child: Text('Ollama Library'),
+          ),
+          PopupMenuItem<String>(
+            value: 'ollama',
+            height: 48,
+            child: Row(
+              children: [
+                Icon(
+                  _catalogSource == 'ollama'
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: _catalogSource == 'ollama'
+                      ? MyAgentTokens.primary
+                      : MyAgentTokens.textSecondary,
+                ),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('Ollama Library')),
+              ],
+            ),
+          ),
+        ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _catalogSource == 'ollama' ? 'Ollama Library' : 'Hugging Face',
+              style: const TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: MyAgentTokens.surfaceRaised,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: const Icon(
+                Icons.filter_list_rounded,
+                size: 19,
+                color: MyAgentTokens.textPrimary,
+              ),
             ),
           ],
-          onChanged: _searchingOnlineModels
-              ? null
-              : (source) {
-                  if (source == null || source == _catalogSource) return;
-                  setState(() {
-                    _catalogSource = source;
-                    _onlineModels = const [];
-                    _discoveryModelsPage = 0;
-                    _discoveryHasNextPage = false;
-                    _recommendationsPage = 0;
-                    _onlineModelDetail = null;
-                  });
-                  if (_catalogQueryController.text.trim().length >= 2) {
-                    _searchOnlineModels();
-                  }
-                },
         ),
       );
 
