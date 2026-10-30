@@ -630,6 +630,13 @@ class _OllamaModelImage(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         normalized_tag = tag.lower()
+
+        # A new top-level section ends the README. Check at start-tag time so
+        # the next section's heading text is never appended to README prose.
+        # Keep h3 headings inside README because they may be nested subsections.
+        if self._in_readme and normalized_tag in {"h1", "h2"}:
+            self._in_readme = False
+
         if normalized_tag in {"h1", "h2", "h3"}:
             self._heading_parts = []
             self._capturing_heading = True
