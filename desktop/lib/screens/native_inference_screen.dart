@@ -2224,6 +2224,4 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
   bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
       oldDelegate.background != background || oldDelegate.seed != seed;
 }
-}
 
-}
