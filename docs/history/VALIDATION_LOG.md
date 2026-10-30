@@ -441,3 +441,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Reduced card dimensions/content density: 116 px grid extent, maximum 260 px cross-axis extent, 10 px padding, 32 px title strip and smaller purpose/status text. Inventory validation and readiness semantics remain unchanged.
 - Source commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
+
+
+## 2026-10-30 — Inference-engine card content and status clarity (VALIDATION PENDING)
+
+- Restored more usable card height (190 px) and increased max grid width (320 px). Cards now surface manifest purpose, version, acceleration backends, signature/digest state, runtime smoke-test state and any engine-specific note.
+- Status is derived from the actual manifest lifecycle: current engines show `NOT PACKAGED`, rather than the ambiguous blanket `NOT VERIFIED`. No integrity, smoke-test or Ready state is fabricated. The manifest currently declares `package_status=not_packaged`, null artifact digests and false signature/digest/smoke-test/ready flags for the listed engines.
+- Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`.
+- Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
