@@ -1,3 +1,10 @@
+## 2026-10-30 — Discovery library filter control
+
+- Discovery source selection is presented as the active library name beside a compact filter icon. Activating the icon opens a narrow, vertically stacked two-option popup card for Hugging Face and Ollama Library; the active source is marked with a selected radio indicator.
+- Selecting a different source clears stale discovery details/results, resets pagination, and runs a fresh search when the current query is long enough. This is a UI presentation change; provider-specific catalog behavior remains governed by the model lifecycle protocol.
+
+---
+
 ## 2026-10-23 — Current integration status correction
 
 The macOS process launch/root handoff now exists in source: desktop/lib/services/backend_supervisor.dart checks readiness, desktop/lib/main.dart calls it, and desktop/macos/Runner/AppDelegate.swift starts the packaged backend with MYAGENT_APP_STATE_ROOT and MYAGENT_MANAGED_RUNTIME_ROOT. The screen is still read-only for runtime catalog discovery: there are no candidate approve/decline, download, install, activate, or rollback controls. Local Flutter tests/analyzer and packaged-app behavior have not been validated in this turn. Startup continues into the UI even when the supervisor result is not ready; user-visible degraded startup needs an explicit product decision/test. The handoff does not provision replay state. Windows support, production trust configuration, consent-bound acquisition, model lifecycle, and real inference remain open. Do not enable automatic acquisition.
