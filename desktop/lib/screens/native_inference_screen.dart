@@ -833,29 +833,61 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         : const <Map<String, dynamic>>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 2),
-      TextField(
-        controller: _catalogQueryController,
-        enabled: !_searchingOnlineModels,
-        decoration: const InputDecoration(labelText: 'Model search', hintText: 'small instruct, llama, qwen…'),
-        onSubmitted: (_) => _searchOnlineModels(),
+      LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            SizedBox(
+              width: constraints.maxWidth * 0.25,
+              child: TextField(
+                controller: _catalogQueryController,
+                enabled: !_searchingOnlineModels,
+                decoration: const InputDecoration(
+                  hintText: 'Search models…',
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onSubmitted: (_) => _searchOnlineModels(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: 'Search catalog',
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: OutlinedButton(
+                  onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
+                  style: OutlinedButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(40, 40),
+                  ),
+                  child: _searchingOnlineModels
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.search, size: 20),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Tooltip(
+              message: 'Recommend for this device',
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: OutlinedButton(
+                  onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
+                  style: OutlinedButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(40, 40),
+                  ),
+                  child: _loadingRecommendations
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.auto_awesome_outlined, size: 19),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      const SizedBox(height: 8),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        OutlinedButton.icon(
-          onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
-          icon: _searchingOnlineModels
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.search),
-          label: Text(_searchingOnlineModels ? 'Searching…' : 'Search catalog'),
-        ),
-        OutlinedButton.icon(
-          onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
-          icon: _loadingRecommendations
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.recommend_outlined),
-          label: const Text('Recommend for this device'),
-        ),
-      ]),
       if (_catalogError != null) ...[
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
