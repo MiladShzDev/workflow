@@ -340,29 +340,36 @@ class HuggingFaceModelCatalog:
         semaphore = asyncio.Semaphore(4)
 
         async def enrich_download_metadata(item: dict[str, object]) -> None:
-            revision = item.get("revision")
-            if not isinstance(revision, str):
-                return
             async with semaphore:
                 try:
+                    revision = item.get("revision")
+                    detail = await self.detail(
+                        str(item["model_id"]),
+                        revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
+                    )
+                    resolved_revision = detail.get("revision")
+                    if isinstance(resolved_revision, str) and _SHA.fullmatch(resolved_revision):
+                        revision = resolved_revision
+                        item["revision"] = resolved_revision
+                        item["provenance_url"] = (
+                            f"{_HF_WEB}/{item['model_id']}/commit/{resolved_revision}"
+                        )
                     if not item.get("description"):
+                        item["description"] = detail.get("description")
+                    if not item.get("description") and isinstance(revision, str) and _SHA.fullmatch(revision):
                         item["description"] = await _hugging_face_model_card_description(
                             str(item["model_id"]), revision,
                         )
-                    detail = await self.detail(str(item["model_id"]), revision=revision)
-                    if not item.get("description"):
-                        item["description"] = detail.get("description")
                     files = detail.get("gguf_files")
-                    if isinstance(files, list):
-                        sizes = [
-                            file.get("size_bytes") for file in files
-                            if isinstance(file, dict)
-                            and isinstance(file.get("size_bytes"), int)
-                            and not isinstance(file.get("size_bytes"), bool)
-                            and file["size_bytes"] > 0
-                        ]
-                        item["size_bytes"] = min(sizes) if sizes else None
-                    if item.get("size_bytes") is None:
+                    sizes = [
+                        file.get("size_bytes") for file in files
+                        if isinstance(file, dict)
+                        and isinstance(file.get("size_bytes"), int)
+                        and not isinstance(file.get("size_bytes"), bool)
+                        and file["size_bytes"] > 0
+                    ] if isinstance(files, list) else []
+                    item["size_bytes"] = min(sizes) if sizes else None
+                    if item.get("size_bytes") is None and isinstance(revision, str) and _SHA.fullmatch(revision):
                         tree_size, file_count = await _hugging_face_gguf_size_summary(
                             str(item["model_id"]), revision,
                         )
