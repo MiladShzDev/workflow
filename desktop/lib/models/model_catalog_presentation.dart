@@ -120,8 +120,8 @@ class ModelCatalogPresentation {
   }) {
     final indexed = models.asMap().entries.where((entry) {
       if (taskLabel == null) return true;
-      return ModelCatalogPresentation.taskLabel(entry.value).toLowerCase() ==
-          taskLabel.toLowerCase();
+      return ModelCatalogPresentation.taskLabel(entry.value).trim().toLowerCase() ==
+          taskLabel.trim().toLowerCase();
     }).toList();
 
     double metric(Map<String, dynamic> model, List<String> keys) {
