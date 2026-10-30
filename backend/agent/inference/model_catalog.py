@@ -67,6 +67,50 @@ class _ModelCardImage(HTMLParser):
             self._accept(values.get("content"))
 
 
+def _model_card_description(markdown: str) -> str | None:
+    """Extract the first substantive prose paragraph from a public model README."""
+    content = markdown.lstrip("\ufeff")
+    if content.startswith("---"):
+        frontmatter = re.match(r"(?s)^---\s*\n.*?\n---\s*\n", content)
+        if frontmatter:
+            content = content[frontmatter.end():]
+    for block in re.split(r"\n\s*\n", content):
+        value = block.strip()
+        if not value or value.startswith(("#", "|", "<!--", "![", "<")) or value.startswith(chr(96) * 3):
+            continue
+        value = re.sub(r"!? \[([^\]]*)\]\([^)]+\)", r"\1", value)
+        value = re.sub(r"<[^>]+>", " ", value)
+        value = re.sub(r"[*_>#]", "", value)
+        value = _text(value, 2000)
+        if value and len(value) >= 24:
+            return value
+    return None
+
+
+async def _hugging_face_model_card_description(repo: str, revision: str) -> str | None:
+    """Read prose from the README pinned to the catalog result's immutable revision."""
+    raw_url = (
+        f"{_HF_WEB}/{quote(repo, safe='/')}/raw/{quote(revision)}/README.md"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
+            async with client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response:
+                if response.status_code == 404:
+                    return None
+                response.raise_for_status()
+                declared = response.headers.get("content-length")
+                if declared is not None and int(declared) > _MAX_BODY:
+                    return None
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(body) + len(chunk) > _MAX_BODY:
+                        return None
+                    body.extend(chunk)
+        return _model_card_description(body.decode("utf-8", errors="strict"))
+    except (httpx.HTTPError, UnicodeDecodeError, ValueError):
+        return None
+
+
 async def _hugging_face_model_card_image(repo: str) -> str | None:
     """Read the public README only; image URLs are never fetched by the backend."""
     raw_url = f"{_HF_WEB}/{quote(repo, safe='/')}/raw/main/README.md"
@@ -276,6 +320,10 @@ class HuggingFaceModelCatalog:
                 return
             async with semaphore:
                 try:
+                    if not item.get("description"):
+                        item["description"] = await _hugging_face_model_card_description(
+                            str(item["model_id"]), revision,
+                        )
                     detail = await self.detail(str(item["model_id"]), revision=revision)
                     if not item.get("description"):
                         item["description"] = detail.get("description")
