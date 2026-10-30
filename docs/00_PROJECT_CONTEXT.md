@@ -1,3 +1,12 @@
+## 2026-10-30 — Ollama README section-boundary parser fix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Corrected README section capture so the next top-level heading is excluded from model description text; nested `h3` subsections remain eligible README content.
+- Existing model-catalog regression test covers the reported description contamination and independent split-node size extraction.
+- Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- Local tests, compileall and diff checks remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-30 — Discovery card task, popularity and publisher trust (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery cards replace the provider/library label above the description with a model-purpose label derived from Hugging Face task metadata or available Ollama model metadata; insufficient evidence is shown as Task unspecified.
