@@ -282,7 +282,11 @@ class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_search_adds_real_model_readme_image_when_available(self):
         search_html = b'<a href="/library/llava-llama3">LLaVA</a>'
-        model_html = b'<img src="/assets/library/llava-llama3/model-image-id">'
+        model_html = (
+            b'<meta name="description" content="Vision model for images">'
+            b'<img src="/assets/library/llava-llama3/model-image-id">'
+            b'<div>7.3 GB</div>'
+        )
         client = _FakeAsyncClient([
             _FakeStreamResponse(search_html),
             _FakeStreamResponse(model_html),
@@ -293,6 +297,8 @@ class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
             results[0]["thumbnail_url"],
             "https://ollama.com/assets/library/llava-llama3/model-image-id",
         )
+        self.assertEqual(results[0]["description"], "Vision model for images")
+        self.assertEqual(results[0]["size_bytes"], int(7.3 * 1024**3))
 
     async def test_search_continues_on_next_upstream_page_when_ui_page_crosses_boundary(self):
         first_page = "".join(f'<a href="/library/first-{i}">First {i}</a>' for i in range(20)).encode()
