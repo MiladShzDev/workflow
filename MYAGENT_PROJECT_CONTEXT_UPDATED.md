@@ -4,7 +4,7 @@
 - Download and Like counts are sourced from the Hugging Face API or the public Ollama model page. Missing counts are shown as unavailable.
 - A gold verified icon is driven by explicit curated publisher/model-family allowlists; it is not represented as provider cryptographic verification.
 - Backend, Flutter, regression-test source, Local AI protocol, Desktop documentation, changelog and validation log have been updated. Local test/format/analyzer/build and live UI verification remain pending.
-- Implementation commits are listed in docs/history/CHANGELOG.md; latest source update in this slice: 6aa2cd0606780047252e65002078ab50d5189fbe.
+- Implementation commits are listed in docs/history/CHANGELOG.md; latest source update in this slice: 77a750022c52e55f107b946c31e7eee848fb8039.
 
 ---
 
