@@ -1,7 +1,7 @@
 ## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery Previous/Next navigation now displays a centered loader in the results area while fetching a page; the Search action keeps its search icon and never shows a spinner. Other model detail/download indicators are unaffected.
-- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Flutter validation and desktop visual verification remain pending.
+- Source commit: `28e5e6ac109c3f5304cffc75adc19b77b525ad0a`. Local Flutter validation and desktop visual verification remain pending.
 
 ---
 
