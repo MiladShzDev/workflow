@@ -600,9 +600,10 @@ async def start_hugging_face_model_package_download(payload: dict):
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
     try:
-        return await _get_hf_model_package_tasks().start(
+        task = await _get_hf_model_package_tasks().start(
             repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root),
         )
+        return {"download": task, "generation_enabled": False, "model_loaded": False}
     except ValueError as exc:
         code = str(exc).upper()
         raise HTTPException(status_code=409 if "ACTIVE" in code else 429, detail={"code": code}) from exc
@@ -610,7 +611,7 @@ async def start_hugging_face_model_package_download(payload: dict):
 
 @router.get("/hugging-face/model-download-tasks")
 async def list_hugging_face_model_package_downloads():
-    return {"tasks": await _get_hf_model_package_tasks().list_tasks()}
+    return {"tasks": await _get_hf_model_package_tasks().list_tasks(), "generation_enabled": False}
 
 
 @router.get("/hugging-face/model-download-tasks/{task_id}")
@@ -618,7 +619,7 @@ async def get_hugging_face_model_package_download(task_id: str):
     task = await _get_hf_model_package_tasks().get(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
-    return task
+    return {"download": task, "generation_enabled": False, "model_loaded": False}
 
 
 @router.delete("/hugging-face/model-download-tasks/{task_id}")
@@ -626,4 +627,4 @@ async def cancel_hugging_face_model_package_download(task_id: str):
     task = await _get_hf_model_package_tasks().cancel(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
-    return task
+    return {"download": task, "generation_enabled": False, "model_loaded": False}
