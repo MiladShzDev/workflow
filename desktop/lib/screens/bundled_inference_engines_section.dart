@@ -75,10 +75,7 @@ class _BundledInferenceEnginesSectionState
     };
     final purpose = (engine['purpose'] ?? 'Local inference engine').toString();
 
-    return SizedBox(
-      width: 258,
-      height: 166,
-      child: Card(
+    return Card(
         color: MyAgentTokens.surfaceRaised,
         elevation: 0,
         clipBehavior: Clip.antiAlias,
@@ -87,12 +84,12 @@ class _BundledInferenceEnginesSectionState
           side: BorderSide(color: MyAgentTokens.glassBorder),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: 42,
+                height: 32,
                 width: double.infinity,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -104,18 +101,18 @@ class _BundledInferenceEnginesSectionState
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: MyAgentTokens.textPrimary,
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 5),
               Text(
                 purpose,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: MyAgentTokens.textSecondary,
                 ),
               ),
@@ -135,7 +132,7 @@ class _BundledInferenceEnginesSectionState
                           ? MyAgentTokens.warning
                           : MyAgentTokens.danger,
                   fontWeight: FontWeight.w900,
-                  fontSize: 10,
+                  fontSize: 9,
                 ),
               ),
               if (engine['note'] is String)
@@ -144,7 +141,7 @@ class _BundledInferenceEnginesSectionState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 9,
                     color: MyAgentTokens.textMuted,
                   ),
                 ),
@@ -185,17 +182,21 @@ class _BundledInferenceEnginesSectionState
         if (_error != null)
           Text(_error!, style: const TextStyle(color: MyAgentTokens.danger)),
         if (engines.isNotEmpty)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0; index < engines.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 12),
-                  _engineCard(engines[index]),
-                ],
-              ],
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 260,
+                  mainAxisExtent: 116,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                ),
+                itemCount: engines.length,
+                itemBuilder: (context, index) => _engineCard(engines[index]),
+              );
+            },
           ),
         if (_manifest != null &&
             engines.every((engine) => engine['package_status'] == 'not_packaged'))
