@@ -1,9 +1,17 @@
+## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a centered progress indicator in the Discovery results area while navigating to another catalog page. The Search button always retains its magnifying-glass icon and has no loading spinner; other independent detail/download indicators are unchanged.
+- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`.
+- Not run for this change: `dart format`, focused/full `flutter test`, `flutter analyze`, and desktop visual verification. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted.
+
+---
+
 ## 2026-10-30 — Hugging Face and Ollama Discovery pagination (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Replaced Hugging Face offset-only discovery with the upstream Link/rel="next" cursor contract. Backend validates the next-link host/path before extracting the opaque cursor; Flutter stores cursors by visited page so Previous/Next navigation is stable.
 - Updated Ollama search to request its 1-based upstream page and continue across the 20-model boundary when the UI's 8-card page plus look-ahead item spans two upstream pages.
 - Added backend regression coverage for Hugging Face next-cursor extraction/validation, API cursor forwarding, Ollama upstream page selection, and cross-boundary continuation. Updated the Flutter service test for cursor requests and response metadata.
-- Source branch: fix/local-ai-catalog-pagination-squashed; latest source commit: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Source commit on `main`: `d1c62e62b8eb2a06d3c1172ef43f1cce4b8fe939`.
 - Not run in this environment: Python unittest suites, compileall, Dart format, flutter analyze, flutter test, live Hugging Face/Ollama pagination, and macOS Debug build. A local git clone attempt could not resolve github.com; this is an environment limitation, not a passing validation result. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted.
 
 ---
