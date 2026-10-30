@@ -742,10 +742,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       (recommendedArtifact is Map
                           ? recommendedArtifact['size_bytes']
                           : null);
-                  final sizeLabel = model['size_label'] is String &&
-                          (model['size_label'] as String).trim().isNotEmpty
-                      ? model['size_label'] as String
-                      : 'Download size';
+                  const sizeLabel = 'Total size';
                   final taskLabel = ModelCatalogPresentation.taskLabel(model);
                   final taskTextColor = ModelCatalogPresentation.taskTextColor(taskLabel);
                   final trustedPublisher = model['trust_tier'] == 'verified_publisher';
