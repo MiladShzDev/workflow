@@ -204,8 +204,16 @@ async def list_managed_gguf_models():
                 if marker.is_symlink() or not marker.is_file():
                     continue
                 manifest = json.loads(marker.read_text("utf-8"))
-                if manifest.get("status") != "downloaded_and_digest_verified" or not isinstance(manifest.get("files"), list):
+                if manifest.get("status") not in {
+                    "downloaded_and_digest_verified",
+                    "downloaded_digest_verified_and_gguf_validated",
+                } or not isinstance(manifest.get("files"), list):
                     continue
+                metadata_by_name = {
+                    item.get("filename"): item
+                    for item in manifest.get("gguf_metadata", [])
+                    if isinstance(item, dict) and isinstance(item.get("filename"), str)
+                }
                 for entry in manifest["files"]:
                     if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
                         continue
@@ -221,7 +229,9 @@ async def list_managed_gguf_models():
                     models.append({
                         "model_id": f"{manifest.get('repo_id')}:{relative.name}",
                         "path": str(resolved), "size_bytes": resolved.stat().st_size,
-                        "source_kind": "managed_model_store", "package_status": "downloaded_and_digest_verified",
+                        "source_kind": "managed_model_store",
+                        "package_status": manifest.get("status"),
+                        "metadata": metadata_by_name.get(entry["filename"]),
                         "ready": False, "model_loaded": False, "generation_enabled": False,
                     })
             except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
