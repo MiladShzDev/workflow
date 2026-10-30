@@ -1,3 +1,13 @@
+## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
+
+- Developer ran the full backend unittest discovery suite from `backend/`.
+- Result: **2,110 tests passed; 6 skipped; 0 failures** (`Ran 2110 tests in 10.223s`, `OK (skipped=6)`).
+- The output was supplied by the developer and was not independently executed in this environment. Skipped tests are not counted as passes.
+- This confirms the complete discovered backend unittest suite for the tested local checkout; it does not establish Flutter/Desktop validation, macOS build success, live provider behavior beyond test coverage, or end-to-end model download/generation acceptance.
+- Detailed evidence: `docs/history/VALIDATION_BACKEND_FULL_2026-10-30.md`.
+
+---
+
 ## 2026-10-30 — Ollama README description boundary fix (DEVELOPER-REPORTED PASS)
 
 - Source change: `_OllamaModelImage.handle_starttag` exits README capture before collecting the next top-level `h1`/`h2` heading. Nested `h3` headings remain part of README capture.
