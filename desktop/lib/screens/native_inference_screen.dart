@@ -714,7 +714,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
                       : 'Description unavailable';
-                  final size = model['size_bytes'] ?? model['size'];
+                  final recommendedArtifact = model['recommended_artifact'];
+                  final size = model['size_bytes'] ??
+                      model['size'] ??
+                      (recommendedArtifact is Map
+                          ? recommendedArtifact['size_bytes']
+                          : null);
+                  final sizeLabel = model['size_label'] is String &&
+                          (model['size_label'] as String).trim().isNotEmpty
+                      ? model['size_label'] as String
+                      : 'Download size';
                   final sourceLabel = model['source_kind']?.toString() ??
                       model['library']?.toString() ??
                       (_catalogSource == 'ollama' ? 'Ollama library' : 'Hugging Face');
@@ -796,7 +805,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ),
                           ),
                           Text(
-                            'Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
+                            '${sizeLabel}: ${size is num ? _humanBytes(size) : 'Not published'}',
                             style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
                           ),
                           const SizedBox(height: 3),
