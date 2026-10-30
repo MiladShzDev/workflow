@@ -111,3 +111,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Moved the active destination title for all five Local AI Setup sections into the top header row, aligned horizontally with the back control. Discovery retains its provider filter at the trailing edge of this row.
 - Replaced the text-labeled “Back to MyAgent” action with an icon-only back button; its tooltip preserves the accessible action label.
 - Section content and navigation behavior are unchanged.
+
+
+## 2026-10-30 — Local AI Setup sidebar visual alignment
+
+- Updated the five Local AI Setup navigation controls to match the home AgentSidebar: 76 px rail, 42 px circular icon buttons, 6 px vertical button spacing, the same transparent/inactive and primary-tinted active fills, primary-bright active icon color, and active glow.
+- Added topic-specific icons for System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and Hardware & Model Tuning. Navigation selection behavior and tooltip labels remain intact.
+- The compact MYAGENT mark and divider follow the home sidebar's top treatment.
