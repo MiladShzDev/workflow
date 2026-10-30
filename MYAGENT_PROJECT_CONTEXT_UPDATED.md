@@ -1,7 +1,7 @@
 ## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Catalog page navigation displays a centered loader in the results area; the Search button always keeps its magnifying-glass icon and never displays a spinner. Detail and download progress indicators remain independent.
-- Source commit on `main`: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Flutter validation and desktop visual verification remain pending.
+- Source commit on `main`: `28e5e6ac109c3f5304cffc75adc19b77b525ad0a`. Local Flutter validation and desktop visual verification remain pending.
 
 ---
 
