@@ -5566,3 +5566,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery Models and its recommendation-filter grid now use frosted-glass model cards: translucent layered gradient, subtle highlight and 14 px backdrop blur.
 - The shared grid exposes an explicit style flag; Downloaded Models retains its previous opaque surface. Card data, compatibility indicators, actions and pagination are unchanged.
 - Source commit: `cce6db954d4f02e0e5bdbd629cd83080aa8ed840`. Local Dart formatting, Flutter analyzer/tests, macOS build and desktop visual verification remain pending; status is SOURCE UPDATED / VALIDATION PENDING.
+
+## 2026-10-30 — Downloaded Models glass card treatment
+
+- Downloaded Models now opts into the same shared frosted-glass model-card treatment as Discovery Models: translucent layered gradient, subtle highlight and 14 px backdrop blur.
+- Inventory content, selection behavior, compatibility indicators and pagination are unchanged.
+- Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Local Dart formatting, Flutter analyzer/tests, macOS build and visual verification remain pending.
