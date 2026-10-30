@@ -3,6 +3,14 @@
 - Stop README text capture at the start of the next top-level `h1`/`h2` section, preventing headings such as `Sizes` from leaking into model descriptions.
 - Preserve nested `h3` README subsections and the page-wide default artifact-size extraction.
 - Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- Developer-reported focused validation: 35/35 model-catalog tests passed; compileall and diff checks completed without errors. Evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
+- Stop README text capture at the start of the next top-level `h1`/`h2` section, preventing headings such as `Sizes` from leaking into model descriptions.
+- Preserve nested `h3` README subsections and the page-wide default artifact-size extraction.
+- Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
 - The existing regression test covers the reported failure. Local validation remains pending.
 
 ---
