@@ -1212,7 +1212,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ? const Center(child: CircularProgressIndicator())
                     : _modelCardsGrid(
                         glassy: true,
-                        models: _onlineModels,
+                        models: displayedModels,
                         page: 0,
                         onPageChanged: (_) {},
                         emptyMessage: 'No discovery results. Search the selected library.',
