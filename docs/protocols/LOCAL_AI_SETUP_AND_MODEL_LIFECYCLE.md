@@ -91,6 +91,15 @@
 - قبل از شروع دانلود باید رضایت صریح کاربر برای artifact مشخص گرفته شود. برای Hugging Face قرارداد review/pinned revision/SHA-256 فعلی حفظ شود؛ metadata قابل اعتماد و hash مورد انتظار باید قبل از ذخیره نهایی بررسی شوند.
 - پس از تکمیل دانلود و اعتبارسنجی موفق، مدل در Downloaded Models ظاهر شود و در Discovery نیز وضعیت دانلودشده/غیرقابل دانلود مجدد داشته باشد.
 
+### 2.5.1 کاربرد، محبوبیت و اعتبار ناشر در کارت Discovery
+
+- عنوان کاربرد کارت باید از metadata معتبر مدل ساخته شود: در Hugging Face ابتدا pipeline_tag و سپس task tagهای منتشرشده؛ در Ollama فقط اطلاعاتی که از صفحهٔ عمومی همان مدل قابل استخراج است. نمونهٔ labelها شامل Text generation، Code generation، Image generation، Vision & text، Embeddings، Speech recognition و Speech generation است.
+- نام provider/library مانند Hugging Face یا Ollama نباید به‌جای کاربرد مدل در بالای توضیح نمایش داده شود. اگر metadata برای تشخیص کاربرد کافی نیست، label باید Task unspecified باشد؛ دسته‌بندی حدسی و تبدیل مدل ناشناخته به Text generation مجاز نیست.
+- تعداد دانلود و Like در همان کارت نمایش داده می‌شود. Hugging Face از شمارنده‌های رسمی API مدل استفاده می‌کند؛ Ollama فقط شمارنده‌هایی را نمایش می‌دهد که از صفحهٔ عمومی مدل استخراج شده‌اند. مقدار غایب با خط تیره نمایش داده می‌شود و هرگز صفر یا مقدار تخمینی فرض نمی‌شود.
+- نشان طلایی فقط با trust_tier=verified_publisher نمایش داده می‌شود. برای Hugging Face این وضعیت از allowlist صریح ناشران معتبر پروژه می‌آید؛ برای Ollama از allowlist صریح خانواده‌های رسمی شناخته‌شده. Tooltip نام ناشر/خانواده را نشان می‌دهد. ناشر خارج از allowlist نشان طلایی نمی‌گیرد.
+- این نشان، طبقه‌بندی curated در برنامه است و ادعای تأیید رمزنگاری‌شده یا endorsement از سوی provider نیست. تغییر allowlist باید همراه با شواهد و regression test باشد.
+
+
 ## 3. قرارداد UX دانلود و لغو
 
 - کلیک Download باید عملیات واقعی backend را شروع کند و کارت همان مدل را به حالت در حال دانلود ببرد.
