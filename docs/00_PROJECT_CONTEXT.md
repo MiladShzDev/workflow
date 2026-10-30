@@ -1,3 +1,14 @@
+## 2026-10-30 — Expand Discovery model imagery and cyberpunk fallback (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face Discovery now checks the publisher's `cardData.thumbnail` first, then reads the public model README and extracts the first declared HTML image, Open Graph image, or Markdown image (including relative paths).
+- Ollama model pages now support model-scoped `img`, `og:image`, and `twitter:image` declarations, while preserving the exact model asset-path restriction.
+- Discovery cards without a working upstream image now render a custom neural-core/circuit cyberpunk illustration with deterministic per-model accent variation instead of a large initial. This artwork is a fallback, not represented as publisher artwork.
+- Regression coverage added for model-card HTML metadata and relative image paths; thumbnail-search tests isolate the README enrichment request.
+- Local Python tests, Dart formatting, Flutter analyzer/tests, and desktop visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+- Source commits on `main`: backend extraction `76608f821f5408a965e5beee5035b9e4905d93f8`, parser hardening `9f82baeaab03a8bb3741495a4ffb23860938f863`, tests `08e9aa3f94fac30c6f44ab829b411f87d8d79c9d`, Discovery artwork `84fba1188ced8a8ea5dae917f2a5da2acf3918c4`.
+
+---
+
 ## 2026-10-30 — Display real model catalog thumbnails (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face Discovery now passes through a model card's documented `thumbnail` metadata as `thumbnail_url`, accepting HTTPS URLs only.
