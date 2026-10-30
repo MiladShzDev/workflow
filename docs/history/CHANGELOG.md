@@ -4747,3 +4747,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Increased engine card height and width to restore room for descriptions and metadata. Cards now show purpose, version, acceleration, integrity checks, smoke-test state and manifest notes.
 - Replaced generic `NOT VERIFIED` with lifecycle-accurate labels such as `NOT PACKAGED`. No engine is marked Ready without packaged artifacts and successful verification.
 - Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`; Flutter validation pending.
+
+
+## 2026-10-30 — Discovery Models search toolbar compacted
+
+- Reduced the search input to one quarter of the available row width and placed compact icon-only Search catalog and Recommend for this device controls directly beside it. Tooltips retain accessible action descriptions; behavior is unchanged.
+- Source commit: `15e917999061b7abcee429b0ea6112e932608626`; Flutter validation pending.
