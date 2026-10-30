@@ -3,7 +3,7 @@
 - Replaced the standalone Recommend for this device toolbar button with a unified filter menu beside Search: Device match, Popular, Most downloaded, and model specialty categories, plus All models.
 - Device match reuses the existing device-aware recommendation service. Popular sorts by Likes; Most downloaded sorts by Downloads; specialty filtering uses the shared task-label resolver and applies to currently loaded results.
 - Added regression tests for specialty filtering and deterministic sorting. Local Dart formatting, focused/full Flutter tests, analyzer, and macOS visual verification remain pending.
-- Source commits: helper `39e9140770b60613b48cc558afd1c30f209cebdb`; UI `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+- Source commits: helper `ab17380772d1f10b8c6f581eb9144edb2ff40d7c`; UI `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
 
 ---
 
