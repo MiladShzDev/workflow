@@ -463,3 +463,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Search input now has an explicit 40 px height to match the adjacent 40×40 Search and Recommend icon buttons. Text is vertically centered; width remains 25% of available toolbar width.
 - Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`.
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
+
+
+## 2026-10-30 — Discovery search control height correction (VALIDATION PENDING)
+
+- Restored vertical input padding (10 px) and set the search field to 44 px outer height to avoid the overly thin appearance. Search and recommendation icon controls now have matching 44×44 px bounds. Width remains 25%.
+- Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`.
+- Not run: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
