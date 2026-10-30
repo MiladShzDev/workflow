@@ -547,3 +547,9 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated `desktop/lib/screens/native_inference_screen.dart` so the normal Discovery grid and recommendation-filter grid opt into translucent layered card surfaces with a 14 px `BackdropFilter` blur and a subtle highlight gradient. Downloaded Models uses the default non-glassy style.
 - Preserved model card content, provider actions, compatibility-state colors, image fallback, and pagination behavior.
 - Not run in this environment: `dart format`, `flutter analyze`, Flutter tests, macOS Debug build, and in-app visual comparison. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
+
+## 2026-10-30 — Downloaded Models glass card treatment (VALIDATION PENDING)
+
+- Updated the `_downloadedModelsSection` grid call in `desktop/lib/screens/native_inference_screen.dart` to opt into the same shared glass treatment as Discovery Models (translucent surface, layered gradient, subtle highlight and 14 px backdrop blur).
+- Inventory content, selection behavior, compatibility indicators and pagination are unchanged.
+- Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS Debug build and in-app visual comparison. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
