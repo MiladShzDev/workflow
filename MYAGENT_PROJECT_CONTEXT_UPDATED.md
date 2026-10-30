@@ -5450,3 +5450,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Removed the Local AI Setup rail's top `M` mark and divider; vertically centered all five navigation buttons while preserving sizing, spacing, colors, tooltips and selection behavior.
 - Source commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8`, `875abcd8a199b9e927fd6b095da6d1621d2ea630`.
 - Local formatting, analyzer, tests, macOS build and visual verification are pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Local AI Setup sidebar icon reference correction
+
+- Discovery Models uses a magnifying-glass search icon with a small sparkle overlay; Downloaded Models uses a circular download-arrow icon, reflecting the supplied visual references. Existing rail alignment, button sizing, colors and navigation behavior are preserved.
+- Source commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`.
+- Dart formatting, Flutter analyzer/tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
