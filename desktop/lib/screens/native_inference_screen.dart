@@ -726,7 +726,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       ? model['size_label'] as String
                       : 'Download size';
                   final taskLabel = ModelCatalogPresentation.taskLabel(model);
-                  final taskAccent = ModelCatalogPresentation.taskAccentColor(taskLabel);
                   final taskTextColor = ModelCatalogPresentation.taskTextColor(taskLabel);
                   final trustedPublisher = model['trust_tier'] == 'verified_publisher';
                   final publisherLabel = model['publisher_label'] is String &&
