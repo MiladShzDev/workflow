@@ -60,7 +60,10 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         with patch("agent.inference.model_catalog._json_get_response", new_callable=AsyncMock, return_value=([
             {"id": "meta-llama/Llama-3.2-1B", "downloads": 1000},
             {"id": "../unsafe", "downloads": 5},
-        ], {})):
+        ], {})), patch(
+            "agent.inference.model_catalog._hugging_face_model_card_image",
+            new_callable=AsyncMock, return_value=None,
+        ):
             results = await service.search("llama", limit=8)
         self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
         self.assertIsNone(results[0]["revision"])
@@ -90,6 +93,9 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
                 "id": "org/model",
                 "cardData": {"thumbnail": "http://example.com/model.png"},
             }], {}),
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_model_card_image",
+            new_callable=AsyncMock, return_value=None,
         ):
             results = await HuggingFaceModelCatalog().search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
