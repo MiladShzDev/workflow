@@ -4733,3 +4733,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Updated Discovery Models to a magnifier-plus-sparkle AI-search icon and Downloaded Models to a circular download-arrow icon, based on the user's supplied references. Existing button styling and alignment are preserved.
 - Commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`. Local Flutter validation remains pending.
+
+
+## 2026-10-30 — Compact inference-engine cards
+
+- Reduced bundled inference-engine card size and replaced the horizontally scrolling strip with a responsive, non-scrollable grid that wraps cards within the available width.
+- Preserved engine inventory data and all verification/readiness labels. Flutter validation remains pending.
+- Commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
