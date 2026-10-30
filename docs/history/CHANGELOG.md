@@ -1,3 +1,12 @@
+## 2026-10-30 — Repair Hugging Face package download Desktop integration (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reconstructed the Flutter service methods for starting, polling, cancelling package tasks, and searching the Hugging Face catalog inside the service class; removed the malformed duplicated/out-of-class splice.
+- Restored the package lifecycle handlers to `_NativeInferenceScreenState`, removed the truncated duplicate method, and made status polling retain the last known task state when a request fails.
+- Source commits: `9abc1d2b8c7312aeadca79d16c1ab052e883dab0`, `965798a208ed69dff8fa678636462b08813e6fde`.
+- No Dart formatter, Flutter analyzer, Flutter tests, or macOS build has been run in this environment. Native Inference remains PARTIAL / NOT ACCEPTED pending developer-local validation.
+
+---
+
 ## 2026-10-30 — Hugging Face package download UI and inventory (VALIDATION PENDING)
 
 - Added a desktop client for package task start/status/cancel and wired the Hugging Face detail card to one-click download of all digest-pinned GGUF artifacts for the selected immutable revision.
