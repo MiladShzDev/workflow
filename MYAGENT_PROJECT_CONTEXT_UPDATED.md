@@ -5485,3 +5485,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery Models search field now has a 40 px height matching both adjacent 40×40 icon buttons; text is vertically centered. The quarter-width layout and callbacks remain unchanged.
 - Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`.
 - Formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Discovery search field visual sizing correction
+
+- Corrected the overly thin search input by restoring 10 px vertical padding and setting its outer height to 44 px. Adjacent icon buttons are now 44×44 px. The search input remains 25% of available toolbar width.
+- Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`. Formatting, analyzer, tests, macOS build and visual verification remain pending.
