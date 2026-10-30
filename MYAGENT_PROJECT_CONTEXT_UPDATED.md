@@ -1,3 +1,12 @@
+## 2026-10-30 — Flutter analyzer follow-up cleanup (VALIDATION PENDING)
+
+- Developer retest after the build-boundary fix reports no analyzer errors; 31 info/warning diagnostics remain in the pre-cleanup snapshot.
+- Removed the unused catalog helper, migrated deprecated DropdownButtonFormField initial values and MethodChannel test mock registration, and cleaned interpolation/null/style findings in touched files.
+- Commits: `1a06bc308d435eb4a79ef5b7e4765f02e8ce85a2`, `19be81338f5016973b2b6c96c576c4546f37ea5c`, `10091411e8604785267ddb1cc376e7fd88c44358`, `6d9f38979da5c9deb6bf61e971bed240f7b9f163`.
+- Latest edits still require local format/analyzer/test execution; macOS build remains unverified. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Restore Native Inference screen build boundary (VALIDATION PENDING)
 
 - Developer-provided analyzer output exposed a truncated `build()` expression that caused cascading parser errors and made package handlers/painter appear in the wrong scope.
