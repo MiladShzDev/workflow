@@ -984,57 +984,89 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
-      if (_onlineModels.isNotEmpty || _showRecommendedOnly || _loadingDiscoveryPage) ...[
+      ...[
         const Divider(height: 24),
         if (_showRecommendedOnly && _loadingRecommendations)
           const LinearProgressIndicator(),
-        if (_loadingDiscoveryPage && !_showRecommendedOnly)
-          const SizedBox(
-            height: 240,
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else
+        if (_showRecommendedOnly)
           _modelCardsGrid(
             models: displayedModels,
-            page: _showRecommendedOnly ? _recommendationsPage : 0,
+            page: _recommendationsPage,
             onPageChanged: (page) => setState(() => _recommendationsPage = page),
-            emptyMessage: _showRecommendedOnly
-                ? 'No recommended models match this search.'
-                : 'No discovery results. Search the selected library.',
+            emptyMessage: 'No recommended models match this search.',
             actionBuilder: (model) {
-            final modelId = model['model_id']?.toString() ?? '';
-            return Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 4,
-              children: [
-                if (_showRecommendedOnly)
-                  IconButton(
-                    tooltip: 'View details',
-                    onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
-                    icon: const Icon(Icons.info_outline),
-                  )
-                else if (_catalogSource == 'hugging_face')
-                  TextButton.icon(
-                    onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
-                    icon: _loadingOnlineDetailModelId == modelId
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.folder_open_outlined, size: 16),
-                    label: Text(_loadingOnlineDetailModelId == modelId ? 'Loading files…' : 'View GGUF files'),
-                  )
-                else
-                  TextButton.icon(
-                    onPressed: _pullingOllamaModel || modelId.isEmpty
-                        ? null
-                        : () => _pullOllamaModel(modelOverride: modelId),
-                    icon: _pullingOllamaModel
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.download_outlined, size: 16),
-                    label: Text(_pullingOllamaModel ? 'Downloading…' : 'Download'),
-                  ),
-              ],
-            );
-          },
-        ),
+              final modelId = model['model_id']?.toString() ?? '';
+              return IconButton(
+                tooltip: 'View details',
+                onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
+                icon: const Icon(Icons.info_outline),
+              );
+            },
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 790
+                  ? 4
+                  : constraints.maxWidth >= 500
+                      ? 2
+                      : 1;
+              final rows = (8 / columns).ceil();
+              final resultsHeight = rows * 286.0 + (rows - 1) * 20.0;
+              return SizedBox(
+                height: resultsHeight,
+                child: _loadingDiscoveryPage
+                    ? const Center(child: CircularProgressIndicator())
+                    : _modelCardsGrid(
+                        models: _onlineModels,
+                        page: 0,
+                        onPageChanged: (_) {},
+                        emptyMessage: 'No discovery results. Search the selected library.',
+                        actionBuilder: (model) {
+                          final modelId = model['model_id']?.toString() ?? '';
+                          return Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 4,
+                            children: [
+                              if (_catalogSource == 'hugging_face')
+                                TextButton.icon(
+                                  onPressed: modelId.isEmpty
+                                      ? null
+                                      : () => _showOnlineModelDetail(modelId),
+                                  icon: _loadingOnlineDetailModelId == modelId
+                                      ? const SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : const Icon(Icons.folder_open_outlined, size: 16),
+                                  label: Text(
+                                    _loadingOnlineDetailModelId == modelId
+                                        ? 'Loading files…'
+                                        : 'View GGUF files',
+                                  ),
+                                )
+                              else
+                                TextButton.icon(
+                                  onPressed: _pullingOllamaModel || modelId.isEmpty
+                                      ? null
+                                      : () => _pullOllamaModel(modelOverride: modelId),
+                                  icon: _pullingOllamaModel
+                                      ? const SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : const Icon(Icons.download_outlined, size: 16),
+                                  label: Text(_pullingOllamaModel ? 'Downloading…' : 'Download'),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+              );
+            },
+          ),
         if (_pullingOllamaModel || _ollamaPullError != null || _ollamaPullMessage != null) ...[
           const SizedBox(height: 12),
           if (_pullingOllamaModel)
@@ -1042,7 +1074,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               children: [
                 SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 SizedBox(width: 10),
-                Expanded(child: Text('Downloading through the local Ollama service. Large models may take several minutes.')),
+                Expanded(
+                  child: Text('Downloading through the local Ollama service. Large models may take several minutes.'),
+                ),
               ],
             ),
           if (_ollamaPullMessage != null)
@@ -1050,27 +1084,36 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           if (_ollamaPullError != null)
             Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
         ],
-        if (!_showRecommendedOnly && (_onlineModels.isNotEmpty || _discoveryModelsPage > 0)) ...[
+        if (!_showRecommendedOnly) ...[
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              OutlinedButton.icon(
+              IconButton(
+                tooltip: 'Previous page',
                 onPressed: _searchingOnlineModels || _discoveryModelsPage == 0
                     ? null
-                    : () => _searchOnlineModels(page: _discoveryModelsPage - 1, isPageNavigation: true),
+                    : () => _searchOnlineModels(
+                          page: _discoveryModelsPage - 1,
+                          isPageNavigation: true,
+                        ),
                 icon: const Icon(Icons.chevron_left),
-                label: const Text('Previous'),
               ),
               const SizedBox(width: 16),
-              Text('Page ${_discoveryModelsPage + 1}', style: const TextStyle(fontWeight: FontWeight.w700)), 
+              Text(
+                'Page ${_discoveryModelsPage + 1}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(width: 16),
-              OutlinedButton.icon(
+              IconButton(
+                tooltip: 'Next page',
                 onPressed: _searchingOnlineModels || !_discoveryHasNextPage
                     ? null
-                    : () => _searchOnlineModels(page: _discoveryModelsPage + 1, isPageNavigation: true),
+                    : () => _searchOnlineModels(
+                          page: _discoveryModelsPage + 1,
+                          isPageNavigation: true,
+                        ),
                 icon: const Icon(Icons.chevron_right),
-                label: const Text('Next 8 models'),
               ),
             ],
           ),
