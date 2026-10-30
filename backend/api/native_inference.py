@@ -606,6 +606,18 @@ def _get_hf_model_package_tasks():
     return _hf_model_package_tasks
 
 
+async def _recover_hf_model_package_tasks():
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    try:
+        root = ManagedInferenceStorage.from_environment().model_root.resolve(strict=True)
+        manager = _get_hf_model_package_tasks()
+        await manager.recover(str(root))
+        return manager
+    except (ManagedInferenceStorageError, OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+
+
 @router.post("/hugging-face/model-download-tasks", status_code=202)
 async def start_hugging_face_model_package_download(payload: dict):
     """Start/resume a complete reviewed package; one click is explicit package consent."""
@@ -657,12 +669,12 @@ async def start_hugging_face_model_package_download(payload: dict):
 
 @router.get("/hugging-face/model-download-tasks")
 async def list_hugging_face_model_package_downloads():
-    return {"tasks": await _get_hf_model_package_tasks().list_tasks(), "generation_enabled": False}
+    manager = await _recover_hf_model_package_tasks()\n    return {"tasks": await manager.list_tasks(), "generation_enabled": False}
 
 
 @router.get("/hugging-face/model-download-tasks/{task_id}")
 async def get_hugging_face_model_package_download(task_id: str):
-    task = await _get_hf_model_package_tasks().get(task_id)
+    manager = await _recover_hf_model_package_tasks()\n    task = await manager.get(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False, "model_loaded": False}
@@ -670,7 +682,7 @@ async def get_hugging_face_model_package_download(task_id: str):
 
 @router.delete("/hugging-face/model-download-tasks/{task_id}")
 async def cancel_hugging_face_model_package_download(task_id: str):
-    task = await _get_hf_model_package_tasks().cancel(task_id)
+    manager = await _recover_hf_model_package_tasks()\n    task = await manager.cancel(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False, "model_loaded": False}
