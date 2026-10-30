@@ -3,7 +3,7 @@
 - Reduced task-chip internal padding from 9×5 to 4×2 logical pixels.
 - Replaced the darkened gradient stop with two bright accent-to-white tints; task text remains vivid and hue-matched. Unknown-task fallback is lighter.
 - Regression tests assert bright gradient luminance, text contrast ordering, semantic accents, and the neutral fallback.
-- Source commits: presentation model `b736cdb6c5859ca37eb02bae7c69a4a4c9edaaa4`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
+- Source commits: presentation model `d860ffd19f88aa0d6a175a92dd1cdd27908ff7c9`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
 - NOT RUN: Dart formatting, focused Flutter tests, `flutter analyze`, and macOS visual verification. No validation PASS is claimed.
 - Status: SOURCE UPDATED / LOCAL VALIDATION PENDING.
 ---
