@@ -5478,3 +5478,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery search field now occupies 25% of the available toolbar width. Search catalog and Recommend for this device are compact icon-only outlined actions alongside it, with tooltips and existing loading/disabled behavior retained. Enter still submits search.
 - Source commit: `15e917999061b7abcee429b0ea6112e932608626`.
 - Dart formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Discovery search field height alignment
+
+- Discovery Models search field now has a 40 px height matching both adjacent 40×40 icon buttons; text is vertically centered. The quarter-width layout and callbacks remain unchanged.
+- Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`.
+- Formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
