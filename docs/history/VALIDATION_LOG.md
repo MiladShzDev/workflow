@@ -1,7 +1,7 @@
 ## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added a centered progress indicator in the Discovery results area while navigating to another catalog page. The Search button always retains its magnifying-glass icon and has no loading spinner; other independent detail/download indicators are unchanged.
-- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`.
+- Source commit: `28e5e6ac109c3f5304cffc75adc19b77b525ad0a`.
 - Not run for this change: `dart format`, focused/full `flutter test`, `flutter analyze`, and desktop visual verification. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted.
 
 ---
