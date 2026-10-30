@@ -25,6 +25,7 @@ class ModelCatalogParsingTests(unittest.TestCase):
         self.assertEqual(_parse_compact_count("2.5M"), 2500000)
         self.assertEqual(_parse_compact_count("1,234"), 1234)
         self.assertIsNone(_parse_compact_count("unknown"))
+        self.assertIsNone(_parse_compact_count("NaN"))
         self.assertEqual(_published_count("1.2K pulls 240 likes", "pulls"), 1200)
         self.assertEqual(_published_count("1,234 pulls 240 likes", "pulls"), 1234)
         self.assertEqual(_published_count("1.2K pulls 240 likes", "likes"), 240)
