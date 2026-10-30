@@ -5437,3 +5437,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 ## 2026-10-30 — Local AI Setup header refinement
 
 - All five destination titles are displayed in the top header row alongside the icon-only back control; Discovery retains its provider filter at the trailing edge. Local Flutter validation and visual verification remain pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar styling
+
+- Local AI Setup navigation now follows the home AgentSidebar button dimensions, spacing, active/inactive color treatment, and glow. Five section-specific icons and the same top brand/divider treatment were added. Local Flutter validation remains pending.
