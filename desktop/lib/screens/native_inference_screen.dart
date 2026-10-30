@@ -799,14 +799,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             children: [
                               Expanded(
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                   decoration: BoxDecoration(
-                                    color: taskAccent.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: taskAccent.withValues(alpha: 0.38),
-                                      width: 1,
-                                    ),
+                                    color: ModelCatalogPresentation.taskBackgroundColor(taskLabel),
+                                    borderRadius: BorderRadius.circular(9),
                                   ),
                                   child: Text(
                                     taskLabel,
