@@ -104,3 +104,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - The dropdown displays the active source and preserves the existing provider-switch behavior: clear stale results/details, reset pagination, and search the selected provider when the query is long enough.
 - Source commit: 52a35179ea3f96ea64978cf69c02560304d4c650.
 - Flutter formatting, analyzer, tests, and visual verification remain pending.
+
+
+## 2026-10-30 — Local AI Setup page header layout
+
+- Moved the active destination title for all five Local AI Setup sections into the top header row, aligned horizontally with the back control. Discovery retains its provider filter at the trailing edge of this row.
+- Replaced the text-labeled “Back to MyAgent” action with an icon-only back button; its tooltip preserves the accessible action label.
+- Section content and navigation behavior are unchanged.
