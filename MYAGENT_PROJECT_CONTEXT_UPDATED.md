@@ -5644,3 +5644,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Discovery model task labels use an opaque darkened fill from the semantic task color, near-white same-hue text, rounded corners and compact padding; border and translucent/glass treatment are removed.
 - Added regression assertions for opaque fill and text contrast. Dart formatting, Flutter tests/analyzer, macOS build and visual verification have not yet been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+## 2026-10-30 — Discovery task labels: compact jelly treatment
+
+- Discovery task labels now wrap their text rather than stretching across the card, with compact padding on every side. Their semantic colors are more vivid and use an opaque two-stop glossy/jelly gradient plus a restrained colored shadow; text is less white and more hue-matched. No border is used.
+- Regression assertions cover the opaque gradient and text contrast. Dart formatting, Flutter tests/analyzer, macOS build and visual verification remain pending. Status: SOURCE UPDATED / VALIDATION PENDING.
