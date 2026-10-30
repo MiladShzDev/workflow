@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery model task chip visual differentiation (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model cards now render the model-purpose label in a compact category-colored chip above the description. The chip uses a subtle accent-tinted fill/border and near-white softened text.
+- Color mapping is presentation-only; task classification and unknown-task behavior remain unchanged. Regression tests cover Image generation, Text generation, text contrast tint, and neutral fallback.
+- Source commits: `de5fc76449a00145ba4ae9e21eb617e6f73fbcc0`, `77714adddf362fb19c6e8a467286bf821bb1c74c`; test commit: `9902297332792a5a8d23f4214d043e65643ac352`.
+- Local Flutter validation and macOS visual verification are pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
 
 - Developer ran the full backend unittest discovery suite from `backend/`.
