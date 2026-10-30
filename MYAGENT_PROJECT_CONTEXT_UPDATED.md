@@ -1,3 +1,10 @@
+## 2026-10-30 — Fix Hugging Face catalog query parameter encoding (SOURCE UPDATED; VALIDATION PENDING)
+
+- Developer-provided curl evidence isolated the Discovery failure: the basic Hugging Face models endpoint returned HTTP 200, while the catalog request returned HTTP 400 because `expand` was sent as one comma-separated string and the Hub rejected it at `expand[0]`.
+- Backend now sends each `expand` property as a separate repeated query value. The regression test now asserts the list form.
+- Source commits: backend `77d21f3b972ed379a7e44be388488ae397e36a18`; regression test `fa712dd5277bc03860d496683e0cb3524567c2e2`.
+- Tests, compileall, diff checks, live API retest, and UI verification have NOT been run here. Status: SOURCE UPDATED / VALIDATION PENDING.
+
 ## 2026-10-30 — Correct Discovery provider metadata extraction (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face Discovery explicitly requests revision/card metadata, resolves missing revisions, reads README descriptions at the pinned revision, and displays the smallest GGUF file size rather than the sum of alternative quantizations. The pinned tree API is the size fallback.
@@ -5584,9 +5591,4 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Inventory content, selection behavior, compatibility indicators and pagination are unchanged.
 - Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Local Dart formatting, Flutter analyzer/tests, macOS build and visual verification remain pending.
 
-## 2026-10-30 — Fix Hugging Face catalog query parameter encoding (SOURCE UPDATED; VALIDATION PENDING)
 
-- Developer-provided curl evidence isolated the Discovery failure: the basic Hugging Face models endpoint returned HTTP 200, while the catalog request returned HTTP 400 because `expand` was sent as one comma-separated string and the Hub rejected it at `expand[0]`.
-- Backend now sends each `expand` property as a separate repeated query value. The regression test now asserts the list form.
-- Source commits: backend `77d21f3b972ed379a7e44be388488ae397e36a18`; regression test `fa712dd5277bc03860d496683e0cb3524567c2e2`.
-- Tests, compileall, diff checks, live API retest, and UI verification have NOT been run here. Status: SOURCE UPDATED / VALIDATION PENDING.
