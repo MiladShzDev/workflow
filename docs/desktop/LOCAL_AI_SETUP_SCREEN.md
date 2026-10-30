@@ -3,7 +3,7 @@
 - Discovery model task chips now use a vivid two-stop gradient made only from each semantic accent and white; no darkened gradient stop is used. Label text stays saturated and hue-matched rather than being washed toward white.
 - Internal chip padding is reduced from 9×5 to 4×2 logical pixels. The chip remains content-width, rounded, borderless, and softly shadowed.
 - Unknown task labels use a lighter neutral accent. Task classification and provider metadata are unchanged.
-- Source commits: presentation model `REPLACE_MODEL_SHA`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; regression tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
+- Source commits: presentation model `d860ffd19f88aa0d6a175a92dd1cdd27908ff7c9`; card UI `c94fbebafcd88a26e64ed0c860ef37a0a925204f`; regression tests `15845fa2b51d9ab57027cc411bbd68011ad61fea`.
 - Local Dart formatting, focused Flutter tests, analyzer, and visual verification remain pending.
 ---
 
