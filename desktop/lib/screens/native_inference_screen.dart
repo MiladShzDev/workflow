@@ -1585,8 +1585,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     const icons = <IconData>[
       Icons.memory_rounded,
       Icons.storage_rounded,
-      Icons.travel_explore_rounded,
-      Icons.inventory_2_rounded,
+      Icons.search_rounded,
+      Icons.download_for_offline_rounded,
       Icons.tune_rounded,
     ];
 
@@ -1621,7 +1621,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     child: IconButton(
                       key: ValueKey<String>('local-ai-navigation-$index'),
                       onPressed: () => setState(() => _selectedNavigationIndex = index),
-                      icon: Icon(icons[index], size: 19),
+                      icon: index == 2
+                          ? Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Icon(icons[index], size: 20),
+                                Positioned(
+                                  top: -4,
+                                  right: -5,
+                                  child: Icon(
+                                    Icons.auto_awesome_rounded,
+                                    size: 10,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Icon(icons[index], size: 19),
                       style: IconButton.styleFrom(
                         fixedSize: const Size(42, 42),
                         backgroundColor: _selectedNavigationIndex == index
