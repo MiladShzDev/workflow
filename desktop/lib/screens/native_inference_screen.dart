@@ -1759,6 +1759,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                       runtime: runtime,
                                       system: system,
                                       runtimeVerified: runtimeVerified,
+                                      runtimeReady: runtimeReady,
+                                      acquisitionEnabled: acquisitionEnabled,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
     final repo = detail['model_id'];
