@@ -1,7 +1,7 @@
 ## 2026-10-30 — Consolidate Discovery recommendations into filter
 
 - Removed the second recommendations list from Discovery Models. The Recommend icon now acts as a toggle filter that displays only device-aware recommendations in the shared model grid; search refreshes the active view and recommendation fetching is on demand.
-- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`. Local Flutter validation pending.
+- Source commit: `a8d58074ae1abef519099a3cc2e10804c342bd96`. Local Flutter validation pending.
 
 ---
 
