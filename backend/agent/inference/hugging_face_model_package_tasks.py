@@ -1,8 +1,12 @@
-"""Bounded in-process tasks for resumable Hugging Face model packages."""
+"""Durable task journal for resumable Hugging Face model packages."""
 from __future__ import annotations
 
 import asyncio
+import json
+import os
+import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -15,6 +19,8 @@ _ACTIVE = {"queued", "running", "cancelling"}
 _TERMINAL = {"cancelled", "failed", "completed"}
 _MAX_ACTIVE = 2
 _MAX_HISTORY = 100
+_JOURNAL = ".myagent-download-task.json"
+_PERSIST_PROGRESS_BYTES = 8 * 1024 * 1024
 
 
 @dataclass
@@ -31,6 +37,7 @@ class _Task:
     result: dict[str, Any] | None = None
     error_code: str | None = None
     task: asyncio.Task[None] | None = field(default=None, repr=False)
+    last_persisted_bytes: int = 0
 
     def snapshot(self) -> dict[str, Any]:
         percent = None
@@ -46,14 +53,90 @@ class _Task:
 
 
 class HuggingFaceModelPackageTaskManager:
-    """Task lifecycle wrapper; resumable bytes are owned by the package downloader."""
+    """Task lifecycle wrapper; package bytes and task journal survive restarts."""
 
     def __init__(self, downloader: HuggingFaceModelPackageDownloader | None = None):
         self._downloader = downloader or HuggingFaceModelPackageDownloader()
         self._tasks: dict[str, _Task] = {}
         self._lock = asyncio.Lock()
+        self._recovered_roots: set[str] = set()
+
+    def _journal_path(self, record: _Task) -> Path:
+        folder = self._downloader.model_directory(record.root, record.repo_id, record.revision)
+        path = folder / _JOURNAL
+        if path.is_symlink():
+            raise ModelPackageDownloadError("unsafe_task_journal")
+        return path
+
+    def _persist(self, record: _Task) -> None:
+        path = self._journal_path(record)
+        payload = {
+            "task_id": record.task_id, "repo_id": record.repo_id,
+            "revision": record.revision, "files": record.files, "root": record.root,
+            "status": record.status, "bytes_received": record.bytes_received,
+            "total_bytes": record.total_bytes, "current_file": record.current_file,
+            "result": record.result, "error_code": record.error_code,
+        }
+        fd, temporary = tempfile.mkstemp(prefix=".task-", dir=path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(payload, stream, sort_keys=True)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+
+    async def recover(self, model_store_root: str) -> None:
+        root = Path(model_store_root)
+        if root.is_symlink() or not root.is_dir() or root.resolve(strict=True) != root:
+            raise ModelPackageDownloadError("unsafe_model_store_root")
+        root_key = str(root)
+        async with self._lock:
+            if root_key in self._recovered_roots:
+                return
+            self._recovered_roots.add(root_key)
+            for folder in root.iterdir():
+                if folder.is_symlink() or not folder.is_dir():
+                    continue
+                resolved = folder.resolve(strict=True)
+                if resolved.parent != root:
+                    continue
+                journal = resolved / _JOURNAL
+                if journal.is_symlink() or not journal.is_file():
+                    continue
+                try:
+                    data = json.loads(journal.read_text("utf-8"))
+                    task_id = data["task_id"]
+                    repo_id = data["repo_id"]
+                    revision = data["revision"]
+                    files = data["files"]
+                    if (not isinstance(task_id, str) or len(task_id) != 32
+                            or not isinstance(repo_id, str) or not isinstance(revision, str)
+                            or not isinstance(files, list) or data.get("root") != root_key):
+                        continue
+                    status = data.get("status")
+                    error = data.get("error_code")
+                    if status in _ACTIVE:
+                        status = "cancelled"
+                        error = "PROCESS_RESTARTED_PARTIAL_RETAINED"
+                    record = _Task(
+                        task_id=task_id, repo_id=repo_id, revision=revision,
+                        files=files, root=root_key, status=status if status in _TERMINAL else "failed",
+                        bytes_received=max(0, int(data.get("bytes_received") or 0)),
+                        total_bytes=data.get("total_bytes"),
+                        current_file=data.get("current_file"), result=data.get("result"),
+                        error_code=error,
+                    )
+                    self._tasks.setdefault(task_id, record)
+                    if record.status == "cancelled" and error == "PROCESS_RESTARTED_PARTIAL_RETAINED":
+                        self._persist(record)
+                except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+                    continue
+            self._prune()
 
     async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str) -> dict[str, Any]:
+        await self.recover(model_store_root)
         fingerprint = (repo_id, revision, tuple((x["filename"], x["sha256"]) for x in files))
         async with self._lock:
             for item in self._tasks.values():
@@ -64,16 +147,23 @@ class HuggingFaceModelPackageTaskManager:
                 raise ValueError("model_download_concurrency_limit")
             record = _Task(uuid4().hex, repo_id, revision, files, model_store_root)
             self._tasks[record.task_id] = record
+            self._persist(record)
             record.task = asyncio.create_task(self._run(record))
             self._prune()
             return record.snapshot()
 
     async def _run(self, record: _Task) -> None:
         record.status = "running"
+        self._persist(record)
+
         def progress(received: int, total: int | None, filename: str) -> None:
             record.bytes_received = received
             record.total_bytes = total
             record.current_file = filename
+            if received - record.last_persisted_bytes >= _PERSIST_PROGRESS_BYTES:
+                self._persist(record)
+                record.last_persisted_bytes = received
+
         try:
             record.result = await self._downloader.download(
                 repo_id=record.repo_id, revision=record.revision, files=record.files,
@@ -90,6 +180,7 @@ class HuggingFaceModelPackageTaskManager:
             record.status = "failed"
             record.error_code = "MODEL_DOWNLOAD_FAILED"
         finally:
+            self._persist(record)
             self._prune(protected=record.task_id)
 
     async def get(self, task_id: str) -> dict[str, Any] | None:
@@ -109,6 +200,7 @@ class HuggingFaceModelPackageTaskManager:
             if item.status in _TERMINAL:
                 return item.snapshot()
             item.status = "cancelling"
+            self._persist(item)
             task = item.task
             if task:
                 task.cancel()
@@ -122,6 +214,7 @@ class HuggingFaceModelPackageTaskManager:
             if item and item.status == "cancelling":
                 item.status = "cancelled"
                 item.error_code = "MODEL_DOWNLOAD_CANCELLED"
+                self._persist(item)
             return item.snapshot() if item else None
 
     def _prune(self, protected: str | None = None) -> None:
