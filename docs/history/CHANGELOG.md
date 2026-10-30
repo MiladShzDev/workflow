@@ -1,3 +1,12 @@
+## 2026-10-30 — Fix Ollama README description section boundary
+
+- Stop README text capture at the start of the next top-level `h1`/`h2` section, preventing headings such as `Sizes` from leaking into model descriptions.
+- Preserve nested `h3` README subsections and the page-wide default artifact-size extraction.
+- Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- The existing regression test covers the reported failure. Local validation remains pending.
+
+---
+
 ## 2026-10-30 — Discovery card purpose, popularity and publisher trust
 
 - Replaced the Hugging Face/Ollama source caption above each model description with a task label derived from provider metadata and conservative model-card hints. Unknown tasks remain explicitly unspecified.
