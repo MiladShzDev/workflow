@@ -1,3 +1,13 @@
+## 2026-10-30 — Display real model catalog thumbnails (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face Discovery now passes through a model card's documented `thumbnail` metadata as `thumbnail_url`, accepting HTTPS URLs only.
+- Ollama Discovery now reads each result's public model page with bounded concurrency and extracts only images hosted under that model's own `/assets/library/{model}/` path. Missing or unavailable upstream images are omitted; they are not replaced with a shared fake model image.
+- Desktop cards render upstream thumbnails when available. The no-image/error fallback is now a model-specific monogram instead of the same cyberpunk illustration for every card.
+- Added regression tests for valid/invalid Hugging Face thumbnail URLs, model-scoped Ollama image extraction, and image enrichment.
+- Local Python tests/compileall, Dart formatting, Flutter analyzer/tests, and desktop visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Keep Discovery pagination controls fixed and icon-only (SOURCE UPDATED; VALIDATION PENDING)
 
 - Reserved a stable results viewport sized for the eight-card page at the active responsive column count. The centered page-navigation loader occupies that viewport, keeping the pagination controls at the same vertical position rather than moving directly below the loader.
