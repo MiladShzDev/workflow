@@ -174,7 +174,7 @@ async def _hugging_face_gguf_size_summary(
         size = _size(entry)
         if size is not None:
             sizes.append(size)
-    return (min(sizes), len(sizes)) if sizes else (None, 0)
+    return (sum(sizes), len(sizes)) if sizes else (None, 0)
 
 
 async def _hugging_face_model_card_description(repo: str, revision: str) -> str | None:
