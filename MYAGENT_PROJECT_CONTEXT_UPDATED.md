@@ -5,7 +5,7 @@
 - Flutter cards show provider-specific size labels and use recommendation artifact size as a fallback when present.
 - Runtime propagation is separate from Git source updates: Debug requires restarting the separately launched source backend; Release requires rebuilding/reinstalling the app containing `Contents/Resources/backend/myagent-backend`.
 - Regression tests were added/updated but have NOT been executed. No live provider or desktop UI verification has been completed. Status: SOURCE UPDATED / VALIDATION PENDING.
-- Key source commits: backend `8e36fc730441aaec97000350576ab8df60b4e9bf` and README resilience `eb83e912a399b302de92f7e2ffa45dcc4d0f1a92`, Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `ed24edc5968afa836eacaa36f82e96a539007d75` and `3a41270857a0bbc28619699d579f053f418cc0ad`.
+- Key source commits: backend `3323d34b7721a8395cc3c2e95774d7f02fd849ad` (pinned tree metadata and recommendation revision), Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `1c9c616bf0378466412fecff3695d7c6fcbfa3d9`.
 
 ---
 
