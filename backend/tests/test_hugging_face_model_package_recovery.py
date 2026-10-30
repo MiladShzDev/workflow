@@ -47,7 +47,6 @@ class HuggingFaceModelPackageRecoveryTests(unittest.TestCase):
     def test_recovery_ignores_symlinked_task_journal(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            folder = HuggingFaceModelPackageTaskManager._Task__missing if False else None
             model_dir = root / "org--model-test"
             model_dir.mkdir()
             outside = root / "outside.json"
