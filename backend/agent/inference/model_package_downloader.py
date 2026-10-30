@@ -116,6 +116,8 @@ class HuggingFaceModelPackageDownloader:
             "repo_id": repo_id, "revision": revision,
             "files": [{"filename": n, "sha256": h, "size_bytes": s} for n, h, s in validated],
         }
+        if manifest.is_symlink():
+            raise ModelPackageDownloadError("unsafe_resume_manifest")
         if manifest.exists():
             try:
                 prior = json.loads(manifest.read_text("utf-8"))
@@ -135,6 +137,8 @@ class HuggingFaceModelPackageDownloader:
                 Path(temp).unlink(missing_ok=True)
 
         total_expected = sum(size or 0 for _, _, size in validated)
+        if any(size is None for _, _, size in validated) or total_expected > 64 * 1024**3:
+            raise ModelPackageDownloadError("model_package_size_limit")
         total_done = 0
         results = []
         for filename, expected_hash, expected_size in validated:
@@ -149,6 +153,8 @@ class HuggingFaceModelPackageDownloader:
                 size = destination.stat().st_size
                 total_done += size
                 results.append({"filename": filename, "path": str(destination), "size_bytes": size, "sha256": expected_hash})
+                if progress_callback:
+                    progress_callback(total_done, total_expected or None, filename)
                 continue
             partial = destination.with_name(destination.name + ".myagent.partial")
             if partial.is_symlink() or (partial.exists() and not partial.is_file()):
@@ -224,6 +230,7 @@ class HuggingFaceModelPackageDownloader:
                 raise ModelPackageDownloadError("model_artifact_size_mismatch")
             actual = digest.hexdigest()
             if actual != expected_hash:
+                partial.unlink(missing_ok=True)
                 raise ModelPackageDownloadError("model_artifact_digest_mismatch")
             try:
                 os.link(partial, destination)
@@ -232,6 +239,19 @@ class HuggingFaceModelPackageDownloader:
             partial.unlink()
             total_done += received
             results.append({"filename": filename, "path": str(destination), "size_bytes": received, "sha256": actual})
+        completion = folder / ".myagent-package-complete.json"
+        if completion.is_symlink():
+            raise ModelPackageDownloadError("unsafe_package_completion_marker")
+        marker_data = {"repo_id": repo_id, "revision": revision, "files": results, "status": "downloaded_and_digest_verified"}
+        fd, temp_marker = tempfile.mkstemp(prefix=".complete-", dir=folder)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(marker_data, stream, sort_keys=True)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp_marker, completion)
+        finally:
+            Path(temp_marker).unlink(missing_ok=True)
         return {
             "status": "downloaded_and_digest_verified", "model_id": repo_id,
             "revision": revision, "model_directory": str(folder),
