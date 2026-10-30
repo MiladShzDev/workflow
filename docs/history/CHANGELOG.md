@@ -3,7 +3,7 @@
 - Hugging Face search results now include model-card descriptions and the aggregate size of GGUF artifacts from the exact pinned revision, using bounded per-model metadata enrichment.
 - Ollama public-library results now extract model-page descriptions and an explicitly declared artifact size when present. Missing metadata is not fabricated, and one failed page enrichment does not fail the whole catalog response.
 - Added backend regression tests for HF description/aggregate GGUF size and Ollama description/size parsing.
-- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`, `96a0ebd6b6df71de65430e1f680c46b2a2aa4253`, `34eb7d66ddd0caf01451925ff8487ca35cb761b5`, `7f483939b1b73322a3e6ddd7c73667bff9f297e0`. Local tests and Flutter validation have not been run; status remains SOURCE UPDATED / VALIDATION PENDING.
+- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`, `96a0ebd6b6df71de65430e1f680c46b2a2aa4253`, `34eb7d66ddd0caf01451925ff8487ca35cb761b5`, `7f483939b1b73322a3e6ddd7c73667bff9f297e0`, `51636b3f3851c9b3c640a9a9a8ff087ac97a9e69`, `103d87da3a51ef0fab41ac26faaa2232cf9ec4ef`, `6ed3a3a3121e39271ffdf3d065d77a7989d8fed9`, `e7ee2174be4157a5824ed72038cf7a2cc22689fc`, `80bfdbb882006d826717e3c2152aac4980217ae0`. Local tests and Flutter validation have not been run; status remains SOURCE UPDATED / VALIDATION PENDING.
 
 ---
 
