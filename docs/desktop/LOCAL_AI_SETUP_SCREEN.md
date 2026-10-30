@@ -275,3 +275,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Task labels above Discovery model descriptions now use an opaque, darkened fill from each task's semantic accent palette, with near-white text tinted from the same hue. The label has rounded corners, compact internal padding, and no border or translucent/glass treatment.
 - Model classification and card behavior are unchanged. Local formatting, Flutter tests/analyzer, macOS build and visual verification remain pending.
+
+## 2026-10-30 — Discovery task labels: compact jelly treatment
+
+- Task labels now size to their text instead of stretching across the model card. A small even inset surrounds the text on every side.
+- Replaced muted fills with more saturated semantic hues and a two-stop glossy/jelly gradient plus a restrained colored shadow. The text tint is less white while retaining the task hue. No outline/border is used.
+- Local formatting, Flutter tests/analyzer, macOS build and visual verification remain pending.
