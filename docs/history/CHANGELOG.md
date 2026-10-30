@@ -1,3 +1,14 @@
+## 2026-10-30 — Correct Discovery descriptions and downloadable-size metadata (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face discovery now explicitly requests model revision/card fields, resolves a missing revision from model detail, extracts README prose from that revision, and reports the smallest available GGUF file size. It no longer sums alternative quantizations as if they were one download.
+- When Hugging Face model detail does not include file sizes, the backend falls back to the pinned model tree API.
+- Ollama discovery now uses the public `ollama.com/search` page. The model-page parser extracts the README prose section and reads the default-tag size from the complete rendered text, including values split across HTML nodes.
+- Discovery cards render the provider-specific size label and can use a recommendation artifact's size as a fallback.
+- Added regression coverage for Ollama README extraction, split size text, HF revision field expansion, pinned tree sizes, and missing-revision detail lookup. Source commits: backend `8e36fc730441aaec97000350576ab8df60b4e9bf`, Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `ed24edc5968afa836eacaa36f82e96a539007d75`.
+- Tests and live UI verification have not been run. Debug uses an external source backend; release uses the packaged backend executable, so the relevant backend process/app must be restarted/rebuilt for these source changes to take effect.
+
+---
+
 ## 2026-10-30 — Populate Discovery model descriptions and download sizes (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face search results now include model-card descriptions and the aggregate size of GGUF artifacts from the exact pinned revision, using bounded per-model metadata enrichment.
