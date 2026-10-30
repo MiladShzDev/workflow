@@ -4,7 +4,7 @@
 - The menu provides All models, Device match, Popular (descending Likes), Most downloaded (descending Downloads), and model-specialty filters for the supported task labels.
 - Device match continues to use the existing device-aware recommendation endpoint. Popularity/download sorting and specialty filtering operate on the currently loaded catalog page or recommendation set; missing counters sort as zero and are never fabricated in the cards.
 - Added deterministic, non-mutating filter/sort helpers and regression tests for specialty filtering, Likes sorting, and Downloads sorting.
-- Source commits: presentation helper `39e9140770b60613b48cc558afd1c30f209cebdb`; screen UI `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+- Source commits: presentation helper `ab17380772d1f10b8c6f581eb9144edb2ff40d7c`; screen UI `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
 - Dart formatting, focused Flutter tests, analyzer, full Flutter tests, and macOS visual verification remain pending.
 ---
 
