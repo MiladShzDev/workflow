@@ -1220,36 +1220,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             spacing: 4,
                             children: [
                               if (_catalogSource == 'hugging_face')
-                                TextButton.icon(
-                                  onPressed: modelId.isEmpty
-                                      ? null
-                                      : () => _showOnlineModelDetail(modelId),
-                                  icon: _loadingOnlineDetailModelId == modelId
-                                      ? const SizedBox(
-                                          width: 14,
-                                          height: 14,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
-                                        )
-                                      : const Icon(Icons.folder_open_outlined, size: 16),
-                                  label: Text(
-                                    _loadingOnlineDetailModelId == modelId
-                                        ? 'Loading files…'
-                                        : 'View GGUF files',
-                                  ),
-                                )
+                                _huggingFaceCardDownloadAction(modelId)
                               else
-                                TextButton.icon(
+                                IconButton(
+                                  tooltip: _pullingOllamaModel
+                                      ? 'Downloading model'
+                                      : 'Download model',
                                   onPressed: _pullingOllamaModel || modelId.isEmpty
                                       ? null
                                       : () => _pullOllamaModel(modelOverride: modelId),
                                   icon: _pullingOllamaModel
                                       ? const SizedBox(
-                                          width: 14,
-                                          height: 14,
+                                          width: 18,
+                                          height: 18,
                                           child: CircularProgressIndicator(strokeWidth: 2),
                                         )
-                                      : const Icon(Icons.download_outlined, size: 16),
-                                  label: Text(_pullingOllamaModel ? 'Downloading…' : 'Download'),
+                                      : const Icon(Icons.download_rounded, size: 19),
                                 ),
                             ],
                           );
