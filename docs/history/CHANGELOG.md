@@ -1,3 +1,10 @@
+## 2026-10-30 — Consolidate Discovery recommendations into filter
+
+- Removed the second recommendations list from Discovery Models. The Recommend icon now acts as a toggle filter that displays only device-aware recommendations in the shared model grid; search refreshes the active view and recommendation fetching is on demand.
+- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`. Local Flutter validation pending.
+
+---
+
 ## 2026-10-30 — Reduce Discovery toolbar action buttons
 
 - Reduced the Search catalog and Recommend icon buttons from 52×52 to 44×44 to make them visually secondary to the search field. Search field dimensions and all interaction behavior remain unchanged.
