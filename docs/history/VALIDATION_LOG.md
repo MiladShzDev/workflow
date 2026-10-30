@@ -3,7 +3,7 @@
 - Replaced the adjacent Recommend toolbar button with a single filter menu: Device match, Popular, Most downloaded, and model specialty categories, plus All models.
 - Device match calls the existing device-aware recommendation service. Popular sorts by Likes; Most downloaded sorts by Downloads. Specialty filtering uses the canonical task-label resolver. These local sort/filter operations apply to the currently loaded catalog page or device-match result set.
 - Added unit coverage for specialty filtering and both sort orders, including preserving source-list order/content.
-- Source commits: helper `39e9140770b60613b48cc558afd1c30f209cebdb`; screen `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+- Source commits: helper `ab17380772d1f10b8c6f581eb9144edb2ff40d7c`; screen `8537b0785c06debc3b604bc6d0c12e6a617d6982`; tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
 - NOT RUN: Dart formatting, focused Flutter tests, `flutter analyze`, full Flutter tests, and macOS visual verification. No validation PASS is claimed.
 - Status: SOURCE UPDATED / LOCAL VALIDATION PENDING.
 ---
