@@ -404,3 +404,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Provider change still resets discovery pagination/results/details and triggers a search for the selected source when the current query is eligible; no backend/provider semantics were changed.
 - Source commit: 52a35179ea3f96ea64978cf69c02560304d4c650. UX documentation commit: bff87c6915dd1288ce3664fa23ba1e7718990bce.
 - Flutter format/analyze/tests and manual desktop visual verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
+
+
+## 2026-10-30 — Local AI Setup top header refinement (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Moved the active title for all five Local AI Setup destinations into the top header row, horizontally aligned with the back control. The Discovery provider selector remains on the right side of the same row.
+- Replaced the text-labeled Back to MyAgent button with an icon-only back button and retained an accessibility tooltip.
+- Removed the duplicate in-content heading for System & Inference Engines while preserving its section content.
+- Dart formatting, Flutter analyze/tests, and macOS visual verification have not been run here; local validation remains pending.
