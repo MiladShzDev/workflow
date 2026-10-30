@@ -247,3 +247,8 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Enabled the shared frosted-glass card style for Downloaded Models, matching Discovery Models: translucent layered gradient, subtle highlight and 14 px backdrop blur.
 - Model inventory content, selection action, compatibility indicators and pagination remain unchanged.
 - Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Local Dart formatting, Flutter analyzer/tests, macOS build and desktop visual verification remain pending.
+
+## 2026-10-30 — Hugging Face catalog request compatibility
+
+- Discovery search depends on the backend's Hub API request. The `expand` query property is encoded as repeated values, not as one comma-separated string, matching the Hub's array parameter contract. HTTP 400 from malformed `expand` values previously caused the whole Discovery request to appear unavailable.
+- After updating the source, restart the separately launched Debug backend process before retesting the desktop screen.
