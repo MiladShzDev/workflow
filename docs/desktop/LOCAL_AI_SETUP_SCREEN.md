@@ -1,3 +1,11 @@
+## 2026-10-30 — Make device recommendations a Discovery filter
+
+- Removed the separate Device-aware recommendations card list from Discovery Models. Recommendations now appear in the same model grid as catalog results.
+- The Recommend for this device icon toggles a recommendation-only filter; activating it fetches device-aware results, and pressing it again returns to the normal catalog results. Search submission and the Search catalog button refresh whichever mode is active. Recommendations are fetched on demand rather than loaded automatically on screen refresh.
+- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`. Local Flutter formatting, analyzer, tests, and visual verification remain pending.
+
+---
+
 
 
 ## 2026-10-30 — Discovery toolbar button sizing correction
