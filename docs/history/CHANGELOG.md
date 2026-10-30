@@ -1,3 +1,12 @@
+## 2026-10-30 — Replace Discovery recommendation button with unified filters
+
+- Removed the standalone Recommend for this device icon and added a filter menu beside Search.
+- Added Device match, Popular (Likes descending), Most downloaded (Downloads descending), and model-specialty filters, with an All models reset option.
+- Added pure presentation helpers and regression tests for task filtering and deterministic sorting. Device match retains the existing recommendation API; other filters apply to currently loaded results.
+- Commits: helper `39e9140770b60613b48cc558afd1c30f209cebdb`, screen `8537b0785c06debc3b604bc6d0c12e6a617d6982`, tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+- Local Flutter validation and visual verification remain pending.
+---
+
 ## 2026-10-30 — Brighten and compact Discovery task chips
 
 - Reduced chip padding to 4×2 logical pixels (from 9×5).
