@@ -4921,3 +4921,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Replaced translucent bordered task labels with opaque, rounded labels using a darkened version of each task accent and near-white text in the same color family. Compact padding is retained; labels have no border or glass effect.
 - Task classification, model data and actions are unchanged. Local Flutter validation and visual verification remain pending.
+
+## 2026-10-30 — Discovery task labels: compact jelly treatment
+
+- Task labels now fit their text width with compact internal padding, use more vivid semantic colors and a glossy two-tone jelly gradient with a subtle colored shadow. Text is less white and more hue-matched; no border is used.
+- Model classification and behavior remain unchanged. Local Flutter validation and visual verification remain pending.
