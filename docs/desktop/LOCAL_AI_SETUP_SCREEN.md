@@ -1,3 +1,9 @@
+
+
+## 2026-10-30 — Discovery toolbar button sizing correction
+
+- Reduced the Search catalog and Recommend for this device icon buttons from 52×52 to 44×44 so they no longer dominate the adjacent search field. The search field remains 52 px high and 25% of the available row width; button actions and tooltips are unchanged.
+- Source commit: `f1f6c0dc5438f66ccec4cab429369ac04b259e21`. Local Flutter formatting, analyzer, tests, and visual verification remain pending.
 ## 2026-10-30 — Discovery library filter control
 
 - Discovery source selection is presented as the active library name beside a compact filter icon. Activating the icon opens a narrow, vertically stacked two-option popup card for Hugging Face and Ollama Library; the active source is marked with a selected radio indicator.
