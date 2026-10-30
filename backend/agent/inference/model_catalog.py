@@ -354,13 +354,16 @@ class HuggingFaceModelCatalog:
                 "downloads": downloads if isinstance(downloads, int) and not isinstance(downloads, bool) and downloads >= 0 else None,
                 "likes": likes if isinstance(likes, int) and not isinstance(likes, bool) and likes >= 0 else None,
                 "pipeline_tag": _text(item.get("pipeline_tag"), 100),
+                "task_label": _infer_task_label(item.get("pipeline_tag"), tags, repo, item.get("description") or card.get("description")),
                 "license_id": _text(card.get("license"), 128),
                 "thumbnail_url": _https_image_url(card.get("thumbnail")),
                 "tags": [t[:100] for t in tags if isinstance(t, str)][:40],
                 "last_modified": _text(item.get("lastModified"), 64),
                 "source_url": f"{_HF_WEB}/{repo}",
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
-                "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False,
+                "trust_tier": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[0],
+                "publisher_label": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[1],
+                "download_started": False, "generation_enabled": False,
             })
         # Prefer explicit thumbnail metadata, then the first image embedded in
         # each public model README. Keep enrichment bounded and failure-isolated.
@@ -464,13 +467,16 @@ class HuggingFaceModelCatalog:
             "model_id": repo_id, "revision": revision.lower(),
             "license_id": _text(card.get("license"), 128),
             "pipeline_tag": _text(payload.get("pipeline_tag"), 100),
+            "task_label": _infer_task_label(payload.get("pipeline_tag"), tags, repo_id, card.get("description")),
             "description": _text(card.get("description") or card.get("summary"), 2000),
             "downloads": payload.get("downloads") if isinstance(payload.get("downloads"), int) else None,
             "likes": payload.get("likes") if isinstance(payload.get("likes"), int) else None,
             "tags": [t[:100] for t in tags if isinstance(t, str)][:60],
             "source_url": f"{_HF_WEB}/{repo_id}",
             "provenance_url": f"{_HF_WEB}/{repo_id}/commit/{revision.lower()}",
-            "gguf_files": files[:100], "trust_tier": "user_supplied",
+            "gguf_files": files[:100],
+            "trust_tier": _publisher_trust(repo_id, _TRUSTED_HF_PUBLISHERS)[0],
+            "publisher_label": _publisher_trust(repo_id, _TRUSTED_HF_PUBLISHERS)[1],
             "download_started": False, "generation_enabled": False,
         }
 
@@ -587,6 +593,8 @@ class _OllamaModelImage(HTMLParser):
         self.image_url: str | None = None
         self.description: str | None = None
         self.size_bytes: int | None = None
+        self.downloads: int | None = None
+        self.likes: int | None = None
         self._heading_parts: list[str] = []
         self._capturing_heading = False
         self._in_readme = False
@@ -641,11 +649,19 @@ class _OllamaModelImage(HTMLParser):
     def finalize_metadata(self) -> None:
         if self.description is None and self._readme_parts:
             self.description = _model_card_description(" ".join(self._readme_parts))
+        page_text = " ".join(self._page_text_parts)
         if self.size_bytes is None:
-            page_text = " ".join(self._page_text_parts)
             match = self._SIZE_PATTERN.search(page_text)
             if match:
                 self.size_bytes = _human_size_bytes(match.group(0))
+        if self.downloads is None:
+            match = re.search(r"(?i)([0-9][0-9,.]*\\s*[kmb]?)\\s+pulls?\\b", page_text)
+            if match:
+                self.downloads = _parse_compact_count(match.group(1))
+        if self.likes is None:
+            match = re.search(r"(?i)([0-9][0-9,.]*\\s*[kmb]?)\\s+likes?\\b", page_text)
+            if match:
+                self.likes = _parse_compact_count(match.group(1))
 
 
 class OllamaPublicCatalog:
@@ -724,6 +740,8 @@ class OllamaPublicCatalog:
                                 "thumbnail_url": parser.image_url,
                                 "description": parser.description,
                                 "size_bytes": parser.size_bytes,
+                                "downloads": parser.downloads,
+                                "likes": parser.likes,
                             }
                         except (httpx.HTTPError, UnicodeDecodeError, ValueError):
                             return {}
@@ -742,7 +760,12 @@ class OllamaPublicCatalog:
                 "description": model_metadata.get("description"),
                 "size_bytes": model_metadata.get("size_bytes"),
                 "size_label": "Default Ollama tag",
-                "trust_tier": "user_supplied", "download_started": False,
+                "task_label": _infer_task_label(None, [], name, model_metadata.get("description")),
+                "downloads": model_metadata.get("downloads"),
+                "likes": model_metadata.get("likes"),
+                "trust_tier": "verified_publisher" if name.casefold() in _TRUSTED_OLLAMA_MODELS else "community",
+                "publisher_label": "Official model family" if name.casefold() in _TRUSTED_OLLAMA_MODELS else None,
+                "download_started": False,
                 "generation_enabled": False, "details_available": True,
             }
             if model_metadata.get("thumbnail_url") is not None:
