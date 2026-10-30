@@ -1,3 +1,12 @@
+## 2026-10-30 — Restore Native Inference screen build boundary (SOURCE UPDATED; VALIDATION PENDING)
+
+- Developer-provided `flutter analyze` output exposed a truncated `build()` expression in `native_inference_screen.dart`: `_pageContent(...)` was left open and the subsequent package lifecycle declarations and painter class were parsed in the wrong syntactic context.
+- Restored the missing `runtimeReady` and `acquisitionEnabled` arguments and the complete widget/build closing boundary. The package task handlers and `_CyberpunkModelArtworkPainter` are now again structurally outside the build expression.
+- Source commit: `d36a2087e1425491976b00b27dc3b8a0bb8c8d54`.
+- The reported analyzer run predates this correction. Flutter formatter, analyzer, tests, and macOS build have NOT been rerun; no validation pass is claimed. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Repair Hugging Face package download Desktop integration (SOURCE UPDATED; VALIDATION PENDING)
 
 - Reconstructed the Flutter service methods for starting, polling, cancelling package tasks, and searching the Hugging Face catalog inside the service class; removed the malformed duplicated/out-of-class splice.
