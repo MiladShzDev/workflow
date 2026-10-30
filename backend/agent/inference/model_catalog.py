@@ -2,6 +2,7 @@
 from __future__ import annotations
 import asyncio
 import json
+import math
 import re
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
@@ -57,7 +58,7 @@ def _parse_compact_count(value):
         amount = float(number)
     except ValueError:
         return None
-    if amount < 0:
+    if not math.isfinite(amount) or amount < 0:
         return None
     return int(amount * {"": 1, "K": 1000, "M": 1000000, "B": 1000000000}[suffix])
 
