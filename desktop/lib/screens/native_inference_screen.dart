@@ -1582,40 +1582,76 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       'Downloaded Models',
       'Hardware & Model Tuning',
     ];
+    const icons = <IconData>[
+      Icons.memory_rounded,
+      Icons.storage_rounded,
+      Icons.search_rounded,
+      Icons.download_done_rounded,
+      Icons.tune_rounded,
+    ];
+
     return Container(
-      width: 92,
-      padding: const EdgeInsets.only(top: 42),
+      width: MyAgentTokens.sidebarWidth == 270 ? 76 : 76,
+      padding: const EdgeInsets.only(top: 18),
+      color: Colors.transparent,
       child: Column(
         children: [
-          for (var index = 0; index < labels.length; index++) ...[
-            Tooltip(
-              message: labels[index],
-              child: Semantics(
-                button: true,
-                selected: _selectedNavigationIndex == index,
-                label: labels[index],
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => setState(() => _selectedNavigationIndex = index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _selectedNavigationIndex == index
-                          ? const Color(0xFF00C4D0)
-                          : const Color(0xFFD9DEDE),
-                      border: _selectedNavigationIndex == index
-                          ? Border.all(color: const Color(0x5500E6E2), width: 2)
-                          : null,
+          const Text(
+            'M',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: 30,
+            height: 1,
+            color: MyAgentTokens.border,
+          ),
+          const SizedBox(height: 14),
+          for (var index = 0; index < labels.length; index++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: _selectedNavigationIndex == index
+                      ? [
+                          BoxShadow(
+                            color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                            blurRadius: 16,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Tooltip(
+                  message: labels[index],
+                  child: Semantics(
+                    button: true,
+                    selected: _selectedNavigationIndex == index,
+                    label: labels[index],
+                    child: IconButton(
+                      key: ValueKey<String>('local-ai-navigation-$index'),
+                      onPressed: () => setState(() => _selectedNavigationIndex = index),
+                      icon: Icon(icons[index], size: 19),
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size(42, 42),
+                        backgroundColor: _selectedNavigationIndex == index
+                            ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                            : Colors.transparent,
+                        foregroundColor: _selectedNavigationIndex == index
+                            ? MyAgentTokens.primaryBright
+                            : MyAgentTokens.textSecondary,
+                        shape: const CircleBorder(),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            if (index != labels.length - 1) const SizedBox(height: 34),
-          ],
+          const Spacer(),
         ],
       ),
     );
