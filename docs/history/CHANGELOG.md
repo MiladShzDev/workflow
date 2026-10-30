@@ -1,3 +1,10 @@
+## 2026-10-30 — Center pagination loading and keep Search icon static
+
+- Discovery page navigation now shows a centered progress indicator in the results area while the requested page loads. The Search catalog button always displays its magnifying-glass icon and never turns into a spinner; detail/download progress remains separate.
+- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Flutter validation and desktop visual verification remain pending.
+
+---
+
 ## 2026-10-30 — Correct Discovery pagination for Hugging Face and Ollama
 
 - Hugging Face now follows upstream cursor pagination rather than resending unsupported offset pagination; Flutter retains cursor history for Previous/Next navigation.
