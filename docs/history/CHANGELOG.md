@@ -4706,3 +4706,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 
 - Follow-up hardening: task recovery now bounds journal size, validates task identity/revision/repository/file manifest/progress fields, rejects symlink journals, and validates the model-store root before scanning. Source commits: fa394b5348b046ebc79129724a394819c11a68a7, 787f501442bd1b27aa6ada775e287a2ce114398a, 3cd4b59f0017650f036aea5a1406cf5da60cbe05, 766d8184df995550101c24410c783c4489176e3c. Local validation remains pending.
+
+
+## 2026-10-30 — Local AI Setup header alignment
+
+- Unified the five Local AI Setup destination titles in the top header beside the back control; Discovery keeps its source filter aligned at the trailing edge.
+- Changed Back to MyAgent to an icon-only back action with an accessibility tooltip.
+- Local Flutter validation and visual verification pending.
