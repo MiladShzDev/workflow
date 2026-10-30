@@ -13,6 +13,11 @@ from uuid import uuid4
 from agent.inference.model_package_downloader import (
     HuggingFaceModelPackageDownloader,
     ModelPackageDownloadError,
+    _validate_file,
+)
+from agent.inference.model_sources import (
+    validate_hugging_face_repo_id,
+    validate_hugging_face_revision,
 )
 
 _ACTIVE = {"queued", "running", "cancelling"}
