@@ -60,7 +60,6 @@ void main() {
     });
 
     test('uses bright opaque jelly gradient colors and vivid hue-matched text', () {
-      final accent = ModelCatalogPresentation.taskAccentColor('Image generation');
       final gradient = ModelCatalogPresentation.taskGradientColors('Image generation');
       final textColor = ModelCatalogPresentation.taskTextColor('Image generation');
 
