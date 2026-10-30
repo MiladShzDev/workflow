@@ -198,6 +198,33 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results[0]["size_label"], "Smallest GGUF download")
         detail.assert_awaited_once_with("org/model", revision=revision)
 
+    async def test_search_page_resolves_missing_revision_and_reads_pinned_readme(self):
+        service = HuggingFaceModelCatalog()
+        revision = "d" * 40
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "org/model",
+                "cardData": {"thumbnail": "https://cdn.example/model.png"},
+            }], {}),
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_model_card_description",
+            new_callable=AsyncMock,
+            return_value="Model description from its pinned README.",
+        ) as readme, patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={
+                "revision": revision,
+                "gguf_files": [{"filename": "model-Q4.gguf", "size_bytes": 1234}],
+            },
+        ):
+            results, _ = await service.search_page("model", limit=8)
+        self.assertEqual(results[0]["revision"], revision)
+        self.assertEqual(results[0]["description"], "Model description from its pinned README.")
+        self.assertEqual(results[0]["size_bytes"], 1234)
+        readme.assert_awaited_once_with("org/model", revision)
+
     async def test_search_page_requests_revision_fields_explicitly(self):
         service = HuggingFaceModelCatalog()
         with patch(
