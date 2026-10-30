@@ -5471,3 +5471,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Increased bundled engine card dimensions to provide readable descriptions and metadata in the responsive grid. Cards show purpose, pinned version, acceleration backend, signature/digest verification, smoke-test state and any manifest note.
 - Status labels now reflect the actual lifecycle (currently `NOT PACKAGED`) instead of implying every engine has merely failed a generic verification check. No Ready state is fabricated; the bundled manifest still declares no packaged artifacts and no completed verification/smoke test.
 - Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`. Formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Discovery Models search toolbar compacted
+
+- Discovery search field now occupies 25% of the available toolbar width. Search catalog and Recommend for this device are compact icon-only outlined actions alongside it, with tooltips and existing loading/disabled behavior retained. Enter still submits search.
+- Source commit: `15e917999061b7abcee429b0ea6112e932608626`.
+- Dart formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
