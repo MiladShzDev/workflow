@@ -89,3 +89,11 @@ The proposed API and UI boundary is specified in `docs/protocols/RUNTIME_INSTALL
 The Model Storage section now exposes **Load model from this computer** when managed model storage is ready. The file picker accepts one `.gguf` file and streams it to the backend import endpoint. The backend inspects metadata before publishing it to the managed store, refuses path-like names and overwrites, and never deletes the source file. Import is not equivalent to runtime verification or real generation.
 
 Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focused backend and Flutter tests locally before accepting the change.
+
+
+## 2026-10-30 — Discovery provider selector UX
+
+- Replaced the side-by-side Hugging Face / Ollama segmented buttons in the Discovery Models heading with a labeled dropdown (Model library).
+- The dropdown displays the active source and preserves the existing provider-switch behavior: clear stale results/details, reset pagination, and search the selected provider when the query is long enough.
+- Source commit: 52a35179ea3f96ea64978cf69c02560304d4c650.
+- Flutter formatting, analyzer, tests, and visual verification remain pending.
