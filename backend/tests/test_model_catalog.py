@@ -102,6 +102,9 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         ], {})), patch(
             "agent.inference.model_catalog._hugging_face_model_card_image",
             new_callable=AsyncMock, return_value=None,
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={"revision": None, "gguf_files": []},
         ):
             results = await service.search("llama", limit=8)
         self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
