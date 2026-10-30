@@ -602,8 +602,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required String emptyMessage,
   }) {
     const pageSize = 20;
-    const cardFill = Color(0xB84DE0CE);
-    const cardImageFallback = Color(0xFF087F78);
+    const cardFill = MyAgentTokens.surfaceRaised;
+    const cardImageFallback = MyAgentTokens.surfaceInset;
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
     final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
     final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
@@ -614,13 +614,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (models.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(emptyMessage, style: const TextStyle(color: Color(0xFF173B3A))),
+            child: Text(emptyMessage, style: const TextStyle(color: MyAgentTokens.textSecondary)),
           )
         else ...[
           LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final columns = width >= 1100 ? 4 : width >= 790 ? 3 : width >= 500 ? 2 : 1;
+              final columns = width >= 790 ? 4 : width >= 500 ? 2 : 1;
               return GridView.builder(
                 key: ValueKey<String>('model-grid-page-$safePage-${models.length}'),
                 shrinkWrap: true,
@@ -630,7 +630,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 20,
                   mainAxisSpacing: 20,
-                  mainAxisExtent: 342,
+                  mainAxisExtent: 286,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
@@ -657,18 +657,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     elevation: 0,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(36),
+                      borderRadius: BorderRadius.circular(22),
                       side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(15),
                             child: SizedBox(
-                              height: 130,
+                              height: 94,
                               child: imageUrl is String && imageUrl.startsWith('https://')
                                   ? Image.network(
                                       imageUrl,
@@ -684,7 +684,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF041C1D),
+                              color: MyAgentTokens.textPrimary,
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
                             ),
@@ -694,7 +694,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             sourceLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF153E3D), fontSize: 12),
+                            style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                           ),
                           const SizedBox(height: 3),
                           Expanded(
@@ -702,12 +702,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFF092E2D), fontSize: 12),
+                              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
                             ),
                           ),
                           Text(
                             'Size: ${size is num ? _humanBytes(size) : 'Unknown'}',
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF153E3D)),
+                            style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
                           ),
                           const SizedBox(height: 3),
                           Row(
@@ -733,7 +733,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               IconTheme(
                                 data: const IconThemeData(color: Color(0xFF003F3B)),
                                 child: DefaultTextStyle(
-                                  style: const TextStyle(color: Color(0xFF003F3B), fontSize: 12),
+                                  style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
                                   child: actionBuilder(model),
                                 ),
                               ),
@@ -759,7 +759,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 Text(
                   'Page ${safePage + 1} of $pageCount · ${models.length} models',
-                  style: const TextStyle(color: Color(0xFF073D3A), fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontWeight: FontWeight.w600),
                 ),
                 IconButton(
                   tooltip: 'Next page',
@@ -1626,7 +1626,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           children: [
             Expanded(
               child: Text(title, style: const TextStyle(
-                color: Color(0xFF031C1D), fontSize: 27,
+                color: MyAgentTokens.textPrimary, fontSize: 27,
                 fontWeight: FontWeight.w800, letterSpacing: -0.5,
               )),
             ),
@@ -1711,10 +1711,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
     return Theme(
       data: Theme.of(context).copyWith(
-        brightness: Brightness.light,
+        brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.transparent,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00BEB7), brightness: Brightness.light),
-        textTheme: Theme.of(context).textTheme.apply(bodyColor: const Color(0xFF031C1D), displayColor: const Color(0xFF031C1D)),
+        colorScheme: ColorScheme.fromSeed(seedColor: MyAgentTokens.primary, brightness: Brightness.dark),
+        textTheme: Theme.of(context).textTheme.apply(bodyColor: MyAgentTokens.textPrimary, displayColor: MyAgentTokens.textPrimary),
       ),
       child: MyAgentBackdrop(
         child: Scaffold(
