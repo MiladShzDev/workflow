@@ -24,9 +24,8 @@ The Discovery model grid consumes `thumbnail_url` (and retains the existing `ima
 
 ## Implementation commits on `main`
 
-- Backend catalog metadata: `b9e82c1c38d64a375155297a12350133c48dd426`.
-- Desktop thumbnail rendering: `851113499881f53c20890ad55c59f291814ad349`.
-- Regression tests: `c179f617be9aeb18698286bab5b9ebfaa2dff29d`.
+- Initial metadata and thumbnail handling: backend `b9e82c1c38d64a375155297a12350133c48dd426`, desktop `851113499881f53c20890ad55c59f291814ad349`, tests `c179f617be9aeb18698286bab5b9ebfaa2dff29d`.
+- Expanded README/page extraction and cyberpunk fallback: backend `76608f821f5408a965e5beee5035b9e4905d93f8`, `9f82baeaab03a8bb3741495a4ffb23860938f863`; tests `08e9aa3f94fac30c6f44ab829b411f87d8d79c9d`; desktop `84fba1188ced8a8ea5dae917f2a5da2acf3918c4`.
 
 ## Validation
 
