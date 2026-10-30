@@ -923,7 +923,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 label: const Text('Previous'),
               ),
               const SizedBox(width: 16),
-              Text('Page ' + (_discoveryModelsPage + 1).toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text('Page ${_discoveryModelsPage + 1}', style: const TextStyle(fontWeight: FontWeight.w700)), 
               const SizedBox(width: 16),
               OutlinedButton.icon(
                 onPressed: _searchingOnlineModels || !_discoveryHasNextPage
@@ -1353,7 +1353,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? const Color(0xFF087A4B) : const Color(0xFF8B6411)),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
-          value: _hardwareTarget,
+          initialValue: _hardwareTarget,
           decoration: const InputDecoration(labelText: 'Inference hardware', border: OutlineInputBorder()),
           items: const [
             DropdownMenuItem(value: 'auto', child: Text('Automatic (recommended)')),
@@ -1366,22 +1366,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           const Padding(padding: EdgeInsets.only(top: 8), child: Text('The backend has not reported Metal support. GPU offload is not confirmed on this device.', style: TextStyle(color: Color(0xFF8B6411)))),
         if (_hardwareTarget == 'gpu') ...[
           const SizedBox(height: 10),
-          Text('GPU offload layers: ' + _gpuLayers.toString()),
+          Text('GPU offload layers: $_gpuLayers'),
           Slider(value: _gpuLayers.toDouble(), min: 1, max: 999, divisions: 998, label: _gpuLayers.toString(), onChanged: _generating ? null : (value) => setState(() => _gpuLayers = value.round())),
         ],
         const Text('Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
       ]),
       _section('Resource budget', [
-        Text('CPU thread budget: ' + _hardwareBudgetPercent.toString() + '% · ' + threads.toString() + ' of ' + processorCount.toString() + ' logical processors'),
-        Slider(value: _hardwareBudgetPercent.toDouble(), min: 10, max: 100, divisions: 18, label: _hardwareBudgetPercent.toString() + '%', onChanged: _generating ? null : (value) => setState(() => _hardwareBudgetPercent = value.round())),
+        Text('CPU thread budget: $_hardwareBudgetPercent% · $threads of $processorCount logical processors'),
+        Slider(value: _hardwareBudgetPercent.toDouble(), min: 10, max: 100, divisions: 18, label: '$_hardwareBudgetPercent%', onChanged: _generating ? null : (value) => setState(() => _hardwareBudgetPercent = value.round())),
         const Text('Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.', style: TextStyle(color: Color(0xFF174A47), fontSize: 13)),
         const SizedBox(height: 10),
-        Text('Context window: ' + _contextSize.toString() + ' tokens'),
+        Text('Context window: $_contextSize tokens'),
         Slider(value: _contextSize.toDouble(), min: 512, max: 16384, divisions: 31, label: _contextSize.toString(), onChanged: _generating ? null : (value) => setState(() => _contextSize = value.round())),
       ]),
       _section('Response behavior', [
         DropdownButtonFormField<String>(
-          value: _responseProfile,
+          initialValue: _responseProfile,
           decoration: const InputDecoration(labelText: 'Optimization profile', border: OutlineInputBorder()),
           items: const [
             DropdownMenuItem(value: 'fast', child: Text('Fast response · lower token budget')),
@@ -1430,7 +1430,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               flex: 3,
               child: SelectableText(
                 value,
-                style: TextStyle(color: color == null ? const Color(0xFF031C1D) : color, fontWeight: FontWeight.w500),
+                style: TextStyle(color: color ?? const Color(0xFF031C1D), fontWeight: FontWeight.w500),
               ),
             ),
           ],
@@ -1873,22 +1873,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally { if (mounted) setState(() => _packageStoppingModels.remove(repo)); }
-  }
-
-  void _selectCatalogArtifact(Map<String, dynamic> detail, Map<String, dynamic> file) {
-    final repo = detail['model_id'];
-    final revision = detail['revision'];
-    final filename = file['filename'];
-    if (repo is! String || revision is! String || filename is! String) return;
-    setState(() {
-      _repoController.text = repo;
-      _revisionController.text = revision;
-      _filenameController.text = filename;
-      _reviewedArtifact = null;
-      _downloadConsent = false;
-      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
-      _artifactError = null;
-    });
   }
 
 }
