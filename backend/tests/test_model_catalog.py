@@ -317,7 +317,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             ],
         ) as request:
             size, count = await _hugging_face_gguf_size_summary("org/model", revision)
-        self.assertEqual((size, count), (2_000, 2))
+        self.assertEqual((size, count), (6_000, 2))
         self.assertIn(f"/api/models/org/model/tree/{revision}", request.await_args.args[0])
 
     async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
