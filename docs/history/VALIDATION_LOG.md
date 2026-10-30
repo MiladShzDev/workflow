@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery model display metadata enrichment (VALIDATION PENDING)
+
+- Added backend regression source for Hugging Face model-card descriptions, pinned-revision aggregate GGUF size, Ollama model-page descriptions, and human-readable size parsing.
+- Validation commands NOT RUN in this environment: `cd backend && python -m unittest tests.test_model_catalog -v`; `python -m compileall -q agent/inference tests`; `git diff --check`; Flutter `dart format`, `flutter analyze`, and relevant tests; desktop visual verification for both provider selections.
+- No PASS is claimed. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Expand Discovery model imagery and cyberpunk fallback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face Discovery now checks the publisher's `cardData.thumbnail` first, then reads the public model README and extracts the first declared HTML image, Open Graph image, or Markdown image (including relative paths).
