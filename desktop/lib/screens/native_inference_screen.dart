@@ -558,23 +558,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
-    final repo = detail['model_id']; final revision = detail['revision']; final rawFiles = detail['gguf_files'];
-    if (repo is! String || revision is! String || rawFiles is! List || !RegExp(r'^[0-9a-f]{40}
-    final repo = detail['model_id'];
-    final revision = detail['revision'];
-    final filename = file['filename'];
-    if (repo is! String || revision is! String || filename is! String) return;
-    setState(() {
-      _repoController.text = repo;
-      _revisionController.text = revision;
-      _filenameController.text = filename;
-      _reviewedArtifact = null;
-      _downloadConsent = false;
-      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
-      _artifactError = null;
-    });
-  }
 
   Future<void> _loadModelRecommendations() async {
     if (_loadingRecommendations) return;
@@ -1952,9 +1935,20 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
     var task = initial;
     while (mounted && const {'queued', 'running', 'cancelling'}.contains(task['status'])) {
       setState(() => _packageTasksByModel[repo] = task);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 750));
       if (!mounted) return;
-      task = await NativeInferenceService.getHuggingFaceModelPackageTask(taskId: task['task_id'] as String);
+      try {
+        final taskId = task['task_id'];
+        if (taskId is! String || taskId.isEmpty) {
+          throw const FormatException('Package task response omitted its task id.');
+        }
+        task = await NativeInferenceService.getHuggingFaceModelPackageTask(taskId: taskId);
+      } catch (exception) {
+        if (mounted) {
+          setState(() => _catalogError = 'Could not refresh package download status. Last known progress is retained: $exception');
+        }
+        return;
+      }
     }
     if (!mounted) return;
     setState(() => _packageTasksByModel[repo] = task);
