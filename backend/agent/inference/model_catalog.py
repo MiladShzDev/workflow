@@ -39,7 +39,9 @@ def _infer_task_label(pipeline_tag, tags, model_id, description=None):
         return "Vision & text"
     if tag_values.intersection({"code", "coding"}) or any(value in text for value in ("code", "coding", "programming", "coder")):
         return "Code generation"
-    return "Text generation"
+    if any(value in text for value in ("language model", "large language model", "llm", "chat", "assistant", "instruct")):
+        return "Text generation"
+    return "Task unspecified"
 
 
 def _publisher_trust(model_id, trusted_publishers):
