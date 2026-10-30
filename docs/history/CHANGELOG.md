@@ -4753,3 +4753,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Reduced the search input to one quarter of the available row width and placed compact icon-only Search catalog and Recommend for this device controls directly beside it. Tooltips retain accessible action descriptions; behavior is unchanged.
 - Source commit: `15e917999061b7abcee429b0ea6112e932608626`; Flutter validation pending.
+
+
+## 2026-10-30 — Discovery search field height aligned
+
+- Matched the Discovery Models search input height to the adjacent 40×40 icon buttons while retaining its quarter-width sizing and behavior.
+- Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`; Flutter validation pending.
