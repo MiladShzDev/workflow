@@ -1180,7 +1180,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Divider(height: 24),
         if (_showDeviceMatchOnly && _loadingRecommendations)
           const LinearProgressIndicator(),
-        if (_showRecommendedOnly)
+        if (_showDeviceMatchOnly)
           _modelCardsGrid(
             glassy: true,
             models: displayedModels,
@@ -1278,7 +1278,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           if (_ollamaPullError != null)
             Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
         ],
-        if (!_showRecommendedOnly) ...[
+        if (!_showDeviceMatchOnly) ...[
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
