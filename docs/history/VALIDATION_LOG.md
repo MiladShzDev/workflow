@@ -372,3 +372,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 
 
 - Follow-up source hardening validates persisted journal size and schema, immutable model identity, each file's path/digest/size, progress counters, symlink boundaries, and the configured storage root. These checks have not been executed locally; they do not change the validation status above.
+
+
+## 2026-10-30 — Native Inference token-reference analyzer correction (VALIDATION PENDING)
+
+- Developer-reported `flutter analyze` output identified invalid `const MyAgentTokens.<token>` expressions in `desktop/lib/screens/native_inference_screen.dart`. `MyAgentTokens` exposes static const color values; the values are not constructors and must not be prefixed with `const`.
+- Replaced the 10 invalid `const MyAgentTokens.` prefixes with valid static-member references. Source commit: `b7aa2a0e5e8a9796e28a05755ad913f7b9e3baf2`.
+- The assistant could not run Flutter/Dart locally. Re-run `flutter analyze` from `desktop/`; analyzer status remains **PENDING** until developer-run output confirms the correction. Unrelated info-level diagnostics from the supplied output were not changed.
