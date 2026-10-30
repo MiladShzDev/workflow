@@ -5464,3 +5464,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Bundled inference-engine cards are now smaller and displayed in a responsive wrapping grid rather than a nested horizontal scroller. The grid uses shrink-wrap layout and does not scroll independently; the overall page retains its normal vertical scrolling where content requires it.
 - Engine inventory and readiness/verification semantics are unchanged. Source commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
 - Local formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Inference-engine card detail and truthful lifecycle status
+
+- Increased bundled engine card dimensions to provide readable descriptions and metadata in the responsive grid. Cards show purpose, pinned version, acceleration backend, signature/digest verification, smoke-test state and any manifest note.
+- Status labels now reflect the actual lifecycle (currently `NOT PACKAGED`) instead of implying every engine has merely failed a generic verification check. No Ready state is fabricated; the bundled manifest still declares no packaged artifacts and no completed verification/smoke test.
+- Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`. Formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
