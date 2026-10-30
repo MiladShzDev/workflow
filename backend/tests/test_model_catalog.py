@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from agent.inference.model_catalog import (
     HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _OllamaModelImage, _size, _sha256,
+    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes,
 )
 
 
@@ -46,6 +46,17 @@ class ModelCatalogParsingTests(unittest.TestCase):
         external.feed('<img src="https://attacker.invalid/assets/library/llava-llama3/evil">')
         self.assertIsNone(external.image_url)
 
+    def test_human_size_parser_reads_binary_display_units(self):
+        self.assertEqual(_human_size_bytes("4.7 GB"), int(4.7 * 1024**3))
+        self.assertEqual(_human_size_bytes("850 MB"), 850 * 1024**2)
+        self.assertIsNone(_human_size_bytes("7B parameters"))
+
+    def test_ollama_model_metadata_parser_reads_description_and_size(self):
+        parser = _OllamaModelImage("llama3.2")
+        parser.feed('<meta name="description" content="A compact model"><div>2.0 GB</div>')
+        self.assertEqual(parser.description, "A compact model")
+        self.assertEqual(parser.size_bytes, 2 * 1024**3)
+
     def test_lfs_digest_and_size_are_validated(self):
         self.assertEqual(_sha256({"lfs": {"oid": "sha256:" + "A" * 64}}), "a" * 64)
         self.assertIsNone(_sha256({"lfs": {"oid": "x" * 64}}))
@@ -68,6 +79,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
         self.assertIsNone(results[0]["revision"])
         self.assertIsNone(results[0]["provenance_url"])
+        self.assertIsNone(results[0]["size_bytes"])
 
 
     async def test_search_exposes_valid_model_card_thumbnail(self):
@@ -84,6 +96,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             results[0]["thumbnail_url"],
             "https://cdn-uploads.huggingface.co/model.png",
         )
+        self.assertIsNone(results[0]["size_bytes"])
 
     async def test_search_ignores_non_https_model_card_thumbnail(self):
         with patch(
@@ -99,6 +112,36 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         ):
             results = await HuggingFaceModelCatalog().search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
+
+    async def test_search_page_enriches_description_and_total_gguf_download_size(self):
+        revision = "a" * 40
+        service = HuggingFaceModelCatalog()
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "org/model",
+                "sha": revision,
+                "cardData": {"description": "A useful model summary"},
+            }], {}),
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_model_card_image",
+            new_callable=AsyncMock,
+            return_value=None,
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={
+                "description": "Detailed model card",
+                "gguf_files": [
+                    {"filename": "model-Q4.gguf", "size_bytes": 1000},
+                    {"filename": "model-Q8.gguf", "size_bytes": 2000},
+                ],
+            },
+        ) as detail:
+            results, _ = await service.search_page("model", limit=8)
+        self.assertEqual(results[0]["description"], "A useful model summary")
+        self.assertEqual(results[0]["size_bytes"], 3000)
+        detail.assert_awaited_once_with("org/model", revision=revision)
 
     async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
         service = HuggingFaceModelCatalog()
