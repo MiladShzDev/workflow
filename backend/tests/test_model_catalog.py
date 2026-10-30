@@ -48,8 +48,8 @@ class ModelCatalogParsingTests(unittest.TestCase):
 
     def test_model_card_description_skips_frontmatter_and_extracts_prose(self):
         readme = (
-            "---\\nlicense: apache-2.0\\n---\\n"
-            "# Model title\\n\\n"
+            "---\nlicense: apache-2.0\n---\n"
+            "# Model title\n\n"
             "A helpful [open model](https://example.com) designed for local reasoning tasks."
         )
         self.assertEqual(
