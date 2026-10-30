@@ -1,3 +1,12 @@
+## 2026-10-30 — Isolate invalid Hugging Face download journals during recovery
+
+- Recovery no longer lets a malformed persisted package manifest (including invalid `size_bytes`) abort the entire model-store scan and block a new download.
+- The invalid journal is skipped and retained for diagnosis; strict file metadata validation remains unchanged, and valid journals continue to recover.
+- Added regression coverage for invalid and valid journals coexisting.
+- Commits: backend `6ca94ae2f9b7a7d3824c5cd6e2e94ffd2702f531`; tests `f10feb047282779c8e57fe8c8013493bd476d7ac`.
+- Local validation and live download verification pending.
+---
+
 ## 2026-10-30 — Replace Discovery recommendation button with unified filters
 
 - Removed the standalone Recommend for this device icon and added a filter menu beside Search.
