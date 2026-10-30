@@ -4916,3 +4916,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Flutter validation and desktop visual verification remain pending.
 
 
+
+## 2026-10-30 — Discovery task label solid-color refinement
+
+- Replaced translucent bordered task labels with opaque, rounded labels using a darkened version of each task accent and near-white text in the same color family. Compact padding is retained; labels have no border or glass effect.
+- Task classification, model data and actions are unchanged. Local Flutter validation and visual verification remain pending.
