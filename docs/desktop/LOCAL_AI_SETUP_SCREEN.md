@@ -154,3 +154,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Reduced the model search input to 25% of the available toolbar width and placed both actions inline beside it.
 - Converted Search catalog and Recommend for this device into compact icon-only outlined controls. Tooltips preserve their accessible action names; the search/recommend callbacks, disabled states and loading indicators are unchanged. Pressing Enter in the query field still starts catalog search.
 - Source commit: `15e917999061b7abcee429b0ea6112e932608626`. Dart formatting, Flutter analyzer/tests and desktop visual verification remain pending.
+
+
+## 2026-10-30 — Discovery search field height alignment
+
+- Set the Discovery Models search input to an explicit 40 px height, matching the adjacent 40×40 icon buttons. Vertically centered the input text and removed excess vertical content padding; the 25% width and search behavior remain unchanged.
+- Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`. Flutter formatting, analyzer/tests and visual verification remain pending.
