@@ -1,3 +1,13 @@
+## 2026-10-30 — Ollama README description boundary fix (VALIDATION PENDING)
+
+- Source change: `_OllamaModelImage.handle_starttag` exits README capture before collecting the next top-level `h1`/`h2` heading. Nested `h3` headings remain part of README capture.
+- Regression target: `tests.test_model_catalog.ModelCatalogParsingTests.test_ollama_model_metadata_parser_reads_readme_and_split_size_text`.
+- Source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- NOT RUN here: `cd backend && python -m unittest tests.test_model_catalog -v`; `python -m compileall -q agent/inference tests`; `git diff --check`. These must be run on the developer's local checkout.
+- Status: SOURCE UPDATED / VALIDATION PENDING. No test PASS is claimed.
+
+---
+
 ## 2026-10-30 — Discovery card task, popularity and publisher metadata (VALIDATION PENDING)
 
 - Changed Backend catalog records to expose task labels and explicit publisher trust tiers. Hugging Face download/Like values use upstream API counters; Ollama counters are parsed from the official public model page when published.
