@@ -139,3 +139,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Replaced the horizontally scrolling engine-card row with a shrink-wrapped responsive grid. Cards wrap to additional rows within the available content width and the grid does not create its own scrollable viewport.
 - Reduced each engine card to a 116 px grid extent (maximum cross-axis extent 260 px), tighter internal padding, a 32 px title strip and smaller supporting/status text. Engine inventory semantics and readiness/verification labels are unchanged.
 - Source commit: `661d1ce6cfcb84381be0eb999a6e80529abfe13a`. Flutter formatting, analyzer/tests and desktop visual verification remain pending.
+
+
+## 2026-10-30 — Inference-engine card information and truthful status
+
+- Increased bundled inference-engine card height to 190 px and maximum grid width to 320 px, restoring room for readable descriptions and metadata while retaining the responsive non-scrollable grid.
+- Cards now show the engine's purpose, pinned version, acceleration backends, signature/digest verification state, and runtime smoke-test state. Engine-specific manifest notes are displayed when present.
+- Replaced the generic `NOT VERIFIED` label with an accurate lifecycle label such as `NOT PACKAGED`, `INTEGRITY CHECK PENDING`, or `SMOKE TEST PENDING`. No engine is promoted to Ready: the current manifest explicitly has no packaged artifacts and all verification/smoke-test flags are false.
+- Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`. Flutter formatting, analyzer/tests and desktop visual verification remain pending.
