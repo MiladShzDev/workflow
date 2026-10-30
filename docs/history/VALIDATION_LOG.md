@@ -2,6 +2,7 @@
 
 - Added backend regression source for Hugging Face model-card descriptions, pinned-revision aggregate GGUF size, Ollama model-page descriptions, and human-readable size parsing.
 - Validation commands NOT RUN in this environment: `cd backend && python -m unittest tests.test_model_catalog -v`; `python -m compileall -q agent/inference tests`; `git diff --check`; Flutter `dart format`, `flutter analyze`, and relevant tests; desktop visual verification for both provider selections.
+- Source commits: `51636b3f3851c9b3c640a9a9a8ff087ac97a9e69`, `103d87da3a51ef0fab41ac26faaa2232cf9ec4ef`, `6ed3a3a3121e39271ffdf3d065d77a7989d8fed9`, `e7ee2174be4157a5824ed72038cf7a2cc22689fc`, `80bfdbb882006d826717e3c2152aac4980217ae0`.
 - No PASS is claimed. Status: SOURCE UPDATED / VALIDATION PENDING.
 
 ---
