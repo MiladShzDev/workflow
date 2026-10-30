@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from agent.inference.model_catalog import (
     HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes,
+    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description,
 )
 
 
@@ -45,6 +45,17 @@ class ModelCatalogParsingTests(unittest.TestCase):
         external = _OllamaModelImage("llava-llama3")
         external.feed('<img src="https://attacker.invalid/assets/library/llava-llama3/evil">')
         self.assertIsNone(external.image_url)
+
+    def test_model_card_description_skips_frontmatter_and_extracts_prose(self):
+        readme = (
+            "---\\nlicense: apache-2.0\\n---\\n"
+            "# Model title\\n\\n"
+            "A helpful [open model](https://example.com) designed for local reasoning tasks."
+        )
+        self.assertEqual(
+            _model_card_description(readme),
+            "A helpful open model designed for local reasoning tasks.",
+        )
 
     def test_human_size_parser_reads_binary_display_units(self):
         self.assertEqual(_human_size_bytes("4.7 GB"), int(4.7 * 1024**3))
