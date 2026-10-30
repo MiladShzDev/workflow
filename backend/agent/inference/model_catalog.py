@@ -15,6 +15,46 @@ _REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{
 _SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 _GGUF = re.compile(r"^[^/\\]{1,255}\.gguf$", re.IGNORECASE)
 _DIGEST = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
+_TRUSTED_HF_PUBLISHERS = {"meta-llama", "google", "microsoft", "mistralai", "qwen", "deepseek-ai", "nvidia", "ibm", "cohereforai", "stabilityai", "black-forest-labs", "tiiuae", "01-ai", "databricks", "baai"}
+_TRUSTED_OLLAMA_MODELS = {"llama2", "llama3", "llama3.1", "llama3.2", "llama3.3", "llama4", "gemma", "gemma2", "gemma3", "qwen", "qwen2", "qwen2.5", "qwen3", "deepseek-r1", "deepseek-v3", "phi", "phi3", "phi4", "mistral", "mixtral", "command-r", "granite", "nemotron", "starcoder2", "codestral", "devstral", "minimax", "glm4", "glm-4", "kimi"}
+_TASK_LABELS = {"text-generation": "Text generation", "text2text-generation": "Text generation", "conversational": "Text generation", "text-to-image": "Image generation", "image-generation": "Image generation", "image-to-text": "Image understanding", "image-text-to-text": "Vision & text", "text-to-video": "Video generation", "text-embedding": "Embeddings", "feature-extraction": "Embeddings", "automatic-speech-recognition": "Speech recognition", "text-to-speech": "Speech generation", "fill-mask": "Text completion", "text-classification": "Text classification", "object-detection": "Object detection", "image-classification": "Image classification"}
+
+
+def _infer_task_label(pipeline_tag, tags, model_id, description=None):
+    if isinstance(pipeline_tag, str):
+        label = _TASK_LABELS.get(pipeline_tag.strip().lower().replace("_", "-"))
+        if label:
+            return label
+    tag_values = {str(tag).lower() for tag in tags} if isinstance(tags, (list, tuple, set)) else set()
+    text = (str(model_id) + " " + (description if isinstance(description, str) else "")).lower()
+    if tag_values.intersection({"text-to-image", "image-generation", "stable-diffusion"}) or re.search(r"\\b(stable[- ]diffusion|image generation|text[- ]to[- ]image|flux)\\b", text):
+        return "Image generation"
+    if tag_values.intersection({"text-embedding", "embedding", "embeddings"}) or re.search(r"\\b(embedding|embedder)\\b", text):
+        return "Embeddings"
+    if tag_values.intersection({"automatic-speech-recognition", "speech"}) or re.search(r"\\b(speech recognition|transcription|whisper)\\b", text):
+        return "Speech recognition"
+    if tag_values.intersection({"text-to-speech", "tts"}) or re.search(r"\\b(text[- ]to[- ]speech|speech synthesis|tts)\\b", text):
+        return "Speech generation"
+    if tag_values.intersection({"vision", "image-text-to-text"}) or re.search(r"\\b(vision|multimodal|image understanding)\\b", text):
+        return "Vision & text"
+    if tag_values.intersection({"code", "coding"}) or re.search(r"\\b(code|coding|programming|coder)\\b", text):
+        return "Code generation"
+    return "Text generation"
+
+
+def _publisher_trust(model_id, trusted_publishers):
+    publisher = model_id.split("/", 1)[0].casefold()
+    return ("verified_publisher", model_id.split("/", 1)[0]) if publisher in trusted_publishers else ("community", None)
+
+
+def _parse_compact_count(value):
+    match = re.fullmatch(r"(\\d+(?:\\.\\d+)?)([KMB]?)", value.strip().replace(",", "").replace(" ", "").upper())
+    if not match:
+        return None
+    return int(float(match.group(1)) * {"": 1, "K": 1000, "M": 1000000, "B": 1000000000}[match.group(2)])
+
+
+
 
 
 class ModelCatalogError(RuntimeError):
