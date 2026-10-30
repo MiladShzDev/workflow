@@ -1,3 +1,14 @@
+## 2026-10-30 — Discovery card purpose, popularity and publisher trust
+
+- Replaced the Hugging Face/Ollama source caption above each model description with a task label derived from provider metadata and conservative model-card hints. Unknown tasks remain explicitly unspecified.
+- Added Hugging Face download/Like counters and best-effort Ollama public-page counters to model cards; absent counters are displayed as unavailable rather than zero.
+- Added a gold verified-publisher mark backed by explicit Hugging Face publisher and Ollama official-family allowlists. The mark is a curated app classification, not provider-issued cryptographic verification.
+- Added regression coverage for task labels, compact counters, publisher allowlists, and Ollama page counter extraction.
+- Source commits: backend metadata 3f28b3f8415db53a9c04302b006ae75703b4d739, backend corrections 5fb604c073815f025dd182ba99bfdac27acc6a4b / d48fc179780bb614e769e71feb8dda5eb8f56ab6 / 8d525bac9194d73f99fd01691ac0825b250edd6a, desktop 8e06806a3491c030bffe6d928d7e1b1da9982d01 / dca58d139ccae39b4cc449d52b4efb21135bcb10, backend tests babe976865a82c510f1a90eb67fd07355aabb209 / 6aa2cd0606780047252e65002078ab50d5189fbe.
+- Local test execution and desktop visual verification are pending; no PASS is claimed.
+
+---
+
 ## 2026-10-30 — Fix Hugging Face Discovery search request
 
 - Corrected the Hub API `expand` query parameter encoding: each requested metadata field is now sent as a repeated query value rather than a comma-separated string. This resolves the reproducible HTTP 400 returned by the Hub (`Invalid option ... at expand[0]`) and restores the primary catalog search request path.
