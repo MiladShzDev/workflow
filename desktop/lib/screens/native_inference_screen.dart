@@ -35,7 +35,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _loadingDiscoveryPage = false;
   String? _loadingOnlineDetailModelId;
   bool _loadingRecommendations = false;
-  bool _showRecommendedOnly = false;
+  bool _showDeviceMatchOnly = false;
+  String _discoverySort = 'default';
+  String? _selectedTaskSpecialty;
+  static const List<String> _discoveryTaskSpecialties = [
+    'Text generation',
+    'Image generation',
+    'Code generation',
+    'Vision & text',
+    'Image understanding',
+    'Embeddings',
+    'Speech recognition',
+    'Speech generation',
+    'Video generation',
+    'Text completion',
+    'Text classification',
+    'Image classification',
+    'Object detection',
+    'Task unspecified',
+  ];
   List<Map<String, dynamic>> _onlineModels = const [];
   List<Map<String, dynamic>> _recommendedModels = const [];
   Map<String, dynamic>? _onlineModelDetail;
@@ -605,24 +623,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _runCatalogSearch() async {
-    if (_showRecommendedOnly) {
+    if (_showDeviceMatchOnly) {
       await _loadModelRecommendations();
     } else {
       await _searchOnlineModels();
     }
   }
 
-  Future<void> _toggleRecommendedFilter() async {
-    if (_showRecommendedOnly) {
-      setState(() => _showRecommendedOnly = false);
-      return;
-    }
+  Future<void> _selectDiscoveryFilter(String value) async {
     setState(() {
-      _showRecommendedOnly = true;
+      _showDeviceMatchOnly = value == 'device_match';
+      _discoverySort = value == 'popular' || value == 'most_downloaded' ? value : 'default';
+      _selectedTaskSpecialty = value.startsWith('task:')
+          ? value.substring('task:'.length)
+          : null;
       _onlineModelDetail = null;
       _catalogError = null;
+      _recommendationsPage = 0;
     });
-    await _loadModelRecommendations();
+    if (_showDeviceMatchOnly) {
+      await _loadModelRecommendations();
+    }
   }
 
   Future<void> _loadModelRecommendations() async {
@@ -1002,7 +1023,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Widget _onlineModelCatalogSection() {
     final detail = _onlineModelDetail;
-    final displayedModels = _showRecommendedOnly
+    final sourceModels = _showDeviceMatchOnly
         ? _recommendedModels.map((model) {
             final artifact = model['recommended_artifact'] is Map
                 ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
@@ -1019,6 +1040,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             };
           }).toList(growable: false)
         : _onlineModels;
+    final displayedModels = ModelCatalogPresentation.filterAndSortModels(
+      sourceModels,
+      taskLabel: _selectedTaskSpecialty,
+      sortBy: _discoverySort,
+    );
     final files = detail?['gguf_files'] is List
         ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
@@ -1062,29 +1088,85 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            Tooltip(
-              message: 'Recommend for this device',
-              child: SizedBox(
+            PopupMenuButton<String>(
+              tooltip: 'Filter and sort models',
+              onSelected: _searchingOnlineModels || _loadingRecommendations
+                  ? null
+                  : _selectDiscoveryFilter,
+              itemBuilder: (context) => <PopupMenuEntry<String>>[
+                const PopupMenuItem<String>(
+                  value: 'all',
+                  child: Text('All models'),
+                ),
+                const PopupMenuDivider(),
+                const PopupMenuItem<String>(
+                  value: 'device_match',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.auto_awesome_outlined),
+                    title: Text('Device match'),
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'popular',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.trending_up),
+                    title: Text('Popular'),
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'most_downloaded',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.download_outlined),
+                    title: Text('Most downloaded'),
+                  ),
+                ),
+                const PopupMenuDivider(),
+                const PopupMenuItem<String>(
+                  enabled: false,
+                  child: Text('MODEL SPECIALTY'),
+                ),
+                ..._discoveryTaskSpecialties.map(
+                  (specialty) => PopupMenuItem<String>(
+                    value: 'task:$specialty',
+                    child: Text(specialty),
+                  ),
+                ),
+              ],
+              child: Container(
                 width: 44,
                 height: 44,
-                child: OutlinedButton(
-                  onPressed: _searchingOnlineModels || _loadingRecommendations ? null : _toggleRecommendedFilter,
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 44),
-                    backgroundColor: _showRecommendedOnly ? MyAgentTokens.surfaceInset : null,
-                    side: BorderSide(
-                      color: _showRecommendedOnly ? MyAgentTokens.primary : MyAgentTokens.glassBorder,
-                    ),
+                decoration: BoxDecoration(
+                  color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
+                          _selectedTaskSpecialty != null)
+                      ? MyAgentTokens.surfaceInset
+                      : null,
+                  border: Border.all(
+                    color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
+                            _selectedTaskSpecialty != null)
+                        ? MyAgentTokens.primary
+                        : MyAgentTokens.glassBorder,
                   ),
-                  child: _loadingRecommendations
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(
-                          Icons.auto_awesome_outlined,
-                          size: 19,
-                          color: _showRecommendedOnly ? MyAgentTokens.primary : null,
-                        ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: _loadingRecommendations
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        Icons.filter_list_rounded,
+                        size: 20,
+                        color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
+                                _selectedTaskSpecialty != null)
+                            ? MyAgentTokens.primary
+                            : null,
+                      ),
               ),
             ),
           ],
@@ -1096,7 +1178,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       ...[
         const Divider(height: 24),
-        if (_showRecommendedOnly && _loadingRecommendations)
+        if (_showDeviceMatchOnly && _loadingRecommendations)
           const LinearProgressIndicator(),
         if (_showRecommendedOnly)
           _modelCardsGrid(
