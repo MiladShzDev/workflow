@@ -148,7 +148,6 @@ class _BundledInferenceEnginesSectionState
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -182,21 +181,17 @@ class _BundledInferenceEnginesSectionState
         if (_error != null)
           Text(_error!, style: const TextStyle(color: MyAgentTokens.danger)),
         if (engines.isNotEmpty)
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 260,
-                  mainAxisExtent: 116,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                ),
-                itemCount: engines.length,
-                itemBuilder: (context, index) => _engineCard(engines[index]),
-              );
-            },
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 260,
+              mainAxisExtent: 116,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            itemCount: engines.length,
+            itemBuilder: (context, index) => _engineCard(engines[index]),
           ),
         if (_manifest != null &&
             engines.every((engine) => engine['package_status'] == 'not_packaged'))
