@@ -4759,3 +4759,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Matched the Discovery Models search input height to the adjacent 40×40 icon buttons while retaining its quarter-width sizing and behavior.
 - Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`; Flutter validation pending.
+
+
+## 2026-10-30 — Discovery search field visual sizing corrected
+
+- Restored vertical padding and aligned the search field and adjacent icon buttons at 44 px high, retaining the 25% field width.
+- Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`; Flutter validation pending.
