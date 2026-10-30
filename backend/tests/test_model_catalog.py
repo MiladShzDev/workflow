@@ -144,6 +144,9 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         ), patch(
             "agent.inference.model_catalog._hugging_face_model_card_image",
             new_callable=AsyncMock, return_value=None,
+        ), patch.object(
+            HuggingFaceModelCatalog(), "detail", new_callable=AsyncMock,
+            return_value={"revision": None, "gguf_files": []},
         ):
             results = await HuggingFaceModelCatalog().search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
@@ -199,7 +202,10 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
             return_value=([{"id": "org/model", "cardData": {"thumbnail": "https://cdn.example/model.png"}}], {}),
-        ) as request:
+        ) as request, patch.object(
+            HuggingFaceModelCatalog(), "detail", new_callable=AsyncMock,
+            return_value={"revision": None, "gguf_files": []},
+        ):
             await HuggingFaceModelCatalog().search_page("model", limit=8)
         params = request.await_args.args[1]
         self.assertEqual(params["expand"], "sha,cardData,downloads,likes,pipeline_tag,tags,lastModified")
@@ -231,7 +237,13 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
             return_value=(payload, headers),
-        ) as request:
+        ) as request, patch(
+            "agent.inference.model_catalog._hugging_face_model_card_image",
+            new_callable=AsyncMock, return_value=None,
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={"revision": None, "gguf_files": []},
+        ):
             results, next_cursor = await service.search_page("llama", limit=9)
         self.assertEqual([item["model_id"] for item in results], ["org/model"])
         self.assertEqual(next_cursor, "opaque-next")
