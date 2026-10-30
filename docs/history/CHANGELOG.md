@@ -4,7 +4,7 @@
 - When Hugging Face model detail does not include file sizes, the backend falls back to the pinned model tree API.
 - Ollama discovery now uses the public `ollama.com/search` page. The model-page parser extracts the README prose section and reads the default-tag size from the complete rendered text, including values split across HTML nodes.
 - Discovery cards render the provider-specific size label and can use a recommendation artifact's size as a fallback.
-- Added regression coverage for Ollama README extraction, split size text, HF revision field expansion, pinned tree sizes, and missing-revision detail lookup. Source commits: backend `8e36fc730441aaec97000350576ab8df60b4e9bf` and README resilience `eb83e912a399b302de92f7e2ffa45dcc4d0f1a92`, Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `ed24edc5968afa836eacaa36f82e96a539007d75` and `3a41270857a0bbc28619699d579f053f418cc0ad`.
+- Added regression coverage for Ollama README extraction, split size text, HF revision field expansion, pinned tree sizes, and missing-revision detail lookup. Source commits: backend `3323d34b7721a8395cc3c2e95774d7f02fd849ad` (pinned tree metadata and recommendation revision), Flutter `a306deb6e241a8a7bc2a85e7f685f3c1d5ab3030`, tests `1c9c616bf0378466412fecff3695d7c6fcbfa3d9`.
 - Tests and live UI verification have not been run. Debug uses an external source backend; release uses the packaged backend executable, so the relevant backend process/app must be restarted/rebuilt for these source changes to take effect.
 
 ---
