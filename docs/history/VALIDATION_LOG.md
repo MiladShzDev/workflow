@@ -456,3 +456,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Search field width is now 25% of the available toolbar width. Search catalog and Recommend for this device are icon-only outlined buttons in the same row, with tooltips for accessible names. Existing callbacks, loading/disabled states and Enter-to-search behavior are preserved.
 - Source commit: `15e917999061b7abcee429b0ea6112e932608626`.
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
+
+
+## 2026-10-30 — Discovery search field height alignment (VALIDATION PENDING)
+
+- Search input now has an explicit 40 px height to match the adjacent 40×40 Search and Recommend icon buttons. Text is vertically centered; width remains 25% of available toolbar width.
+- Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`.
+- Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
