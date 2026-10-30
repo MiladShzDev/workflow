@@ -1,3 +1,12 @@
+## 2026-10-30 — Developer-reported full Flutter test pass and analyzer without errors
+
+- Developer ran `flutter analyze` from `desktop/`: completed with **14 info-level diagnostics**, no `error` or `warning` diagnostics. The remaining findings are style-only: `use_null_aware_elements` at `native_inference_screen.dart:1633`; four `unnecessary_string_escapes` findings in `webview_bridge_service.dart`; and nine `prefer_interpolation_to_compose_strings` findings in `webview_bridge_service_semantic_extraction_test.dart`.
+- Developer ran `flutter test`: **407 tests passed**, final output `00:08 +407: All tests passed!`.
+- These are developer-provided results and are recorded as such; they were not independently executed in this environment. The output does not include `dart format --output=none --set-exit-if-changed lib test` or `flutter build macos --debug`.
+- No claim is made for macOS build, live model download/resume/restart integration, or real in-app generation. Overall Native Inference / Phase 25.7 remains **PARTIAL / NOT ACCEPTED** pending those acceptance gates.
+
+---
+
 ## 2026-10-30 — Follow-up analyzer retest evidence and cleanup (RETEST REQUIRED)
 
 - Developer ran `flutter analyze` after pulling `f96ffa09...`; report: 31 diagnostics, no `error` entries, one `unused_element` warning for `_selectCatalogArtifact`, and remaining infos including style/deprecation notices.
