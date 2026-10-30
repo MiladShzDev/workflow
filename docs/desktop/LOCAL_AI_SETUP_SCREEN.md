@@ -1,9 +1,11 @@
-## 2026-10-30 — Discovery card description and download-size metadata (SOURCE UPDATED; VALIDATION PENDING)
+## 2026-10-30 — Correct Discovery provider metadata extraction (SOURCE UPDATED; VALIDATION PENDING)
 
-- Hugging Face catalog cards now expose the publisher model-card description and enrich each pinned model revision with the combined byte size of its GGUF artifacts. Metadata enrichment is bounded to four concurrent requests and isolated per model; a failed detail lookup does not fail the catalog page.
-- Ollama catalog cards now extract the official model-page description and a declared human-readable artifact size when present. Missing upstream metadata remains explicitly unavailable rather than being fabricated.
-- The shared model grid already renders `description` and `size_bytes`; this change supplies those fields from the provider catalog contracts.
-- Backend regression coverage was added for GGUF aggregate size, model descriptions, and Ollama page metadata. Local Python tests, Flutter format/analyzer/tests, and desktop visual verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
+- Hugging Face search explicitly requests the revision and card metadata fields used by Discovery. If the search response omits a revision, Backend resolves it from the model detail endpoint before reading the README and GGUF file metadata.
+- Hugging Face card size now means the smallest available GGUF artifact in that repository/revision (not the sum of alternative quantizations). If the detail response has no sizes, the pinned model tree API is used as a fallback.
+- Ollama Discovery now uses the public `https://ollama.com/search` page rather than the registry host. Its model-page parser reads the prose under the `Readme` heading and collects rendered page text before parsing the default-tag size, including size strings split across HTML elements.
+- Flutter cards display the provider-supplied size label and fall back to the recommendation's selected artifact size when available.
+- **Runtime application note:** Debug builds use a separately launched source-checkout backend; restart that backend after source changes. Release builds use `Contents/Resources/backend/myagent-backend`; rebuild and reinstall the app to include source changes. Restarting Flutter alone does not update an already-running external backend.
+- Regression tests were added/updated for both provider paths. Python tests, Flutter format/analyzer/tests, macOS build, and live UI verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
 
 ---
 
