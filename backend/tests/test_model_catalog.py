@@ -188,6 +188,13 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
                 "likes": 35,
                 "cardData": {"thumbnail": "https://cdn.example/model.png"},
             }], {}),
+        ), patch(
+            "agent.inference.model_catalog._hugging_face_gguf_size_summary",
+            new_callable=AsyncMock,
+            return_value=(None, 0),
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={"revision": "a" * 40, "gguf_files": []},
         ):
             results = await service.search("image", limit=8)
         self.assertEqual(results[0]["task_label"], "Image generation")
