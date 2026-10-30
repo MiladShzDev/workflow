@@ -95,21 +95,21 @@ class ModelCatalogPresentation {
         'video generation' => const Color(0xFF786BFF),
         'text completion' || 'text classification' => const Color(0xFF35A6F5),
         'image classification' || 'object detection' => const Color(0xFF00C9D8),
-        _ => const Color(0xFF9AA4B2),
+        _ => const Color(0xFFB9C8D8),
       };
 
-  /// Saturated two-stop colors create a vivid, jelly-like task label surface.
+  /// Bright two-stop colors create a vivid jelly-like surface without dark tones.
   static List<Color> taskGradientColors(String label) {
     final accent = taskAccentColor(label);
     return [
-      Color.lerp(accent, Colors.white, 0.10) ?? accent,
-      Color.lerp(accent, Colors.black, 0.28) ?? accent,
+      Color.lerp(accent, Colors.white, 0.36) ?? accent,
+      Color.lerp(accent, Colors.white, 0.22) ?? accent,
     ];
   }
 
-  /// Keeps label text bright while retaining more of its semantic hue.
+  /// Keeps label text vivid and hue-matched rather than washing it toward white.
   static Color taskTextColor(String label) =>
-      Color.lerp(taskAccentColor(label), Colors.white, 0.55) ?? Colors.white;
+      Color.lerp(taskAccentColor(label), Colors.white, 0.08) ?? taskAccentColor(label);
 
   static bool _containsAny(String value, List<String> terms) =>
       terms.any((term) => value.contains(term));
