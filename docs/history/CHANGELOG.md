@@ -4862,3 +4862,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Applied the same frosted-glass surface used by Discovery Models to Downloaded Models cards through the shared grid's existing style option.
 - Inventory data, selection action, compatibility indicators and pagination are unchanged.
 - Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Flutter validation and desktop visual verification remain pending.
+
+## 2026-10-30 — Fix Hugging Face Discovery search request
+
+- Corrected the Hub API `expand` query parameter encoding: each requested metadata field is now sent as a repeated query value rather than a comma-separated string. This resolves the reproducible HTTP 400 returned by the Hub (`Invalid option ... at expand[0]`) and restores the primary catalog search request path.
+- Added a regression assertion for the multi-value request parameter. Local test execution and live app verification remain pending.
