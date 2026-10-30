@@ -1621,21 +1621,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Widget _pageHeading(String title, {Widget? trailing}) => Padding(
-        padding: const EdgeInsets.only(bottom: 30),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(title, style: const TextStyle(
-                color: MyAgentTokens.textPrimary, fontSize: 27,
-                fontWeight: FontWeight.w800, letterSpacing: -0.5,
-              )),
-            ),
-            if (trailing != null) trailing,
-          ],
-        ),
-      );
-
   Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
     switch (_selectedNavigationIndex) {
       case 0:
