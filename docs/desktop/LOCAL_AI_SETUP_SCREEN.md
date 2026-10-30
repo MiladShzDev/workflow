@@ -160,3 +160,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Set the Discovery Models search input to an explicit 40 px height, matching the adjacent 40×40 icon buttons. Vertically centered the input text and removed excess vertical content padding; the 25% width and search behavior remain unchanged.
 - Source commit: `12a2471ac2f7108dcbb290dde3ceb48bd1737d73`. Flutter formatting, analyzer/tests and visual verification remain pending.
+
+
+## 2026-10-30 — Discovery search control visual-height correction
+
+- Corrected the overly thin search field: restored 10 px vertical input padding and set its outer height to 44 px. Both adjacent icon buttons now use matching 44×44 px bounds. The search field remains 25% width.
+- Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`. Flutter formatting/analyzer/tests and visual verification remain pending.
