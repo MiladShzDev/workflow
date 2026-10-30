@@ -1,3 +1,13 @@
+## 2026-10-30 — Discovery card task, popularity and publisher trust (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery cards replace the provider/library label above the description with a model-purpose label derived from Hugging Face task metadata or available Ollama model metadata; insufficient evidence is shown as Task unspecified.
+- Download and Like counts are sourced from the Hugging Face API or the public Ollama model page. Missing counts are shown as unavailable.
+- A gold verified icon is driven by explicit curated publisher/model-family allowlists; it is not represented as provider cryptographic verification.
+- Backend, Flutter, regression-test source, Local AI protocol, Desktop documentation, changelog and validation log have been updated. Local test/format/analyzer/build and live UI verification remain pending.
+- Implementation commits are listed in docs/history/CHANGELOG.md; latest source update in this slice: 6aa2cd0606780047252e65002078ab50d5189fbe.
+
+---
+
 ## 2026-10-30 — Expand Discovery model imagery and cyberpunk fallback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face Discovery now checks the publisher's `cardData.thumbnail` first, then reads the public model README and extracts the first declared HTML image, Open Graph image, or Markdown image (including relative paths).
