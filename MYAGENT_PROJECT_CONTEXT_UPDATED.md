@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery model descriptions and download sizes (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face Discovery cards now receive model-card descriptions and the aggregate size of GGUF artifacts from the exact pinned model revision, with bounded metadata enrichment.
+- Ollama Discovery cards now extract official model-page descriptions and a declared artifact size when available. Missing metadata is not invented.
+- Regression tests were added for both provider metadata paths. Backend tests, compile checks, Flutter validation, and visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`.
+
+---
+
 ## 2026-10-30 — Expand Discovery model imagery and cyberpunk fallback (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face Discovery now checks the publisher's `cardData.thumbnail` first, then reads the public model README and extracts the first declared HTML image, Open Graph image, or Markdown image (including relative paths).
