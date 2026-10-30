@@ -1,3 +1,12 @@
+## 2026-10-30 — Color-code Discovery model task labels
+
+- Replaced the plain Discovery task label with a compact outlined chip whose subtle fill and border use a stable semantic accent per task category; label text is a softened, near-white tint of that accent.
+- Image generation uses green, Text generation blue, Code generation violet, Vision/image understanding cyan, Embeddings gold, Speech recognition orange, Speech generation pink, Video generation lavender, and unknown tasks neutral gray.
+- Added presentation-model regression tests for category colors and neutral fallback. Local Flutter validation and visual verification remain pending.
+- Commits: presentation model `de5fc76449a00145ba4ae9e21eb617e6f73fbcc0`, Discovery card `77714adddf362fb19c6e8a467286bf821bb1c74c`, tests `9902297332792a5a8d23f4214d043e65643ac352`.
+
+---
+
 ## 2026-10-30 — Full backend unittest discovery (DEVELOPER-REPORTED PASS)
 
 - Developer ran the full backend unittest discovery suite from `backend/`.
