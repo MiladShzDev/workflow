@@ -5362,3 +5362,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Per-package task journals persist task state. Backend restart restores active tasks as interrupted and leaves partial bytes available for a retry.
 - Added restart-recovery regression source. Local tests/build/integration were not run; status remains PARTIAL / NOT ACCEPTED.
 - Canonical detail: docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md; validation gate: docs/history/VALIDATION_LOG.md.
+
+
+## وضعیت نهایی این نوبت — 2026-10-30
+
+- آخرین تغییرات package lifecycle مستقیماً روی main ثبت شده‌اند؛ head پیش از این sync مستندات: a48742ef3cf8705c83e00ab13803a8321c59058d.
+- تکمیل package اکنون به SHA-256/size verification و GGUF metadata parsing محدودشده وابسته است؛ inventory متادیتای parseشده را نشان می‌دهد اما Ready/generation را فعال نمی‌کند.
+- task journal پایدار و bounded است؛ recovery پس از restart، ورودی‌ها و symlinkها را validate می‌کند و taskهای فعال را به حالت interrupted برمی‌گرداند، با حفظ partial bytes برای retry.
+- آزمون‌ها و validation محلی برای این batch اجرا نشده‌اند. وضعیت PARTIAL / NOT ACCEPTED است. UI/Flutter integration، تست‌های API و E2E واقعی چندفایلی و real generation هنوز نیازمند validation هستند.
