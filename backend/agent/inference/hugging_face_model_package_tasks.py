@@ -106,27 +106,40 @@ class HuggingFaceModelPackageTaskManager:
                 if journal.is_symlink() or not journal.is_file():
                     continue
                 try:
+                    if journal.stat().st_size > 1024 * 1024:
+                        continue
                     data = json.loads(journal.read_text("utf-8"))
                     task_id = data["task_id"]
-                    repo_id = data["repo_id"]
-                    revision = data["revision"]
-                    files = data["files"]
+                    repo_id = validate_hugging_face_repo_id(data["repo_id"])
+                    revision = validate_hugging_face_revision(data["revision"])
+                    raw_files = data["files"]
                     if (not isinstance(task_id, str) or len(task_id) != 32
-                            or not isinstance(repo_id, str) or not isinstance(revision, str)
-                            or not isinstance(files, list) or data.get("root") != root_key):
+                            or any(ch not in "0123456789abcdef" for ch in task_id)
+                            or not isinstance(raw_files, list) or not 1 <= len(raw_files) <= 256
+                            or data.get("root") != root_key):
                         continue
+                    files = []
+                    for raw_file in raw_files:
+                        filename, digest, size = _validate_file(raw_file)
+                        files.append({"filename": filename, "sha256": digest, "size_bytes": size})
                     status = data.get("status")
                     error = data.get("error_code")
                     if status in _ACTIVE:
                         status = "cancelled"
                         error = "PROCESS_RESTARTED_PARTIAL_RETAINED"
+                    received = data.get("bytes_received", 0)
+                    total = data.get("total_bytes")
+                    if isinstance(received, bool) or not isinstance(received, int) or received < 0:
+                        continue
+                    if total is not None and (isinstance(total, bool) or not isinstance(total, int) or total < 0):
+                        continue
                     record = _Task(
                         task_id=task_id, repo_id=repo_id, revision=revision,
                         files=files, root=root_key, status=status if status in _TERMINAL else "failed",
-                        bytes_received=max(0, int(data.get("bytes_received") or 0)),
-                        total_bytes=data.get("total_bytes"),
-                        current_file=data.get("current_file"), result=data.get("result"),
-                        error_code=error,
+                        bytes_received=received, total_bytes=total,
+                        current_file=data.get("current_file") if isinstance(data.get("current_file"), str) else None,
+                        result=data.get("result") if isinstance(data.get("result"), dict) else None,
+                        error_code=error if isinstance(error, str) else None,
                     )
                     self._tasks.setdefault(task_id, record)
                     if record.status == "cancelled" and error == "PROCESS_RESTARTED_PARTIAL_RETAINED":
