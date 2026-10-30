@@ -5354,3 +5354,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Ollama discovery now displays in-progress, success, and error feedback beside the download action. This improves observability but does not by itself prove that the local Ollama daemon is reachable or that a model pull succeeds.
 - Source commits: `39b30f70bd395077290e16318fc906da591e656c`, `d474b3b745c6a09ae12b20dc82d4835bc3af540a`.
 - Validation: PENDING local Flutter tests/analyze/build and real Ollama pull smoke test. Overall Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-10-30 — Hugging Face package lifecycle source update
+
+- Package download now verifies every GGUF artifact's bounded metadata before publishing the completion marker; inventory exposes parsed metadata without claiming runtime readiness.
+- Per-package task journals persist task state. Backend restart restores active tasks as interrupted and leaves partial bytes available for a retry.
+- Added restart-recovery regression source. Local tests/build/integration were not run; status remains PARTIAL / NOT ACCEPTED.
+- Canonical detail: docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md; validation gate: docs/history/VALIDATION_LOG.md.
