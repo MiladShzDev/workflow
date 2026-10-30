@@ -291,3 +291,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Task labels now size to their text instead of stretching across the model card. A small even inset surrounds the text on every side.
 - Replaced muted fills with more saturated semantic hues and a two-stop glossy/jelly gradient plus a restrained colored shadow. The text tint is less white while retaining the task hue. No outline/border is used.
 - Local formatting, Flutter tests/analyzer, macOS build and visual verification remain pending.
+
+
+## Discovery card direct model download
+
+- Hugging Face Discovery cards expose a download icon instead of the file-detail action. Activating it fetches the pinned model manifest internally and starts the complete verified GGUF package task without rendering the file list.
+- While a package task is active, the card action becomes a stop control inside a circular progress indicator. Completed packages show a verified completion icon; cancelled/failed packages can be retried and resume retained partial data.
+- The card size caption is `Total size`; its value must represent the sum of all downloadable GGUF files in the pinned revision. Local Flutter/backend validation and visual verification are pending.
