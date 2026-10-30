@@ -4765,3 +4765,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Restored vertical padding and aligned the search field and adjacent icon buttons at 44 px high, retaining the 25% field width.
 - Source commit: `f0122bfd33c66a761fbfc450e023eec5f23419e6`; Flutter validation pending.
+
+## 2026-10-30 — Discovery search controls enlarged
+
+- Increased the Discovery Models search field and both adjacent icon-only controls from 44 px to 52 px high; retained the 25% search-field width and existing behavior.
+- Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`; Flutter validation and visual verification pending.
