@@ -2196,6 +2196,82 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
+  Future<void> _downloadHuggingFaceModelFromCard(String repoId) async {
+    if (repoId.isEmpty ||
+        _packageStartingModels.contains(repoId) ||
+        _packageTasksByModel[repoId]?['status'] == 'completed' ||
+        _managedStorage?['model_root_ready'] != true) {
+      return;
+    }
+    setState(() {
+      _packageStartingModels.add(repoId);
+      _catalogError = null;
+    });
+    try {
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
+      if (!mounted) return;
+      setState(() => _packageStartingModels.remove(repoId));
+      await _startHuggingFaceModelPackage(detail);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _packageStartingModels.remove(repoId));
+    }
+  }
+
+  Widget _huggingFaceCardDownloadAction(String repoId) {
+    final task = _packageTasksByModel[repoId];
+    final status = task?['status'];
+    final active = const {'queued', 'running', 'cancelling'}.contains(status);
+    final starting = _packageStartingModels.contains(repoId);
+    final completed = status == 'completed';
+    final progress = task?['progress_percent'] is num
+        ? (task!['progress_percent'] as num).toDouble()
+        : null;
+    if (active) {
+      return SizedBox(
+        width: 42,
+        height: 42,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            CircularProgressIndicator(
+              value: progress == null ? null : (progress / 100).clamp(0.0, 1.0),
+              strokeWidth: 2.8,
+            ),
+            IconButton(
+              tooltip: 'Stop download',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+              onPressed: _packageStoppingModels.contains(repoId)
+                  ? null
+                  : () => _stopHuggingFaceModelPackage(repoId),
+              icon: const Icon(Icons.stop_rounded, size: 19),
+            ),
+          ],
+        ),
+      );
+    }
+    if (starting) {
+      return const SizedBox(
+        width: 42,
+        height: 42,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2.2)),
+      );
+    }
+    return IconButton(
+      tooltip: completed ? 'Model package downloaded' : 'Download model',
+      onPressed: repoId.isEmpty || completed || _managedStorage?['model_root_ready'] != true
+          ? null
+          : () => _downloadHuggingFaceModelFromCard(repoId),
+      icon: Icon(
+        completed ? Icons.check_circle_rounded : Icons.download_rounded,
+        size: 20,
+        color: completed ? MyAgentTokens.success : null,
+      ),
+    );
+  }
+
   Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
     final repo = detail['model_id'];
     final revision = detail['revision'];
