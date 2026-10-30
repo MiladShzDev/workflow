@@ -2882,3 +2882,6 @@ Implementation: `7bb5adc22902a4560f70946634b9697927c0a5ea`. Regression tests add
 ## 2026-10-30 — Hugging Face package lifecycle update (SOURCE UPDATED; VALIDATION PENDING)
 
 The Hugging Face multi-file package downloader now performs bounded GGUF metadata inspection after digest/size verification and before writing its atomic completion marker. Managed inventory exposes the inspected metadata and continues to fail closed for Ready/generation. Task snapshots are atomically journaled per pinned package; backend restart restores in-flight tasks as interrupted while retaining partial bytes for retry/resume. A focused restart recovery regression test was added but has not been run locally. The package/UI/API integration and real download/restart acceptance remain open. See docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md and docs/history/VALIDATION_LOG.md. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+
+- Task recovery additionally validates bounded journal size/schema, pinned repository/revision, every persisted file entry, progress counters, and model-store symlink boundaries. Local validation remains pending.
