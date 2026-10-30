@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery metadata extraction correction (VALIDATION PENDING)
+
+- Added regression source for official Ollama search host, README-section description extraction, split HTML-node size parsing, Hugging Face explicit field expansion, missing-revision resolution, and pinned GGUF tree-size fallback.
+- Added Flutter card fallback to `recommended_artifact.size_bytes` and provider-specific `size_label` display.
+- NOT RUN: `cd backend && python -m unittest tests.test_model_catalog -v`; `python -m compileall -q agent/inference tests`; `git diff --check`; Flutter `dart format`, `flutter analyze`, and tests; macOS packaging/build; live requests against both providers; UI verification in a running app.
+- No validation PASS is claimed. Existing running debug backend processes must be restarted; release app must be rebuilt/reinstalled to consume the packaged backend source. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Discovery model display metadata enrichment (VALIDATION PENDING)
 
 - Added backend regression source for Hugging Face model-card descriptions, pinned-revision aggregate GGUF size, Ollama model-page descriptions, and human-readable size parsing.
