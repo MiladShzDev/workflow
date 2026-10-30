@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -665,9 +666,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required ValueChanged<int> onPageChanged,
     required Widget Function(Map<String, dynamic>) actionBuilder,
     required String emptyMessage,
+    bool glassy = false,
   }) {
     const pageSize = 20;
-    const cardFill = MyAgentTokens.surfaceRaised;
+    final cardFill = glassy
+        ? MyAgentTokens.surfaceRaised.withValues(alpha: 0.48)
+        : MyAgentTokens.surfaceRaised;
     const cardImageFallback = MyAgentTokens.surfaceInset;
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
     final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
@@ -718,16 +722,37 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
                   return Card(
                     key: ValueKey<String>('model-card-$modelId'),
-                    color: cardFill,
+                    color: glassy
+                        ? Colors.white.withValues(alpha: 0.035)
+                        : cardFill,
                     elevation: 0,
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
                       side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Column(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: glassy ? 14 : 0,
+                        sigmaY: glassy ? 14 : 0,
+                      ),
+                      child: Container(
+                        decoration: glassy
+                            ? BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.12),
+                                    MyAgentTokens.surfaceRaised.withValues(alpha: 0.38),
+                                    MyAgentTokens.primary.withValues(alpha: 0.055),
+                                  ],
+                                ),
+                              )
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ClipRRect(
@@ -805,6 +830,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ],
                           ),
                         ],
+                          ),
+                        ),
                       ),
                     ),
                   );
@@ -996,6 +1023,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           const LinearProgressIndicator(),
         if (_showRecommendedOnly)
           _modelCardsGrid(
+            glassy: true,
             models: displayedModels,
             page: _recommendationsPage,
             onPageChanged: (page) => setState(() => _recommendationsPage = page),
@@ -1024,6 +1052,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 child: _loadingDiscoveryPage
                     ? const Center(child: CircularProgressIndicator())
                     : _modelCardsGrid(
+                        glassy: true,
                         models: _onlineModels,
                         page: 0,
                         onPageChanged: (_) {},
