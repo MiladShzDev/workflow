@@ -118,3 +118,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Updated the five Local AI Setup navigation controls to match the home AgentSidebar: 76 px rail, 42 px circular icon buttons, 6 px vertical button spacing, the same transparent/inactive and primary-tinted active fills, primary-bright active icon color, and active glow.
 - Added topic-specific icons for System & Inference Engines, Model Storage, Discovery Models, Downloaded Models, and Hardware & Model Tuning. Navigation selection behavior and tooltip labels remain intact.
 - The compact MYAGENT mark and divider follow the home sidebar's top treatment.
+
+
+## 2026-10-30 — Local AI Setup sidebar icon and alignment refinement
+
+- Discovery Models now uses `Icons.travel_explore_rounded` to communicate browsing and discovering model catalogs; Downloaded Models uses `Icons.inventory_2_rounded` to communicate the locally available model collection.
+- Removed the standalone `M` brand mark and its divider from the Local AI Setup navigation rail. The five navigation controls are vertically centered within the rail; their 42×42 dimensions, spacing, selected/inactive colors, glow, labels and navigation behavior are unchanged.
+- Source commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8`, `875abcd8a199b9e927fd6b095da6d1621d2ea630`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending.
