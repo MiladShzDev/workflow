@@ -1,3 +1,12 @@
+## Latest validation update — 2026-10-30 (DEVELOPER-REPORTED FLUTTER PASS; FULL ACCEPTANCE PENDING)
+
+- Developer reports `flutter analyze` completed without errors or warnings; 14 info-level style diagnostics remain.
+- Developer reports full `flutter test` completed with **407 tests passed** (`00:08 +407: All tests passed!`).
+- Evidence is developer-reported and applies to the local checkout at test time; not independently reproduced here.
+- `dart format --output=none --set-exit-if-changed lib test` and `flutter build macos --debug` were not included in the supplied output. Target macOS runtime/model lifecycle evidence is also still required. Native Inference remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## Latest implementation update — 2026-10-30 (SOURCE UPDATED; VALIDATION PENDING)
 
 - Developer confirmed the structural repair removed all analyzer `error` diagnostics: the subsequent run reported 31 infos/warnings and no errors.
