@@ -4934,3 +4934,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Task labels now fit their text width with compact internal padding, use more vivid semantic colors and a glossy two-tone jelly gradient with a subtle colored shadow. Text is less white and more hue-matched; no border is used.
 - Model classification and behavior remain unchanged. Local Flutter validation and visual verification remain pending.
+
+
+## 2026-10-30 — Discovery model package total size
+
+- Hugging Face Discovery metadata now reports the sum of all GGUF artifact sizes at the pinned revision instead of the smallest single artifact. The detail-manifest fallback uses the same aggregate calculation.
+- Renamed the size metadata caption to `Total size` and updated the backend regression test to assert a 6,000-byte total across two GGUF files.
+- Backend tests have not been run in this environment; validation remains pending.
