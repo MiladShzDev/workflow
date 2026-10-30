@@ -1674,6 +1674,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         offset: const Offset(0, 8),
         color: MyAgentTokens.surfaceRaised,
         elevation: 10,
+        style: const ButtonStyle(
+          overlayColor: MaterialStatePropertyAll(Colors.transparent),
+          splashFactory: NoSplash.splashFactory,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: MyAgentTokens.glassBorder),
@@ -1696,40 +1700,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         itemBuilder: (context) => [
           PopupMenuItem<String>(
             value: 'hugging_face',
-            height: 48,
-            child: Row(
-              children: [
-                Icon(
-                  _catalogSource == 'hugging_face'
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 18,
-                  color: _catalogSource == 'hugging_face'
-                      ? MyAgentTokens.primary
-                      : MyAgentTokens.textSecondary,
-                ),
-                const SizedBox(width: 10),
-                const Expanded(child: Text('Hugging Face')),
-              ],
+            height: 44,
+            child: Text(
+              'Hugging Face',
+              style: TextStyle(
+                color: _catalogSource == 'hugging_face'
+                    ? MyAgentTokens.primary
+                    : MyAgentTokens.textPrimary,
+                fontWeight: _catalogSource == 'hugging_face'
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+              ),
             ),
           ),
           PopupMenuItem<String>(
             value: 'ollama',
-            height: 48,
-            child: Row(
-              children: [
-                Icon(
-                  _catalogSource == 'ollama'
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 18,
-                  color: _catalogSource == 'ollama'
-                      ? MyAgentTokens.primary
-                      : MyAgentTokens.textSecondary,
-                ),
-                const SizedBox(width: 10),
-                const Expanded(child: Text('Ollama Library')),
-              ],
+            height: 44,
+            child: Text(
+              'Ollama Library',
+              style: TextStyle(
+                color: _catalogSource == 'ollama'
+                    ? MyAgentTokens.primary
+                    : MyAgentTokens.textPrimary,
+                fontWeight: _catalogSource == 'ollama'
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -1745,19 +1741,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: MyAgentTokens.surfaceRaised,
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: MyAgentTokens.glassBorder),
-              ),
-              child: const Icon(
-                Icons.filter_list_rounded,
-                size: 19,
-                color: MyAgentTokens.textPrimary,
-              ),
+            const Icon(
+              Icons.filter_list_rounded,
+              size: 20,
+              color: MyAgentTokens.textPrimary,
             ),
           ],
         ),
