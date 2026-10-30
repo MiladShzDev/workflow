@@ -83,7 +83,7 @@
 
 ### 2.5 Discovery Models
 
-- هر کارت Discovery باید `description` و `size_bytes` را از metadata واقعی provider دریافت کند. در Hugging Face، توضیحات از `cardData`/model card و حجم از مجموع اندازهٔ فایل‌های GGUF در همان revision پین‌شده به‌دست می‌آید؛ در Ollama، توضیحات و حجم فقط از metadata صفحهٔ رسمی همان مدل استخراج می‌شود. اگر provider مقداری را منتشر نکرده باشد، UI باید unavailable نشان دهد و مقدار تخمینی/ساختگی نسازد.
+- هر کارت Discovery باید `description` و `size_bytes` را از metadata واقعی provider دریافت کند. در Hugging Face، Backend باید فیلدهای revision/card را صریحاً درخواست کند، در صورت نبودن revision آن را از detail endpoint resolve کند، توضیح را از README همان revision بخواند و اندازهٔ کوچک‌ترین فایل GGUF را از metadata فایل‌ها یا tree API همان revision استخراج کند؛ اندازهٔ quantizationهای جایگزین نباید با هم جمع شود. در Ollama، جست‌وجو از `https://ollama.com/search` و توضیح از متن بخش `Readme` صفحهٔ رسمی مدل استخراج می‌شود؛ حجم کارت، حجم tag پیش‌فرض همان صفحه است. اگر provider مقداری را منتشر نکرده باشد، UI باید unavailable نشان دهد و مقدار تخمینی/ساختگی نسازد. برای نمایش size، `size_label` باید معنای مقدار را مشخص کند.
 
 - نمایش مدل‌ها به‌صورت Grid و صفحه‌بندی حداکثر ۲۰ کارت در هر صفحه.
 - برای Hugging Face از کاتالوگ معتبر و metadata مدل/فایل GGUF استفاده شود؛ برای Ollama از کاتالوگ عمومی Ollama استفاده شود. metadata باید منبع و شناسهٔ قابل پیگیری داشته باشد.
