@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery catalog pagination source update (VALIDATION PENDING)
+
+- Hugging Face Discovery now uses the Hub's next-link cursor and a Flutter cursor stack; Ollama Discovery requests upstream result pages and fills UI pages across upstream page boundaries.
+- Backend/Flutter regression test source and the Local AI Setup protocol/desktop docs were updated. Source branch: fix/local-ai-catalog-pagination-squashed; latest source commit: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Local Python/Flutter validation and live upstream pagination checks have not been run. Native Inference acceptance remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## Latest validation update — 2026-10-30 (FORMAT / TEST / MACOS DEBUG BUILD PASS; ANALYZER INFOS REMAIN)
 
 - Developer reports 78 of 81 files formatted; the follow-up `dart format --output=none --set-exit-if-changed lib test` check reported 0 changed files.

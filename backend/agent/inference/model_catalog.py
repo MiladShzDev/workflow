@@ -4,7 +4,7 @@ import asyncio
 import json
 import re
 from html.parser import HTMLParser
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlsplit
 import httpx
 
 _HF_API = "https://huggingface.co/api/models"
@@ -34,11 +34,12 @@ def _text(value: object, limit: int = 500) -> str | None:
     return value[:limit] or None
 
 
-async def _json_get(url: str, params: dict | None = None) -> object:
+async def _json_get_response(url: str, params: dict | None = None) -> tuple[object, dict[str, str]]:
     try:
         async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
             async with client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response:
                 response.raise_for_status()
+                headers = dict(response.headers)
                 declared = response.headers.get("content-length")
                 if declared is not None and int(declared) > _MAX_BODY:
                     raise ModelCatalogError("catalog_response_too_large")
@@ -47,11 +48,40 @@ async def _json_get(url: str, params: dict | None = None) -> object:
                     if len(body) + len(chunk) > _MAX_BODY:
                         raise ModelCatalogError("catalog_response_too_large")
                     body.extend(chunk)
-                return json.loads(body.decode("utf-8"))
+                return json.loads(body.decode("utf-8")), headers
     except ModelCatalogError:
         raise
     except (httpx.HTTPError, UnicodeDecodeError, ValueError, TypeError) as exc:
         raise ModelCatalogError("catalog_unavailable_or_invalid") from exc
+
+
+async def _json_get(url: str, params: dict | None = None) -> object:
+    payload, _ = await _json_get_response(url, params)
+    return payload
+
+
+def _hugging_face_next_cursor(headers: dict[str, str]) -> str | None:
+    link = headers.get("link")
+    if not isinstance(link, str):
+        return None
+    for entry in link.split(","):
+        lower_entry = entry.lower()
+        if 'rel="next"' not in lower_entry and "rel=next" not in lower_entry and "rel='next'" not in lower_entry:
+            continue
+        match = re.search(r"<([^>]+)>", entry)
+        if not match:
+            raise ModelCatalogError("hugging_face_catalog_pagination_invalid")
+        next_url = urlsplit(match.group(1))
+        if next_url.scheme != "https" or next_url.hostname != "huggingface.co" or next_url.path != "/api/models":
+            raise ModelCatalogError("hugging_face_catalog_pagination_invalid")
+        cursor_values = parse_qs(next_url.query).get("cursor", [])
+        if not cursor_values:
+            raise ModelCatalogError("hugging_face_catalog_cursor_missing")
+        cursor = cursor_values[0]
+        if not cursor or len(cursor) > 2048 or any(ord(char) < 32 for char in cursor):
+            raise ModelCatalogError("hugging_face_catalog_cursor_invalid")
+        return cursor
+    return None
 
 
 def _sha256(item: dict) -> str | None:
@@ -78,15 +108,42 @@ class HuggingFaceModelCatalog:
     """Search and inspect public GGUF model metadata without downloading artifacts."""
 
     async def search(self, query: str, limit: int = 10, *, offset: int = 0) -> list[dict[str, object]]:
-        limit = _limit(limit)
+        # Retain offset support for internal callers. Discovery UI uses the
+        # cursor-based search_page() method to avoid repeating earlier pages.
         if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= 10000:
             raise ValueError("offset must be between 0 and 10000")
+        results = []
+        cursor = None
+        remaining = offset + _limit(limit)
+        while remaining > 0:
+            page, cursor = await self.search_page(query, min(20, remaining), cursor=cursor)
+            if not page:
+                break
+            results.extend(page)
+            remaining -= len(page)
+            if cursor is None:
+                break
+        return results[offset:offset + limit]
+
+    async def search_page(
+        self, query: str, limit: int = 10, *, cursor: str | None = None,
+    ) -> tuple[list[dict[str, object]], str | None]:
+        limit = _limit(limit)
         query = _text(query, 120)
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
-        payload = await _json_get(_HF_API, {
-            "search": query, "filter": "gguf", "sort": "downloads", "direction": "-1", "limit": limit, "offset": offset,
-        })
+        if cursor is not None and (
+            not isinstance(cursor, str) or not cursor or len(cursor) > 2048
+            or any(ord(char) < 32 for char in cursor)
+        ):
+            raise ValueError("invalid_cursor")
+        params = {
+            "search": query, "filter": "gguf", "sort": "downloads",
+            "direction": "-1", "limit": limit,
+        }
+        if cursor is not None:
+            params["cursor"] = cursor
+        payload, headers = await _json_get_response(_HF_API, params)
         if not isinstance(payload, list):
             raise ModelCatalogError("hugging_face_catalog_shape_invalid")
         results, seen = [], set()
@@ -96,9 +153,6 @@ class HuggingFaceModelCatalog:
             repo, revision = item.get("id"), item.get("sha")
             if not isinstance(repo, str) or not _REPO.fullmatch(repo):
                 continue
-            # Search responses can omit expanded revision metadata. Keep the
-            # discoverable model visible; detail/download still pin and verify
-            # a concrete revision before any artifact transfer.
             pinned_revision = revision.lower() if isinstance(revision, str) and _SHA.fullmatch(revision) else None
             if repo in seen:
                 continue
@@ -118,7 +172,7 @@ class HuggingFaceModelCatalog:
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False,
             })
-        return results
+        return results, _hugging_face_next_cursor(headers)
 
     async def detail(self, repo_id: str) -> dict[str, object]:
         if not isinstance(repo_id, str) or not _REPO.fullmatch(repo_id.strip()):
@@ -261,21 +315,44 @@ class OllamaPublicCatalog:
             raise ValueError("offset must be between 0 and 10000")
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
+        # The public search page displays 20 model links per page. Translate
+        # the API's absolute offset into Ollama's 1-based page and combine the
+        # remainder with the next upstream page when an 8-card UI page crosses
+        # the 20-model boundary.
+        upstream_page, page_offset = divmod(offset, 20)
+        selected_models = []
+        selected_ids = set()
         try:
             async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
-                async with client.stream("GET", _OLLAMA_SEARCH, params={"q": query}, headers={"Accept": "text/html"}) as response:
-                    response.raise_for_status()
-                    declared = response.headers.get("content-length")
-                    if declared is not None and int(declared) > _MAX_BODY:
-                        raise ModelCatalogError("ollama_catalog_response_too_large")
-                    body = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        if len(body) + len(chunk) > _MAX_BODY:
+                # A 20-item upstream page can contribute at most one partial
+                # page plus one full continuation for the UI's <=20 result cap.
+                for _ in range(2):
+                    async with client.stream(
+                        "GET", _OLLAMA_SEARCH,
+                        params={"q": query, "page": upstream_page + 1},
+                        headers={"Accept": "text/html"},
+                    ) as response:
+                        response.raise_for_status()
+                        declared = response.headers.get("content-length")
+                        if declared is not None and int(declared) > _MAX_BODY:
                             raise ModelCatalogError("ollama_catalog_response_too_large")
-                        body.extend(chunk)
-            parser = _OllamaModelLinks()
-            parser.feed(body.decode("utf-8", errors="strict"))
-            parser.close()
+                        body = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            if len(body) + len(chunk) > _MAX_BODY:
+                                raise ModelCatalogError("ollama_catalog_response_too_large")
+                            body.extend(chunk)
+                    parser = _OllamaModelLinks()
+                    parser.feed(body.decode("utf-8", errors="strict"))
+                    parser.close()
+                    page_models = list(parser.models.items())
+                    for name, url in page_models[page_offset:]:
+                        if name not in selected_ids:
+                            selected_models.append((name, url))
+                            selected_ids.add(name)
+                    if len(selected_models) >= limit or len(page_models) < 20:
+                        break
+                    upstream_page += 1
+                    page_offset = 0
         except ModelCatalogError:
             raise
         except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
@@ -283,4 +360,4 @@ class OllamaPublicCatalog:
         return [{"model_id": name, "source_kind": "ollama_catalog", "source_url": url,
                  "trust_tier": "user_supplied", "download_started": False,
                  "generation_enabled": False, "details_available": True}
-                for name, url in list(parser.models.items())[offset:offset + limit]]
+                for name, url in selected_models[:limit]]

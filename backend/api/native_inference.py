@@ -289,16 +289,23 @@ async def list_local_ollama_models():
 
 
 @router.get("/hugging-face/catalog/search")
-async def search_hugging_face_catalog(q: str = Query(..., min_length=2, max_length=120), limit: int = Query(10, ge=1, le=20), offset: int = Query(0, ge=0, le=10000)):
-    """Search public GGUF model metadata; discovery never grants trust or consent."""
+async def search_hugging_face_catalog(
+    q: str = Query(..., min_length=2, max_length=120),
+    limit: int = Query(10, ge=1, le=20),
+    cursor: str | None = Query(None, max_length=2048),
+):
+    """Search one cursor-linked page of public GGUF model metadata."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
-        models = await HuggingFaceModelCatalog().search(q, limit, offset=offset)
+        models, next_cursor = await HuggingFaceModelCatalog().search_page(q, limit, cursor=cursor)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_SEARCH"}) from exc
     except ModelCatalogError as exc:
         raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_CATALOG_UNAVAILABLE"}) from exc
-    return {"source_kind": "hugging_face_catalog", "query": q.strip(), "models": models, "download_started": False, "generation_enabled": False}
+    return {
+        "source_kind": "hugging_face_catalog", "query": q.strip(), "models": models,
+        "next_cursor": next_cursor, "download_started": False, "generation_enabled": False,
+    }
 
 
 @router.get("/hugging-face/catalog/detail")

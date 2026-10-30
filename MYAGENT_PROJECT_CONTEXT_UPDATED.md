@@ -1,3 +1,13 @@
+## 2026-10-30 — Discovery catalog pagination correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- Fixed Hugging Face discovery to use the upstream Link/rel="next" cursor instead of the ineffective offset-only request. Flutter keeps cursor history per visited page and resets it on a new search/provider switch.
+- Fixed Ollama discovery to request the upstream 1-based page and combine results across the 20-model upstream boundary when filling an 8-card UI page.
+- Added backend and Flutter regression test source; updated Local AI Setup protocol, Desktop documentation, changelog, and validation log.
+- Branch: fix/local-ai-catalog-pagination-squashed; latest source commit before documentation sync: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Local test/format/analyzer/build and live upstream validation are NOT RUN. Status remains SOURCE UPDATED / VALIDATION PENDING, not accepted.
+
+---
+
 ## 2026-10-30 — Discovery recommendations filter (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the separate recommendations list from Discovery Models. The Recommend icon toggles a recommendation-only filter in the shared model grid; search input/button refresh the currently active view, and recommendations are fetched only when requested.

@@ -189,3 +189,12 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - The task journal is local state, not a trusted completion marker. Inventory continues to require the separate completion marker and verified file sizes.
 - Source commits: fce0591283978dd5557a9e2b962043d4389e7083, 50281b9192db8f2557e758d89c441dae5c29c553, 22f73d7eae8891412d50fce3e37375773bb0292e, d5dec8d64628dd47f102851771e370cf04a37d5f.
 - Focused restart-recovery regression source added in b62ff6238808ff5707a3e890b090e271958cd5c6 and cleanup in 666e11bfb933e310ab5c89e1cbcaa5095d1ff1a8. Tests have not been executed locally. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 6. قرارداد صفحه‌بندی Discovery Catalog
+
+- صفحه‌بندی Hugging Face باید از cursor واقعی upstream استفاده کند. پارامتر offset در API عمومی Hub مبنای قابل اتکایی برای صفحه بعد نیست؛ پاسخ Link با رابطه rel="next" مرجع cursor بعدی است.
+- Backend فقط مقدار cursor را از URL معتبر https://huggingface.co/api/models استخراج می‌کند و درخواست بعدی را همچنان به endpoint ثابت خودش می‌فرستد؛ cursor ورودی کاربر هرگز به‌عنوان URL یا host درخواست استفاده نمی‌شود.
+- پاسخ Discovery مربوط به Hugging Face شامل models و next_cursor است. Flutter cursorهای صفحات بازدیدشده را نگه می‌دارد تا رفت‌وبرگشت Previous/Next بدون تکرار صفحه اول انجام شود. تغییر query یا provider باید cursor stack را reset کند.
+- صفحه‌بندی Ollama از پارامتر صفحهٔ ۱-مبنای صفحهٔ جست‌وجوی عمومی استفاده می‌کند. چون UI هشت کارت و یک مورد look-ahead می‌خواهد، Backend باید در مرز صفحه‌های upstream نتایج باقی‌مانده را از صفحهٔ بعد تکمیل کند؛ محدود بودن تعداد لینک‌های HTML یک پاسخ نباید به‌عنوان انتهای کل کاتالوگ تفسیر شود.
+- اندازهٔ صفحهٔ upstream Ollama در قرارداد فعلی ۲۰ مدل است؛ هر تغییر در ساختار صفحهٔ سایت باید با fixture و تست رگرسیون به‌روزرسانی شود. این مسیر همچنان discovery-only است و نباید دانلود یا generation را آغاز کند.
+- [ ] اعتبارسنجی محلی تست‌های Python و Flutter، formatting، analyzer و بررسی زندهٔ چندین صفحه از هر دو upstream انجام شود.

@@ -444,12 +444,31 @@ class PublicModelCatalogApiTests(unittest.TestCase):
             "last_modified": None, "source_url": "https://huggingface.co/org/model",
             "provenance_url": "https://huggingface.co/org/model/commit/" + "a" * 40,
             "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False}]
-        with patch.object(HuggingFaceModelCatalog, "search", new_callable=AsyncMock, return_value=expected):
+        with patch.object(HuggingFaceModelCatalog, "search_page", new_callable=AsyncMock, return_value=(expected, "next-cursor")) as search_page:
             response = self._client().get("/api/v1/native-inference/hugging-face/catalog/search", params={"q": "small model"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["models"], expected)
+        self.assertEqual(response.json()["next_cursor"], "next-cursor")
+        search_page.assert_awaited_once_with("small model", 10, cursor=None)
         self.assertFalse(response.json()["download_started"])
         self.assertFalse(response.json()["generation_enabled"])
+
+
+    def test_hugging_face_catalog_search_forwards_opaque_cursor(self):
+        from agent.inference.model_catalog import HuggingFaceModelCatalog
+        expected = [{"model_id": "org/next-model"}]
+        with patch.object(
+            HuggingFaceModelCatalog, "search_page", new_callable=AsyncMock,
+            return_value=(expected, None),
+        ) as search_page:
+            response = self._client().get(
+                "/api/v1/native-inference/hugging-face/catalog/search",
+                params={"q": "small model", "limit": 9, "cursor": "opaque-cursor"},
+            )
+        self.assertEqual(response.status_code, 200)
+        search_page.assert_awaited_once_with("small model", 9, cursor="opaque-cursor")
+        self.assertEqual(response.json()["models"], expected)
+        self.assertIsNone(response.json()["next_cursor"])
 
     def test_hugging_face_catalog_search_validates_query(self):
         response = self._client().get("/api/v1/native-inference/hugging-face/catalog/search", params={"q": "x"})

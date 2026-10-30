@@ -1,3 +1,13 @@
+## 2026-10-30 — Hugging Face and Ollama Discovery pagination (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Replaced Hugging Face offset-only discovery with the upstream Link/rel="next" cursor contract. Backend validates the next-link host/path before extracting the opaque cursor; Flutter stores cursors by visited page so Previous/Next navigation is stable.
+- Updated Ollama search to request its 1-based upstream page and continue across the 20-model boundary when the UI's 8-card page plus look-ahead item spans two upstream pages.
+- Added backend regression coverage for Hugging Face next-cursor extraction/validation, API cursor forwarding, Ollama upstream page selection, and cross-boundary continuation. Updated the Flutter service test for cursor requests and response metadata.
+- Source branch: fix/local-ai-catalog-pagination-squashed; latest source commit: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Not run in this environment: Python unittest suites, compileall, Dart format, flutter analyze, flutter test, live Hugging Face/Ollama pagination, and macOS Debug build. A local git clone attempt could not resolve github.com; this is an environment limitation, not a passing validation result. Status: SOURCE UPDATED / VALIDATION PENDING; not accepted.
+
+---
+
 ## 2026-10-30 — Discovery recommendations consolidated into filter (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 - Removed the separate recommendations grid. The recommendation icon now toggles a recommendation-only view in the existing Discovery model grid; search actions follow the active mode and recommendations load on demand.

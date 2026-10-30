@@ -31,14 +31,36 @@ class ModelCatalogParsingTests(unittest.TestCase):
 class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
     async def test_search_keeps_valid_repo_when_revision_is_not_expanded(self):
         service = HuggingFaceModelCatalog()
-        with patch("agent.inference.model_catalog._json_get", new_callable=AsyncMock, return_value=[
+        with patch("agent.inference.model_catalog._json_get_response", new_callable=AsyncMock, return_value=([
             {"id": "meta-llama/Llama-3.2-1B", "downloads": 1000},
             {"id": "../unsafe", "downloads": 5},
-        ]):
+        ], {})):
             results = await service.search("llama", limit=8)
         self.assertEqual([item["model_id"] for item in results], ["meta-llama/Llama-3.2-1B"])
         self.assertIsNone(results[0]["revision"])
         self.assertIsNone(results[0]["provenance_url"])
+
+
+    async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
+        service = HuggingFaceModelCatalog()
+        payload = [{"id": "org/model", "downloads": 10}]
+        headers = {
+            "link": '<https://huggingface.co/api/models?search=llama&cursor=opaque-next>; rel="next"'
+        }
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=(payload, headers),
+        ) as request:
+            results, next_cursor = await service.search_page("llama", limit=9)
+        self.assertEqual([item["model_id"] for item in results], ["org/model"])
+        self.assertEqual(next_cursor, "opaque-next")
+        self.assertEqual(request.await_args.args[0], "https://huggingface.co/api/models")
+        self.assertEqual(request.await_args.args[1]["limit"], 9)
+
+    async def test_search_page_rejects_invalid_cursor(self):
+        with self.assertRaises(ValueError):
+            await HuggingFaceModelCatalog().search_page("llama", cursor="x" * 2049)
 
 
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
@@ -84,6 +106,77 @@ class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
                 "small", total_ram_bytes=100, available_ram_bytes=50,
                 available_storage_bytes=-1,
             )
+
+
+
+
+
+class _FakeStreamResponse:
+    headers = {}
+
+    def __init__(self, body: bytes):
+        self.body = body
+
+    def raise_for_status(self):
+        return None
+
+    async def aiter_bytes(self):
+        yield self.body
+
+
+class _FakeStreamContext:
+    def __init__(self, response):
+        self.response = response
+
+    async def __aenter__(self):
+        return self.response
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+
+class _FakeAsyncClient:
+    def __init__(self, responses):
+        self.responses = responses if isinstance(responses, list) else [responses]
+        self.requests = []
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, traceback):
+        return False
+
+    def stream(self, method, url, *, params, headers):
+        self.requests.append((method, url, params, headers))
+        response_index = min(len(self.requests) - 1, len(self.responses) - 1)
+        return _FakeStreamContext(self.responses[response_index])
+
+
+class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_search_uses_upstream_page_and_slices_absolute_offset(self):
+        html = "".join(f'<a href="/library/model-{i}">Model {i}</a>' for i in range(20)).encode()
+        client = _FakeAsyncClient(_FakeStreamResponse(html))
+        with patch("agent.inference.model_catalog.httpx.AsyncClient", return_value=client):
+            results = await OllamaPublicCatalog().search("llama", limit=9, offset=24)
+        self.assertEqual(client.requests[0][0], "GET")
+        self.assertEqual(client.requests[0][1], _OLLAMA_SEARCH)
+        self.assertEqual(client.requests[0][2], {"q": "llama", "page": 2})
+        self.assertEqual([item["model_id"] for item in results], [f"model-{i}" for i in range(4, 13)])
+
+    async def test_search_continues_on_next_upstream_page_when_ui_page_crosses_boundary(self):
+        first_page = "".join(f'<a href="/library/first-{i}">First {i}</a>' for i in range(20)).encode()
+        second_page = "".join(f'<a href="/library/second-{i}">Second {i}</a>' for i in range(20)).encode()
+        client = _FakeAsyncClient([
+            _FakeStreamResponse(first_page),
+            _FakeStreamResponse(second_page),
+        ])
+        with patch("agent.inference.model_catalog.httpx.AsyncClient", return_value=client):
+            results = await OllamaPublicCatalog().search("llama", limit=9, offset=16)
+        self.assertEqual([request[2]["page"] for request in client.requests], [1, 2])
+        self.assertEqual(
+            [item["model_id"] for item in results],
+            ["first-16", "first-17", "first-18", "first-19", "second-0", "second-1", "second-2", "second-3", "second-4"],
+        )
 
 
 if __name__ == "__main__":

@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery catalog pagination correction (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face Discovery now uses the Hub's Link: rel="next" cursor instead of repeating an offset-only request. The screen keeps a per-search cursor stack for Previous/Next navigation and resets it on a new search or provider switch.
+- Ollama Discovery now requests upstream search pages and fills an 8-card UI page across the 20-result upstream boundary, including the look-ahead item used to enable Next.
+- The source change is on fix/local-ai-catalog-pagination-squashed; local Dart formatting, Flutter tests/analyzer, backend tests, and live upstream pagination checks remain pending.
+
+---
+
 ## 2026-10-30 — Make device recommendations a Discovery filter
 
 - Removed the separate Device-aware recommendations card list from Discovery Models. Recommendations now appear in the same model grid as catalog results.

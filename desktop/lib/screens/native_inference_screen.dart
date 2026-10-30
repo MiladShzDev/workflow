@@ -60,6 +60,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   int _downloadedModelsPage = 0;
   int _discoveryModelsPage = 0;
   bool _discoveryHasNextPage = false;
+  List<String?> _huggingFaceDiscoveryCursors = [null];
+  String _activeCatalogQuery = '';
   int _recommendationsPage = 0;
   String? _selectedModelPath;
   bool _loadingModels = false;
@@ -510,6 +512,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _catalogError = 'Enter at least two characters to search.');
       return;
     }
+    if (page > 0 && query != _activeCatalogQuery) page = 0;
     setState(() {
       _searchingOnlineModels = true;
       _catalogError = null;
@@ -518,14 +521,47 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _onlineModels = const [];
       _discoveryModelsPage = page;
       _discoveryHasNextPage = false;
+      if (page == 0) {
+        _activeCatalogQuery = query;
+        _huggingFaceDiscoveryCursors = [null];
+      }
     });
     try {
-      final results = _catalogSource == 'ollama'
-          ? await NativeInferenceService.searchOllamaCatalog(query: query, limit: 9, offset: page * 8)
-          : await NativeInferenceService.searchHuggingFaceCatalog(query: query, limit: 9, offset: page * 8);
+      late final List<Map<String, dynamic>> results;
+      String? nextCursor;
+      if (_catalogSource == 'ollama') {
+        results = await NativeInferenceService.searchOllamaCatalog(
+          query: query, limit: 9, offset: page * 8,
+        );
+      } else {
+        if (page >= _huggingFaceDiscoveryCursors.length) {
+          throw StateError('Hugging Face pagination cursor is unavailable. Restart the search.');
+        }
+        final response = await NativeInferenceService.searchHuggingFaceCatalog(
+          query: query,
+          limit: 9,
+          cursor: _huggingFaceDiscoveryCursors[page],
+        );
+        results = (response['models'] as List).cast<Map<String, dynamic>>();
+        nextCursor = response['next_cursor'] as String?;
+      }
       if (mounted) {
         setState(() {
-          _discoveryHasNextPage = results.length > 8;
+          if (_catalogSource == 'hugging_face') {
+            if (_huggingFaceDiscoveryCursors.length > page + 1) {
+              _huggingFaceDiscoveryCursors.removeRange(page + 1, _huggingFaceDiscoveryCursors.length);
+            }
+            if (nextCursor != null) {
+              if (_huggingFaceDiscoveryCursors.length == page + 1) {
+                _huggingFaceDiscoveryCursors.add(nextCursor);
+              } else {
+                _huggingFaceDiscoveryCursors[page + 1] = nextCursor;
+              }
+            }
+            _discoveryHasNextPage = nextCursor != null;
+          } else {
+            _discoveryHasNextPage = results.length > 8;
+          }
           _onlineModels = results.take(8).toList(growable: false);
         });
       }
@@ -1767,6 +1803,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             _onlineModels = const [];
             _discoveryModelsPage = 0;
             _discoveryHasNextPage = false;
+            _huggingFaceDiscoveryCursors = [null];
             _recommendationsPage = 0;
             _onlineModelDetail = null;
           });

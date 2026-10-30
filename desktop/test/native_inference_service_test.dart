@@ -353,20 +353,26 @@ void main() {
     expect(result['status'], 'cancelled');
   });
 
-  test('searches public Hugging Face catalog without enabling downloads', () async {
+  test('searches a cursor-paginated Hugging Face catalog without enabling downloads', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/search');
       expect(request.url.queryParameters['q'], 'small model');
+      expect(request.url.queryParameters['cursor'], 'opaque-next-cursor');
       return http.Response(jsonEncode({
         'source_kind': 'hugging_face_catalog',
         'models': [{'model_id': 'org/model', 'revision': 'a' * 40}],
+        'next_cursor': 'opaque-next-cursor-2',
         'download_started': false,
         'generation_enabled': false,
       }), 200, headers: {'content-type': 'application/json'});
     });
-    final models = await NativeInferenceService.searchHuggingFaceCatalog(query: 'small model', client: client);
+    final response = await NativeInferenceService.searchHuggingFaceCatalog(
+      query: 'small model', cursor: 'opaque-next-cursor', client: client,
+    );
+    final models = response['models'] as List<Map<String, dynamic>>;
     expect(models.single['model_id'], 'org/model');
+    expect(response['next_cursor'], 'opaque-next-cursor-2');
   });
 
   test('rejects catalog response that implies a download started', () async {
