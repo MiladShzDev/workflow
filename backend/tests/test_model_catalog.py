@@ -7,6 +7,27 @@ from agent.inference.model_catalog import (
 
 
 class ModelCatalogParsingTests(unittest.TestCase):
+    def test_model_task_label_prefers_pipeline_tag(self):
+        from agent.inference.model_catalog import _infer_task_label
+        self.assertEqual(_infer_task_label("text-to-image", [], "org/model"), "Image generation")
+
+    def test_model_task_label_detects_code_from_tags(self):
+        from agent.inference.model_catalog import _infer_task_label
+        self.assertEqual(_infer_task_label(None, ["code"], "org/model"), "Code generation")
+
+    def test_compact_popularity_counts_are_parsed(self):
+        from agent.inference.model_catalog import _parse_compact_count, _published_count
+        self.assertEqual(_parse_compact_count("1.2K"), 1200)
+        self.assertEqual(_parse_compact_count("2.5M"), 2500000)
+        self.assertIsNone(_parse_compact_count("unknown"))
+        self.assertEqual(_published_count("1.2K pulls 240 likes", "pulls"), 1200)
+        self.assertEqual(_published_count("1.2K pulls 240 likes", "likes"), 240)
+
+    def test_verified_publisher_badge_uses_allowlist(self):
+        from agent.inference.model_catalog import _publisher_trust, _TRUSTED_HF_PUBLISHERS
+        self.assertEqual(_publisher_trust("meta-llama/model", _TRUSTED_HF_PUBLISHERS)[0], "verified_publisher")
+        self.assertEqual(_publisher_trust("unlisted/model", _TRUSTED_HF_PUBLISHERS)[0], "community")
+
     def test_ollama_search_uses_official_library_host(self):
         self.assertEqual(_OLLAMA_SEARCH, "https://ollama.com/search")
 
