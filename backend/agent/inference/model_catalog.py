@@ -63,7 +63,7 @@ def _parse_compact_count(value):
 
 
 def _published_count(page_text, label):
-    words = page_text.replace(",", " ").split()
+    words = page_text.split()
     for index, word in enumerate(words):
         if word.casefold().rstrip(":") == label and index:
             candidate = words[index - 1].strip("()[]{}")
