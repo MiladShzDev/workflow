@@ -1,3 +1,12 @@
+## 2026-10-30 — Compact Discovery library filter (SOURCE REVIEW; LOCAL VALIDATION PENDING)
+
+- Repository source inspection confirmed the previous `DropdownButtonFormField` selector and the existing provider-switch search flow.
+- Updated `desktop/lib/screens/native_inference_screen.dart` to use a compact filter icon with the active library name and a narrow two-item vertical popup. The selected provider is indicated in the popup; switching providers retains the existing stale-state reset, pagination reset, and conditional search behavior.
+- Source commit: `bed11c27ebcefd85ad3635011cec8ba667c93e32`.
+- Validation not run in this environment: `dart format`, `flutter analyze`, `flutter test`, and macOS visual verification. Developer-local validation is required; status is **PENDING**, not PASS.
+
+---
+
 ## 2026-10-30 — Developer-reported backend Python validation
 
 - Targeted Hugging Face package downloader and recovery suites: **6 tests passed**. Coverage shown includes revision-scoped storage, duplicate/oversized metadata rejection, path traversal and invalid hash rejection, symlinked model-store rejection, interrupted-task recovery with partial-byte retention, and symlinked journal rejection.
