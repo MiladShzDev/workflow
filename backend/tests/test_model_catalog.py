@@ -8,7 +8,7 @@ from agent.inference.model_catalog import (
 
 class ModelCatalogParsingTests(unittest.TestCase):
     def test_ollama_search_uses_accessible_registry_host(self):
-        self.assertEqual(_OLLAMA_SEARCH, "https://registry.ollama.com/search")
+        self.assertEqual(_OLLAMA_SEARCH, "https://ollama.com/search")
 
     def test_ollama_parser_only_accepts_safe_library_slugs(self):
         parser = _OllamaModelLinks()
@@ -191,7 +191,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         with patch(
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
-            return_value=([{"id": "org/model"}], {}),
+            return_value=([{"id": "org/model", "cardData": {"thumbnail": "https://cdn.example/model.png"}}], {}),
         ) as request:
             await HuggingFaceModelCatalog().search_page("model", limit=8)
         params = request.await_args.args[1]
