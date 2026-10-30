@@ -114,6 +114,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_search_exposes_valid_model_card_thumbnail(self):
+        service = HuggingFaceModelCatalog()
         with patch(
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
@@ -121,8 +122,11 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
                 "id": "org/model",
                 "cardData": {"thumbnail": "https://cdn-uploads.huggingface.co/model.png"},
             }], {}),
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={"revision": None, "gguf_files": []},
         ):
-            results = await HuggingFaceModelCatalog().search("llama", limit=8)
+            results = await service.search("llama", limit=8)
         self.assertEqual(
             results[0]["thumbnail_url"],
             "https://cdn-uploads.huggingface.co/model.png",
