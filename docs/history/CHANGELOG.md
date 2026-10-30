@@ -1,3 +1,10 @@
+## 2026-10-30 — Simplify Discovery filter appearance (VALIDATION PENDING)
+
+- Removed the filter icon's border/background container and disabled the hover/pressed overlay. Removed radio icons from the popup; options are now plain text with a subtle active-state emphasis.
+- Source commit: `f53f169814ae7a11eac4197c2e6647f8e545f4b5`. Local Flutter validation pending.
+
+---
+
 ## 2026-10-30 — Compact Discovery library filter (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced the oversized Discovery source dropdown with a compact filter icon and adjacent active-source label. The popup presents Hugging Face and Ollama Library as two vertically stacked options and marks the selected source.
