@@ -633,3 +633,9 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated task-label presentation to use a fully opaque darkened task-color fill, near-white same-hue text, rounded corners and compact padding. Removed the chip border and translucent fill.
 - Added focused color/contrast assertions for opaque fill and bright text. Task classification and model-card behavior are unchanged.
 - Not run here: `dart format`, focused Flutter test, `flutter analyze`, full Flutter tests, macOS build or in-app visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
+
+## 2026-10-30 — Discovery task labels: compact jelly treatment (VALIDATION PENDING)
+
+- Removed the expanding layout constraint so each task label wraps its text rather than filling the card width; added compact all-side padding.
+- Updated semantic accents to more vivid hues and added an opaque two-stop gradient with restrained colored shadow for a jelly-like appearance. Reduced text whitening to preserve the label's hue. No border was added.
+- Updated color/gradient regression assertions. Not run here: `dart format`, focused Flutter test, `flutter analyze`, full Flutter tests, macOS build or in-app visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
