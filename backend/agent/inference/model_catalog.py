@@ -61,7 +61,7 @@ class _ModelCardImage(HTMLParser):
         values = dict(attrs)
         if tag.lower() == "img":
             self._accept(values.get("src"))
-        elif tag.lower() == "meta" and values.get("property", "").lower() in {
+        elif tag.lower() == "meta" and (values.get("property") or "").lower() in {
             "og:image", "twitter:image",
         }:
             self._accept(values.get("content"))
@@ -91,7 +91,7 @@ async def _hugging_face_model_card_image(repo: str) -> str | None:
         if parser.image_url:
             return parser.image_url
         # Markdown image syntax is not HTML, so inspect it separately.
-        for match in re.finditer(r"!\\[[^\\]]*\\]\\((?:<([^>]+)>|([^\\s)]+))", markdown):
+        for match in re.finditer(r"!\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))", markdown):
             candidate = match.group(1) or match.group(2)
             image_url = _https_image_url(urljoin(raw_url, candidate))
             if image_url:
@@ -395,7 +395,7 @@ class _OllamaModelImage(HTMLParser):
         self.image_url: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() != "img" or self.image_url is not None:
+        if tag.lower() not in {"img", "meta"} or self.image_url is not None:
             return
         values = dict(attrs)
         source = values.get("src")
