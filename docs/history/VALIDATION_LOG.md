@@ -3,7 +3,7 @@
 - Added regression source for official Ollama search host, README-section description extraction, split HTML-node size parsing, Hugging Face explicit field expansion, missing-revision resolution, and pinned GGUF tree-size fallback.
 - Added Flutter card fallback to `recommended_artifact.size_bytes` and provider-specific `size_label` display.
 - NOT RUN: `cd backend && python -m unittest tests.test_model_catalog -v`; `python -m compileall -q agent/inference tests`; `git diff --check`; Flutter `dart format`, `flutter analyze`, and tests; macOS packaging/build; live requests against both providers; UI verification in a running app.
-- No validation PASS is claimed. Existing running debug backend processes must be restarted; release app must be rebuilt/reinstalled to consume the packaged backend source. Status: SOURCE UPDATED / VALIDATION PENDING.
+- Latest source/test commits: `eb83e912a399b302de92f7e2ffa45dcc4d0f1a92`, `3a41270857a0bbc28619699d579f053f418cc0ad`. No validation PASS is claimed. Existing running debug backend processes must be restarted; release app must be rebuilt/reinstalled to consume the packaged backend source. Status: SOURCE UPDATED / VALIDATION PENDING.
 
 ---
 
