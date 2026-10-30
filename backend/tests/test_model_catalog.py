@@ -259,7 +259,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             results, _ = await service.search_page("model", limit=8)
         self.assertEqual(results[0]["description"], "A useful model summary")
         self.assertEqual(results[0]["size_bytes"], 1000)
-        self.assertEqual(results[0]["size_label"], "Total size")
+        self.assertEqual(results[0]["size_label"], "Smallest GGUF download")
         size_summary.assert_awaited_once_with("org/model", revision)
 
     async def test_search_page_resolves_missing_revision_and_reads_pinned_readme(self):
@@ -317,7 +317,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             ],
         ) as request:
             size, count = await _hugging_face_gguf_size_summary("org/model", revision)
-        self.assertEqual((size, count), (6_000, 2))
+        self.assertEqual((size, count), (2_000, 2))
         self.assertIn(f"/api/models/org/model/tree/{revision}", request.await_args.args[0])
 
     async def test_search_page_extracts_next_cursor_from_hub_link_header(self):
