@@ -449,3 +449,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Status is derived from the actual manifest lifecycle: current engines show `NOT PACKAGED`, rather than the ambiguous blanket `NOT VERIFIED`. No integrity, smoke-test or Ready state is fabricated. The manifest currently declares `package_status=not_packaged`, null artifact digests and false signature/digest/smoke-test/ready flags for the listed engines.
 - Source commit: `4d2c7d69864fad4fee04fa45cfec08906b6e6a55`.
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
+
+
+## 2026-10-30 — Compact Discovery Models search toolbar (VALIDATION PENDING)
+
+- Search field width is now 25% of the available toolbar width. Search catalog and Recommend for this device are icon-only outlined buttons in the same row, with tooltips for accessible names. Existing callbacks, loading/disabled states and Enter-to-search behavior are preserved.
+- Source commit: `15e917999061b7abcee429b0ea6112e932608626`.
+- Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS build and visual verification. Status: PENDING.
