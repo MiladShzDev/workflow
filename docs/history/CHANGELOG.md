@@ -1,3 +1,12 @@
+## 2026-10-30 — Reduce Flutter analyzer diagnostics after developer retest (SOURCE UPDATED; VALIDATION PENDING)
+
+- Developer retest confirms the previous parser errors and undefined lifecycle/painter references are gone; the reported analyzer result is now 31 diagnostics, consisting of infos and one unused-element warning, with no errors.
+- Cleaned Native Inference interpolation and deprecated dropdown initial-value usage, replaced a nullable conditional with `??`, removed the unused `_selectCatalogArtifact` helper, braced the backend identity guard, and migrated backend supervisor tests to `TestDefaultBinaryMessengerBinding` mock handlers.
+- Source commits: `1a06bc308d435eb4a79ef5b7e4765f02e8ce85a2`, `19be81338f5016973b2b6c96c576c4546f37ea5c`, `10091411e8604785267ddb1cc376e7fd88c44358`, `6d9f38979da5c9deb6bf61e971bed240f7b9f163`.
+- These edits have not been run through formatter/analyzer/tests in this environment. The 31-diagnostic output predates these latest cleanups; retest is required. Status remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Restore Native Inference screen build boundary (SOURCE UPDATED; VALIDATION PENDING)
 
 - Developer-provided `flutter analyze` output exposed a truncated `build()` expression in `native_inference_screen.dart`: `_pageContent(...)` was left open and the subsequent package lifecycle declarations and painter class were parsed in the wrong syntactic context.
