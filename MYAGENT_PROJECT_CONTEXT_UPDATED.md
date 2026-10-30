@@ -1,4 +1,12 @@
-## 2026-10-30 — Ollama README section-boundary parser fix (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-10-30 — Ollama README section-boundary parser fix (FOCUSED VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Corrected `_OllamaModelImage` so a new top-level `h1`/`h2` section ends README capture before the next heading text is collected. Nested `h3` headings remain within the README section.
+- Developer reports 35/35 `tests.test_model_catalog` tests passing; `python -m compileall -q agent/inference tests` and `git diff --check HEAD~5..HEAD` completed without errors.
+- Backend source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- Evidence is developer-reported and not independently reproduced here. Focused backend validation is complete; broader backend/desktop and live UI acceptance remain distinct.
+
+---
+
 
 - Corrected `_OllamaModelImage` so a new top-level `h1`/`h2` section ends README capture before the next heading text is collected. Nested `h3` headings remain within the README section.
 - Existing regression test `test_ollama_model_metadata_parser_reads_readme_and_split_size_text` covers the reported `Sizes` contamination and split size extraction.
