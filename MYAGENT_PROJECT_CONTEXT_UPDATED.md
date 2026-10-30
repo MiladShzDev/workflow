@@ -1,3 +1,13 @@
+## 2026-10-30 — Post-format Flutter validation (DEVELOPER-REPORTED PASS; ACCEPTANCE PARTIAL)
+
+- `dart format lib test`: 81 files checked; 78 formatted. Follow-up `dart format --output=none --set-exit-if-changed lib test`: 81 checked; 0 changed.
+- `flutter analyze`: 63 info-level diagnostics, no errors or warnings. Analyzer is not info-free; findings are style/lint infos.
+- `flutter test`: 407 tests passed (`00:09 +407: All tests passed!`).
+- `flutter build macos --debug`: succeeded; artifact reported at `build/macos/Build/Products/Debug/desktop.app`.
+- Evidence is developer-supplied and not independently reproduced here. This does not prove live model acquisition/recovery or real in-app generation. Native Inference / Phase 25.7 remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Developer validation update (FLUTTER ANALYZE / TEST PASS; FULL ACCEPTANCE PENDING)
 
 - Developer-reported `flutter analyze` completed with **14 info-level diagnostics and no errors or warnings**. Remaining findings: one null-aware collection style suggestion, four unnecessary string-escape infos in WebView JavaScript strings, and nine string-concatenation style infos in semantic-extraction tests.
