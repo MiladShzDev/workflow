@@ -858,13 +858,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             Tooltip(
               message: 'Search catalog',
               child: SizedBox(
-                width: 52,
-                height: 52,
+                width: 44,
+                height: 44,
                 child: OutlinedButton(
                   onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(52, 52),
+                    minimumSize: const Size(44, 44),
                   ),
                   child: _searchingOnlineModels
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
@@ -876,13 +876,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             Tooltip(
               message: 'Recommend for this device',
               child: SizedBox(
-                width: 52,
-                height: 52,
+                width: 44,
+                height: 44,
                 child: OutlinedButton(
                   onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(52, 52),
+                    minimumSize: const Size(44, 44),
                   ),
                   child: _loadingRecommendations
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
