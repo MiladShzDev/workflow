@@ -270,3 +270,8 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Discovery search depends on the backend's Hub API request. The `expand` query property is encoded as repeated values, not as one comma-separated string, matching the Hub's array parameter contract. HTTP 400 from malformed `expand` values previously caused the whole Discovery request to appear unavailable.
 - After updating the source, restart the separately launched Debug backend process before retesting the desktop screen.
+
+## 2026-10-30 — Discovery task label solid-color refinement
+
+- Task labels above Discovery model descriptions now use an opaque, darkened fill from each task's semantic accent palette, with near-white text tinted from the same hue. The label has rounded corners, compact internal padding, and no border or translucent/glass treatment.
+- Model classification and card behavior are unchanged. Local formatting, Flutter tests/analyzer, macOS build and visual verification remain pending.
