@@ -2,7 +2,7 @@
 
 - Hugging Face Discovery follows the Hub's Link: rel="next" cursor, and Ollama Discovery requests upstream search pages across the 20-result boundary when filling an 8-card UI page.
 - While moving between catalog pages, the results area shows a centered progress indicator; the Search button always retains its search icon and never displays a loading spinner. Model-detail and download progress indicators remain independent.
-- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Dart formatting, Flutter tests/analyzer, backend tests, live upstream pagination checks, and desktop visual verification remain pending.
+- Source commit: `28e5e6ac109c3f5304cffc75adc19b77b525ad0a`. Local Dart formatting, Flutter tests/analyzer, backend tests, live upstream pagination checks, and desktop visual verification remain pending.
 
 ---
 
