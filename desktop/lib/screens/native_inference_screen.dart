@@ -1591,7 +1591,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     ];
 
     return Container(
-      width: MyAgentTokens.sidebarWidth == 270 ? 76 : 76,
+      width: 76,
       padding: const EdgeInsets.only(top: 18),
       color: Colors.transparent,
       child: Column(
