@@ -571,3 +571,9 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated the `_downloadedModelsSection` grid call in `desktop/lib/screens/native_inference_screen.dart` to opt into the same shared glass treatment as Discovery Models (translucent surface, layered gradient, subtle highlight and 14 px backdrop blur).
 - Inventory content, selection behavior, compatibility indicators and pagination are unchanged.
 - Not run here: `dart format`, `flutter analyze`, Flutter tests, macOS Debug build and in-app visual comparison. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
+
+## 2026-10-30 — Hugging Face expand parameter correction (VALIDATION PENDING)
+
+- Evidence from developer-run `curl`: the basic public models endpoint returned HTTP 200; the catalog request with `expand=sha,cardData,...` returned HTTP 400 and explicitly rejected the comma-joined first value at `expand[0]`.
+- Updated backend to pass `expand` as a list so HTTPX emits repeated query parameters; updated the regression assertion to require the list of individual properties.
+- NOT RUN here: `cd backend && python -m unittest tests.test_model_catalog -v`, `python -m compileall -q agent/inference tests`, `git diff --check`, live repeated-parameter curl, and running-app verification. Status: SOURCE UPDATED / VALIDATION PENDING; no PASS is claimed.
