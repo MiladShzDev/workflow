@@ -1585,32 +1585,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     const icons = <IconData>[
       Icons.memory_rounded,
       Icons.storage_rounded,
-      Icons.search_rounded,
-      Icons.download_done_rounded,
+      Icons.travel_explore_rounded,
+      Icons.inventory_2_rounded,
       Icons.tune_rounded,
     ];
 
     return Container(
       width: 76,
-      padding: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.symmetric(vertical: 18),
       color: Colors.transparent,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            'M',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            width: 30,
-            height: 1,
-            color: MyAgentTokens.border,
-          ),
-          const SizedBox(height: 14),
           for (var index = 0; index < labels.length; index++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
