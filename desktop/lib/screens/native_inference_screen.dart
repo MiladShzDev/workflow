@@ -1637,7 +1637,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
               ),
             ),
-          const Spacer(),
         ],
       ),
     );
