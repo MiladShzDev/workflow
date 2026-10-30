@@ -669,7 +669,8 @@ async def start_hugging_face_model_package_download(payload: dict):
 
 @router.get("/hugging-face/model-download-tasks")
 async def list_hugging_face_model_package_downloads():
-    manager = await _recover_hf_model_package_tasks()\n    return {"tasks": await manager.list_tasks(), "generation_enabled": False}
+    manager = await _recover_hf_model_package_tasks()
+    return {"tasks": await manager.list_tasks(), "generation_enabled": False}
 
 
 @router.get("/hugging-face/model-download-tasks/{task_id}")
