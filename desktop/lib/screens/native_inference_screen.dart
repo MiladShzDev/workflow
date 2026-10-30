@@ -796,22 +796,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           const SizedBox(height: 5),
                           Row(
                             children: [
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: ModelCatalogPresentation.taskBackgroundColor(taskLabel),
-                                    borderRadius: BorderRadius.circular(9),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: ModelCatalogPresentation.taskGradientColors(taskLabel),
                                   ),
-                                  child: Text(
-                                    taskLabel,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: taskTextColor,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: ModelCatalogPresentation.taskAccentColor(taskLabel)
+                                          .withValues(alpha: 0.24),
+                                      blurRadius: 9,
+                                      offset: const Offset(0, 3),
                                     ),
+                                  ],
+                                ),
+                                child: Text(
+                                  taskLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: taskTextColor,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
