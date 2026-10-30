@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery recommendations consolidated into filter (SOURCE REVIEW; LOCAL VALIDATION PENDING)
+
+- Removed the separate recommendations grid. The recommendation icon now toggles a recommendation-only view in the existing Discovery model grid; search actions follow the active mode and recommendations load on demand.
+- Source commit: `f8100904bae9da3830e79fa966c94511167b0789`.
+- No local `dart format`, `flutter analyze`, `flutter test`, or desktop visual verification was run for this change. Validation remains PENDING.
+
+---
+
 ## 2026-10-30 — Discovery toolbar button size correction (SOURCE REVIEW; LOCAL VALIDATION PENDING)
 
 - Reduced both icon-only toolbar buttons to 44×44 while retaining the search field at 52 px high. Button callbacks, loading indicators, and tooltips are unchanged.
