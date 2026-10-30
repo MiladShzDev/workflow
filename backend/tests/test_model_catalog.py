@@ -134,6 +134,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(results[0]["size_bytes"])
 
     async def test_search_ignores_non_https_model_card_thumbnail(self):
+        service = HuggingFaceModelCatalog()
         with patch(
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
@@ -145,10 +146,10 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             "agent.inference.model_catalog._hugging_face_model_card_image",
             new_callable=AsyncMock, return_value=None,
         ), patch.object(
-            HuggingFaceModelCatalog(), "detail", new_callable=AsyncMock,
+            service, "detail", new_callable=AsyncMock,
             return_value={"revision": None, "gguf_files": []},
         ):
-            results = await HuggingFaceModelCatalog().search("llama", limit=8)
+            results = await service.search("llama", limit=8)
         self.assertIsNone(results[0]["thumbnail_url"])
 
     async def test_detail_fetches_the_exact_catalog_revision(self):
@@ -198,15 +199,16 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         detail.assert_awaited_once_with("org/model", revision=revision)
 
     async def test_search_page_requests_revision_fields_explicitly(self):
+        service = HuggingFaceModelCatalog()
         with patch(
             "agent.inference.model_catalog._json_get_response",
             new_callable=AsyncMock,
             return_value=([{"id": "org/model", "cardData": {"thumbnail": "https://cdn.example/model.png"}}], {}),
         ) as request, patch.object(
-            HuggingFaceModelCatalog(), "detail", new_callable=AsyncMock,
+            service, "detail", new_callable=AsyncMock,
             return_value={"revision": None, "gguf_files": []},
         ):
-            await HuggingFaceModelCatalog().search_page("model", limit=8)
+            await service.search_page("model", limit=8)
         params = request.await_args.args[1]
         self.assertEqual(params["expand"], "sha,cardData,downloads,likes,pipeline_tag,tags,lastModified")
         self.assertEqual(params["filter"], "gguf")
