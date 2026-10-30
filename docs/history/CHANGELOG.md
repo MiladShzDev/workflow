@@ -4644,3 +4644,6 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added a focused regression test source for restart recovery and symlinked journal rejection.
 - Commits: fce0591283978dd5557a9e2b962043d4389e7083, 50281b9192db8f2557e758d89c441dae5c29c553, 22f73d7eae8891412d50fce3e37375773bb0292e, d5dec8d64628dd47f102851771e370cf04a37d5f, b62ff6238808ff5707a3e890b090e271958cd5c6, 666e11bfb933e310ab5c89e1cbcaa5095d1ff1a8, 00b6f59a9f3ce6f352b9bbb72ee738739fa230ee, 2db72352e5b46f2c8f687431e11a3da90a99311d.
 - Validation has NOT been run in a local backend environment. Python tests, compileall, formatting, Flutter tests/analyzer/build, and real multi-file cancel/resume/backend-restart tests remain required. Overall status: PARTIAL / NOT ACCEPTED.
+
+
+- Follow-up hardening: task recovery now bounds journal size, validates task identity/revision/repository/file manifest/progress fields, rejects symlink journals, and validates the model-store root before scanning. Source commits: fa394b5348b046ebc79129724a394819c11a68a7, 787f501442bd1b27aa6ada775e287a2ce114398a, 3cd4b59f0017650f036aea5a1406cf5da60cbe05, 766d8184df995550101c24410c783c4489176e3c. Local validation remains pending.
