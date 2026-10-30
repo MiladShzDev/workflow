@@ -29,6 +29,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _ollamaPullError;
   String _catalogSource = 'hugging_face';
   bool _searchingOnlineModels = false;
+  bool _loadingDiscoveryPage = false;
   String? _loadingOnlineDetailModelId;
   bool _loadingRecommendations = false;
   bool _showRecommendedOnly = false;
@@ -506,7 +507,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _searchOnlineModels({int page = 0}) async {
+  Future<void> _searchOnlineModels({int page = 0, bool isPageNavigation = false}) async {
     final query = _catalogQueryController.text.trim();
     if (query.length < 2) {
       setState(() => _catalogError = 'Enter at least two characters to search.');
@@ -515,6 +516,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (page > 0 && query != _activeCatalogQuery) page = 0;
     setState(() {
       _searchingOnlineModels = true;
+      _loadingDiscoveryPage = isPageNavigation;
       _catalogError = null;
       _onlineModelDetail = null;
       _loadingOnlineDetailModelId = null;
@@ -568,7 +570,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally {
-      if (mounted) setState(() => _searchingOnlineModels = false);
+      if (mounted) {
+        setState(() {
+          _searchingOnlineModels = false;
+          _loadingDiscoveryPage = false;
+        });
+      }
     }
   }
 
@@ -977,12 +984,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
-      if (_onlineModels.isNotEmpty || _showRecommendedOnly ||
-          (_searchingOnlineModels && !_showRecommendedOnly && _discoveryModelsPage > 0)) ...[
+      if (_onlineModels.isNotEmpty || _showRecommendedOnly || _loadingDiscoveryPage) ...[
         const Divider(height: 24),
         if (_showRecommendedOnly && _loadingRecommendations)
           const LinearProgressIndicator(),
-        if (_searchingOnlineModels && !_showRecommendedOnly && _discoveryModelsPage > 0)
+        if (_loadingDiscoveryPage && !_showRecommendedOnly)
           const SizedBox(
             height: 240,
             child: Center(child: CircularProgressIndicator()),
@@ -990,12 +996,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         else
           _modelCardsGrid(
             models: displayedModels,
-          page: _showRecommendedOnly ? _recommendationsPage : 0,
-          onPageChanged: (page) => setState(() => _recommendationsPage = page),
-          emptyMessage: _showRecommendedOnly
-              ? 'No recommended models match this search.'
-              : 'No discovery results. Search the selected library.',
-          actionBuilder: (model) {
+            page: _showRecommendedOnly ? _recommendationsPage : 0,
+            onPageChanged: (page) => setState(() => _recommendationsPage = page),
+            emptyMessage: _showRecommendedOnly
+                ? 'No recommended models match this search.'
+                : 'No discovery results. Search the selected library.',
+            actionBuilder: (model) {
             final modelId = model['model_id']?.toString() ?? '';
             return Wrap(
               alignment: WrapAlignment.end,
@@ -1052,7 +1058,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               OutlinedButton.icon(
                 onPressed: _searchingOnlineModels || _discoveryModelsPage == 0
                     ? null
-                    : () => _searchOnlineModels(page: _discoveryModelsPage - 1),
+                    : () => _searchOnlineModels(page: _discoveryModelsPage - 1, isPageNavigation: true),
                 icon: const Icon(Icons.chevron_left),
                 label: const Text('Previous'),
               ),
@@ -1062,7 +1068,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               OutlinedButton.icon(
                 onPressed: _searchingOnlineModels || !_discoveryHasNextPage
                     ? null
-                    : () => _searchOnlineModels(page: _discoveryModelsPage + 1),
+                    : () => _searchOnlineModels(page: _discoveryModelsPage + 1, isPageNavigation: true),
                 icon: const Icon(Icons.chevron_right),
                 label: const Text('Next 8 models'),
               ),
