@@ -239,10 +239,44 @@ class HuggingFaceModelPackageDownloader:
             partial.unlink()
             total_done += received
             results.append({"filename": filename, "path": str(destination), "size_bytes": received, "sha256": actual})
+        # Digest verification is necessary but not sufficient: every GGUF
+        # artifact must also have a structurally valid, bounded metadata header
+        # before the package is published to the managed-model inventory.
+        from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
+
+        gguf_files = [item for item in results if item["filename"].lower().endswith(".gguf")]
+        if not gguf_files:
+            raise ModelPackageDownloadError("model_package_contains_no_gguf")
+        prepared = []
+        parser = GGUFMetadataParser()
+        for item in gguf_files:
+            artifact = folder.joinpath(*item["filename"].split("/"))
+            try:
+                metadata = await asyncio.to_thread(parser.parse, artifact)
+            except (GGUFParseError, OSError, ValueError) as exc:
+                raise ModelPackageDownloadError("model_package_gguf_validation_failed") from exc
+            prepared.append({
+                "filename": item["filename"],
+                "version": metadata.version,
+                "tensor_count": metadata.tensor_count,
+                "metadata_kv_count": metadata.metadata_kv_count,
+                "architecture": metadata.architecture,
+                "model_name": metadata.model_name,
+                "context_length": metadata.context_length,
+                "block_count": metadata.block_count,
+                "embedding_length": metadata.embedding_length,
+                "file_type": metadata.file_type,
+                "tokenizer_model": metadata.tokenizer_model,
+            })
+
         completion = folder / ".myagent-package-complete.json"
         if completion.is_symlink():
             raise ModelPackageDownloadError("unsafe_package_completion_marker")
-        marker_data = {"repo_id": repo_id, "revision": revision, "files": results, "status": "downloaded_and_digest_verified"}
+        marker_data = {
+            "repo_id": repo_id, "revision": revision, "files": results,
+            "gguf_metadata": prepared,
+            "status": "downloaded_digest_verified_and_gguf_validated",
+        }
         fd, temp_marker = tempfile.mkstemp(prefix=".complete-", dir=folder)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -253,9 +287,9 @@ class HuggingFaceModelPackageDownloader:
         finally:
             Path(temp_marker).unlink(missing_ok=True)
         return {
-            "status": "downloaded_and_digest_verified", "model_id": repo_id,
+            "status": "downloaded_digest_verified_and_gguf_validated", "model_id": repo_id,
             "revision": revision, "model_directory": str(folder),
-            "files": results, "bytes_received": total_done,
+            "files": results, "gguf_metadata": prepared, "bytes_received": total_done,
             "total_bytes": total_expected or None, "generation_enabled": False,
             "model_loaded": False, "ready": False,
         }
