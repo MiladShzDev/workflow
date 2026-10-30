@@ -3,7 +3,7 @@
 - Hugging Face Discovery cards now receive model-card descriptions and the aggregate size of GGUF artifacts from the exact pinned model revision, with bounded metadata enrichment.
 - Ollama Discovery cards now extract official model-page descriptions and a declared artifact size when available. Missing metadata is not invented.
 - Regression tests were added for both provider metadata paths. Backend tests, compile checks, Flutter validation, and visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
-- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`.
+- Source commits: `9257ab0a970755dbc9491ff46f0ffdaf06314e89`, `f4456742490a1265d7d13d45cad8579ad13327b4`, `a016a57f9dd8bd6b29c9f5e2946fe3f40ef5c15d`, `96a0ebd6b6df71de65430e1f680c46b2a2aa4253`, `34eb7d66ddd0caf01451925ff8487ca35cb761b5`, `7f483939b1b73322a3e6ddd7c73667bff9f297e0`.
 
 ---
 
