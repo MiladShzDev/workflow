@@ -610,7 +610,12 @@ async def _recover_hf_model_package_tasks():
     from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
 
     try:
-        root = ManagedInferenceStorage.from_environment().model_root.resolve(strict=True)
+        storage = ManagedInferenceStorage.from_environment()
+        if storage.model_root.is_symlink():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+        root = storage.model_root.resolve(strict=True)
+        if not root.is_dir() or root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
         manager = _get_hf_model_package_tasks()
         await manager.recover(str(root))
         return manager
