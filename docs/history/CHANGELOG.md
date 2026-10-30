@@ -1,3 +1,11 @@
+## 2026-10-30 — Compact Discovery library filter (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the oversized Discovery source dropdown with a compact filter icon and adjacent active-source label. The popup presents Hugging Face and Ollama Library as two vertically stacked options and marks the selected source.
+- Preserved source-switch behavior: clear stale catalog state, reset pagination, and search the newly selected provider when the query is valid.
+- Source commit: `bed11c27ebcefd85ad3635011cec8ba667c93e32`. Local Dart formatting, Flutter analyzer/tests, and visual verification have not been run for this change.
+
+---
+
 ## 2026-10-30 — Backend Python validation recorded (DEVELOPER-REPORTED)
 
 - Targeted Hugging Face downloader/recovery tests: 6 passed.
