@@ -1,3 +1,14 @@
+## 2026-10-30 — Developer-reported formatting, analyzer, Flutter tests, and macOS Debug build
+
+- `dart format lib test`: 81 files checked; 78 files formatted.
+- `dart format --output=none --set-exit-if-changed lib test`: 81 files checked; 0 changed. Formatting check passed.
+- `flutter analyze`: 63 info-level diagnostics, with no errors or warnings. Analyzer completed but is not info-free.
+- `flutter test`: 407 tests passed (`00:09 +407: All tests passed!`).
+- `flutter build macos --debug`: succeeded; artifact reported at `build/macos/Build/Products/Debug/desktop.app`.
+- Results are developer-provided local evidence and were not independently reproduced here. This does not establish real package recovery or real in-app generation. Native Inference / Phase 25.7 remains PARTIAL / NOT ACCEPTED.
+
+---
+
 ## 2026-10-30 — Developer-reported full Flutter test pass and analyzer without errors
 
 - Developer ran `flutter analyze` from `desktop/`: completed with **14 info-level diagnostics**, no `error` or `warning` diagnostics. The remaining findings are style-only: `use_null_aware_elements` at `native_inference_screen.dart:1633`; four `unnecessary_string_escapes` findings in `webview_bridge_service.dart`; and nine `prefer_interpolation_to_compose_strings` findings in `webview_bridge_service_semantic_extraction_test.dart`.
