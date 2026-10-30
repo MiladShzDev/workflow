@@ -343,6 +343,14 @@ class HuggingFaceModelCatalog:
             async with semaphore:
                 try:
                     revision = item.get("revision")
+                    if (
+                        not item.get("description")
+                        and isinstance(revision, str)
+                        and _SHA.fullmatch(revision)
+                    ):
+                        item["description"] = await _hugging_face_model_card_description(
+                            str(item["model_id"]), revision,
+                        )
                     detail = await self.detail(
                         str(item["model_id"]),
                         revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
@@ -356,10 +364,6 @@ class HuggingFaceModelCatalog:
                         )
                     if not item.get("description"):
                         item["description"] = detail.get("description")
-                    if not item.get("description") and isinstance(revision, str) and _SHA.fullmatch(revision):
-                        item["description"] = await _hugging_face_model_card_description(
-                            str(item["model_id"]), revision,
-                        )
                     files = detail.get("gguf_files")
                     sizes = [
                         file.get("size_bytes") for file in files
