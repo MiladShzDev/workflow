@@ -660,6 +660,55 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return 'Unknown · compatibility metadata unavailable';
   }
 
+  String _modelTaskLabel(Map<String, dynamic> model) {
+    final explicit = model['task_label'];
+    if (explicit is String && explicit.trim().isNotEmpty) return explicit;
+    final pipeline = model['pipeline_tag']?.toString().toLowerCase().replaceAll('_', '-');
+    const labels = <String, String>{
+      'text-generation': 'Text generation',
+      'text2text-generation': 'Text generation',
+      'conversational': 'Text generation',
+      'text-to-image': 'Image generation',
+      'image-generation': 'Image generation',
+      'image-to-text': 'Image understanding',
+      'image-text-to-text': 'Vision & text',
+      'text-to-video': 'Video generation',
+      'text-embedding': 'Embeddings',
+      'feature-extraction': 'Embeddings',
+      'automatic-speech-recognition': 'Speech recognition',
+      'text-to-speech': 'Speech generation',
+      'fill-mask': 'Text completion',
+      'text-classification': 'Text classification',
+      'image-classification': 'Image classification',
+      'object-detection': 'Object detection',
+    };
+    if (pipeline != null && labels.containsKey(pipeline)) return labels[pipeline]!;
+    final tags = model['tags'] is List
+        ? (model['tags'] as List).whereType<String>().join(' ').toLowerCase()
+        : '';
+    final haystack = '${model['model_id'] ?? model['name'] ?? ''} ${model['description'] ?? ''} $tags'.toLowerCase();
+    if (['stable-diffusion', 'stable diffusion', 'text-to-image', 'image generation', 'flux'].any(haystack.contains)) {
+      return 'Image generation';
+    }
+    if (['embedding', 'embedder'].any(haystack.contains)) return 'Embeddings';
+    if (['vision', 'multimodal', 'image understanding', 'llava'].any(haystack.contains)) return 'Vision & text';
+    if (['code', 'coding', 'programming', 'coder', 'codestral', 'starcoder'].any(haystack.contains)) {
+      return 'Code generation';
+    }
+    if (['whisper', 'transcription', 'speech recognition'].any(haystack.contains)) return 'Speech recognition';
+    if (['text-to-speech', 'speech synthesis', 'tts'].any(haystack.contains)) return 'Speech generation';
+    return 'Text generation';
+  }
+
+  String _compactModelCount(dynamic value) {
+    if (value is! num || !value.isFinite || value < 0) return '—';
+    final count = value.round();
+    if (count >= 1000000000) return '${(count / 1000000000).toStringAsFixed(1)}B';
+    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
+    return count.toString();
+  }
+
   Widget _modelCardsGrid({
     required List<Map<String, dynamic>> models,
     required int page,
@@ -724,9 +773,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           (model['size_label'] as String).trim().isNotEmpty
                       ? model['size_label'] as String
                       : 'Download size';
-                  final sourceLabel = model['source_kind']?.toString() ??
-                      model['library']?.toString() ??
-                      (_catalogSource == 'ollama' ? 'Ollama library' : 'Hugging Face');
+                  final taskLabel = _modelTaskLabel(model);
+                  final trustedPublisher = model['trust_tier'] == 'verified_publisher';
+                  final publisherLabel = model['publisher_label'] is String &&
+                          (model['publisher_label'] as String).trim().isNotEmpty
+                      ? model['publisher_label'] as String
+                      : 'Verified publisher';
                   final imageUrl = model['thumbnail_url'] ?? model['image_url'] ?? model['avatar_url'];
 
                   return Card(
@@ -789,11 +841,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ),
                           ),
                           const SizedBox(height: 5),
-                          Text(
-                            sourceLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  taskLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: MyAgentTokens.primary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              if (trustedPublisher) ...[
+                                const SizedBox(width: 5),
+                                Tooltip(
+                                  message: publisherLabel,
+                                  child: const Icon(
+                                    Icons.verified_rounded,
+                                    size: 15,
+                                    color: Color(0xFFFFC857),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                           const SizedBox(height: 3),
                           Expanded(
@@ -807,6 +880,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           Text(
                             '${sizeLabel}: ${size is num ? _humanBytes(size) : 'Not published'}',
                             style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(Icons.download_rounded, size: 13, color: MyAgentTokens.textSecondary),
+                              const SizedBox(width: 4),
+                              Tooltip(
+                                message: 'Downloads',
+                                child: Text(
+                                  _compactModelCount(model['downloads']),
+                                  style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Icon(Icons.thumb_up_alt_outlined, size: 12, color: MyAgentTokens.textSecondary),
+                              const SizedBox(width: 4),
+                              Tooltip(
+                                message: 'Likes',
+                                child: Text(
+                                  _compactModelCount(model['likes']),
+                                  style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 3),
                           Row(
