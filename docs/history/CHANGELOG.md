@@ -4830,3 +4830,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Increased the Discovery Models search field and both adjacent icon-only controls from 44 px to 52 px high; retained the 25% search-field width and existing behavior.
 - Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`; Flutter validation and visual verification pending.
+
+## 2026-10-30 — Discovery model cards glass treatment
+
+- Added a frosted-glass treatment to Discovery Models cards and its recommendation-only view using a translucent layered gradient, subtle highlight and backdrop blur.
+- Scoped the style to Discovery; Downloaded Models keeps the existing card surface. Model data, compatibility indicators, actions and pagination are unchanged.
+- Local Flutter validation and visual verification remain pending.
