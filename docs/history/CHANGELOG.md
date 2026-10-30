@@ -1,3 +1,11 @@
+## 2026-10-30 — Keep Discovery pagination controls fixed and icon-only (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reserved a stable results viewport sized for the eight-card page at the active responsive column count. The centered page-navigation loader occupies that viewport, keeping the pagination controls at the same vertical position rather than moving directly below the loader.
+- Previous/Next controls are always rendered in Discovery mode, including when there are no results, and use chevron icons only. Their enabled state follows the current page and next-page availability; the page number remains visible.
+- Local Dart formatting, Flutter tests/analyzer, and desktop visual verification have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Center pagination loading and keep Search icon static
 
 - Discovery page navigation now shows a centered progress indicator in the results area while the requested page loads. The Search catalog button always displays its magnifying-glass icon and never turns into a spinner; detail/download progress remains separate.
