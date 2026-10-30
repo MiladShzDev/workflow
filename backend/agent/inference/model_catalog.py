@@ -4,7 +4,7 @@ import asyncio
 import json
 import re
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, urljoin, urlsplit
 import httpx
 
 _HF_API = "https://huggingface.co/api/models"
@@ -42,6 +42,63 @@ def _https_image_url(value: object) -> str | None:
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
         return None
     return candidate
+
+class _ModelCardImage(HTMLParser):
+    """Find the first usable image declared in a model card's HTML or Markdown."""
+
+    def __init__(self, base_url: str):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.image_url: str | None = None
+
+    def _accept(self, value: str | None) -> None:
+        if self.image_url is not None or not isinstance(value, str):
+            return
+        candidate = urljoin(self.base_url, value.strip())
+        self.image_url = _https_image_url(candidate)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        if tag.lower() == "img":
+            self._accept(values.get("src"))
+        elif tag.lower() == "meta" and values.get("property", "").lower() in {
+            "og:image", "twitter:image",
+        }:
+            self._accept(values.get("content"))
+
+
+async def _hugging_face_model_card_image(repo: str) -> str | None:
+    """Read the public README only; image URLs are never fetched by the backend."""
+    raw_url = f"{_HF_WEB}/{quote(repo, safe='/')}/raw/main/README.md"
+    try:
+        async with httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client:
+            async with client.stream("GET", raw_url, headers={"Accept": "text/plain"}) as response:
+                if response.status_code == 404:
+                    return None
+                response.raise_for_status()
+                declared = response.headers.get("content-length")
+                if declared is not None and int(declared) > _MAX_BODY:
+                    return None
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(body) + len(chunk) > _MAX_BODY:
+                        return None
+                    body.extend(chunk)
+        markdown = body.decode("utf-8", errors="strict")
+        parser = _ModelCardImage(raw_url)
+        parser.feed(markdown)
+        parser.close()
+        if parser.image_url:
+            return parser.image_url
+        # Markdown image syntax is not HTML, so inspect it separately.
+        for match in re.finditer(r"!\\[[^\\]]*\\]\\((?:<([^>]+)>|([^\\s)]+))", markdown):
+            candidate = match.group(1) or match.group(2)
+            image_url = _https_image_url(urljoin(raw_url, candidate))
+            if image_url:
+                return image_url
+    except (httpx.HTTPError, UnicodeDecodeError, ValueError):
+        return None
+    return None
 
 
 async def _json_get_response(url: str, params: dict | None = None) -> tuple[object, dict[str, str]]:
@@ -183,6 +240,18 @@ class HuggingFaceModelCatalog:
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False,
             })
+        # Prefer explicit thumbnail metadata, then the first image embedded in
+        # each public model README. Keep enrichment bounded and failure-isolated.
+        missing_images = [item for item in results if not item["thumbnail_url"]]
+        semaphore = asyncio.Semaphore(4)
+
+        async def enrich_thumbnail(item: dict[str, object]) -> None:
+            async with semaphore:
+                item["thumbnail_url"] = await _hugging_face_model_card_image(
+                    str(item["model_id"])
+                )
+
+        await asyncio.gather(*(enrich_thumbnail(item) for item in missing_images))
         return results, _hugging_face_next_cursor(headers)
 
     async def detail(self, repo_id: str) -> dict[str, object]:
@@ -328,7 +397,12 @@ class _OllamaModelImage(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() != "img" or self.image_url is not None:
             return
-        source = dict(attrs).get("src")
+        values = dict(attrs)
+        source = values.get("src")
+        if tag.lower() == "meta" and values.get("property", "").lower() in {
+            "og:image", "twitter:image",
+        }:
+            source = values.get("content")
         if not isinstance(source, str):
             return
         candidate = urlsplit(source if source.startswith("https://") else f"https://ollama.com{source}")
