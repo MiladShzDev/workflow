@@ -680,7 +680,8 @@ async def list_hugging_face_model_package_downloads():
 
 @router.get("/hugging-face/model-download-tasks/{task_id}")
 async def get_hugging_face_model_package_download(task_id: str):
-    manager = await _recover_hf_model_package_tasks()\n    task = await manager.get(task_id)
+    manager = await _recover_hf_model_package_tasks()
+    task = await manager.get(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False, "model_loaded": False}
@@ -688,7 +689,8 @@ async def get_hugging_face_model_package_download(task_id: str):
 
 @router.delete("/hugging-face/model-download-tasks/{task_id}")
 async def cancel_hugging_face_model_package_download(task_id: str):
-    manager = await _recover_hf_model_package_tasks()\n    task = await manager.cancel(task_id)
+    manager = await _recover_hf_model_package_tasks()
+    task = await manager.cancel(task_id)
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False, "model_loaded": False}
