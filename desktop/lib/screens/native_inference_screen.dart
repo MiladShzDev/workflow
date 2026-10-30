@@ -1452,30 +1452,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         },
       );
 
-  Widget _section(String title, List<Widget> children) => Padding(
+  Widget _section(String title, List<Widget> children, {bool showTitle = true}) => Padding(
         padding: const EdgeInsets.only(bottom: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 2, bottom: 16),
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: MyAgentTokens.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.35,
+            if (showTitle)
+              Padding(
+                padding: const EdgeInsets.only(left: 2, bottom: 16),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: MyAgentTokens.textPrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.35,
+                  ),
                 ),
               ),
-            ),
             ...children,
           ],
         ),
       );
 
   Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
-    return     _section('System & Inference Engines', [
+    return _section('System & Inference Engines', [
       if (error != null) ...[
         Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
         const SizedBox(height: 12),
@@ -1563,7 +1564,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ]),
       const SizedBox(height: 14),
       const BundledInferenceEnginesSection(),
-    ]);
+    ], showTitle: false);
   }
 
   int _selectedNavigationIndex = 2;
@@ -1639,30 +1640,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     switch (_selectedNavigationIndex) {
       case 0:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const SizedBox(height: 0),
           _systemAndEnginesSection(runtime: runtime, system: system, runtimeVerified: runtimeVerified, runtimeReady: runtimeReady, acquisitionEnabled: acquisitionEnabled),
         ]);
       case 1:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Model Storage'),
           _managedStorageSection(),
         ]);
       case 2:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Discovery models', trailing: _providerSelector()),
           _onlineModelCatalogSection(),
           if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
             _huggingFaceDownloadSection(),
         ]);
       case 3:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Downloaded models'),
           _downloadedModelsSection(),
           _section('Try a local model', [_localPromptSection(runtimeVerified: runtimeVerified)]),
         ]);
       default:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Hardware & Model Tuning'),
           _hardwareTuningSection(system: system),
         ]);
     }
@@ -1794,20 +1790,41 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: TextButton.icon(
-                                        key: const ValueKey<String>('local-ai-setup-back-button'),
-                                        onPressed: () => Navigator.of(context).maybePop(),
-                                        icon: const Icon(Icons.arrow_back_rounded),
-                                        label: const Text('Back to MyAgent'),
-                                        style: TextButton.styleFrom(
-                                          foregroundColor: MyAgentTokens.textPrimary,
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                        ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 30),
+                                      child: Row(
+                                        children: [
+                                          IconButton(
+                                            key: const ValueKey<String>('local-ai-setup-back-button'),
+                                            tooltip: 'Back to MyAgent',
+                                            onPressed: () => Navigator.of(context).maybePop(),
+                                            icon: const Icon(Icons.arrow_back_rounded),
+                                            color: MyAgentTokens.textPrimary,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Text(
+                                              _selectedNavigationIndex == 0
+                                                  ? 'System & Inference Engines'
+                                                  : _selectedNavigationIndex == 1
+                                                      ? 'Model Storage'
+                                                      : _selectedNavigationIndex == 2
+                                                          ? 'Discovery models'
+                                                          : _selectedNavigationIndex == 3
+                                                              ? 'Downloaded models'
+                                                              : 'Hardware & Model Tuning',
+                                              style: const TextStyle(
+                                                color: MyAgentTokens.textPrimary,
+                                                fontSize: 27,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: -0.5,
+                                              ),
+                                            ),
+                                          ),
+                                          if (_selectedNavigationIndex == 2) _providerSelector(),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
                                     _pageContent(
                                       runtime: runtime,
                                       system: system,
