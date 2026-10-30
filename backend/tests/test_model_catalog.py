@@ -15,12 +15,18 @@ class ModelCatalogParsingTests(unittest.TestCase):
         from agent.inference.model_catalog import _infer_task_label
         self.assertEqual(_infer_task_label(None, ["code"], "org/model"), "Code generation")
 
+    def test_unknown_model_task_is_not_guessed(self):
+        from agent.inference.model_catalog import _infer_task_label
+        self.assertEqual(_infer_task_label(None, [], "org/model"), "Task unspecified")
+
     def test_compact_popularity_counts_are_parsed(self):
         from agent.inference.model_catalog import _parse_compact_count, _published_count
         self.assertEqual(_parse_compact_count("1.2K"), 1200)
         self.assertEqual(_parse_compact_count("2.5M"), 2500000)
+        self.assertEqual(_parse_compact_count("1,234"), 1234)
         self.assertIsNone(_parse_compact_count("unknown"))
         self.assertEqual(_published_count("1.2K pulls 240 likes", "pulls"), 1200)
+        self.assertEqual(_published_count("1,234 pulls 240 likes", "pulls"), 1234)
         self.assertEqual(_published_count("1.2K pulls 240 likes", "likes"), 240)
 
     def test_verified_publisher_badge_uses_allowlist(self):
