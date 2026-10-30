@@ -172,7 +172,7 @@ def _size(item: dict) -> int | None:
 
 
 def _human_size_bytes(value: str) -> int | None:
-    match = re.search(r"(?i)(\\d+(?:[.,]\\d+)?)\\s*(bytes?|kb|mb|gb|tb)", value)
+    match = re.search(r"(?i)(\d+(?:[.,]\d+)?)\s*(bytes?|kb|mb|gb|tb)", value)
     if not match:
         return None
     amount = float(match.group(1).replace(",", "."))
@@ -271,12 +271,12 @@ class HuggingFaceModelCatalog:
         semaphore = asyncio.Semaphore(4)
 
         async def enrich_download_metadata(item: dict[str, object]) -> None:
+            revision = item.get("revision")
+            if not isinstance(revision, str):
+                return
             async with semaphore:
                 try:
-                    detail = await self.detail(
-                        str(item["model_id"]),
-                        revision=item.get("revision") if isinstance(item.get("revision"), str) else None,
-                    )
+                    detail = await self.detail(str(item["model_id"]), revision=revision)
                     if not item.get("description"):
                         item["description"] = detail.get("description")
                     files = detail.get("gguf_files")
