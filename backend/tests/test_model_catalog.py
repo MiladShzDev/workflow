@@ -98,6 +98,14 @@ class ModelCatalogParsingTests(unittest.TestCase):
         )
         self.assertEqual(parser.size_bytes, 2 * 1024**3)
 
+    def test_ollama_page_parser_exposes_published_downloads_and_likes(self):
+        parser = _OllamaModelImage("llama3.2")
+        parser.feed("1.4K pulls 240 likes")
+        parser.close()
+        parser.finalize_metadata()
+        self.assertEqual(parser.downloads, 1400)
+        self.assertEqual(parser.likes, 240)
+
     def test_ollama_model_metadata_prefers_explicit_description_metadata(self):
         parser = _OllamaModelImage("llama3.2")
         parser.feed('<meta name="description" content="A compact model"><div>2.0 GB</div>')
