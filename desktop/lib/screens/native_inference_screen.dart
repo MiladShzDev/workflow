@@ -1649,7 +1649,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ]);
       case 2:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _pageHeading('Discovery models', trailing: _providerPills()),
+          _pageHeading('Discovery models', trailing: _providerSelector()),
           _onlineModelCatalogSection(),
           if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
             _huggingFaceDownloadSection(),
@@ -1668,33 +1668,46 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Widget _providerPills() => SegmentedButton<String>(
-        showSelectedIcon: false,
-        style: SegmentedButton.styleFrom(
-          backgroundColor: const Color(0xFF007A6E),
-          foregroundColor: Colors.white,
-          selectedForegroundColor: Colors.white,
-          selectedBackgroundColor: const Color(0xFF005F56),
-          side: BorderSide.none,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 17),
+  Widget _providerSelector() => SizedBox(
+        width: 250,
+        child: DropdownButtonFormField<String>(
+          initialValue: _catalogSource,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Model library',
+            helperText: 'Choose a discovery source',
+            isDense: true,
+            border: OutlineInputBorder(),
+            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
+          dropdownColor: MyAgentTokens.surfaceRaised,
+          items: const [
+            DropdownMenuItem(
+              value: 'hugging_face',
+              child: Text('Hugging Face'),
+            ),
+            DropdownMenuItem(
+              value: 'ollama',
+              child: Text('Ollama Library'),
+            ),
+          ],
+          onChanged: _searchingOnlineModels
+              ? null
+              : (source) {
+                  if (source == null || source == _catalogSource) return;
+                  setState(() {
+                    _catalogSource = source;
+                    _onlineModels = const [];
+                    _discoveryModelsPage = 0;
+                    _discoveryHasNextPage = false;
+                    _recommendationsPage = 0;
+                    _onlineModelDetail = null;
+                  });
+                  if (_catalogQueryController.text.trim().length >= 2) {
+                    _searchOnlineModels();
+                  }
+                },
         ),
-        segments: const [
-          ButtonSegment(value: 'hugging_face', label: Text('Hugging Face')),
-          ButtonSegment(value: 'ollama', label: Text('Ollama Library')),
-        ],
-        selected: {_catalogSource},
-        onSelectionChanged: _searchingOnlineModels ? null : (selection) {
-          setState(() {
-            _catalogSource = selection.first;
-            _onlineModels = const [];
-            _discoveryModelsPage = 0;
-            _discoveryHasNextPage = false;
-            _recommendationsPage = 0;
-            _onlineModelDetail = null;
-          });
-          if (_catalogQueryController.text.trim().length >= 2) _searchOnlineModels();
-        },
       );
 
   @override
