@@ -4720,3 +4720,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Aligned the Local AI Setup sidebar buttons with the home AgentSidebar sizing, spacing, selected/inactive colors, and glow treatment.
 - Added individual subject-related icons for each of the five navigation destinations while retaining tooltips and selection behavior.
 - Local Flutter validation and visual verification pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar navigation refinement
+
+- Replaced the Discovery Models and Downloaded Models sidebar icons with catalog-exploration and model-inventory metaphors, respectively.
+- Removed the Local AI Setup sidebar's top brand mark/divider and vertically centered its five navigation buttons without changing their dimensions or interaction styling.
+- Commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8`, `875abcd8a199b9e927fd6b095da6d1621d2ea630`. Local Flutter validation remains pending.
