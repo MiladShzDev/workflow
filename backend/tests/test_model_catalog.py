@@ -7,7 +7,7 @@ from agent.inference.model_catalog import (
 
 
 class ModelCatalogParsingTests(unittest.TestCase):
-    def test_ollama_search_uses_accessible_registry_host(self):
+    def test_ollama_search_uses_official_library_host(self):
         self.assertEqual(_OLLAMA_SEARCH, "https://ollama.com/search")
 
     def test_ollama_parser_only_accepts_safe_library_slugs(self):
