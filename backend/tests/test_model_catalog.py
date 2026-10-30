@@ -284,7 +284,7 @@ class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
         candidates = [{"model_id": "org/small", "downloads": 100}, {"model_id": "org/large", "downloads": 10000}]
         details = {"org/small": {"gguf_files": [{"filename": "small.gguf", "size_bytes": 100, "sha256": "a" * 64, "downloadable": True}]},
                    "org/large": {"gguf_files": [{"filename": "large.gguf", "size_bytes": 10**12, "sha256": "b" * 64, "downloadable": True}]}}
-        with patch.object(service, "search", new_callable=AsyncMock, return_value=candidates), patch.object(service, "detail", new_callable=AsyncMock, side_effect=lambda repo: details[repo]):
+        with patch.object(service, "search", new_callable=AsyncMock, return_value=candidates), patch.object(service, "detail", new_callable=AsyncMock, side_effect=lambda repo, revision=None: details[repo]):
             results = await service.recommendations("small", total_ram_bytes=8 * 1024**3, available_ram_bytes=6 * 1024**3, limit=2)
         self.assertEqual(results[0]["model_id"], "org/small")
         self.assertTrue(results[0]["recommended"])
