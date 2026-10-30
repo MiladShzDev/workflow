@@ -111,6 +111,42 @@ class ModelCatalogPresentation {
   static Color taskTextColor(String label) =>
       Color.lerp(taskAccentColor(label), Colors.white, 0.08) ?? taskAccentColor(label);
 
+  /// Applies the active Discovery specialty and popularity ordering locally.
+  /// Missing counters sort as zero; original order is preserved for equal values.
+  static List<Map<String, dynamic>> filterAndSortModels(
+    List<Map<String, dynamic>> models, {
+    String? taskLabel,
+    String sortBy = 'default',
+  }) {
+    final indexed = models.asMap().entries.where((entry) {
+      if (taskLabel == null) return true;
+      return ModelCatalogPresentation.taskLabel(entry.value).toLowerCase() ==
+          taskLabel.toLowerCase();
+    }).toList();
+
+    double metric(Map<String, dynamic> model, List<String> keys) {
+      for (final key in keys) {
+        final value = model[key];
+        final parsed = value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+        if (parsed != null && parsed.isFinite && parsed >= 0) return parsed;
+      }
+      return 0;
+    }
+
+    final metricKeys = switch (sortBy) {
+      'popular' => const ['likes', 'likes_count', 'upvotes'],
+      'most_downloaded' => const ['downloads', 'download_count'],
+      _ => const <String>[],
+    };
+    if (metricKeys.isNotEmpty) {
+      indexed.sort((a, b) {
+        final comparison = metric(b.value, metricKeys).compareTo(metric(a.value, metricKeys));
+        return comparison == 0 ? a.key.compareTo(b.key) : comparison;
+      });
+    }
+    return indexed.map((entry) => entry.value).toList(growable: false);
+  }
+
   static bool _containsAny(String value, List<String> terms) =>
       terms.any((term) => value.contains(term));
 
