@@ -1777,24 +1777,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                       runtime: runtime,
                                       system: system,
                                       runtimeVerified: runtimeVerified,
-                                      runtimeReady: runtimeReady,
-                                      acquisitionEnabled: acquisitionEnabled,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-
 
   Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
     final repo = detail['model_id'];
@@ -1803,247 +1785,52 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (repo is! String ||
         revision is! String ||
         rawFiles is! List ||
-        !RegExp(r'^[0-9a-f]{40}) {
-      setState(() => _catalogError = 'Pinned revision or package file list is invalid.'); return;
+        !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
+      setState(() => _catalogError = 'Pinned revision or package file list is invalid.');
+      return;
     }
     final files = <Map<String, dynamic>>[];
     for (final raw in rawFiles) {
       if (raw is! Map) continue;
       final file = Map<String, dynamic>.from(raw);
-      if (file['downloadable'] == true && file['filename'] is String && file['sha256'] is String &&
-          file['size_bytes'] is int && (file['size_bytes'] as int) > 0) {
-        files.add({'filename': file['filename'], 'expected_sha256': file['sha256'], 'size_bytes': file['size_bytes']});
+      if (file['downloadable'] == true &&
+          file['filename'] is String &&
+          file['sha256'] is String &&
+          file['size_bytes'] is int &&
+          (file['size_bytes'] as int) > 0) {
+        files.add({
+          'filename': file['filename'],
+          'expected_sha256': file['sha256'],
+          'size_bytes': file['size_bytes'],
+        });
       }
     }
-    final downloadableCount = rawFiles.where((v) => v is Map && v['downloadable'] == true).length;
+    final downloadableCount =
+        rawFiles.where((value) => value is Map && value['downloadable'] == true).length;
     if (files.isEmpty || files.length != downloadableCount) {
-      setState(() => _catalogError = 'All downloadable GGUF files must include a verified SHA-256 and known size.'); return;
+      setState(() => _catalogError =
+          'All downloadable GGUF files must include a verified SHA-256 and known size.');
+      return;
     }
     if (_packageStartingModels.contains(repo)) return;
-    setState(() { _packageStartingModels.add(repo); _catalogError = null; });
-    try {
-      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(repoId: repo, revision: revision, files: files);
-      if (!mounted) return;
-      setState(() => _packageTasksByModel[repo] = task);
-      await _pollHuggingFaceModelPackage(repo, task);
-    } catch (exception) {
-      if (mounted) setState(() => _catalogError = exception.toString());
-    } finally { if (mounted) setState(() => _packageStartingModels.remove(repo)); }
-  }
-
-  Future<void> _pollHuggingFaceModelPackage(String repo, Map<String, dynamic> initial) async {
-    var task = initial;
-    while (mounted && const {'queued', 'running', 'cancelling'}.contains(task['status'])) {
-      setState(() => _packageTasksByModel[repo] = task);
-      await Future<void>.delayed(const Duration(milliseconds: 750));
-      if (!mounted) return;
-      try {
-        final taskId = task['task_id'];
-        if (taskId is! String || taskId.isEmpty) {
-          throw const FormatException('Package task response omitted its task id.');
-        }
-        task = await NativeInferenceService.getHuggingFaceModelPackageTask(taskId: taskId);
-      } catch (exception) {
-        if (mounted) {
-          setState(() => _catalogError = 'Could not refresh package download status. Last known progress is retained: $exception');
-        }
-        return;
-      }
-    }
-    if (!mounted) return;
-    setState(() => _packageTasksByModel[repo] = task);
-    if (task['status'] == 'completed') {
-      await _refreshManagedModels();
-      if (mounted) setState(() => _catalogError = 'Package downloaded and SHA-256 verified. Preparation and Ready registration are separate lifecycle steps.');
-    } else if (task['status'] == 'cancelled') {
-      setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
-    } else if (task['status'] == 'failed') {
-      setState(() => _catalogError = 'Package download failed: ${task['error_code'] ?? 'unknown error'}. Download / Resume retries the package.');
-    }
-  }
-
-  Future<void> _stopHuggingFaceModelPackage(String repo) async {
-    final task = _packageTasksByModel[repo]; final id = task?['task_id'];
-    if (id is! String || _packageStoppingModels.contains(repo)) return;
-    setState(() => _packageStoppingModels.add(repo));
-    try {
-      final stopped = await NativeInferenceService.cancelHuggingFaceModelPackageTask(taskId: id);
-      if (mounted) setState(() => _packageTasksByModel[repo] = stopped);
-    } catch (exception) {
-      if (mounted) setState(() => _catalogError = exception.toString());
-    } finally { if (mounted) setState(() => _packageStoppingModels.remove(repo)); }
-  }
-
-  void _selectCatalogArtifact(Map<String, dynamic> detail, Map<String, dynamic> file) {
-    final repo = detail['model_id'];
-    final revision = detail['revision'];
-    final filename = file['filename'];
-    if (repo is! String || revision is! String || filename is! String) return;
     setState(() {
-      _repoController.text = repo;
-      _revisionController.text = revision;
-      _filenameController.text = filename;
-      _reviewedArtifact = null;
-      _downloadConsent = false;
-      _artifactMessage = 'Selected catalog artifact. Review its pinned metadata and digest before downloading.';
-      _artifactError = null;
+      _packageStartingModels.add(repo);
+      _catalogError = null;
     });
-  }
-
-}
-
-}
-
-
-/// A local, dependency-free neon thumbnail used when a catalog does not supply
-/// an image. It keeps the reference's cyan/magenta cyberpunk language without
-/// inventing a remote URL or making a network request.
-class _CyberpunkModelArtworkPainter extends CustomPainter {
-  const _CyberpunkModelArtworkPainter({required this.baseColor});
-
-  final Color baseColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF162B70), Color(0xFF00BFC9), Color(0xFF32134F)],
-        ).createShader(rect),
-    );
-
-    final cyan = Paint()..color = const Color(0xFF31F5FF);
-    final pink = Paint()..color = const Color(0xFFFF4FCB);
-    final dark = Paint()..color = const Color(0xFF101A35);
-    final glow = Paint()
-      ..color = const Color(0xAA31F5FF)
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke;
-
-    // Neon server-city silhouettes.
-    for (var i = 0; i < 7; i++) {
-      final x = size.width * i / 7;
-      final height = size.height * (0.28 + (i % 3) * 0.12);
-      final building = Rect.fromLTWH(
-        x,
-        size.height - height,
-        size.width / 8,
-        height,
+    try {
+      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
+        repoId: repo,
+        revision: revision,
+        files: files,
       );
-      canvas.drawRect(building, Paint()..color = const Color(0x77331B70));
-      canvas.drawRect(building, glow);
-      for (var row = 1; row < 5; row++) {
-        final y = building.top + height * row / 5;
-        canvas.drawLine(Offset(x + 2, y), Offset(x + building.width - 2, y), pink);
-      }
-    }
-
-    // Helmet and torso silhouette behind the keyboard.
-    final head = Rect.fromCircle(
-      center: Offset(size.width * .58, size.height * .28),
-      radius: size.height * .19,
-    );
-    canvas.drawCircle(head.center, head.width * .5, dark);
-    canvas.drawCircle(head.center, head.width * .5, cyan..style = PaintingStyle.stroke..strokeWidth = 2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(size.width * .57, size.height * .64),
-          width: size.width * .43,
-          height: size.height * .47,
-        ),
-        const Radius.circular(18),
-      ),
-      dark,
-    );
-    canvas.drawLine(
-      Offset(size.width * .48, size.height * .42),
-      Offset(size.width * .28, size.height * .56),
-      pink..strokeWidth = 7..strokeCap = StrokeCap.round,
-    );
-    canvas.drawLine(
-      Offset(size.width * .68, size.height * .43),
-      Offset(size.width * .83, size.height * .55),
-      cyan..strokeWidth = 7..strokeCap = StrokeCap.round,
-    );
-
-    // Angled illuminated keyboard.
-    canvas.save();
-    canvas.translate(size.width * .51, size.height * .58);
-    canvas.rotate(-.22);
-    final keyboard = Rect.fromCenter(
-      center: Offset.zero,
-      width: size.width * .66,
-      height: size.height * .25,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(keyboard, const Radius.circular(6)),
-      dark,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(keyboard, const Radius.circular(6)),
-      cyan..style = PaintingStyle.stroke..strokeWidth = 2,
-    );
-    final keyPaint = Paint()..color = const Color(0xFFE0FFFF);
-    for (var row = 0; row < 3; row++) {
-      for (var col = 0; col < 12; col++) {
-        final keyWidth = keyboard.width / 14;
-        final keyHeight = keyboard.height / 5;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              keyboard.left + 4 + col * (keyWidth + 1),
-              keyboard.top + 3 + row * (keyHeight + 1),
-              keyWidth,
-              keyHeight,
-            ),
-            const Radius.circular(1.5),
-          ),
-          keyPaint,
-        );
-      }
-    }
-    canvas.restore();
-
-    // Fine neon traces add texture at small card-thumbnail sizes.
-    canvas.drawLine(Offset(0, size.height * .15), Offset(size.width * .26, 0), pink);
-    canvas.drawLine(Offset(size.width * .8, size.height), Offset(size.width, size.height * .72), cyan);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
-      oldDelegate.baseColor != baseColor;
-}
-).hasMatch(revision)) {
-      setState(() => _catalogError = 'Pinned revision or package file list is invalid.'); return;
-    }
-    final files = <Map<String, dynamic>>[];
-    for (final raw in rawFiles) {
-      if (raw is! Map) continue;
-      final file = Map<String, dynamic>.from(raw);
-      if (file['downloadable'] == true && file['filename'] is String && file['sha256'] is String &&
-          file['size_bytes'] is int && (file['size_bytes'] as int) > 0) {
-        files.add({'filename': file['filename'], 'expected_sha256': file['sha256'], 'size_bytes': file['size_bytes']});
-      }
-    }
-    final downloadableCount = rawFiles.where((v) => v is Map && v['downloadable'] == true).length;
-    if (files.isEmpty || files.length != downloadableCount) {
-      setState(() => _catalogError = 'All downloadable GGUF files must include a verified SHA-256 and known size.'); return;
-    }
-    if (_packageStartingModels.contains(repo)) return;
-    setState(() { _packageStartingModels.add(repo); _catalogError = null; });
-    try {
-      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(repoId: repo, revision: revision, files: files);
       if (!mounted) return;
       setState(() => _packageTasksByModel[repo] = task);
       await _pollHuggingFaceModelPackage(repo, task);
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
-    } finally { if (mounted) setState(() => _packageStartingModels.remove(repo)); }
+    } finally {
+      if (mounted) setState(() => _packageStartingModels.remove(repo));
+    }
   }
 
   Future<void> _pollHuggingFaceModelPackage(String repo, Map<String, dynamic> initial) async {
@@ -2106,9 +1893,6 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
   }
 
 }
-
-}
-
 
 /// A local, dependency-free neon thumbnail used when a catalog does not supply
 /// an image. It keeps the reference's cyan/magenta cyberpunk language without
