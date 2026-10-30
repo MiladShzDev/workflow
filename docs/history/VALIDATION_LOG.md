@@ -419,3 +419,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Matched the Local AI Setup navigation rail to the home AgentSidebar dimensions and button treatment: 76 px rail, 42 px circular controls, matching vertical spacing, selected/unselected colors, and active glow.
 - Added distinct topic-appropriate icons for all five destinations; retained semantic labels, tooltips, and existing selection behavior.
 - Dart formatting, Flutter analyze/tests, and visual verification have not been run in this environment. Local validation remains pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar icon and centering refinement (VALIDATION PENDING)
+
+- Updated the Local AI Setup navigation rail: Discovery Models uses `Icons.travel_explore_rounded`, Downloaded Models uses `Icons.inventory_2_rounded`; removed the top `M` mark and divider; centered the five navigation controls vertically. Existing dimensions, selected/inactive styling, tooltips/semantics and index-based navigation were retained.
+- Source commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8` (icon/header change), `875abcd8a199b9e927fd6b095da6d1621d2ea630` (centering correction).
+- Validation not run in this environment: `dart format`, `flutter analyze`, Flutter tests, macOS build and screenshot/visual comparison. Status: PENDING; no PASS is claimed.
