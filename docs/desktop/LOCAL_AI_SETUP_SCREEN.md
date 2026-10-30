@@ -224,3 +224,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Increased the Discovery Models search field outer height and both adjacent icon-button bounds to 52 px; increased vertical input padding to 14 px. The search field remains 25% of the available toolbar width and existing actions are unchanged.
 - Source commit: `914ba99af32712fb348a1971e4bb2fa599853375`. Dart formatting, Flutter analyzer/tests, desktop build and visual verification remain pending.
+
+## 2026-10-30 — Discovery model cards glass treatment
+
+- Applied a frosted-glass surface to model cards in Discovery Models, including the recommendation-filter grid: translucent layered gradient, subtle white sheen, softened border surface and 14 px backdrop blur.
+- The shared card grid accepts an explicit glass style flag. Downloaded Models retains its existing opaque card treatment; card content, compatibility colors, image behavior, actions and pagination are unchanged.
+- Dart formatting, Flutter analyzer/tests, macOS build and desktop visual verification remain pending.
