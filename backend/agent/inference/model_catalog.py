@@ -22,10 +22,10 @@ _TASK_LABELS = {"text-generation": "Text generation", "text2text-generation": "T
 
 
 def _infer_task_label(pipeline_tag, tags, model_id, description=None):
-    if isinstance(pipeline_tag, str):
-        label = _TASK_LABELS.get(pipeline_tag.strip().lower().replace("_", "-"))
-        if label:
-            return label
+    normalized_pipeline = pipeline_tag.strip().lower().replace("_", "-") if isinstance(pipeline_tag, str) else None
+    pipeline_label = _TASK_LABELS.get(normalized_pipeline) if normalized_pipeline else None
+    if pipeline_label and normalized_pipeline not in {"text-generation", "text2text-generation", "conversational"}:
+        return pipeline_label
     tag_values = {str(tag).lower() for tag in tags} if isinstance(tags, (list, tuple, set)) else set()
     text = (str(model_id) + " " + (description if isinstance(description, str) else "")).lower()
     if tag_values.intersection({"text-to-image", "image-generation", "stable-diffusion"}) or any(value in text for value in ("stable diffusion", "stable-diffusion", "image generation", "text-to-image", "flux")):
@@ -40,6 +40,8 @@ def _infer_task_label(pipeline_tag, tags, model_id, description=None):
         return "Vision & text"
     if tag_values.intersection({"code", "coding"}) or any(value in text for value in ("code", "coding", "programming", "coder")):
         return "Code generation"
+    if pipeline_label:
+        return pipeline_label
     if any(value in text for value in ("language model", "large language model", "llm", "chat", "assistant", "instruct")):
         return "Text generation"
     return "Task unspecified"
