@@ -5457,3 +5457,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery Models uses a magnifying-glass search icon with a small sparkle overlay; Downloaded Models uses a circular download-arrow icon, reflecting the supplied visual references. Existing rail alignment, button sizing, colors and navigation behavior are preserved.
 - Source commit: `3744cf7457fc1e89cad70f81410fe1e4d7bca6e8`.
 - Dart formatting, Flutter analyzer/tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-10-30 — Compact inference-engine inventory
+
+- Bundled inference-engine cards are now smaller and displayed in a responsive wrapping grid rather than a nested horizontal scroller. The grid uses shrink-wrap layout and does not scroll independently; the overall page retains its normal vertical scrolling where content requires it.
+- Engine inventory and readiness/verification semantics are unchanged. Source commits: `de2f0c07925cfc46ec5b2cd3066cc035c76bead7`, `661d1ce6cfcb84381be0eb999a6e80529abfe13a`.
+- Local formatting, analyzer, tests, macOS build and visual verification remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
