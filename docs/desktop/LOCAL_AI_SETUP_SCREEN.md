@@ -125,3 +125,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Discovery Models now uses `Icons.travel_explore_rounded` to communicate browsing and discovering model catalogs; Downloaded Models uses `Icons.inventory_2_rounded` to communicate the locally available model collection.
 - Removed the standalone `M` brand mark and its divider from the Local AI Setup navigation rail. The five navigation controls are vertically centered within the rail; their 42×42 dimensions, spacing, selected/inactive colors, glow, labels and navigation behavior are unchanged.
 - Source commits: `1d96485f2810d83825cd7e7d71d658b2aa08cfd8`, `875abcd8a199b9e927fd6b095da6d1621d2ea630`. Local Dart formatting, Flutter analyzer/tests, and visual verification remain pending.
+
+
+## 2026-10-30 — Sidebar icon reference correction
+
+- Replaced the previous Discovery Models icon with a magnifying-glass search icon and a small `auto_awesome` sparkle overlay, matching the supplied AI-search reference more closely.
+- Replaced the Downloaded Models icon with `Icons.download_for_offline_rounded`, matching the circular download-arrow reference.
+- Both icons inherit the existing selected/inactive icon colors from their `IconButton`; button dimensions, rail centering and navigation behavior are unchanged. Local Flutter validation and visual verification remain pending.
