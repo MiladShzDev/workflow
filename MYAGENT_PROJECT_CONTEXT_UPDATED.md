@@ -1,3 +1,11 @@
+## 2026-10-30 — Isolate malformed Hugging Face download journals (SOURCE UPDATED; VALIDATION PENDING)
+
+- Fixed package-task recovery so an invalid persisted journal (for example, a legacy `size_bytes=0` entry) is skipped without aborting recovery or preventing a new package download. Invalid files remain intact for diagnosis; strict size/hash validation is preserved.
+- Added regression coverage proving a valid journal is still recovered when another journal is malformed.
+- Source commits: backend `6ca94ae2f9b7a7d3824c5cd6e2e94ffd2702f531`; test `f10feb047282779c8e57fe8c8013493bd476d7ac`.
+- Local focused/full backend validation and live model-download verification remain pending; see `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-10-30 — Discovery unified model filters (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced the standalone Recommend for this device toolbar button with a unified filter menu beside Search: Device match, Popular, Most downloaded, and model specialty categories, plus All models.
