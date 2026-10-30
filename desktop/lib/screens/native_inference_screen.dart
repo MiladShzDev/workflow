@@ -726,6 +726,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       ? model['size_label'] as String
                       : 'Download size';
                   final taskLabel = ModelCatalogPresentation.taskLabel(model);
+                  final taskAccent = ModelCatalogPresentation.taskAccentColor(taskLabel);
+                  final taskTextColor = ModelCatalogPresentation.taskTextColor(taskLabel);
                   final trustedPublisher = model['trust_tier'] == 'verified_publisher';
                   final publisherLabel = model['publisher_label'] is String &&
                           (model['publisher_label'] as String).trim().isNotEmpty
@@ -796,14 +798,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  taskLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: MyAgentTokens.primary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: taskAccent.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: taskAccent.withValues(alpha: 0.38),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    taskLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: taskTextColor,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
