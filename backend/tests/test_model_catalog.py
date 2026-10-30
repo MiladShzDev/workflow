@@ -167,7 +167,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail["revision"], revision)
         self.assertIn(f"/api/models/org/model/revision/{revision}?blobs=true", request.await_args.args[0])
 
-    async def test_search_page_enriches_description_and_total_gguf_download_size(self):
+    async def test_search_page_enriches_description_and_smallest_gguf_download_size(self):
         revision = "a" * 40
         service = HuggingFaceModelCatalog()
         with patch(
