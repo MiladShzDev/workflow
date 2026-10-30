@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery card purpose, popularity and publisher trust (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery cards now replace the provider/library caption above the description with a model-purpose label (for example Text generation, Code generation, Image generation, Vision & text, or Embeddings). The label comes from provider task metadata first; insufficient metadata is shown as Task unspecified rather than guessed.
+- Download and Like counts are displayed inside the same card. Hugging Face uses API counters; Ollama uses counters extracted from its public model page. Missing values remain unavailable (—), never fabricated as zero.
+- A gold verified icon is shown only for publishers/model families in the explicit project allowlists. Its tooltip names the publisher/family; this is a curated project trust classification, not cryptographic verification by the provider.
+- Local Dart formatting, Flutter analyzer/tests, Python tests, and live UI/provider checks have not been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Correct Discovery provider metadata extraction (SOURCE UPDATED; VALIDATION PENDING)
 
 - Hugging Face search explicitly requests the revision and card metadata fields used by Discovery. If the search response omits a revision, Backend resolves it from the model detail endpoint before reading the README and GGUF file metadata.
