@@ -31,6 +31,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _searchingOnlineModels = false;
   String? _loadingOnlineDetailModelId;
   bool _loadingRecommendations = false;
+  bool _showRecommendedOnly = false;
   List<Map<String, dynamic>> _onlineModels = const [];
   List<Map<String, dynamic>> _recommendedModels = const [];
   Map<String, dynamic>? _onlineModelDetail;
@@ -95,7 +96,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       // Use that scan to fetch compatible suggestions and probe the local Ollama
       // daemon, so users do not have to discover either action manually.
       await Future.wait([
-        _loadModelRecommendations(),
         _refreshLocalOllamaModels(),
         _searchOnlineModels(page: 0),
       ]);
@@ -558,6 +558,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _runCatalogSearch() async {
+    if (_showRecommendedOnly) {
+      await _loadModelRecommendations();
+    } else {
+      await _searchOnlineModels();
+    }
+  }
+
+  Future<void> _toggleRecommendedFilter() async {
+    if (_showRecommendedOnly) {
+      setState(() => _showRecommendedOnly = false);
+      return;
+    }
+    setState(() {
+      _showRecommendedOnly = true;
+      _onlineModelDetail = null;
+      _catalogError = null;
+    });
+    await _loadModelRecommendations();
+  }
+
   Future<void> _loadModelRecommendations() async {
     if (_loadingRecommendations) return;
     final query = _catalogQueryController.text.trim().length >= 2
@@ -828,6 +849,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Widget _onlineModelCatalogSection() {
     final detail = _onlineModelDetail;
+    final displayedModels = _showRecommendedOnly
+        ? _recommendedModels.map((model) {
+            final artifact = model['recommended_artifact'] is Map
+                ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
+                : const <String, dynamic>{};
+            return <String, dynamic>{
+              ...model,
+              'size_bytes': artifact['size_bytes'],
+              'description': model['description'] is String
+                  ? model['description']
+                  : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
+              'compatibility_status': model['compatibility_status'] ?? 'unknown',
+              if (model['compatibility'] is Map)
+                'compatibility': model['compatibility'],
+            };
+          }).toList(growable: false)
+        : _onlineModels;
     final files = detail?['gguf_files'] is List
         ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
@@ -851,7 +889,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     vertical: 14,
                   ),
                 ),
-                onSubmitted: (_) => _searchOnlineModels(),
+                onSubmitted: (_) => _runCatalogSearch(),
               ),
             ),
             const SizedBox(width: 8),
@@ -861,7 +899,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 width: 44,
                 height: 44,
                 child: OutlinedButton(
-                  onPressed: _searchingOnlineModels ? null : _searchOnlineModels,
+                  onPressed: _searchingOnlineModels || _loadingRecommendations ? null : _runCatalogSearch,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(44, 44),
@@ -879,14 +917,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 width: 44,
                 height: 44,
                 child: OutlinedButton(
-                  onPressed: _loadingRecommendations ? null : _loadModelRecommendations,
+                  onPressed: _searchingOnlineModels || _loadingRecommendations ? null : _toggleRecommendedFilter,
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(44, 44),
+                    backgroundColor: _showRecommendedOnly ? MyAgentTokens.surfaceInset : null,
+                    side: BorderSide(
+                      color: _showRecommendedOnly ? MyAgentTokens.primary : MyAgentTokens.glassBorder,
+                    ),
                   ),
                   child: _loadingRecommendations
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.auto_awesome_outlined, size: 19),
+                      : Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 19,
+                          color: _showRecommendedOnly ? MyAgentTokens.primary : null,
+                        ),
                 ),
               ),
             ),
@@ -897,13 +943,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
       ],
-      if (_onlineModels.isNotEmpty) ...[
+      if (_onlineModels.isNotEmpty || _showRecommendedOnly) ...[
         const Divider(height: 24),
+        if (_showRecommendedOnly && _loadingRecommendations)
+          const LinearProgressIndicator(),
         _modelCardsGrid(
-          models: _onlineModels,
-          page: 0,
-          onPageChanged: (_) {},
-          emptyMessage: 'No discovery results. Search the selected library.',
+          models: displayedModels,
+          page: _showRecommendedOnly ? _recommendationsPage : 0,
+          onPageChanged: (page) => setState(() => _recommendationsPage = page),
+          emptyMessage: _showRecommendedOnly
+              ? 'No recommended models match this search.'
+              : 'No discovery results. Search the selected library.',
           actionBuilder: (model) {
             final modelId = model['model_id']?.toString() ?? '';
             return Wrap(
@@ -947,7 +997,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           if (_ollamaPullError != null)
             Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
         ],
-        if (_onlineModels.isNotEmpty || _discoveryModelsPage > 0) ...[
+        if (!_showRecommendedOnly && (_onlineModels.isNotEmpty || _discoveryModelsPage > 0)) ...[
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1023,39 +1073,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Text(
           'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
           style: TextStyle(color: MyAgentTokens.textSecondary),
-        ),
-      ],
-      if (_recommendedModels.isNotEmpty) ...[
-        const Divider(height: 24),
-        const Text('Device-aware recommendations (advisory)', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        _modelCardsGrid(
-          models: _recommendedModels.map((model) {
-            final artifact = model['recommended_artifact'] is Map
-                ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
-                : const <String, dynamic>{};
-            return <String, dynamic>{
-              ...model,
-              'size_bytes': artifact['size_bytes'],
-              'description': model['description'] is String
-                  ? model['description']
-                  : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
-              // Recommendation is advisory and is not a complete runtime
-              // compatibility verdict. Preserve unknown unless the backend
-              // explicitly supplies a compatibility result.
-              'compatibility_status': model['compatibility_status'] ?? 'unknown',
-              if (model['compatibility'] is Map)
-                'compatibility': model['compatibility'],
-            };
-          }).toList(growable: false),
-          page: _recommendationsPage,
-          onPageChanged: (page) => setState(() => _recommendationsPage = page),
-          emptyMessage: 'No recommendations available.',
-          actionBuilder: (model) => IconButton(
-            tooltip: 'View details',
-            onPressed: () => _showOnlineModelDetail(model['model_id'].toString()),
-            icon: const Icon(Icons.info_outline),
-          ),
         ),
       ],
     ]);
