@@ -1,3 +1,12 @@
+## 2026-10-30 — Isolate invalid persisted package journals (VALIDATION PENDING)
+
+- Recovery catches `ModelPackageDownloadError` for an individual persisted task journal and continues scanning. Invalid journals are retained unchanged and excluded from restored task history; strict metadata validation is not weakened.
+- Regression test: `test_recovery_skips_invalid_size_journal_and_continues_scanning`, covering `size_bytes=0` alongside a valid journal.
+- Source commits: backend `6ca94ae2f9b7a7d3824c5cd6e2e94ffd2702f531`; test `f10feb047282779c8e57fe8c8013493bd476d7ac`.
+- NOT RUN here: focused recovery/downloader tests, full backend unittest discovery, compileall, diff check, and live Hugging Face package download. No PASS is claimed.
+- Status: SOURCE UPDATED / LOCAL VALIDATION PENDING.
+---
+
 ## 2026-10-30 — Unified Discovery model filters (VALIDATION PENDING)
 
 - Replaced the adjacent Recommend toolbar button with a single filter menu: Device match, Popular, Most downloaded, and model specialty categories, plus All models.
