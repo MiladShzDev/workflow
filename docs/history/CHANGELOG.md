@@ -4713,3 +4713,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Unified the five Local AI Setup destination titles in the top header beside the back control; Discovery keeps its source filter aligned at the trailing edge.
 - Changed Back to MyAgent to an icon-only back action with an accessibility tooltip.
 - Local Flutter validation and visual verification pending.
+
+
+## 2026-10-30 — Local AI Setup sidebar consistency
+
+- Aligned the Local AI Setup sidebar buttons with the home AgentSidebar sizing, spacing, selected/inactive colors, and glow treatment.
+- Added individual subject-related icons for each of the five navigation destinations while retaining tooltips and selection behavior.
+- Local Flutter validation and visual verification pending.
