@@ -1,4 +1,12 @@
-## 2026-10-30 — Ollama README description boundary fix (VALIDATION PENDING)
+## 2026-10-30 — Ollama README description boundary fix (DEVELOPER-REPORTED PASS)
+
+- Source change: `_OllamaModelImage.handle_starttag` exits README capture before collecting the next top-level `h1`/`h2` heading. Nested `h3` headings remain part of README capture.
+- Regression target: `tests.test_model_catalog.ModelCatalogParsingTests.test_ollama_model_metadata_parser_reads_readme_and_split_size_text`.
+- Source commit: `57bf5a4ea760a3b6ddf3ed4798bc3564689ab918`.
+- Developer-reported local validation: `python -m unittest tests.test_model_catalog -v` — 35 tests passed; `python -m compileall -q agent/inference tests` — completed without errors; `git diff --check HEAD~5..HEAD` — completed without errors.
+- Evidence is the developer-supplied terminal output; it was not independently executed in this environment. This validates the focused model-catalog suite and the listed static checks, not the full backend/desktop application or live provider/UI behavior.
+- Status: FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); broader project acceptance remains separate.
+
 
 - Source change: `_OllamaModelImage.handle_starttag` exits README capture before collecting the next top-level `h1`/`h2` heading. Nested `h3` headings remain part of README capture.
 - Regression target: `tests.test_model_catalog.ModelCatalogParsingTests.test_ollama_model_metadata_parser_reads_readme_and_split_size_text`.
