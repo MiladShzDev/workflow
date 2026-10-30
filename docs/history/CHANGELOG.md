@@ -4836,3 +4836,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added a frosted-glass treatment to Discovery Models cards and its recommendation-only view using a translucent layered gradient, subtle highlight and backdrop blur.
 - Scoped the style to Discovery; Downloaded Models keeps the existing card surface. Model data, compatibility indicators, actions and pagination are unchanged.
 - Local Flutter validation and visual verification remain pending.
+
+## 2026-10-30 — Downloaded Models glass card treatment
+
+- Applied the same frosted-glass surface used by Discovery Models to Downloaded Models cards through the shared grid's existing style option.
+- Inventory data, selection action, compatibility indicators and pagination are unchanged.
+- Source commit: `20f9bb0c8296d0314338c16b69dbe094a7624cd5`. Flutter validation and desktop visual verification remain pending.
