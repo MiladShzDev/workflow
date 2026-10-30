@@ -98,9 +98,13 @@ class ModelCatalogPresentation {
         _ => const Color(0xFF9AA4B2),
       };
 
-  /// A softened tint keeps chip text bright and legible on the dark surface.
+  /// An opaque, darkened task tone gives the label a solid non-glassy fill.
+  static Color taskBackgroundColor(String label) =>
+      Color.lerp(taskAccentColor(label), Colors.black, 0.68) ?? Colors.black;
+
+  /// A near-white tint from the same task hue keeps the label highly legible.
   static Color taskTextColor(String label) =>
-      Color.lerp(taskAccentColor(label), Colors.white, 0.42) ?? Colors.white;
+      Color.lerp(taskAccentColor(label), Colors.white, 0.82) ?? Colors.white;
 
   static bool _containsAny(String value, List<String> terms) =>
       terms.any((term) => value.contains(term));
