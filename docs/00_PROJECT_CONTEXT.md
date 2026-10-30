@@ -1,3 +1,12 @@
+## 2026-10-30 — Discovery unified model filters (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the separate recommendation toolbar button with a unified filter menu beside catalog Search.
+- Available filters: Device match, Popular, Most downloaded, and task specialty; All models clears the active filter. Device match reuses the existing recommendation endpoint; popularity/download sorting and specialty filtering apply to the current result set.
+- Regression tests added for specialty filtering and both sort modes. Flutter formatting, tests, analyzer, and macOS visual verification remain pending.
+- Implementation commits: helper `39e9140770b60613b48cc558afd1c30f209cebdb`, UI `8537b0785c06debc3b604bc6d0c12e6a617d6982`, tests `22c6b1d58383946976bd6aab3a207dfaf75d3064`.
+
+---
+
 ## 2026-10-30 — Discovery model task chip visual differentiation (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery model cards now render the model-purpose label in a compact category-colored chip above the description. The chip uses a subtle accent-tinted fill/border and near-white softened text.
