@@ -1,3 +1,12 @@
+## 2026-10-30 — Color-coded Discovery task chips (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the plain task caption above each Discovery model description with a single compact outlined chip. The chip uses a low-opacity fill and border derived from the task category accent; its text uses a softened tint blended toward white for readability on the dark glass card.
+- Semantic accents: Image generation green, Text generation blue, Code generation violet, Vision & text / image understanding cyan, Embeddings gold, Speech recognition orange, Speech generation pink, Video generation lavender, and unknown/unmapped tasks neutral gray.
+- Task classification remains owned by `ModelCatalogPresentation.taskLabel`; color mapping is presentation-only and does not infer or alter model capability metadata.
+- Added regression tests for the image/text distinction, softened text color, and neutral fallback. Local Dart formatting, focused Flutter tests, analyzer, and visual verification have not yet been run. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-30 — Discovery card purpose, popularity and publisher trust (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery cards now replace the provider/library caption above the description with a model-purpose label (for example Text generation, Code generation, Image generation, Vision & text, or Embeddings). The label comes from provider task metadata first; insufficient metadata is shown as Task unspecified rather than guessed.
