@@ -1,7 +1,14 @@
+## 2026-10-30 — Discovery pagination loading feedback (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery Previous/Next navigation now displays a centered loader in the results area while fetching a page; the Search action keeps its search icon and never shows a spinner. Other model detail/download indicators are unaffected.
+- Source commit: `c5bdc6d2832e760fcce6c82ddbb9cda8c95c78bd`. Local Flutter validation and desktop visual verification remain pending.
+
+---
+
 ## 2026-10-30 — Discovery catalog pagination source update (VALIDATION PENDING)
 
 - Hugging Face Discovery now uses the Hub's next-link cursor and a Flutter cursor stack; Ollama Discovery requests upstream result pages and fills UI pages across upstream page boundaries.
-- Backend/Flutter regression test source and the Local AI Setup protocol/desktop docs were updated. Source branch: fix/local-ai-catalog-pagination-squashed; latest source commit: 4cc7e6330b62a12383d48bb2b793303cbeb9a5be.
+- Backend/Flutter regression test source and the Local AI Setup protocol/desktop docs were updated. Source commit on `main`: `d1c62e62b8eb2a06d3c1172ef43f1cce4b8fe939`.
 - Local Python/Flutter validation and live upstream pagination checks have not been run. Native Inference acceptance remains PARTIAL / NOT ACCEPTED.
 
 ---
