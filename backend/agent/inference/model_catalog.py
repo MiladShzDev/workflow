@@ -33,6 +33,16 @@ def _text(value: object, limit: int = 500) -> str | None:
     value = " ".join(value.split())
     return value[:limit] or None
 
+def _https_image_url(value: object) -> str | None:
+    """Accept only absolute HTTPS image URLs supplied by the upstream model card."""
+    if not isinstance(value, str) or not value.strip() or len(value) > 2048:
+        return None
+    candidate = value.strip()
+    parsed = urlsplit(candidate)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return None
+    return candidate
+
 
 async def _json_get_response(url: str, params: dict | None = None) -> tuple[object, dict[str, str]]:
     try:
@@ -166,6 +176,7 @@ class HuggingFaceModelCatalog:
                 "likes": likes if isinstance(likes, int) and not isinstance(likes, bool) and likes >= 0 else None,
                 "pipeline_tag": _text(item.get("pipeline_tag"), 100),
                 "license_id": _text(card.get("license"), 128),
+                "thumbnail_url": _https_image_url(card.get("thumbnail")),
                 "tags": [t[:100] for t in tags if isinstance(t, str)][:40],
                 "last_modified": _text(item.get("lastModified"), 64),
                 "source_url": f"{_HF_WEB}/{repo}",
@@ -306,6 +317,31 @@ class _OllamaModelLinks(HTMLParser):
             self.models.setdefault(name, f"https://ollama.com/library/{name}")
 
 
+class _OllamaModelImage(HTMLParser):
+    """Extract only model-scoped images hosted by the official Ollama library."""
+
+    def __init__(self, model_name: str):
+        super().__init__(convert_charrefs=True)
+        self.model_name = model_name
+        self.image_url: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "img" or self.image_url is not None:
+            return
+        source = dict(attrs).get("src")
+        if not isinstance(source, str):
+            return
+        candidate = urlsplit(source if source.startswith("https://") else f"https://ollama.com{source}")
+        expected_path = f"/assets/library/{self.model_name}/"
+        if (
+            candidate.scheme == "https"
+            and candidate.hostname == "ollama.com"
+            and candidate.path.startswith(expected_path)
+            and len(candidate.path) > len(expected_path)
+        ):
+            self.image_url = candidate.geturl()
+
+
 class OllamaPublicCatalog:
     """Read-only search of Ollama's public library page; never contacts local Ollama."""
 
@@ -353,11 +389,49 @@ class OllamaPublicCatalog:
                         break
                     upstream_page += 1
                     page_offset = 0
+
+                # Search results expose model links, not image metadata.
+                # Resolve real README images with bounded concurrency; models
+                # without one keep the normal per-card fallback.
+                semaphore = asyncio.Semaphore(4)
+
+                async def load_thumbnail(name: str, page_url: str) -> str | None:
+                    async with semaphore:
+                        try:
+                            async with client.stream(
+                                "GET", page_url, headers={"Accept": "text/html"}
+                            ) as response:
+                                response.raise_for_status()
+                                declared = response.headers.get("content-length")
+                                if declared is not None and int(declared) > _MAX_BODY:
+                                    return None
+                                body = bytearray()
+                                async for chunk in response.aiter_bytes():
+                                    if len(body) + len(chunk) > _MAX_BODY:
+                                        return None
+                                    body.extend(chunk)
+                            image_parser = _OllamaModelImage(name)
+                            image_parser.feed(body.decode("utf-8", errors="strict"))
+                            image_parser.close()
+                            return image_parser.image_url
+                        except (httpx.HTTPError, UnicodeDecodeError, ValueError):
+                            return None
+
+                thumbnails = await asyncio.gather(*(
+                    load_thumbnail(name, url) for name, url in selected_models[:limit]
+                ))
         except ModelCatalogError:
             raise
         except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
             raise ModelCatalogError("ollama_catalog_unavailable_or_invalid") from exc
-        return [{"model_id": name, "source_kind": "ollama_catalog", "source_url": url,
-                 "trust_tier": "user_supplied", "download_started": False,
-                 "generation_enabled": False, "details_available": True}
-                for name, url in selected_models[:limit]]
+        results = []
+        for (name, url), thumbnail in zip(selected_models[:limit], thumbnails):
+            result = {
+                "model_id": name, "source_kind": "ollama_catalog", "source_url": url,
+                "trust_tier": "user_supplied", "download_started": False,
+                "generation_enabled": False, "details_available": True,
+            }
+            if thumbnail is not None:
+                result["thumbnail_url"] = thumbnail
+            results.append(result)
+        return results
