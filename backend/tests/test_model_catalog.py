@@ -62,9 +62,26 @@ class ModelCatalogParsingTests(unittest.TestCase):
         self.assertEqual(_human_size_bytes("850 MB"), 850 * 1024**2)
         self.assertIsNone(_human_size_bytes("7B parameters"))
 
-    def test_ollama_model_metadata_parser_reads_description_and_size(self):
+    def test_ollama_model_metadata_parser_reads_readme_and_split_size_text(self):
+        parser = _OllamaModelImage("llama3.2")
+        parser.feed(
+            '<h2>Readme</h2><p>The Meta Llama 3.2 collection is a compact multilingual '
+            'model family designed for local assistant tasks.</p>'
+            '<h2>Sizes</h2><a>llama3.2:latest <span>2.0</span><span>GB</span></a>'
+        )
+        parser.close()
+        parser.finalize_metadata()
+        self.assertEqual(
+            parser.description,
+            "The Meta Llama 3.2 collection is a compact multilingual model family designed for local assistant tasks.",
+        )
+        self.assertEqual(parser.size_bytes, 2 * 1024**3)
+
+    def test_ollama_model_metadata_prefers_explicit_description_metadata(self):
         parser = _OllamaModelImage("llama3.2")
         parser.feed('<meta name="description" content="A compact model"><div>2.0 GB</div>')
+        parser.close()
+        parser.finalize_metadata()
         self.assertEqual(parser.description, "A compact model")
         self.assertEqual(parser.size_bytes, 2 * 1024**3)
 
