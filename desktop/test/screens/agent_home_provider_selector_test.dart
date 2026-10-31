@@ -19,6 +19,8 @@ void main() {
     final providers = <Map<String, dynamic>>[
       {'id': 'web-alpha', 'display_name': 'Web Alpha', 'provider_type': 'web', 'enabled': true},
       {'id': 'local-model', 'display_name': 'Qwen2.5-7B-Instruct.gguf · GGUF', 'provider_type': 'local', 'enabled': true},
+      {'id': 'dolphin-model', 'display_name': 'dolphin3-ollama', 'provider_type': 'local', 'enabled': true},
+      {'id': 'llama-model', 'display_name': 'Ollama Library · llama-3.2-ollama-library', 'provider_type': 'local', 'enabled': true},
     ];
 
     await tester.pumpWidget(MaterialApp(
@@ -52,6 +54,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Qwen2.5-7B-Instruct').last, findsOneWidget);
+    expect(find.text('dolphin3-ollama'), findsNothing);
+    expect(find.text('dolphin3'), findsOneWidget);
+    expect(find.text('Ollama Library · llama-3.2-ollama-library'), findsNothing);
+    expect(find.text('llama-3.2'), findsOneWidget);
     await tester.tap(find.text('Qwen2.5-7B-Instruct').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
