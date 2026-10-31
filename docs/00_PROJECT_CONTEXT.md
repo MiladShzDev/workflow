@@ -3151,3 +3151,14 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Removed the header-only backend health-check state/method and unused HTTP import. Task and conversation request/error handling remain unchanged.
 - Source commit: `c13372eda7eb23b95248ce26428df58664d66e57`; focused widget test commit: `25e810c86b5ddae8c31dd7030ea33ff3d479e569`.
 - Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA remain pending.
+
+## 2026-10-31 — CU-01 — Chat Composer and Backend request-intent wiring
+
+- Composer Computer Use state is now owned by AgentShell and controlled by AgentHome; the web-search toggle retains its prior local behavior.
+- Provider-backed Chat sends the explicit `computer_use_enabled` boolean (default `false`) with the selected provider and conversation ID. The one-turn value is captured and reset after submission; new/opened conversations reset it as well.
+- When the selected provider is Local and Computer Use is enabled, Chat refuses the send with an explanatory message. The Local inference path is intentionally not modified in CU-01.
+- Backend rejects non-boolean values and requires exactly one selected provider when enabled. The flag is stored in RequestState and propagated through deferred TaskRunner execution. No proposal, approval, OS action, or Workspace execution path is invoked by this batch.
+- Workspace non-regression is binding: this change adds a Chat request path only; no Workspace Computer Use runtime, adapter, policy, or execution code was changed.
+- Source commits: `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, `b1c58f824d18afbee9d98b26cda6852c47766435`, `fa73d95ba32843f28b1a4890e6838f8181bec095`, `1af590883ff0c06e6fc087afcdec5b50f47f3a96`, `f6d4b9703abb5f9ecd642af95df8278155f83ee5`, `557f29f1f1a0284853cbeb97ebb35f2898d50fff`, `223c9e36903e06b14d9996d43acfcd44a8d94582`.
+- Local validation: NOT RUN. Focused Backend/Flutter tests, full suites, analyzer, macOS build and explicit Workspace Computer Use regression checks remain required. No PASS is claimed.
+- Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
