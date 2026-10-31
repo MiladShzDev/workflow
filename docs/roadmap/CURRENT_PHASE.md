@@ -1,3 +1,21 @@
+## 2026-10-31 — Computer Use in Chat (CU-00 baseline recorded; implementation NOT STARTED)
+
+**Product decisions:** Local execution; Selected provider/model only; Every Action requires its own explicit approval.
+
+**Normative contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`  
+**Architecture decision:** ADR-069 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+
+**Current status:** CU-00 documentation baseline recorded. Repository source inventory is partial; no Computer Use runtime/chat implementation was changed and no local tests were run for this workstream.
+
+**Next work:**
+1. Complete CU-00 source/test inventory for Composer state, Chat send paths, Task API, Provider adapters, Local inference, RequestWorker, Action pipeline, approval/storage, Computer Use composition and OS adapters.
+2. Begin CU-01 only after mapping the actual extension points: connect the toggle to a default-false Chat request flag and enforce the single selected provider while preserving ordinary Chat behavior.
+3. Then implement CU-02 Local Model adapter, CU-03 per-action approval lifecycle, CU-04 local runtime/observe/verify, and CU-05 security/reliability/E2E as separate gated batches.
+
+**Validation:** NOT RUN. Do not mark any batch accepted without local command output and evidence in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-10-29 — Discovery catalog pagination (SOURCE UPDATED; VALIDATION PENDING)
 
 - Current focus: verify first-load discovery results, provider switching, arbitrary-name search, and 8-model backend pagination for Hugging Face and Ollama.
