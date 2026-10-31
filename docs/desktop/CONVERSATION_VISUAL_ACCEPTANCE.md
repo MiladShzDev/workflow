@@ -42,3 +42,9 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - The black prompt inset keeps a uniform 6 px glass-frame gap on all four sides; its horizontal inset margin is zero so left/right spacing matches the bottom spacing.
 - Check both wide and narrow layouts for clipping/overflow.
 - Automated widget regression coverage was updated. Formatting, focused/full Flutter tests, analyzer, macOS build, and visual acceptance remain pending.
+
+
+## Source repair follow-up (2026-10-31; VALIDATION PENDING)
+
+- A developer-reported analyzer run exposed malformed/duplicated Dart source from an earlier edit. The chat screen file has been restored from the last clean revision and the intended model-label and inset changes reapplied.
+- Structural checks on the remote source show a single declaration for each chat screen class and no truncated helper fragment. This does not replace local Dart/Flutter validation; rerun formatting, analyzer, focused tests, and macOS visual acceptance.
