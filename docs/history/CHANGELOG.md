@@ -1,3 +1,9 @@
+## 2026-10-31 — Chat model selector compact neon styling (SOURCE UPDATED; VALIDATION PENDING)
+
+- Moved the dropdown chevron directly beside the selected model name and applied a neon turquoise selected-label treatment.
+- Restyled the model menu as a narrow portrait popup card (190–220 px wide and 240–360 px high) with rounded corners and compact vertical model rows. Provider IDs and routing behavior are unchanged.
+- Added widget assertions for selected-label color and popup geometry/shape. Local Dart/Flutter validation and desktop visual QA are pending.
+
 ## 2026-10-31 — Strip provider metadata suffixes from chat model labels (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed chat model label normalization for hyphenated provider/library suffixes such as `dolphin3-ollama` and `llama-3.2-ollama-library`; visible labels now resolve to the model names while provider IDs remain unchanged for routing.
