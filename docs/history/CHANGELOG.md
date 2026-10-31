@@ -1,3 +1,9 @@
+## 2026-10-31 — Fix composer-position widget test API
+
+- Replaced the unsupported `WidgetTester.getBottom()` call with `WidgetTester.getRect()` and asserted the returned rectangle's `bottom` coordinate.
+- This is a test-only API correction; application layout and runtime behavior are unchanged.
+- Focused Flutter test and local analyzer remain pending developer execution; no validation PASS is claimed.
+
 ## 2026-10-31 — Animate welcome state into expanded chat
 
 - Added a presentation state that switches from the centered orb/greeting/composer to a full-height conversation pane as soon as the first valid message is submitted; opening a saved conversation also enters the conversation layout.
