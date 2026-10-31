@@ -1,3 +1,13 @@
+## 2026-10-31 — Chat-wide Local Computer Use architecture contract (DESIGN BASELINE)
+
+Chat Composer Computer Use is defined as a Chat-level capability, independent of Workspace ownership. The user-approved decisions are Local execution, Selected provider/model only, and separate explicit approval for every Action. The trusted flow is Chat request → selected provider proposal → semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → Pending Approval → Local Agent / ComputerUseRuntime → OS adapter → observation/verification → response through the same selected provider.
+
+Provider output and observed screen content are untrusted. Approval is bound to the immutable canonical Action and digest; it does not bypass validation or policy. Multi-provider routing, silent fallback, direct provider OS/filesystem access, and batch execution under one approval are prohibited. Chat, Workspace and Computer contexts remain separate.
+
+Normative contract and CU-00…CU-05 acceptance plan: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; decision: ADR-069. This is a design/documentation baseline only: source implementation and local validation have not started.
+
+---
+
 ## 2026-10-27 — Bundled macOS inference engines (implementation partial)
 
 
