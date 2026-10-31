@@ -731,6 +731,7 @@ class AgentHome extends StatelessWidget {
                                     child: const Icon(Icons.mic_none_rounded, size: 19),
                                   ),
                                 );
+                                final selectorWidth = (constraints.maxWidth - 190).clamp(96.0, 220.0).toDouble();
                                 final toggles = Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -747,11 +748,10 @@ class AgentHome extends StatelessWidget {
                                       label: 'Computer use',
                                     ),
                                     const SizedBox(width: 8),
-                                    Flexible(
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 220),
-                                        child: DropdownButtonHideUnderline(
-                                          child: DropdownButton<String>(
+                                    SizedBox(
+                                      width: selectorWidth,
+                                      child: DropdownButtonHideUnderline(
+                                        child: DropdownButton<String>(
                                             key: const ValueKey<String>('chat-provider-selector'),
                                             value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
                                             hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
@@ -763,7 +763,6 @@ class AgentHome extends StatelessWidget {
                                               child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
                                             )).toList(growable: false),
                                             onChanged: providersLoading ? null : onProviderChanged,
-                                          ),
                                         ),
                                       ),
                                     ),
@@ -773,9 +772,10 @@ class AgentHome extends StatelessWidget {
                                   return Column(
                                     crossAxisAlignment: CrossAxisAlignment.stretch,
                                     children: [
+                                      Row(children: [toggles]),
+                                      const SizedBox(height: 4),
                                       Row(
                                         children: [
-                                          toggles,
                                           const Spacer(),
                                           voice,
                                           const SizedBox(width: 8),
