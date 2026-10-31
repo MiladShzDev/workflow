@@ -79,7 +79,6 @@ void main() {
           selectedProviderId: null,
           providersLoading: false,
           onProviderChanged: (_) {},
-          onRefreshProviders: () {},
         ),
       ),
     ));
