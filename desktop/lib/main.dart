@@ -852,9 +852,9 @@ class AgentHome extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Row(
                                         children: [
+                                          const Spacer(),
                                           modelSelector,
                                           const SizedBox(width: 8),
-                                          const Spacer(),
                                           voice,
                                           const SizedBox(width: 8),
                                           action,
