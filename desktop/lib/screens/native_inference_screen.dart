@@ -659,24 +659,71 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  int? _firstPositiveInt(Map<dynamic, dynamic> values, List<String> keys) {
+    for (final key in keys) {
+      final value = values[key];
+      if (value is num && value.isFinite && value > 0) return value.round();
+    }
+    return null;
+  }
+
   String _modelCompatibility(Map<String, dynamic> model) {
-    final raw = model['compatibility_status'] ?? model['compatibility'];
-    if (raw is String) {
-      final normalized = raw.toLowerCase();
-      if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
-      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
-    }
-    if (raw is Map) {
-      final status = raw['status'];
-      if (status is String) {
-        final normalized = status.toLowerCase();
-        if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
-        if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) return 'Incompatible';
+    // The recommendation endpoint performs the authoritative RAM/storage
+    // estimate for its selected GGUF artifact. Reuse those measured results.
+    final artifact = model['recommended_artifact'];
+    if (artifact is Map) {
+      final fitsRam = artifact['fits_available_ram'];
+      final fitsStorage = artifact['fits_available_storage'];
+      if (fitsRam is bool && fitsStorage is bool) {
+        return fitsRam && fitsStorage ? 'Compatible' : 'Not compatible';
       }
-      final reason = raw['reason'];
-      if (reason is String && reason.trim().isNotEmpty) return 'Unknown · $reason';
     }
-    return 'Unknown · compatibility metadata unavailable';
+
+    final rawCompatibility = model['compatibility_status'] ?? model['compatibility'];
+    if (rawCompatibility is String) {
+      final normalized = rawCompatibility.toLowerCase();
+      if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
+      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) {
+        return 'Not compatible';
+      }
+    }
+    if (rawCompatibility is Map) {
+      final state = rawCompatibility['status']?.toString().toLowerCase();
+      if (const {'compatible', 'supported', 'fits'}.contains(state)) return 'Compatible';
+      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(state)) {
+        return 'Not compatible';
+      }
+    }
+
+    // GGUF artifacts are portable between supported desktop operating
+    // systems. Reject platforms outside the desktop targets before checking
+    // the host's measured memory budget.
+    final supportedOs = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    if (!supportedOs) return 'Not compatible';
+
+    final system = status?['system'] is Map
+        ? Map<dynamic, dynamic>.from(status!['system'] as Map)
+        : const <dynamic, dynamic>{};
+    final totalRam = _firstPositiveInt(system, const [
+      'total_ram_bytes', 'total_memory_bytes', 'memory_total_bytes', 'ram_total_bytes',
+    ]);
+    final availableRam = _firstPositiveInt(system, const [
+      'available_ram_bytes', 'available_memory_bytes', 'memory_available_bytes', 'ram_available_bytes',
+    ]);
+    final artifactSize = _firstPositiveInt(
+      artifact is Map ? artifact : model,
+      const ['size_bytes', 'size'],
+    ) ?? _firstPositiveInt(model, const ['size_bytes', 'size']);
+    if (totalRam == null || artifactSize == null) return 'Not compatible';
+
+    final usableRam = availableRam ?? (totalRam * 0.75).round();
+    final reserveRam = (totalRam ~/ 8).clamp(512 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
+    final requiredRam = (artifactSize * 1.25).round() + reserveRam;
+    return requiredRam <= (usableRam < (totalRam * 0.75).round()
+        ? usableRam
+        : (totalRam * 0.75).round())
+        ? 'Compatible'
+        : 'Not compatible';
   }
 
   Widget _modelCardsGrid({
@@ -726,7 +773,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final compatibility = _modelCompatibility(model);
                   final borderColor = compatibility == 'Compatible'
                       ? MyAgentTokens.success
-                      : compatibility == 'Incompatible'
+                      : compatibility == 'Not compatible'
                           ? MyAgentTokens.danger
                           : MyAgentTokens.glassBorder;
                   final description = model['description'] is String &&
@@ -758,7 +805,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
-                      side: BorderSide(color: borderColor, width: compatibility == 'Unknown' ? 1 : 2),
+                      side: BorderSide(color: borderColor, width: 2),
                     ),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(
@@ -897,7 +944,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                               Icon(
                                 compatibility == 'Compatible'
                                     ? Icons.check_circle_outline
-                                    : compatibility == 'Incompatible'
+                                    : compatibility == 'Not compatible'
                                         ? Icons.cancel_outlined
                                         : Icons.help_outline,
                                 size: 15,
