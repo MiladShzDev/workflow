@@ -749,23 +749,7 @@ class AgentHome extends StatelessWidget {
                                   ),
                                 );
                                 final selectorWidth = (constraints.maxWidth - 190).clamp(96.0, 220.0).toDouble();
-                                final toggles = Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const _ComposerToggle(
-                                      key: ValueKey<String>('web-search-toggle'),
-                                      tooltip: 'Search the web',
-                                      icon: Icons.language_rounded,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const _ComposerToggle(
-                                      key: ValueKey<String>('computer-use-toggle'),
-                                      tooltip: 'Computer use',
-                                      icon: Icons.desktop_windows_outlined,
-                                      label: 'Computer use',
-                                    ),
-                                    const SizedBox(width: 8),
-                                    SizedBox(
+                                final modelSelector = SizedBox(
                                       width: selectorWidth,
                                       child: PopupMenuButton<String>(
                                         key: const ValueKey<String>('chat-provider-selector'),
@@ -811,9 +795,6 @@ class AgentHome extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             color: MyAgentTokens.primary.withValues(alpha: 0.22),
                                             borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-                                            border: Border.all(
-                                              color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
-                                            ),
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -842,7 +823,25 @@ class AgentHome extends StatelessWidget {
                                           ),
                                         ),
                                       ),
+                                    );
+                                final toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
                                     ),
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
+                                );,
                                   ],
                                 );
                                 if (compact) {
@@ -853,6 +852,8 @@ class AgentHome extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Row(
                                         children: [
+                                          modelSelector,
+                                          const SizedBox(width: 8),
                                           const Spacer(),
                                           voice,
                                           const SizedBox(width: 8),
@@ -866,6 +867,8 @@ class AgentHome extends StatelessWidget {
                                   children: [
                                     toggles,
                                     const Spacer(),
+                                    modelSelector,
+                                    const SizedBox(width: 8),
                                     voice,
                                     const SizedBox(width: 8),
                                     action,
