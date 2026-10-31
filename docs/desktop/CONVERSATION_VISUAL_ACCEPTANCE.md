@@ -32,3 +32,12 @@ From `desktop/`:
 ## Record the result
 
 Record the OS, window sizes, pass/fail for each item, and any screenshot or reproduction notes in `docs/history/VALIDATION_LOG.md`. Keep this status pending until a real local visual check has been completed. Automated widget tests alone do not establish visual acceptance.
+
+
+## Main chat composer and model selector (SOURCE UPDATED; VALIDATION PENDING)
+
+- The bolt heading reads `Chat with powerful cloud and local ai models`.
+- The model/provider selector is inside the black prompt composer beside Computer Use; there is no provider refresh button. Selection still routes through the provider ID.
+- The visible model label strips common model-file extensions and known library/format labels, leaving the model name.
+- The black prompt inset is narrower than the surrounding glass frame and has a reduced default text-entry height. Check both wide and narrow layouts for clipping/overflow.
+- Automated widget regression coverage was updated. Formatting, focused/full Flutter tests, analyzer, macOS build, and visual acceptance remain pending.
