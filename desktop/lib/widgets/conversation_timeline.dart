@@ -182,69 +182,36 @@ class _AssistantResponseLoadingIndicatorState
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620),
-        child: Container(
-          key: const ValueKey<String>('assistant-response-loading'),
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          decoration: BoxDecoration(
-            color: MyAgentTokens.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
-            border: Border.all(
-              color: MyAgentTokens.primaryBright.withValues(alpha: 0.24),
+      child: Row(
+        key: const ValueKey<String>('assistant-response-loading'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < 3; index++) ...[
+            if (index > 0) const SizedBox(width: 5),
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                final phase = (_controller.value * 3 - index).abs();
+                final intensity = 1 - phase.clamp(0.0, 1.0).toDouble();
+                return Transform.translate(
+                  offset: Offset(0, -3 * intensity),
+                  child: Opacity(
+                    opacity: 0.35 + (0.65 * intensity),
+                    child: child,
+                  ),
+                );
+              },
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: MyAgentTokens.primaryBright,
+                  shape: BoxShape.circle,
+                ),
+              ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: MyAgentTokens.primary.withValues(alpha: 0.10),
-                blurRadius: 18,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    MyAgentTokens.primaryBright,
-                  ),
-                  backgroundColor: Color(0x332A8A9C),
-                ),
-              ),
-              const SizedBox(width: 13),
-              for (var index = 0; index < 3; index++) ...[
-                if (index > 0) const SizedBox(width: 5),
-                AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) {
-                    final phase = (_controller.value * 3 - index).abs();
-                    final intensity =
-                        1 - phase.clamp(0.0, 1.0).toDouble();
-                    return Transform.translate(
-                      offset: Offset(0, -3 * intensity),
-                      child: Opacity(
-                        opacity: 0.35 + (0.65 * intensity),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: 5,
-                    height: 5,
-                    decoration: const BoxDecoration(
-                      color: MyAgentTokens.primaryBright,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }
