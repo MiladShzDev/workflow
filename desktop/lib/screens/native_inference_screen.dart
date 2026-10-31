@@ -771,11 +771,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final model = visibleModels[index];
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final compatibility = _modelCompatibility(model);
-                  final borderColor = compatibility == 'Compatible'
-                      ? MyAgentTokens.success
-                      : compatibility == 'Not compatible'
-                          ? MyAgentTokens.danger
-                          : MyAgentTokens.glassBorder;
+                  final compatibilityColor = compatibility == 'Compatible'
+                      ? const Color(0xFF39FF14)
+                      : const Color(0xFFFF1744);
                   final description = model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
@@ -805,7 +803,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
-                      side: BorderSide(color: borderColor, width: 2),
+                      side: BorderSide(color: MyAgentTokens.glassBorder, width: 1),
                     ),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(
@@ -941,22 +939,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           const SizedBox(height: 3),
                           Row(
                             children: [
-                              Icon(
-                                compatibility == 'Compatible'
-                                    ? Icons.check_circle_outline
-                                    : compatibility == 'Not compatible'
-                                        ? Icons.cancel_outlined
-                                        : Icons.help_outline,
-                                size: 15,
-                                color: borderColor,
-                              ),
-                              const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
                                   compatibility,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 11, color: borderColor, fontWeight: FontWeight.w700),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: compatibilityColor,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.35,
+                                    shadows: [
+                                      Shadow(
+                                        color: compatibilityColor.withValues(alpha: 0.9),
+                                        blurRadius: 10,
+                                      ),
+                                      Shadow(
+                                        color: compatibilityColor.withValues(alpha: 0.55),
+                                        blurRadius: 18,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               IconTheme(
