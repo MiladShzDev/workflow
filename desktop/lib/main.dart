@@ -666,48 +666,73 @@ class AgentHome extends StatelessWidget {
                                 ),
                               ),
                             Container(
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: MyAgentTokens.surfaceInset,
-                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
-                          ),
-                          child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TextField(
-                              controller: controller,
-                              minLines: 2,
-                              maxLines: 6,
-                              textCapitalization: TextCapitalization.sentences,
-                              decoration: const InputDecoration(
-                                hintText: 'Ask me anything…',
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 8,
-                                ),
+                              margin: EdgeInsets.zero,
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: MyAgentTokens.surfaceInset,
+                                borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
                               ),
-                              onSubmitted: (_) {
-                                if (!taskRunning) onSend();
-                              },
-                            ),
-                            const SizedBox(height: 4),
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final compact = constraints.maxWidth < 420;
-                                // Round icon buttons as in the reference. The
-                                // action, callbacks and enabled state are
-                                // unchanged; the label moves to the tooltip.
-                                const circle = Size(42, 42);
-                                final action = taskRunning
-                                    ? Tooltip(
-                                        message: 'Cancel',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  TextField(
+                                    controller: controller,
+                                    minLines: 2,
+                                    maxLines: 6,
+                                    textCapitalization: TextCapitalization.sentences,
+                                    decoration: const InputDecoration(
+                                      hintText: 'Ask me anything…',
+                                      filled: false,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                    ),
+                                    onSubmitted: (_) {
+                                      if (!taskRunning) onSend();
+                                    },
+                                  ),
+                                  const SizedBox(height: 4),
+                                  LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      final compact = constraints.maxWidth < 420;
+                                      const circle = Size(42, 42);
+                                      final action = taskRunning
+                                          ? Tooltip(
+                                              message: 'Cancel',
+                                              child: OutlinedButton(
+                                                onPressed: onCancel,
+                                                style: OutlinedButton.styleFrom(
+                                                  shape: const CircleBorder(),
+                                                  side: BorderSide.none,
+                                                  padding: EdgeInsets.zero,
+                                                  minimumSize: circle,
+                                                  fixedSize: circle,
+                                                ),
+                                                child: const Icon(Icons.stop_rounded, size: 19),
+                                              ),
+                                            )
+                                          : Tooltip(
+                                              message: 'Send',
+                                              child: FilledButton(
+                                                onPressed: onSend,
+                                                style: FilledButton.styleFrom(
+                                                  shape: const CircleBorder(),
+                                                  padding: EdgeInsets.zero,
+                                                  minimumSize: circle,
+                                                  fixedSize: circle,
+                                                ),
+                                                child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                              ),
+                                            );
+                                      final voice = Tooltip(
+                                        message: 'Voice',
                                         child: OutlinedButton(
-                                          onPressed: onCancel,
+                                          key: const ValueKey<String>('voice-button'),
+                                          onPressed: null,
                                           style: OutlinedButton.styleFrom(
                                             shape: const CircleBorder(),
                                             side: BorderSide.none,
@@ -715,143 +740,128 @@ class AgentHome extends StatelessWidget {
                                             minimumSize: circle,
                                             fixedSize: circle,
                                           ),
-                                          child: const Icon(Icons.stop_rounded, size: 19),
-                                        ),
-                                      )
-                                    : Tooltip(
-                                        message: 'Send',
-                                        child: FilledButton(
-                                          onPressed: onSend,
-                                          style: FilledButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            padding: EdgeInsets.zero,
-                                            minimumSize: circle,
-                                            fixedSize: circle,
-                                          ),
-                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                          child: const Icon(Icons.mic_none_rounded, size: 19),
                                         ),
                                       );
-                                // Voice is presentation-only for now (no handler),
-                                // so it is rendered disabled.
-                                final voice = Tooltip(
-                                  message: 'Voice',
-                                  child: OutlinedButton(
-                                    key: const ValueKey<String>('voice-button'),
-                                    onPressed: null,
-                                    style: OutlinedButton.styleFrom(
-                                      shape: const CircleBorder(),
-                                      side: BorderSide.none,
-                                      padding: EdgeInsets.zero,
-                                      minimumSize: circle,
-                                      fixedSize: circle,
-                                    ),
-                                    child: const Icon(Icons.mic_none_rounded, size: 19),
-                                  ),
-                                );
-                                final selectorWidth = (constraints.maxWidth - 190).clamp(96.0, 220.0).toDouble();
-                                final modelSelector = SizedBox(
-                                      width: selectorWidth,
-                                      child: PopupMenuButton<String>(
-                                        key: const ValueKey<String>('chat-provider-selector'),
-                                        enabled: !providersLoading && providers.isNotEmpty,
-                                        tooltip: 'Choose model',
-                                        onSelected: onProviderChanged,
-                                        offset: const Offset(0, 8),
-                                        color: MyAgentTokens.surfaceRaised,
-                                        surfaceTintColor: Colors.transparent,
-                                        constraints: const BoxConstraints(
-                                          minWidth: 190,
-                                          maxWidth: 220,
-                                          minHeight: 240,
-                                          maxHeight: 360,
-                                        ),
-                                        menuPadding: const EdgeInsets.symmetric(vertical: 8),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(18),
-                                          side: BorderSide(
-                                            color: MyAgentTokens.primaryBright.withValues(alpha: 0.28),
+                                      final selectorWidth =
+                                          (constraints.maxWidth - 190).clamp(96.0, 220.0).toDouble();
+                                      final modelSelector = SizedBox(
+                                        width: selectorWidth,
+                                        child: PopupMenuButton<String>(
+                                          key: const ValueKey<String>('chat-provider-selector'),
+                                          enabled: !providersLoading && providers.isNotEmpty,
+                                          tooltip: 'Choose model',
+                                          onSelected: onProviderChanged,
+                                          offset: const Offset(0, 8),
+                                          color: MyAgentTokens.surfaceRaised,
+                                          surfaceTintColor: Colors.transparent,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 190,
+                                            maxWidth: 220,
+                                            minHeight: 240,
+                                            maxHeight: 360,
                                           ),
-                                        ),
-                                        itemBuilder: (context) => providers.map((provider) {
-                                          final isSelected = provider['id'] == selectedProviderId;
-                                          return PopupMenuItem<String>(
-                                            value: provider['id'] as String,
-                                            height: 44,
-                                            child: Text(
-                                              _providerModelLabel(provider),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: isSelected
-                                                    ? MyAgentTokens.primaryBright
-                                                    : Colors.white.withValues(alpha: 0.88),
-                                              ),
+                                          menuPadding: const EdgeInsets.symmetric(vertical: 8),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(18),
+                                            side: BorderSide(
+                                              color: MyAgentTokens.primaryBright.withValues(alpha: 0.28),
                                             ),
-                                          );
-                                        }).toList(growable: false),
-                                        child: Container(
-                                          key: const ValueKey<String>('chat-provider-selector-trigger'),
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                          decoration: BoxDecoration(
-                                            color: MyAgentTokens.primary.withValues(alpha: 0.22),
-                                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
                                           ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              ConstrainedBox(
-                                                constraints: BoxConstraints(maxWidth: selectorWidth - 48),
-                                                child: Text(
-                                                  providers.any((p) => p['id'] == selectedProviderId)
-                                                      ? _providerModelLabel(providers.firstWhere((p) => p['id'] == selectedProviderId))
-                                                      : (providersLoading ? 'Loading models…' : 'Choose model'),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: MyAgentTokens.primaryBright,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
+                                          itemBuilder: (context) => providers.map((provider) {
+                                            final isSelected = provider['id'] == selectedProviderId;
+                                            return PopupMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              height: 44,
+                                              child: Text(
+                                                _providerModelLabel(provider),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: isSelected
+                                                      ? MyAgentTokens.primaryBright
+                                                      : Colors.white.withValues(alpha: 0.88),
                                                 ),
                                               ),
-                                              const SizedBox(width: 6),
-                                              const Icon(
-                                                Icons.keyboard_arrow_down_rounded,
-                                                size: 18,
-                                                color: MyAgentTokens.primaryBright,
-                                              ),
-                                            ],
+                                            );
+                                          }).toList(growable: false),
+                                          child: Container(
+                                            key: const ValueKey<String>('chat-provider-selector-trigger'),
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                            decoration: BoxDecoration(
+                                              color: MyAgentTokens.primary.withValues(alpha: 0.22),
+                                              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                ConstrainedBox(
+                                                  constraints: BoxConstraints(maxWidth: selectorWidth - 48),
+                                                  child: Text(
+                                                    providers.any((p) => p['id'] == selectedProviderId)
+                                                        ? _providerModelLabel(providers.firstWhere(
+                                                            (p) => p['id'] == selectedProviderId,
+                                                          ))
+                                                        : (providersLoading ? 'Loading models…' : 'Choose model'),
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: MyAgentTokens.primaryBright,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                const Icon(
+                                                  Icons.keyboard_arrow_down_rounded,
+                                                  size: 18,
+                                                  color: MyAgentTokens.primaryBright,
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    );
-                                final toggles = Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const _ComposerToggle(
-                                      key: ValueKey<String>('web-search-toggle'),
-                                      tooltip: 'Search the web',
-                                      icon: Icons.language_rounded,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    const _ComposerToggle(
-                                      key: ValueKey<String>('computer-use-toggle'),
-                                      tooltip: 'Computer use',
-                                      icon: Icons.desktop_windows_outlined,
-                                      label: 'Computer use',
-                                    ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                );,
-                                  ],
-                                );
-                                if (compact) {
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      Row(children: [toggles]),
-                                      const SizedBox(height: 4),
-                                      Row(
+                                      );
+                                      final toggles = Row(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
+                                          const _ComposerToggle(
+                                            key: ValueKey<String>('web-search-toggle'),
+                                            tooltip: 'Search the web',
+                                            icon: Icons.language_rounded,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const _ComposerToggle(
+                                            key: ValueKey<String>('computer-use-toggle'),
+                                            tooltip: 'Computer use',
+                                            icon: Icons.desktop_windows_outlined,
+                                            label: 'Computer use',
+                                          ),
+                                        ],
+                                      );
+
+                                      if (compact) {
+                                        return Column(
+                                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                                          children: [
+                                            Row(children: [toggles]),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Spacer(),
+                                                modelSelector,
+                                                const SizedBox(width: 8),
+                                                voice,
+                                                const SizedBox(width: 8),
+                                                action,
+                                              ],
+                                            ),
+                                          ],
+                                        );
+                                      }
+                                      return Row(
+                                        children: [
+                                          toggles,
                                           const Spacer(),
                                           modelSelector,
                                           const SizedBox(width: 8),
@@ -859,26 +869,12 @@ class AgentHome extends StatelessWidget {
                                           const SizedBox(width: 8),
                                           action,
                                         ],
-                                      ),
-                                    ],
-                                  );
-                                }
-                                return Row(
-                                  children: [
-                                    toggles,
-                                    const Spacer(),
-                                    modelSelector,
-                                    const SizedBox(width: 8),
-                                    voice,
-                                    const SizedBox(width: 8),
-                                    action,
-                                  ],
-                                );
-                              },
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                          ),
-                        ),
                           ],
                         ),
                       ),
