@@ -38,6 +38,7 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 
 - The bolt heading reads `Chat with powerful cloud and local ai models`.
 - The model/provider selector is inside the black prompt composer beside Computer Use; there is no provider refresh button. Selection still routes through the provider ID.
-- The visible model label strips common model-file extensions and known library/format labels, leaving the model name.
-- The black prompt inset is narrower than the surrounding glass frame and has a reduced default text-entry height. Check both wide and narrow layouts for clipping/overflow.
+- The visible model label strips provider/library suffixes and prefixes (including Ollama in forms such as `dolphin3-ollama`) and common model-file extensions for every provider item; provider IDs remain unchanged for routing.
+- The black prompt inset keeps a uniform 6 px glass-frame gap on all four sides; its horizontal inset margin is zero so left/right spacing matches the bottom spacing.
+- Check both wide and narrow layouts for clipping/overflow.
 - Automated widget regression coverage was updated. Formatting, focused/full Flutter tests, analyzer, macOS build, and visual acceptance remain pending.
