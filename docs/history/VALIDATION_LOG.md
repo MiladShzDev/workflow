@@ -724,3 +724,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - CPU core count / processor identity and accelerator / Metal availability are recognized as performance signals, but are not treated as additional memory. No chip-specific throughput benchmark is currently available.
 - Source file: `desktop/lib/screens/native_inference_screen.dart`.
 - NOT RUN locally: Dart format, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live UI verification. No PASS is claimed.
+
+
+## 2026-10-31 — Settings hub navigation (VALIDATION PENDING)
+
+- Added a dedicated Settings hub as the sidebar Settings destination. It contains Providers, Local AI Setup, and Workspace Location entries in a centered portrait card, each with an icon and navigation action.
+- Added a dedicated Workspace Location screen backed by the existing WorkspaceService read/pick/save methods. Removed the former workspace and local-AI shortcuts from the Providers AppBar.
+- Source commits: Settings route `03e6f4f5923538cb6dae57e2d70285032cc4582f`; hub and workspace page `4f8102c4f595c527446a71b7648663d8cc995a66`; ProviderPanel cleanup `e1688a7d078670f783558188dd9aaeb7f4ce84b5`.
+- NOT RUN locally: `dart format`, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live visual/navigation QA. No PASS is claimed.
