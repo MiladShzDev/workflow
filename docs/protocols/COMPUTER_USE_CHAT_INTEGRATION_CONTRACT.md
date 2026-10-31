@@ -1,0 +1,293 @@
+# قرارداد یکپارچه‌سازی Computer Use با Chat
+
+**تاریخ ثبت:** 2026-10-31  
+**وضعیت:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT — IMPLEMENTATION NOT STARTED  
+**شاخه هدف:** `main`  
+**تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
+
+## 1. هدف و دامنه
+
+قابلیت Computer Use باید از یک قابلیت صرفاً Workspace-oriented به یک قابلیت قابل استفاده از Chat تبدیل شود. کاربر در Composer چت آن را فعال می‌کند، درخواست را به مدل انتخاب‌شده می‌فرستد، پیشنهادهای عملیاتی مدل را می‌بیند و هر اقدام را جداگانه تأیید یا رد می‌کند. اجرای واقعی فقط روی دستگاه کاربر و از مرز اجرای محلی مورد اعتماد انجام می‌شود.
+
+این سند قرارداد طراحی و برنامه‌ی مرحله‌ای است؛ ثبت آن به معنی پیاده‌سازی یا validation نیست.
+
+### اهداف
+
+- فعال/غیرفعال‌سازی واقعی Computer Use از Composer.
+- پشتیبانی از مدل انتخاب‌شده، اعم از Provider متصل و مدل Local، از طریق قرارداد مشترک.
+- اجرای محلی و مستقل از Workspace context.
+- الزام تأیید صریح برای تک‌تک Actionها.
+- اتصال Observe → Propose → Approve → Execute → Verify → Respond.
+- ثبت وضعیت، خطا، cancellation و audit قابل بازیابی.
+
+### خارج از دامنه این مرحله
+
+- اجرای خودکار چند Action بدون تأیید جداگانه.
+- Router یا Multi-Provider برای تولید/اجرای Computer Use proposal.
+- shell آزاد یا اجرای کد دلخواه تولیدشده توسط مدل.
+- اعطای دسترسی مستقیم filesystem یا OS به Provider.
+- ادعای پشتیبانی cross-platform تا زمانی که Adapter و تست هر پلتفرم موجود و اثبات نشده باشد.
+- تغییر رفتار عادی Chat وقتی Computer Use خاموش است.
+
+## 2. تصمیم‌های قطعی
+
+| محور | تصمیم | الزام |
+|---|---|---|
+| محل اجرا | Local | مشاهده و OS interaction فقط روی دستگاه کاربر و از طریق Local Agent / trusted runtime |
+| انتخاب مدل | Selected | فقط مدل/Provider انتخاب‌شده‌ی همان پیام؛ بدون fallback، router یا multi-provider در مسیر Computer Use |
+| تأیید | Every | هر Action مستقل از Actionهای قبلی، پیش از اجرا تأیید صریح می‌خواهد |
+
+این تصمیم‌ها ثابت‌اند مگر اینکه مالک محصول با ADR جدید آن‌ها را تغییر دهد.
+
+## 3. معماری و مرز اعتماد
+
+```text
+Chat Composer
+  ├── selected provider/model identity
+  └── computer_use_enabled
+          |
+          v
+Chat Request / Task Intake
+          |
+          v
+Selected Provider Adapter
+          |
+          v
+Untrusted Computer-Use Proposal
+          |
+          v
+Semantic normalization
+          |
+          v
+ActionProtocol
+          |
+          v
+ActionValidator + ComputerUsePolicy
+          |
+          v
+Pending Approval (one action, immutable proposal digest)
+          |
+          v
+Explicit user approve / reject
+          |
+          v
+Local Agent / ComputerUseRuntime
+          |
+          v
+OS Adapter (platform-specific)
+          |
+          v
+Execution result + observation
+          |
+          v
+Selected Provider (same identity) / Chat response
+```
+
+### مسئولیت اجزا
+
+- **Flutter Chat:** نگهداری toggle state در سطح composer/request، نمایش action proposal، پارامترهای مؤثر و اثر مورد انتظار، گرفتن approve/reject صریح، نمایش وضعیت اجرا/نتیجه.
+- **Task Intake / Backend:** اعتبارسنجی request contract، اتصال request/conversation/provider identity به session، اعمال feature gate و lifecycle/cancellation.
+- **Selected Provider Adapter:** فهم درخواست و تولید پاسخ یا proposal ساخت‌یافته؛ خروجی Provider غیرقابل اعتماد است.
+- **Semantic Layer:** تبدیل proposal به عملیات canonical؛ رد ساختار مبهم، ناقص یا خارج از schema.
+- **ActionProtocol / Validator / Policy:** canonicalization، whitelist، محدودیت پارامتر، policy و رد امن.
+- **Approval Service:** نگهداری proposal تغییرناپذیر، مالکیت، digest، expiry، تصمیم کاربر و جلوگیری از replay.
+- **ComputerUseRuntime / Local Agent:** اجرای محلی Action تأییدشده، observation و cancellation.
+- **OS Adapter:** تنها مرز platform-specific برای تعامل با سیستم‌عامل؛ از ورودی Provider انتخاب نمی‌شود.
+
+Provider هرگز مستقیماً OS، filesystem یا Workspace را تغییر نمی‌دهد. تأیید کاربر جایگزین validation یا policy نیست؛ هر دو اجباری‌اند.
+
+## 4. قرارداد درخواست Chat
+
+درخواست چت باید قابلیت را صریح و پیش‌فرض خاموش حمل کند:
+
+- `computer_use_enabled: boolean`؛ مقدار پیش‌فرض `false`.
+- `provider_name` یا شناسه canonical مدل انتخاب‌شده باید دقیقاً با انتخاب UI منطبق باشد.
+- در حالت Computer Use روشن، چند Provider هم‌زمان یا fallback ممنوع است.
+- هویت Provider/model، conversation، request و session باید به هم bind شوند.
+- request نامعتبر یا Provider ناسازگار باید fail-closed رد شود.
+- خاموش بودن toggle نباید به‌صورت ضمنی از history یا session قبلی فعال شود.
+
+نام نهایی فیلدها و محل افزودن آن‌ها باید با DTO/API فعلی repository سازگار باشد؛ هر تغییر schema باید version/backward-compatibility و تست داشته باشد.
+
+## 5. قرارداد proposal و approval
+
+هر proposal شامل حداقل این داده‌هاست:
+
+- `proposal_id` و `action_id` یکتا؛
+- `request_id`، `conversation_id` و `session_id`؛
+- Provider/model منتخب و هویت همان turn؛
+- نام Action canonical و پارامترهای validate‌شده؛
+- خلاصه قابل فهم برای کاربر، هدف/اثر مورد انتظار و target قابل تشخیص؛
+- digest نسخه‌دار از Action name + canonical parameters + target + scope؛
+- وضعیت lifecycle، زمان ایجاد و زمان انقضا.
+
+وضعیت‌های پیشنهادی lifecycle:
+
+`proposed → validating → pending_approval → approved → executing → succeeded | failed`
+
+مسیرهای جایگزین:
+
+- رد کاربر: `rejected`
+- انقضا: `expired`
+- لغو: `cancelled`
+- رد policy/validation: `denied`
+
+قواعد غیرقابل مذاکره:
+
+1. هیچ Action بدون approval معتبر اجرا نمی‌شود.
+2. approval به digest دقیق proposal bind است؛ هر تغییر در پارامتر، target، scope یا Action نیازمند proposal و approval جدید است.
+3. approve/reject باید idempotent و دارای کنترل مالکیت کاربر/session باشد.
+4. اجرای Action دارای idempotency key است؛ retry نباید side effect را دوباره اجرا کند.
+5. رد یا انقضای یک Action نباید به‌عنوان approval برای Action بعدی تلقی شود.
+6. در یک proposal چندمرحله‌ای، Action بعدی فقط پس از مشاهده نتیجه قبلی و تأیید مستقل کاربر ساخته می‌شود.
+7. UI باید قبل از تأیید، Action و اثر آن را به‌صورت قابل فهم نشان دهد؛ دکمه عمومی «تأیید همه» وجود ندارد.
+8. approval صرفاً مجوز اجرای همان Action است و validation/policy در لحظه اجرا دوباره انجام می‌شود.
+
+## 6. Session، context و lifecycle
+
+- Chat Context، Workspace Context و Computer Context از نظر مدل داده جدا می‌مانند؛ اشتراک context فقط از طریق referenceهای صریح و مجاز.
+- Computer Use session به کاربر محلی، conversation و request/session identity محدود است؛ فعال‌بودن در یک چت نباید به چت دیگر نشت کند.
+- Observe باید فقط اطلاعات لازم را به Provider بدهد و تصویر/متن صفحه تابع policy و محدودیت حجم باشد.
+- نتیجه اجرای واقعی و observation پس از اجرا به همان Provider منتخب برگردد تا پاسخ نهایی تولید شود.
+- cancellation باید proposalهای pending را باطل کند و اجرای جاری را در حد توان Adapter متوقف کند؛ وضعیت توقف باید صادقانه گزارش شود.
+- restart نباید Actionهای approved اما اجرا‌نشده را خودکار اجرا کند. بازیابی وضعیت باید fail-closed باشد.
+- خطا/timeout در مرحله اجرا نباید به success تعبیر شود.
+
+## 7. امنیت و حریم خصوصی
+
+- Provider output، screen text، OCR و هر محتوای مشاهده‌شده untrusted هستند؛ prompt injection داخل صفحه مجوز اجرای Action نیست.
+- فقط Actionهای ثبت‌شده و مجاز در registry قابل پیشنهاد/اجرا هستند.
+- پارامترها در زمان proposal و دوباره درست پیش از execution validate می‌شوند.
+- shell دلخواه، command string و انتخاب Adapter توسط Provider ممنوع است.
+- مسیرها، processها، app identity، مختصات، timeout، اندازه ورودی/خروجی و concurrency باید محدود و validate شوند.
+- تأیید باید پس از نمایش خلاصه اثر و برای همان Action انجام شود.
+- داده‌های حساس صفحه، credentials و secrets نباید بی‌دلیل در prompt، log یا audit payload ذخیره شوند.
+- audit باید actor، proposal digest، تصمیم، زمان و نتیجه را ثبت کند؛ نه محتوای حساس غیرضروری.
+- APIهای approve/reject باید در برابر IDOR، replay، CSRF/unauthorized local caller و درخواست تکراری محافظت شوند؛ مدل تهدید با معماری واقعی transport تطبیق داده شود.
+
+## 8. رفتارهای خطا و محدودیت‌ها
+
+- اگر Local Agent یا Adapter موجود/آماده نیست: قابلیت fail-closed و خطای قابل فهم.
+- اگر پلتفرم Action را پشتیبانی نمی‌کند: قبل از approval به‌عنوان unsupported نمایش داده شود.
+- اگر Provider انتخاب‌شده structured proposal معتبر تولید نکند: هیچ Action اجرا نشود.
+- اگر Provider انتخاب‌شده در میانه turn تغییر کند: session قبلی معتبر نمی‌ماند؛ proposalهای pending لغو می‌شوند.
+- اگر proposal بعد از نمایش تغییر کند: approval قبلی باطل شود.
+- اگر نتیجه اجرای Action نامعلوم باشد: وضعیت `unknown/reconciliation_required` یا معادل قراردادی، نه retry خودکار.
+- نبود Workspace نباید مانع عملیات عمومی desktop شود؛ اما Actionهایی که ذاتاً به Workspace وابسته‌اند باید context و scope مستقل و صریح داشته باشند.
+
+## 9. برنامه پیاده‌سازی و دروازه‌های پذیرش
+
+### CU-00 — Contract & Repository Baseline (این مرحله)
+
+- [x] ثبت تصمیم‌های Local / Selected / Every.
+- [x] ثبت معماری، trust boundary، proposal/approval contract و lifecycle.
+- [x] ثبت roadmap و فرمان‌های validation مورد انتظار.
+- [ ] تکمیل inventory تمام APIها، Provider adapterها، Action registry/policy، OS adapterها و UI send paths.
+- [ ] تعیین دقیق نقاط extension با source line و تست‌های موجود.
+- **خروجی:** قرارداد baseline؛ هنوز هیچ کد runtime تغییر نکرده است.
+
+### CU-01 — Chat Request & Composer Wiring
+
+- [ ] تبدیل Composer toggle از UI-only به state واقعی و controlled.
+- [ ] افزودن `computer_use_enabled=false` به قرارداد request و ارسال مقدار واقعی از Flutter.
+- [ ] حفظ مسیر عادی چت وقتی خاموش است.
+- [ ] در حالت روشن، enforce کردن single selected provider و رد provider list/multi-provider.
+- [ ] اتصال Providerهای WebView به قرارداد proposal بدون دسترسی مستقیم به OS.
+- [ ] تست‌های service/API/UI برای default false، toggle on/off، selected provider و regression مسیر عادی.
+- **Gate:** تست‌های focused محلی Backend و Flutter پاس؛ request trace نشان دهد flag و provider identity تا backend حفظ شده‌اند.
+
+### CU-02 — Selected Local Model Adapter
+
+- [ ] بررسی Native Inference request path و Local chat path فعلی.
+- [ ] عبور مدل Local انتخاب‌شده از قرارداد مشترک proposal/response، بدون دور زدن validation/approval.
+- [ ] یکسان‌سازی provider identity و conversation/session correlation.
+- [ ] حفظ خاموش بودن Computer Use برای local generation عادی.
+- **Gate:** تست قرارداد مشترک برای حداقل یک Provider متصل و یک مدل Local؛ عدم اجرای مستقیم از local inference adapter.
+
+### CU-03 — Proposal, Approval & Durable Lifecycle
+
+- [ ] تعریف DTO/schema نسخه‌دار proposal و approval.
+- [ ] ایجاد Pending Action store با مالکیت و digest غیرقابل تغییر.
+- [ ] APIهای read/approve/reject با authorization، expiry و idempotency.
+- [ ] UI کارت Action و approve/reject مستقل برای هر Action.
+- [ ] enforce approval اجباری در Action execution boundary؛ fail-closed حتی اگر endpoint یا UI دور زده شود.
+- [ ] تست replay، تغییر digest، double approval، expiry، reject، cancellation و restart.
+- **Gate:** اثبات شود هیچ execution path بدون approval معتبر قابل دسترسی نیست.
+
+### CU-04 — Local Runtime, Observation & Verification
+
+- [ ] استخراج ComputerUseRuntime مستقل از Workspace و composition در Agent Core/Local Agent.
+- [ ] اتصال proposal approved به ActionProtocol → ActionValidator/Policy → ActionExecutor/ComputerUseEngine.
+- [ ] اضافه‌کردن correlation، cancellation، timeout، bounded resources و audit.
+- [ ] اجرای هر Action فقط یک بار؛ observation و verification پس از اجرا.
+- [ ] بازگرداندن نتیجه به همان selected provider و Chat transcript.
+- [ ] تست adapterها و تست‌های platform-specific روی دستگاه واقعی.
+- **Gate:** یک مسیر end-to-end با Action بی‌خطر و تأیید کاربر، همراه با evidence محلی.
+
+### CU-05 — Security, Reliability & Acceptance
+
+- [ ] تست prompt injection در screen content و provider output مخرب.
+- [ ] تست IDOR، unauthorized approval، replay، concurrent approve، stale proposal و duplicate execution.
+- [ ] تست disconnect، backend restart، Local Agent unavailable و cancellation حین اجرا.
+- [ ] بررسی حریم خصوصی observation و redaction لاگ.
+- [ ] اجرای suite مرتبط Backend، Flutter و E2E محلی؛ ثبت platform و نسخه‌ها.
+- [ ] به‌روزرسانی context، changelog، validation log و وضعیت milestone.
+- **Gate:** تمام تست‌های لازم PASS با خروجی محلی کاربر؛ هیچ PASS بر اساس GitHub Actions ادعا نمی‌شود.
+
+## 10. وضعیت فعلی و کار بعدی
+
+**وضعیت هنگام ثبت:** CU-00 — DOCUMENTED / SOURCE AUDIT PARTIAL / IMPLEMENTATION NOT STARTED / LOCAL VALIDATION NOT RUN.
+
+یافته‌های اولیه تأییدشده از source review:
+
+- Composer دارای Computer Use toggle بوده، اما قبلاً به‌عنوان local presentation state گزارش شده و به request contract متصل نبود.
+- مسیر Task API از `provider_name` یا `provider_names` پشتیبانی می‌کند؛ در حالت Computer Use باید فقط `provider_name` انتخاب‌شده مجاز باشد.
+- `RequestWorker` چرخه request concurrency/timeout/cancellation را مدیریت می‌کند.
+- `StructuredIntelligenceActionExecutionBoundary` ابتدا کل batch را validate و سپس Actionها را اجرا می‌کند؛ برای سیاست Every، این اجرای batch باید به proposal/approval مستقل هر Action تبدیل شود یا مسیر جداگانه‌ای با enforcement معادل داشته باشد.
+- Computer Use adapter و policy در composition موجودند، اما اتصال چت، session approval lifecycle و پشتیبانی کامل Actionها هنوز اثبات نشده است.
+- مسیر Local chat از مسیر Backend task جداست و باید در CU-02 بررسی و هم‌قرارداد شود.
+- این یافته‌ها inventory نهایی نیستند؛ source audit کامل هنوز باز است.
+
+**قدم بعدی اجباری:** CU-00 را با بررسی دقیق source و تست‌ها کامل کن؛ سپس CU-01 را با کوچک‌ترین تغییر end-to-end شروع کن. پیش از پایان inventory، runtime execution گسترده یا autonomous loop نساز.
+
+## 11. دستورات validation محلی
+
+فرمان‌های زیر baseline اولیه‌اند و باید بعد از inventory با نام تست‌ها و فایل‌های واقعی موجود در checkout تطبیق داده شوند. از اجرای کورکورانه‌ی تستی که هنوز وجودش تأیید نشده خودداری شود.
+
+Backend (از ریشه Repository):
+
+```bash
+cd backend
+python -m unittest discover -s tests -v
+```
+
+Backend focused (پس از مشخص‌شدن فایل تست مربوط در CU-01):
+
+```bash
+cd backend
+python -m unittest tests.<verified_test_module> -v
+```
+
+Flutter (از ریشه Repository):
+
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/main.dart lib/services
+flutter test
+flutter analyze
+```
+
+پس از شناسایی تست مشخص Composer/TaskService، آن تست باید جداگانه اجرا شود؛ نام تست تا زمان بررسی فایل‌های واقعی حدس زده نمی‌شود.
+
+**گزارش تست باید شامل:** command کامل، working directory، exit code، تعداد تست‌ها، skipped/failed/errors، نسخه Python/Flutter/Dart، OS و متن کامل خطاهای مرتبط باشد.
+
+GitHub Actions فقط اطلاعات جانبی است؛ پذیرش فقط بر اساس validation محلی و evidence ثبت‌شده انجام می‌شود.
+
+## 12. قواعد نگهداری این قرارداد
+
+- پس از هر batch، checkboxها فقط بر اساس تغییر source و evidence واقعی تغییر می‌کنند.
+- قبل از هر batch، وضعیت `main`، working tree و تغییرات جدید کاربر بررسی می‌شود.
+- روی `main` فقط commitهای کوچک و موضوعی؛ بدون reset/force و بدون حذف تغییرات unrelated.
+- هر تغییر protocol/architecture باید در همین سند، ADR و docs تخصصی sync شود.
+- تست اجرا نشده با برچسب NOT RUN ثبت می‌شود؛ تست کاربر با برچسب USER-REPORTED ثبت می‌شود تا evidence و provenance روشن بماند.
+- مرحله فقط وقتی complete است که کد، تست، مستندات و evidence با هم سازگار باشند.
