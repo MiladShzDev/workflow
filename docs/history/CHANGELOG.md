@@ -4987,3 +4987,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Discovery cards now show only Compatible (green) or Not compatible (red), replacing the misleading Unknown state. The result uses device-match artifact fit metadata when available and otherwise checks desktop OS support and the host RAM budget against the published model artifact size.
 - Local Flutter validation and visual QA are pending.
+
+
+## 2026-10-31 — Refine Discovery compatibility indicator
+
+- Keep card borders neutral and show only the compatibility label, styled in vivid neon green/red with a glow effect.
+- Flutter validation and visual QA pending.
