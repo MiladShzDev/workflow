@@ -668,15 +668,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   String _modelCompatibility(Map<String, dynamic> model) {
-    // The recommendation endpoint performs the authoritative RAM/storage
-    // estimate for its selected GGUF artifact. Reuse those measured results.
+    // Device-match metadata is authoritative when it confirms a fit. A RAM
+    // miss is evaluated below so oversized-but-potentially-runnable models can
+    // be identified as difficult rather than being collapsed into a hard fail.
     final artifact = model['recommended_artifact'];
+    bool? recommendationFitsRam;
+    bool? recommendationFitsStorage;
     if (artifact is Map) {
       final fitsRam = artifact['fits_available_ram'];
       final fitsStorage = artifact['fits_available_storage'];
-      if (fitsRam is bool && fitsStorage is bool) {
-        return fitsRam && fitsStorage ? 'Compatible' : 'Not compatible';
-      }
+      if (fitsRam is bool) recommendationFitsRam = fitsRam;
+      if (fitsStorage is bool) recommendationFitsStorage = fitsStorage;
+      if (fitsRam == true && fitsStorage == true) return 'Compatible';
+      if (fitsStorage == false) return 'Not compatible';
     }
 
     final rawCompatibility = model['compatibility_status'] ?? model['compatibility'];
@@ -695,9 +699,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     }
 
-    // GGUF artifacts are portable between supported desktop operating
-    // systems. Reject platforms outside the desktop targets before checking
-    // the host's measured memory budget.
     final supportedOs = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
     if (!supportedOs) return 'Not compatible';
 
@@ -718,12 +719,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
     final usableRam = availableRam ?? (totalRam * 0.75).round();
     final reserveRam = (totalRam ~/ 8).clamp(512 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
-    final requiredRam = (artifactSize * 1.25).round() + reserveRam;
-    return requiredRam <= (usableRam < (totalRam * 0.75).round()
+    final estimatedRequiredRam = (artifactSize * 1.25).round() + reserveRam;
+    final normalBudget = (usableRam < (totalRam * 0.75).round()
         ? usableRam
-        : (totalRam * 0.75).round())
-        ? 'Compatible'
-        : 'Not compatible';
+        : (totalRam * 0.75).round());
+
+    if (recommendationFitsRam == true || estimatedRequiredRam <= normalBudget) {
+      return 'Compatible';
+    }
+
+    // This is a best-effort / swap-pressure tier, not a guarantee. The model
+    // may start with memory pressure or SSD swap, but can be very slow or fail.
+    // CPU/GPU capability affects throughput, not the memory required to hold
+    // model weights; Metal support is recorded as acceleration evidence only.
+    final difficultBudget = (totalRam * 1.5).round();
+    if (estimatedRequiredRam <= difficultBudget) return 'Difficult to run';
+    return 'Not compatible';
   }
 
   Widget _modelCardsGrid({
@@ -771,9 +782,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final model = visibleModels[index];
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final compatibility = _modelCompatibility(model);
-                  final compatibilityColor = compatibility == 'Compatible'
-                      ? const Color(0xFF39FF14)
-                      : const Color(0xFFFF1744);
+                  final compatibilityColor = switch (compatibility) {
+                    'Compatible' => const Color(0xFF39FF14),
+                    'Difficult to run' => const Color(0xFFFFC400),
+                    _ => const Color(0xFFFF1744),
+                  };
                   final description = model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
