@@ -338,3 +338,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Device-match cards reuse the recommendation endpoint's selected-artifact RAM and storage fit flags. Other catalog cards evaluate desktop OS support and the model artifact's estimated RAM requirement against the host's reported memory budget; missing required evidence fails closed as `Not compatible`.
 - Compatible uses the success green and Not compatible uses the danger red for the status text, icon, and card border.
 - Desktop formatting, tests, analyzer, and visual verification remain pending.
+
+
+## 2026-10-31 — Keep compatibility styling limited to neon status text
+
+- Restored the model card border to its neutral glass border regardless of compatibility. Removed the compatibility status icon; only the Compatible / Not compatible text remains, using vivid neon green/red with glow shadows.
+- Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`.
