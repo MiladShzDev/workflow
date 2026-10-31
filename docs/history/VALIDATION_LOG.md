@@ -1,10 +1,9 @@
-## 2026-10-31 — Inline assistant response loading (VALIDATION PENDING)
+## 2026-10-31 — Dots-only assistant response loading (VALIDATION PENDING)
 
-- Source removes the standalone progress card and moves the loading state into the assistant slot at the end of the conversation transcript. The new indicator is accent-blue, animated, and has no `Working…` / `Preparing task…` copy.
-- Task queueing, polling, cancellation, and backend status lifecycle were not changed; the old UI-only progress collection and renderer were removed.
-- Widget regression coverage checks the loader in an active chat and when no transcript messages have arrived yet.
-- Source commits: `d177885aacd2c4deaba630bfde013960057ec7c6`, `1f2fdb0e3cf1d36197b072adaab2c6f1f073beb1`; tests: `96a127009770a625f904350b51ec984110f4f1f5`, `2f603b1bac8f610b1982290a7958f28e61acaf75`.
-- NOT RUN locally: `dart format lib/main.dart lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart`, `flutter test test/screens/agent_home_provider_selector_test.dart`, `flutter analyze`, and macOS desktop visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+- Updated the inline assistant loader to show only three animated accent-blue dots. The surrounding card/bubble, border, glow, padding, and circular progress ring are removed.
+- Regression assertions verify the loader is present in active and empty transcripts and that no `CircularProgressIndicator` is rendered.
+- Source commit: `36c774b8e0c221c0397c561ae1807288574fe509`; test commit: `9cebe99487d9a72e6ae7569351349ef0e1ff1808`.
+- NOT RUN locally: `dart format lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart`, `flutter test test/screens/agent_home_provider_selector_test.dart`, `flutter analyze`, and macOS desktop visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
 
 ## 2026-10-31 — Chat bubble sender-label removal (VALIDATION PENDING)
 
