@@ -1,3 +1,10 @@
+## 2026-10-31 — Chat composer syntax repair (SOURCE REPAIRED; VALIDATION PENDING)
+
+- Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at compilation with unmatched braces/parentheses, a stray `;,` token, and cascading widget-constructor diagnostics in `desktop/lib/main.dart`.
+- Rebuilt the malformed composer subtree. The selector trigger has no border and is laid out 8 logical pixels before the Voice icon; provider selection callback is preserved.
+- Repair commit: `5b978b515e77592c8e85d2c92ab7411cd756f855`.
+- NOT RUN after repair: `dart format`, focused widget test, full Flutter tests, `flutter analyze`, macOS Debug build, or manual visual QA. The previous test run is a confirmed compile failure; no post-repair PASS is claimed.
+
 ## 2026-10-31 — Borderless model selector aligned with trailing icon controls (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
