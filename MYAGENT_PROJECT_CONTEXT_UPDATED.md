@@ -1,3 +1,12 @@
+## 2026-10-31 — Chat history conversation deletion (VALIDATION PENDING)
+
+- Scope: `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, and `desktop/test/services/task_service_test.dart`.
+- Added the per-chat delete action and confirmation dialog. The list updates only after the backend returns a successful deletion; active-chat deletion is disabled during a running response and otherwise starts a fresh chat after removal.
+- Reused the existing `DELETE /api/v1/conversations/{conversation_id}` backend route and ConversationStore deletion behavior.
+- Added tests for successful DELETE method/path, rejecting empty IDs without a request, and API not-found failure.
+- Commits: UI `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; TaskService `15208791aeeb599c97114055e443640fa6829762`; tests `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
+- NOT RUN locally: `dart format lib/main.dart lib/services/task_service.dart test/services/task_service_test.dart`; `flutter test test/services/task_service_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; manual macOS visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+
 ## 2026-10-31 — Chat scrollbar gutter (SOURCE UPDATED; VALIDATION PENDING)
 
 - Adjusted the conversation timeline so its scrollable viewport reaches the panel's inner edge while message content reserves 26 px on the right for the scrollbar. Right-aligned user messages no longer occupy the scrollbar gutter.
