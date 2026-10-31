@@ -171,7 +171,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openConversationPicker() async {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
-    setState(() => conversations = loaded);
+    setState(() => conversations = List<Map<String, dynamic>>.of(loaded, growable: true));
     final historyItems = List<Map<String, dynamic>>.of(loaded);
     final selected = await showDialog<Map<String, dynamic>>(
       context: context,
