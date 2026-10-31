@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-03 cancellation-bound approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `ComputerUseApprovalStore.cancel_pending_for_request(request_id)`: under the store lock it marks only matching, unexpired `pending_approval` records as `cancelled`; approved, rejected, expired and unrelated records remain unchanged. Repeated calls are idempotent.
+- Wired task cancellation, cancelled-task status polling and startup reconciliation to invalidate pending proposals. The decision API also checks the owning persisted request state and refuses late approval after cancellation.
+- Added local test source for store scoping/idempotency/invalid identity, task-cancel API integration, and late-approval rejection.
+- **Validation:** NOT RUN in this repository-editing environment. Required local rerun from `backend/`: `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v`; then `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v` and `python -m compileall agent api`. No PASS is claimed. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 Backend and Desktop local validation update (USER-REPORTED)
 
 - **Backend focused command:** `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — **37 tests PASS** after pulling the HTTP status correction. In particular, `test_disabled_computer_use_cannot_create_proposal` now passes.
