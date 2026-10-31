@@ -1,3 +1,10 @@
+## 2026-10-31 — Composer bounds focused widget test (DEVELOPER-REPORTED PASS)
+
+- Scope: `desktop/test/screens/agent_home_provider_selector_test.dart`.
+- Developer ran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/`; reported result: `+4: All tests passed!` (4 tests, 0 failures).
+- The test source correction uses `tester.getRect(...).bottom` instead of the unsupported `tester.getBottom()`; source commit: `df49598e7f8fec960621548f9e11c843b51dcb58`.
+- Evidence is the developer-provided local terminal output; it was not independently executed in this environment. This is a focused widget-test PASS only, not full Flutter suite, analyzer, macOS build, or visual QA acceptance.
+
 ## 2026-10-31 — Composer bounds test compile repair (LOCAL VALIDATION PENDING)
 
 - Scope: `desktop/test/screens/agent_home_provider_selector_test.dart`.
