@@ -1,3 +1,11 @@
+## 2026-10-31 — Chat model selector visual refinement
+
+- Scope: desktop/lib/main.dart, desktop/test/screens/agent_home_provider_selector_test.dart, and Desktop visual acceptance documentation.
+- Source changes: adjacent model label/chevron, neon turquoise selected label, rounded narrow portrait popup menu. Provider IDs and callback routing are unchanged.
+- Regression assertions added for selected label color, popup width/height constraints, and rounded shape.
+- Commands NOT RUN in this environment: dart format lib/main.dart test/screens/agent_home_provider_selector_test.dart; flutter test test/screens/agent_home_provider_selector_test.dart; flutter analyze; flutter test; flutter build macos --debug.
+- Manual desktop visual QA NOT RUN. Status: SOURCE UPDATED / VALIDATION PENDING; no PASS is claimed.
+
 ## 2026-10-31 — Chat model label provider-suffix regression (SOURCE UPDATED; VALIDATION PENDING)
 
 - Developer-reported `flutter analyze`: no errors; 32 warnings/info diagnostics remain, including unused locals/elements and deprecation/style infos in existing files.
