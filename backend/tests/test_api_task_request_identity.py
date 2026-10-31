@@ -86,6 +86,71 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             "provider_name and provider_names cannot be used together",
         )
 
+    def test_computer_use_enabled_requires_strict_boolean(self):
+        for value in ("true", 1, 0, None, [], {}):
+            with self.subTest(value=value):
+                response = self.client.post(
+                    "/api/v1/task",
+                    json={"task": "test", "computer_use_enabled": value},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.json()["success"])
+                self.assertEqual(response.json()["status"], "invalid_request")
+                self.assertEqual(
+                    response.json()["message"],
+                    "computer_use_enabled must be a boolean",
+                )
+
+    def test_computer_use_requires_exactly_one_selected_provider(self):
+        for provider_fields in ({}, {"provider_names": []}, {"provider_names": ["a", "b"]}):
+            with self.subTest(provider_fields=provider_fields):
+                response = self.client.post(
+                    "/api/v1/task",
+                    json={"task": "test", "computer_use_enabled": True, **provider_fields},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.json()["success"])
+                self.assertEqual(response.json()["status"], "invalid_request")
+                self.assertEqual(
+                    response.json()["message"],
+                    "computer_use_enabled requires exactly one selected provider",
+                )
+
+    def test_enabled_computer_use_flag_reaches_runner_for_one_provider(self):
+        from api.task import runner
+
+        original_run = runner.run
+        captured = {}
+
+        async def fake_run(
+            task,
+            provider_name=None,
+            provider_names=None,
+            computer_use_enabled=False,
+            _request_id=None,
+            conversation_id=None,
+        ):
+            captured["computer_use_enabled"] = computer_use_enabled
+            captured["provider_names"] = provider_names
+            return {"success": True, "status": "queued"}
+
+        runner.run = fake_run
+        try:
+            response = self.client.post(
+                "/api/v1/task",
+                json={
+                    "task": "computer use request",
+                    "provider_names": ["chatgpt_web"],
+                    "computer_use_enabled": True,
+                },
+            )
+        finally:
+            runner.run = original_run
+
+        self.assertTrue(response.json()["success"])
+        self.assertTrue(captured["computer_use_enabled"])
+        self.assertEqual(captured["provider_names"], ["chatgpt_web"])
+
     def test_valid_provider_names_reach_runner(self):
         from api.task import runner
 
@@ -95,6 +160,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             task,
             provider_name=None,
             provider_names=None,
+            computer_use_enabled=False,
             _request_id=None,
             conversation_id=None,
         ):
@@ -102,6 +168,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                 "success": True,
                 "status": "queued",
                 "provider_names": provider_names,
+                "computer_use_enabled": computer_use_enabled,
             }
 
         runner.run = fake_run
@@ -111,6 +178,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                 json={
                     "task": "test",
                     "provider_names": ["chatgpt_web", "claude_web"],
+                    "computer_use_enabled": False,
                 },
             )
         finally:
@@ -122,6 +190,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             response.json()["provider_names"],
             ["chatgpt_web", "claude_web"],
         )
+        self.assertFalse(response.json()["computer_use_enabled"])
 
 
 if __name__ == "__main__":
