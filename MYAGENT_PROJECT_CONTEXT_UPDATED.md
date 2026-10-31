@@ -1,3 +1,10 @@
+## 2026-10-31 — Restore growable Chat history state (SOURCE UPDATED; VALIDATION PENDING)
+
+- Corrected the Chat history loader to copy the fixed-length list returned by `TaskService.getConversations()` into an explicitly growable list before storing it in page state.
+- The previous assignment could throw during the global-list `removeWhere` after the DELETE API succeeded. That exception occurred before the dialog-local list was updated, making the deleted chat appear to remain until the dialog was reopened.
+- Source commit: `191ad57ea516b1d687f520d664fe9575cdbf2a5d`.
+- Local formatting, focused tests, analyzer, and manual macOS deletion-flow verification remain pending. No PASS is claimed.
+
 ## 2026-10-31 — Fix chat deletion list mutation (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed the runtime exception reported after deleting a chat: `getConversations()` intentionally returns a fixed-length list, and the UI had assigned it directly to mutable state before calling `removeWhere`.
