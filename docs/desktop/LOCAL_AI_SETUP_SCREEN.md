@@ -352,3 +352,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 
 - Restored the model card border to its neutral glass border regardless of compatibility. Removed the compatibility status icon; only the Compatible / Not compatible text remains, using vivid neon green/red with glow shadows.
 - Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`.
+
+
+## 2026-10-31 — Downloaded Models page cleanup (SOURCE UPDATED; VALIDATION PENDING)
+
+- Removed the `Try a local model` heading and prompt/testing panel from the Downloaded Models page. The downloaded-model inventory, pagination, model selection controls, and other Local AI Setup pages remain unchanged.
+- Source commit: `75aba0158ee7f9d5e9618ab7627ee439f0661075`.
+- Dart formatting, Flutter tests/analyzer, macOS build, and visual verification remain pending.
