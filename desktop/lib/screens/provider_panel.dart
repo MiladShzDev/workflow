@@ -606,7 +606,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
     return MyAgentBackdrop(child: Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const Text('Providers'),
 
         leading: IconButton(
           key: const ValueKey<String>('provider-panel-back-button'),
