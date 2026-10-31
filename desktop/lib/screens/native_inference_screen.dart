@@ -32,7 +32,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _ollamaPullError;
   String _catalogSource = 'hugging_face';
   bool _searchingOnlineModels = false;
-  bool _loadingDiscoveryPage = false;
   String? _loadingOnlineDetailModelId;
   bool _loadingRecommendations = false;
   bool _showDeviceMatchOnly = false;
@@ -528,7 +527,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _searchOnlineModels({int page = 0, bool isPageNavigation = false}) async {
+  Future<void> _searchOnlineModels({int page = 0}) async {
     final query = _catalogQueryController.text.trim();
     if (query.length < 2) {
       setState(() => _catalogError = 'Enter at least two characters to search.');
@@ -537,7 +536,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (page > 0 && query != _activeCatalogQuery) page = 0;
     setState(() {
       _searchingOnlineModels = true;
-      _loadingDiscoveryPage = isPageNavigation;
       _catalogError = null;
       _onlineModelDetail = null;
       _loadingOnlineDetailModelId = null;
@@ -594,7 +592,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           _searchingOnlineModels = false;
-          _loadingDiscoveryPage = false;
         });
       }
     }
@@ -1206,14 +1203,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               final resultsHeight = rows * 286.0 + (rows - 1) * 20.0;
               return SizedBox(
                 height: resultsHeight,
-                child: _loadingDiscoveryPage
-                    ? const Center(child: CircularProgressIndicator())
-                    : _modelCardsGrid(
-                        glassy: true,
-                        models: displayedModels,
-                        page: 0,
-                        onPageChanged: (_) {},
-                        emptyMessage: 'No discovery results. Search the selected library.',
+                child: _modelCardsGrid(
+                  glassy: true,
+                  models: displayedModels,
+                  page: 0,
+                  onPageChanged: (_) {},
+                  emptyMessage: 'No discovery results. Search the selected library.',
                         actionBuilder: (model) {
                           final modelId = model['model_id']?.toString() ?? '';
                           return Wrap(
@@ -1273,7 +1268,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ? null
                     : () => _searchOnlineModels(
                           page: _discoveryModelsPage - 1,
-                          isPageNavigation: true,
                         ),
                 icon: const Icon(Icons.chevron_left),
               ),
@@ -1289,7 +1283,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     ? null
                     : () => _searchOnlineModels(
                           page: _discoveryModelsPage + 1,
-                          isPageNavigation: true,
                         ),
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -1996,6 +1989,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _managedStorageSection(),
         ]);
       case 2:
+        if (_searchingOnlineModels || _loadingRecommendations) {
+          return SizedBox(
+            height: 560,
+            child: Center(
+              child: CircularProgressIndicator(
+                color: MyAgentTokens.primaryBright,
+              ),
+            ),
+          );
+        }
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _onlineModelCatalogSection(),
           if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
