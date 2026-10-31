@@ -1,3 +1,10 @@
+## 2026-10-31 — Repair AgentHome Computer Use widget-test constructor calls (SOURCE FIXED; VALIDATION PENDING)
+
+- Updated all four `AgentHome` constructions in `desktop/test/screens/agent_home_provider_selector_test.dart` to supply the newly required `computerUseEnabled: false` and `onComputerUseChanged: (_) {}` arguments.
+- The test fixtures explicitly keep Computer Use disabled; no production UI, Composer behavior, Workspace Computer Use runtime, policy, adapter, or execution path was changed.
+- Source commit: `2857d4fa0ac0aa16de4a72313adb55b2a8dff581`.
+- Dart formatting, the focused widget test, `flutter analyze`, and the full Flutter suite have NOT been run after this fix. No validation PASS is claimed.
+
 ## 2026-10-31 — Record Chat-wide Computer Use architecture and implementation plan
 
 - Added the canonical Computer Use Chat contract covering Local execution, Selected provider/model, per-action approval, request/proposal/approval lifecycle, security boundaries, failure handling and CU-00…CU-05 implementation gates.
