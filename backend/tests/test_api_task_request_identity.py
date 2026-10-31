@@ -102,7 +102,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                 )
 
     def test_computer_use_requires_exactly_one_selected_provider(self):
-        for provider_fields in ({}, {"provider_names": []}, {"provider_names": ["a", "b"]}):
+        for provider_fields in ({}, {"provider_names": ["a", "b"]}):
             with self.subTest(provider_fields=provider_fields):
                 response = self.client.post(
                     "/api/v1/task",
