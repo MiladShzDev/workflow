@@ -459,7 +459,6 @@ class _AgentShellState extends State<AgentShell> {
                     selectedProviderId: selectedChatProviderId,
                     providersLoading: loadingChatProviders,
                     onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
-                    onRefreshProviders: loadChatProviders,
                   ),
                 ),
               ],
@@ -487,7 +486,6 @@ class AgentHome extends StatelessWidget {
   final String? selectedProviderId;
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
-  final VoidCallback onRefreshProviders;
 
   const AgentHome({
     super.key,
@@ -505,8 +503,2720 @@ class AgentHome extends StatelessWidget {
     required this.selectedProviderId,
     required this.providersLoading,
     required this.onProviderChanged,
-    required this.onRefreshProviders,
   });
+
+  String _providerModelLabel(Map<String, dynamic> provider) {
+    var label = (provider['display_name']?.toString() ?? provider['id']?.toString() ?? '').trim();
+    label = label.replaceFirst(
+      RegExp(r'^(?:Hugging Face|Ollama(?: Library)?|GGUF|Model Library)\s*[·|:–—-]\s*', caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'\s*[([]?(?:GGUF|GGML|Ollama(?: Library)?|Hugging Face|Model Library)[)\]]?\s*
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: MyAgentOrb(size: 112)),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Hi there',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'How can I help today?',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      ConversationTimeline(
+                        messages: conversationMessages,
+                        isLoading: conversationLoading,
+                        error: conversationError,
+                        onRetry: onRetryConversation,
+                      ),
+                      const SizedBox(height: 28),
+                      // Glass frame around an ink-black input well, as in the
+                      // reference composer. Presentation only.
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.glassFrame,
+                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+                          border: Border.all(color: MyAgentTokens.glassBorder),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              child: Row(children: [
+                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Chat with powerful cloud and local ai models',
+                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ]),
+                            ),
+                            if (!providersLoading && providers.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'No active providers. Add or enable one in Settings → Providers.',
+                                    key: ValueKey<String>('chat-provider-empty-guidance'),
+                                    style: TextStyle(
+                                      color: MyAgentTokens.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.surfaceInset,
+                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+                          ),
+                          child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: controller,
+                              minLines: 2,
+                              maxLines: 6,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask me anything…',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                              ),
+                              onSubmitted: (_) {
+                                if (!taskRunning) onSend();
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 420;
+                                // Round icon buttons as in the reference. The
+                                // action, callbacks and enabled state are
+                                // unchanged; the label moves to the tooltip.
+                                const circle = Size(42, 42);
+                                final action = taskRunning
+                                    ? Tooltip(
+                                        message: 'Cancel',
+                                        child: OutlinedButton(
+                                          onPressed: onCancel,
+                                          style: OutlinedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            side: BorderSide.none,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.stop_rounded, size: 19),
+                                        ),
+                                      )
+                                    : Tooltip(
+                                        message: 'Send',
+                                        child: FilledButton(
+                                          onPressed: onSend,
+                                          style: FilledButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                        ),
+                                      );
+                                // Voice is presentation-only for now (no handler),
+                                // so it is rendered disabled.
+                                final voice = Tooltip(
+                                  message: 'Voice',
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>('voice-button'),
+                                    onPressed: null,
+                                    style: OutlinedButton.styleFrom(
+                                      shape: const CircleBorder(),
+                                      side: BorderSide.none,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: circle,
+                                      fixedSize: circle,
+                                    ),
+                                    child: const Icon(Icons.mic_none_rounded, size: 19),
+                                  ),
+                                );
+                                final toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 220),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            key: const ValueKey<String>('chat-provider-selector'),
+                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
+                                            isDense: true,
+                                            isExpanded: true,
+                                            dropdownColor: MyAgentTokens.surfaceRaised,
+                                            items: providers.map((provider) => DropdownMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
+                                            )).toList(growable: false),
+                                            onChanged: providersLoading ? null : onProviderChanged,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                if (compact) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          toggles,
+                                          const Spacer(),
+                                          voice,
+                                          const SizedBox(width: 8),
+                                          action,
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    toggles,
+                                    const Spacer(),
+                                    voice,
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                          ),
+                        ),
+                          ],
+                        ),
+                      ),
+                      if (taskRunning) ...[
+                        const SizedBox(height: 16),
+                        ActiveTaskProgressView(items: activeProgress),
+                      ],
+                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// On/off chip in the composer. Local presentation state only: it is not
+/// read by any task, provider or backend logic yet.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: active,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () => setState(() => active = !active),
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            decoration: BoxDecoration(
+              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: active
+                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+
+  const ActiveTaskProgressView({super.key, required this.items});
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+        border: Border.all(color: primary.withValues(alpha: 0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: onPressed,
+              child: Text(action!),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
+        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
+        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        const Spacer(),
+        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  final bool connected;
+  final VoidCallback onRefresh;
+  final VoidCallback onToggleSidebar;
+  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
+        const Spacer(),
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+        const SizedBox(width: 8),
+        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'\s*(?:[·|:–—-]\s*)?(?:GGUF|GGML|Ollama(?: Library)?|Hugging Face|Model Library)\s*
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: MyAgentOrb(size: 112)),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Hi there',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'How can I help today?',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      ConversationTimeline(
+                        messages: conversationMessages,
+                        isLoading: conversationLoading,
+                        error: conversationError,
+                        onRetry: onRetryConversation,
+                      ),
+                      const SizedBox(height: 28),
+                      // Glass frame around an ink-black input well, as in the
+                      // reference composer. Presentation only.
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.glassFrame,
+                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+                          border: Border.all(color: MyAgentTokens.glassBorder),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              child: Row(children: [
+                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Chat with powerful cloud and local ai models',
+                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ]),
+                            ),
+                            if (!providersLoading && providers.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'No active providers. Add or enable one in Settings → Providers.',
+                                    key: ValueKey<String>('chat-provider-empty-guidance'),
+                                    style: TextStyle(
+                                      color: MyAgentTokens.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.surfaceInset,
+                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+                          ),
+                          child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: controller,
+                              minLines: 2,
+                              maxLines: 6,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask me anything…',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                              ),
+                              onSubmitted: (_) {
+                                if (!taskRunning) onSend();
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 420;
+                                // Round icon buttons as in the reference. The
+                                // action, callbacks and enabled state are
+                                // unchanged; the label moves to the tooltip.
+                                const circle = Size(42, 42);
+                                final action = taskRunning
+                                    ? Tooltip(
+                                        message: 'Cancel',
+                                        child: OutlinedButton(
+                                          onPressed: onCancel,
+                                          style: OutlinedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            side: BorderSide.none,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.stop_rounded, size: 19),
+                                        ),
+                                      )
+                                    : Tooltip(
+                                        message: 'Send',
+                                        child: FilledButton(
+                                          onPressed: onSend,
+                                          style: FilledButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                        ),
+                                      );
+                                // Voice is presentation-only for now (no handler),
+                                // so it is rendered disabled.
+                                final voice = Tooltip(
+                                  message: 'Voice',
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>('voice-button'),
+                                    onPressed: null,
+                                    style: OutlinedButton.styleFrom(
+                                      shape: const CircleBorder(),
+                                      side: BorderSide.none,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: circle,
+                                      fixedSize: circle,
+                                    ),
+                                    child: const Icon(Icons.mic_none_rounded, size: 19),
+                                  ),
+                                );
+                                final toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 220),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            key: const ValueKey<String>('chat-provider-selector'),
+                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
+                                            isDense: true,
+                                            isExpanded: true,
+                                            dropdownColor: MyAgentTokens.surfaceRaised,
+                                            items: providers.map((provider) => DropdownMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
+                                            )).toList(growable: false),
+                                            onChanged: providersLoading ? null : onProviderChanged,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                if (compact) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          toggles,
+                                          const Spacer(),
+                                          voice,
+                                          const SizedBox(width: 8),
+                                          action,
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    toggles,
+                                    const Spacer(),
+                                    voice,
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                          ),
+                        ),
+                          ],
+                        ),
+                      ),
+                      if (taskRunning) ...[
+                        const SizedBox(height: 16),
+                        ActiveTaskProgressView(items: activeProgress),
+                      ],
+                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// On/off chip in the composer. Local presentation state only: it is not
+/// read by any task, provider or backend logic yet.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: active,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () => setState(() => active = !active),
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            decoration: BoxDecoration(
+              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: active
+                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+
+  const ActiveTaskProgressView({super.key, required this.items});
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+        border: Border.all(color: primary.withValues(alpha: 0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: onPressed,
+              child: Text(action!),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
+        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
+        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        const Spacer(),
+        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  final bool connected;
+  final VoidCallback onRefresh;
+  final VoidCallback onToggleSidebar;
+  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
+        const Spacer(),
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+        const SizedBox(width: 8),
+        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'\.(?:gguf|ggml|bin|safetensors|onnx|pt|pth)
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: MyAgentOrb(size: 112)),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Hi there',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'How can I help today?',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      ConversationTimeline(
+                        messages: conversationMessages,
+                        isLoading: conversationLoading,
+                        error: conversationError,
+                        onRetry: onRetryConversation,
+                      ),
+                      const SizedBox(height: 28),
+                      // Glass frame around an ink-black input well, as in the
+                      // reference composer. Presentation only.
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.glassFrame,
+                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+                          border: Border.all(color: MyAgentTokens.glassBorder),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              child: Row(children: [
+                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Chat with powerful cloud and local ai models',
+                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ]),
+                            ),
+                            if (!providersLoading && providers.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'No active providers. Add or enable one in Settings → Providers.',
+                                    key: ValueKey<String>('chat-provider-empty-guidance'),
+                                    style: TextStyle(
+                                      color: MyAgentTokens.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.surfaceInset,
+                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+                          ),
+                          child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: controller,
+                              minLines: 2,
+                              maxLines: 6,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask me anything…',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                              ),
+                              onSubmitted: (_) {
+                                if (!taskRunning) onSend();
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 420;
+                                // Round icon buttons as in the reference. The
+                                // action, callbacks and enabled state are
+                                // unchanged; the label moves to the tooltip.
+                                const circle = Size(42, 42);
+                                final action = taskRunning
+                                    ? Tooltip(
+                                        message: 'Cancel',
+                                        child: OutlinedButton(
+                                          onPressed: onCancel,
+                                          style: OutlinedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            side: BorderSide.none,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.stop_rounded, size: 19),
+                                        ),
+                                      )
+                                    : Tooltip(
+                                        message: 'Send',
+                                        child: FilledButton(
+                                          onPressed: onSend,
+                                          style: FilledButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                        ),
+                                      );
+                                // Voice is presentation-only for now (no handler),
+                                // so it is rendered disabled.
+                                final voice = Tooltip(
+                                  message: 'Voice',
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>('voice-button'),
+                                    onPressed: null,
+                                    style: OutlinedButton.styleFrom(
+                                      shape: const CircleBorder(),
+                                      side: BorderSide.none,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: circle,
+                                      fixedSize: circle,
+                                    ),
+                                    child: const Icon(Icons.mic_none_rounded, size: 19),
+                                  ),
+                                );
+                                final toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 220),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            key: const ValueKey<String>('chat-provider-selector'),
+                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
+                                            isDense: true,
+                                            isExpanded: true,
+                                            dropdownColor: MyAgentTokens.surfaceRaised,
+                                            items: providers.map((provider) => DropdownMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
+                                            )).toList(growable: false),
+                                            onChanged: providersLoading ? null : onProviderChanged,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                if (compact) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          toggles,
+                                          const Spacer(),
+                                          voice,
+                                          const SizedBox(width: 8),
+                                          action,
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    toggles,
+                                    const Spacer(),
+                                    voice,
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                          ),
+                        ),
+                          ],
+                        ),
+                      ),
+                      if (taskRunning) ...[
+                        const SizedBox(height: 16),
+                        ActiveTaskProgressView(items: activeProgress),
+                      ],
+                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// On/off chip in the composer. Local presentation state only: it is not
+/// read by any task, provider or backend logic yet.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: active,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () => setState(() => active = !active),
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            decoration: BoxDecoration(
+              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: active
+                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+
+  const ActiveTaskProgressView({super.key, required this.items});
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+        border: Border.all(color: primary.withValues(alpha: 0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: onPressed,
+              child: Text(action!),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
+        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
+        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        const Spacer(),
+        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  final bool connected;
+  final VoidCallback onRefresh;
+  final VoidCallback onToggleSidebar;
+  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
+        const Spacer(),
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+        const SizedBox(width: 8),
+        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+    return label.replaceAll(RegExp(r'^[\s·|–—:-]+|[\s·|–—:-]+
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
+                  vertical: 28,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 780),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: MyAgentOrb(size: 112)),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Hi there',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'How can I help today?',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: 10),
+                      ConversationTimeline(
+                        messages: conversationMessages,
+                        isLoading: conversationLoading,
+                        error: conversationError,
+                        onRetry: onRetryConversation,
+                      ),
+                      const SizedBox(height: 28),
+                      // Glass frame around an ink-black input well, as in the
+                      // reference composer. Presentation only.
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.glassFrame,
+                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+                          border: Border.all(color: MyAgentTokens.glassBorder),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                              child: Row(children: [
+                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    'Chat with powerful cloud and local ai models',
+                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ]),
+                            ),
+                            if (!providersLoading && providers.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'No active providers. Add or enable one in Settings → Providers.',
+                                    key: ValueKey<String>('chat-provider-empty-guidance'),
+                                    style: TextStyle(
+                                      color: MyAgentTokens.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.surfaceInset,
+                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+                          ),
+                          child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: controller,
+                              minLines: 2,
+                              maxLines: 6,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask me anything…',
+                                filled: false,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                              ),
+                              onSubmitted: (_) {
+                                if (!taskRunning) onSend();
+                              },
+                            ),
+                            const SizedBox(height: 4),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 420;
+                                // Round icon buttons as in the reference. The
+                                // action, callbacks and enabled state are
+                                // unchanged; the label moves to the tooltip.
+                                const circle = Size(42, 42);
+                                final action = taskRunning
+                                    ? Tooltip(
+                                        message: 'Cancel',
+                                        child: OutlinedButton(
+                                          onPressed: onCancel,
+                                          style: OutlinedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            side: BorderSide.none,
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.stop_rounded, size: 19),
+                                        ),
+                                      )
+                                    : Tooltip(
+                                        message: 'Send',
+                                        child: FilledButton(
+                                          onPressed: onSend,
+                                          style: FilledButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            padding: EdgeInsets.zero,
+                                            minimumSize: circle,
+                                            fixedSize: circle,
+                                          ),
+                                          child: const Icon(Icons.arrow_upward_rounded, size: 20),
+                                        ),
+                                      );
+                                // Voice is presentation-only for now (no handler),
+                                // so it is rendered disabled.
+                                final voice = Tooltip(
+                                  message: 'Voice',
+                                  child: OutlinedButton(
+                                    key: const ValueKey<String>('voice-button'),
+                                    onPressed: null,
+                                    style: OutlinedButton.styleFrom(
+                                      shape: const CircleBorder(),
+                                      side: BorderSide.none,
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: circle,
+                                      fixedSize: circle,
+                                    ),
+                                    child: const Icon(Icons.mic_none_rounded, size: 19),
+                                  ),
+                                );
+                                final toggles = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('web-search-toggle'),
+                                      tooltip: 'Search the web',
+                                      icon: Icons.language_rounded,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
+                                      key: ValueKey<String>('computer-use-toggle'),
+                                      tooltip: 'Computer use',
+                                      icon: Icons.desktop_windows_outlined,
+                                      label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 220),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            key: const ValueKey<String>('chat-provider-selector'),
+                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
+                                            isDense: true,
+                                            isExpanded: true,
+                                            dropdownColor: MyAgentTokens.surfaceRaised,
+                                            items: providers.map((provider) => DropdownMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
+                                            )).toList(growable: false),
+                                            onChanged: providersLoading ? null : onProviderChanged,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                                if (compact) {
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          toggles,
+                                          const Spacer(),
+                                          voice,
+                                          const SizedBox(width: 8),
+                                          action,
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    toggles,
+                                    const Spacer(),
+                                    voice,
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
+                          ),
+                        ),
+                          ],
+                        ),
+                      ),
+                      if (taskRunning) ...[
+                        const SizedBox(height: 16),
+                        ActiveTaskProgressView(items: activeProgress),
+                      ],
+                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// On/off chip in the composer. Local presentation state only: it is not
+/// read by any task, provider or backend logic yet.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: active,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () => setState(() => active = !active),
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            decoration: BoxDecoration(
+              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: active
+                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ActiveTaskProgressView extends StatefulWidget {
+  final List<Map<String, dynamic>> items;
+
+  const ActiveTaskProgressView({super.key, required this.items});
+
+  @override
+  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
+}
+
+class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Shader _progressShader(Rect bounds) {
+    final shift = (_controller.value * 2) - 1;
+    return LinearGradient(
+      begin: Alignment(shift - 1.4, 0),
+      end: Alignment(shift + 1.4, 0),
+      colors: const [
+        Colors.white38,
+        Colors.white,
+        primary,
+        Colors.white,
+        Colors.white38,
+      ],
+      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
+    ).createShader(bounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleItems = widget.items.isEmpty
+        ? const [
+            {'id': 'preparing', 'label': 'Preparing task…'},
+          ]
+        : widget.items;
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 800),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+        border: Border.all(color: primary.withValues(alpha: 0.28)),
+        boxShadow: [
+          BoxShadow(
+            color: primary.withValues(alpha: 0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) => Transform.rotate(
+                    angle: _controller.value * 6.283185307,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: _progressShader,
+                      child: child,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 17,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: ShaderMask(
+                    blendMode: BlendMode.srcIn,
+                    shaderCallback: _progressShader,
+                    child: const Text(
+                      'Working…',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final item in visibleItems)
+              Padding(
+                key: ValueKey<String>('active-progress-${item['id']}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => Opacity(
+                        opacity: 0.45 +
+                            (0.55 *
+                                (0.5 +
+                                    (0.5 *
+                                        (1 -
+                                            ((_controller.value - 0.5).abs() *
+                                                2))))),
+                        child: child,
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.circle,
+                          size: 6,
+                          color: primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: _progressShader,
+                        child: Text(
+                          item['label']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: onPressed,
+              child: Text(action!),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
+        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
+        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        const Spacer(),
+        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  final bool connected;
+  final VoidCallback onRefresh;
+  final VoidCallback onToggleSidebar;
+  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
+        const Spacer(),
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+        const SizedBox(width: 8),
+        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
+      ],
+    ),
+  );
+}
+), '').trim();
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -573,18 +3283,14 @@ class AgentHome extends StatelessWidget {
                               child: Row(children: [
                                 const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
                                 const SizedBox(width: 8),
-                                const Text('Chat with', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12)),
-                                const SizedBox(width: 8),
-                                Flexible(child: DropdownButtonHideUnderline(child: DropdownButton<String>(
-                                  key: const ValueKey<String>('chat-provider-selector'),
-                                  value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
-                                  hint: Text(providersLoading ? 'Loading providers…' : 'Choose provider'),
-                                  isDense: true,
-                                  dropdownColor: MyAgentTokens.surfaceRaised,
-                                  items: providers.map((provider) => DropdownMenuItem<String>(value: provider['id'] as String, child: Text(provider['display_name']?.toString() ?? provider['id'].toString(), overflow: TextOverflow.ellipsis))).toList(growable: false),
-                                  onChanged: providersLoading ? null : onProviderChanged,
-                                ))),
-                                IconButton(key: const ValueKey<String>('chat-provider-refresh'), tooltip: 'Refresh active providers', onPressed: providersLoading ? null : onRefreshProviders, visualDensity: VisualDensity.compact, icon: const Icon(Icons.refresh, size: 16)),
+                                const Expanded(
+                                  child: Text(
+                                    'Chat with powerful cloud and local ai models',
+                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ]),
                             ),
                             if (!providersLoading && providers.isEmpty)
@@ -603,7 +3309,8 @@ class AgentHome extends StatelessWidget {
                                 ),
                               ),
                             Container(
-                          padding: const EdgeInsets.all(8),
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: MyAgentTokens.surfaceInset,
                             borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
@@ -613,8 +3320,8 @@ class AgentHome extends StatelessWidget {
                           children: [
                             TextField(
                               controller: controller,
-                              minLines: 3,
-                              maxLines: 7,
+                              minLines: 2,
+                              maxLines: 6,
                               textCapitalization: TextCapitalization.sentences,
                               decoration: const InputDecoration(
                                 hintText: 'Ask me anything…',
@@ -623,15 +3330,15 @@ class AgentHome extends StatelessWidget {
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 14,
+                                  horizontal: 14,
+                                  vertical: 8,
                                 ),
                               ),
                               onSubmitted: (_) {
                                 if (!taskRunning) onSend();
                               },
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 4),
                             LayoutBuilder(
                               builder: (context, constraints) {
                                 final compact = constraints.maxWidth < 420;
@@ -684,20 +3391,41 @@ class AgentHome extends StatelessWidget {
                                     child: const Icon(Icons.mic_none_rounded, size: 19),
                                   ),
                                 );
-                                const toggles = Row(
+                                final toggles = Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _ComposerToggle(
+                                    const _ComposerToggle(
                                       key: ValueKey<String>('web-search-toggle'),
                                       tooltip: 'Search the web',
                                       icon: Icons.language_rounded,
                                     ),
-                                    SizedBox(width: 8),
-                                    _ComposerToggle(
+                                    const SizedBox(width: 8),
+                                    const _ComposerToggle(
                                       key: ValueKey<String>('computer-use-toggle'),
                                       tooltip: 'Computer use',
                                       icon: Icons.desktop_windows_outlined,
                                       label: 'Computer use',
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 220),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            key: const ValueKey<String>('chat-provider-selector'),
+                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
+                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
+                                            isDense: true,
+                                            isExpanded: true,
+                                            dropdownColor: MyAgentTokens.surfaceRaised,
+                                            items: providers.map((provider) => DropdownMenuItem<String>(
+                                              value: provider['id'] as String,
+                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
+                                            )).toList(growable: false),
+                                            onChanged: providersLoading ? null : onProviderChanged,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 );
