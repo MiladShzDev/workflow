@@ -34,6 +34,13 @@ From `desktop/`:
 Record the OS, window sizes, pass/fail for each item, and any screenshot or reproduction notes in `docs/history/VALIDATION_LOG.md`. Keep this status pending until a real local visual check has been completed. Automated widget tests alone do not establish visual acceptance.
 
 
+## Main chat model selector visual refinement (SOURCE UPDATED; VALIDATION PENDING)
+
+- The model selector uses a compact popup trigger with the chevron immediately beside the selected model label.
+- The selected model label and chevron use neon turquoise (#39F5E9). The menu is a narrow portrait popup (190–220 px wide, 240–360 px high) with an 18 px rounded outline, dark raised surface, and vertically stacked model rows.
+- Provider IDs, selection callback, and routing semantics are unchanged. Widget assertions cover the selected-label color and popup dimensions/shape.
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and desktop visual verification remain pending.
+
 ## Main chat composer and model selector (SOURCE UPDATED; VALIDATION PENDING)
 
 - The bolt heading reads `Chat with powerful cloud and local ai models`.
