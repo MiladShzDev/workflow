@@ -31,10 +31,26 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
         with self.assertRaises(ModelPackageDownloadError):
             _validate_file({"filename": "model.gguf", "sha256": "not-a-digest"})
 
-    def test_rejects_duplicate_or_oversized_package_file_metadata(self):
+    def test_accepts_single_gguf_artifact_larger_than_8_gib_within_package_limit(self):
+        digest = hashlib.sha256(b"x").hexdigest()
+        size = 8 * 1024**3 + 1
+        filename, actual_digest, accepted_size = _validate_file({
+            "filename": "model.gguf",
+            "sha256": digest,
+            "size_bytes": size,
+        })
+        self.assertEqual(filename, "model.gguf")
+        self.assertEqual(actual_digest, digest)
+        self.assertEqual(accepted_size, size)
+
+    def test_rejects_single_artifact_larger_than_64_gib_package_limit(self):
         digest = hashlib.sha256(b"x").hexdigest()
         with self.assertRaises(ModelPackageDownloadError):
-            _validate_file({"filename": "model.gguf", "sha256": digest, "size_bytes": 8 * 1024**3 + 1})
+            _validate_file({
+                "filename": "model.gguf",
+                "sha256": digest,
+                "size_bytes": 64 * 1024**3 + 1,
+            })
 
     def test_rejects_symlinked_model_store(self):
         with tempfile.TemporaryDirectory() as temp:
