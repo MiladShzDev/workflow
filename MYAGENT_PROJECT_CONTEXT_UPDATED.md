@@ -3,7 +3,7 @@
 - Discovery model specialty labels were changed to compact dark neon pills matching the user-provided references, using a dark tinted fill, rounded outline, colored text, and restrained glow.
 - Specialty colors are mapped to the twelve user-approved palette values; the twelve specialty groups have distinct accents, with Vision & text / Image understanding treated as one visual specialty group.
 - Regression tests were updated. No local Dart/Flutter validation or desktop visual verification has been run for this change.
-- Source branch: ui/discovery-specialty-neon-pills. Overall Native Inference / Phase 25.7 acceptance is unchanged.
+- Source of truth: `main`. Main synchronization commit: `321d6033dbb14036d8a8f905572b4175d12969ee`. Overall Native Inference / Phase 25.7 acceptance is unchanged.
 
 ## 2026-10-30 — Isolate malformed Hugging Face download journals (SOURCE UPDATED; VALIDATION PENDING)
 
