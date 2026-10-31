@@ -150,7 +150,7 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 - Computer Use session به کاربر محلی، conversation و request/session identity محدود است؛ فعال‌بودن در یک چت نباید به چت دیگر نشت کند.
 - Observe باید فقط اطلاعات لازم را به Provider بدهد و تصویر/متن صفحه تابع policy و محدودیت حجم باشد.
 - نتیجه اجرای واقعی و observation پس از اجرا به همان Provider منتخب برگردد تا پاسخ نهایی تولید شود.
-- cancellation باید proposalهای pending را باطل کند و اجرای جاری را در حد توان Adapter متوقف کند؛ وضعیت توقف باید صادقانه گزارش شود. پیاده‌سازی فعلی CU-03 این الزام را برای مسیر Chat مبتنی بر Task API پوشش می‌دهد؛ یکپارچه‌سازی cancellation مسیر مستقل Local Ollama/GGUF همچنان باز است.
+- cancellation باید proposalهای pending را باطل کند و اجرای جاری را در حد توان Adapter متوقف کند؛ وضعیت توقف باید صادقانه گزارش شود. پیاده‌سازی فعلی CU-03 این الزام را برای مسیر Chat مبتنی بر Task API پوشش می‌دهد؛ یکپارچه‌سازی cancellation مسیر مستقل Local Ollama/GGUF همچنان باز است. درخواست لغوشده نباید بتواند proposal جدیدی برای همان request بسازد.
 - restart نباید Actionهای approved اما اجرا‌نشده را خودکار اجرا کند. بازیابی وضعیت باید fail-closed باشد.
 - خطا/timeout در مرحله اجرا نباید به success تعبیر شود.
 
