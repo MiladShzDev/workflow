@@ -104,6 +104,7 @@ class _AgentShellState extends State<AgentShell> {
   List<Map<String, dynamic>> chatProviders = const [];
   String? selectedChatProviderId;
   bool loadingChatProviders = true;
+  bool _computerUseEnabled = false;
 
   @override
   void initState() {
@@ -164,6 +165,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationLoading = false;
       conversationError = null;
       _conversationLoadGeneration++;
+      _computerUseEnabled = false;
       controller.clear();
     });
   }
@@ -293,6 +295,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationMessages = const [];
       conversationLoading = true;
       conversationError = null;
+      _computerUseEnabled = false;
       controller.clear();
     });
     final transcript = await TaskService.getConversation(id);
@@ -328,13 +331,28 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add or enable a provider in Settings before sending a prompt.')));
       return;
     }
-    setState(() => conversationStarted = true);
+    final computerUseEnabled = _computerUseEnabled;
+    if (computerUseEnabled && selectedProvider['provider_type'] == 'local') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Computer use is currently available only through the selected cloud provider.')),
+      );
+      return;
+    }
+    setState(() {
+      conversationStarted = true;
+      _computerUseEnabled = false;
+    });
     controller.clear();
     if (selectedProvider['provider_type'] == 'local') {
       await _sendLocalPrompt(selectedProvider, text, submittedConversationId);
       return;
     }
-    final queued = await TaskService.queueTask(text, providerNames: [selectedProvider['id'] as String], conversationId: submittedConversationId);
+    final queued = await TaskService.queueTask(
+      text,
+      providerNames: [selectedProvider['id'] as String],
+      conversationId: submittedConversationId,
+      computerUseEnabled: computerUseEnabled,
+    );
     if (!mounted) return;
     if (queued == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
@@ -509,6 +527,8 @@ class _AgentShellState extends State<AgentShell> {
                     selectedProviderId: selectedChatProviderId,
                     providersLoading: loadingChatProviders,
                     conversationStarted: conversationStarted,
+                    computerUseEnabled: _computerUseEnabled,
+                    onComputerUseChanged: (enabled) => setState(() => _computerUseEnabled = enabled),
                     onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
                   ),
                 ),
@@ -536,6 +556,8 @@ class AgentHome extends StatelessWidget {
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
   final bool conversationStarted;
+  final bool computerUseEnabled;
+  final ValueChanged<bool> onComputerUseChanged;
 
   const AgentHome({
     super.key,
@@ -551,6 +573,8 @@ class AgentHome extends StatelessWidget {
     required this.selectedProviderId,
     required this.providersLoading,
     required this.onProviderChanged,
+    required this.computerUseEnabled,
+    required this.onComputerUseChanged,
     this.conversationStarted = false,
   });
 
@@ -844,11 +868,13 @@ class AgentHome extends StatelessWidget {
                                             tooltip: 'Search the web',
                                             icon: Icons.language_rounded,
                                           ),
-                                          const _ComposerToggle(
-                                            key: ValueKey<String>('computer-use-toggle'),
+                                          _ComposerToggle(
+                                            key: const ValueKey<String>('computer-use-toggle'),
                                             tooltip: 'Computer use',
                                             icon: Icons.desktop_windows_outlined,
                                             label: 'Computer use',
+                                            value: computerUseEnabled,
+                                            onChanged: onComputerUseChanged,
                                           ),
                                           modelSelector,
                                         ],
@@ -1025,19 +1051,23 @@ class AgentHome extends StatelessWidget {
   }
 }
 
-/// On/off chip in the composer. Local presentation state only: it is not
-/// read by any task, provider or backend logic yet.
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
 class _ComposerToggle extends StatefulWidget {
   const _ComposerToggle({
     super.key,
     required this.tooltip,
     required this.icon,
     this.label,
+    this.value,
+    this.onChanged,
   });
 
   final String tooltip;
   final IconData icon;
   final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
 
   @override
   State<_ComposerToggle> createState() => _ComposerToggleState();
@@ -1048,24 +1078,32 @@ class _ComposerToggleState extends State<_ComposerToggle> {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    final isActive = widget.value ?? active;
+    final color = isActive ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
         button: true,
-        toggled: active,
+        toggled: isActive,
         label: widget.tooltip,
         child: InkWell(
           borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-          onTap: () => setState(() => active = !active),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
           child: AnimatedContainer(
             duration: MyAgentTokens.animationFast,
             height: 36,
             padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
             decoration: BoxDecoration(
-              color: active ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              color: isActive ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-              border: active
+              border: isActive
                   ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
                   : Border.all(color: Colors.transparent),
             ),
