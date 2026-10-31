@@ -815,20 +815,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: ModelCatalogPresentation.taskGradientColors(taskLabel),
+                                  color: ModelCatalogPresentation.taskChipBackgroundColor(taskLabel),
+                                  border: Border.all(
+                                    color: ModelCatalogPresentation.taskChipBorderColor(taskLabel),
+                                    width: 0.8,
                                   ),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(999),
                                   boxShadow: [
                                     BoxShadow(
                                       color: ModelCatalogPresentation.taskAccentColor(taskLabel)
-                                          .withValues(alpha: 0.24),
-                                      blurRadius: 9,
-                                      offset: const Offset(0, 3),
+                                          .withValues(alpha: 0.18),
+                                      blurRadius: 12,
+                                      spreadRadius: 0.3,
                                     ),
                                   ],
                                 ),
@@ -840,6 +840,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                     color: taskTextColor,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.12,
                                   ),
                                 ),
                               ),
