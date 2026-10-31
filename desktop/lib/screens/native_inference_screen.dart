@@ -1328,7 +1328,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           ? 'Stop download · progress unavailable'
                           : 'Stop download · ${progress.toStringAsFixed(0)}%',
                       child: IconButton(
-                        tooltip: '',
+                        tooltip: null,
                         onPressed: _packageStoppingModels.contains(repo) ? null : () => _stopHuggingFaceModelPackage(repo),
                         icon: const Icon(Icons.stop_circle_outlined, size: 22),
                         padding: EdgeInsets.zero,
