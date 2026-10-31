@@ -827,19 +827,16 @@ class AgentHome extends StatelessWidget {
                       );
   }
 
-  Widget _buildWelcome(
-    BuildContext context,
-    BoxConstraints constraints,
-    Widget composer,
-  ) {
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: constraints.maxHeight),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 780),
-            child: Column(
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -877,27 +874,33 @@ class AgentHome extends StatelessWidget {
   }
 
   Widget _buildActiveConversation(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 900),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ConversationTimeline(
-                messages: conversationMessages,
-                isLoading: conversationLoading,
-                error: conversationError,
-                onRetry: onRetryConversation,
-                expand: true,
-                showEmptyState: false,
-              ),
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                  ),
+                ),
+                if (taskRunning) ...[
+                  const SizedBox(height: 12),
+                  ActiveTaskProgressView(items: activeProgress),
+                ],
+              ],
             ),
-            if (taskRunning) ...[
-              const SizedBox(height: 12),
-              ActiveTaskProgressView(items: activeProgress),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -939,7 +942,7 @@ class AgentHome extends StatelessWidget {
                         )
                       : KeyedSubtree(
                           key: const ValueKey<String>('chat-welcome'),
-                          child: _buildWelcome(context, constraints, composer),
+                          child: _buildWelcome(context, composer),
                         ),
                 ),
               ),
