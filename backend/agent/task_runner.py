@@ -69,6 +69,7 @@ class TaskRunner:
         _request_id: str | None = None,
         _deferred: bool = False,
         conversation_id: str | None = None,
+        computer_use_enabled: bool = False,
     ) -> dict[str, Any]:
         task = task.strip()
         if not task:
@@ -101,7 +102,12 @@ class TaskRunner:
             if provider_names is not None
             else provider_name or "auto"
         )
-        self.request_manager.create(request_id, request_provider, task)
+        self.request_manager.create(
+            request_id,
+            request_provider,
+            task,
+            computer_use_enabled=computer_use_enabled,
+        )
 
         # Provider-backed generic natural-language admission may take longer than
         # the HTTP submission SLA because it waits for a WebView provider. The
@@ -118,6 +124,7 @@ class TaskRunner:
                         provider_names=provider_names,
                         request_id=request_id,
                         conversation_id=conversation_id,
+                        computer_use_enabled=computer_use_enabled,
                     )
                 )
                 self._background_runs.add(background)
@@ -509,6 +516,7 @@ class TaskRunner:
         provider_names: list[str] | None,
         request_id: str,
         conversation_id: str | None = None,
+        computer_use_enabled: bool = False,
     ) -> None:
         try:
             await self.run(
@@ -518,6 +526,7 @@ class TaskRunner:
                 _request_id=request_id,
                 _deferred=True,
                 conversation_id=conversation_id,
+                computer_use_enabled=computer_use_enabled,
             )
         except Exception as exc:
             self.request_manager.set_response(
