@@ -1,3 +1,10 @@
+## 2026-10-31 — Center Discovery loading state (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery Models now displays a centered progress indicator while catalog search or device-match recommendations are loading; the empty-state message appears only after the request completes with no displayed models.
+- Unified the loading presentation around the existing request lifecycle flags and removed the pagination-only flag.
+- Source commits: `87bbba4cf272988243bbd98aafc2edab27b99a1c`, `29622474b380c45b40a529becc6e700f33342e30`.
+- Local Dart formatting, focused/full Flutter tests, `flutter analyze`, macOS Debug build, and running-app visual verification have not been run in this environment.
+
 ## 2026-10-30 — Discovery specialty neon pill styling (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery model specialty labels now use compact dark neon pills matching the supplied references: fully rounded shape, tinted dark surface, colored outline/text, and subtle matching glow.
