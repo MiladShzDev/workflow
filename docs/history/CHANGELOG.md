@@ -1,3 +1,9 @@
+## 2026-10-31 — Record Chat-wide Computer Use architecture and implementation plan
+
+- Added the canonical Computer Use Chat contract covering Local execution, Selected provider/model, per-action approval, request/proposal/approval lifecycle, security boundaries, failure handling and CU-00…CU-05 implementation gates.
+- Added ADR-069 and synchronized system architecture, current roadmap and project context.
+- Documentation-only change. No runtime source changed; local validation was not run.
+
 ## 2026-10-31 — Fix Chat history not refreshing immediately after deletion
 
 - Fixed a regression in the history loader that assigned the fixed-length result of `getConversations()` directly to page state. The delete handler could throw on the page-level `removeWhere` before reaching the dialog-local list update.
