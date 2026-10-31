@@ -1,3 +1,10 @@
+## 2026-10-31 — Discovery package Stop/Resume UI feedback (VALIDATION PENDING)
+
+- Source update: `desktop/lib/screens/native_inference_screen.dart` exposes the reported percentage on hover over Stop and labels cancelled/interrupted/failed package tasks Resume rather than Download.
+- Updated the Local AI Setup lifecycle contract and changelog.
+- NOT RUN locally: `dart format`, focused Flutter widget tests, `flutter analyze`, full Flutter tests, macOS build, and interactive visual QA. No validation PASS is claimed.
+- Source commits: `36021078460c65fe6186122bb44e0dac758c495e`, `064399a31c04e187bd02c80285874682f1160036`.
+
 ## 2026-10-31 — Large GGUF package size boundary (SOURCE UPDATED; VALIDATION PENDING)
 
 - Updated `backend/agent/inference/model_package_downloader.py`: per-file maximum is now 64 GiB, aligned with the existing 64 GiB aggregate package cap. Previously valid GGUF artifacts larger than 8 GiB were rejected as `INVALID_PACKAGE_SIZE`.
