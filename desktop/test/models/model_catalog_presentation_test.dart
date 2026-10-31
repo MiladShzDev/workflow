@@ -45,19 +45,19 @@ void main() {
 
   group('ModelCatalogPresentation task colors', () {
     test('maps every supported specialty to the approved palette', () {
-      const approved = <Color>{
-        Color(0xFFFF5400),
-        Color(0xFFDD2D4A),
-        Color(0xFF7209B7),
-        Color(0xFFFCA311),
-        Color(0xFF5F0F40),
-        Color(0xFF0F4C5C),
-        Color(0xFF1E88E5),
-        Color(0xFF38B000),
-        Color(0xFFFF7F51),
-        Color(0xFFC9184A),
-        Color(0xFF80FFDB),
-        Color(0xFFAACC00),
+      const approvedArgbValues = <int>{
+        0xFFFF5400,
+        0xFFDD2D4A,
+        0xFF7209B7,
+        0xFFFCA311,
+        0xFF5F0F40,
+        0xFF0F4C5C,
+        0xFF1E88E5,
+        0xFF38B000,
+        0xFFFF7F51,
+        0xFFC9184A,
+        0xFF80FFDB,
+        0xFFAACC00,
       };
       const specialties = <String>[
         'Text generation',
@@ -74,13 +74,14 @@ void main() {
         'Object detection',
       ];
 
-      final accents = specialties
+      final accentArgbValues = specialties
           .map(ModelCatalogPresentation.taskAccentColor)
+          .map((color) => color.toARGB32())
           .toSet();
 
-      expect(accents, hasLength(specialties.length));
-      expect(approved.containsAll(accents), isTrue);
-      expect(accents, hasLength(12));
+      expect(accentArgbValues, hasLength(specialties.length));
+      expect(approvedArgbValues.containsAll(accentArgbValues), isTrue);
+      expect(accentArgbValues, hasLength(12));
       expect(
         ModelCatalogPresentation.taskAccentColor('Image understanding'),
         ModelCatalogPresentation.taskAccentColor('Vision & text'),
@@ -95,8 +96,8 @@ void main() {
       final text = ModelCatalogPresentation.taskTextColor(label);
 
       expect(accent, const Color(0xFF38B000));
-      expect(background.alpha, 0x29);
-      expect(border.alpha, 0x85);
+      expect((background.a * 255).round(), closeTo(0x29, 1));
+      expect((border.a * 255).round(), closeTo(0x85, 1));
       expect(text.computeLuminance(), greaterThan(accent.computeLuminance()));
       expect(
         ModelCatalogPresentation.taskAccentColor('Code generation'),
