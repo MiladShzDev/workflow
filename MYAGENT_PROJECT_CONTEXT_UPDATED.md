@@ -1,3 +1,11 @@
+## 2026-10-31 — Return model selector beside Computer Use (SOURCE UPDATED; VALIDATION PENDING)
+
+- Moved the borderless selector beside the Computer Use toggle rather than the Voice control group. Voice and Send remain at the right edge; the left control cluster wraps on narrow widths.
+- Reduced trigger padding to exactly 4 logical pixels on all sides and the text/chevron gap to 4 px. Sidebar accent fill and selected text/icon colors remain.
+- Focused widget assertions cover the 4 px padding and 8 px gap after Computer Use.
+- Source commit `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test commit `ef0c76245f6606816bf7ab448035ce02b83ff481`.
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA remain pending.
+
 ## 2026-10-31 — Repair chat composer syntax and keep model selector flush to Voice (SOURCE REPAIRED; VALIDATION PENDING)
 
 - Developer-reported focused Flutter test could not compile due to malformed braces/parentheses and a stray `;,` in the composer layout.
