@@ -574,6 +574,45 @@ void main() {
     expect(result.tasks.single['status'], 'completed');
     expect(client.requests, hasLength(1));
   });
+  test('deletes a conversation through the conversation API', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': true, 'status': 'deleted'}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final deleted = await TaskService.deleteConversation('conversation-123');
+
+    expect(deleted, true);
+    expect(client.requests, hasLength(1));
+    expect(client.requests.single.method, 'DELETE');
+    expect(
+      client.requests.single.url.path,
+      '/api/v1/conversations/conversation-123',
+    );
+  });
+
+  test('rejects an empty conversation id without network access', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final deleted = await TaskService.deleteConversation('  ');
+
+    expect(deleted, false);
+    expect(client.requests, isEmpty);
+  });
+
+  test('reports conversation deletion failure when the API rejects it', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': false, 'status': 'not_found'}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final deleted = await TaskService.deleteConversation('missing-conversation');
+
+    expect(deleted, false);
+    expect(client.requests.single.method, 'DELETE');
+  });
+
   test('persists a local inference message to the active conversation', () async {
     final client = _FakeHttpClient([_jsonResponse({'success': true, 'conversation': {'conversation_id': 'conversation-local-1'}})]);
     TaskService.setHttpClient(client);
