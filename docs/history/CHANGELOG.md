@@ -4,7 +4,7 @@
 - Added a fade-and-upward-slide transition for the welcome content and an entering transition for the conversation pane.
 - Moved the black composer outside the transcript scroll area and anchored it to the bottom of the main chat surface. The transcript now fills and scrolls within the available pane; New Chat restores the welcome state.
 - Kept provider selection, message submission, task lifecycle, backend requests and persistence semantics unchanged.
-- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; widget regression test: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`, `bcc2ad4b576e48736922561d52a36dd94d7044d0`; widget regression test: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
 - NOT RUN: `dart format`, focused/full Flutter tests, `flutter analyze`, macOS build, and manual visual QA. Status: SOURCE UPDATED / VALIDATION PENDING.
 
 ## 2026-10-31 — Return model selector beside Computer Use
