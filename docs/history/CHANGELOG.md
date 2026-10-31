@@ -1,3 +1,11 @@
+## 2026-10-30 — Discovery specialty neon pill styling (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model specialty labels now use compact dark neon pills matching the supplied references: fully rounded shape, tinted dark surface, colored outline/text, and subtle matching glow.
+- Replaced the previous jelly gradient. Specialty mapping uses only the twelve user-approved colors; the twelve distinct specialty groups each have a unique color. Vision & text / Image understanding share one semantic group.
+- Updated presentation regression tests for the palette and pill colors.
+- NOT RUN: Dart formatting, focused Flutter tests, flutter analyze, full Flutter tests, macOS Debug build, and running-app visual verification.
+- Status: SOURCE UPDATED / LOCAL VALIDATION PENDING; no PASS is claimed.
+
 ## 2026-10-30 — Isolate invalid Hugging Face download journals during recovery
 
 - Recovery no longer lets a malformed persisted package manifest (including invalid `size_bytes`) abort the entire model-store scan and block a new download.
