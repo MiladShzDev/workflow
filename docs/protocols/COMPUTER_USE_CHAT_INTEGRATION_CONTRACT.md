@@ -304,3 +304,11 @@ GitHub Actions فقط اطلاعات جانبی است؛ پذیرش فقط بر 
 ## 13. Workspace non-regression constraint (binding)
 
 Chat integration is an additive entry path into the Computer Use capability. It must not replace, bypass, weaken, or change the behavior of the existing Workspace Computer Use path. Workspace UI, request lifecycle, ActionProtocol/validator/policy, runtime composition, OS adapters, execution permissions, and existing tests remain behaviorally compatible. Shared components may be changed only when the change is backward-compatible and covered by focused Workspace regression tests. Chat and Workspace retain separate context, request ownership, and approval lifecycles. A CU-01 source change is not evidence that Workspace regression acceptance has passed; local tests and device-level checks are still required.
+
+
+### CU-02 validation update — 2026-10-31
+
+- **Backend focused suite:** USER-REPORTED PASS — `python -m unittest tests.test_native_inference_api -v`; 33 tests, 1.052s, `OK`.
+- The six CU-02 envelope/validation regression tests passed, including GGUF model identity basename matching and fail-closed behavior when the bundled runtime is not verified.
+- The earlier user-reported Flutter results remain: focused native inference service tests 23 PASS; full Flutter suite 430 PASS; analyzer reported 34 issues (2 warnings and 32 info; no errors were reported). These are user-reported results, not independently run here.
+- **Boundary:** this is API/unit-level validation. Real model-backed Ollama/GGUF E2E, verified GGUF runtime generation, structured proposals, per-action approval, OS execution, and Workspace regression/device checks remain NOT RUN. CU-02 does not enable OS execution.
