@@ -15,6 +15,7 @@ class ConversationTimeline extends StatelessWidget {
     this.onRetry,
     this.expand = false,
     this.showEmptyState = true,
+    this.isAssistantLoading = false,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -23,6 +24,7 @@ class ConversationTimeline extends StatelessWidget {
   final VoidCallback? onRetry;
   final bool expand;
   final bool showEmptyState;
+  final bool isAssistantLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +68,7 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    if (messages.isEmpty) {
+    if (messages.isEmpty && !isAssistantLoading) {
       if (!showEmptyState) return const SizedBox.expand();
       return Column(
         key: const ValueKey<String>('conversation-empty'),
@@ -99,9 +101,12 @@ class ConversationTimeline extends StatelessWidget {
       ),
       child: ListView.separated(
         shrinkWrap: !expand,
-        itemCount: messages.length,
+        itemCount: messages.length + (isAssistantLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
+          if (isAssistantLoading && index == messages.length) {
+            return const _AssistantResponseLoadingIndicator();
+          }
           final message = messages[index];
           final isUser = message['role'] == 'user';
           final text = message['content'] as String? ?? '';
@@ -139,6 +144,107 @@ class ConversationTimeline extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+
+class _AssistantResponseLoadingIndicator extends StatefulWidget {
+  const _AssistantResponseLoadingIndicator();
+
+  @override
+  State<_AssistantResponseLoadingIndicator> createState() =>
+      _AssistantResponseLoadingIndicatorState();
+}
+
+class _AssistantResponseLoadingIndicatorState
+    extends State<_AssistantResponseLoadingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1050),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Container(
+          key: const ValueKey<String>('assistant-response-loading'),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          decoration: BoxDecoration(
+            color: MyAgentTokens.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+            border: Border.all(
+              color: MyAgentTokens.primaryBright.withValues(alpha: 0.24),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: MyAgentTokens.primary.withValues(alpha: 0.10),
+                blurRadius: 18,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    MyAgentTokens.primaryBright,
+                  ),
+                  backgroundColor: Color(0x332A8A9C),
+                ),
+              ),
+              const SizedBox(width: 13),
+              for (var index = 0; index < 3; index++) ...[
+                if (index > 0) const SizedBox(width: 5),
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    final phase = (_controller.value * 3 - index).abs();
+                    final intensity =
+                        1 - phase.clamp(0.0, 1.0).toDouble();
+                    return Transform.translate(
+                      offset: Offset(0, -3 * intensity),
+                      child: Opacity(
+                        opacity: 0.35 + (0.65 * intensity),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: 5,
+                    height: 5,
+                    decoration: const BoxDecoration(
+                      color: MyAgentTokens.primaryBright,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
