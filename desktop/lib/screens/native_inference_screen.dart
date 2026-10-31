@@ -1323,8 +1323,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               ? Row(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(width: 52, height: 52, child: Stack(alignment: Alignment.center, children: [
                     CircularProgressIndicator(value: progress == null ? null : (progress / 100).clamp(0.0, 1.0), strokeWidth: 3),
-                    IconButton(tooltip: 'Stop download', onPressed: _packageStoppingModels.contains(repo) ? null : () => _stopHuggingFaceModelPackage(repo),
-                      icon: const Icon(Icons.stop_circle_outlined, size: 22), padding: EdgeInsets.zero),
+                    Tooltip(
+                      message: progress == null
+                          ? 'Stop download · progress unavailable'
+                          : 'Stop download · ${progress.toStringAsFixed(0)}%',
+                      child: IconButton(
+                        tooltip: '',
+                        onPressed: _packageStoppingModels.contains(repo) ? null : () => _stopHuggingFaceModelPackage(repo),
+                        icon: const Icon(Icons.stop_circle_outlined, size: 22),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
                   ])),
                   const SizedBox(width: 10),
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
@@ -1333,7 +1342,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
-                  label: Text(task?['status'] == 'completed' ? 'Downloaded' : 'Download all / Resume'),
+                  label: Text(
+                    task?['status'] == 'completed'
+                        ? 'Downloaded'
+                        : const {'cancelled', 'interrupted', 'failed'}.contains(task?['status'])
+                            ? 'Resume'
+                            : 'Download all',
+                  ),
                 )),
           ]);
         }),
