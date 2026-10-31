@@ -118,6 +118,24 @@ class TaskService {
       return false;
     }
   }
+  static Future<bool> deleteConversation(String conversationId) async {
+    if (conversationId.trim().isEmpty) return false;
+    try {
+      final uri = Uri.parse(
+        '$baseUrl/api/v1/conversations/${Uri.encodeComponent(conversationId)}',
+      );
+      final response = await _client.delete(uri).timeout(requestTimeout);
+      if (response.statusCode != 200) return false;
+      final decoded = jsonDecode(response.body);
+      return decoded is Map<String, dynamic> &&
+          decoded['success'] == true &&
+          decoded['status'] == 'deleted';
+    } catch (error) {
+      debugPrint('CONVERSATION DELETE ERROR: $error');
+      return false;
+    }
+  }
+
   static Future<Map<String, dynamic>?> getConversation(String conversationId) async {
     if (conversationId.trim().isEmpty) return null;
     try {
