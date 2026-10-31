@@ -1,3 +1,10 @@
+## 2026-10-31 — Fix chat deletion list mutation (SOURCE UPDATED; VALIDATION PENDING)
+
+- Fixed the runtime exception reported after deleting a chat: `getConversations()` intentionally returns a fixed-length list, and the UI had assigned it directly to mutable state before calling `removeWhere`.
+- The home screen now copies loaded conversations into a growable list before storing them. This allows the successful deletion path to update both the page state and the open Chat history dialog.
+- Fix commit: `9f2147cdbade70c975b4dce311878712b79748dd`.
+- Local Dart formatting, chat deletion flow, focused tests, analyzer, and desktop visual QA remain pending. No PASS is claimed.
+
 ## 2026-10-31 — Delete conversations from Chat history (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added a per-conversation delete control to the home screen's Chat history dialog, with an explicit permanent-deletion confirmation and immediate removal from the visible list after the backend confirms success.
