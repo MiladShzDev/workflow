@@ -340,6 +340,14 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Desktop formatting, tests, analyzer, and visual verification remain pending.
 
 
+## 2026-10-31 — Three-level hardware compatibility and CPU/GPU interpretation
+
+- Discovery compatibility now distinguishes Compatible, Difficult to run, and Not compatible. The middle tier is reserved for models whose estimated memory requirement exceeds the normal available-RAM budget but remains within a conservative 1.5× physical-RAM pressure ceiling; this indicates possible launch with heavy memory pressure/swap, not guaranteed inference.
+- A recommendation's explicit storage failure remains Not compatible. Explicit RAM-fit failure no longer automatically hides the difficult tier; the selected artifact size is evaluated against the host profile.
+- CPU model/core count and accelerator/Metal support are hardware-performance evidence, not extra memory capacity. Metal/GPU acceleration may improve throughput but cannot make weights fit into insufficient unified memory. The current Discovery estimate does not yet have a calibrated per-chip performance benchmark, so it does not invent a CPU/GPU speed score.
+- Labels: neon green Compatible, amber Difficult to run, neon red Not compatible. Card borders remain neutral.
+- Flutter formatting, tests, analyzer, and visual verification remain pending.
+
 ## 2026-10-31 — Keep compatibility styling limited to neon status text
 
 - Restored the model card border to its neutral glass border regardless of compatibility. Removed the compatibility status icon; only the Compatible / Not compatible text remains, using vivid neon green/red with glow shadows.
