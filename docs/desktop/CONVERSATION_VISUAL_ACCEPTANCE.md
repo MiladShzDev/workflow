@@ -41,6 +41,9 @@ From `desktop/`:
 - [ ] **Sidebar scope:** only New chat, Chat history, Projects and Settings icons appear. No workspace root, file list, recent task list, or task-history button appears in the sidebar.
 - [ ] **Chat-only composer:** primary action is Send (or Cancel while a request is running), never “Run task”. No WorkspaceExplorer, “Files”, or “Select a file” controls appear on Chat.
 - [ ] **New Chat / empty state:** a newly created conversation shows the empty-state guidance in the main Chat pane; no stale messages from the previously selected conversation remain.
+- [ ] **Welcome transition:** submitting the first valid message fades/slides the Orb and welcome copy upward and opens the expanded conversation pane.
+- [ ] **Anchored composer:** after chat starts, the black composer remains fixed at the bottom while the transcript scrolls independently.
+- [ ] **Reset transition:** selecting New Chat returns the main pane to the centered welcome state and clears the previous transcript.
 - [ ] **History selection:** selecting a conversation loads its persisted user and assistant turns into the main Chat pane, not a modal.
 - [ ] **Long content:** a long user prompt and long assistant response remain readable; text wraps and the transcript area scrolls without covering the composer or navigation.
 - [ ] **Loading:** while a conversation is loading, the loading indicator is visible and old transcript content is not mistaken for the selected conversation.
