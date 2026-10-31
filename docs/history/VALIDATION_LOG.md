@@ -1,11 +1,11 @@
-## 2026-10-31 — Delete chats from the home Chat history dialog
+## 2026-10-31 — Chat history conversation deletion (VALIDATION PENDING)
 
-- Added a trash action to each saved conversation, including a confirmation step before permanent deletion.
-- Successful deletion immediately removes the item from the open history list. The active chat is protected while a response is running; deleting an idle active chat resets the transcript and creates a fresh chat.
-- Wired Flutter to the existing backend DELETE conversation endpoint; backend storage and API contract were already implemented and remain unchanged.
-- Added TaskService regression tests for successful deletion, invalid empty IDs, and not-found/API rejection.
+- Scope: `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, and `desktop/test/services/task_service_test.dart`.
+- Added the per-chat delete action and confirmation dialog. The list updates only after the backend returns a successful deletion; active-chat deletion is disabled during a running response and otherwise starts a fresh chat after removal.
+- Reused the existing `DELETE /api/v1/conversations/{conversation_id}` backend route and ConversationStore deletion behavior.
+- Added tests for successful DELETE method/path, rejecting empty IDs without a request, and API not-found failure.
 - Commits: UI `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; TaskService `15208791aeeb599c97114055e443640fa6829762`; tests `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
-- Local formatting, focused tests, analyzer, and desktop visual QA are pending; no validation PASS is claimed.
+- NOT RUN locally: `dart format lib/main.dart lib/services/task_service.dart test/services/task_service_test.dart`; `flutter test test/services/task_service_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; manual macOS visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
 
 ## 2026-10-31 — Chat scrollbar gutter (VALIDATION PENDING)
 
