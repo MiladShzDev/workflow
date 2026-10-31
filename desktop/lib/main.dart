@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'screens/project_overview.dart';
 import 'screens/provider_panel.dart';
+import 'screens/settings_hub_screen.dart';
 import 'widgets/conversation_timeline.dart';
 import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
@@ -415,7 +416,7 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> openSettings() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ProviderPanel()),
+      MaterialPageRoute(builder: (_) => const SettingsHubScreen()),
     );
     if (mounted) await loadChatProviders();
   }
