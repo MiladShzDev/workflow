@@ -92,6 +92,10 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         restored = ComputerUseApprovalStore(self.temp.name).get(proposal["proposal_id"])
         self.assertEqual(restored["status"], "expired")
 
+    def test_oversized_parameters_are_rejected(self):
+        with self.assertRaises(ValueError):
+            self._create(parameters={"text": "x" * (16 * 1024)})
+
     def test_public_record_hides_idempotency_key(self):
         proposal = self._create()
         self.assertNotIn("idempotency_key", proposal)

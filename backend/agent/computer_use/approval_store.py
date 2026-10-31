@@ -41,6 +41,8 @@ class ComputerUseApprovalStore:
 
     SCHEMA_VERSION = 1
     MAX_TTL_SECONDS = 900
+    MAX_RECORDS = 5000
+    MAX_PARAMETER_BYTES = 16 * 1024
 
     def __init__(self, storage_path: str = "data/computer_use_approvals", *, ttl_seconds: int = 300):
         if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
@@ -80,7 +82,10 @@ class ComputerUseApprovalStore:
         if type(destructive) is not bool:
             raise ValueError("destructive must be a boolean")
         # Reject non-JSON values and NaN/Infinity before they can enter the store.
-        safe_parameters = json.loads(_canonical(parameters).decode("utf-8"))
+        encoded_parameters = _canonical(parameters)
+        if len(encoded_parameters) > self.MAX_PARAMETER_BYTES:
+            raise ValueError("parameters exceed the 16 KiB proposal limit")
+        safe_parameters = json.loads(encoded_parameters.decode("utf-8"))
         digest = self.digest_payload(
             request_id=request_id, conversation_id=conversation_id, provider_id=provider_id,
             model_id=model_id, action=action, parameters=safe_parameters,
@@ -93,6 +98,8 @@ class ComputerUseApprovalStore:
                     if existing.get("digest") != digest:
                         raise ApprovalConflict("idempotency key was already used for a different action")
                     return self._public(existing)
+            if len(records) >= self.MAX_RECORDS:
+                raise ValueError("approval store capacity has been reached")
             now = _now()
             record = {
                 "schema_version": self.SCHEMA_VERSION,
