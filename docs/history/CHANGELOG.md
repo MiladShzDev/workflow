@@ -4,6 +4,7 @@
 - Replaced the previous jelly gradient. Specialty mapping uses only the twelve user-approved colors; the twelve distinct specialty groups each have a unique color. Vision & text / Image understanding share one semantic group.
 - Updated presentation regression tests for the palette and pill colors.
 - NOT RUN: Dart formatting, focused Flutter tests, flutter analyze, full Flutter tests, macOS Debug build, and running-app visual verification.
+- Applied directly to `main`; synchronization commit: `321d6033dbb14036d8a8f905572b4175d12969ee`.
 - Status: SOURCE UPDATED / LOCAL VALIDATION PENDING; no PASS is claimed.
 
 ## 2026-10-30 — Isolate invalid Hugging Face download journals during recovery
