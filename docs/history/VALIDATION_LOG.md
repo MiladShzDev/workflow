@@ -1,3 +1,10 @@
+## 2026-10-31 — Chat deletion fixed-length list exception (VALIDATION PENDING)
+
+- Developer-provided macOS Flutter stack trace identified `conversations.removeWhere` in `openConversationPicker` as the failing operation. `TaskService.getConversations()` returns `toList(growable: false)`, and the UI had stored that fixed-length list directly.
+- Updated the UI state assignment to create a growable `List<Map<String, dynamic>>.of(loaded)` before deletion can mutate it. This fixes the reported exception after the API deletion path.
+- Source commit: `9f2147cdbade70c975b4dce311878712b79748dd`.
+- NOT RUN locally: `dart format lib/main.dart`; `flutter test test/services/task_service_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; manual macOS deletion flow. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+
 ## 2026-10-31 — Chat history conversation deletion (VALIDATION PENDING)
 
 - Scope: `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, and `desktop/test/services/task_service_test.dart`.
