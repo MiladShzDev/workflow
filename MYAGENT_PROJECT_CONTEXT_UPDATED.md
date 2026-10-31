@@ -5716,3 +5716,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Added a dedicated Workspace Location screen using the existing WorkspaceService configuration and folder-picker operations. ProviderPanel is now focused on provider management.
 - Source commits: route `03e6f4f5923538cb6dae57e2d70285032cc4582f`; Settings hub `4f8102c4f595c527446a71b7648663d8cc995a66`; ProviderPanel cleanup `e1688a7d078670f783558188dd9aaeb7f4ce84b5`.
 - Local Flutter formatting, tests, analyzer, macOS build, and visual verification remain pending.
+
+
+## 2026-10-31 — Correct Providers screen navigation title (SOURCE UPDATED; VALIDATION PENDING)
+
+- Changed only the nested Providers screen AppBar title from `Settings` to `Providers`. The Settings hub title and the existing `Navigator.maybePop` back action are unchanged.
+- Source commit on `main`: `d6a70bf481259476bc6a738234ea4fd3ba574b03` (`desktop/lib/screens/provider_panel.dart`).
+- Flutter formatting, focused/widget tests, analyzer, macOS build, and visual verification have not been run in this environment.
