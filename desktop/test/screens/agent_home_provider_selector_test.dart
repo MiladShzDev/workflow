@@ -76,6 +76,10 @@ void main() {
     await tester.tap(selector);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      tester.widget<Text>(find.text('Web Alpha').last).style?.color,
+      MyAgentTokens.primaryBright,
+    );
     expect(find.text('Qwen2.5-7B-Instruct').last, findsOneWidget);
     expect(find.text('dolphin3-ollama'), findsNothing);
     expect(find.text('dolphin3'), findsOneWidget);
