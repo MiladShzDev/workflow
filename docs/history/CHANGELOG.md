@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-03 Chat proposal review path (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Local Ollama/GGUF Chat now asks the selected model for a single structured Computer Use proposal when the per-turn toggle is enabled. Plain-text responses remain ordinary Chat responses; malformed JSON/proposals fail closed.
+- Local Chat persists the user turn with its request identity so the Backend can bind a proposal to the exact conversation/request. Flutter loads durable proposals when a conversation is reopened and renders independent Approve/Reject controls per Action.
+- Backend canonicalizes proposals through `ActionProtocol.normalize_many_strict`, checks the configured Computer Use policy and adapter capability without side effects, and persists the exact action digest. Decision requests include conversation identity and digest.
+- **Approval remains review-only:** the UI explicitly states that no OS action will run. There is no execution API, no automatic execution after approval, and no approved-action consumer. Provider-backed/WebView proposal extraction is not yet connected. Parameter-specific adapter validation and stronger local-client/session authentication remain open.
+- Added Backend API/store tests and Flutter timeline tests. Backend/Flutter formatting, analyzers, tests and macOS manual validation were NOT RUN here. No PASS is claimed.
+
 ## 2026-10-31 — CU-03 approval lifecycle backend foundation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added a durable, atomic JSON-backed per-Action approval store with versioned SHA-256 binding over request/conversation/provider/model/action/parameters/timeout/destructive flag.

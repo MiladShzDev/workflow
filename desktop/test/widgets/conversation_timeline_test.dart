@@ -67,4 +67,73 @@ void main() {
     await tester.tap(find.text('Retry'));
     expect(retried, isTrue);
   });
+
+  testWidgets('renders each pending Computer Use proposal with an independent approval callback', (tester) async {
+    String? decidedProposal;
+    String? decision;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [
+              {'role': 'user', 'content': 'Click the button'},
+            ],
+            proposals: const [
+              {
+                'proposal_id': 'proposal-1',
+                'status': 'pending_approval',
+                'action': 'click',
+                'parameters': {'x': 12, 'y': 34},
+              },
+              {
+                'proposal_id': 'proposal-2',
+                'status': 'pending_approval',
+                'action': 'type_text',
+                'parameters': {'text': 'hello'},
+              },
+            ],
+            onProposalDecision: (proposal, value) async {
+              decidedProposal = proposal['proposal_id'] as String;
+              decision = value;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Computer Use action proposal'), findsNWidgets(2));
+    expect(find.text('Approval records your decision only. No OS action will run in this milestone.'), findsNWidgets(2));
+    expect(find.text('click'), findsOneWidget);
+    expect(find.text('type_text'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Approve action').first);
+    await tester.pump();
+    expect(decidedProposal, 'proposal-1');
+    expect(decision, 'approved');
+  });
+
+  testWidgets('does not show decision controls after a proposal is decided', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            proposals: [
+              {
+                'proposal_id': 'proposal-done',
+                'status': 'rejected',
+                'action': 'click',
+                'parameters': {'x': 1, 'y': 2},
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('rejected'), findsOneWidget);
+    expect(find.text('Approve action'), findsNothing);
+    expect(find.text('Reject'), findsNothing);
+  });
+
 }

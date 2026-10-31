@@ -1,7 +1,7 @@
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** ACCEPTED CONTRACT — CU-02 LOCAL ADAPTER SOURCE IMPLEMENTED; BACKEND/FLUTTER TESTS USER-REPORTED PASS; GGUF CHAT E2E USER-REPORTED PASS; OS ACTION EXECUTION DISABLED  
+**وضعیت:** CU-03 BACKEND + LOCAL CHAT REVIEW UI SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; OS ACTION EXECUTION DISABLED  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
@@ -219,13 +219,14 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 - [x] APIهای create/list/approve/reject با اتصال request به conversation، expiry، idempotency و کنترل digest.
 - [x] اعتبارسنجی policy و قابلیت adapter پیش از ثبت proposal؛ validation بدون side effect.
 - [x] اجرای OS همچنان غیرفعال است؛ approval صرفاً تصمیم review را ثبت می‌کند و هیچ execute endpoint وجود ندارد.
-- [ ] استخراج proposal ساخت‌یافته از خروجی Provider/مدل و اتصال کامل آن به API.
+- [x] استخراج proposal JSON تک‌Action از خروجی مدل Local (Ollama/GGUF)؛ متن عادی Chat بدون تغییر مسیر باقی می‌ماند و JSON نامعتبر fail-closed رد می‌شود.
 - [ ] validation پارامترهای اختصاصی هر adapter پیش از نمایش proposal.
-- [ ] UI کارت Action و approve/reject مستقل برای هر Action در Flutter Chat.
+- [x] UI کارت Action و approve/reject مستقل برای هر Action در Flutter Chat؛ proposalها پس از بازکردن مجدد conversation از Backend بارگیری می‌شوند.
+- [ ] استخراج proposal ساخت‌یافته از Providerهای WebView و اتصال آن‌ها به همین قرارداد.
 - [ ] enforce مصرف approval در execution boundary و جلوگیری از replay/duplicate side effect در CU-04.
 - [ ] authorization کامل local-client/session، cancellation و reconciliation پس از restart.
 - [x] تست‌های واحد store برای persistence، idempotency، digest mismatch، conflicting decision، reject isolation و JSON safety (منبع تست اضافه شد؛ اجرا نشده).
-- **Gate:** اجرای محلی تست‌ها، تکمیل UI/proposal extraction و اثبات عدم دسترسی به execution بدون approval معتبر. تا آن زمان OS Action execution باید غیرفعال بماند.
+- **Gate:** اجرای محلی تست‌ها، تکمیل proposal extraction برای Providerهای WebView، validation اختصاصی پارامترها، hardening هویت caller و اثبات عدم دسترسی به execution بدون approval معتبر. تا آن زمان OS Action execution باید غیرفعال بماند.
 
 ### CU-04 — Local Runtime, Observation & Verification
 

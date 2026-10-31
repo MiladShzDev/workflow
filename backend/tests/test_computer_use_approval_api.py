@@ -1,0 +1,101 @@
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from api import computer_use_approvals as approval_api
+
+
+class ComputerUseApprovalApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = ComputerUseApprovalStore(self.temp.name)
+        self.app = FastAPI()
+        self.app.include_router(approval_api.router)
+        self.client = TestClient(self.app)
+        self.conversation_id = "a" * 32
+        self.payload = {
+            "schema_version": 1,
+            "computer_use_enabled": True,
+            "conversation_id": self.conversation_id,
+            "request_id": "local-request-1",
+            "provider_id": "provider-local",
+            "model_id": "model.gguf",
+            "action": "click",
+            "parameters": {"x": 10, "y": 20},
+            "timeout_seconds": 30,
+            "destructive": False,
+            "idempotency_key": "local-request-1-action-1",
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _patch_dependencies(self):
+        return (
+            patch.object(approval_api, "approval_store", self.store),
+            patch.object(approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.computer_use_engine, "validate_request", return_value=None),
+        )
+
+    def test_create_and_decide_are_review_only(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        created = self.client.post("/api/v1/computer-use/proposals", json=self.payload)
+        self.assertEqual(created.status_code, 201)
+        body = created.json()
+        self.assertTrue(body["success"])
+        self.assertFalse(body["execution_enabled"])
+        proposal = body["proposal"]
+        self.assertEqual(proposal["status"], "pending_approval")
+
+        decided = self.client.post(
+            f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/decision",
+            json={
+                "conversation_id": self.conversation_id,
+                "digest": proposal["digest"],
+                "decision": "approved",
+            },
+        )
+        self.assertEqual(decided.status_code, 200)
+        self.assertEqual(decided.json()["proposal"]["status"], "approved")
+        self.assertFalse(decided.json()["execution_enabled"])
+
+    def test_disabled_computer_use_cannot_create_proposal(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        payload = dict(self.payload, computer_use_enabled=False)
+        response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "computer_use_disabled")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_decision_requires_matching_conversation_and_digest(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        created = self.client.post("/api/v1/computer-use/proposals", json=self.payload).json()["proposal"]
+        wrong_conversation = self.client.post(
+            f"/api/v1/computer-use/proposals/{created['proposal_id']}/decision",
+            json={"conversation_id": "b" * 32, "digest": created["digest"], "decision": "approved"},
+        )
+        self.assertEqual(wrong_conversation.json()["status"], "conversation_mismatch")
+        wrong_digest = self.client.post(
+            f"/api/v1/computer-use/proposals/{created['proposal_id']}/decision",
+            json={"conversation_id": self.conversation_id, "digest": "0" * 64, "decision": "approved"},
+        )
+        self.assertEqual(wrong_digest.json()["status"], "conflict")
+        self.assertEqual(self.store.get(created["proposal_id"])["status"], "pending_approval")
+
+
+if __name__ == "__main__":
+    unittest.main()

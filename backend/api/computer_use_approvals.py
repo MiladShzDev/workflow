@@ -3,6 +3,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound, ComputerUseApprovalStore
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from core.agent_container import container
 from api.conversations import store as conversation_store
@@ -37,18 +39,36 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "unsupported_schema"}
     if payload.computer_use_enabled is not True:
         return {"success": False, "status": "computer_use_disabled"}
+    try:
+        conversation = conversation_store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if conversation is None:
+        return {"success": False, "status": "not_found"}
     if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
         return {"success": False, "status": "request_conversation_mismatch"}
     try:
-        action = ComputerUseAction(payload.action)
-    except ValueError:
+        canonical = ActionProtocol.normalize_many_strict([{
+            "name": "computer_use",
+            "parameters": {
+                "action": payload.action,
+                "parameters": payload.parameters,
+                "timeout_seconds": payload.timeout_seconds,
+                "destructive": payload.destructive,
+                "confirmation_required": False,
+            },
+        }])[0]
+        if canonical.name != "computer_use":
+            return {"success": False, "status": "unsupported_action"}
+        action = ComputerUseAction(canonical.parameters["action"])
+    except (IndexError, KeyError, TypeError, ValueError):
         return {"success": False, "status": "unsupported_action"}
     request = ComputerUseRequest(
         action=action,
-        parameters=dict(payload.parameters),
-        timeout_seconds=payload.timeout_seconds,
-        destructive=payload.destructive,
-        confirmation_required=False,
+        parameters=dict(canonical.parameters["parameters"]),
+        timeout_seconds=canonical.parameters["timeout_seconds"],
+        destructive=canonical.parameters["destructive"],
+        confirmation_required=canonical.parameters["confirmation_required"],
     )
     validation_error = container.computer_use_engine.validate_request(request)
     if validation_error is not None:
@@ -76,7 +96,11 @@ async def create_proposal(payload: ProposalRequest):
 async def list_proposals(conversation_id: str):
     if len(conversation_id) != 32:
         return {"success": False, "status": "invalid_request"}
-    if conversation_store.get(conversation_id) is None:
+    try:
+        conversation = conversation_store.get(conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if conversation is None:
         return {"success": False, "status": "not_found"}
     return {"success": True, "proposals": approval_store.list_for_conversation(conversation_id), "execution_enabled": False}
 
@@ -88,7 +112,11 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
         return {"success": False, "status": "not_found"}
     if existing.get("conversation_id") != payload.conversation_id:
         return {"success": False, "status": "conversation_mismatch"}
-    if conversation_store.get(payload.conversation_id) is None:
+    try:
+        conversation = conversation_store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if conversation is None:
         return {"success": False, "status": "not_found"}
     try:
         record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)

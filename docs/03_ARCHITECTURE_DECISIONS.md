@@ -22,7 +22,7 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 ### Consequences
 
 - Chat request, Flutter Composer, provider adapters, local inference, Backend task lifecycle and Computer Use runtime require coordinated contract changes.
-- A durable Pending Action store and Backend create/list/approve/reject API foundation now exist. They bind each decision to an immutable digest and expire pending records. This is not yet a complete Chat approval flow: provider proposal extraction, adapter parameter schemas, Flutter review UI, and execution-time approval consumption remain open. OS execution stays disabled.
+- A durable Pending Action store and Backend create/list/approve/reject API now exist. They bind each decision to an immutable digest, conversation identity and expiry. Local Ollama/GGUF Chat can submit one structured proposal; Flutter displays independent review controls and reloads decisions from durable storage. Provider/WebView proposal extraction, adapter-specific parameter schemas, stronger local-caller/session authentication, and execution-time approval consumption remain open. Approval is review-only; OS execution stays disabled.
 - Existing batch execution must not be reused unchanged where it can execute multiple actions after one approval.
 - Local execution must support cancellation, timeout, bounded resources and duplicate-execution prevention.
 - Platform support is only claimed for adapters and device tests actually implemented and validated.

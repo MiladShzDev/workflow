@@ -1,3 +1,14 @@
+## 2026-10-31 — CU-03 Backend approval lifecycle and Local Chat review UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- **Backend source:** durable approval store, versioned digest, API create/list/approve/reject, ActionProtocol canonicalization, policy/capability validation, expiry persistence, idempotency and conversation-bound decisions.
+- **Desktop source:** Local Ollama/GGUF structured proposal submission, request identity persistence, durable proposal reload, and per-Action Approve/Reject card. Provider/WebView path remains unimplemented.
+- **Tests added:** `backend/tests/test_computer_use_approval_store.py`, `backend/tests/test_computer_use_approval_api.py`, `desktop/test/widgets/conversation_timeline_test.dart`.
+- **Backend commands (run from backend/):** `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api -v`; `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v`; `python -m compileall agent api`.
+- **Flutter commands (run from desktop/):** `dart format lib/main.dart lib/services/native_inference_service.dart lib/services/task_service.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`; `flutter test test/widgets/conversation_timeline_test.dart`; `flutter test test/services/native_inference_service_test.dart`; `flutter analyze`.
+- **Manual macOS check:** enable Computer Use for a Local Ollama/GGUF turn that returns the documented JSON proposal shape; verify exactly one pending card appears, approve/reject it, reopen the conversation and verify the persisted decision. Verify that no OS interaction occurs after either decision.
+- **Result:** all commands and manual checks NOT RUN in this environment. Status SOURCE UPDATED / LOCAL VALIDATION PENDING; no PASS claimed.
+- **Open gates:** provider/WebView proposal extraction, adapter-specific parameter validation, stronger caller/session authorization, cancellation/reconciliation, and execution-time approval consumption. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 approval lifecycle backend foundation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added a durable, atomic JSON-backed per-Action approval store with versioned SHA-256 binding over request/conversation/provider/model/action/parameters/timeout/destructive flag.

@@ -478,7 +478,7 @@ class _AgentShellState extends State<AgentShell> {
           : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId);
       if (!mounted) return;
       var responseText = result['response'] as String;
-      if (computerUseEnabled && conversationId != null) {
+      if (computerUseEnabled && conversationId != null && responseText.trimLeft().startsWith('{')) {
         try {
           final decoded = jsonDecode(responseText);
           if (decoded is Map<String, dynamic> && decoded['type'] == 'computer_use_action' && decoded['action'] is String && decoded['parameters'] is Map) {
