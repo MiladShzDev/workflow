@@ -146,6 +146,29 @@ class ComputerUseApprovalStore:
                 self._write(record)
             return self._public(record)
 
+    def cancel_pending_for_request(self, request_id: str) -> int:
+        """Invalidate every still-pending proposal owned by a cancelled Chat request.
+
+        This is deliberately a state-only operation: it never invokes an OS adapter.
+        Already approved/rejected/expired records remain immutable.
+        """
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            raise ValueError("request_id must be a non-empty bounded string")
+        cancelled = 0
+        with self._lock:
+            records = self._load_all()
+            for record in records.values():
+                if record.get("request_id") != request_id or record.get("status") != "pending_approval":
+                    continue
+                if self._expire(record):
+                    self._write(record)
+                    continue
+                record["status"] = "cancelled"
+                record["decision_at"] = _stamp(_now())
+                self._write(record)
+                cancelled += 1
+        return cancelled
+
     def decide(self, proposal_id: str, *, decision: str, expected_digest: str) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be approved or rejected")
