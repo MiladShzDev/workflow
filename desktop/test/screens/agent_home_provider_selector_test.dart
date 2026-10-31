@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome;
+import 'package:desktop/design_system/myagent_tokens.dart';
 
 void main() {
   testWidgets('main chat exposes active providers in its compact selector', (tester) async {
