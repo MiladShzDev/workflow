@@ -150,7 +150,9 @@ class ComputerUseApprovalStore:
                 raise ApprovalNotFound(proposal_id)
             if record.get("digest") != expected_digest:
                 raise ApprovalConflict("proposal digest mismatch")
-            self._expire(record)
+            if self._expire(record):
+                self._write(record)
+                raise ApprovalConflict("proposal has expired")
             current = record["status"]
             if current in {"approved", "rejected"}:
                 if current == decision:

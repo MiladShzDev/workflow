@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from datetime import timedelta
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.computer_use.approval_store import (
@@ -79,6 +81,16 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
     def test_non_json_values_are_rejected(self):
         with self.assertRaises((TypeError, ValueError)):
             self._create(parameters={"bad": object()})
+
+    def test_expired_proposal_is_persisted_as_expired_and_cannot_be_approved(self):
+        proposal = self._create()
+        from agent.computer_use import approval_store as module
+        future = module._now() + timedelta(minutes=10)
+        with patch("agent.computer_use.approval_store._now", return_value=future):
+            with self.assertRaises(ApprovalConflict):
+                self.store.decide(proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"])
+        restored = ComputerUseApprovalStore(self.temp.name).get(proposal["proposal_id"])
+        self.assertEqual(restored["status"], "expired")
 
     def test_public_record_hides_idempotency_key(self):
         proposal = self._create()

@@ -26,6 +26,7 @@ class ProposalRequest(BaseModel):
 
 
 class DecisionRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32)
     digest: str = Field(min_length=64, max_length=64)
     decision: str = Field(pattern="^(approved|rejected)$")
 
@@ -82,6 +83,13 @@ async def list_proposals(conversation_id: str):
 
 @router.post("/proposals/{proposal_id}/decision")
 async def decide_proposal(proposal_id: str, payload: DecisionRequest):
+    existing = approval_store.get(proposal_id)
+    if existing is None:
+        return {"success": False, "status": "not_found"}
+    if existing.get("conversation_id") != payload.conversation_id:
+        return {"success": False, "status": "conversation_mismatch"}
+    if conversation_store.get(payload.conversation_id) is None:
+        return {"success": False, "status": "not_found"}
     try:
         record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)
     except ApprovalNotFound:
