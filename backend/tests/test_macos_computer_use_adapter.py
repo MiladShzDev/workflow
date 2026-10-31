@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
-from agent.computer_use.models import ComputerUseAction
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 
 
 class _RecordingAdapter:
@@ -132,6 +132,36 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertEqual(result.data["mime_type"], "image/png")
         self.assertEqual(result.data["image_base64"], "encoded")
         self.assertEqual(capture.call_args.args[0].timeout_seconds, 7)
+
+
+
+class MacOSProposalValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = MacOSComputerAdapter()
+
+    def test_click_proposal_validates_coordinates_without_executing(self):
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34})
+        self.assertIsNone(self.adapter.validate_proposal_request(request))
+
+    def test_click_proposal_rejects_out_of_range_coordinates(self):
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": -1, "y": 34})
+        self.assertIn("outside the allowed range", self.adapter.validate_proposal_request(request))
+
+    def test_click_proposal_rejects_extra_parameters(self):
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "script": "ignored"})
+        self.assertIn("unexpected or missing fields", self.adapter.validate_proposal_request(request))
+
+    def test_text_proposal_is_bounded(self):
+        request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097})
+        self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
+
+    def test_application_proposal_rejects_control_characters(self):
+        request = ComputerUseRequest(ComputerUseAction.LAUNCH_APPLICATION, {"application": "Calculator\nquit"})
+        self.assertEqual(self.adapter.validate_proposal_request(request), "A valid application name is required")
+
+    def test_screen_observation_rejects_parameters(self):
+        request = ComputerUseRequest(ComputerUseAction.READ_SCREEN, {"path": "/tmp/file"})
+        self.assertEqual(self.adapter.validate_proposal_request(request), "Screen observation does not accept parameters")
 
 
 if __name__ == "__main__":

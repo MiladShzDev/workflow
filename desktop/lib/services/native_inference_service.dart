@@ -820,7 +820,6 @@ class NativeInferenceService {
     required String action,
     required Map<String, dynamic> parameters,
     int timeoutSeconds = 30,
-    bool destructive = false,
     required String idempotencyKey,
     http.Client? client,
   }) async {
@@ -835,7 +834,7 @@ class NativeInferenceService {
           'conversation_id': conversationId, 'request_id': requestId,
           'provider_id': providerId, 'model_id': modelId, 'action': action,
           'parameters': parameters, 'timeout_seconds': timeoutSeconds,
-          'destructive': destructive, 'idempotency_key': idempotencyKey,
+          'idempotency_key': idempotencyKey,
         }),
       ).timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);

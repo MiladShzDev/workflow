@@ -30,6 +30,10 @@ class ComputerUseAdapter(ABC):
     ) -> ComputerUseResult:
         raise NotImplementedError
 
+    def validate_proposal_request(self, request) -> str | None:
+        """Optional side-effect-free parameter validation for proposal admission."""
+        return None
+
     def cancel(self, request_id: str) -> bool:
         return False
 

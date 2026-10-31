@@ -220,7 +220,7 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 - [x] اعتبارسنجی policy و قابلیت adapter پیش از ثبت proposal؛ validation بدون side effect.
 - [x] اجرای OS همچنان غیرفعال است؛ approval صرفاً تصمیم review را ثبت می‌کند و هیچ execute endpoint وجود ندارد.
 - [x] استخراج proposal JSON تک‌Action از خروجی مدل Local (Ollama/GGUF)؛ متن عادی Chat بدون تغییر مسیر باقی می‌ماند و JSON نامعتبر fail-closed رد می‌شود.
-- [ ] validation پارامترهای اختصاصی هر adapter پیش از نمایش proposal.
+- [x] اعتبارسنجی side-effect-free پارامترهای actionهای پشتیبانی‌شده macOS پیش از نمایش proposal؛ action/کلید/مختصات/متن/application و فیلدهای اضافی fail-closed بررسی می‌شوند.
 - [x] UI کارت Action و approve/reject مستقل برای هر Action در Flutter Chat؛ proposalها پس از بازکردن مجدد conversation از Backend بارگیری می‌شوند.
 - [ ] استخراج proposal ساخت‌یافته از Providerهای WebView و اتصال آن‌ها به همین قرارداد.
 - [ ] enforce مصرف approval در execution boundary و جلوگیری از replay/duplicate side effect در CU-04.

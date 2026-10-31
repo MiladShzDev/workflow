@@ -462,7 +462,7 @@ class _AgentShellState extends State<AgentShell> {
         ? (configuration['model_path']?.toString() ?? '').split(RegExp(r'[/\\\\]')).last
         : configuration['model_id']?.toString() ?? '';
     final computerUsePrompt = computerUseEnabled
-        ? '\n\nComputer Use is enabled. If one safe supported desktop action is required, respond ONLY as a JSON object with keys type="computer_use_action", action, parameters, timeout_seconds, destructive. Allowed action values: launch_application, focus_application, close_application, read_screen, click, type_text, press_key. Otherwise respond with ordinary assistant text. Never claim execution; this is an untrusted proposal requiring separate user approval.'
+        ? '\n\nComputer Use is enabled. If one safe supported desktop action is required, respond ONLY as a JSON object with keys type="computer_use_action", action, parameters, timeout_seconds. Allowed action values: launch_application, focus_application, close_application, read_screen, click, type_text, press_key. Otherwise respond with ordinary assistant text. Never claim execution; this is an untrusted proposal requiring separate user approval.'
         : '';
     setState(() {
       taskRunning = true;
@@ -487,7 +487,6 @@ class _AgentShellState extends State<AgentShell> {
               action: decoded['action'] as String,
               parameters: Map<String, dynamic>.from(decoded['parameters'] as Map),
               timeoutSeconds: decoded['timeout_seconds'] is int ? decoded['timeout_seconds'] as int : 30,
-              destructive: decoded['destructive'] == true,
               idempotencyKey: '${requestId}-action-1',
             );
             setState(() => computerUseProposals = [...computerUseProposals.where((item) => item['proposal_id'] != proposal['proposal_id']), proposal]);

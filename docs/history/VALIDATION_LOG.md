@@ -1,3 +1,14 @@
+## 2026-10-31 — CU-03 proposal validation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Proposal admission now passes through strict `ActionProtocol.normalize_many_strict` and a side-effect-free `ComputerUseEngine.validate_proposal_request` boundary.
+- The macOS adapter validates the exact parameter keys and value bounds for click coordinates, text input, key allowlist, application names and read-screen requests before a proposal can be stored. The existing execution path is unchanged; proposal-only validation is a separate adapter hook.
+- Destructive classification is trusted by the Backend (`close_application` is classified destructive and remains denied by the current policy); it is no longer accepted from model output. No arbitrary process/shell proposal is accepted by the current policy.
+- Added macOS proposal-validation regression tests. Backend/Flutter tests, formatters, analyzers and manual macOS validation remain NOT RUN. No PASS is claimed.
+
+- **Additional tests:** `backend/tests/test_macos_computer_use_adapter.py` now covers proposal-only validation for coordinate bounds, exact parameter keys, text length, application control characters and read-screen parameters.
+- **Updated Backend commands:** `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v`; then the previously listed Computer Use/Action regression suite.
+- **Status:** source updated on `main`; local test/format/analyzer commands remain NOT RUN. No PASS is claimed.
+
 ## 2026-10-31 — CU-03 Backend approval lifecycle and Local Chat review UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - **Backend source:** durable approval store, versioned digest, API create/list/approve/reject, ActionProtocol canonicalization, policy/capability validation, expiry persistence, idempotency and conversation-bound decisions.

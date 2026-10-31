@@ -84,6 +84,35 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     def supports(self, action: ComputerUseAction) -> bool:
         return platform.system() == "Darwin" and action in self._SUPPORTED
 
+    def validate_proposal_request(self, request) -> str | None:
+        parameters = request.parameters
+        if not isinstance(parameters, dict):
+            return "Computer-use parameters must be an object"
+        if request.action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT, ComputerUseAction.PRESS_KEY}:
+            operation = {
+                ComputerUseAction.CLICK: "click",
+                ComputerUseAction.TYPE_TEXT: "type_text",
+                ComputerUseAction.PRESS_KEY: "press_key",
+            }[request.action]
+            expected = {"x", "y"} if operation == "click" else {"text"} if operation == "type_text" else {"key"}
+            if set(parameters) != expected:
+                return "Computer-use parameters contain unexpected or missing fields"
+            try:
+                PointerKeyboardBoundary.validate_request(
+                    PointerKeyboardRequest(operation, parameters), request.timeout_seconds
+                )
+            except (TypeError, ValueError) as exc:
+                return str(exc)
+            return None
+        if request.action in {ComputerUseAction.LAUNCH_APPLICATION, ComputerUseAction.FOCUS_APPLICATION, ComputerUseAction.CLOSE_APPLICATION}:
+            application = parameters.get("application")
+            if set(parameters) != {"application"} or not isinstance(application, str) or not application.strip() or len(application) > 256 or any(ord(char) < 32 for char in application):
+                return "A valid application name is required"
+            return None
+        if request.action is ComputerUseAction.READ_SCREEN:
+            return None if not parameters else "Screen observation does not accept parameters"
+        return "Computer-use proposal action is not supported"
+
     def execute(
         self,
         action: ComputerUseAction,

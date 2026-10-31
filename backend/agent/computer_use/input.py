@@ -48,22 +48,28 @@ class PointerKeyboardBoundary:
     def __init__(self, adapter: PointerKeyboardAdapter):
         self._adapter = adapter
 
-    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+    @classmethod
+    def validate_request(cls, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+        if not isinstance(request, PointerKeyboardRequest):
+            raise ValueError("Invalid pointer/keyboard request")
         if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool):
             raise ValueError("Invalid pointer/keyboard timeout")
         if timeout_seconds < 1 or timeout_seconds > 30:
             raise ValueError("Pointer/keyboard timeout is outside the allowed range")
         parameters = request.parameters
         if request.operation == "click":
-            self._validate_coordinates(parameters)
+            cls._validate_coordinates(parameters)
         elif request.operation == "type_text":
             text = parameters.get("text")
-            if not isinstance(text, str) or not text or len(text) > self._MAX_TEXT_LENGTH:
+            if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
         else:
             key = parameters.get("key")
-            if not isinstance(key, str) or key.lower() not in self._ALLOWED_KEYS:
+            if not isinstance(key, str) or key.lower() not in cls._ALLOWED_KEYS:
                 raise ValueError("Key is not in the allowed key set")
+
+    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+        self.validate_request(request, timeout_seconds)
         self._adapter.execute(request, timeout_seconds)
 
     @classmethod

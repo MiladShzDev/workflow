@@ -39,7 +39,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             patch.object(approval_api, "approval_store", self.store),
             patch.object(approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
-            patch.object(approval_api.container.computer_use_engine, "validate_request", return_value=None),
+            patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
 
     def test_create_and_decide_are_review_only(self):

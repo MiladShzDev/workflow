@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-03 proposal validation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Proposal admission now passes through strict `ActionProtocol.normalize_many_strict` and a side-effect-free `ComputerUseEngine.validate_proposal_request` boundary.
+- The macOS adapter validates the exact parameter keys and value bounds for click coordinates, text input, key allowlist, application names and read-screen requests before a proposal can be stored. The existing execution path is unchanged; proposal-only validation is a separate adapter hook.
+- Destructive classification is trusted by the Backend (`close_application` is classified destructive and remains denied by the current policy); it is no longer accepted from model output. No arbitrary process/shell proposal is accepted by the current policy.
+- Added macOS proposal-validation regression tests. Backend/Flutter tests, formatters, analyzers and manual macOS validation remain NOT RUN. No PASS is claimed.
+
 ## 2026-10-31 — CU-03 Chat proposal review path (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Local Ollama/GGUF Chat now asks the selected model for a single structured Computer Use proposal when the per-turn toggle is enabled. Plain-text responses remain ordinary Chat responses; malformed JSON/proposals fail closed.

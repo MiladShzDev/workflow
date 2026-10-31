@@ -23,7 +23,6 @@ class ProposalRequest(BaseModel):
     action: str = Field(min_length=1, max_length=64)
     parameters: dict = Field(default_factory=dict)
     timeout_seconds: int = Field(default=30, ge=1, le=120, strict=True)
-    destructive: bool = Field(default=False, strict=True)
     idempotency_key: str = Field(min_length=1, max_length=128)
 
 
@@ -54,8 +53,8 @@ async def create_proposal(payload: ProposalRequest):
                 "action": payload.action,
                 "parameters": payload.parameters,
                 "timeout_seconds": payload.timeout_seconds,
-                "destructive": payload.destructive,
-                "confirmation_required": False,
+                "destructive": payload.action == ComputerUseAction.CLOSE_APPLICATION.value,
+                "confirmation_required": payload.action == ComputerUseAction.CLOSE_APPLICATION.value,
             },
         }])[0]
         if canonical.name != "computer_use":
@@ -63,14 +62,15 @@ async def create_proposal(payload: ProposalRequest):
         action = ComputerUseAction(canonical.parameters["action"])
     except (IndexError, KeyError, TypeError, ValueError):
         return {"success": False, "status": "unsupported_action"}
+    destructive = action is ComputerUseAction.CLOSE_APPLICATION
     request = ComputerUseRequest(
         action=action,
         parameters=dict(canonical.parameters["parameters"]),
         timeout_seconds=canonical.parameters["timeout_seconds"],
-        destructive=canonical.parameters["destructive"],
-        confirmation_required=canonical.parameters["confirmation_required"],
+        destructive=destructive,
+        confirmation_required=destructive,
     )
-    validation_error = container.computer_use_engine.validate_request(request)
+    validation_error = container.computer_use_engine.validate_proposal_request(request)
     if validation_error is not None:
         return {"success": False, "status": "denied", "reason": validation_error}
     try:
@@ -82,7 +82,7 @@ async def create_proposal(payload: ProposalRequest):
             action=action.value,
             parameters=payload.parameters,
             timeout_seconds=payload.timeout_seconds,
-            destructive=payload.destructive,
+            destructive=destructive,
             idempotency_key=payload.idempotency_key,
         )
     except ApprovalConflict as exc:

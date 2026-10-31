@@ -24,6 +24,13 @@ class ComputerUseEngine:
             return f"Computer-use action is unsupported on platform: {self._adapter.platform}"
         return None
 
+    def validate_proposal_request(self, request: ComputerUseRequest) -> str | None:
+        """Validate proposal parameters without executing or changing Workspace/OS state."""
+        validation_error = self.validate_request(request)
+        if validation_error is not None:
+            return validation_error
+        return self._adapter.validate_proposal_request(request)
+
     def execute(self, request: ComputerUseRequest) -> ComputerUseResult:
         validation_error = self.validate_request(request)
         if validation_error is not None:
