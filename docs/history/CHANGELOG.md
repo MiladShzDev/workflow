@@ -1,3 +1,9 @@
+## 2026-10-31 — Discovery package download Stop/Resume feedback
+
+- Discovery package progress-ring hover now exposes the backend-reported percentage in its Stop tooltip; unavailable progress is stated as unavailable rather than estimated.
+- After a package task settles as cancelled, interrupted, or failed, its action label is Resume; completed packages remain Downloaded and new packages remain Download all.
+- Flutter formatting, focused widget tests, analyzer, and visual verification are pending.
+
 ## 2026-10-31 — Allow large GGUF package artifacts (SOURCE UPDATED; VALIDATION PENDING)
 
 - Raised the Hugging Face package downloader's per-file ceiling from 8 GiB to 64 GiB, matching the existing aggregate package limit. Valid GGUF files above 8 GiB no longer fail with `INVALID_PACKAGE_SIZE` solely due to the former cap.
