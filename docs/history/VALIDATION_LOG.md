@@ -1,3 +1,12 @@
+## 2026-10-31 — Delete chats from the home Chat history dialog
+
+- Added a trash action to each saved conversation, including a confirmation step before permanent deletion.
+- Successful deletion immediately removes the item from the open history list. The active chat is protected while a response is running; deleting an idle active chat resets the transcript and creates a fresh chat.
+- Wired Flutter to the existing backend DELETE conversation endpoint; backend storage and API contract were already implemented and remain unchanged.
+- Added TaskService regression tests for successful deletion, invalid empty IDs, and not-found/API rejection.
+- Commits: UI `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; TaskService `15208791aeeb599c97114055e443640fa6829762`; tests `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
+- Local formatting, focused tests, analyzer, and desktop visual QA are pending; no validation PASS is claimed.
+
 ## 2026-10-31 — Chat scrollbar gutter (VALIDATION PENDING)
 
 - Added a 26 px right-side content gutter inside the chat ListView so right-aligned user messages do not overlap the scrollbar; the scrollable viewport now extends to the conversation panel's inner edge.
