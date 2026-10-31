@@ -315,3 +315,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Specialty accents now use only the twelve user-approved palette colors. The twelve distinct specialty groups map one-to-one to those colors; “Vision & text” and “Image understanding” intentionally share a semantic group. “Task unspecified” uses an approved palette fallback and is not treated as a specialty.
 - Classification, filtering, card metadata, and provider behavior are unchanged.
 - Flutter formatting, focused tests, analyzer, full test suite, macOS build, and running-app visual verification are pending. Do not treat this source update as validated.
+
+
+## 2026-10-31 — Center Discovery loading state
+
+- Discovery Models now replaces the results area with a vertically centered page-level progress indicator while the selected catalog is being fetched or device-match recommendations are loading.
+- The empty-state message (`No discovery results. Search the selected library.`) is rendered only after the active request completes and the resulting filtered catalog is empty.
+- The separate pagination-only loading flag was removed; the existing request lifecycle flags drive the loading UI for initial search, subsequent searches, page navigation, and recommendation requests.
+- Source commit: `29622474b380c45b40a529becc6e700f33342e30` (with initial implementation `87bbba4cf272988243bbd98aafc2edab27b99a1c`). Local Flutter test/analyzer and running-app visual verification are pending.
