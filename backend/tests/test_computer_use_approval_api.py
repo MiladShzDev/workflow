@@ -120,6 +120,33 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["invalidated_computer_use_proposals"], 1)
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
 
+    def test_startup_reconciliation_invalidates_cancelled_request_approvals(self):
+        proposal = self.store.create(
+            request_id="restart-cancelled-request",
+            conversation_id=self.conversation_id,
+            provider_id="provider-local",
+            model_id="model.gguf",
+            action="click",
+            parameters={"x": 10, "y": 20},
+            timeout_seconds=30,
+            destructive=False,
+            idempotency_key="restart-cancelled-action-1",
+        )
+        with patch.object(approval_api, "approval_store", self.store), patch.object(
+            task_api.runner.request_manager,
+            "requests",
+            {"restart-cancelled-request": {"status": "cancelled"}},
+        ), patch.object(
+            task_api.runner, "get_status",
+            return_value={"request_id": "restart-cancelled-request", "status": "cancelled"},
+        ), patch.object(
+            task_api.conversation_store, "find_request_conversation", return_value=None
+        ):
+            reconciled = task_api.reconcile_terminal_conversation_turns()
+
+        self.assertEqual(reconciled, 0)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
+
     def test_cancelled_request_cannot_receive_a_late_approval(self):
         patches = self._patch_dependencies()
         for item in patches:
