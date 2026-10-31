@@ -1,3 +1,10 @@
+## 2026-10-31 — Repair composer bounds widget test API (SOURCE FIXED; LOCAL VALIDATION PENDING)
+
+- Corrected the focused provider-selector test's composer-position assertion: replaced unsupported `WidgetTester.getBottom()` with `WidgetTester.getRect(...).bottom`, preserving the original threshold.
+- Test-only change; application runtime and layout are unchanged.
+- Test source commit: `df49598e7f8fec960621548f9e11c843b51dcb58`; changelog commit: `ac0f07d5d8a2f9fa290447e61eda0ffdfd0b48b6`; validation-log commit: `fdcbeb93f4e6c3cb9a1ef2eb0a982ac501c5353c`.
+- Local focused Flutter test remains pending. No PASS is claimed until the developer runs it locally.
+
 ## 2026-10-31 — Animate welcome state into fixed-composer chat (SOURCE UPDATED; VALIDATION PENDING)
 
 - The first valid message submission transitions the home screen from the centered Orb/greeting/composer to an expanded conversation pane. The welcome content fades and moves upward.
