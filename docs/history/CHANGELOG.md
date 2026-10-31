@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-01 Flutter test validation completed (USER-REPORTED)
+
+- The four AgentHome test fixtures were updated in commit 2857d4fa0ac0aa16de4a72313adb55b2a8dff581.
+- Developer-reported focused widget test: PASS (8 tests).
+- Developer-reported full Flutter suite: PASS (430 tests).
+- flutter analyze completed with 34 warning/info issues and no errors in the supplied output.
+- The earlier VALIDATION PENDING note below is superseded for the Flutter test gates by this result. Full Computer Use runtime/approval/device validation remains outside CU-01.
+
 ## 2026-10-31 — Repair AgentHome Computer Use widget-test constructor calls (SOURCE FIXED; VALIDATION PENDING)
 
 - Updated all four `AgentHome` constructions in `desktop/test/screens/agent_home_provider_selector_test.dart` to supply the newly required `computerUseEnabled: false` and `onComputerUseChanged: (_) {}` arguments.
