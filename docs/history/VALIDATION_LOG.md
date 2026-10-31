@@ -1,3 +1,10 @@
+## 2026-10-31 — Center Discovery loading state
+
+- Updated `desktop/lib/screens/native_inference_screen.dart` so Discovery Models displays a centered page-level loader during catalog searches and device-match recommendation loading.
+- Empty state remains available after the request settles and the filtered result set is empty. Pagination uses the same request loading lifecycle.
+- Source commits: `87bbba4cf272988243bbd98aafc2edab27b99a1c`, `29622474b380c45b40a529becc6e700f33342e30`.
+- NOT RUN locally: `dart format`, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS Debug build, and visual QA. Status: SOURCE UPDATED / VALIDATION PENDING.
+
 ## 2026-10-30 — Discovery specialty neon pill styling
 
 - Source and regression tests are synchronized directly on `main`; specialty colors use the twelve approved accents and Discovery labels use dark rounded neon pills with a matching outline and restrained glow.
