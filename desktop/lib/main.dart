@@ -332,19 +332,13 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final computerUseEnabled = _computerUseEnabled;
-    if (computerUseEnabled && selectedProvider['provider_type'] == 'local') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Computer use is currently available only through the selected cloud provider.')),
-      );
-      return;
-    }
     setState(() {
       conversationStarted = true;
       _computerUseEnabled = false;
     });
     controller.clear();
     if (selectedProvider['provider_type'] == 'local') {
-      await _sendLocalPrompt(selectedProvider, text, submittedConversationId);
+      await _sendLocalPrompt(selectedProvider, text, submittedConversationId, computerUseEnabled: computerUseEnabled);
       return;
     }
     final queued = await TaskService.queueTask(
@@ -419,7 +413,7 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId) async {
+  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId, {bool computerUseEnabled = false}) async {
     final configuration = provider['configuration'];
     if (configuration is! Map) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
@@ -442,9 +436,11 @@ class _AgentShellState extends State<AgentShell> {
       if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
     }
     try {
+      final providerId = provider['id']?.toString() ?? '';
+      final requestId = 'local-${DateTime.now().microsecondsSinceEpoch}';
       final result = configuration['model_kind'] == 'gguf'
-          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext)
-          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext);
+          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId)
+          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId);
       if (!mounted) return;
       final responseText = result['response'] as String;
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);

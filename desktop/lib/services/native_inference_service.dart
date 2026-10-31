@@ -114,8 +114,15 @@ class NativeInferenceService {
   static Future<Map<String, dynamic>> generateWithLocalOllama({
     required String model,
     required String prompt,
+    bool computerUseEnabled = false,
+    String? providerId,
+    String? conversationId,
+    String? requestId,
     http.Client? client,
   }) async {
+    if (computerUseEnabled && [providerId, conversationId, requestId].any((v) => v == null || v.trim().isEmpty)) {
+      throw ArgumentError("Computer Use requires provider, conversation, and request identities.");
+    }
     if (model.trim().isEmpty || prompt.trim().isEmpty || prompt.length > 100000) {
       throw ArgumentError('Choose a model and enter a prompt of at most 100,000 characters.');
     }
@@ -126,7 +133,7 @@ class NativeInferenceService {
           .post(
             Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/generate'),
             headers: const {'content-type': 'application/json'},
-            body: jsonEncode({'model': model.trim(), 'prompt': prompt}),
+            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (computerUseEnabled) 'request_id': requestId!.trim()}),
           )
           .timeout(const Duration(seconds: 125));
       final decoded = jsonDecode(response.body);
@@ -144,9 +151,17 @@ class NativeInferenceService {
           decoded['generation_enabled'] != true) {
         throw const FormatException('Inference response did not satisfy the generation contract.');
       }
+      if (computerUseEnabled) _validateLocalCuEnvelope(decoded, providerId!, conversationId!, requestId!, model.trim());
       return decoded;
     } finally {
       if (ownsClient) requestClient.close();
+    }
+  }
+
+  static void _validateLocalCuEnvelope(Map<String, dynamic> response, String provider, String conversation, String request, String model) {
+    final cu = response['computer_use'];
+    if (cu is! Map || cu['schema_version'] != 1 || cu['status'] != 'untrusted_model_output' || cu['provider_id'] != provider || cu['conversation_id'] != conversation || cu['request_id'] != request || cu['model_id'] != model || cu['proposal_available'] != false || cu['execution_enabled'] != false) {
+      throw const FormatException('Local Computer Use envelope failed correlation or fail-closed validation.');
     }
   }
 
@@ -157,8 +172,15 @@ class NativeInferenceService {
     int threads = 4,
     int gpuLayers = 0,
     int contextSize = 4096,
+    bool computerUseEnabled = false,
+    String? providerId,
+    String? conversationId,
+    String? requestId,
     http.Client? client,
   }) async {
+    if (computerUseEnabled && [providerId, conversationId, requestId].any((v) => v == null || v.trim().isEmpty)) {
+      throw ArgumentError("Computer Use requires provider, conversation, and request identities.");
+    }
     if (modelPath.trim().isEmpty ||
         prompt.trim().isEmpty ||
         prompt.length > 100000 ||
@@ -180,6 +202,10 @@ class NativeInferenceService {
               'threads': threads,
               'gpu_layers': gpuLayers,
               'context_size': contextSize,
+              'computer_use_enabled': computerUseEnabled,
+              if (computerUseEnabled) 'provider_id': providerId!.trim(),
+              if (computerUseEnabled) 'conversation_id': conversationId!.trim(),
+              if (computerUseEnabled) 'request_id': requestId!.trim(),
             }),
           )
           .timeout(const Duration(minutes: 11));
@@ -199,6 +225,7 @@ class NativeInferenceService {
           decoded['model_loaded'] != true) {
         throw const FormatException('GGUF inference response did not satisfy the generation contract.');
       }
+      if (computerUseEnabled) _validateLocalCuEnvelope(decoded, providerId!, conversationId!, requestId!, modelPath.trim().split(Platform.pathSeparator).last);
       return decoded;
     } finally {
       if (ownsClient) requestClient.close();

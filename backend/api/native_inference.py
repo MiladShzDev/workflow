@@ -400,17 +400,42 @@ async def pull_ollama_model(request: dict):
     }
 
 
+def _local_cu_metadata(payload: dict) -> dict | None:
+    enabled = payload.get("computer_use_enabled", False)
+    if type(enabled) is not bool:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_FLAG"})
+    keys = ("provider_id", "conversation_id", "request_id")
+    if not enabled:
+        if any(key in payload for key in keys):
+            raise HTTPException(status_code=422, detail={"code": "UNEXPECTED_COMPUTER_USE_METADATA"})
+        return None
+    values = {key: payload.get(key) for key in keys}
+    if any(not isinstance(value, str) or not value.strip() or len(value) > 256 for value in values.values()):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_IDENTITY"})
+    return values
+
+
+def _local_cu_response(result: dict, metadata: dict | None, model_id: str | None = None) -> dict:
+    if metadata is None:
+        return result
+    return {**result, "computer_use": {
+        "schema_version": 1, "status": "untrusted_model_output",
+        **metadata, "model_id": model_id or result.get("model_id"),
+        "proposal_available": False, "execution_enabled": False,
+    }}
+
+
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
     """Run one explicit prompt on a model already installed in loopback Ollama."""
     from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
 
-    if not isinstance(request, dict) or set(request) != {"model", "prompt"}:
+    if not isinstance(request, dict) or set(request) - {"model", "prompt", "computer_use_enabled", "provider_id", "conversation_id", "request_id"} or not {"model", "prompt"}.issubset(request):
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
+    metadata = _local_cu_metadata(request)
     try:
-        return await OllamaInferenceService().generate(
-            model=request["model"], prompt=request["prompt"]
-        )
+        result = await OllamaInferenceService().generate(model=request["model"], prompt=request["prompt"])
+        return _local_cu_response(result, metadata)
     except OllamaInferenceError as exc:
         code = str(exc).upper()
         status_code = 504 if str(exc) == "inference_timeout" else 400
@@ -431,9 +456,10 @@ async def generate_with_local_gguf(
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),
 ):
     """Generate only through the verified llama.cpp executable inside this .app."""
-    if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens", "threads", "gpu_layers", "context_size"}
+    if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens", "threads", "gpu_layers", "context_size", "computer_use_enabled", "provider_id", "conversation_id", "request_id"}
             or "model_path" not in payload or "prompt" not in payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
+    metadata = _local_cu_metadata(payload)
     verification = _verify_bundled_runtime(registry)
     if not verification.verified:
         raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
@@ -459,7 +485,7 @@ async def generate_with_local_gguf(
         raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
     if result.get("status") == "completed" and isinstance(result.get("response"), str) and result["response"].strip():
         request.app.state.native_inference_generation_verified = True
-    return result
+    return _local_cu_response(result, metadata, model_id=Path(result.get("model_path", "")).name)
 
 
 @router.get("/hugging-face/review")

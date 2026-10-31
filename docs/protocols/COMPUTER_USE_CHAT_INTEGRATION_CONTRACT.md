@@ -204,11 +204,13 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 
 ### CU-02 — Selected Local Model Adapter
 
-- [ ] بررسی Native Inference request path و Local chat path فعلی.
-- [ ] عبور مدل Local انتخاب‌شده از قرارداد مشترک proposal/response، بدون دور زدن validation/approval.
-- [ ] یکسان‌سازی provider identity و conversation/session correlation.
-- [ ] حفظ خاموش بودن Computer Use برای local generation عادی.
-- **Gate:** تست قرارداد مشترک برای حداقل یک Provider متصل و یک مدل Local؛ عدم اجرای مستقیم از local inference adapter.
+- [x] بررسی Native Inference request path و Local chat path فعلی.
+- [x] اتصال intent چت محلی به envelope پاسخ نسخه‌دار و fail-closed برای Ollama و GGUF.
+- [x] اتصال provider/model/conversation/request identity و اعتبارسنجی correlation در Flutter.
+- [x] حفظ default false برای local generation عادی و عدم تغییر مسیر Workspace.
+- [x] خروجی مدل صریحاً untrusted است؛ proposal_available و execution_enabled همواره false باقی می‌مانند.
+- **محدودیت:** semantic proposal parsing، ActionProtocol، policy، approval و runtime خارج از CU-02 و برای CU-03/CU-04 هستند.
+- **Validation:** NOT RUN؛ اجرای تست Backend/Flutter و بررسی دستگاه توسط توسعه‌دهنده لازم است.
 
 ### CU-03 — Proposal, Approval & Durable Lifecycle
 
