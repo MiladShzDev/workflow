@@ -1,6 +1,7 @@
 ## 2026-10-30 — Discovery specialty neon pill styling
 
-- Source updated on branch ui/discovery-specialty-neon-pills: specialty colors now use the twelve approved accents; Discovery labels use dark rounded neon pills with a matching outline and restrained glow.
+- Source and regression tests are synchronized directly on `main`; specialty colors use the twelve approved accents and Discovery labels use dark rounded neon pills with a matching outline and restrained glow.
+- Main synchronization commit: `321d6033dbb14036d8a8f905572b4175d12969ee`.
 - Regression test source updated for specialty-to-palette mapping and pill surface/border colors.
 - Local validation commands NOT RUN: Dart formatting, focused Flutter test, Flutter analyzer, full Flutter tests, macOS Debug build, and visual verification.
 - Status: SOURCE UPDATED / VALIDATION PENDING. This entry is not a validation PASS.
