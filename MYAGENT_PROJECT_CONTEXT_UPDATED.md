@@ -5701,3 +5701,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Discovery cards retain neutral borders; compatibility is communicated only by the Compatible / Not compatible text, in vivid neon green/red with glow styling. The status icon was removed.
 - Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`; validation pending.
+
+
+## 2026-10-31 — Three-level Discovery hardware compatibility (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model cards now distinguish Compatible, Difficult to run, and Not compatible. Difficult to run means the estimated requirement exceeds the normal RAM budget but is within a 1.5× physical-memory pressure ceiling; startup may rely on swap and can be very slow or fail.
+- Processor/CPU and GPU/Metal capabilities are acknowledged as performance factors, not extra memory capacity. Chip-specific performance scoring is deferred until reliable benchmark/profile data is available.
+- Source change: `desktop/lib/screens/native_inference_screen.dart`. Flutter validation and visual verification are pending.
