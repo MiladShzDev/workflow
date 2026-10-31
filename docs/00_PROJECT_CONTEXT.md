@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-03 local validation update (USER-REPORTED)
+
+- After pulling the proposal response-status correction, the focused Backend approval/store/macOS suite passed **37/37**; the related Computer Use/Action regression suite passed **14/14** in the preceding local run; `python -m compileall agent api` completed without reported errors.
+- Desktop `conversation_timeline_test.dart` passed **5/5**. The command targeting `test/services/native_inference_service_test.dart` could not load because that file does not exist; equivalent test coverage must be inventoried before deciding whether a new test is needed.
+- Earlier supplied Flutter evidence remains: full suite **432/432 PASS** and analyzer **61 issues** (2 warnings, remaining info diagnostics); those broader checks were not rerun in this update.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`. CU-03 is not fully accepted: Provider/WebView extraction, stronger caller/session authorization, cancellation/reconciliation, execution-time approval consumption and manual macOS checks remain open. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 proposal admission response correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - The proposal-create endpoint now emits HTTP 201 only when a proposal is persisted. Fail-closed non-admission outcomes such as `computer_use_disabled` return HTTP 200, matching the existing API regression contract and avoiding a false resource-created status.
