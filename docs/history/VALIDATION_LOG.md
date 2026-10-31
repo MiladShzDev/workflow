@@ -702,3 +702,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated the Hugging Face Hub tree summary to sum the byte sizes of all GGUF entries at the pinned revision. Updated the detail-manifest fallback to sum all valid GGUF file sizes as well.
 - Changed the backend size caption to `Total size` and adjusted the tree-summary regression test to expect 6,000 bytes for two GGUF artifacts sized 2,000 and 4,000 bytes.
 - Not run here: focused backend unit tests, full backend suite, Flutter tests/analyzer, or desktop visual verification. Status: SOURCE UPDATED; VALIDATION PENDING. No PASS is claimed.
+
+
+## 2026-10-31 — Discovery card device compatibility status (VALIDATION PENDING)
+
+- Replaced unknown compatibility display with Compatible / Not compatible and green/red styling. Device-match recommendations reuse backend artifact-fit flags; catalog cards use host OS and reported RAM with the available artifact size.
+- Source commit: `4499608dfef2e534726bfaa65603a8ce178a8527`.
+- NOT RUN locally: `dart format`, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live UI verification. No PASS is claimed.
