@@ -1,3 +1,12 @@
+## 2026-10-31 — Animated welcome-to-conversation layout (SOURCE UPDATED; VALIDATION PENDING)
+
+- The centered welcome state (orb, greeting, helper text and initial composer) now transitions into an expanded conversation pane when the first message is submitted or a saved conversation is opened.
+- The welcome content fades and slides upward while the conversation pane enters. The black composer is moved out of the scrolling transcript and anchored at the bottom of the chat area.
+- The expanded transcript fills the available vertical space and scrolls independently; New Chat resets the screen to the centered welcome state.
+- Provider selection, prompt routing, backend task lifecycle and message persistence are unchanged.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; widget test commit: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- NOT RUN: Dart format, focused/full Flutter tests, analyzer, macOS build, and manual desktop visual QA. No validation PASS is claimed.
+
 ## Model selector returned beside Computer Use (SOURCE UPDATED; VALIDATION PENDING)
 
 - Moved the borderless model selector back into the left composer control cluster, immediately after the Computer Use toggle (8 px Wrap spacing); it no longer sits beside Voice/Send.
