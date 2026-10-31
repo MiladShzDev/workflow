@@ -3,6 +3,7 @@
 - Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
 - Moved the selector from the left toggle cluster to the trailing control group, directly before the Voice icon with an 8 px gap in wide and compact layouts. The flexible spacer now sits before the selector rather than between the selector and right-side icons.
 - Provider IDs, selection callback, popup menu styling, and routing are unchanged. Regression assertions check the trigger has no border and selector-to-Voice spacing is 8 px.
+- Commits: source `eca9427d78d45ad2bc3e68368220d5ef0a859c25`, compact alignment `13f9d0621328d97f0fd5611a060ce61954cdae50`, regression test `7214372d4d8502f749f602e39d8e02c1cffd7396`.
 - Local Dart formatting, focused/full Flutter tests, analyzer, macOS build, and manual visual verification remain pending.
 
 ## 2026-10-31 — Match chat model selector to sidebar active colors (SOURCE UPDATED; VALIDATION PENDING)
