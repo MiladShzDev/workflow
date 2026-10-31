@@ -1,3 +1,11 @@
+## 2026-10-31 — Return model selector beside Computer Use
+
+- Moved the model selector back beside the Computer Use toggle in the left-side composer control cluster; Voice and Send remain grouped at the right.
+- Set trigger content padding to 4 logical pixels on every side and the label/chevron gap to 4 px. Trigger remains borderless with its existing sidebar accent fill.
+- Added regression assertions for all-side padding and 8 px spacing after Computer Use. The control cluster uses Wrap to adapt to narrow widths.
+- Source commit: `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test commit: `ef0c76245f6606816bf7ab448035ce02b83ff481`.
+- NOT RUN: Dart format, focused/full Flutter tests, analyzer, macOS build, and visual QA.
+
 ## 2026-10-31 — Repair malformed chat composer layout
 
 - Reconstructed the affected composer widget subtree after the developer-reported Flutter test compile failure exposed unmatched delimiters and a stray `;,` token in `desktop/lib/main.dart`.
