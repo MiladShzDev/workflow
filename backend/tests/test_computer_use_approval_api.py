@@ -120,6 +120,29 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["invalidated_computer_use_proposals"], 1)
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
 
+    def test_cancelled_request_cannot_receive_a_late_approval(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        created = self.client.post("/api/v1/computer-use/proposals", json=self.payload).json()["proposal"]
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={"request_id": self.payload["request_id"], "status": "cancelled"},
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{created['proposal_id']}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "digest": created["digest"],
+                    "decision": "approved",
+                },
+            )
+        self.assertEqual(response.json()["status"], "cancelled")
+        self.assertFalse(response.json()["execution_enabled"])
+        self.assertEqual(self.store.get(created["proposal_id"])["status"], "cancelled")
+
     def test_decision_requires_matching_conversation_and_digest(self):
         patches = self._patch_dependencies()
         for item in patches:
