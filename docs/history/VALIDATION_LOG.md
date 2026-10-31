@@ -779,3 +779,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Added a dedicated Workspace Location screen backed by the existing WorkspaceService read/pick/save methods. Removed the former workspace and local-AI shortcuts from the Providers AppBar.
 - Source commits: Settings route `03e6f4f5923538cb6dae57e2d70285032cc4582f`; hub and workspace page `4f8102c4f595c527446a71b7648663d8cc995a66`; ProviderPanel cleanup `e1688a7d078670f783558188dd9aaeb7f4ce84b5`.
 - NOT RUN locally: `dart format`, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live visual/navigation QA. No PASS is claimed.
+
+
+## 2026-10-31 — Remove home header connection controls (VALIDATION PENDING)
+
+- Source commit: `c13372eda7eb23b95248ce26428df58664d66e57`; widget-test commit: `25e810c86b5ddae8c31dd7030ea33ff3d479e569`.
+- Structural source review confirms the MYAGENT brand remains in the header, while Connected/Offline text, the refresh icon/button, the unused connection state/check method, and its HTTP import are removed. The focused widget test checks these UI conditions.
+- NOT RUN locally: `dart format`, `flutter test test/screens/agent_home_provider_selector_test.dart`, `flutter analyze`, full Flutter tests, macOS build, and live visual verification. No PASS is claimed.
+- Required local commands from `desktop/`: `dart format lib/main.dart test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; then `flutter analyze` and the relevant desktop build/visual check.
