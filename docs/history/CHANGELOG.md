@@ -1,3 +1,11 @@
+## 2026-10-31 — Strip provider metadata suffixes from chat model labels (SOURCE UPDATED; VALIDATION PENDING)
+
+- Fixed chat model label normalization for hyphenated provider/library suffixes such as `dolphin3-ollama` and `llama-3.2-ollama-library`; visible labels now resolve to the model names while provider IDs remain unchanged for routing.
+- Normalization repeatedly removes known provider/library prefixes and suffixes plus common artifact extensions.
+- Source commit: `d70929713ea62b5c454d7658ccb33cbddbca167e`.
+- Developer-reported focused test failed before this fix. Post-fix formatting, focused/full Flutter tests, analyzer, macOS build, and visual verification remain pending.
+
+
 ## 2026-10-31 — Discovery package download Stop/Resume feedback
 
 - Discovery package progress-ring hover now exposes the backend-reported percentage in its Stop tooltip; unavailable progress is stated as unavailable rather than estimated.
