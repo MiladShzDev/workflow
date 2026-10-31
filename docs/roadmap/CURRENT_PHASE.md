@@ -1,7 +1,7 @@
 ## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - The durable approval store now transitions matching, unexpired `pending_approval` and unconsumed `approved` records to `cancelled`; rejected/expired records and other requests are left unchanged. Repeated cancellation is idempotent.
-- The task-cancel endpoint invokes invalidation, terminal status polling and startup reconciliation retry it for persisted cancelled requests, and the approval decision endpoint independently refuses late approval for a cancelled owning request.
+- The task-cancel endpoint invokes invalidation, terminal status polling and startup reconciliation retry it for persisted cancelled requests, and the approval decision endpoint independently refuses late approval for a cancelled owning request. This implementation currently covers Task API-backed Chat; Local Ollama/GGUF generation cancellation remains a separate open integration.
 - Added store and API regression tests for request scoping, immutable prior decisions, idempotency and late-approval rejection. No tests or compile checks have been run in this source-editing environment; local validation is pending. OS Action execution remains disabled.
 
 ## 2026-10-31 — CU-02 Local model envelope verification and GGUF identity audit
