@@ -153,6 +153,7 @@ class TaskService {
     String task, {
     List<String>? providerNames,
     String? conversationId,
+    bool computerUseEnabled = false,
   }) async {
     debugPrint('TASK SEND: prompt_length=${task.length}');
 
@@ -160,6 +161,7 @@ class TaskService {
       task,
       providerNames: providerNames,
       conversationId: conversationId,
+      computerUseEnabled: computerUseEnabled,
     );
 
     if (queued == null) {
@@ -188,6 +190,7 @@ class TaskService {
     String task, {
     List<String>? providerNames,
     String? conversationId,
+    bool computerUseEnabled = false,
   }) async {
     if (task.trim().isEmpty) {
       debugPrint('TASK QUEUE ERROR: task must be a non-empty string');
@@ -206,7 +209,10 @@ class TaskService {
     debugPrint('TASK QUEUE: prompt_length=${task.length}');
 
     try {
-      final payload = <String, dynamic>{'task': task};
+      final payload = <String, dynamic>{
+        'task': task,
+        'computer_use_enabled': computerUseEnabled,
+      };
       if (conversationId != null && conversationId.trim().isNotEmpty) payload['conversation_id'] = conversationId;
       if (providerNames != null) {
         payload['provider_names'] = providerNames;
