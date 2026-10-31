@@ -1,3 +1,11 @@
+## 2026-10-31 — Repair malformed chat composer layout
+
+- Reconstructed the affected composer widget subtree after the developer-reported Flutter test compile failure exposed unmatched delimiters and a stray `;,` token in `desktop/lib/main.dart`.
+- Kept the model selector trigger borderless and aligned it immediately before the Voice icon with an 8-logical-pixel gap. Provider callback and routing remain unchanged.
+- Regression test asserts no trigger border and exact 8 px spacing.
+- Commit: `5b978b515e77592c8e85d2c92ab7411cd756f855`.
+- NOT RUN after repair: Dart format, focused/full Flutter tests, analyzer, macOS Debug build, and manual visual QA. Status remains SOURCE REPAIRED / VALIDATION PENDING.
+
 ## 2026-10-31 — Borderless model selector aligned with trailing icon controls (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
