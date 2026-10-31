@@ -2,7 +2,7 @@
 
 - Scope: `desktop/lib/main.dart`, `desktop/lib/widgets/conversation_timeline.dart`, and `desktop/test/screens/agent_home_provider_selector_test.dart`.
 - Added widget coverage for the centered welcome state, transition to an active conversation, and composer placement near the bottom of the viewport.
-- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; test commit: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`, `bcc2ad4b576e48736922561d52a36dd94d7044d0`; test commit: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
 - Commands NOT RUN in this environment: `dart format lib/main.dart lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; full `flutter test`; `flutter build macos --debug`.
 - Manual wide/narrow desktop visual verification NOT RUN. No PASS is claimed; status remains SOURCE UPDATED / LOCAL VALIDATION PENDING.
 
