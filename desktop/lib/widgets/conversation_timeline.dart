@@ -13,12 +13,16 @@ class ConversationTimeline extends StatelessWidget {
     this.isLoading = false,
     this.error,
     this.onRetry,
+    this.expand = false,
+    this.showEmptyState = true,
   });
 
   final List<Map<String, dynamic>> messages;
   final bool isLoading;
   final String? error;
   final VoidCallback? onRetry;
+  final bool expand;
+  final bool showEmptyState;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,7 @@ class ConversationTimeline extends StatelessWidget {
     }
 
     if (messages.isEmpty) {
+      if (!showEmptyState) return const SizedBox.expand();
       return Column(
         key: const ValueKey<String>('conversation-empty'),
         mainAxisSize: MainAxisSize.min,
@@ -85,7 +90,7 @@ class ConversationTimeline extends StatelessWidget {
       key: const ValueKey<String>('conversation-timeline'),
       margin: const EdgeInsets.only(top: 16),
       width: double.infinity,
-      constraints: const BoxConstraints(maxHeight: 360),
+      constraints: expand ? const BoxConstraints() : const BoxConstraints(maxHeight: 360),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: MyAgentTokens.glass,
@@ -93,7 +98,7 @@ class ConversationTimeline extends StatelessWidget {
         borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
       ),
       child: ListView.separated(
-        shrinkWrap: true,
+        shrinkWrap: !expand,
         itemCount: messages.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
