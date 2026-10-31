@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-01 Flutter validation update
+
+- Focused agent_home_provider_selector_test.dart: PASS (8 tests; developer-reported).
+- Full Flutter test suite: PASS (430 tests; developer-reported).
+- flutter analyze: 34 warning/info issues; no errors in supplied output.
+- This supersedes the earlier pending status for the Flutter test compile repair. The complete Computer Use approval/runtime/device lifecycle remains a later scope and is not claimed complete by these tests.
+
 ## 2026-10-31 — CU-01 test-fixture compile repair (SOURCE FIXED; LOCAL VALIDATION PENDING)
 
 - Fixed the four `AgentHome` constructor calls in `desktop/test/screens/agent_home_provider_selector_test.dart` by passing `computerUseEnabled: false` and a no-op `onComputerUseChanged` callback.
