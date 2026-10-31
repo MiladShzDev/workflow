@@ -14,6 +14,8 @@ All routes are under `/api/v1/computer-use`:
 
 Proposal creation requires schema version 1, `computer_use_enabled=true`, a valid conversation, and a `request_id` already persisted on a user message in that conversation. The action is canonicalized through `ActionProtocol.normalize_many_strict`, then checked by `ComputerUseEngine.validate_proposal_request`. This path performs no OS side effects.
 
+A proposal that is actually persisted returns HTTP `201`. A fail-closed non-admission outcome such as `computer_use_disabled` returns the route's normal HTTP `200` response with `success=false`; it must not be represented as a newly created resource.
+
 ## Durable record
 
 `ComputerUseApprovalStore` stores one JSON record per proposal under `backend/data/computer_use_approvals`. Writes use temporary files, fsync and atomic replacement. The store is bounded to 5,000 records and 16 KiB of canonical action parameters per proposal.
