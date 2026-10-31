@@ -1,6 +1,6 @@
 ## 2026-10-31 — Chat model selector sidebar color alignment
 
-- Updated the selector label and chevron to use MyAgentTokens.primaryBright (#3DB1EA), matching the sidebar selected icon exactly.
+- Updated the selector label, selected menu item, popup outline, and chevron to use the shared sidebar accent token MyAgentTokens.primaryBright (#3DB1EA).
 - Matched the selector trigger fill to MyAgentTokens.primary at 22% opacity and its outline to primaryBright at 80% opacity, matching the sidebar active-button treatment.
 - Added widget assertions for the label/icon token, fill, and border. Provider selection/routing unchanged.
 - NOT RUN: dart format; focused/full Flutter tests; flutter analyze; flutter build macos --debug; manual desktop visual QA. Status: SOURCE UPDATED / VALIDATION PENDING; no PASS is claimed.
