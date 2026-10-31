@@ -1,3 +1,11 @@
+## 2026-10-31 — Chat history immediate deletion refresh (VALIDATION PENDING)
+
+- Scope: `desktop/lib/main.dart` conversation history loading and deletion state update.
+- Root cause: `TaskService.getConversations()` returns a fixed-length list. The current loader assigned it directly to `conversations`; after the DELETE request succeeded, `conversations.removeWhere` could throw before `setDialogState` removed the row from the visible dialog.
+- Fix: copy the loaded result with `List<Map<String, dynamic>>.of(loaded, growable: true)` before storing it in page state.
+- Source commit: `191ad57ea516b1d687f520d664fe9575cdbf2a5d`.
+- NOT RUN locally: `dart format lib/main.dart`; `flutter test test/services/task_service_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; manual macOS test deleting a non-active chat and confirming the row disappears without closing Chat history. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+
 ## 2026-10-31 — Chat deletion fixed-length list exception (VALIDATION PENDING)
 
 - Developer-provided macOS Flutter stack trace identified `conversations.removeWhere` in `openConversationPicker` as the failing operation. `TaskService.getConversations()` returns `toList(growable: false)`, and the UI had stored that fixed-length list directly.
