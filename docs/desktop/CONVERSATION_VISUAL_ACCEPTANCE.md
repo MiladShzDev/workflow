@@ -1,3 +1,11 @@
+## Model selector returned beside Computer Use (SOURCE UPDATED; VALIDATION PENDING)
+
+- Moved the borderless model selector back into the left composer control cluster, immediately after the Computer Use toggle (8 px Wrap spacing); it no longer sits beside Voice/Send.
+- Reduced the selector trigger's inner padding to exactly 4 logical pixels on all four sides. The text-to-chevron gap is 4 px. Its existing sidebar-tinted fill/accent and popup styling remain.
+- Regression assertions now check the 4 px all-around padding and 8 px gap after Computer Use. The cluster wraps on narrow widths to avoid horizontal overflow.
+- Source commit: `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test commit: `ef0c76245f6606816bf7ab448035ce02b83ff481`.
+- NOT RUN: Dart format, focused/full Flutter tests, analyzer, macOS build, and manual visual QA.
+
 ## Model selector borderless placement refinement (SOURCE UPDATED; VALIDATION PENDING)
 
 - The trigger is borderless, retains its shared sidebar-tinted fill, and sits immediately before the Voice icon with an 8 px gap in wide and compact composer layouts.
