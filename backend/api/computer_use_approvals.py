@@ -1,5 +1,6 @@
 """Chat Computer Use proposal review API; no endpoint executes OS actions."""
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound, ComputerUseApprovalStore
@@ -32,7 +33,7 @@ class DecisionRequest(BaseModel):
     decision: str = Field(pattern="^(approved|rejected)$")
 
 
-@router.post("/proposals", status_code=201)
+@router.post("/proposals")
 async def create_proposal(payload: ProposalRequest):
     if payload.schema_version != 1:
         return {"success": False, "status": "unsupported_schema"}
@@ -89,7 +90,10 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "conflict", "message": str(exc)}
     except (TypeError, ValueError) as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
-    return {"success": True, "proposal": record, "execution_enabled": False}
+    return JSONResponse(
+        status_code=201,
+        content={"success": True, "proposal": record, "execution_enabled": False},
+    )
 
 
 @router.get("/proposals")
