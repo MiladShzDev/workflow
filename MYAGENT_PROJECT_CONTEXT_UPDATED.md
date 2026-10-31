@@ -1,3 +1,11 @@
+## 2026-10-31 — Animate welcome state into fixed-composer chat (SOURCE UPDATED; VALIDATION PENDING)
+
+- The first valid message submission transitions the home screen from the centered Orb/greeting/composer to an expanded conversation pane. The welcome content fades and moves upward.
+- The conversation transcript fills the main viewport and scrolls independently; the black composer remains anchored at the bottom. Opening saved conversations uses the expanded layout, and New Chat restores the welcome state.
+- Provider routing, backend task handling, and conversation persistence are unchanged.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; widget test commit: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- Local Dart/Flutter validation and desktop visual QA remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Return model selector beside Computer Use (SOURCE UPDATED; VALIDATION PENDING)
 
 - Moved the borderless selector beside the Computer Use toggle rather than the Voice control group. Voice and Send remain at the right edge; the left control cluster wraps on narrow widths.
