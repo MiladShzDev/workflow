@@ -1,3 +1,12 @@
+## 2026-10-31 — Animate welcome state into expanded chat
+
+- Added a presentation state that switches from the centered orb/greeting/composer to a full-height conversation pane as soon as the first valid message is submitted; opening a saved conversation also enters the conversation layout.
+- Added a fade-and-upward-slide transition for the welcome content and an entering transition for the conversation pane.
+- Moved the black composer outside the transcript scroll area and anchored it to the bottom of the main chat surface. The transcript now fills and scrolls within the available pane; New Chat restores the welcome state.
+- Kept provider selection, message submission, task lifecycle, backend requests and persistence semantics unchanged.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; widget regression test: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- NOT RUN: `dart format`, focused/full Flutter tests, `flutter analyze`, macOS build, and manual visual QA. Status: SOURCE UPDATED / VALIDATION PENDING.
+
 ## 2026-10-31 — Return model selector beside Computer Use
 
 - Moved the model selector back beside the Computer Use toggle in the left-side composer control cluster; Voice and Send remain grouped at the right.
