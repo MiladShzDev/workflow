@@ -1,3 +1,13 @@
+## 2026-10-31 — CU-03 Backend and Desktop local validation update (USER-REPORTED)
+
+- **Backend focused command:** `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — **37 tests PASS** after pulling the HTTP status correction. In particular, `test_disabled_computer_use_cannot_create_proposal` now passes.
+- **Backend regression command:** `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v` — **14 tests PASS** (reported in the immediately preceding local run; this command was not repeated in the latest pasted output).
+- **Backend compile:** `python -m compileall agent api` — completed without reported errors after the pull.
+- **Desktop focused widget test:** `flutter test test/widgets/conversation_timeline_test.dart` — **5 tests PASS**.
+- **Desktop missing test path:** `flutter test test/services/native_inference_service_test.dart` — NOT RUN because the referenced file does not exist. Flutter reported a load error; this is not an assertion failure. Do not create a duplicate test file until the current test inventory and equivalent coverage are inspected.
+- **Previously reported Desktop broader checks:** full `flutter test` — 432 tests PASS; `flutter analyze` — 61 issues (2 warnings and remaining info-level diagnostics) in the earlier supplied output. These were not rerun in this update.
+- **Status:** CU-03 Backend focused validation PASS (37/37); Desktop timeline focused validation PASS (5/5); compileall PASS; native inference service test command BLOCKED by missing test file. This does not close CU-03 overall or the manual macOS acceptance gate. No OS Action execution was exercised or enabled. Evidence is developer-reported and was not independently executed here.
+
 ## 2026-10-31 — CU-03 proposal admission HTTP status correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported local command: `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — 37 tests ran; 36 passed and `test_disabled_computer_use_cannot_create_proposal` failed because the disabled-mode response was HTTP 201 while the existing test contract expected HTTP 200.
