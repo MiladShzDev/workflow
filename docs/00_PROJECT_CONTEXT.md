@@ -1,3 +1,11 @@
+## 2026-10-31 — Model selector placement and padding update (SOURCE UPDATED; VALIDATION PENDING)
+
+- Selector is placed beside Computer Use in the left composer control cluster; Voice and Send remain grouped at the right. The left cluster wraps on narrow widths.
+- Trigger remains borderless and now uses 4 logical pixels of padding on every side; label-to-chevron spacing is 4 px.
+- Regression test checks all-side padding and 8 px spacing after Computer Use. Provider selection/routing is unchanged.
+- Commits: source `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test `ef0c76245f6606816bf7ab448035ce02b83ff481`.
+- NOT RUN: Dart format, focused/full Flutter tests, analyzer, macOS build, and manual visual QA.
+
 ## 2026-10-31 — Repair chat composer syntax and selector spacing (SOURCE REPAIRED; VALIDATION PENDING)
 
 - Repaired malformed Dart syntax in the composer layout after the developer's focused Flutter test reported unmatched delimiters and a stray `;,`.
