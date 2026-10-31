@@ -27,6 +27,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertIsNotNone(state)
             self.assertEqual(state["status"], "completed")
             self.assertEqual(state["provider"], "chatgpt_web")
+            self.assertIs(state["computer_use_enabled"], False)
             self.assertEqual(state["response"]["result"], "hello")
 
     def test_computer_use_request_intent_survives_manager_restart(self):
