@@ -3,7 +3,7 @@
 - On the first valid send or when opening a saved conversation, the centered welcome state transitions to an expanded conversation pane; the Orb and greeting fade/slide upward.
 - The transcript occupies the main available height and scrolls independently. The black composer is anchored at the bottom; New Chat restores the centered welcome state.
 - Provider selection/routing, backend task lifecycle, and message persistence are unchanged.
-- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`; regression test: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
+- Source commits: `f453a4b62ee7a4d63943d0186bc54fd9a674f6a8`, `b92368cae943274abcfb55aa7101bbd20f3c7987`, `3653aab3ba079ffdbe68e8b4722836543275b737`, `ab4e33114b16dbbf9ad8513dd2608b79b483d2e5`, `7c3d0884e74adbefc4add0d476f82f6f11153aab`, `bcc2ad4b576e48736922561d52a36dd94d7044d0`; regression test: `540e27278575d242d5eb8ac3d468dc66afe39d83`.
 - Dart format, Flutter tests/analyzer, macOS build, and visual QA are pending.
 
 ## 2026-10-31 — Model selector placement and padding update (SOURCE UPDATED; VALIDATION PENDING)
