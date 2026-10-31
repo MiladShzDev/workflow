@@ -1,4 +1,4 @@
-## 2026-10-31 — CU-03 cancellation-bound pending approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - The durable approval store now transitions matching, unexpired `pending_approval` and unconsumed `approved` records to `cancelled`; rejected/expired records and other requests are left unchanged. Repeated cancellation is idempotent.
 - The task-cancel endpoint invokes invalidation, terminal status polling and startup reconciliation retry it for persisted cancelled requests, and the approval decision endpoint independently refuses late approval for a cancelled owning request.
