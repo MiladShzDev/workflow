@@ -58,6 +58,24 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
+  testWidgets('assistant loading indicator appears before the first message', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: ConversationTimeline(
+          messages: [],
+          isAssistantLoading: true,
+          showEmptyState: false,
+        ),
+      ),
+    ));
+
+    expect(
+      find.byKey(const ValueKey<String>('assistant-response-loading')),
+      findsOneWidget,
+    );
+    expect(find.text('Your conversation will appear here'), findsNothing);
+  });
+
   testWidgets('main chat exposes active providers in its compact selector', (tester) async {
     final view = tester.view;
     final oldSize = view.physicalSize;
@@ -159,7 +177,6 @@ void main() {
           onSend: () {},
           onCancel: () {},
           taskRunning: false,
-          activeProgress: const [],
           providers: const [],
           selectedProviderId: null,
           providersLoading: false,
