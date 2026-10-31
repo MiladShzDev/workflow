@@ -1,3 +1,9 @@
+## 2026-10-31 — Remove sender labels from chat bubbles
+
+- User and assistant message bubbles no longer display `You` or `MyAgent` captions; alignment, styling, message content, persistence, and role semantics are unchanged.
+- Regression test added for hidden sender captions and visible message bodies. Source: `9c128394dc9184d7f20ccdb3c5ff0259d54b8d9c`; test: `e872ef973bee4482991a2aed099ef38af7d7aca2`.
+- Local formatting, focused Flutter test, analyzer, and visual QA are pending.
+
 ## 2026-10-31 — Animated welcome-to-conversation layout (SOURCE UPDATED; VALIDATION PENDING)
 
 - On the first valid send or when opening a saved conversation, the centered welcome state transitions to an expanded conversation pane; the Orb and greeting fade/slide upward.
