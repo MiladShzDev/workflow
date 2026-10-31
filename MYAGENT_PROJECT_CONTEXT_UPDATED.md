@@ -1,3 +1,10 @@
+## 2026-10-30 — Discovery specialty neon pill styling (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model specialty labels were changed to compact dark neon pills matching the user-provided references, using a dark tinted fill, rounded outline, colored text, and restrained glow.
+- Specialty colors are mapped to the twelve user-approved palette values; the twelve specialty groups have distinct accents, with Vision & text / Image understanding treated as one visual specialty group.
+- Regression tests were updated. No local Dart/Flutter validation or desktop visual verification has been run for this change.
+- Source branch: ui/discovery-specialty-neon-pills. Overall Native Inference / Phase 25.7 acceptance is unchanged.
+
 ## 2026-10-30 — Isolate malformed Hugging Face download journals (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed package-task recovery so an invalid persisted journal (for example, a legacy `size_bytes=0` entry) is skipped without aborting recovery or preventing a new package download. Invalid files remain intact for diagnosis; strict size/hash validation is preserved.
