@@ -1,3 +1,13 @@
+## 2026-10-31 — Computer Use Chat architecture baseline recorded
+
+- Recorded user decisions: Local execution, Selected provider/model only, Every Action requires separate explicit approval.
+- Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; architecture decision ADR-069.
+- CU-00 documentation baseline is recorded; repository inventory remains partial, implementation has not started, and local validation has not run.
+- Next: complete source/test inventory and implement CU-01 Chat request/Composer wiring. No autonomous or batch execution before per-action approval is enforced.
+- Documentation commit: see the current `main` history for the contract/ADR/roadmap synchronization commits.
+
+---
+
 ## 2026-10-31 — Restore growable Chat history state (SOURCE UPDATED; VALIDATION PENDING)
 
 - Corrected the Chat history loader to copy the fixed-length list returned by `TaskService.getConversations()` into an explicitly growable list before storing it in page state.
