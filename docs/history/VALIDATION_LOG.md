@@ -709,3 +709,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Replaced unknown compatibility display with Compatible / Not compatible and green/red styling. Device-match recommendations reuse backend artifact-fit flags; catalog cards use host OS and reported RAM with the available artifact size.
 - Source commit: `4499608dfef2e534726bfaa65603a8ce178a8527`.
 - NOT RUN locally: `dart format`, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live UI verification. No PASS is claimed.
+
+
+## 2026-10-31 — Neutral model card border and neon compatibility label (VALIDATION PENDING)
+
+- Model card border no longer changes with compatibility. The status icon was removed; Compatible / Not compatible text uses stronger neon green/red with glow styling.
+- Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`.
+- NOT RUN locally: Dart formatting, Flutter tests, analyzer, and visual QA.
