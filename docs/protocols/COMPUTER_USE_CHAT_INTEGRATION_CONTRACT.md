@@ -1,7 +1,7 @@
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** ACCEPTED CONTRACT — CU-02 LOCAL ADAPTER SOURCE IMPLEMENTED; BACKEND/FLUTTER TESTS USER-REPORTED PASS; REAL MODEL E2E PENDING  
+**وضعیت:** ACCEPTED CONTRACT — CU-02 LOCAL ADAPTER SOURCE IMPLEMENTED; BACKEND/FLUTTER TESTS USER-REPORTED PASS; GGUF CHAT E2E USER-REPORTED PASS; OS ACTION EXECUTION DISABLED  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
@@ -312,3 +312,17 @@ Chat integration is an additive entry path into the Computer Use capability. It 
 - The six CU-02 envelope/validation regression tests passed, including GGUF model identity basename matching and fail-closed behavior when the bundled runtime is not verified.
 - The earlier user-reported Flutter results remain: focused native inference service tests 23 PASS; full Flutter suite 430 PASS; analyzer reported 34 issues (2 warnings and 32 info; no errors were reported). These are user-reported results, not independently run here.
 - **Boundary:** this is API/unit-level validation. Real model-backed Ollama/GGUF E2E, verified GGUF runtime generation, structured proposals, per-action approval, OS execution, and Workspace regression/device checks remain NOT RUN. CU-02 does not enable OS execution.
+
+
+## CU-02 real GGUF Chat E2E update — 2026-10-31
+
+## 2026-10-31 — CU-02 GGUF Chat E2E (USER-REPORTED PASS)
+
+- Selected model: `dolphin3-ollama.gguf` from the managed model store.
+- Developer ran the macOS Debug app with the local Backend and reported the following Chat-path requests: conversation creation/message persistence returned HTTP 200; `POST /api/v1/native-inference/gguf/generate` returned HTTP 200; the assistant message append returned HTTP 200.
+- Developer then queried `GET /api/v1/native-inference/status`; returned `runtime.verified_for_generation=true` and `runtime.ready_for_generation=true`.
+- Developer confirmed the exact response `CU02_GGUF_E2E_OK` appeared in the Chat UI and remained present after reopening the conversation.
+- **Result:** real model-backed GGUF Chat generation, UI display, and conversation persistence are USER-REPORTED PASS. This is manual end-to-end evidence supplied in the project conversation; it was not independently executed in this documentation environment.
+- **Boundary:** this result covers text generation and Chat persistence only. No proposal parsing, approval lifecycle, OS Action execution, or Workspace execution was exercised or enabled. Keep OS Action execution disabled.
+- Local checkout at time of evidence: branch `main`, HEAD `7511273886c8bc4f280c134288f0bc635dc1b253`, tracking `origin/main`. Working tree also contained modified request-state test fixtures and untracked `backend/data/conversations/` and `backend/data/providers.json`; these runtime/test data files were left untouched and excluded from documentation changes.
+
