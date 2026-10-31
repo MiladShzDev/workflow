@@ -904,3 +904,13 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - **NOT RUN:** Python focused tests/full suite, Dart format, focused Flutter tests/full suite, Flutter analyze, macOS build/manual Chat flow, and Workspace Computer Use regression/device checks. This environment could not clone the repository for local execution; no test result is inferred from source updates.
 - Workspace execution files were not changed in this batch. Regression-free behavior remains UNVERIFIED until local Workspace tests are run.
 - Required local commands: from `backend/`, `python -m unittest tests.test_api_task_request_identity tests.test_request_state_persistence -v`; from `desktop/`, `dart format lib/main.dart lib/services/task_service.dart test/services/task_service_test.dart test/services/task_service_input_contract_test.dart`, `flutter test test/services/task_service_test.dart test/services/task_service_input_contract_test.dart`, then `flutter analyze` and the full `flutter test` suite. Also run the existing Computer Use Workspace-focused backend tests and the macOS Workspace smoke test where supported.
+
+
+## 2026-10-31 — CU-02 local inference envelope Backend validation (USER-REPORTED PASS)
+
+- Developer-reported command from `backend/`: `python -m unittest tests.test_native_inference_api -v`.
+- Result: **33 tests passed**, `Ran 33 tests in 1.052s`, `OK`.
+- The run includes all six `LocalComputerUseEnvelopeApiTests`: Ollama correlated untrusted envelope, GGUF model identity/basename contract, strict boolean validation, required bounded identity fields, rejection of identity metadata when disabled, and fail-closed GGUF behavior before generation when the bundled runtime is unverified.
+- This validates the Backend API/unit-test surface only. It does not establish model-backed Ollama/GGUF end-to-end generation, verified bundled GGUF runtime readiness, proposal generation, approval, OS execution, or Workspace non-regression.
+- Evidence source: developer-provided terminal output in the project conversation. Not executed in this environment.
+- **Status:** CU-02 Backend focused API tests PASS (USER-REPORTED); model-backed E2E and OS execution NOT RUN.
