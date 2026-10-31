@@ -101,7 +101,7 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         self.assertNotIn("idempotency_key", proposal)
 
 
-    def test_request_cancellation_invalidates_only_pending_proposals(self):
+    def test_request_cancellation_invalidates_unconsumed_proposals(self):
         pending = self._create(idempotency_key="pending")
         approved = self._create(idempotency_key="approved")
         rejected = self._create(idempotency_key="rejected")
@@ -110,9 +110,9 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         self.store.decide(approved["proposal_id"], decision="approved", expected_digest=approved["digest"])
         self.store.decide(rejected["proposal_id"], decision="rejected", expected_digest=rejected["digest"])
 
-        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 1)
+        self.assertEqual(self.store.cancel_unconsumed_for_request("request-1"), 1)
         self.assertEqual(self.store.get(pending["proposal_id"])["status"], "cancelled")
-        self.assertEqual(self.store.get(approved["proposal_id"])["status"], "approved")
+        self.assertEqual(self.store.get(approved["proposal_id"])["status"], "cancelled")
         self.assertEqual(self.store.get(rejected["proposal_id"])["status"], "rejected")
         self.assertEqual(self.store.get(other_request["proposal_id"])["status"], "pending_approval")
 
