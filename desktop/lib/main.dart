@@ -767,19 +767,63 @@ class AgentHome extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     SizedBox(
                                       width: selectorWidth,
-                                      child: DropdownButtonHideUnderline(
-                                        child: DropdownButton<String>(
-                                            key: const ValueKey<String>('chat-provider-selector'),
-                                            value: providers.any((p) => p['id'] == selectedProviderId) ? selectedProviderId : null,
-                                            hint: Text(providersLoading ? 'Loading models…' : 'Choose model', overflow: TextOverflow.ellipsis),
-                                            isDense: true,
-                                            isExpanded: true,
-                                            dropdownColor: MyAgentTokens.surfaceRaised,
-                                            items: providers.map((provider) => DropdownMenuItem<String>(
-                                              value: provider['id'] as String,
-                                              child: Text(_providerModelLabel(provider), overflow: TextOverflow.ellipsis, maxLines: 1),
-                                            )).toList(growable: false),
-                                            onChanged: providersLoading ? null : onProviderChanged,
+                                      child: PopupMenuButton<String>(
+                                        key: const ValueKey<String>('chat-provider-selector'),
+                                        enabled: !providersLoading && providers.isNotEmpty,
+                                        tooltip: 'Choose model',
+                                        onSelected: onProviderChanged,
+                                        offset: const Offset(0, 8),
+                                        color: MyAgentTokens.surfaceRaised,
+                                        surfaceTintColor: Colors.transparent,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 190,
+                                          maxWidth: 220,
+                                          maxHeight: 360,
+                                        ),
+                                        menuPadding: const EdgeInsets.symmetric(vertical: 8),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(18),
+                                          side: BorderSide(
+                                            color: const Color(0xFF39F5E9).withValues(alpha: 0.28),
+                                          ),
+                                        ),
+                                        itemBuilder: (context) => providers.map((provider) {
+                                          final isSelected = provider['id'] == selectedProviderId;
+                                          return PopupMenuItem<String>(
+                                            value: provider['id'] as String,
+                                            height: 44,
+                                            child: Text(
+                                              _providerModelLabel(provider),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: isSelected
+                                                    ? const Color(0xFF39F5E9)
+                                                    : Colors.white.withValues(alpha: 0.88),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(growable: false),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ConstrainedBox(
+                                              constraints: BoxConstraints(maxWidth: selectorWidth - 28),
+                                              child: Text(
+                                                providers.any((p) => p['id'] == selectedProviderId)
+                                                    ? _providerModelLabel(providers.firstWhere((p) => p['id'] == selectedProviderId))
+                                                    : (providersLoading ? 'Loading models…' : 'Choose model'),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Color(0xFF39F5E9),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Color(0xFF39F5E9)),
+                                          ],
                                         ),
                                       ),
                                     ),
