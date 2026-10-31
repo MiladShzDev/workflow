@@ -1,3 +1,14 @@
+## 2026-10-31 — CU-01 Flutter validation update (USER-REPORTED RESULTS)
+
+- Focused widget test: flutter test test/screens/agent_home_provider_selector_test.dart — PASS, 8 tests (+8: All tests passed!).
+- Flutter analyzer: completed with 34 issues, all reported as warnings/info; no analyzer errors were shown in the supplied output. Existing items include unused declarations/locals, deprecated APIs, and async BuildContext lint notices.
+- Full Flutter suite: flutter test — PASS, +430: All tests passed!
+- Earlier CU-01 focused Backend validation remains: 12 tests PASS (tests.test_api_task_request_identity, tests.test_request_state_persistence).
+- These are developer-reported local results; they were not executed in the documentation/remote environment.
+- Note: Flutter printed “Upgrading analysis_options.yaml to exclude build and platform directories.” Inspect local git status/diff to determine whether the tool changed analysis_options.yaml.
+- This closes the reported Flutter test compile failure. It does not prove the full Computer Use approval/runtime/device execution lifecycle, which remains outside CU-01.
+- CU-01 Flutter test gate: focused AgentHome widget test and full Flutter test suite now PASS; analyzer has 34 non-error issues.
+
 ## 2026-10-31 — AgentHome Computer Use constructor test repair (VALIDATION PENDING)
 
 - Scope: `desktop/test/screens/agent_home_provider_selector_test.dart` only.
