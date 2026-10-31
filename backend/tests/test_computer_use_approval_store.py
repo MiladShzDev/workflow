@@ -101,5 +101,31 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         self.assertNotIn("idempotency_key", proposal)
 
 
+    def test_request_cancellation_invalidates_only_pending_proposals(self):
+        pending = self._create(idempotency_key="pending")
+        approved = self._create(idempotency_key="approved")
+        rejected = self._create(idempotency_key="rejected")
+        other_request = self._create(request_id="request-2", idempotency_key="other")
+
+        self.store.decide(approved["proposal_id"], decision="approved", expected_digest=approved["digest"])
+        self.store.decide(rejected["proposal_id"], decision="rejected", expected_digest=rejected["digest"])
+
+        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 1)
+        self.assertEqual(self.store.get(pending["proposal_id"])["status"], "cancelled")
+        self.assertEqual(self.store.get(approved["proposal_id"])["status"], "approved")
+        self.assertEqual(self.store.get(rejected["proposal_id"])["status"], "rejected")
+        self.assertEqual(self.store.get(other_request["proposal_id"])["status"], "pending_approval")
+
+    def test_request_cancellation_is_idempotent(self):
+        proposal = self._create()
+        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 1)
+        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 0)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
+
+    def test_request_cancellation_rejects_invalid_identity(self):
+        with self.assertRaises(ValueError):
+            self.store.cancel_pending_for_request(" ")
+
+
 if __name__ == "__main__":
     unittest.main()
