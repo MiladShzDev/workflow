@@ -37,8 +37,8 @@ The model cannot set the destructive classification. The current policy rejects 
 - Expired records transition to `expired` and cannot be approved.
 - A request-scoped idempotency key returns the original record only when the digest matches.
 - A process-local reentrant lock serializes operations within the single Backend process. Multi-worker/multi-process storage is not supported by this JSON store.
-- Cancelling the owning Chat request invalidates all of its still-pending proposals as `cancelled`. The task-cancel endpoint performs this transition; terminal-status polling and Backend startup reconciliation repeat it idempotently for requests persisted as `cancelled`.
-- The decision endpoint independently checks the owning request state and refuses a late approval after cancellation, even if a prior invalidation attempt could not complete. Already approved/rejected/expired proposals are not rewritten.
+- Cancelling the owning Chat request invalidates all of its unconsumed proposals (`pending_approval` and `approved`) as `cancelled`. The task-cancel endpoint performs this transition; terminal-status polling and Backend startup reconciliation repeat it idempotently for requests persisted as `cancelled`.
+- The decision endpoint independently checks the owning request state and refuses a late approval after cancellation, even if a prior invalidation attempt could not complete. Rejected and expired proposals are not rewritten; an approval that has not been consumed is invalidated with its parent request.
 
 ## Security boundary and limitations
 
