@@ -284,6 +284,7 @@ void main() {
     expect(client.requests, hasLength(1));
     expect(_requestJson(client.requests.single), {
       'task': 'run with providers',
+      'computer_use_enabled': false,
       'provider_names': ['provider-a', 'provider-b'],
     });
   });
@@ -296,7 +297,29 @@ void main() {
 
     await TaskService.queueTask('legacy task');
 
-    expect(_requestJson(client.requests.single), {'task': 'legacy task'});
+    expect(_requestJson(client.requests.single), {
+      'task': 'legacy task',
+      'computer_use_enabled': false,
+    });
+  });
+
+  test('queueTask sends enabled computer use intent', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': true, 'id': 'request-cu', 'status': 'queued'}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    await TaskService.queueTask(
+      'inspect the screen',
+      providerNames: ['provider-a'],
+      computerUseEnabled: true,
+    );
+
+    expect(_requestJson(client.requests.single), {
+      'task': 'inspect the screen',
+      'provider_names': ['provider-a'],
+      'computer_use_enabled': true,
+    });
   });
 
   test('createTask sends selected provider names', () async {
@@ -319,6 +342,7 @@ void main() {
     expect(_requestJson(client.requests.single), {
       'task': 'provider constrained task',
       'provider_names': ['provider-a'],
+      'computer_use_enabled': false,
     });
   });
 
