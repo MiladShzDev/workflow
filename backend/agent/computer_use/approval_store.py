@@ -126,12 +126,12 @@ class ComputerUseApprovalStore:
     def list_for_conversation(self, conversation_id: str) -> list[dict[str, Any]]:
         with self._lock:
             records = self._load_all()
-            changed = False
-            for record in records.values():
-                changed = self._expire(record) or changed
-            if changed:
-                for record in records.values():
-                    self._write(record)
+            expired_ids = []
+            for proposal_id, record in records.items():
+                if self._expire(record):
+                    expired_ids.append(proposal_id)
+            for proposal_id in expired_ids:
+                self._write(records[proposal_id])
             selected = [self._public(item) for item in records.values()
                         if item.get("conversation_id") == conversation_id]
             selected.sort(key=lambda item: item["created_at"])

@@ -78,6 +78,18 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "computer_use_disabled")
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
 
+    def test_destructive_close_application_is_denied_by_trusted_policy(self):
+        with patch.object(approval_api, "approval_store", self.store), patch.object(
+            approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}
+        ), patch.object(
+            approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id
+        ):
+            payload = dict(self.payload, action="close_application", parameters={"application": "Calculator"})
+            payload.pop("destructive", None)
+            response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
     def test_decision_requires_matching_conversation_and_digest(self):
         patches = self._patch_dependencies()
         for item in patches:

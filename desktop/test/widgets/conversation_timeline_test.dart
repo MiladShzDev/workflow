@@ -78,6 +78,7 @@ void main() {
             messages: const [
               {'role': 'user', 'content': 'Click the button'},
             ],
+            expand: true,
             proposals: const [
               {
                 'proposal_id': 'proposal-1',
