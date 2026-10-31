@@ -793,4 +793,91 @@ class NativeInferenceService {
     }
   }
 
+
+  static Future<List<Map<String, dynamic>>> listComputerUseProposals({required String conversationId, http.Client? client}) async {
+    if (conversationId.trim().isEmpty) throw ArgumentError('conversationId is required.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals').replace(queryParameters: {'conversation_id': conversationId});
+      final response = await requestClient.get(uri).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['execution_enabled'] != false || decoded['proposals'] is! List) {
+        throw const FormatException('Computer Use proposal list violates the review-only contract.');
+      }
+      return (decoded['proposals'] as List).whereType<Map<String, dynamic>>().toList(growable: false);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> createComputerUseProposal({
+    required String conversationId,
+    required String requestId,
+    required String providerId,
+    required String modelId,
+    required String action,
+    required Map<String, dynamic> parameters,
+    int timeoutSeconds = 30,
+    bool destructive = false,
+    required String idempotencyKey,
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals'),
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({
+          'schema_version': 1, 'computer_use_enabled': true,
+          'conversation_id': conversationId, 'request_id': requestId,
+          'provider_id': providerId, 'model_id': modelId, 'action': action,
+          'parameters': parameters, 'timeout_seconds': timeoutSeconds,
+          'destructive': destructive, 'idempotency_key': idempotencyKey,
+        }),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final proposal = decoded is Map<String, dynamic> ? decoded['proposal'] : null;
+      if (response.statusCode != 201 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['execution_enabled'] != false ||
+          proposal is! Map<String, dynamic> || proposal['status'] != 'pending_approval') {
+        throw FormatException('Computer Use proposal rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
+      }
+      return proposal;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> decideComputerUseProposal({
+    required String proposalId,
+    required String conversationId,
+    required String digest,
+    required String decision,
+    http.Client? client,
+  }) async {
+    if (!const {'approved', 'rejected'}.contains(decision)) throw ArgumentError('Invalid decision.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/decision'),
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode({'conversation_id': conversationId, 'digest': digest, 'decision': decision}),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      final proposal = decoded is Map<String, dynamic> ? decoded['proposal'] : null;
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['execution_enabled'] != false ||
+          proposal is! Map<String, dynamic> || proposal['status'] != decision) {
+        throw FormatException('Computer Use decision rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
+      }
+      return proposal;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
 }

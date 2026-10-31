@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -105,6 +107,7 @@ class _AgentShellState extends State<AgentShell> {
   String? selectedChatProviderId;
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
+  List<Map<String, dynamic>> computerUseProposals = const [];
 
   @override
   void initState() {
@@ -161,6 +164,7 @@ class _AgentShellState extends State<AgentShell> {
       activeConversationId = conversation['conversation_id'] as String;
       conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
       conversationMessages = const [];
+      computerUseProposals = const [];
       conversationStarted = false;
       conversationLoading = false;
       conversationError = null;
@@ -293,6 +297,7 @@ class _AgentShellState extends State<AgentShell> {
       activeConversationId = id;
       conversationStarted = true;
       conversationMessages = const [];
+      computerUseProposals = const [];
       conversationLoading = true;
       conversationError = null;
       _computerUseEnabled = false;
@@ -320,6 +325,30 @@ class _AgentShellState extends State<AgentShell> {
       conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
       controller.clear();
     });
+    await _loadComputerUseProposals(id);
+  }
+
+  Future<void> _loadComputerUseProposals(String conversationId) async {
+    try {
+      final loaded = await NativeInferenceService.listComputerUseProposals(conversationId: conversationId);
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() => computerUseProposals = loaded);
+    } catch (error) {
+      debugPrint('COMPUTER USE PROPOSAL LOAD ERROR: $error');
+    }
+  }
+
+  Future<void> _decideComputerUseProposal(Map<String, dynamic> proposal, String decision) async {
+    final conversationId = activeConversationId;
+    final proposalId = proposal['proposal_id']?.toString();
+    final digest = proposal['digest']?.toString();
+    if (conversationId == null || proposalId == null || digest == null) return;
+    try {
+      await NativeInferenceService.decideComputerUseProposal(proposalId: proposalId, conversationId: conversationId, digest: digest, decision: decision);
+      await _loadComputerUseProposals(conversationId);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action decision failed: $error')));
+    }
   }
 
   Future<void> sendMessage() async {
@@ -427,25 +456,51 @@ class _AgentShellState extends State<AgentShell> {
       if (content.length > 3000) content = content.substring(content.length - 3000);
       return '$role: $content';
     }).join('\n\n');
+    final providerId = provider['id']?.toString() ?? '';
+    final requestId = 'local-${DateTime.now().microsecondsSinceEpoch}';
+    final modelId = configuration['model_kind'] == 'gguf'
+        ? (configuration['model_path']?.toString() ?? '').split(RegExp(r'[/\\\\]')).last
+        : configuration['model_id']?.toString() ?? '';
+    final computerUsePrompt = computerUseEnabled
+        ? '\\n\\nComputer Use is enabled. If one safe supported desktop action is required, respond ONLY as a JSON object with keys type="computer_use_action", action, parameters, timeout_seconds, destructive. Allowed action values: launch_application, focus_application, close_application, read_screen, click, type_text, press_key. Otherwise respond with ordinary assistant text. Never claim execution; this is an untrusted proposal requiring separate user approval.'
+        : '';
     setState(() {
       taskRunning = true;
       conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
     });
     if (conversationId != null) {
-      final saved = await TaskService.appendConversationMessage(conversationId, role: 'user', content: prompt);
+      final saved = await TaskService.appendConversationMessage(conversationId, role: 'user', content: prompt, requestId: requestId);
       if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
     }
     try {
-      final providerId = provider['id']?.toString() ?? '';
-      final requestId = 'local-${DateTime.now().microsecondsSinceEpoch}';
       final result = configuration['model_kind'] == 'gguf'
-          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId)
-          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId);
+          ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId)
+          : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId);
       if (!mounted) return;
-      final responseText = result['response'] as String;
+      var responseText = result['response'] as String;
+      if (computerUseEnabled && conversationId != null) {
+        try {
+          final decoded = jsonDecode(responseText);
+          if (decoded is Map<String, dynamic> && decoded['type'] == 'computer_use_action' && decoded['action'] is String && decoded['parameters'] is Map) {
+            final proposal = await NativeInferenceService.createComputerUseProposal(
+              conversationId: conversationId, requestId: requestId, providerId: providerId, modelId: modelId,
+              action: decoded['action'] as String,
+              parameters: Map<String, dynamic>.from(decoded['parameters'] as Map),
+              timeoutSeconds: decoded['timeout_seconds'] is int ? decoded['timeout_seconds'] as int : 30,
+              destructive: decoded['destructive'] == true,
+              idempotencyKey: '${requestId}-action-1',
+            );
+            setState(() => computerUseProposals = [...computerUseProposals.where((item) => item['proposal_id'] != proposal['proposal_id']), proposal]);
+            responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
+          }
+        } catch (error) {
+          debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
+          responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. پاسخ مدل: $responseText';
+        }
+      }
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);
       if (conversationId != null) {
-        final saved = await TaskService.appendConversationMessage(conversationId, role: 'assistant', content: responseText);
+        final saved = await TaskService.appendConversationMessage(conversationId, role: 'assistant', content: responseText, requestId: requestId);
         if (!saved && mounted) debugPrint('LOCAL CHAT: assistant response was not persisted');
       }
     } catch (error) {
@@ -510,6 +565,8 @@ class _AgentShellState extends State<AgentShell> {
                 Expanded(
                   child: AgentHome(
                     conversationMessages: conversationMessages,
+                    computerUseProposals: computerUseProposals,
+                    onComputerUseDecision: _decideComputerUseProposal,
                     conversationLoading: conversationLoading,
                     conversationError: conversationError,
                     onRetryConversation: activeConversationId == null
@@ -540,6 +597,8 @@ class _AgentShellState extends State<AgentShell> {
 
 class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
+  final List<Map<String, dynamic>> computerUseProposals;
+  final Future<void> Function(Map<String, dynamic>, String)? onComputerUseDecision;
   final bool conversationLoading;
   final String? conversationError;
   final VoidCallback? onRetryConversation;
@@ -558,6 +617,8 @@ class AgentHome extends StatelessWidget {
   const AgentHome({
     super.key,
     required this.conversationMessages,
+    this.computerUseProposals = const [],
+    this.onComputerUseDecision,
     required this.conversationLoading,
     required this.conversationError,
     required this.onRetryConversation,
@@ -974,6 +1035,8 @@ class AgentHome extends StatelessWidget {
                 Expanded(
                   child: ConversationTimeline(
                     messages: conversationMessages,
+                    proposals: computerUseProposals,
+                    onProposalDecision: onComputerUseDecision,
                     isLoading: conversationLoading,
                     error: conversationError,
                     onRetry: onRetryConversation,

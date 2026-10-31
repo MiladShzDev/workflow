@@ -16,6 +16,8 @@ class ConversationTimeline extends StatelessWidget {
     this.expand = false,
     this.showEmptyState = true,
     this.isAssistantLoading = false,
+    this.proposals = const [],
+    this.onProposalDecision,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -25,6 +27,8 @@ class ConversationTimeline extends StatelessWidget {
   final bool expand;
   final bool showEmptyState;
   final bool isAssistantLoading;
+  final List<Map<String, dynamic>> proposals;
+  final Future<void> Function(Map<String, dynamic>, String)? onProposalDecision;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,7 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    if (messages.isEmpty && !isAssistantLoading) {
+    if (messages.isEmpty && proposals.isEmpty && !isAssistantLoading) {
       if (!showEmptyState) return const SizedBox.expand();
       return Column(
         key: const ValueKey<String>('conversation-empty'),
@@ -101,10 +105,17 @@ class ConversationTimeline extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(12, 12, 26, 12),
         shrinkWrap: !expand,
-        itemCount: messages.length + (isAssistantLoading ? 1 : 0),
+        itemCount: messages.length + proposals.length + (isAssistantLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          if (isAssistantLoading && index == messages.length) {
+          if (index >= messages.length && index < messages.length + proposals.length) {
+            final proposal = proposals[index - messages.length];
+            return _ComputerUseProposalCard(
+              proposal: proposal,
+              onDecision: onProposalDecision == null ? null : (decision) => onProposalDecision!(proposal, decision),
+            );
+          }
+          if (isAssistantLoading && index == messages.length + proposals.length) {
             return const _AssistantResponseLoadingIndicator();
           }
           final message = messages[index];
@@ -149,6 +160,56 @@ class ConversationTimeline extends StatelessWidget {
   }
 }
 
+
+
+class _ComputerUseProposalCard extends StatelessWidget {
+  const _ComputerUseProposalCard({required this.proposal, this.onDecision});
+  final Map<String, dynamic> proposal;
+  final ValueChanged<String>? onDecision;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = proposal['status']?.toString() ?? 'unknown';
+    final action = proposal['action']?.toString() ?? 'unknown';
+    final parameters = proposal['parameters'];
+    final pending = status == 'pending_approval';
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Card(
+          key: ValueKey<String>('computer-use-proposal-${proposal['proposal_id']}'),
+          color: MyAgentTokens.surfaceRaised,
+          shape: RoundedRectangleBorder(side: BorderSide(color: MyAgentTokens.border), borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.desktop_windows_outlined, size: 18),
+                const SizedBox(width: 8),
+                const Expanded(child: Text('Computer Use action proposal', style: TextStyle(fontWeight: FontWeight.w600))),
+                Text(status, style: Theme.of(context).textTheme.labelSmall),
+              ]),
+              const SizedBox(height: 10),
+              Text(action, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 6),
+              SelectableText(parameters is Map ? parameters.toString() : '{}'),
+              const SizedBox(height: 8),
+              const Text('Approval records your decision only. No OS action will run in this milestone.'),
+              if (pending) ...[
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, children: [
+                  OutlinedButton(onPressed: onDecision == null ? null : () => onDecision!('rejected'), child: const Text('Reject')),
+                  FilledButton(onPressed: onDecision == null ? null : () => onDecision!('approved'), child: const Text('Approve action')),
+                ]),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _AssistantResponseLoadingIndicator extends StatefulWidget {
   const _AssistantResponseLoadingIndicator();
