@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from agent.computer_use.approval_store import ComputerUseApprovalStore
 from api import computer_use_approvals as approval_api
+from api import task as task_api
 
 
 class ComputerUseApprovalApiTests(unittest.TestCase):
@@ -89,6 +90,35 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             response = self.client.post("/api/v1/computer-use/proposals", json=payload)
         self.assertEqual(response.json()["status"], "denied")
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_task_cancellation_invalidates_pending_computer_use_proposals(self):
+        proposal = self.store.create(
+            request_id="cancelled-request",
+            conversation_id=self.conversation_id,
+            provider_id="provider-local",
+            model_id="model.gguf",
+            action="click",
+            parameters={"x": 10, "y": 20},
+            timeout_seconds=30,
+            destructive=False,
+            idempotency_key="cancelled-request-action-1",
+        )
+        running = {"request_id": "cancelled-request", "status": "running"}
+        cancelled = {"request_id": "cancelled-request", "status": "cancelled"}
+        app = FastAPI()
+        app.include_router(task_api.router)
+        client = TestClient(app)
+        with patch.object(approval_api, "approval_store", self.store), patch.object(
+            task_api.runner, "get_status", side_effect=[running, cancelled]
+        ), patch.object(task_api.runner, "cancel", return_value=True), patch.object(
+            task_api, "_persist_terminal_conversation_turn"
+        ):
+            response = client.post("/api/v1/task/cancelled-request/cancel")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["invalidated_computer_use_proposals"], 1)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
 
     def test_decision_requires_matching_conversation_and_digest(self):
         patches = self._patch_dependencies()
