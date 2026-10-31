@@ -1,3 +1,10 @@
+## 2026-10-31 — Chat model selector compact neon styling (SOURCE UPDATED; VALIDATION PENDING)
+
+- Moved the dropdown chevron beside the selected model name, styled the selected label neon turquoise (#39F5E9), and changed the menu to a rounded portrait popup card (190–220 px wide, 240–360 px high).
+- Provider IDs, selection callback, and routing remain unchanged. Widget regression assertions cover color and menu geometry/shape.
+- Source commits: main selector `8e52202d661de3f3b07788ed464332ffe3f733b2`, portrait sizing `5074cbda77c59d038ea65cee227012f1af2ceedc`; test commits `32f008f4e5b03bfd29a07c832da7c5f7201674ae`, `032700c768e4ec99b8fb05e3a4944283176f7018`.
+- Dart format, focused/full Flutter tests, analyzer, macOS build, and desktop visual verification remain pending.
+
 ## 2026-10-31 — Strip hyphenated provider suffixes from chat model labels (SOURCE UPDATED; VALIDATION PENDING)
 
 - Developer-reported focused widget test exposed that the display-name normalizer did not remove hyphenated provider metadata such as `-ollama` and `-ollama-library`.
