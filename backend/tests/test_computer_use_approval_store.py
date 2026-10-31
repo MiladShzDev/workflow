@@ -110,7 +110,7 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         self.store.decide(approved["proposal_id"], decision="approved", expected_digest=approved["digest"])
         self.store.decide(rejected["proposal_id"], decision="rejected", expected_digest=rejected["digest"])
 
-        self.assertEqual(self.store.cancel_unconsumed_for_request("request-1"), 1)
+        self.assertEqual(self.store.cancel_unconsumed_for_request("request-1"), 2)
         self.assertEqual(self.store.get(pending["proposal_id"])["status"], "cancelled")
         self.assertEqual(self.store.get(approved["proposal_id"])["status"], "cancelled")
         self.assertEqual(self.store.get(rejected["proposal_id"])["status"], "rejected")
