@@ -214,3 +214,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 
 - The Hub models endpoint defines `expand` as a multi-value query parameter. Backend requests must encode each requested property as a separate `expand` value (for example, `expand=sha&expand=cardData`), not as one comma-separated value. A comma-separated string is rejected with HTTP 400 (`Invalid option ... at expand[0]`).
 - A failure in the catalog's primary search request is surfaced by the Native Inference API as `502 HUGGING_FACE_CATALOG_UNAVAILABLE`; enrichment requests remain best-effort and must not invalidate otherwise valid search results.
+
+
+## 2026-10-31 — Hugging Face package artifact size boundary
+
+- A single GGUF artifact may be as large as 64 GiB; the earlier 8 GiB per-file cap incorrectly rejected valid large GGUF models with `INVALID_PACKAGE_SIZE`.
+- The downloader now aligns its per-file ceiling with the existing 64 GiB aggregate package ceiling. The aggregate limit remains 64 GiB, so a package containing multiple files is still bounded by the same total.
+- Actual streamed bytes remain bounded by the configured per-file ceiling and must exactly match reviewed `size_bytes`; SHA-256 verification, pinned revision, resume validation, safe publication, and GGUF parsing remain mandatory.
+- Regression coverage accepts a file just above 8 GiB and rejects a file above 64 GiB. Local execution is pending.
