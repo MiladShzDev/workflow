@@ -1,3 +1,10 @@
+## 2026-10-31 — Borderless model selector aligned with trailing icon controls (SOURCE UPDATED; VALIDATION PENDING)
+
+- Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
+- Moved the selector from the left toggle cluster to the trailing control group, directly before the Voice icon with an 8 px gap in wide and compact layouts. The flexible spacer now sits before the selector rather than between the selector and right-side icons.
+- Provider IDs, selection callback, popup menu styling, and routing are unchanged. Regression assertions check the trigger has no border and selector-to-Voice spacing is 8 px.
+- Local Dart formatting, focused/full Flutter tests, analyzer, macOS build, and manual visual verification remain pending.
+
 ## 2026-10-31 — Match chat model selector to sidebar active colors (SOURCE UPDATED; VALIDATION PENDING)
 
 - The selected model label, selected menu item, chevron, and popup outline now use the shared sidebar accent token MyAgentTokens.primaryBright (#3DB1EA); the previous neon turquoise was removed.
