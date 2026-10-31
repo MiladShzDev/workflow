@@ -1,3 +1,11 @@
+## 2026-10-31 — Match chat model selector to sidebar active colors (SOURCE UPDATED; VALIDATION PENDING)
+
+- The selected model label and chevron now use the shared sidebar icon token MyAgentTokens.primaryBright (#3DB1EA); the previous neon turquoise was removed.
+- The trigger background and outline match the sidebar selected-button treatment: MyAgentTokens.primary at 22% opacity and MyAgentTokens.primaryBright at 80% opacity.
+- Widget regression assertions cover label/icon color, fill, and border. Provider IDs and routing remain unchanged.
+- Source commit: 0aa3c798360a58082cfe5af76d19c54474547585; test commits: d744eb872fa59994df0a96c5cf9bb4d633d53556, ceb282f3e6705c6a62e3239430df0e2b3d5e93fe.
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual verification remain pending.
+
 ## 2026-10-31 — Chat model selector compact neon styling (SOURCE UPDATED; VALIDATION PENDING)
 
 - Moved the dropdown chevron beside the selected model name, styled the selected label neon turquoise (#39F5E9), and changed the menu to a rounded portrait popup card (190–220 px wide, 240–360 px high).
