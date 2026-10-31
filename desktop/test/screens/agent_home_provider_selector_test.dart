@@ -171,7 +171,10 @@ void main() {
     expect(find.text('How can I help today?'), findsNothing);
     expect(find.byKey(const ValueKey<String>('conversation-timeline')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('chat-composer-frame')), findsOneWidget);
-    expect(tester.getBottom(find.byKey(const ValueKey<String>('chat-composer-frame'))), greaterThan(740));
+    final composerRect = tester.getRect(
+      find.byKey(const ValueKey<String>('chat-composer-frame')),
+    );
+    expect(composerRect.bottom, greaterThan(740));
   });
 
   testWidgets('home top bar keeps the MYAGENT brand without connection status or refresh', (tester) async {
