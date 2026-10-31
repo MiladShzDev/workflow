@@ -118,9 +118,6 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-provider-empty-guidance')), findsOneWidget);
     expect(find.text('No active providers. Add or enable one in Settings → Providers.'), findsOneWidget);
   });
-}
-
-
   testWidgets('home top bar keeps the MYAGENT brand without connection status or refresh', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: TopBar())));
 
@@ -130,3 +127,4 @@ void main() {
     expect(find.byTooltip('Refresh connection'), findsNothing);
     expect(find.byIcon(Icons.refresh_rounded), findsNothing);
   });
+}
