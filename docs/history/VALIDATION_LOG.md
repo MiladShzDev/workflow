@@ -1,3 +1,11 @@
+## 2026-10-31 — Composer bounds test compile repair (LOCAL VALIDATION PENDING)
+
+- Scope: `desktop/test/screens/agent_home_provider_selector_test.dart`.
+- Replaced the unsupported `tester.getBottom(...)` call with `tester.getRect(...).bottom`; the existing threshold assertion (`> 740)) is preserved.
+- Source update commit: `df49598e7f8fec960621548f9e11c843b51dcb58`.
+- Command to run locally: `flutter test test/screens/agent_home_provider_selector_test.dart` (from `desktop/`).
+- Result in this environment: NOT RUN. The repository connector does not execute the developer's local Flutter SDK. Status: SOURCE FIXED / LOCAL VALIDATION PENDING; no PASS is claimed.
+
 ## 2026-10-31 — Animated welcome-to-chat transition (VALIDATION PENDING)
 
 - Scope: `desktop/lib/main.dart`, `desktop/lib/widgets/conversation_timeline.dart`, and `desktop/test/screens/agent_home_provider_selector_test.dart`.
