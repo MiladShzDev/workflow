@@ -5688,3 +5688,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Discovery task labels now wrap their text rather than stretching across the card, with compact padding on every side. Their semantic colors are more vivid and use an opaque two-stop glossy/jelly gradient plus a restrained colored shadow; text is less white and more hue-matched. No border is used.
 - Regression assertions cover the opaque gradient and text contrast. Dart formatting, Flutter tests/analyzer, macOS build and visual verification remain pending. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+
+## 2026-10-31 — Discovery card hardware compatibility indicator (SOURCE UPDATED; VALIDATION PENDING)
+
+- Discovery model cards now show Compatible in green or Not compatible in red instead of Unknown compatibility. Device-match results reuse backend RAM/storage fit metadata; regular catalog cards check the supported desktop OS and compare estimated model memory requirements with the host's reported RAM budget.
+- Source commit: `4499608dfef2e534726bfaa65603a8ce178a8527`.
+- Local Dart formatting, Flutter tests/analyzer, macOS build, and visual verification remain pending.
