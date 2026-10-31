@@ -1,3 +1,9 @@
+## 2026-10-31 — CU-03 cancellation-bound pending approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The durable approval store now transitions only `pending_approval` records belonging to a cancelled Chat request to `cancelled`; approved/rejected/expired records and other requests are left unchanged. Repeated cancellation is idempotent.
+- The task-cancel endpoint invokes invalidation, terminal status polling and startup reconciliation retry it for persisted cancelled requests, and the approval decision endpoint independently refuses late approval for a cancelled owning request.
+- Added store and API regression tests for request scoping, immutable prior decisions, idempotency and late-approval rejection. No tests or compile checks have been run in this source-editing environment; local validation is pending. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-02 Local model envelope verification and GGUF identity audit
 
 - Confirmed the GGUF adapter returns `model_id = model.name` and the absolute `model_path`; the API envelope uses `Path(model_path).name`.
