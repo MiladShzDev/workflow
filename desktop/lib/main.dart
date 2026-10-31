@@ -743,11 +743,9 @@ class AgentHome extends StatelessWidget {
                                           child: const Icon(Icons.mic_none_rounded, size: 19),
                                         ),
                                       );
-                                      final selectorWidth =
-                                          (constraints.maxWidth - 190).clamp(96.0, 220.0).toDouble();
-                                      final modelSelector = SizedBox(
-                                        width: selectorWidth,
-                                        child: PopupMenuButton<String>(
+                                      final selectorLabelMaxWidth =
+                                          (constraints.maxWidth * 0.28).clamp(96.0, 180.0).toDouble();
+                                      final modelSelector = PopupMenuButton<String>(
                                           key: const ValueKey<String>('chat-provider-selector'),
                                           enabled: !providersLoading && providers.isNotEmpty,
                                           tooltip: 'Choose model',
@@ -787,7 +785,7 @@ class AgentHome extends StatelessWidget {
                                           }).toList(growable: false),
                                           child: Container(
                                             key: const ValueKey<String>('chat-provider-selector-trigger'),
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                            padding: const EdgeInsets.all(4),
                                             decoration: BoxDecoration(
                                               color: MyAgentTokens.primary.withValues(alpha: 0.22),
                                               borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
@@ -796,7 +794,7 @@ class AgentHome extends StatelessWidget {
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 ConstrainedBox(
-                                                  constraints: BoxConstraints(maxWidth: selectorWidth - 48),
+                                                  constraints: BoxConstraints(maxWidth: selectorLabelMaxWidth),
                                                   child: Text(
                                                     providers.any((p) => p['id'] == selectedProviderId)
                                                         ? _providerModelLabel(providers.firstWhere(
@@ -811,7 +809,7 @@ class AgentHome extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                const SizedBox(width: 6),
+                                                const SizedBox(width: 4),
                                                 const Icon(
                                                   Icons.keyboard_arrow_down_rounded,
                                                   size: 18,
@@ -820,23 +818,24 @@ class AgentHome extends StatelessWidget {
                                               ],
                                             ),
                                           ),
-                                        ),
                                       );
-                                      final toggles = Row(
-                                        mainAxisSize: MainAxisSize.min,
+                                      final toggles = Wrap(
+                                        spacing: 8,
+                                        runSpacing: 4,
+                                        crossAxisAlignment: WrapCrossAlignment.center,
                                         children: [
                                           const _ComposerToggle(
                                             key: ValueKey<String>('web-search-toggle'),
                                             tooltip: 'Search the web',
                                             icon: Icons.language_rounded,
                                           ),
-                                          const SizedBox(width: 8),
                                           const _ComposerToggle(
                                             key: ValueKey<String>('computer-use-toggle'),
                                             tooltip: 'Computer use',
                                             icon: Icons.desktop_windows_outlined,
                                             label: 'Computer use',
                                           ),
+                                          modelSelector,
                                         ],
                                       );
 
@@ -844,13 +843,11 @@ class AgentHome extends StatelessWidget {
                                         return Column(
                                           crossAxisAlignment: CrossAxisAlignment.stretch,
                                           children: [
-                                            Row(children: [toggles]),
+                                            toggles,
                                             const SizedBox(height: 4),
                                             Row(
                                               children: [
                                                 const Spacer(),
-                                                modelSelector,
-                                                const SizedBox(width: 8),
                                                 voice,
                                                 const SizedBox(width: 8),
                                                 action,
@@ -861,10 +858,7 @@ class AgentHome extends StatelessWidget {
                                       }
                                       return Row(
                                         children: [
-                                          toggles,
-                                          const Spacer(),
-                                          modelSelector,
-                                          const SizedBox(width: 8),
+                                          Expanded(child: toggles),
                                           voice,
                                           const SizedBox(width: 8),
                                           action,
