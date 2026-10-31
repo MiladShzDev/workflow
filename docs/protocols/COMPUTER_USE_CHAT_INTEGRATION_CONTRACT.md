@@ -1,7 +1,7 @@
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** ACCEPTED CONTRACT — CU-01 SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
+**وضعیت:** ACCEPTED CONTRACT — CU-02 LOCAL ADAPTER SOURCE IMPLEMENTED; BACKEND/FLUTTER TESTS USER-REPORTED PASS; REAL MODEL E2E PENDING  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 

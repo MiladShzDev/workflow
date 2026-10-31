@@ -523,3 +523,151 @@ class PublicModelCatalogApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
+    """CU-02 contract tests for local inference metadata and fail-closed envelopes."""
+
+    def _client(self):
+        app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
+        app.include_router(router)
+        return TestClient(app)
+
+    @staticmethod
+    def _identity():
+        return {
+            "computer_use_enabled": True,
+            "provider_id": "local-provider-1",
+            "conversation_id": "conversation-1",
+            "request_id": "request-1",
+        }
+
+    def test_ollama_returns_correlated_untrusted_envelope(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        result = {
+            "status": "completed",
+            "model_id": "qwen2.5:0.5b",
+            "response": "untrusted answer",
+            "generation_enabled": True,
+        }
+        with patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={"model": "qwen2.5:0.5b", "prompt": "hello", **self._identity()},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        envelope = response.json()["computer_use"]
+        self.assertEqual(envelope, {
+            "schema_version": 1,
+            "status": "untrusted_model_output",
+            "provider_id": "local-provider-1",
+            "conversation_id": "conversation-1",
+            "request_id": "request-1",
+            "model_id": "qwen2.5:0.5b",
+            "proposal_available": False,
+            "execution_enabled": False,
+        })
+        generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
+
+    def test_gguf_model_identity_matches_flutter_basename_contract(self):
+        from agent.inference.gguf_inference import GGUFInferenceService
+
+        model_path = "/app/models/quantized-model.gguf"
+        result = {
+            "status": "completed",
+            "model_id": "quantized-model.gguf",
+            "model_path": model_path,
+            "response": "untrusted answer",
+            "generation_enabled": True,
+            "model_loaded": True,
+        }
+        verification = SimpleNamespace(
+            verified=True, signature_verified=True,
+            artifact_digest_verified=True, executable_is_bundled=True,
+        )
+        with patch("api.native_inference._verify_bundled_runtime", return_value=verification), patch.object(
+            GGUFInferenceService, "generate", new_callable=AsyncMock, return_value=result
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/gguf/generate",
+                json={"model_path": model_path, "prompt": "hello", **self._identity()},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["model_path"], model_path)
+        self.assertEqual(body["computer_use"]["model_id"], "quantized-model.gguf")
+        self.assertEqual(body["computer_use"]["provider_id"], "local-provider-1")
+        self.assertEqual(body["computer_use"]["conversation_id"], "conversation-1")
+        self.assertEqual(body["computer_use"]["request_id"], "request-1")
+        self.assertEqual(body["computer_use"]["schema_version"], 1)
+        self.assertEqual(body["computer_use"]["status"], "untrusted_model_output")
+        self.assertIs(body["computer_use"]["proposal_available"], False)
+        self.assertIs(body["computer_use"]["execution_enabled"], False)
+        generate.assert_awaited_once_with(
+            model_path=model_path, prompt="hello", max_tokens=512,
+            threads=4, gpu_layers=0, context_size=4096,
+        )
+
+    def test_computer_use_flag_requires_actual_boolean(self):
+        for invalid in (None, 0, 1, "true", "false", [], {}):
+            with self.subTest(value=invalid):
+                response = self._client().post(
+                    "/api/v1/native-inference/ollama/generate",
+                    json={"model": "qwen2.5:0.5b", "prompt": "hello",
+                          "computer_use_enabled": invalid},
+                )
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json()["detail"]["code"], "INVALID_COMPUTER_USE_FLAG")
+
+    def test_enabled_computer_use_requires_all_nonempty_bounded_identities(self):
+        for key, invalid in (
+            ("provider_id", None),
+            ("provider_id", ""),
+            ("provider_id", " " ),
+            ("conversation_id", None),
+            ("conversation_id", ""),
+            ("request_id", None),
+            ("request_id", ""),
+            ("request_id", "x" * 257),
+        ):
+            with self.subTest(key=key, value=invalid):
+                identity = self._identity()
+                identity[key] = invalid
+                response = self._client().post(
+                    "/api/v1/native-inference/ollama/generate",
+                    json={"model": "qwen2.5:0.5b", "prompt": "hello", **identity},
+                )
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json()["detail"]["code"], "INVALID_COMPUTER_USE_IDENTITY")
+
+    def test_disabled_computer_use_rejects_identity_metadata(self):
+        response = self._client().post(
+            "/api/v1/native-inference/ollama/generate",
+            json={
+                "model": "qwen2.5:0.5b", "prompt": "hello",
+                "computer_use_enabled": False, "provider_id": "local-provider-1",
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "UNEXPECTED_COMPUTER_USE_METADATA")
+
+    def test_gguf_computer_use_still_fails_closed_before_generation_without_verified_runtime(self):
+        from agent.inference.gguf_inference import GGUFInferenceService
+
+        with patch.object(
+            GGUFInferenceService, "generate", new_callable=AsyncMock
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/gguf/generate",
+                json={"model_path": "/tmp/model.gguf", "prompt": "hello", **self._identity()},
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
+        generate.assert_not_awaited()

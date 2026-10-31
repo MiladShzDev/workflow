@@ -1,3 +1,13 @@
+## 2026-10-31 — CU-02 Local model envelope verification and GGUF identity audit
+
+- Confirmed the GGUF adapter returns `model_id = model.name` and the absolute `model_path`; the API envelope uses `Path(model_path).name`.
+- Confirmed Flutter validates GGUF `computer_use.model_id` against the selected path basename (`split(Platform.pathSeparator).last`). These values match for the supported local path representation; no production mismatch was present, so no runtime behavior change was required.
+- Added Backend API regression coverage for Ollama and GGUF version-1 envelopes, provider/conversation/request correlation, strict boolean validation, required/bounded identities, disabled-mode metadata rejection, GGUF basename identity, and fail-closed runtime verification.
+- Computer Use output remains explicitly untrusted: `proposal_available=false` and `execution_enabled=false`. No semantic proposal parsing, approval, Action execution, or OS interaction is enabled by CU-02.
+- Validation evidence supplied by the developer on 2026-10-31: Flutter focused NativeInferenceService tests 23/23 PASS; full Flutter suite 430/430 PASS; Backend native inference suite 27/27 PASS; request identity/persistence suite 12/12 PASS. `flutter analyze` reported 34 info/warning issues and no errors in the supplied output.
+- These test results predate the newly added Backend CU-02 regression cases and therefore do not validate those additions. Re-run the focused Backend module after this commit. GGUF/Ollama model-backed E2E and verified bundled-runtime generation remain NOT RUN; GGUF still fails closed unless bundled runtime verification succeeds.
+- Source baseline: `94d884835f04f41169699d4fd0e0bed799de9f3b`. New test source and documentation are committed separately; no test execution is claimed for the new revision.
+
 ## 2026-10-31 — CU-01 Flutter validation update
 
 - Focused agent_home_provider_selector_test.dart: PASS (8 tests; developer-reported).
