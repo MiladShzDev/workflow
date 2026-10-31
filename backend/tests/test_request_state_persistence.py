@@ -29,6 +29,22 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(state["provider"], "chatgpt_web")
             self.assertEqual(state["response"]["result"], "hello")
 
+    def test_computer_use_request_intent_survives_manager_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = RequestStateManager(RequestStore(directory))
+            first.create(
+                "request-computer-use",
+                "chatgpt_web",
+                "inspect screen",
+                computer_use_enabled=True,
+            )
+
+            second = RequestStateManager(RequestStore(directory))
+            state = second.get("request-computer-use")
+
+            self.assertIsNotNone(state)
+            self.assertIs(state["computer_use_enabled"], True)
+
     def test_request_store_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
