@@ -160,6 +160,7 @@ class _AgentShellState extends State<AgentShell> {
       activeConversationId = conversation['conversation_id'] as String;
       conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
       conversationMessages = const [];
+      conversationStarted = false;
       conversationLoading = false;
       conversationError = null;
       _conversationLoadGeneration++;
@@ -197,6 +198,7 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     setState(() {
       activeConversationId = id;
+      conversationStarted = true;
       conversationMessages = const [];
       conversationLoading = true;
       conversationError = null;
@@ -218,6 +220,7 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       activeConversationId = id;
       conversationMessages = messages;
+      conversationStarted = messages.isNotEmpty;
       conversationLoading = false;
       conversationError = null;
       conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
@@ -234,6 +237,7 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add or enable a provider in Settings before sending a prompt.')));
       return;
     }
+    setState(() => conversationStarted = true);
     controller.clear();
     if (selectedProvider['provider_type'] == 'local') {
       await _sendLocalPrompt(selectedProvider, text, submittedConversationId);
@@ -439,6 +443,7 @@ class _AgentShellState extends State<AgentShell> {
                     providers: chatProviders,
                     selectedProviderId: selectedChatProviderId,
                     providersLoading: loadingChatProviders,
+                    conversationStarted: conversationStarted,
                     onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
                   ),
                 ),
@@ -466,6 +471,7 @@ class AgentHome extends StatelessWidget {
   final String? selectedProviderId;
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
+  final bool conversationStarted;
 
   const AgentHome({
     super.key,
@@ -482,6 +488,7 @@ class AgentHome extends StatelessWidget {
     required this.selectedProviderId,
     required this.providersLoading,
     required this.onProviderChanged,
+    this.conversationStarted = false,
   });
 
   String _providerModelLabel(Map<String, dynamic> provider) {
@@ -554,49 +561,14 @@ class AgentHome extends StatelessWidget {
     return label;
   }
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: constraints.maxWidth < 600 ? 20 : 36,
-                  vertical: 28,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 780),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Center(child: MyAgentOrb(size: 112)),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Hi there',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: MyAgentTokens.textMuted),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'How can I help today?',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: 10),
-                      ConversationTimeline(
-                        messages: conversationMessages,
-                        isLoading: conversationLoading,
-                        error: conversationError,
-                        onRetry: onRetryConversation,
-                      ),
-                      const SizedBox(height: 28),
-                      // Glass frame around an ink-black input well, as in the
-                      // reference composer. Presentation only.
-                      Container(
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: MyAgentTokens.glassFrame,
@@ -850,20 +822,135 @@ class AgentHome extends StatelessWidget {
                             ),
                           ],
                         ),
+                      );
+  }
+
+  Widget _buildWelcome(
+    BuildContext context,
+    BoxConstraints constraints,
+    Widget composer,
+  ) {
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: MyAgentOrb(size: 112)),
+                const SizedBox(height: 24),
+                Text(
+                  'Hi there',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: MyAgentTokens.textMuted,
                       ),
-                      if (taskRunning) ...[
-                        const SizedBox(height: 16),
-                        ActiveTaskProgressView(items: activeProgress),
-                      ],
-                      const SizedBox(height: 18),
-                    ],
-                  ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  'How can I help today?',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 10),
+                ConversationTimeline(
+                  messages: conversationMessages,
+                  isLoading: conversationLoading,
+                  error: conversationError,
+                  onRetry: onRetryConversation,
+                ),
+                const SizedBox(height: 28),
+                composer,
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ConversationTimeline(
+                messages: conversationMessages,
+                isLoading: conversationLoading,
+                error: conversationError,
+                onRetry: onRetryConversation,
+                expand: true,
+                showEmptyState: false,
+              ),
+            ),
+            if (taskRunning) ...[
+              const SizedBox(height: 12),
+              ActiveTaskProgressView(items: activeProgress),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 18),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset = child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, constraints, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                composer,
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// On/off chip in the composer. Local presentation state only: it is not
