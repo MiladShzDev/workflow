@@ -1,3 +1,12 @@
+## 2026-10-31 — Computer Use Chat contract baseline (DOCUMENTATION ONLY)
+
+- Files: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`, ADR-069, system architecture, project context and current roadmap.
+- Validation command: NOT RUN (documentation-only baseline; no local checkout/runtime test environment available in this session).
+- Result: source/documentation write commits were accepted by GitHub on `main`; this is not a runtime or test PASS.
+- Tests: NOT RUN.
+- Status: CU-00 documentation baseline recorded; source audit PARTIAL; implementation NOT STARTED; local validation NOT RUN.
+- Next: complete source/test inventory, then provide focused local test commands for CU-01 based on verified test modules.
+
 ## 2026-10-31 — Chat history immediate deletion refresh (VALIDATION PENDING)
 
 - Scope: `desktop/lib/main.dart` conversation history loading and deletion state update.
