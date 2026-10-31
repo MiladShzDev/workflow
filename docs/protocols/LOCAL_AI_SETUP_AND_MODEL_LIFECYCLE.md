@@ -102,6 +102,9 @@
 
 ## 3. قرارداد UX دانلود و لغو
 
+- هنگام hover روی کنترل Stop در progress ring، Tooltip باید درصد واقعی گزارش‌شده توسط backend را نمایش دهد؛ اگر درصد موجود نیست، نباید مقدار ساختگی نشان داده شود.
+- پس از تأیید توقف task با وضعیت cancelled/interrupted/failed، action همان مدل باید Resume باشد و نه Download؛ Resume باید از partial bytes امن و revision-pinned موجود در backend ادامه دهد.
+
 - کلیک Download باید عملیات واقعی backend را شروع کند و کارت همان مدل را به حالت در حال دانلود ببرد.
 - action دانلود به یک progress ring دایره‌ای تبدیل شود که درصد پیشرفت واقعی را نمایش می‌دهد و در مرکز آن آیکون Stop قرار دارد.
 - درصد باید از bytes دریافت‌شده/کل bytes یا منبع پیشرفت معتبر backend محاسبه شود؛ spinner تزئینی یا درصد ساختگی ممنوع است.
