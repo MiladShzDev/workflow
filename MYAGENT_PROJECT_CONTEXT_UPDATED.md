@@ -1,3 +1,10 @@
+## 2026-10-31 — Remove sender labels from conversation bubbles (SOURCE UPDATED; VALIDATION PENDING)
+
+- User and assistant chat bubbles no longer display the `You` / `MyAgent` sender captions. Existing alignment, bubble styling, message content, persistence, and provider/backend behavior are unchanged.
+- Added a focused regression test for absent captions and visible message bodies.
+- Source commit: `9c128394dc9184d7f20ccdb3c5ff0259d54b8d9c`; test commit: `e872ef973bee4482991a2aed099ef38af7d7aca2`.
+- Local Dart formatting, focused Flutter test, analyzer, and visual QA remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Composer bounds widget test local PASS (DEVELOPER-REPORTED)
 
 - Developer ran the focused test from `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart`.
