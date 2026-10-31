@@ -145,7 +145,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> loadConversations() async {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
-    setState(() => conversations = loaded);
+    setState(() => conversations = List<Map<String, dynamic>>.of(loaded));
     if (activeConversationId == null) await startNewChat(showError: false);
   }
 
