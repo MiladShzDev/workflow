@@ -31,7 +31,7 @@ This checklist covers the chat-first Desktop shell and its Projects/Settings nav
 
 From `desktop/`:
 
-1. Run `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` to check formatting without rewriting files.
+1. Run `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart test/screens/agent_home_provider_selector_test.dart` to check formatting without rewriting files.
 2. Launch the desktop app using the repository's normal local run procedure and ensure the backend is available.
 3. Capture or inspect the Chat surface at a wide desktop window and a narrow window.
 
