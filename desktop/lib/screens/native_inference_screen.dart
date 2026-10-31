@@ -2258,14 +2258,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               value: progress == null ? null : (progress / 100).clamp(0.0, 1.0),
               strokeWidth: 2.8,
             ),
-            IconButton(
-              tooltip: 'Stop download',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-              onPressed: _packageStoppingModels.contains(repoId)
-                  ? null
-                  : () => _stopHuggingFaceModelPackage(repoId),
-              icon: const Icon(Icons.stop_rounded, size: 19),
+            Tooltip(
+              message: progress == null
+                  ? 'Stop download · progress unavailable'
+                  : 'Stop download · ${progress.toStringAsFixed(0)}%',
+              child: IconButton(
+                tooltip: null,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                onPressed: _packageStoppingModels.contains(repoId)
+                    ? null
+                    : () => _stopHuggingFaceModelPackage(repoId),
+                icon: const Icon(Icons.stop_rounded, size: 19),
+              ),
             ),
           ],
         ),
@@ -2278,13 +2283,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         child: Center(child: CircularProgressIndicator(strokeWidth: 2.2)),
       );
     }
+    final resumable = const {'cancelled', 'interrupted', 'failed'}.contains(status);
+    final progressLabel = progress == null
+        ? 'Resume download'
+        : 'Resume download · ${progress.toStringAsFixed(0)}%';
     return IconButton(
-      tooltip: completed ? 'Model package downloaded' : 'Download model',
+      tooltip: completed
+          ? 'Model package downloaded'
+          : resumable
+              ? progressLabel
+              : 'Download model',
       onPressed: repoId.isEmpty || completed || _managedStorage?['model_root_ready'] != true
           ? null
           : () => _downloadHuggingFaceModelFromCard(repoId),
       icon: Icon(
-        completed ? Icons.check_circle_rounded : Icons.download_rounded,
+        completed
+            ? Icons.check_circle_rounded
+            : resumable
+                ? Icons.play_circle_outline_rounded
+                : Icons.download_rounded,
         size: 20,
         color: completed ? MyAgentTokens.success : null,
       ),
