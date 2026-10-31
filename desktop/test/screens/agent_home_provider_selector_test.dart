@@ -54,7 +54,20 @@ void main() {
     expect(selectorMenu.shape, isA<RoundedRectangleBorder>());
     expect(
       tester.widget<Text>(find.text('Web Alpha')).style?.color,
-      const Color(0xFF39F5E9),
+      MyAgentTokens.primaryBright,
+    );
+    final selectorTrigger = tester.widget<Container>(
+      find.byKey(const ValueKey<String>('chat-provider-selector-trigger')),
+    );
+    final triggerDecoration = selectorTrigger.decoration! as BoxDecoration;
+    expect(triggerDecoration.color, MyAgentTokens.primary.withValues(alpha: 0.22));
+    expect(
+      (triggerDecoration.border! as Border).top.color,
+      MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.keyboard_arrow_down_rounded)).color,
+      MyAgentTokens.primaryBright,
     );
     expect(find.text('Chat with powerful cloud and local ai models'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('chat-provider-refresh')), findsNothing);
