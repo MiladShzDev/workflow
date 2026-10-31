@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-02 Local adapter audit and regression coverage
+
+- Source audit confirmed there is no GGUF model-identity mismatch: the adapter exposes the GGUF basename, the API envelope uses `Path(model_path).name`, and Flutter validates against the selected path basename. No runtime source correction was necessary.
+- Added Backend API regressions for Ollama/GGUF untrusted response envelopes, correlation identity, strict flag validation, required/bounded IDs, disabled-mode metadata rejection, GGUF basename identity, and the verified-runtime fail-closed gate.
+- Developer-reported prior validation remains: 23 focused Flutter NativeInferenceService tests, 430 full Flutter tests, 27 Backend native-inference tests, and 12 request identity/persistence tests passed. Analyzer reported 34 warning/info findings and no errors in the supplied output.
+- The 27-test Backend result predates the newly added CU-02 cases. Re-run `python -m unittest tests.test_native_inference_api -v` from `backend/` to validate the new tests. Real GGUF/Ollama model-backed E2E remains NOT RUN; CU-02 does not enable proposals, approval, or OS execution.
+- Documentation and regression-test commit: `3eadf3b3cc8a596e020dfd5f8fc2dab45aebdbb3`.
+
 ## 2026-10-31 — CU-01 Flutter validation update (USER-REPORTED)
 
 - Focused AgentHome widget test: PASS (8 tests).
