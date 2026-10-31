@@ -1,3 +1,10 @@
+## 2026-10-30 — Discovery specialty neon pill styling
+
+- Source updated on branch ui/discovery-specialty-neon-pills: specialty colors now use the twelve approved accents; Discovery labels use dark rounded neon pills with a matching outline and restrained glow.
+- Regression test source updated for specialty-to-palette mapping and pill surface/border colors.
+- Local validation commands NOT RUN: Dart formatting, focused Flutter test, Flutter analyzer, full Flutter tests, macOS Debug build, and visual verification.
+- Status: SOURCE UPDATED / VALIDATION PENDING. This entry is not a validation PASS.
+
 ## 2026-10-30 — Isolate invalid persisted package journals (VALIDATION PENDING)
 
 - Recovery catches `ModelPackageDownloadError` for an individual persisted task journal and continues scanning. Invalid journals are retained unchanged and excluded from restored task history; strict metadata validation is not weakened.
