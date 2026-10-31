@@ -227,7 +227,7 @@ Implementation details: `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md` and `d
 - [ ] استخراج proposal ساخت‌یافته از Providerهای WebView و اتصال آن‌ها به همین قرارداد.
 - [ ] enforce مصرف approval در execution boundary و جلوگیری از replay/duplicate side effect در CU-04.
 - [ ] authorization کامل local-client/session.
-- [x] باطل‌سازی proposalهای `pending_approval` هنگام cancellation درخواست مالک؛ شامل retry/status polling و reconciliation پس از restart برای requestهای `cancelled`.
+- [x] باطل‌سازی proposalهای مصرف‌نشده (`pending_approval` و `approved`) هنگام cancellation درخواست مالک؛ شامل retry/status polling و reconciliation پس از restart برای requestهای `cancelled`.
 - [ ] reconciliation کامل وضعیت‌های execution و نتیجه‌های نامعلوم (در CU-04/CU-05).
 - [x] تست‌های واحد store برای persistence، idempotency، digest mismatch، conflicting decision، reject isolation و JSON safety (منبع تست اضافه شد؛ اجرا نشده).
 - **Gate:** اجرای محلی تست‌ها، تکمیل proposal extraction برای Providerهای WebView، hardening هویت caller/session و اثبات عدم دسترسی به execution بدون approval معتبر. تا آن زمان OS Action execution باید غیرفعال بماند.
