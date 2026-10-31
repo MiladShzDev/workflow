@@ -1,3 +1,10 @@
+## 2026-10-31 — Inline assistant response loading in chat (SOURCE UPDATED; VALIDATION PENDING)
+
+- Removed the separate black task-progress card below the chat and its `Working…` / `Preparing task…` captions. The waiting state now renders as a compact animated blue-accent indicator inside the conversation at the assistant response position, including for a new/empty transcript.
+- Task polling, cancellation, and backend lifecycle remain unchanged. Removed obsolete task-progress presentation and its UI-only progress collection/callback.
+- Added widget regression coverage for active and empty transcripts. Source commits: `d177885aacd2c4deaba630bfde013960057ec7c6`, `1f2fdb0e3cf1d36197b072adaab2c6f1f073beb1`; tests: `96a127009770a625f904350b51ec984110f4f1f5`, `2f603b1bac8f610b1982290a7958f28e61acaf75`.
+- Local Dart formatting, focused Flutter test, analyzer, and visual QA are pending; no PASS is claimed.
+
 ## 2026-10-31 — Remove sender labels from conversation bubbles (SOURCE UPDATED; VALIDATION PENDING)
 
 - User and assistant chat bubbles no longer display the `You` / `MyAgent` sender captions. Existing alignment, bubble styling, message content, persistence, and provider/backend behavior are unchanged.
