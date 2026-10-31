@@ -1,3 +1,11 @@
+## 2026-10-31 — Strip hyphenated provider suffixes from chat model labels (SOURCE UPDATED; VALIDATION PENDING)
+
+- Developer-reported focused widget test exposed that the display-name normalizer did not remove hyphenated provider metadata such as `-ollama` and `-ollama-library`.
+- Updated `_providerModelLabel` to repeatedly remove known provider/library prefixes, suffixes (including hyphenated Ollama/Hugging Face/Model Library forms), and model artifact extensions. Provider IDs and routing values remain unchanged.
+- Existing regression assertions cover `dolphin3-ollama → dolphin3` and `Ollama Library · llama-3.2-ollama-library → llama-3.2`.
+- Source commit: `d70929713ea62b5c454d7658ccb33cbddbca167e`. Developer-reported analyzer had no errors; focused widget test failed before this fix. Re-run formatter, analyzer, focused/full tests, macOS build and visual check before acceptance.
+
+
 ## 2026-10-30 — Discovery unified model filters (SOURCE UPDATED; VALIDATION PENDING)
 
 - Replaced the separate recommendation toolbar button with a unified filter menu beside catalog Search.
