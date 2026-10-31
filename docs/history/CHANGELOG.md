@@ -1,3 +1,8 @@
+## 2026-10-31 — CU-03 proposal admission response semantics
+
+- HTTP 201 is now returned only when a proposal resource is actually persisted. Fail-closed non-admission outcomes, including `computer_use_disabled`, retain HTTP 200 rather than inheriting the resource-creation status.
+- The existing regression test confirms disabled Computer Use does not persist a proposal. Local rerun after this correction is pending; no post-fix PASS is claimed.
+
 ## 2026-10-31 — CU-03 proposal validation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Proposal admission now passes through strict `ActionProtocol.normalize_many_strict` and a side-effect-free `ComputerUseEngine.validate_proposal_request` boundary.
