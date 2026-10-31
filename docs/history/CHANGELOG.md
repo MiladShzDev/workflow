@@ -4981,3 +4981,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Hugging Face Discovery metadata now reports the sum of all GGUF artifact sizes at the pinned revision instead of the smallest single artifact. The detail-manifest fallback uses the same aggregate calculation.
 - Renamed the size metadata caption to `Total size` and updated the backend regression test to assert a 6,000-byte total across two GGUF files.
 - Backend tests have not been run in this environment; validation remains pending.
+
+
+## 2026-10-31 — Show device compatibility on Discovery model cards
+
+- Discovery cards now show only Compatible (green) or Not compatible (red), replacing the misleading Unknown state. The result uses device-match artifact fit metadata when available and otherwise checks desktop OS support and the host RAM budget against the published model artifact size.
+- Local Flutter validation and visual QA are pending.
