@@ -1,3 +1,10 @@
+## 2026-10-31 — Chat scrollbar gutter (SOURCE UPDATED; VALIDATION PENDING)
+
+- Adjusted the conversation timeline so its scrollable viewport reaches the panel's inner edge while message content reserves 26 px on the right for the scrollbar. Right-aligned user messages no longer occupy the scrollbar gutter.
+- Added a focused widget regression test for the gutter and message boundary.
+- Source commit: `d4a1c34f3baf28b10a8564abf2084724756fa054`; test commit: `3270b7d75915bb350ef1d38476c9528d74e04472`.
+- Local Dart formatting, focused Flutter test, analyzer, and visual QA remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Dots-only assistant response loading (SOURCE UPDATED; VALIDATION PENDING)
 
 - Refined the inline waiting state to show only three animated blue-accent dots at the assistant response position. Removed the bubble/card, surface fill, border, glow, padding, and circular progress ring.
