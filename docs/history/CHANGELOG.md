@@ -1,4 +1,4 @@
-## 2026-10-31 — CU-03 pending approvals follow Chat request cancellation
+## 2026-10-31 — CU-03 unconsumed approvals follow Chat request cancellation
 
 - Unconsumed Computer Use proposals (`pending_approval` and `approved`) are now invalidated when their owning Chat task is cancelled. Invalidation is request-scoped and idempotent; rejected/expired decisions are preserved.
 - Task cancellation, cancelled-task polling and startup reconciliation share the invalidation path. The decision API independently blocks late approval for a cancelled request.
