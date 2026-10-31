@@ -323,3 +323,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - The empty-state message (`No discovery results. Search the selected library.`) is rendered only after the active request completes and the resulting filtered catalog is empty.
 - The separate pagination-only loading flag was removed; the existing request lifecycle flags drive the loading UI for initial search, subsequent searches, page navigation, and recommendation requests.
 - Source commit: `29622474b380c45b40a529becc6e700f33342e30` (with initial implementation `87bbba4cf272988243bbd98aafc2edab27b99a1c`). Local Flutter test/analyzer and running-app visual verification are pending.
+
+
+## 2026-10-31 — Fix large GGUF package size rejection (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hugging Face Discovery package downloads now permit one GGUF artifact up to 64 GiB, matching the existing 64 GiB aggregate package limit. This fixes `INVALID_PACKAGE_SIZE` for valid files larger than the former 8 GiB per-file cap.
+- Downloaded bytes must still match the pinned revision's reviewed size and SHA-256; resume, GGUF parsing, and safe publication checks remain unchanged.
+- Regression tests cover acceptance above 8 GiB and rejection above 64 GiB. Local backend tests and a real large-file download/resume check remain pending.
