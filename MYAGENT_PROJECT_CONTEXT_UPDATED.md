@@ -1,4 +1,4 @@
-## 2026-10-31 — CU-03 cancellation-bound pending approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Unconsumed proposals (`pending_approval` and `approved`) belonging to a cancelled Chat request are now transitioned to `cancelled` in the durable approval store. The transition is request-scoped and idempotent; rejected, expired and unrelated proposals are preserved.
 - Task cancellation, cancelled-task status polling and startup reconciliation invoke the invalidation path. The approval decision API independently refuses late approval when the owning request is already cancelled.
