@@ -570,6 +570,7 @@ class AgentHome extends StatelessWidget {
 
   Widget _buildComposer(BuildContext context) {
     return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: MyAgentTokens.glassFrame,
