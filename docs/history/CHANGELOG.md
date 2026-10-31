@@ -1,3 +1,9 @@
+## 2026-10-31 — Fix runtime error after deleting a chat
+
+- Copied the fixed-length list returned by `TaskService.getConversations()` into a growable list before assigning it to the home screen state. This prevents `Unsupported operation: Cannot remove from a fixed-length list` when the deletion handler removes the successfully deleted conversation.
+- Source fix commit: `9f2147cdbade70c975b4dce311878712b79748dd`.
+- Local formatting, focused tests, analyzer, and desktop visual QA are pending; no validation PASS is claimed.
+
 ## 2026-10-31 — Delete chats from the home Chat history dialog
 
 - Added a trash action to each saved conversation, including a confirmation step before permanent deletion.
