@@ -1,3 +1,10 @@
+## 2026-10-31 — Chat scrollbar gutter (VALIDATION PENDING)
+
+- Added a 26 px right-side content gutter inside the chat ListView so right-aligned user messages do not overlap the scrollbar; the scrollable viewport now extends to the conversation panel's inner edge.
+- Added a widget regression test for the ListView padding and user-message right boundary.
+- Source commit: `d4a1c34f3baf28b10a8564abf2084724756fa054`; test commit: `3270b7d75915bb350ef1d38476c9528d74e04472`.
+- NOT RUN locally: `dart format lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart`, `flutter test test/screens/agent_home_provider_selector_test.dart`, `flutter analyze`, and desktop visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+
 ## 2026-10-31 — Dots-only assistant response loading (VALIDATION PENDING)
 
 - Updated the inline assistant loader to show only three animated accent-blue dots. The surrounding card/bubble, border, glow, padding, and circular progress ring are removed.
