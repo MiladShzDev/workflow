@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-03 proposal admission HTTP status correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported local command: `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — 37 tests ran; 36 passed and `test_disabled_computer_use_cannot_create_proposal` failed because the disabled-mode response was HTTP 201 while the existing test contract expected HTTP 200.
+- Source inspection confirmed the route-level `status_code=201` was applied to every return path, including fail-closed non-admission outcomes. The route now returns HTTP 201 only after a proposal is stored; non-admission outcomes retain HTTP 200. The existing test already asserts that no proposal is persisted.
+- Developer-reported regression suite `tests.test_computer_use_contract`, `tests.test_computer_use_execution_orchestration`, and `tests.test_action_executor_contract`: 14 tests PASS. `python -m compileall agent api` completed without reported errors.
+- **Status:** source correction committed; rerun the focused 37-test command locally. No post-fix PASS is claimed. Flutter results are recorded separately from the developer's supplied Flutter output. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 proposal validation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Proposal admission now passes through strict `ActionProtocol.normalize_many_strict` and a side-effect-free `ComputerUseEngine.validate_proposal_request` boundary.
