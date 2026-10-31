@@ -1,3 +1,12 @@
+## 2026-10-31 — Fix Hugging Face large GGUF package size rejection (SOURCE UPDATED; VALIDATION PENDING)
+
+- Raised the per-file GGUF download limit from 8 GiB to 64 GiB, matching the existing aggregate package limit and resolving the `INVALID_PACKAGE_SIZE` failure for valid large artifacts.
+- Kept the 64 GiB package aggregate cap, reviewed-size equality, SHA-256 verification, resumable download integrity, GGUF parsing, and safe publication checks.
+- Added size-boundary regression coverage. Local Python tests and live download/resume verification are pending.
+- Source commits: downloader `8360774f0d69da05bfec84a6883352d267a0b906`; regression test `a238283013254bca7b4f6cc4a43baf08afe1a92c`.
+
+---
+
 ## 2026-10-31 — Center Discovery loading state (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery Models now shows a centered page-level progress indicator while catalog search or device-match recommendations are in flight. The no-results message is shown only after loading completes with an empty filtered result set.
