@@ -34,6 +34,12 @@ From `desktop/`:
 Record the OS, window sizes, pass/fail for each item, and any screenshot or reproduction notes in `docs/history/VALIDATION_LOG.md`. Keep this status pending until a real local visual check has been completed. Automated widget tests alone do not establish visual acceptance.
 
 
+## Main chat model selector sidebar color alignment (SOURCE UPDATED; VALIDATION PENDING)
+
+- The selected model label and dropdown chevron now use the exact shared sidebar selected-icon token, MyAgentTokens.primaryBright (#3DB1EA), replacing the previous neon turquoise.
+- The selector trigger uses the sidebar selected-button treatment: MyAgentTokens.primary at 22% opacity for its fill and MyAgentTokens.primaryBright at 80% opacity for its outline. Its rounded pill shape is retained.
+- Added regression assertions for the shared token colors, fill, and border. Provider selection and routing are unchanged; formatting, Flutter tests/analyzer, macOS build, and visual QA remain pending.
+
 ## Main chat model selector visual refinement (SOURCE UPDATED; VALIDATION PENDING)
 
 - The model selector uses a compact popup trigger with the chevron immediately beside the selected model label.
