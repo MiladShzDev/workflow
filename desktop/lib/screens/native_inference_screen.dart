@@ -1209,34 +1209,34 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   page: 0,
                   onPageChanged: (_) {},
                   emptyMessage: 'No discovery results. Search the selected library.',
-                        actionBuilder: (model) {
-                          final modelId = model['model_id']?.toString() ?? '';
-                          return Wrap(
-                            alignment: WrapAlignment.end,
-                            spacing: 4,
-                            children: [
-                              if (_catalogSource == 'hugging_face')
-                                _huggingFaceCardDownloadAction(modelId)
-                              else
-                                IconButton(
-                                  tooltip: _pullingOllamaModel
-                                      ? 'Downloading model'
-                                      : 'Download model',
-                                  onPressed: _pullingOllamaModel || modelId.isEmpty
-                                      ? null
-                                      : () => _pullOllamaModel(modelOverride: modelId),
-                                  icon: _pullingOllamaModel
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(strokeWidth: 2),
-                                        )
-                                      : const Icon(Icons.download_rounded, size: 19),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
+                  actionBuilder: (model) {
+                    final modelId = model['model_id']?.toString() ?? '';
+                    return Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 4,
+                      children: [
+                        if (_catalogSource == 'hugging_face')
+                          _huggingFaceCardDownloadAction(modelId)
+                        else
+                          IconButton(
+                            tooltip: _pullingOllamaModel
+                                ? 'Downloading model'
+                                : 'Download model',
+                            onPressed: _pullingOllamaModel || modelId.isEmpty
+                                ? null
+                                : () => _pullOllamaModel(modelOverride: modelId),
+                            icon: _pullingOllamaModel
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.download_rounded, size: 19),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               );
             },
           ),
