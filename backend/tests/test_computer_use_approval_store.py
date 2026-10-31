@@ -1,0 +1,89 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ComputerUseApprovalStore,
+)
+
+
+class ComputerUseApprovalStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = ComputerUseApprovalStore(self.temp.name, ttl_seconds=60)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _create(self, **overrides):
+        values = {
+            "request_id": "request-1",
+            "conversation_id": "a" * 32,
+            "provider_id": "provider-local",
+            "model_id": "model.gguf",
+            "action": "click",
+            "parameters": {"x": 10, "y": 20},
+            "timeout_seconds": 30,
+            "destructive": False,
+            "idempotency_key": "turn-1-action-1",
+        }
+        values.update(overrides)
+        return self.store.create(**values)
+
+    def test_create_persists_pending_action_and_digest(self):
+        created = self._create()
+        restored = ComputerUseApprovalStore(self.temp.name).get(created["proposal_id"])
+        self.assertEqual(restored["status"], "pending_approval")
+        self.assertEqual(restored["digest"], created["digest"])
+        self.assertEqual(restored["parameters"], {"x": 10, "y": 20})
+
+    def test_same_idempotency_key_and_digest_returns_same_proposal(self):
+        first = self._create()
+        second = self._create()
+        self.assertEqual(first["proposal_id"], second["proposal_id"])
+
+    def test_idempotency_key_cannot_be_reused_for_changed_action(self):
+        self._create()
+        with self.assertRaises(ApprovalConflict):
+            self._create(parameters={"x": 11, "y": 20})
+
+    def test_approval_is_bound_to_exact_digest_and_idempotent(self):
+        proposal = self._create()
+        approved = self.store.decide(
+            proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"]
+        )
+        retried = self.store.decide(
+            proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"]
+        )
+        self.assertEqual(approved["status"], "approved")
+        self.assertEqual(retried["status"], "approved")
+
+    def test_changed_digest_is_rejected(self):
+        proposal = self._create()
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide(proposal["proposal_id"], decision="approved", expected_digest="0" * 64)
+
+    def test_conflicting_second_decision_is_rejected(self):
+        proposal = self._create()
+        self.store.decide(proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"])
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide(proposal["proposal_id"], decision="rejected", expected_digest=proposal["digest"])
+
+    def test_rejected_action_does_not_approve_next_action(self):
+        first = self._create(idempotency_key="first")
+        second = self._create(idempotency_key="second", parameters={"x": 50, "y": 60})
+        self.store.decide(first["proposal_id"], decision="rejected", expected_digest=first["digest"])
+        self.assertEqual(self.store.get(second["proposal_id"])["status"], "pending_approval")
+
+    def test_non_json_values_are_rejected(self):
+        with self.assertRaises((TypeError, ValueError)):
+            self._create(parameters={"bad": object()})
+
+    def test_public_record_hides_idempotency_key(self):
+        proposal = self._create()
+        self.assertNotIn("idempotency_key", proposal)
+
+
+if __name__ == "__main__":
+    unittest.main()

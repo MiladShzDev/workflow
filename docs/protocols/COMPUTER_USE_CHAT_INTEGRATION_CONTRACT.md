@@ -214,13 +214,18 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 
 ### CU-03 — Proposal, Approval & Durable Lifecycle
 
-- [ ] تعریف DTO/schema نسخه‌دار proposal و approval.
-- [ ] ایجاد Pending Action store با مالکیت و digest غیرقابل تغییر.
-- [ ] APIهای read/approve/reject با authorization، expiry و idempotency.
-- [ ] UI کارت Action و approve/reject مستقل برای هر Action.
-- [ ] enforce approval اجباری در Action execution boundary؛ fail-closed حتی اگر endpoint یا UI دور زده شود.
-- [ ] تست replay، تغییر digest، double approval، expiry، reject، cancellation و restart.
-- **Gate:** اثبات شود هیچ execution path بدون approval معتبر قابل دسترسی نیست.
+- [x] تعریف schema نسخه‌دار اولیه برای proposal و approval.
+- [x] ایجاد Pending Action store پایدار با شناسه‌های مستقل و digest تغییرناپذیر.
+- [x] APIهای create/list/approve/reject با اتصال request به conversation، expiry، idempotency و کنترل digest.
+- [x] اعتبارسنجی policy و قابلیت adapter پیش از ثبت proposal؛ validation بدون side effect.
+- [x] اجرای OS همچنان غیرفعال است؛ approval صرفاً تصمیم review را ثبت می‌کند و هیچ execute endpoint وجود ندارد.
+- [ ] استخراج proposal ساخت‌یافته از خروجی Provider/مدل و اتصال کامل آن به API.
+- [ ] validation پارامترهای اختصاصی هر adapter پیش از نمایش proposal.
+- [ ] UI کارت Action و approve/reject مستقل برای هر Action در Flutter Chat.
+- [ ] enforce مصرف approval در execution boundary و جلوگیری از replay/duplicate side effect در CU-04.
+- [ ] authorization کامل local-client/session، cancellation و reconciliation پس از restart.
+- [x] تست‌های واحد store برای persistence، idempotency، digest mismatch، conflicting decision، reject isolation و JSON safety (منبع تست اضافه شد؛ اجرا نشده).
+- **Gate:** اجرای محلی تست‌ها، تکمیل UI/proposal extraction و اثبات عدم دسترسی به execution بدون approval معتبر. تا آن زمان OS Action execution باید غیرفعال بماند.
 
 ### CU-04 — Local Runtime, Observation & Verification
 

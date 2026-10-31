@@ -1,0 +1,94 @@
+"""Chat Computer Use proposal review API; no endpoint executes OS actions."""
+from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound, ComputerUseApprovalStore
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from core.agent_container import container
+from api.conversations import store as conversation_store
+
+router = APIRouter(prefix="/api/v1/computer-use", tags=["computer-use-approvals"])
+approval_store = ComputerUseApprovalStore()
+
+
+class ProposalRequest(BaseModel):
+    schema_version: int = Field(default=1, strict=True)
+    computer_use_enabled: bool = Field(default=False, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32)
+    request_id: str = Field(min_length=1, max_length=256)
+    provider_id: str = Field(min_length=1, max_length=256)
+    model_id: str = Field(min_length=1, max_length=256)
+    action: str = Field(min_length=1, max_length=64)
+    parameters: dict = Field(default_factory=dict)
+    timeout_seconds: int = Field(default=30, ge=1, le=120, strict=True)
+    destructive: bool = Field(default=False, strict=True)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class DecisionRequest(BaseModel):
+    digest: str = Field(min_length=64, max_length=64)
+    decision: str = Field(pattern="^(approved|rejected)$")
+
+
+@router.post("/proposals", status_code=201)
+async def create_proposal(payload: ProposalRequest):
+    if payload.schema_version != 1:
+        return {"success": False, "status": "unsupported_schema"}
+    if payload.computer_use_enabled is not True:
+        return {"success": False, "status": "computer_use_disabled"}
+    if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    try:
+        action = ComputerUseAction(payload.action)
+    except ValueError:
+        return {"success": False, "status": "unsupported_action"}
+    request = ComputerUseRequest(
+        action=action,
+        parameters=dict(payload.parameters),
+        timeout_seconds=payload.timeout_seconds,
+        destructive=payload.destructive,
+        confirmation_required=False,
+    )
+    validation_error = container.computer_use_engine.validate_request(request)
+    if validation_error is not None:
+        return {"success": False, "status": "denied", "reason": validation_error}
+    try:
+        record = approval_store.create(
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            provider_id=payload.provider_id,
+            model_id=payload.model_id,
+            action=action.value,
+            parameters=payload.parameters,
+            timeout_seconds=payload.timeout_seconds,
+            destructive=payload.destructive,
+            idempotency_key=payload.idempotency_key,
+        )
+    except ApprovalConflict as exc:
+        return {"success": False, "status": "conflict", "message": str(exc)}
+    except (TypeError, ValueError) as exc:
+        return {"success": False, "status": "invalid_request", "message": str(exc)}
+    return {"success": True, "proposal": record, "execution_enabled": False}
+
+
+@router.get("/proposals")
+async def list_proposals(conversation_id: str):
+    if len(conversation_id) != 32:
+        return {"success": False, "status": "invalid_request"}
+    if conversation_store.get(conversation_id) is None:
+        return {"success": False, "status": "not_found"}
+    return {"success": True, "proposals": approval_store.list_for_conversation(conversation_id), "execution_enabled": False}
+
+
+@router.post("/proposals/{proposal_id}/decision")
+async def decide_proposal(proposal_id: str, payload: DecisionRequest):
+    try:
+        record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)
+    except ApprovalNotFound:
+        return {"success": False, "status": "not_found"}
+    except ApprovalConflict as exc:
+        return {"success": False, "status": "conflict", "message": str(exc)}
+    except ValueError as exc:
+        return {"success": False, "status": "invalid_request", "message": str(exc)}
+    # CU-03 records a review decision only. Approval is not an execution trigger.
+    return {"success": True, "proposal": record, "execution_enabled": False}

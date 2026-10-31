@@ -1,3 +1,17 @@
+## 2026-10-31 — CU-03 approval lifecycle backend foundation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a durable, atomic JSON-backed per-Action approval store with versioned SHA-256 binding over request/conversation/provider/model/action/parameters/timeout/destructive flag.
+- Added proposal create/list and explicit approve/reject API routes. Proposal creation is tied to a request already present in the specified conversation, requires `computer_use_enabled=true`, and validates the action against the configured Computer Use policy and adapter capability before persisting it.
+- Added idempotent proposal creation by request-scoped idempotency key, idempotent same-decision retries, conflicting-decision rejection, digest mismatch rejection, expiry, and persistence across Backend restart.
+- Exposed side-effect-free `ComputerUseEngine.validate_request()` and reused it from execution so proposal admission and execution share policy/capability validation.
+- **Safety boundary:** CU-03 approval records a decision only. No execute endpoint was added; approved records do not trigger OS interaction. Provider-output proposal extraction, parameter-specific adapter validation, Flutter proposal cards/decision UI, execution-time approval consumption, and full identity/authentication hardening remain outstanding before CU-03 can be accepted or OS Action execution enabled.
+- Added focused approval-store unit tests. Tests were not run in this environment; developer must run the local commands recorded below. No PASS is claimed.
+
+- **Source changes:** `backend/agent/computer_use/approval_store.py`, `backend/api/computer_use_approvals.py`, `backend/agent/computer_use/engine.py`, `backend/main.py`, and `backend/tests/test_computer_use_approval_store.py`.
+- **Commands:** NOT RUN here. Developer local commands: `cd backend && python -m unittest tests.test_computer_use_approval_store -v`; then `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v`; then `python -m compileall agent api`.
+- **Result:** SOURCE UPDATED; LOCAL VALIDATION PENDING. No test PASS is claimed.
+- **Known remaining gaps:** provider proposal extraction, adapter parameter-specific validation, Flutter review UI, execution-time approval gate, and local API security/identity review. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-02 GGUF Chat E2E (USER-REPORTED PASS)
 
 - Selected model: `dolphin3-ollama.gguf` from the managed model store.

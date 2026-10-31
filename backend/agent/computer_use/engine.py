@@ -13,15 +13,21 @@ class ComputerUseEngine:
     def platform(self) -> str:
         return self._adapter.platform
 
-    def execute(self, request: ComputerUseRequest) -> ComputerUseResult:
+    def validate_request(self, request: ComputerUseRequest) -> str | None:
+        """Validate policy and platform capability without causing side effects."""
+        if not isinstance(request, ComputerUseRequest):
+            return "Invalid computer-use request"
         policy_error = self._policy.validate(request)
         if policy_error is not None:
-            return ComputerUseResult(False, policy_error)
+            return policy_error
         if not self._adapter.supports(request.action):
-            return ComputerUseResult(
-                False,
-                f"Computer-use action is unsupported on platform: {self._adapter.platform}",
-            )
+            return f"Computer-use action is unsupported on platform: {self._adapter.platform}"
+        return None
+
+    def execute(self, request: ComputerUseRequest) -> ComputerUseResult:
+        validation_error = self.validate_request(request)
+        if validation_error is not None:
+            return ComputerUseResult(False, validation_error)
         return self._adapter.execute(
             request.action,
             dict(request.parameters),
