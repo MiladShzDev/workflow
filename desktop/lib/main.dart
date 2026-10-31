@@ -515,8 +515,23 @@ class AgentHome extends StatelessWidget {
       caseSensitive: false,
     );
     final metadataSuffix = RegExp(
-      r'[\s·:_-]+(?:Ollama(?:[\s_-]+Library)?|Hugging[\s_-]*Face|GGUF|GGML|Model[\s_-]+Library|Library)\s*
+      r'[\s·:_-]+(?:Ollama(?:[\s_-]+Library)?|Hugging[\s_-]*Face|GGUF|GGML|Model[\s_-]+Library|Library)\s*$',
+      caseSensitive: false,
+    );
+    final modelExtension = RegExp(
+      r'\.(?:gguf|ggml|bin|safetensors|onnx|pt|pth)$',
+      caseSensitive: false,
+    );
 
+    var previous = '';
+    while (label != previous) {
+      previous = label;
+      label = label.replaceFirst(metadataPrefix, '').trim();
+      label = label.replaceFirst(metadataSuffix, '').trim();
+      label = label.replaceFirst(modelExtension, '').trim();
+    }
+    return label;
+  }
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
