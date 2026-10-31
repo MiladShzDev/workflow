@@ -1,3 +1,9 @@
+## 2026-10-31 — CU-03 proposal admission response correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- The proposal-create endpoint now emits HTTP 201 only when a proposal is persisted. Fail-closed non-admission outcomes such as `computer_use_disabled` return HTTP 200, matching the existing API regression contract and avoiding a false resource-created status.
+- Developer-reported pre-fix Backend evidence: the focused approval/store/macOS suite had 36/37 tests pass; the disabled-mode status assertion failed (201 received, 200 expected). The related 14-test Computer Use/Action regression suite passed and `compileall` completed.
+- Source fix and documentation are committed on `main`; the focused Backend suite must be rerun locally. No post-fix PASS is claimed. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 proposal validation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Proposal admission now passes through strict `ActionProtocol.normalize_many_strict` and a side-effect-free `ComputerUseEngine.validate_proposal_request` boundary.
