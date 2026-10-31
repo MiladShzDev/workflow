@@ -1,3 +1,10 @@
+## 2026-10-31 — Keep the chat scrollbar clear of user messages (SOURCE UPDATED; VALIDATION PENDING)
+
+- Moved the timeline's internal spacing into the scrollable list and reserved a 26 px right-side content gutter. The scrollbar can sit at the conversation panel's edge while right-aligned user bubbles stop before its track instead of appearing underneath it.
+- Added a widget regression test for the right gutter and user-message boundary. Message alignment, transcript scrolling, and backend behavior are unchanged.
+- Source commit: `d4a1c34f3baf28b10a8564abf2084724756fa054`; test commit: `3270b7d75915bb350ef1d38476c9528d74e04472`.
+- Local Dart formatting, focused Flutter test, analyzer, and desktop visual verification remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Minimal three-dot assistant loading indicator (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the loading bubble/card surface, border, glow, padding, and circular progress ring. While the assistant is responding, the transcript now shows only three small animated blue-accent dots, left-aligned at the assistant response position.
