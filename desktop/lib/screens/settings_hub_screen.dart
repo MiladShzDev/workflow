@@ -21,8 +21,8 @@ class SettingsHubScreen extends StatelessWidget {
         ),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final width = constraints.maxWidth.clamp(300.0, 440.0);
-            final height = constraints.maxHeight.clamp(390.0, 520.0);
+            final width = constraints.maxWidth.clamp(300.0, 440.0).toDouble();
+            final height = constraints.maxHeight.clamp(390.0, 520.0).toDouble();
             return Center(
               child: SizedBox(
                 width: width,
