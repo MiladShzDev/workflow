@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-03 Backend status correction validated locally
+
+- Developer pulled the response-status correction to local `main`; the focused approval-store/API/macOS suite now passes **37/37**, including the disabled-Computer-Use regression.
+- Backend `compileall` completed without reported errors. The related 14-test Computer Use/Action suite had passed in the preceding local run.
+- Desktop timeline widget tests pass **5/5**. The requested NativeInferenceService test path is absent and therefore could not load; no claim is made for that command.
+- Detailed command evidence and validation boundaries are recorded in `docs/history/VALIDATION_LOG.md`. CU-03 remains subject to the outstanding Provider/WebView, caller/session authorization, cancellation/reconciliation, execution-time approval-consumption and manual macOS gates. OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-03 proposal admission response semantics
 
 - HTTP 201 is now returned only when a proposal resource is actually persisted. Fail-closed non-admission outcomes, including `computer_use_disabled`, retain HTTP 200 rather than inheriting the resource-creation status.
