@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:desktop/main.dart' show AgentHome;
+import 'package:desktop/main.dart' show AgentHome, TopBar;
 import 'package:desktop/design_system/myagent_tokens.dart';
 
 void main() {
@@ -27,7 +27,6 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: AgentHome(
-          connected: true,
           conversationMessages: const [],
           conversationLoading: false,
           conversationError: null,
@@ -99,7 +98,6 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: AgentHome(
-          connected: true,
           conversationMessages: const [],
           conversationLoading: false,
           conversationError: null,
@@ -121,3 +119,14 @@ void main() {
     expect(find.text('No active providers. Add or enable one in Settings → Providers.'), findsOneWidget);
   });
 }
+
+
+  testWidgets('home top bar keeps the MYAGENT brand without connection status or refresh', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: TopBar())));
+
+    expect(find.text('MYAGENT'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
+    expect(find.text('Offline'), findsNothing);
+    expect(find.byTooltip('Refresh connection'), findsNothing);
+    expect(find.byIcon(Icons.refresh_rounded), findsNothing);
+  });
