@@ -93,6 +93,12 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "conflict", "message": str(exc)}
     except (TypeError, ValueError) as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
+    # Recheck after persistence to close the race where cancellation wins
+    # between the admission check and the durable proposal write.
+    request_state = container.request_manager.get(payload.request_id)
+    if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
+        approval_store.cancel_unconsumed_for_request(payload.request_id)
+        return {"success": False, "status": "request_cancelled"}
     return JSONResponse(
         status_code=201,
         content={"success": True, "proposal": record, "execution_enabled": False},
