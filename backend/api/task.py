@@ -176,7 +176,7 @@ async def submit_workspace_visibility_evidence(
 
 
 
-def _cancel_pending_computer_use_proposals(request_id: str, request_state: dict) -> int:
+def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: dict) -> int:
     """Reconcile pending approvals when their owning Chat request is cancelled."""
     if request_state.get("status") != "cancelled":
         return 0
@@ -245,7 +245,7 @@ def reconcile_terminal_conversation_turns() -> int:
                 or state.get("status") not in runner.request_manager.TERMINAL_STATUSES
             ):
                 continue
-            _cancel_pending_computer_use_proposals(request_id, state)
+            _cancel_unconsumed_computer_use_proposals(request_id, state)
             conversation_id = conversation_store.find_request_conversation(request_id)
             if conversation_id is None:
                 continue
@@ -267,7 +267,7 @@ async def get_task_status(request_id: str):
             "message": "Task not found",
         }
 
-    _cancel_pending_computer_use_proposals(request_id, result)
+    _cancel_unconsumed_computer_use_proposals(request_id, result)
     _persist_terminal_conversation_turn(request_id, result)
     return {
         "success": True,
@@ -290,7 +290,7 @@ async def cancel_task(request_id: str):
         # A terminal Task may have been recovered after restart; reconcile its
         # conversation turn even when the caller retries cancellation instead
         # of reading the status endpoint.
-        _cancel_pending_computer_use_proposals(request_id, result)
+        _cancel_unconsumed_computer_use_proposals(request_id, result)
         _persist_terminal_conversation_turn(request_id, result)
         return {
             "success": False,
@@ -302,7 +302,7 @@ async def cancel_task(request_id: str):
     updated = runner.get_status(request_id)
     invalidated_proposals = 0
     if updated is not None:
-        invalidated_proposals = _cancel_pending_computer_use_proposals(request_id, updated)
+        invalidated_proposals = _cancel_unconsumed_computer_use_proposals(request_id, updated)
         _persist_terminal_conversation_turn(request_id, updated)
     return {
         "success": cancelled,
