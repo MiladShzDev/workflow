@@ -214,6 +214,8 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 
 ### CU-03 — Proposal, Approval & Durable Lifecycle
 
+Implementation details: `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md` and `docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md`.
+
 - [x] تعریف schema نسخه‌دار اولیه برای proposal و approval.
 - [x] ایجاد Pending Action store پایدار با شناسه‌های مستقل و digest تغییرناپذیر.
 - [x] APIهای create/list/approve/reject با اتصال request به conversation، expiry، idempotency و کنترل digest.

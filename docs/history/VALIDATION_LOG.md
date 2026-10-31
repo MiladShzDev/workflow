@@ -11,6 +11,7 @@
 
 ## 2026-10-31 — CU-03 Backend approval lifecycle and Local Chat review UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
+- **Detailed contracts:** `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md` and `docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md`.
 - **Backend source:** durable approval store, versioned digest, API create/list/approve/reject, ActionProtocol canonicalization, policy/capability validation, expiry persistence, idempotency and conversation-bound decisions.
 - **Desktop source:** Local Ollama/GGUF structured proposal submission, request identity persistence, durable proposal reload, and per-Action Approve/Reject card. Provider/WebView path remains unimplemented.
 - **Tests added:** `backend/tests/test_computer_use_approval_store.py`, `backend/tests/test_computer_use_approval_api.py`, `desktop/test/widgets/conversation_timeline_test.dart`.

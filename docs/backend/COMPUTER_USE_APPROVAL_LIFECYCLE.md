@@ -1,0 +1,57 @@
+# Computer Use Chat Approval Lifecycle — Backend
+
+## Scope
+
+This document describes the CU-03 review-only proposal lifecycle. It does not define or enable OS execution.
+
+## API
+
+All routes are under `/api/v1/computer-use`:
+
+- `POST /proposals`: admit one model-proposed action.
+- `GET /proposals?conversation_id=...`: list persisted proposals for one conversation.
+- `POST /proposals/{proposal_id}/decision`: record `approved` or `rejected`.
+
+Proposal creation requires schema version 1, `computer_use_enabled=true`, a valid conversation, and a `request_id` already persisted on a user message in that conversation. The action is canonicalized through `ActionProtocol.normalize_many_strict`, then checked by `ComputerUseEngine.validate_proposal_request`. This path performs no OS side effects.
+
+## Durable record
+
+`ComputerUseApprovalStore` stores one JSON record per proposal under `backend/data/computer_use_approvals`. Writes use temporary files, fsync and atomic replacement. The store is bounded to 5,000 records and 16 KiB of canonical action parameters per proposal.
+
+The version-1 SHA-256 digest binds:
+
+- request and conversation identities;
+- selected provider and model identifiers;
+- canonical action name and parameters;
+- timeout and trusted destructive classification.
+
+The model cannot set the destructive classification. The current policy rejects `close_application`; other supported actions are still subject to the adapter-specific proposal validator and an explicit per-action review decision.
+
+## Lifecycle and concurrency
+
+- New records start as `pending_approval`.
+- Approve/reject requires the exact digest and conversation identity.
+- Repeating the same decision is idempotent; a conflicting decision is rejected.
+- Expired records transition to `expired` and cannot be approved.
+- A request-scoped idempotency key returns the original record only when the digest matches.
+- A process-local reentrant lock serializes operations within the single Backend process. Multi-worker/multi-process storage is not supported by this JSON store.
+
+## Security boundary and limitations
+
+- Provider output is untrusted and never reaches an execution method directly.
+- ActionProtocol, ComputerUsePolicy, adapter capability and macOS proposal parameter checks run before a proposal is stored.
+- The current API binds proposal decisions to a conversation and digest, but it does not yet implement a cryptographic local-client/session identity or full caller authentication.
+- Provider/WebView proposal extraction, cancellation/reconciliation, and execution-time approval consumption remain future work.
+- **No execute endpoint exists.** An `approved` record is a review decision only and cannot trigger OS interaction. Keep OS Action execution disabled until the later trusted execution gate and local acceptance tests are complete.
+
+## Local validation
+
+Run from `backend/`:
+
+```bash
+python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v
+python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v
+python -m compileall agent api
+```
+
+These commands are required local validation; source commits alone are not a PASS.
