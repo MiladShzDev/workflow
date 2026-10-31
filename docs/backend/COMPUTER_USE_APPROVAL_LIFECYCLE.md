@@ -37,13 +37,15 @@ The model cannot set the destructive classification. The current policy rejects 
 - Expired records transition to `expired` and cannot be approved.
 - A request-scoped idempotency key returns the original record only when the digest matches.
 - A process-local reentrant lock serializes operations within the single Backend process. Multi-worker/multi-process storage is not supported by this JSON store.
+- Cancelling the owning Chat request invalidates all of its still-pending proposals as `cancelled`. The task-cancel endpoint performs this transition; terminal-status polling and Backend startup reconciliation repeat it idempotently for requests persisted as `cancelled`.
+- The decision endpoint independently checks the owning request state and refuses a late approval after cancellation, even if a prior invalidation attempt could not complete. Already approved/rejected/expired proposals are not rewritten.
 
 ## Security boundary and limitations
 
 - Provider output is untrusted and never reaches an execution method directly.
 - ActionProtocol, ComputerUsePolicy, adapter capability and macOS proposal parameter checks run before a proposal is stored.
 - The current API binds proposal decisions to a conversation and digest, but it does not yet implement a cryptographic local-client/session identity or full caller authentication.
-- Provider/WebView proposal extraction, cancellation/reconciliation, and execution-time approval consumption remain future work.
+- Provider/WebView proposal extraction, full local-client/session authentication, and execution-time approval consumption remain future work. Cancellation invalidation is implemented for the owning Task's `cancelled` state; broader execution reconciliation remains future work.
 - **No execute endpoint exists.** An `approved` record is a review decision only and cannot trigger OS interaction. Keep OS Action execution disabled until the later trusted execution gate and local acceptance tests are complete.
 
 ## Local validation
