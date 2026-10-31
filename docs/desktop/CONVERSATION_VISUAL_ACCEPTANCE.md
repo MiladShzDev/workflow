@@ -36,7 +36,7 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 
 ## Main chat model selector sidebar color alignment (SOURCE UPDATED; VALIDATION PENDING)
 
-- The selected model label and dropdown chevron now use the exact shared sidebar selected-icon token, MyAgentTokens.primaryBright (#3DB1EA), replacing the previous neon turquoise.
+- The selected model label, selected menu item, dropdown chevron, and popup outline now use the exact shared sidebar accent token, MyAgentTokens.primaryBright (#3DB1EA), replacing the previous neon turquoise.
 - The selector trigger uses the sidebar selected-button treatment: MyAgentTokens.primary at 22% opacity for its fill and MyAgentTokens.primaryBright at 80% opacity for its outline. Its rounded pill shape is retained.
 - Added regression assertions for the shared token colors, fill, and border. Provider selection and routing are unchanged; formatting, Flutter tests/analyzer, macOS build, and visual QA remain pending.
 
