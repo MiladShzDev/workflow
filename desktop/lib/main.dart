@@ -172,20 +172,111 @@ class _AgentShellState extends State<AgentShell> {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
     setState(() => conversations = loaded);
+    final historyItems = List<Map<String, dynamic>>.of(loaded);
     final selected = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Chat history'),
-        content: SizedBox(width: 480, height: 420, child: loaded.isEmpty
-          ? const Center(child: Text('No saved chats'))
-          : ListView.builder(itemCount: loaded.length, itemBuilder: (context, index) {
-              final item = loaded[index];
-              final id = item['conversation_id']?.toString() ?? '';
-              final title = item['title']?.toString() ?? 'New Chat';
-              final preview = item['last_message'] is Map ? (item['last_message'] as Map)['content']?.toString() ?? '' : '';
-              return ListTile(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis), selected: id == activeConversationId, onTap: () => Navigator.of(dialogContext).pop(item));
-            })),
-        actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Close'))],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Chat history'),
+          content: SizedBox(
+            width: 480,
+            height: 420,
+            child: historyItems.isEmpty
+                ? const Center(child: Text('No saved chats'))
+                : ListView.builder(
+                    itemCount: historyItems.length,
+                    itemBuilder: (context, index) {
+                      final item = historyItems[index];
+                      final id = item['conversation_id']?.toString() ?? '';
+                      final title = item['title']?.toString() ?? 'New Chat';
+                      final preview = item['last_message'] is Map
+                          ? (item['last_message'] as Map)['content']?.toString() ?? ''
+                          : '';
+                      final deletingActiveChat = id == activeConversationId && taskRunning;
+                      return ListTile(
+                        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        selected: id == activeConversationId,
+                        onTap: () => Navigator.of(dialogContext).pop(item),
+                        trailing: IconButton(
+                          key: ValueKey<String>('delete-conversation-$id'),
+                          tooltip: deletingActiveChat
+                              ? 'Cannot delete while a response is running'
+                              : 'Delete chat',
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          color: MyAgentTokens.textSecondary,
+                          onPressed: id.isEmpty || deletingActiveChat
+                              ? null
+                              : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: dialogContext,
+                                    builder: (confirmContext) => AlertDialog(
+                                      title: const Text('Delete chat?'),
+                                      content: const Text(
+                                        'This permanently deletes this conversation and its messages. This action cannot be undone.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(confirmContext).pop(false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => Navigator.of(confirmContext).pop(true),
+                                          child: const Text('Delete'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed != true || !mounted) return;
+                                  final deleted = await TaskService.deleteConversation(id);
+                                  if (!mounted) return;
+                                  if (!deleted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Could not delete this chat')),
+                                    );
+                                    return;
+                                  }
+
+                                  setState(() {
+                                    conversations.removeWhere(
+                                      (conversation) => conversation['conversation_id'] == id,
+                                    );
+                                  });
+                                  setDialogState(() {
+                                    historyItems.removeWhere(
+                                      (conversation) => conversation['conversation_id'] == id,
+                                    );
+                                  });
+
+                                  if (id == activeConversationId) {
+                                    setState(() {
+                                      activeConversationId = null;
+                                      conversationMessages = const [];
+                                      conversationStarted = false;
+                                      conversationLoading = false;
+                                      conversationError = null;
+                                      _conversationLoadGeneration++;
+                                    });
+                                    await startNewChat();
+                                  }
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Chat deleted')),
+                                    );
+                                  }
+                                },
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
       ),
     );
     if (!mounted || selected == null) return;
