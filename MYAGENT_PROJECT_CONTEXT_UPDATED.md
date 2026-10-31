@@ -5708,3 +5708,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery model cards now distinguish Compatible, Difficult to run, and Not compatible. Difficult to run means the estimated requirement exceeds the normal RAM budget but is within a 1.5× physical-memory pressure ceiling; startup may rely on swap and can be very slow or fail.
 - Processor/CPU and GPU/Metal capabilities are acknowledged as performance factors, not extra memory capacity. Chip-specific performance scoring is deferred until reliable benchmark/profile data is available.
 - Source change: `desktop/lib/screens/native_inference_screen.dart`. Flutter validation and visual verification are pending.
+
+
+## 2026-10-31 — Settings hub navigation (SOURCE UPDATED; VALIDATION PENDING)
+
+- The Settings sidebar action now opens a dedicated hub with a centered portrait-oriented card and three icon-led destinations: Providers, Local AI Setup, and Workspace Location.
+- Added a dedicated Workspace Location screen using the existing WorkspaceService configuration and folder-picker operations. ProviderPanel is now focused on provider management.
+- Source commits: route `03e6f4f5923538cb6dae57e2d70285032cc4582f`; Settings hub `4f8102c4f595c527446a71b7648663d8cc995a66`; ProviderPanel cleanup `e1688a7d078670f783558188dd9aaeb7f4ce84b5`.
+- Local Flutter formatting, tests, analyzer, macOS build, and visual verification remain pending.
