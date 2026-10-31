@@ -6,10 +6,11 @@
 - Source commit: `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test commit: `ef0c76245f6606816bf7ab448035ce02b83ff481`.
 - NOT RUN: Dart format, focused/full Flutter tests, analyzer, macOS build, and manual visual QA.
 
-## Model selector borderless placement refinement (SOURCE UPDATED; VALIDATION PENDING)
+## Model selector current placement
 
-- The trigger is borderless, retains its shared sidebar-tinted fill, and sits immediately before the Voice icon with an 8 px gap in wide and compact composer layouts.
-- The flexible spacer is positioned before the selector so it no longer drifts away from the trailing icons. Automated assertions cover the borderless trigger and exact gap; manual visual verification remains pending.
+- The borderless trigger sits beside the Computer Use toggle in the left composer control cluster; Voice and Send remain grouped at the right.
+- Trigger content padding is 4 logical pixels on all four sides, with a 4 px gap between model text and chevron. The cluster wraps on narrow widths.
+- Automated assertions cover trigger border/padding and 8 px spacing after Computer Use. Manual visual verification remains pending.
 
 # Conversation Desktop Visual Acceptance
 
