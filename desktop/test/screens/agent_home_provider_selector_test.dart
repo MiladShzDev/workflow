@@ -55,7 +55,11 @@ void main() {
     );
     expect(find.text('Working…'), findsNothing);
     expect(find.text('Preparing task…'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    final loadingDots = tester.widget<Row>(
+      find.byKey(const ValueKey<String>('assistant-response-loading')),
+    );
+    expect(loadingDots.children, hasLength(5));
   });
 
   testWidgets('assistant loading indicator appears before the first message', (tester) async {
@@ -73,6 +77,7 @@ void main() {
       find.byKey(const ValueKey<String>('assistant-response-loading')),
       findsOneWidget,
     );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Your conversation will appear here'), findsNothing);
   });
 
