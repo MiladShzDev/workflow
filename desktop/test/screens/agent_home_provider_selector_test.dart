@@ -119,6 +119,61 @@ void main() {
     expect(find.text('No active providers. Add or enable one in Settings → Providers.'), findsOneWidget);
   });
 
+  testWidgets('chat welcome animates away and composer stays at the bottom after the first message', (tester) async {
+    final view = tester.view;
+    final oldSize = view.physicalSize;
+    final oldRatio = view.devicePixelRatio;
+    addTearDown(() {
+      view.physicalSize = oldSize;
+      view.devicePixelRatio = oldRatio;
+    });
+    view.physicalSize = const Size(1200, 800);
+    view.devicePixelRatio = 1;
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    Widget buildHome({required bool started, List<Map<String, dynamic>> messages = const []}) {
+      return MaterialApp(
+        home: Scaffold(
+          body: AgentHome(
+            conversationMessages: messages,
+            conversationLoading: false,
+            conversationError: null,
+            onRetryConversation: null,
+            controller: controller,
+            onSend: () {},
+            onCancel: () {},
+            taskRunning: false,
+            activeProgress: const [],
+            providers: const [],
+            selectedProviderId: null,
+            providersLoading: false,
+            onProviderChanged: (_) {},
+            conversationStarted: started,
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(buildHome(started: false));
+    expect(find.text('Hi there'), findsOneWidget);
+    expect(find.text('How can I help today?'), findsOneWidget);
+
+    await tester.pumpWidget(buildHome(
+      started: true,
+      messages: const [
+        {'role': 'user', 'content': 'Hello MyAgent'},
+      ],
+    ));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('Hi there'), findsNothing);
+    expect(find.text('How can I help today?'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('conversation-timeline')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-composer-frame')), findsOneWidget);
+    expect(tester.getBottom(find.byKey(const ValueKey<String>('chat-composer-frame'))), greaterThan(740));
+  });
+
   testWidgets('home top bar keeps the MYAGENT brand without connection status or refresh', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: TopBar())));
 
