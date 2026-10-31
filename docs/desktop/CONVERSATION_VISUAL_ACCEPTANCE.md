@@ -75,3 +75,11 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 
 - A developer-reported analyzer run exposed malformed/duplicated Dart source from an earlier edit. The chat screen file has been restored from the last clean revision and the intended model-label and inset changes reapplied.
 - Structural checks on the remote source show a single declaration for each chat screen class and no truncated helper fragment. This does not replace local Dart/Flutter validation; rerun formatting, analyzer, focused tests, and macOS visual acceptance.
+
+
+## Main screen header connection controls removal (SOURCE UPDATED; VALIDATION PENDING)
+
+- The home header retains the MYAGENT brand only. The Connected/Offline indicator and adjacent Refresh connection icon are removed.
+- The home screen no longer performs the header-triggered health check; backend availability continues to be surfaced by actual request outcomes and existing retry/error flows.
+- A focused widget test asserts the brand remains visible and both status labels and the refresh control are absent.
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA remain pending.
