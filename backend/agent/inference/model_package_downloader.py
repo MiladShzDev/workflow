@@ -28,7 +28,8 @@ from agent.inference.model_sources import (
 _HF_ROOT = "https://huggingface.co"
 _ALLOWED_SUFFIXES = (".huggingface.co", ".xethub.hf.co", ".cdn.hf.co")
 _CHUNK = 1024 * 1024
-_MAX_FILE_BYTES = 8 * 1024**3
+_MAX_FILE_BYTES = 64 * 1024**3
+_MAX_PACKAGE_BYTES = 64 * 1024**3
 _MAX_FILES = 256
 _REDIRECTS = {301, 302, 303, 307, 308}
 
@@ -137,7 +138,7 @@ class HuggingFaceModelPackageDownloader:
                 Path(temp).unlink(missing_ok=True)
 
         total_expected = sum(size or 0 for _, _, size in validated)
-        if any(size is None for _, _, size in validated) or total_expected > 64 * 1024**3:
+        if any(size is None for _, _, size in validated) or total_expected > _MAX_PACKAGE_BYTES:
             raise ModelPackageDownloadError("model_package_size_limit")
         total_done = 0
         results = []
