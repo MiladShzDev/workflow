@@ -62,10 +62,10 @@ void main() {
     );
     final triggerDecoration = selectorTrigger.decoration! as BoxDecoration;
     expect(triggerDecoration.color, MyAgentTokens.primary.withValues(alpha: 0.22));
-    expect(
-      (triggerDecoration.border! as Border).top.color,
-      MyAgentTokens.primaryBright.withValues(alpha: 0.8),
-    );
+    expect(triggerDecoration.border, isNull);
+    final selectorRect = tester.getRect(find.byKey(const ValueKey<String>('chat-provider-selector-trigger')));
+    final voiceRect = tester.getRect(find.byKey(const ValueKey<String>('voice-button')));
+    expect(voiceRect.left - selectorRect.right, 8);
     expect(
       tester.widget<Icon>(find.byIcon(Icons.keyboard_arrow_down_rounded)).color,
       MyAgentTokens.primaryBright,
