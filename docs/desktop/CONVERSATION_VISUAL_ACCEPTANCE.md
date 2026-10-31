@@ -1,3 +1,8 @@
+## Model selector borderless placement refinement (SOURCE UPDATED; VALIDATION PENDING)
+
+- The trigger is borderless, retains its shared sidebar-tinted fill, and sits immediately before the Voice icon with an 8 px gap in wide and compact composer layouts.
+- The flexible spacer is positioned before the selector so it no longer drifts away from the trailing icons. Automated assertions cover the borderless trigger and exact gap; manual visual verification remains pending.
+
 # Conversation Desktop Visual Acceptance
 
 Status: **PENDING — requires a local desktop run and human visual confirmation**.
