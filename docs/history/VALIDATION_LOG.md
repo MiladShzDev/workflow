@@ -1,3 +1,11 @@
+## 2026-10-31 — Model selector placement and padding refinement (VALIDATION PENDING)
+
+- Updated `desktop/lib/main.dart`: selector is beside Computer Use in the left control cluster, separated by 8 logical pixels; Voice and Send remain at the right. The cluster wraps at narrow widths.
+- Trigger padding is `EdgeInsets.all(4)` and the label/chevron gap is 4 logical pixels. Border remains absent.
+- Updated focused widget assertions to verify the trigger padding and its position relative to Computer Use.
+- Commits: source `d7e6cdc06d020851c941a4cdebcfebc300e5e242`; test `ef0c76245f6606816bf7ab448035ce02b83ff481`.
+- NOT RUN after this update: `dart format`, focused/full Flutter tests, `flutter analyze`, macOS Debug build, or manual visual QA. No PASS is claimed.
+
 ## 2026-10-31 — Chat composer syntax repair (SOURCE REPAIRED; VALIDATION PENDING)
 
 - Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at compilation with unmatched braces/parentheses, a stray `;,` token, and cascading widget-constructor diagnostics in `desktop/lib/main.dart`.
