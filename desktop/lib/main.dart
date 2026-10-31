@@ -870,6 +870,7 @@ class AgentHome extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
