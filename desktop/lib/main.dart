@@ -805,26 +805,41 @@ class AgentHome extends StatelessWidget {
                                             ),
                                           );
                                         }).toList(growable: false),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            ConstrainedBox(
-                                              constraints: BoxConstraints(maxWidth: selectorWidth - 28),
-                                              child: Text(
-                                                providers.any((p) => p['id'] == selectedProviderId)
-                                                    ? _providerModelLabel(providers.firstWhere((p) => p['id'] == selectedProviderId))
-                                                    : (providersLoading ? 'Loading models…' : 'Choose model'),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  color: Color(0xFF39F5E9),
-                                                  fontWeight: FontWeight.w600,
+                                        child: Container(
+                                          key: const ValueKey<String>('chat-provider-selector-trigger'),
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                          decoration: BoxDecoration(
+                                            color: MyAgentTokens.primary.withValues(alpha: 0.22),
+                                            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                                            border: Border.all(
+                                              color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              ConstrainedBox(
+                                                constraints: BoxConstraints(maxWidth: selectorWidth - 48),
+                                                child: Text(
+                                                  providers.any((p) => p['id'] == selectedProviderId)
+                                                      ? _providerModelLabel(providers.firstWhere((p) => p['id'] == selectedProviderId))
+                                                      : (providersLoading ? 'Loading models…' : 'Choose model'),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: MyAgentTokens.primaryBright,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
                                                 ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Color(0xFF39F5E9)),
-                                          ],
+                                              const SizedBox(width: 6),
+                                              const Icon(
+                                                Icons.keyboard_arrow_down_rounded,
+                                                size: 18,
+                                                color: MyAgentTokens.primaryBright,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
