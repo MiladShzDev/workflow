@@ -23,6 +23,41 @@ void main() {
     expect(find.text('MyAgent'), findsNothing);
   });
 
+  testWidgets('assistant loading indicator appears inline at the end of chat', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AgentHome(
+          conversationMessages: const [
+            {'role': 'user', 'content': 'Hello'},
+          ],
+          conversationLoading: false,
+          conversationError: null,
+          onRetryConversation: null,
+          controller: controller,
+          onSend: () {},
+          onCancel: () {},
+          taskRunning: true,
+          providers: const [],
+          selectedProviderId: null,
+          providersLoading: false,
+          onProviderChanged: (_) {},
+          conversationStarted: true,
+        ),
+      ),
+    ));
+
+    expect(
+      find.byKey(const ValueKey<String>('assistant-response-loading')),
+      findsOneWidget,
+    );
+    expect(find.text('Working…'), findsNothing);
+    expect(find.text('Preparing task…'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
   testWidgets('main chat exposes active providers in its compact selector', (tester) async {
     final view = tester.view;
     final oldSize = view.physicalSize;
@@ -54,7 +89,6 @@ void main() {
           onSend: () {},
           onCancel: () {},
           taskRunning: false,
-          activeProgress: const [],
           providers: providers,
           selectedProviderId: 'web-alpha',
           providersLoading: false,
@@ -163,7 +197,6 @@ void main() {
             onSend: () {},
             onCancel: () {},
             taskRunning: false,
-            activeProgress: const [],
             providers: const [],
             selectedProviderId: null,
             providersLoading: false,
