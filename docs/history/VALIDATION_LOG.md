@@ -716,3 +716,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Model card border no longer changes with compatibility. The status icon was removed; Compatible / Not compatible text uses stronger neon green/red with glow styling.
 - Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`.
 - NOT RUN locally: Dart formatting, Flutter tests, analyzer, and visual QA.
+
+
+## 2026-10-31 — Three-level model compatibility estimate (VALIDATION PENDING)
+
+- Added amber Difficult to run status when estimated model memory exceeds the normal usable-RAM budget but remains within 1.5× physical RAM; storage failure and estimates beyond that ceiling remain Not compatible.
+- CPU core count / processor identity and accelerator / Metal availability are recognized as performance signals, but are not treated as additional memory. No chip-specific throughput benchmark is currently available.
+- Source file: `desktop/lib/screens/native_inference_screen.dart`.
+- NOT RUN locally: Dart format, focused Flutter tests, `flutter analyze`, full Flutter tests, macOS build, and live UI verification. No PASS is claimed.
