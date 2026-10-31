@@ -1,3 +1,10 @@
+## 2026-10-31 — Remove sender labels from chat bubbles
+
+- Removed the visible `You` and `MyAgent` role captions from user and assistant message bubbles. Message alignment, styling, content, persistence, and role semantics are unchanged.
+- Added a focused widget regression test asserting both captions are absent while both message bodies remain visible.
+- Source commit: `9c128394dc9184d7f20ccdb3c5ff0259d54b8d9c`; test commit: `e872ef973bee4482991a2aed099ef38af7d7aca2`.
+- Local formatting, focused Flutter test, analyzer, and visual QA are pending; no validation PASS is claimed.
+
 ## 2026-10-31 — Composer bounds widget test passes locally
 
 - Developer-reported focused test result: `flutter test test/screens/agent_home_provider_selector_test.dart` completed with `+4: All tests passed!` after replacing unsupported `WidgetTester.getBottom()` with `tester.getRect(...).bottom`.
