@@ -3084,3 +3084,11 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Discovery Models task labels now use opaque rounded semantic-color fills with near-white same-hue text; no border or glass/translucent effect. Source is updated and local Flutter validation/visual verification remain pending.
 
 - Discovery task labels now use intrinsic text width, compact all-side padding, more vivid semantic hues and a two-tone jelly gradient with a restrained color shadow. Text whitening is reduced and no border is present. Local validation remains pending.
+
+
+## 2026-10-31 — Remove home header connection controls (SOURCE UPDATED; VALIDATION PENDING)
+
+- The MYAGENT home header now retains only its brand label; Connected/Offline and the adjacent Refresh connection control are removed.
+- Removed the header-only backend health-check state/method and unused HTTP import. Task and conversation request/error handling remain unchanged.
+- Source commit: `c13372eda7eb23b95248ce26428df58664d66e57`; focused widget test commit: `25e810c86b5ddae8c31dd7030ea33ff3d479e569`.
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA remain pending.
