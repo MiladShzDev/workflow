@@ -44,42 +44,70 @@ void main() {
   });
 
   group('ModelCatalogPresentation task colors', () {
-    test('uses distinct semantic accents for image and text generation', () {
+    test('maps every supported specialty to the approved palette', () {
+      const approved = <Color>{
+        Color(0xFFFF5400),
+        Color(0xFFDD2D4A),
+        Color(0xFF7209B7),
+        Color(0xFFFCA311),
+        Color(0xFF5F0F40),
+        Color(0xFF0F4C5C),
+        Color(0xFF1E88E5),
+        Color(0xFF38B000),
+        Color(0xFFFF7F51),
+        Color(0xFFC9184A),
+        Color(0xFF80FFDB),
+        Color(0xFFAACC00),
+      };
+      const specialties = <String>[
+        'Text generation',
+        'Image generation',
+        'Code generation',
+        'Vision & text',
+        'Embeddings',
+        'Speech recognition',
+        'Speech generation',
+        'Video generation',
+        'Text completion',
+        'Text classification',
+        'Image classification',
+        'Object detection',
+      ];
+
+      final accents = specialties
+          .map(ModelCatalogPresentation.taskAccentColor)
+          .toSet();
+
+      expect(accents, hasLength(specialties.length));
+      expect(approved.containsAll(accents), isTrue);
+      expect(accents, hasLength(12));
       expect(
-        ModelCatalogPresentation.taskAccentColor('Image generation'),
-        const Color(0xFF00D68F),
-      );
-      expect(
-        ModelCatalogPresentation.taskAccentColor('Text generation'),
-        const Color(0xFF328BFF),
-      );
-      expect(
-        ModelCatalogPresentation.taskAccentColor('Image generation'),
-        isNot(ModelCatalogPresentation.taskAccentColor('Text generation')),
+        ModelCatalogPresentation.taskAccentColor('Image understanding'),
+        ModelCatalogPresentation.taskAccentColor('Vision & text'),
       );
     });
 
-    test('uses bright opaque jelly gradient colors and vivid hue-matched text', () {
-      final gradient = ModelCatalogPresentation.taskGradientColors('Image generation');
-      final textColor = ModelCatalogPresentation.taskTextColor('Image generation');
+    test('uses the reference dark pill surface, colored outline and glow colors', () {
+      const label = 'Image generation';
+      final accent = ModelCatalogPresentation.taskAccentColor(label);
+      final background = ModelCatalogPresentation.taskChipBackgroundColor(label);
+      final border = ModelCatalogPresentation.taskChipBorderColor(label);
+      final text = ModelCatalogPresentation.taskTextColor(label);
 
-      expect(gradient, hasLength(2));
-      expect(gradient.every((color) => color.alpha == 0xFF), isTrue);
-      expect(gradient.first.computeLuminance(), greaterThan(gradient.last.computeLuminance()));
-      expect(gradient.last.computeLuminance(), greaterThan(0.45));
-      expect(gradient.every((color) => color.computeLuminance() > 0.45), isTrue);
-      expect(textColor.computeLuminance(), greaterThan(0.20));
-      expect(textColor.computeLuminance(), lessThan(gradient.last.computeLuminance()));
+      expect(accent, const Color(0xFF38B000));
+      expect(background.alpha, 0x29);
+      expect(border.alpha, 0x85);
+      expect(text.computeLuminance(), greaterThan(accent.computeLuminance()));
+      expect(
+        ModelCatalogPresentation.taskAccentColor('Code generation'),
+        const Color(0xFF1E88E5),
+      );
     });
 
-    test('uses a neutral accent for unknown task labels', () {
-      expect(
-        ModelCatalogPresentation.taskAccentColor('Task unspecified'),
-        const Color(0xFFB9C8D8),
-      );
+    test('uses an approved palette color for unknown task labels', () {
       expect(
         ModelCatalogPresentation.taskAccentColor('A future task'),
-        const Color(0xFFB9C8D8),
+        const Color(0xFF80FFDB),
       );
     });
   });
