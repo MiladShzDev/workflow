@@ -1,3 +1,12 @@
+## 2026-10-31 — Allow large GGUF package artifacts (SOURCE UPDATED; VALIDATION PENDING)
+
+- Raised the Hugging Face package downloader's per-file ceiling from 8 GiB to 64 GiB, matching the existing aggregate package limit. Valid GGUF files above 8 GiB no longer fail with `INVALID_PACKAGE_SIZE` solely due to the former cap.
+- Preserved exact reviewed-size checks, the 64 GiB aggregate ceiling, SHA-256 verification, resumable partial handling, GGUF parsing, and safe publication.
+- Added regression coverage for an artifact above 8 GiB and rejection above 64 GiB.
+- Local test execution and live download/resume verification are pending.
+
+---
+
 ## 2026-10-31 — Center Discovery loading state (SOURCE UPDATED; VALIDATION PENDING)
 
 - Discovery Models now displays a centered progress indicator while catalog search or device-match recommendations are loading; the empty-state message appears only after the request completes with no displayed models.
