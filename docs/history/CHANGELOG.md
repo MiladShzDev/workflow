@@ -1,3 +1,8 @@
+## 2026-10-31 — Composer bounds widget test passes locally
+
+- Developer-reported focused test result: `flutter test test/screens/agent_home_provider_selector_test.dart` completed with `+4: All tests passed!` after replacing unsupported `WidgetTester.getBottom()` with `tester.getRect(...).bottom`.
+- Test fix commit: `df49598e7f8fec960621548f9e11c843b51dcb58`. This confirms the focused test only; full suite, analyzer, macOS build, and visual QA remain separate validation steps.
+
 ## 2026-10-31 — Fix composer-position widget test API
 
 - Replaced the unsupported `WidgetTester.getBottom()` call with `WidgetTester.getRect()` and asserted the returned rectangle's `bottom` coordinate.
