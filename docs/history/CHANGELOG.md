@@ -1,3 +1,12 @@
+## 2026-10-31 — Inline assistant response loading in chat
+
+- Removed the standalone task-progress card that appeared below the chat/composer, including its `Working…` and `Preparing task…` captions.
+- Added a compact animated assistant-waiting indicator at the end of the conversation transcript, left-aligned in the assistant response position. It uses the shared blue accent tokens, a subtle tinted surface/glow, a circular progress ring, and pulsing dots; it appears while a task is running, including when the transcript is initially empty.
+- Removed the now-unused task-progress presentation/state callback from the Desktop home UI; task polling, cancellation, and backend lifecycle remain unchanged.
+- Added widget coverage for both an active conversation and an empty conversation while waiting.
+- Source commits: `d177885aacd2c4deaba630bfde013960057ec7c6` (`desktop/lib/main.dart`), `1f2fdb0e3cf1d36197b072adaab2c6f1f073beb1` (`desktop/lib/widgets/conversation_timeline.dart`); test commits: `96a127009770a625f904350b51ec984110f4f1f5`, `2f603b1bac8f610b1982290a7958f28e61acaf75`.
+- Local Dart formatting, focused Flutter test, analyzer, and visual QA remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Remove sender labels from chat bubbles
 
 - Removed the visible `You` and `MyAgent` role captions from user and assistant message bubbles. Message alignment, styling, content, persistence, and role semantics are unchanged.
