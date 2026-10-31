@@ -5723,3 +5723,10 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Changed only the nested Providers screen AppBar title from `Settings` to `Providers`. The Settings hub title and the existing `Navigator.maybePop` back action are unchanged.
 - Source commit on `main`: `d6a70bf481259476bc6a738234ea4fd3ba574b03` (`desktop/lib/screens/provider_panel.dart`).
 - Flutter formatting, focused/widget tests, analyzer, macOS build, and visual verification have not been run in this environment.
+
+
+## 2026-10-31 — Remove Try a local model from Downloaded Models (SOURCE UPDATED; VALIDATION PENDING)
+
+- Removed the entire `Try a local model` section from the Downloaded Models page. The page now renders only the downloaded-model inventory; other Local AI Setup destinations and the model inventory actions are unchanged.
+- Source commit on `main`: `75aba0158ee7f9d5e9618ab7627ee439f0661075` (`desktop/lib/screens/native_inference_screen.dart`).
+- Dart formatting, focused/full Flutter tests, analyzer, macOS build, and desktop visual verification have not been run in this environment.
