@@ -514,45 +514,62 @@ class AgentHome extends StatelessWidget {
       'GGUF · ',
       'Model Library · ',
     ];
-    for (final prefix in prefixes) {
-      if (label.toLowerCase().startsWith(prefix.toLowerCase())) {
-        label = label.substring(prefix.length).trim();
-        break;
-      }
-    }
     const suffixes = <String>[
+      ' (Ollama Library)',
+      ' · Ollama Library',
+      '-ollama-library',
+      ' (Hugging Face)',
+      ' · Hugging Face',
+      '-hugging-face',
+      '-huggingface',
+      ' (Model Library)',
+      ' · Model Library',
+      '-model-library',
       ' (GGUF)',
       ' · GGUF',
       ' (GGML)',
       ' · GGML',
-      ' (Ollama Library)',
-      ' · Ollama Library',
       ' (Ollama)',
       ' · Ollama',
-      ' (Hugging Face)',
-      ' · Hugging Face',
-      ' (Model Library)',
-      ' · Model Library',
+      '-ollama',
     ];
-    for (final suffix in suffixes) {
-      if (label.toLowerCase().endsWith(suffix.toLowerCase())) {
-        label = label.substring(0, label.length - suffix.length).trim();
-        break;
-      }
-    }
     const extensions = <String>[
+      '.safetensors',
       '.gguf',
       '.ggml',
-      '.bin',
-      '.safetensors',
       '.onnx',
-      '.pt',
+      '.bin',
       '.pth',
+      '.pt',
     ];
-    for (final extension in extensions) {
-      if (label.toLowerCase().endsWith(extension)) {
-        label = label.substring(0, label.length - extension.length).trim();
-        break;
+
+    var changed = true;
+    while (changed && label.isNotEmpty) {
+      changed = false;
+      for (final prefix in prefixes) {
+        if (label.toLowerCase().startsWith(prefix.toLowerCase())) {
+          label = label.substring(prefix.length).trim();
+          changed = true;
+          break;
+        }
+      }
+      if (changed) continue;
+
+      for (final suffix in suffixes) {
+        if (label.toLowerCase().endsWith(suffix.toLowerCase())) {
+          label = label.substring(0, label.length - suffix.length).trim();
+          changed = true;
+          break;
+        }
+      }
+      if (changed) continue;
+
+      for (final extension in extensions) {
+        if (label.toLowerCase().endsWith(extension)) {
+          label = label.substring(0, label.length - extension.length).trim();
+          changed = true;
+          break;
+        }
       }
     }
     return label;
