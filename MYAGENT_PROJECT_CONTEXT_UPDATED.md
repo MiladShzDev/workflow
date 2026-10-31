@@ -1,3 +1,9 @@
+## 2026-10-31 — Composer bounds widget test local PASS (DEVELOPER-REPORTED)
+
+- Developer ran the focused test from `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart`.
+- Reported output: `+4: All tests passed!` (4 tests, no failures).
+- The source fix is in commit `df49598e7f8fec960621548f9e11c843b51dcb58`. This evidence is developer-reported, not independently reproduced here, and does not imply full Flutter/analyzer/macOS/visual acceptance.
+
 ## 2026-10-31 — Repair composer bounds widget test API (SOURCE FIXED; LOCAL VALIDATION PENDING)
 
 - Corrected the focused provider-selector test's composer-position assertion: replaced unsupported `WidgetTester.getBottom()` with `WidgetTester.getRect(...).bottom`, preserving the original threshold.
