@@ -307,3 +307,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Hugging Face Discovery cards expose a download icon instead of the file-detail action. Activating it fetches the pinned model manifest internally and starts the complete verified GGUF package task without rendering the file list.
 - While a package task is active, the card action becomes a stop control inside a circular progress indicator. Completed packages show a verified completion icon; cancelled/failed packages can be retried and resume retained partial data.
 - The card size caption is `Total size`; the backend sums the sizes of all GGUF entries at the pinned revision, with the detail-manifest fallback also summing all reported GGUF files. Local backend/Flutter validation and visual verification are pending.
+
+
+## 2026-10-30 — Discovery specialty labels: dark neon pill reference
+
+- Replaced the bright jelly task-label fill with a compact, text-sized pill matching the supplied visual reference: dark hue-tinted surface, thin matching outline, fully rounded ends, colored text, and restrained glow.
+- Specialty accents now use only the twelve user-approved palette colors. The twelve distinct specialty groups map one-to-one to those colors; “Vision & text” and “Image understanding” intentionally share a semantic group. “Task unspecified” uses an approved palette fallback and is not treated as a specialty.
+- Classification, filtering, card metadata, and provider behavior are unchanged.
+- Flutter formatting, focused tests, analyzer, full test suite, macOS build, and running-app visual verification are pending. Do not treat this source update as validated.
