@@ -778,6 +778,7 @@ class AgentHome extends StatelessWidget {
                                         constraints: const BoxConstraints(
                                           minWidth: 190,
                                           maxWidth: 220,
+                                          minHeight: 240,
                                           maxHeight: 360,
                                         ),
                                         menuPadding: const EdgeInsets.symmetric(vertical: 8),
