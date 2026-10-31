@@ -1,7 +1,7 @@
 ## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Unconsumed proposals (`pending_approval` and `approved`) belonging to a cancelled Chat request are now transitioned to `cancelled` in the durable approval store. The transition is request-scoped and idempotent; rejected, expired and unrelated proposals are preserved.
-- Task cancellation, cancelled-task status polling and startup reconciliation invoke the invalidation path. This slice covers Task API-backed Chat; Local Ollama/GGUF generation cancellation remains a separate open integration. The approval decision API independently refuses late approval when the owning request is already cancelled.
+- Task cancellation, cancelled-task status polling and startup reconciliation invoke the invalidation path. Proposal admission also rejects late submissions for a Task-backed request already marked cancelled. This slice covers Task API-backed Chat; Local Ollama/GGUF generation cancellation remains a separate open integration. The approval decision API independently refuses late approval when the owning request is already cancelled.
 - Store/API regression tests were added but have not been run locally. See `docs/history/VALIDATION_LOG.md`; do not treat this source update as validated. Provider/WebView proposal extraction, full local caller/session authorization, execution-time approval consumption and broader execution reconciliation remain open. OS Action execution remains disabled.
 
 ## 2026-10-31 — CU-03 local validation update (USER-REPORTED)
