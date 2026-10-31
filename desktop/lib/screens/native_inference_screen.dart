@@ -2085,7 +2085,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       case 3:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _downloadedModelsSection(),
-          _section('Try a local model', [_localPromptSection(runtimeVerified: runtimeVerified)]),
         ]);
       default:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
