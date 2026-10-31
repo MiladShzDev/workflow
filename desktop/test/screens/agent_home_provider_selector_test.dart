@@ -47,6 +47,14 @@ void main() {
     final selector = find.byKey(const ValueKey<String>('chat-provider-selector'));
     expect(selector, findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
+    final selectorMenu = tester.widget<PopupMenuButton<String>>(selector);
+    expect(selectorMenu.constraints?.maxWidth, 220);
+    expect(selectorMenu.constraints?.maxHeight, 360);
+    expect(selectorMenu.shape, isA<RoundedRectangleBorder>());
+    expect(
+      tester.widget<Text>(find.text('Web Alpha')).style?.color,
+      const Color(0xFF39F5E9),
+    );
     expect(find.text('Chat with powerful cloud and local ai models'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('chat-provider-refresh')), findsNothing);
     expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsNothing);
