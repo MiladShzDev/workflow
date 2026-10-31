@@ -330,3 +330,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Hugging Face Discovery package downloads now permit one GGUF artifact up to 64 GiB, matching the existing 64 GiB aggregate package limit. This fixes `INVALID_PACKAGE_SIZE` for valid files larger than the former 8 GiB per-file cap.
 - Downloaded bytes must still match the pinned revision's reviewed size and SHA-256; resume, GGUF parsing, and safe publication checks remain unchanged.
 - Regression tests cover acceptance above 8 GiB and rejection above 64 GiB. Local backend tests and a real large-file download/resume check remain pending.
+
+
+## 2026-10-31 — Calculate Discovery card compatibility from host resources (SOURCE UPDATED; VALIDATION PENDING)
+
+- Replaced the `Unknown compatibility` fallback with a two-state card result: `Compatible` or `Not compatible`.
+- Device-match cards reuse the recommendation endpoint's selected-artifact RAM and storage fit flags. Other catalog cards evaluate desktop OS support and the model artifact's estimated RAM requirement against the host's reported memory budget; missing required evidence fails closed as `Not compatible`.
+- Compatible uses the success green and Not compatible uses the danger red for the status text, icon, and card border.
+- Desktop formatting, tests, analyzer, and visual verification remain pending.
