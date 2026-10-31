@@ -1,3 +1,9 @@
+## 2026-10-31 — Restore immediate Chat history refresh (SOURCE UPDATED; VALIDATION PENDING)
+
+- Chat history now stores a growable copy of the loaded conversations. This prevents the successful delete handler from throwing while removing an item from the page-level list, before it can update the open dialog's list.
+- Source commit: `191ad57ea516b1d687f520d664fe9575cdbf2a5d`.
+- Local formatting, focused tests, analyzer, and macOS visual/behavioral verification remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Fix chat deletion list mutation (SOURCE UPDATED; VALIDATION PENDING)
 
 - Fixed the runtime exception reported after deleting a chat: `getConversations()` intentionally returns a fixed-length list, and the UI had assigned it directly to mutable state before calling `removeWhere`.
