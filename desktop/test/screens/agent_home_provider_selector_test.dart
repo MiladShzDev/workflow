@@ -50,6 +50,7 @@ void main() {
     final selectorMenu = tester.widget<PopupMenuButton<String>>(selector);
     expect(selectorMenu.constraints?.maxWidth, 220);
     expect(selectorMenu.constraints?.maxHeight, 360);
+    expect(selectorMenu.constraints?.minHeight, 240);
     expect(selectorMenu.shape, isA<RoundedRectangleBorder>());
     expect(
       tester.widget<Text>(find.text('Web Alpha')).style?.color,
