@@ -5695,3 +5695,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Discovery model cards now show Compatible in green or Not compatible in red instead of Unknown compatibility. Device-match results reuse backend RAM/storage fit metadata; regular catalog cards check the supported desktop OS and compare estimated model memory requirements with the host's reported RAM budget.
 - Source commit: `4499608dfef2e534726bfaa65603a8ce178a8527`.
 - Local Dart formatting, Flutter tests/analyzer, macOS build, and visual verification remain pending.
+
+
+## 2026-10-31 — Neon compatibility label refinement
+
+- Discovery cards retain neutral borders; compatibility is communicated only by the Compatible / Not compatible text, in vivid neon green/red with glow styling. The status icon was removed.
+- Source commit: `980c0c5dabe6980fa9af188ab2805d7b92ded69d`; validation pending.
