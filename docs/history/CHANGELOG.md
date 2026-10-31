@@ -4993,3 +4993,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Keep card borders neutral and show only the compatibility label, styled in vivid neon green/red with a glow effect.
 - Flutter validation and visual QA pending.
+
+
+## 2026-10-31 — Add a difficult-to-run compatibility tier
+
+- Discovery model cards now distinguish Compatible (neon green), Difficult to run (amber), and Not compatible (neon red), without changing card borders.
+- The middle tier flags models that exceed the normal RAM budget but may start under heavy memory pressure or SSD swap; it is explicitly not a run guarantee.
+- CPU/processor and GPU/Metal facts are considered performance signals only. They do not increase available unified memory, and no unsupported chip-specific speed score is fabricated.
