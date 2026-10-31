@@ -94,6 +94,7 @@ class _AgentShellState extends State<AgentShell> {
   String? activeConversationId;
   List<Map<String, dynamic>> conversationMessages = const [];
   bool conversationLoading = false;
+  bool conversationStarted = false;
   String? conversationError;
   int _conversationLoadGeneration = 0;
   final TextEditingController controller = TextEditingController();
