@@ -1,7 +1,7 @@
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT — IMPLEMENTATION NOT STARTED  
+**وضعیت:** ACCEPTED CONTRACT — CU-01 SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
@@ -28,6 +28,7 @@
 - اعطای دسترسی مستقیم filesystem یا OS به Provider.
 - ادعای پشتیبانی cross-platform تا زمانی که Adapter و تست هر پلتفرم موجود و اثبات نشده باشد.
 - تغییر رفتار عادی Chat وقتی Computer Use خاموش است.
+- هرگز تضعیف، جایگزینی یا regression در Computer Use موجود Workspace؛ مسیر Chat باید افزایشی و با boundary مستقل باشد.
 
 ## 2. تصمیم‌های قطعی
 
@@ -188,11 +189,16 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 
 ### CU-01 — Chat Request & Composer Wiring
 
-- [ ] تبدیل Composer toggle از UI-only به state واقعی و controlled.
-- [ ] افزودن `computer_use_enabled=false` به قرارداد request و ارسال مقدار واقعی از Flutter.
-- [ ] حفظ مسیر عادی چت وقتی خاموش است.
-- [ ] در حالت روشن، enforce کردن single selected provider و رد provider list/multi-provider.
-- [ ] اتصال Providerهای WebView به قرارداد proposal بدون دسترسی مستقیم به OS.
+- [x] تبدیل Composer toggle از UI-only به state واقعی و controlled در مسیر Provider-backed Chat.
+- [x] افزودن `computer_use_enabled=false` به request payload و ارسال مقدار واقعی از Flutter؛ Backend مقدار غیر boolean را رد می‌کند.
+- [x] حفظ مسیر عادی چت وقتی خاموش است؛ Local inference در این batch دست‌نخورده و خارج از scope باقی مانده است.
+- [x] در حالت روشن، Backend دقیقاً یک Provider منتخب را enforce می‌کند و درخواست auto/multi-provider را رد می‌کند.
+- [ ] اتصال Providerهای WebView به قرارداد proposal بدون دسترسی مستقیم به OS (مرحلهٔ بعد؛ CU-01 فقط request intent را منتقل می‌کند).
+- [x] ثبت و انتقال intent در RequestState، شامل مسیر deferred.
+- [x] ثبت قید عدم regression در Workspace؛ مسیر اجرایی فعلی Workspace در CU-01 تغییر نکرده است.
+- **Source commits:** `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, plus test commits in Changelog.
+- **Validation:** NOT RUN locally. This batch does not execute OS actions or create approvals; it only carries request intent.
+- **Gate:** focused local Backend/Flutter tests, full relevant suites, static analysis, and explicit Workspace Computer Use regression checks.
 - [ ] تست‌های service/API/UI برای default false، toggle on/off، selected provider و regression مسیر عادی.
 - **Gate:** تست‌های focused محلی Backend و Flutter پاس؛ request trace نشان دهد flag و provider identity تا backend حفظ شده‌اند.
 
@@ -291,3 +297,8 @@ GitHub Actions فقط اطلاعات جانبی است؛ پذیرش فقط بر 
 - هر تغییر protocol/architecture باید در همین سند، ADR و docs تخصصی sync شود.
 - تست اجرا نشده با برچسب NOT RUN ثبت می‌شود؛ تست کاربر با برچسب USER-REPORTED ثبت می‌شود تا evidence و provenance روشن بماند.
 - مرحله فقط وقتی complete است که کد، تست، مستندات و evidence با هم سازگار باشند.
+
+
+## 13. Workspace non-regression constraint (binding)
+
+Chat integration is an additive entry path into the Computer Use capability. It must not replace, bypass, weaken, or change the behavior of the existing Workspace Computer Use path. Workspace UI, request lifecycle, ActionProtocol/validator/policy, runtime composition, OS adapters, execution permissions, and existing tests remain behaviorally compatible. Shared components may be changed only when the change is backward-compatible and covered by focused Workspace regression tests. Chat and Workspace retain separate context, request ownership, and approval lifecycles. A CU-01 source change is not evidence that Workspace regression acceptance has passed; local tests and device-level checks are still required.
