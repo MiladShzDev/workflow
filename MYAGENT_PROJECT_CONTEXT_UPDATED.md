@@ -1,3 +1,11 @@
+## 2026-10-31 — Repair chat composer syntax and keep model selector flush to Voice (SOURCE REPAIRED; VALIDATION PENDING)
+
+- Developer-reported focused Flutter test could not compile due to malformed braces/parentheses and a stray `;,` in the composer layout.
+- Rebuilt the affected composer widget subtree with balanced layout structure. The model selector trigger has no border and is placed 8 logical pixels to the left of the Voice icon; selected fill/accent and provider callback remain intact.
+- The focused widget test asserts the trigger has no border and the selector-to-Voice gap is exactly 8 logical pixels.
+- Repair commit: `5b978b515e77592c8e85d2c92ab7411cd756f855`.
+- NOT RUN after repair: `dart format`, focused/full Flutter tests, `flutter analyze`, macOS build, and visual QA. No validation PASS is claimed.
+
 ## 2026-10-31 — Borderless model selector aligned with trailing icon controls (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
