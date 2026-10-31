@@ -62,6 +62,38 @@ void main() {
     expect(loadingDots.children, hasLength(5));
   });
 
+  testWidgets('chat timeline reserves a right gutter for the scrollbar', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 800,
+          height: 420,
+          child: ConversationTimeline(
+            messages: [
+              {'role': 'user', 'content': 'A long user message that should not sit underneath the scrollbar.'},
+              {'role': 'assistant', 'content': 'Assistant response'},
+            ],
+            expand: true,
+          ),
+        ),
+      ),
+    ));
+
+    final timeline = tester.getRect(
+      find.byKey(const ValueKey<String>('conversation-timeline')),
+    );
+    final listView = tester.widget<ListView>(find.byType(ListView));
+    expect(listView.padding, const EdgeInsets.fromLTRB(12, 12, 26, 12));
+
+    final userMessage = tester.getRect(
+      find.ancestor(
+        of: find.byKey(const ValueKey<String>('conversation-message-0')),
+        matching: find.byType(Container),
+      ).first,
+    );
+    expect(userMessage.right, lessThanOrEqualTo(timeline.right - 26));
+  });
+
   testWidgets('assistant loading indicator appears before the first message', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
