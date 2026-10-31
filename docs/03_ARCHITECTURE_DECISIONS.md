@@ -1,7 +1,7 @@
 ## ADR-069 — Chat-wide Local Computer Use with Selected Provider and Per-Action Approval
 
 **Date:** 2026-10-31  
-**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; IMPLEMENTATION NOT STARTED  
+**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; CU-01 SOURCE IMPLEMENTED, LOCAL VALIDATION PENDING  
 **Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -17,6 +17,7 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 5. Approval never bypasses validation or policy. Execution must fail closed if approval, ownership, expiry, digest, idempotency, or runtime checks fail.
 6. Chat Context, Workspace Context, and Computer Context remain distinct and are joined only through explicit references.
 7. Computer Use disabled is the default and must preserve ordinary Chat behavior.
+8. **Workspace non-regression is mandatory.** Chat is an additive entry path, never a replacement for Workspace Computer Use. Existing Workspace behavior, capability surface, runtime composition, policy enforcement and tests must remain backward-compatible; shared changes require explicit Workspace regression coverage.
 
 ### Consequences
 
@@ -25,8 +26,10 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 - Existing batch execution must not be reused unchanged where it can execute multiple actions after one approval.
 - Local execution must support cancellation, timeout, bounded resources and duplicate-execution prevention.
 - Platform support is only claimed for adapters and device tests actually implemented and validated.
-- The staged plan and acceptance gates are normative in the linked protocol. CU-00 is documentation/baseline only; CU-01 is the next implementation batch.
-- No runtime behavior or test status is changed by recording this ADR.
+- The staged plan and acceptance gates are normative in the linked protocol. CU-00 established the baseline; CU-01 now carries a per-request intent flag from Composer through Backend admission and durable request state. It does not create proposals, approvals, or OS execution.
+- Local inference remains outside CU-01. The local-provider path rejects a send with Computer Use enabled rather than silently bypassing the Backend contract.
+- The existing Workspace Computer Use execution path is not modified by CU-01. No claim of regression-free validation is made until local Workspace regression tests are run.
+- CU-01 source commits are recorded in the protocol and Changelog; local validation remains pending.
 
 ---
 
