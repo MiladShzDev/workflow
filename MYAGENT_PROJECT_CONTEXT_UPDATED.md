@@ -5805,3 +5805,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Provider labels now omit common model artifact extensions (`.gguf`, `.ggml`, `.bin`, `.safetensors`, `.onnx`, `.pt`, `.pth`) and known library/format suffixes/prefixes while retaining the provider ID for routing.
 - Source commits: main chat UI `5c6b92c5df3d9e8279eb9847195be7c5c3c194d1`, label normalization `1c8489af86707a67a34fc410bacc9655f844b7e2`, responsive selector placement `a2d59d1e0d3fc8af1016269ab4c2b9bb6a2162d9`; widget test `bc2900f4f75db79c92dd245a7c300ed37c7df09a`.
 - Flutter formatting, focused widget tests, analyzer, full tests, macOS build, and live desktop visual verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
+
+
+## 2026-10-31 — Remove home header connection controls (SOURCE UPDATED; VALIDATION PENDING)
+
+- Removed the Connected/Offline status and adjacent refresh button from the home screen header; the MYAGENT brand remains.
+- Removed the now-unused header health-check state/method and HTTP import. Existing backend request, task, and conversation error handling is unchanged.
+- Source commit: `c13372eda7eb23b95248ce26428df58664d66e57`; focused widget test commit: `25e810c86b5ddae8c31dd7030ea33ff3d479e569`.
+- Local Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA have not been run; validation remains pending.
