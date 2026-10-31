@@ -1,3 +1,9 @@
+## 2026-10-31 — Repair chat composer syntax and selector spacing (SOURCE REPAIRED; VALIDATION PENDING)
+
+- Repaired malformed Dart syntax in the composer layout after the developer's focused Flutter test reported unmatched delimiters and a stray `;,`.
+- The selector trigger remains borderless and sits 8 logical pixels from the Voice icon. Provider selection/routing is unchanged; regression assertions cover both visual requirements.
+- Repair commit: `5b978b515e77592c8e85d2c92ab7411cd756f855`. Dart formatting, Flutter tests/analyzer, macOS build, and visual QA remain pending.
+
 ## 2026-10-31 — Borderless model selector aligned with trailing icon controls (SOURCE UPDATED; VALIDATION PENDING)
 
 - Removed the outline from the model-selector trigger while retaining its sidebar-tinted fill and accent text/icon.
