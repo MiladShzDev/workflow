@@ -2,8 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome, TopBar;
 import 'package:desktop/design_system/myagent_tokens.dart';
+import 'package:desktop/widgets/conversation_timeline.dart';
 
 void main() {
+  testWidgets('conversation bubbles show no sender labels', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: ConversationTimeline(
+          messages: [
+            {'role': 'user', 'content': 'Hello'},
+            {'role': 'assistant', 'content': 'How can I help?'},
+          ],
+        ),
+      ),
+    ));
+
+    expect(find.text('Hello'), findsOneWidget);
+    expect(find.text('How can I help?'), findsOneWidget);
+    expect(find.text('You'), findsNothing);
+    expect(find.text('MyAgent'), findsNothing);
+  });
+
   testWidgets('main chat exposes active providers in its compact selector', (tester) async {
     final view = tester.view;
     final oldSize = view.physicalSize;
