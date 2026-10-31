@@ -47,6 +47,9 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "not_found"}
     if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
         return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(payload.request_id)
+    if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
+        return {"success": False, "status": "request_cancelled"}
     try:
         canonical = ActionProtocol.normalize_many_strict([{
             "name": "computer_use",
