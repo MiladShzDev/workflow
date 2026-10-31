@@ -124,7 +124,7 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
         return {"success": False, "status": "not_found"}
     request_state = container.request_manager.get(existing.get("request_id"))
     if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
-        approval_store.cancel_pending_for_request(existing.get("request_id"))
+        approval_store.cancel_unconsumed_for_request(existing.get("request_id"))
         return {"success": False, "status": "cancelled", "execution_enabled": False}
     try:
         record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)
