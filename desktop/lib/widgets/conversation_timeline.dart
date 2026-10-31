@@ -103,7 +103,6 @@ class ConversationTimeline extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final message = messages[index];
-          final role = message['role'] == 'user' ? 'You' : 'MyAgent';
           final isUser = message['role'] == 'user';
           final text = message['content'] as String? ?? '';
 
@@ -127,14 +126,6 @@ class ConversationTimeline extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      role,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: isUser ? MyAgentTokens.primary : Colors.white70,
-                          ),
-                    ),
-                    const SizedBox(height: 5),
                     SelectableText(
                       text,
                       key: ValueKey<String>('conversation-message-$index'),
