@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-01 test-fixture compile repair (SOURCE FIXED; LOCAL VALIDATION PENDING)
+
+- Fixed the four `AgentHome` constructor calls in `desktop/test/screens/agent_home_provider_selector_test.dart` by passing `computerUseEnabled: false` and a no-op `onComputerUseChanged` callback.
+- This is a test-fixture compatibility change only. It does not change production Composer behavior or the existing Workspace Computer Use implementation.
+- Source commit: `2857d4fa0ac0aa16de4a72313adb55b2a8dff581`.
+- Next validation gate: run the focused widget test, analyzer, and full Flutter suite locally; then run the existing Workspace Computer Use regression checks. Do not claim CU-01 accepted until those gates pass.
+
 ## 2026-10-31 — Computer Use in Chat (CU-00 baseline recorded; implementation NOT STARTED)
 
 **Product decisions:** Local execution; Selected provider/model only; Every Action requires its own explicit approval.
