@@ -1,3 +1,12 @@
+## 2026-10-31 — Large GGUF package size boundary (SOURCE UPDATED; VALIDATION PENDING)
+
+- Updated `backend/agent/inference/model_package_downloader.py`: per-file maximum is now 64 GiB, aligned with the existing 64 GiB aggregate package cap. Previously valid GGUF artifacts larger than 8 GiB were rejected as `INVALID_PACKAGE_SIZE`.
+- Updated `backend/tests/test_hugging_face_model_package_download.py` to accept a file just above 8 GiB and reject a file above 64 GiB.
+- Preserved reviewed size equality, streaming byte limits, SHA-256 verification, resume checks, GGUF parsing, and safe publication.
+- NOT RUN in this environment: focused Python unittest, backend full suite, `compileall`, `git diff --check`, or a real Hugging Face large-file download/resume. Status: SOURCE UPDATED / VALIDATION PENDING.
+
+---
+
 ## 2026-10-31 — Center Discovery loading state
 
 - Updated `desktop/lib/screens/native_inference_screen.dart` so Discovery Models displays a centered page-level loader during catalog searches and device-match recommendation loading.
