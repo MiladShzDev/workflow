@@ -118,6 +118,7 @@ void main() {
     expect(jsonDecode(request.body), {
       'task': '  run task  ',
       'provider_names': ['provider-a', 'provider-b'],
+      'computer_use_enabled': false,
     });
   });
 
@@ -136,6 +137,9 @@ void main() {
     expect(result?['id'], 'request-1');
     expect(client.requests, hasLength(1));
     final request = client.requests.single as http.Request;
-    expect(jsonDecode(request.body), {'task': '  run task  '});
+    expect(jsonDecode(request.body), {
+      'task': '  run task  ',
+      'computer_use_enabled': false,
+    });
   });
 }
