@@ -865,6 +865,11 @@ class AgentHome extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 composer,
+                if (taskRunning) ...[
+                  const SizedBox(height: 16),
+                  ActiveTaskProgressView(items: activeProgress),
+                ],
+                const SizedBox(height: 18),
               ],
             ),
           ),
@@ -949,7 +954,12 @@ class AgentHome extends StatelessWidget {
               ),
               if (active) ...[
                 const SizedBox(height: 12),
-                composer,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
               ],
             ],
           ),
