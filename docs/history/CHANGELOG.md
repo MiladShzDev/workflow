@@ -1,3 +1,12 @@
+## 2026-10-31 — Delete conversations from Chat history (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added a per-conversation delete control to the home screen's Chat history dialog, with an explicit permanent-deletion confirmation and immediate removal from the visible list after the backend confirms success.
+- The active conversation cannot be deleted while its response is running. Deleting an idle active conversation clears its transcript and starts a fresh chat.
+- Reused the existing backend `DELETE /api/v1/conversations/{conversation_id}` endpoint and durable ConversationStore deletion; no backend contract or storage migration was needed.
+- Added TaskService tests for successful DELETE requests, empty IDs, and API rejection.
+- Desktop source commit: `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; service commit: `15208791aeeb599c97114055e443640fa6829762`; test commit: `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
+- Local Dart formatting, TaskService tests, focused chat widget tests, analyzer, and desktop visual QA remain pending. No PASS is claimed.
+
 ## 2026-10-31 — Reserve a scrollbar gutter in the chat timeline
 
 - Moved the timeline's 12 px inner spacing into the ListView and reserved 26 px on the right. This keeps the scrollbar aligned with the chat panel edge and prevents right-aligned user bubbles from being covered by its track.
