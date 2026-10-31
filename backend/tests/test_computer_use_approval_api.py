@@ -147,6 +147,20 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(reconciled, 0)
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
 
+    def test_cancelled_request_cannot_create_a_late_proposal(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={"request_id": self.payload["request_id"], "status": "cancelled"},
+        ):
+            response = self.client.post("/api/v1/computer-use/proposals", json=self.payload)
+        self.assertEqual(response.json()["status"], "request_cancelled")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
     def test_cancelled_request_cannot_receive_a_late_approval(self):
         patches = self._patch_dependencies()
         for item in patches:
