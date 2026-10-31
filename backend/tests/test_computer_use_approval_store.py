@@ -118,13 +118,13 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
 
     def test_request_cancellation_is_idempotent(self):
         proposal = self._create()
-        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 1)
-        self.assertEqual(self.store.cancel_pending_for_request("request-1"), 0)
+        self.assertEqual(self.store.cancel_unconsumed_for_request("request-1"), 1)
+        self.assertEqual(self.store.cancel_unconsumed_for_request("request-1"), 0)
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "cancelled")
 
     def test_request_cancellation_rejects_invalid_identity(self):
         with self.assertRaises(ValueError):
-            self.store.cancel_pending_for_request(" ")
+            self.store.cancel_unconsumed_for_request(" ")
 
 
 if __name__ == "__main__":
