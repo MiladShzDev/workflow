@@ -39,12 +39,20 @@ class RequestStateManager:
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
 
-    def create(self, request_id: str, provider: str, prompt: str):
+    def create(
+        self,
+        request_id: str,
+        provider: str,
+        prompt: str,
+        *,
+        computer_use_enabled: bool = False,
+    ):
         now = self._now()
         state = {
             "request_id": request_id,
             "provider": provider,
             "prompt": prompt,
+            "computer_use_enabled": computer_use_enabled,
             "status": "created",
             "response": None,
             "progress": [],
