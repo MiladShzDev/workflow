@@ -1,11 +1,11 @@
-## 2026-10-31 — Chat history conversation deletion (VALIDATION PENDING)
+## 2026-10-31 — Delete conversations from Chat history (SOURCE UPDATED; VALIDATION PENDING)
 
-- Scope: `desktop/lib/main.dart`, `desktop/lib/services/task_service.dart`, and `desktop/test/services/task_service_test.dart`.
-- Added the per-chat delete action and confirmation dialog. The list updates only after the backend returns a successful deletion; active-chat deletion is disabled during a running response and otherwise starts a fresh chat after removal.
-- Reused the existing `DELETE /api/v1/conversations/{conversation_id}` backend route and ConversationStore deletion behavior.
-- Added tests for successful DELETE method/path, rejecting empty IDs without a request, and API not-found failure.
-- Commits: UI `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; TaskService `15208791aeeb599c97114055e443640fa6829762`; tests `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
-- NOT RUN locally: `dart format lib/main.dart lib/services/task_service.dart test/services/task_service_test.dart`; `flutter test test/services/task_service_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; manual macOS visual verification. Status: SOURCE UPDATED / VALIDATION PENDING. No PASS is claimed.
+- Added a per-conversation delete control to the home screen's Chat history dialog, with an explicit permanent-deletion confirmation and immediate removal from the visible list after the backend confirms success.
+- The active conversation cannot be deleted while its response is running. Deleting an idle active conversation clears its transcript and starts a fresh chat.
+- Reused the existing backend `DELETE /api/v1/conversations/{conversation_id}` endpoint and durable ConversationStore deletion; no backend contract or storage migration was needed.
+- Added TaskService tests for successful DELETE requests, empty IDs, and API rejection.
+- Desktop source commit: `b7509e33e44842f608a77d3d1e7dcdc7a1bb7873`; service commit: `15208791aeeb599c97114055e443640fa6829762`; test commit: `871c4a8ac59ad9cf9dd65f7b542638d47e8a3194`.
+- Local Dart formatting, TaskService tests, focused chat widget tests, analyzer, and desktop visual QA remain pending. No PASS is claimed.
 
 ## 2026-10-31 — Chat scrollbar gutter (SOURCE UPDATED; VALIDATION PENDING)
 
