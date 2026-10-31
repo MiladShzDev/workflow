@@ -46,3 +46,11 @@ WebView/Bridge باید request identity و lifecycle را حفظ کنند. UI �
 ## Provider response presentation
 
 Task result text is passed to `RichResponseRenderer` instead of being unconditionally shown as a plain string. The renderer supports GitHub-flavored Markdown and a sanitized static-HTML subset; it allowlists tags and safe URL schemes, drops scripts/active embedded content and unsafe CSS, permits a narrow inline-style subset, opens approved links externally, and loads public HTTP(S) images. Typography, headings, lists, blockquotes, inline code and Markdown tables receive dedicated presentation styles. Fenced code blocks are rendered as dedicated Flutter widgets with a language label, selectable horizontally scrollable source, and a copy-to-clipboard action. Images use bounded sizing, a loading indicator and a readable failure fallback. File entities render metadata cards and only expose a link when a safe URL is explicitly supplied. Plain text remains selectable. Provider-specific tags without source metadata must use readable fallbacks rather than leak raw component syntax or invent image/citation URLs. Implementation: `desktop/lib/widgets/rich_response_renderer.dart`; focused tests, formatter/analyzer and real macOS E2E remain unverified.
+
+
+## 2026-10-31 — Settings hub navigation
+
+- The sidebar Settings action now opens a dedicated Settings hub rather than opening Providers directly. The hub presents a centered, portrait-oriented card with three destinations: Providers, Local AI Setup, and Workspace Location.
+- Each destination has its own icon and pushes the existing Providers / Local AI screen or a dedicated Workspace Location screen. Workspace Location reads and updates the existing default-workspace configuration through WorkspaceService; changing the configured location does not move existing files.
+- ProviderPanel no longer exposes Local AI Setup and Workspace Location as unrelated AppBar shortcuts; it remains focused on provider management.
+- Local Flutter formatting, tests, analyzer, and desktop visual QA are pending.
