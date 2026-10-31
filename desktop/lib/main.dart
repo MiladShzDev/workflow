@@ -785,7 +785,7 @@ class AgentHome extends StatelessWidget {
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(18),
                                           side: BorderSide(
-                                            color: const Color(0xFF39F5E9).withValues(alpha: 0.28),
+                                            color: MyAgentTokens.primaryBright.withValues(alpha: 0.28),
                                           ),
                                         ),
                                         itemBuilder: (context) => providers.map((provider) {
@@ -799,7 +799,7 @@ class AgentHome extends StatelessWidget {
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 color: isSelected
-                                                    ? const Color(0xFF39F5E9)
+                                                    ? MyAgentTokens.primaryBright
                                                     : Colors.white.withValues(alpha: 0.88),
                                               ),
                                             ),
