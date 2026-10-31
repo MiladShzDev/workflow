@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'screens/project_overview.dart';
@@ -90,7 +89,6 @@ class AgentShell extends StatefulWidget {
 }
 
 class _AgentShellState extends State<AgentShell> {
-  bool connected = false;
   bool sidebarCollapsed = false;
   List<Map<String, dynamic>> conversations = [];
   String? activeConversationId;
@@ -110,7 +108,6 @@ class _AgentShellState extends State<AgentShell> {
   @override
   void initState() {
     super.initState();
-    checkBackend();
     loadConversations();
     loadChatProviders();
   }
@@ -226,17 +223,6 @@ class _AgentShellState extends State<AgentShell> {
       conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
       controller.clear();
     });
-  }
-
-  Future<void> checkBackend() async {
-    try {
-      final response = await http.get(Uri.parse('http://127.0.0.1:8765/health')).timeout(const Duration(seconds: 2));
-      if (!mounted) return;
-      setState(() => connected = response.statusCode == 200);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => connected = false);
-    }
   }
 
   Future<void> sendMessage() async {
@@ -436,14 +422,9 @@ class _AgentShellState extends State<AgentShell> {
           Expanded(
             child: Column(
               children: [
-                TopBar(
-                  connected: connected,
-                  onRefresh: checkBackend,
-                  onToggleSidebar: () {},
-                ),
+                const TopBar(),
                 Expanded(
                   child: AgentHome(
-                    connected: connected,
                     conversationMessages: conversationMessages,
                     conversationLoading: conversationLoading,
                     conversationError: conversationError,
@@ -472,7 +453,6 @@ class _AgentShellState extends State<AgentShell> {
 }
 
 class AgentHome extends StatelessWidget {
-  final bool connected;
   final List<Map<String, dynamic>> conversationMessages;
   final bool conversationLoading;
   final String? conversationError;
@@ -489,7 +469,6 @@ class AgentHome extends StatelessWidget {
 
   const AgentHome({
     super.key,
-    required this.connected,
     required this.conversationMessages,
     required this.conversationLoading,
     required this.conversationError,
@@ -1272,10 +1251,7 @@ class AgentSidebar extends StatelessWidget {
 }
 
 class TopBar extends StatelessWidget {
-  final bool connected;
-  final VoidCallback onRefresh;
-  final VoidCallback onToggleSidebar;
-  const TopBar({super.key, required this.connected, required this.onRefresh, required this.onToggleSidebar});
+  const TopBar({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1286,19 +1262,6 @@ class TopBar extends StatelessWidget {
     child: Row(
       children: [
         const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
-        const Spacer(),
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: connected ? MyAgentTokens.success : MyAgentTokens.warning,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(connected ? 'Connected' : 'Offline', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
-        const SizedBox(width: 8),
-        IconButton(tooltip: 'Refresh connection', onPressed: onRefresh, icon: const Icon(Icons.refresh_rounded, size: 18)),
       ],
     ),
   );
