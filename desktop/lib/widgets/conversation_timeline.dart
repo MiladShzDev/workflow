@@ -93,13 +93,13 @@ class ConversationTimeline extends StatelessWidget {
       margin: const EdgeInsets.only(top: 16),
       width: double.infinity,
       constraints: expand ? const BoxConstraints() : const BoxConstraints(maxHeight: 360),
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: MyAgentTokens.glass,
         border: Border.all(color: MyAgentTokens.border),
         borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
       ),
       child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(12, 12, 26, 12),
         shrinkWrap: !expand,
         itemCount: messages.length + (isAssistantLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
