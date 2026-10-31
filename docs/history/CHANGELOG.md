@@ -1,3 +1,10 @@
+## 2026-10-31 — Fix Chat history not refreshing immediately after deletion
+
+- Fixed a regression in the history loader that assigned the fixed-length result of `getConversations()` directly to page state. The delete handler could throw on the page-level `removeWhere` before reaching the dialog-local list update.
+- The loaded conversations are now copied into an explicitly growable list, allowing both page state and the open dialog to update after a successful backend deletion.
+- Source commit: `191ad57ea516b1d687f520d664fe9575cdbf2a5d`.
+- Local formatting, focused tests, analyzer, and manual macOS verification are pending; no validation PASS is claimed.
+
 ## 2026-10-31 — Fix runtime error after deleting a chat
 
 - Copied the fixed-length list returned by `TaskService.getConversations()` into a growable list before assigning it to the home screen state. This prevents `Unsupported operation: Cannot remove from a fixed-length list` when the deletion handler removes the successfully deleted conversation.
