@@ -82,34 +82,37 @@ class ModelCatalogPresentation {
     return 'Task unspecified';
   }
 
-  /// Stable accent colors for the task chip shown on Discovery model cards.
-  /// Unknown task labels intentionally use a neutral tone instead of guessing.
+  /// Canonical specialty palette for the compact neon pills on Discovery cards.
+  /// Every supported specialty has its own project-approved accent. The two
+  /// vision labels intentionally share one specialty color because they belong
+  /// to the same visual category; unknown tasks use a palette color, never a
+  /// guessed task classification.
   static Color taskAccentColor(String label) => switch (label.trim().toLowerCase()) {
-        'image generation' => const Color(0xFF00D68F),
-        'text generation' => const Color(0xFF328BFF),
-        'code generation' => const Color(0xFFA56BFF),
-        'vision & text' || 'image understanding' => const Color(0xFF00C9D8),
-        'embeddings' => const Color(0xFFFFC247),
-        'speech recognition' => const Color(0xFFFF873D),
-        'speech generation' => const Color(0xFFFF5FA8),
-        'video generation' => const Color(0xFF786BFF),
-        'text completion' || 'text classification' => const Color(0xFF35A6F5),
-        'image classification' || 'object detection' => const Color(0xFF00C9D8),
-        _ => const Color(0xFFB9C8D8),
+        'text generation' => const Color(0xFFFF5400),
+        'image generation' => const Color(0xFF38B000),
+        'code generation' => const Color(0xFF1E88E5),
+        'vision & text' || 'image understanding' => const Color(0xFF0F4C5C),
+        'embeddings' => const Color(0xFFAACC00),
+        'speech recognition' => const Color(0xFFDD2D4A),
+        'speech generation' => const Color(0xFFC9184A),
+        'video generation' => const Color(0xFF7209B7),
+        'text completion' => const Color(0xFFFCA311),
+        'text classification' => const Color(0xFFFF7F51),
+        'image classification' => const Color(0xFF5F0F40),
+        'object detection' => const Color(0xFF80FFDB),
+        _ => const Color(0xFF80FFDB),
       };
 
-  /// Bright two-stop colors create a vivid jelly-like surface without dark tones.
-  static List<Color> taskGradientColors(String label) {
-    final accent = taskAccentColor(label);
-    return [
-      Color.lerp(accent, Colors.white, 0.55) ?? accent,
-      Color.lerp(accent, Colors.white, 0.40) ?? accent,
-    ];
-  }
+  /// Dark, hue-matched pill surface with a restrained neon edge and glow.
+  static Color taskChipBackgroundColor(String label) =>
+      taskAccentColor(label).withValues(alpha: 0.16);
 
-  /// Keeps label text vivid and hue-matched rather than washing it toward white.
+  static Color taskChipBorderColor(String label) =>
+      taskAccentColor(label).withValues(alpha: 0.52);
+
+  /// A readable hue-matched tint derived from the specialty's approved accent.
   static Color taskTextColor(String label) =>
-      Color.lerp(taskAccentColor(label), Colors.white, 0.08) ?? taskAccentColor(label);
+      Color.lerp(taskAccentColor(label), Colors.white, 0.28) ?? taskAccentColor(label);
 
   /// Applies the active Discovery specialty and popularity ordering locally.
   /// Missing counters sort as zero; original order is preserved for equal values.
