@@ -5000,3 +5000,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Discovery model cards now distinguish Compatible (neon green), Difficult to run (amber), and Not compatible (neon red), without changing card borders.
 - The middle tier flags models that exceed the normal RAM budget but may start under heavy memory pressure or SSD swap; it is explicitly not a run guarantee.
 - CPU/processor and GPU/Metal facts are considered performance signals only. They do not increase available unified memory, and no unsupported chip-specific speed score is fabricated.
+
+
+## 2026-10-31 — Introduce a dedicated Settings hub
+
+- Settings now opens a central portrait card rather than dropping directly into Providers. The card links to Providers, Local AI Setup, and Workspace Location with distinct icons.
+- Workspace Location is now a dedicated screen using the existing workspace configuration service; the Providers page no longer carries unrelated Local AI / workspace AppBar shortcuts.
+- Flutter validation and visual QA remain pending.
