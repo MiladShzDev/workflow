@@ -101,7 +101,6 @@ class _AgentShellState extends State<AgentShell> {
   String? activeRequestId;
   TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
-  List<Map<String, dynamic>> activeProgress = const [];
   List<Map<String, dynamic>> chatProviders = const [];
   String? selectedChatProviderId;
   bool loadingChatProviders = true;
@@ -267,12 +266,10 @@ class _AgentShellState extends State<AgentShell> {
       activeRequestId = requestId;
       _activeTaskPollingCancellation = pollingCancellation;
       taskRunning = true;
-      activeProgress = const [];
     });
     final result = await TaskService.waitForCompletion(
       requestId,
       initial: queued,
-      onUpdate: _applyTaskProgress,
       cancellation: pollingCancellation,
     );
     if (!mounted) return;
@@ -282,7 +279,6 @@ class _AgentShellState extends State<AgentShell> {
         _activeTaskPollingCancellation = null;
       }
       taskRunning = false;
-      activeProgress = const [];
     });
     if (submittedConversationId != null && activeConversationId == submittedConversationId) {
       await openConversation(submittedConversationId);
@@ -355,27 +351,6 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
-  void _applyTaskProgress(Map<String, dynamic> status) {
-    if (!mounted) return;
-    final raw = status['progress'];
-    final next = <Map<String, dynamic>>[];
-    if (raw is List) {
-      for (final item in raw) {
-        if (item is! Map) continue;
-        final id = item['id']?.toString().trim() ?? '';
-        final label = item['label']?.toString().trim() ?? '';
-        if (id.isEmpty || label.isEmpty) continue;
-        next.add({'id': id, 'label': label});
-      }
-    }
-    // Keep the last visible progress while a request is non-terminal
-    // (for example, during the created -> queued transition).
-    if (TaskService.isTerminalStatus(status['status']?.toString())) {
-      next.clear();
-    }
-    setState(() => activeProgress = next);
-  }
-
   Future<void> cancelActiveTask() async {
     final requestId = activeRequestId;
     if (requestId == null || !taskRunning) return;
@@ -392,7 +367,6 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = false;
       activeRequestId = null;
       _activeTaskPollingCancellation = null;
-      activeProgress = const [];
     });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
   }
@@ -440,7 +414,6 @@ class _AgentShellState extends State<AgentShell> {
                     onSend: sendMessage,
                     onCancel: cancelActiveTask,
                     taskRunning: taskRunning,
-                    activeProgress: activeProgress,
                     providers: chatProviders,
                     selectedProviderId: selectedChatProviderId,
                     providersLoading: loadingChatProviders,
@@ -467,7 +440,6 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onCancel;
   final bool taskRunning;
-  final List<Map<String, dynamic>> activeProgress;
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
   final bool providersLoading;
@@ -484,7 +456,6 @@ class AgentHome extends StatelessWidget {
     required this.onSend,
     required this.onCancel,
     required this.taskRunning,
-    required this.activeProgress,
     required this.providers,
     required this.selectedProviderId,
     required this.providersLoading,
@@ -862,13 +833,10 @@ class AgentHome extends StatelessWidget {
                   isLoading: conversationLoading,
                   error: conversationError,
                   onRetry: onRetryConversation,
+                  isAssistantLoading: taskRunning,
                 ),
                 const SizedBox(height: 28),
                 composer,
-                if (taskRunning) ...[
-                  const SizedBox(height: 16),
-                  ActiveTaskProgressView(items: activeProgress),
-                ],
                 const SizedBox(height: 18),
               ],
             ),
@@ -898,12 +866,9 @@ class AgentHome extends StatelessWidget {
                     onRetry: onRetryConversation,
                     expand: true,
                     showEmptyState: false,
+                    isAssistantLoading: taskRunning,
                   ),
                 ),
-                if (taskRunning) ...[
-                  const SizedBox(height: 12),
-                  ActiveTaskProgressView(items: activeProgress),
-                ],
               ],
             ),
           ),
@@ -1030,170 +995,6 @@ class _ComposerToggleState extends State<_ComposerToggle> {
   }
 }
 
-class ActiveTaskProgressView extends StatefulWidget {
-  final List<Map<String, dynamic>> items;
-
-  const ActiveTaskProgressView({super.key, required this.items});
-
-  @override
-  State<ActiveTaskProgressView> createState() => _ActiveTaskProgressViewState();
-}
-
-class _ActiveTaskProgressViewState extends State<ActiveTaskProgressView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Shader _progressShader(Rect bounds) {
-    final shift = (_controller.value * 2) - 1;
-    return LinearGradient(
-      begin: Alignment(shift - 1.4, 0),
-      end: Alignment(shift + 1.4, 0),
-      colors: const [
-        Colors.white38,
-        Colors.white,
-        primary,
-        Colors.white,
-        Colors.white38,
-      ],
-      stops: const [0.0, 0.32, 0.5, 0.68, 1.0],
-    ).createShader(bounds);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final visibleItems = widget.items.isEmpty
-        ? const [
-            {'id': 'preparing', 'label': 'Preparing task…'},
-          ]
-        : widget.items;
-
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 800),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
-        border: Border.all(color: primary.withValues(alpha: 0.28)),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.08),
-            blurRadius: 18,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, child) => Transform.rotate(
-                    angle: _controller.value * 6.283185307,
-                    child: ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: _progressShader,
-                      child: child,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 17,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: ShaderMask(
-                    blendMode: BlendMode.srcIn,
-                    shaderCallback: _progressShader,
-                    child: const Text(
-                      'Working…',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (final item in visibleItems)
-              Padding(
-                key: ValueKey<String>('active-progress-${item['id']}'),
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) => Opacity(
-                        opacity: 0.45 +
-                            (0.55 *
-                                (0.5 +
-                                    (0.5 *
-                                        (1 -
-                                            ((_controller.value - 0.5).abs() *
-                                                2))))),
-                        child: child,
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.only(top: 3),
-                        child: Icon(
-                          Icons.circle,
-                          size: 6,
-                          color: primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ShaderMask(
-                        blendMode: BlendMode.srcIn,
-                        shaderCallback: _progressShader,
-                        child: Text(
-                          item['label']?.toString() ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 class StatusCard extends StatelessWidget {
   final IconData icon;
   final String title;
