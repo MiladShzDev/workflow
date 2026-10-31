@@ -1,3 +1,12 @@
+## 2026-10-31 — Chat model label provider-suffix regression (SOURCE UPDATED; VALIDATION PENDING)
+
+- Developer-reported `flutter analyze`: no errors; 32 warnings/info diagnostics remain, including unused locals/elements and deprecation/style infos in existing files.
+- Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart`: failed because the visible selector item still displayed `dolphin3-ollama`. This is a confirmed regression, not a passing test.
+- Updated `desktop/lib/main.dart` to strip hyphenated provider/library suffixes (including `-ollama` and `-ollama-library`) in addition to the existing metadata forms; the existing test asserts the intended visible labels.
+- Fix commit: `d70929713ea62b5c454d7658ccb33cbddbca167e`.
+- NOT RUN after this fix: Dart formatting, focused widget test, full Flutter tests, analyzer, macOS build, or visual verification. Status remains SOURCE UPDATED / LOCAL VALIDATION PENDING; no PASS is claimed.
+
+
 ## 2026-10-31 — Correct Discovery card Stop/Resume controls (VALIDATION PENDING)
 
 - Fixed the actual Discovery model-card action (not only the expanded detail panel): hovering Stop now shows the backend-reported percentage; stopped/interrupted/failed tasks show a Resume icon and tooltip with the last reported percentage.
