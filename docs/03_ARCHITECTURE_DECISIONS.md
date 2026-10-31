@@ -1,3 +1,35 @@
+## ADR-069 — Chat-wide Local Computer Use with Selected Provider and Per-Action Approval
+
+**Date:** 2026-10-31  
+**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; IMPLEMENTATION NOT STARTED  
+**Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+
+### Context
+
+Computer Use must be available from Chat, not only from Workspace-oriented flows. The existing Composer toggle was source-reviewed as presentation-only; the Chat request path does not yet carry an effective Computer Use flag. Provider-backed Chat and Local inference use different request paths. Existing structured action execution validates a batch before executing it, which does not by itself satisfy the owner's requirement for explicit approval of every individual action.
+
+### Decision
+
+1. **Execution location is Local.** OS observation and interaction execute only on the user's device through the trusted Local Agent / Computer Use Runtime. Workspace is optional context, not the capability's ownership boundary.
+2. **Provider selection is Selected.** Only the provider/model explicitly selected for the Chat turn may reason about and propose Computer Use actions. No router, multi-provider execution, or silent fallback is allowed for this path.
+3. **Approval is Every.** Every individual Action requires a separate explicit user approval before execution. Approval is bound to the immutable canonical Action proposal and its digest. Any material change requires a new approval.
+4. Provider output and screen content remain untrusted. The mandatory path is Semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → Pending Approval → Local Agent execution → observation/verification.
+5. Approval never bypasses validation or policy. Execution must fail closed if approval, ownership, expiry, digest, idempotency, or runtime checks fail.
+6. Chat Context, Workspace Context, and Computer Context remain distinct and are joined only through explicit references.
+7. Computer Use disabled is the default and must preserve ordinary Chat behavior.
+
+### Consequences
+
+- Chat request, Flutter Composer, provider adapters, local inference, Backend task lifecycle and Computer Use runtime require coordinated contract changes.
+- A durable or otherwise restart-safe Pending Action lifecycle, approval/rejection APIs, UI review and audit semantics are required before enabling execution from Chat.
+- Existing batch execution must not be reused unchanged where it can execute multiple actions after one approval.
+- Local execution must support cancellation, timeout, bounded resources and duplicate-execution prevention.
+- Platform support is only claimed for adapters and device tests actually implemented and validated.
+- The staged plan and acceptance gates are normative in the linked protocol. CU-00 is documentation/baseline only; CU-01 is the next implementation batch.
+- No runtime behavior or test status is changed by recording this ADR.
+
+---
+
 ## ADR-067 — External backend lifecycle for macOS Debug
 
 **Date:** 2026-10-28  
