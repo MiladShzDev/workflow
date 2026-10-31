@@ -1,3 +1,12 @@
+## 2026-10-31 — Computer Use Chat workstream baseline
+
+- Product decisions are fixed: Local execution, Selected provider/model only, and Every Action requires separate explicit approval.
+- The canonical design, request/proposal/approval contract, security requirements, CU-00…CU-05 plan, acceptance gates and local test-command baseline are recorded in `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 records the architecture decision.
+- Status: CU-00 documentation baseline only. Source inventory remains partial; implementation NOT STARTED; local validation NOT RUN.
+- Next: complete repository/test inventory, then CU-01 Chat request and Composer wiring. Do not start autonomous or batch execution before per-action approval enforcement exists.
+
+---
+
 ## 2026-10-31 — Restore immediate Chat history refresh (SOURCE UPDATED; VALIDATION PENDING)
 
 - Chat history now stores a growable copy of the loaded conversations. This prevents the successful delete handler from throwing while removing an item from the page-level list, before it can update the open dialog's list.
