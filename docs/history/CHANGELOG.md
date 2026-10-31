@@ -1,3 +1,10 @@
+## 2026-10-31 — Reserve a scrollbar gutter in the chat timeline
+
+- Moved the timeline's 12 px inner spacing into the ListView and reserved 26 px on the right. This keeps the scrollbar aligned with the chat panel edge and prevents right-aligned user bubbles from being covered by its track.
+- Added a widget regression test checking the right-side list padding and user-message boundary.
+- Source commit: `d4a1c34f3baf28b10a8564abf2084724756fa054`; test commit: `3270b7d75915bb350ef1d38476c9528d74e04472`.
+- Local Dart formatting, focused Flutter test, analyzer, and visual QA remain pending; no PASS is claimed.
+
 ## 2026-10-31 — Dots-only assistant response loading
 
 - Refined the inline assistant loading state to render only three animated blue-accent dots. Removed the surrounding bubble/card, tinted surface, border, glow, internal padding, and circular progress ring.
