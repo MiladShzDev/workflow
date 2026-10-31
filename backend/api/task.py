@@ -184,7 +184,7 @@ def _cancel_pending_computer_use_proposals(request_id: str, request_state: dict)
     # module initialization time. Both routes share the same durable store.
     from api.computer_use_approvals import approval_store
     try:
-        return approval_store.cancel_pending_for_request(request_id)
+        return approval_store.cancel_unconsumed_for_request(request_id)
     except (TypeError, ValueError):
         logger.exception("COMPUTER_USE_APPROVAL_CANCELLATION_FAILED request_id=%s", request_id)
         return 0
