@@ -1,3 +1,12 @@
+## 2026-10-31 — Repair malformed chat screen Dart source (SOURCE RESTORED; VALIDATION PENDING)
+
+- Developer-reported `flutter analyze` errors showed that a prior automated edit had duplicated/truncated portions of `desktop/lib/main.dart`, causing parser errors and duplicate class declarations; the macOS compiler failure was a consequence of that malformed source.
+- Restored the complete chat screen file from the last structurally clean source revision, then reapplied the model-metadata normalization and equal 6 px glass-frame inset change without altering provider IDs or chat routing.
+- Remote source integrity checks confirm one declaration each for `AgentHome`, `_providerModelLabel`, `_ComposerToggle`, and `ActiveTaskProgressView`, and confirm the stray truncated fragment is absent. This is a structural source check only, not a Dart compile.
+- Repair commit: `d194e74b2108f6179de6a6d7f9b7d8d67345bafb`. Re-run `dart format`, `flutter analyze`, focused widget tests, and `flutter run -d macos` locally before marking validation complete.
+
+---
+
 ## 2026-10-31 — Normalize all chat model labels and equalize glass-frame inset (SOURCE UPDATED; VALIDATION PENDING)
 
 - Chat model labels now remove provider/library metadata from prefixes and suffixes, including Ollama suffixes such as `dolphin3-ollama`, plus common artifact-format labels and file extensions. Provider IDs remain untouched for routing.
