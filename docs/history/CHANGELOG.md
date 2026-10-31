@@ -5052,3 +5052,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Settings now opens a central portrait card rather than dropping directly into Providers. The card links to Providers, Local AI Setup, and Workspace Location with distinct icons.
 - Workspace Location is now a dedicated screen using the existing workspace configuration service; the Providers page no longer carries unrelated Local AI / workspace AppBar shortcuts.
 - Flutter validation and visual QA remain pending.
+
+
+## 2026-10-31 — Remove connection status and refresh from the home header
+
+- Removed the Connected/Offline indicator and adjacent Refresh connection button from the MYAGENT home header; the MYAGENT brand remains.
+- Removed the now-unused header health-check state/method and HTTP client import from the desktop entry screen. Request handling and existing task/conversation error flows are unchanged.
+- Added a focused widget regression test for the header's remaining brand and absence of connection controls.
+- Local Dart formatting, Flutter tests/analyzer, macOS build, and visual verification remain pending.
