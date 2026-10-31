@@ -1,3 +1,12 @@
+## 2026-10-31 — Normalize all chat model labels and equalize glass-frame inset (SOURCE UPDATED; VALIDATION PENDING)
+
+- Chat model labels now remove provider/library metadata from prefixes and suffixes, including Ollama suffixes such as `dolphin3-ollama`, plus common artifact-format labels and file extensions. Provider IDs remain untouched for routing.
+- Removed the black composer’s extra horizontal margin so the visible glass-frame spacing is uniform at 6 px on the left, right, and bottom.
+- Added widget regression cases for Ollama-prefixed/suffixed names and metadata-free display.
+- Source and test updates are on `main`; local Dart formatting, focused/full Flutter tests, analyzer, macOS build, and desktop visual verification remain pending.
+
+---
+
 ## 2026-10-31 — Fix Hugging Face large GGUF package size rejection (SOURCE UPDATED; VALIDATION PENDING)
 
 - Raised the per-file GGUF download limit from 8 GiB to 64 GiB, matching the existing aggregate package limit and resolving the `INVALID_PACKAGE_SIZE` failure for valid large artifacts.
