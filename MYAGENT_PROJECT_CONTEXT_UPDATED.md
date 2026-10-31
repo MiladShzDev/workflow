@@ -5730,3 +5730,13 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Removed the entire `Try a local model` section from the Downloaded Models page. The page now renders only the downloaded-model inventory; other Local AI Setup destinations and the model inventory actions are unchanged.
 - Source commit on `main`: `75aba0158ee7f9d5e9618ab7627ee439f0661075` (`desktop/lib/screens/native_inference_screen.dart`).
 - Dart formatting, focused/full Flutter tests, analyzer, macOS build, and desktop visual verification have not been run in this environment.
+
+
+## 2026-10-31 — Refine main chat composer model controls (SOURCE UPDATED; VALIDATION PENDING)
+
+- Reduced the black prompt composer width relative to its surrounding glass frame and reduced its default/maximum text-entry height and vertical padding.
+- Moved the active provider/model dropdown into the black composer control row beside Computer Use. Removed the provider refresh button and its unused callback from the AgentHome UI contract.
+- Replaced the bolt-row caption with `Chat with powerful cloud and local ai models`.
+- Provider labels now omit common model artifact extensions (`.gguf`, `.ggml`, `.bin`, `.safetensors`, `.onnx`, `.pt`, `.pth`) and known library/format suffixes/prefixes while retaining the provider ID for routing.
+- Source commits: main chat UI `5c6b92c5df3d9e8279eb9847195be7c5c3c194d1`, label normalization `1c8489af86707a67a34fc410bacc9655f844b7e2`, responsive selector placement `a2d59d1e0d3fc8af1016269ab4c2b9bb6a2162d9`; widget test `bc2900f4f75db79c92dd245a7c300ed37c7df09a`.
+- Flutter formatting, focused widget tests, analyzer, full tests, macOS build, and live desktop visual verification have not been run. Status: SOURCE UPDATED; VALIDATION PENDING.
