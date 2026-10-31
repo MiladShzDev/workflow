@@ -1,3 +1,12 @@
+## 2026-10-31 — AgentHome Computer Use constructor test repair (VALIDATION PENDING)
+
+- Scope: `desktop/test/screens/agent_home_provider_selector_test.dart` only.
+- Fix: supplied `computerUseEnabled: false` and `onComputerUseChanged: (_) {}` to all four `AgentHome` test constructions, matching the required constructor contract while keeping the toggle disabled in fixtures.
+- Source commit: `2857d4fa0ac0aa16de4a72313adb55b2a8dff581`.
+- NOT RUN after fix: `dart format test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; full `flutter test`; Workspace Computer Use regression tests/device smoke test.
+- Result: source-level compile error addressed in the test fixtures; runtime/test validation is pending. No PASS is claimed.
+- Required local commands from `desktop/`: `dart format test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze`; `flutter test`.
+
 ## 2026-10-31 — Computer Use Chat contract baseline (DOCUMENTATION ONLY)
 
 - Files: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`, ADR-069, system architecture, project context and current roadmap.
