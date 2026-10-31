@@ -1,3 +1,9 @@
+## 2026-10-31 — Correct Discovery card Stop/Resume controls (VALIDATION PENDING)
+
+- Fixed the actual Discovery model-card action (not only the expanded detail panel): hovering Stop now shows the backend-reported percentage; stopped/interrupted/failed tasks show a Resume icon and tooltip with the last reported percentage.
+- Source commit: `fb7491459de6cad3cc23cb3b301b518d1a22a506`.
+- NOT RUN locally: `dart format`, focused Flutter widget tests, `flutter analyze`, full Flutter tests, macOS build, and interactive visual QA. No validation PASS is claimed.
+
 ## 2026-10-31 — Discovery package Stop/Resume UI feedback (VALIDATION PENDING)
 
 - Source update: `desktop/lib/screens/native_inference_screen.dart` exposes the reported percentage on hover over Stop and labels cancelled/interrupted/failed package tasks Resume rather than Download.
