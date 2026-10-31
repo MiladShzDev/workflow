@@ -1,7 +1,7 @@
 ## 2026-10-31 — CU-03 cancellation-bound approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `ComputerUseApprovalStore.cancel_unconsumed_for_request(request_id)`: under the store lock it marks matching, unexpired `pending_approval` and unconsumed `approved` records as `cancelled`; rejected, expired and unrelated records remain unchanged. Repeated calls are idempotent.
-- Wired task cancellation, cancelled-task status polling and startup reconciliation to invalidate unconsumed proposals. The decision API also checks the owning persisted request state and refuses late approval after cancellation.
+- Wired task cancellation, cancelled-task status polling and startup reconciliation to invalidate unconsumed proposals. This covers Task API-backed Chat; Local Ollama/GGUF generation cancellation remains outside this slice. The decision API also checks the owning persisted request state and refuses late approval after cancellation.
 - Added local test source for store scoping/idempotency/invalid identity, task-cancel API integration, and late-approval rejection.
 - **Validation:** NOT RUN in this repository-editing environment. Required local rerun from `backend/`: `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v`; then `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v` and `python -m compileall agent api`. No PASS is claimed. OS Action execution remains disabled.
 
