@@ -48,6 +48,14 @@ class HistoryMetadataRequest(BaseModel):
 async def create_task(
     payload: dict,
 ):
+    computer_use_enabled = payload.get("computer_use_enabled", False)
+    if type(computer_use_enabled) is not bool:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "message": "computer_use_enabled must be a boolean",
+        }
+
     task = payload.get("task")
     if not isinstance(task, str) or not task.strip():
         return {
@@ -103,6 +111,17 @@ async def create_task(
             "message": "provider_name and provider_names cannot be used together",
         }
 
+    if computer_use_enabled:
+        selected_provider_count = (
+            1 if provider_name is not None else len(provider_names or [])
+        )
+        if selected_provider_count != 1:
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "message": "computer_use_enabled requires exactly one selected provider",
+            }
+
     request_id = str(uuid.uuid4())
     if conversation_id is not None:
         try:
@@ -116,6 +135,7 @@ async def create_task(
         task,
         provider_name=provider_name,
         provider_names=provider_names,
+        computer_use_enabled=computer_use_enabled,
         _request_id=request_id,
         conversation_id=conversation_id,
     )
