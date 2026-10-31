@@ -18,7 +18,7 @@ void main() {
     String? selected;
     final providers = <Map<String, dynamic>>[
       {'id': 'web-alpha', 'display_name': 'Web Alpha', 'provider_type': 'web', 'enabled': true},
-      {'id': 'local-model', 'display_name': 'Local Model', 'provider_type': 'local', 'enabled': true},
+      {'id': 'local-model', 'display_name': 'Qwen2.5-7B-Instruct.gguf · GGUF', 'provider_type': 'local', 'enabled': true},
     ];
 
     await tester.pumpWidget(MaterialApp(
@@ -38,19 +38,21 @@ void main() {
           selectedProviderId: 'web-alpha',
           providersLoading: false,
           onProviderChanged: (value) => selected = value,
-          onRefreshProviders: () {},
-        ),
+                  ),
       ),
     ));
 
     final selector = find.byKey(const ValueKey<String>('chat-provider-selector'));
     expect(selector, findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
+    expect(find.text('Chat with powerful cloud and local ai models'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-provider-refresh')), findsNothing);
+    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsNothing);
     await tester.tap(selector);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Local Model').last, findsOneWidget);
-    await tester.tap(find.text('Local Model').last);
+    expect(find.text('Qwen2.5-7B-Instruct').last, findsOneWidget);
+    await tester.tap(find.text('Qwen2.5-7B-Instruct').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(selected, 'local-model');
