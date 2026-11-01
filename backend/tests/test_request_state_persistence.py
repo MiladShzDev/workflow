@@ -53,5 +53,99 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 store.save("../escape", {})
 
 
+    def test_cancel_wins_before_computer_use_admission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create("request-race", "local", "inspect", computer_use_enabled=True)
+            self.assertTrue(manager.update_status("request-race", "queued"))
+            operation = unittest.mock.Mock(return_value={"claimed": True})
+
+            self.assertTrue(manager.cancel("request-race"))
+            admitted, result = manager.run_if_computer_use_active(
+                "request-race",
+                operation,
+            )
+
+            self.assertFalse(admitted)
+            self.assertIsNone(result)
+            operation.assert_not_called()
+            self.assertEqual(manager.get("request-race")["status"], "cancelled")
+
+    def test_admission_wins_and_cancel_is_rejected_after_durable_fence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create("request-race", "local", "inspect", computer_use_enabled=True)
+            self.assertTrue(manager.update_status("request-race", "queued"))
+            entered = threading.Event()
+            release = threading.Event()
+            results = {}
+
+            def claim():
+                entered.set()
+                self.assertTrue(release.wait(timeout=2))
+                return {"claim_id": "opaque"}
+
+            admission_thread = threading.Thread(
+                target=lambda: results.setdefault(
+                    "admission",
+                    manager.run_if_computer_use_active("request-race", claim),
+                )
+            )
+            admission_thread.start()
+            self.assertTrue(entered.wait(timeout=2))
+
+            cancel_thread = threading.Thread(
+                target=lambda: results.setdefault(
+                    "cancel",
+                    manager.cancel("request-race"),
+                )
+            )
+            cancel_thread.start()
+            release.set()
+            admission_thread.join(timeout=2)
+            cancel_thread.join(timeout=2)
+
+            self.assertFalse(admission_thread.is_alive())
+            self.assertFalse(cancel_thread.is_alive())
+            self.assertEqual(results["admission"], (True, {"claim_id": "opaque"}))
+            self.assertFalse(results["cancel"])
+            state = manager.get("request-race")
+            self.assertEqual(state["status"], "queued")
+            self.assertIs(state["computer_use_execution_admitted"], True)
+
+    def test_admission_fails_closed_when_fence_persistence_fails(self):
+        class FailingFenceStore(RequestStore):
+            def __init__(self, directory):
+                super().__init__(directory)
+                self.fail_next_save = False
+
+            def save(self, request_id, state):
+                if self.fail_next_save:
+                    self.fail_next_save = False
+                    raise OSError("simulated persistence failure")
+                return super().save(request_id, state)
+
+        with tempfile.TemporaryDirectory() as directory:
+            store = FailingFenceStore(directory)
+            manager = RequestStateManager(store)
+            manager.create("request-race", "local", "inspect", computer_use_enabled=True)
+            self.assertTrue(manager.update_status("request-race", "queued"))
+            store.fail_next_save = True
+
+            admitted, result = manager.run_if_computer_use_active(
+                "request-race",
+                lambda: {"claim_id": "opaque"},
+            )
+
+            self.assertFalse(admitted)
+            self.assertTrue(result["admission_persistence_failed"])
+            self.assertEqual(result["claim"], {"claim_id": "opaque"})
+            self.assertNotIn(
+                "computer_use_execution_admitted",
+                manager.get("request-race"),
+            )
+            self.assertFalse(manager.cancel("request-race") is False)
+
+
 if __name__ == "__main__":
     unittest.main()
