@@ -6044,3 +6044,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Auth-aware BackendSupervisor Flutter tests: **3/3 PASS** (developer-reported) after test fix commit `d2320fc631aa1451207a7d6b152011b5a0c48999`.
 - Full Flutter suite must be rerun; previous full-suite failures in this test file predate the fix. macOS acceptance and cooperative OS cancellation remain open. CU-04C is PARTIAL / NOT ACCEPTED; OS execution remains disabled.
 - Details: `docs/history/VALIDATION_LOG.md`; next gates: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+
+
+## 2026-11-01 — Computer Use focused Backend regression validation (USER-REPORTED PASS)
+
+- Developer-reported local commands from `backend/`: `python -m unittest tests.test_computer_use_approval_api -v` (**13/13 PASS**) and `python -m unittest tests.test_native_inference_api.LocalComputerUseEnvelopeApiTests -v` (**6/6 PASS**); 19/19 focused tests passed in total.
+- Regression fixture fixes are on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`. Production security and OS execution boundaries were not weakened.
+- This is focused Backend validation only; full Backend validation, compileall, model-backed E2E, Flutter/macOS acceptance, and Workspace non-regression are not established by these commands. Computer Use OS execution remains disabled and CU-04C remains PARTIAL / NOT ACCEPTED.
+- Details: `docs/history/VALIDATION_LOG.md`; change summary: `docs/history/CHANGELOG.md`.
