@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+
+from tests.request_store_isolation import RequestStoreIsolationMixin
 from pathlib import Path
 from unittest.mock import patch
 
@@ -7,7 +9,7 @@ from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
 
-class RequestStateResponseContractTests(unittest.TestCase):
+class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.TestCase):
 
     def _create_running_request(self, manager, request_id):
         manager.create(request_id, "auto", "test prompt")

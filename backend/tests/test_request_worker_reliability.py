@@ -1,6 +1,8 @@
 import asyncio
 import unittest
 
+from tests.request_store_isolation import RequestStoreIsolationMixin
+
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
 
@@ -65,7 +67,7 @@ class ImmediateEngine:
         }
 
 
-class RequestWorkerReliabilityTests(unittest.IsolatedAsyncioTestCase):
+class RequestWorkerReliabilityTests(RequestStoreIsolationMixin, unittest.IsolatedAsyncioTestCase):
 
     @staticmethod
     def _create(manager, request_id):

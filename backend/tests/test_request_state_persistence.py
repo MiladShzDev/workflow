@@ -107,7 +107,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             )
 
             self.assertFalse(admitted)
-            self.assertIsNone(result)
+            self.assertEqual(result, {"admission_rejected": "parent_request_cancelled"})
             operation.assert_not_called()
             self.assertEqual(manager.get("request-race")["status"], "cancelled")
 

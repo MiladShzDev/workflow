@@ -67,16 +67,19 @@ class ProcessManager:
             if request_id is not None and self._is_cancelled(request_id):
                 return ProcessResult(False, "Process execution cancelled", "", "", None, cancelled=True)
 
-            process = subprocess.Popen(
-                [executable, *arguments],
-                cwd=str(cwd),
-                shell=False,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                start_new_session=True,
-            )
+            # Spawn and publish the child under the same lock used by cancel().
+            # This closes the gap where cancellation observed no process after
+            # Popen had started but before the child was registered.
             with self._lock:
+                process = subprocess.Popen(
+                    [executable, *arguments],
+                    cwd=str(cwd),
+                    shell=False,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    start_new_session=True,
+                )
                 self._processes.setdefault(request_id, set()).add(process)
 
             if request_id is not None and self._is_cancelled(request_id):

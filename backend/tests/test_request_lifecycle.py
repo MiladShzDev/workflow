@@ -1,6 +1,8 @@
 import asyncio
 import unittest
 
+from tests.request_store_isolation import RequestStoreIsolationMixin
+
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
 
@@ -24,7 +26,7 @@ class FakeEngine:
         }
 
 
-class RequestLifecycleTests(unittest.IsolatedAsyncioTestCase):
+class RequestLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedAsyncioTestCase):
 
     async def test_submit_returns_before_execution_completes(self):
         manager = RequestStateManager()

@@ -5400,3 +5400,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added deterministic mocked-process regressions proving cancellation attempts to kill and reap the GGUF child, including when the child has already exited (`ProcessLookupError`).
 - Commit: `7d228c63d0fffbc9c1f42058434282cc5b93017c`.
 - Tests have not yet been run; real macOS GGUF/Ollama cancellation and full-suite validation remain open.
+
+
+## 2026-11-01 — Request lifecycle test isolation and process spawn cancellation race
+
+- Added per-test temporary RequestStore isolation for Request Lifecycle, RequestWorker, RequestWorker reliability and response-contract tests.
+- Corrected tests to match the persisted queued-before-NLU and explicit cancelled-admission rejection contracts.
+- Made ProcessManager child spawn and registry publication atomic relative to cancellation; added concurrent spawn/cancel coverage and removed the obsolete pre-cancel tombstone assumption.
+- Source updated; local validation remains pending.

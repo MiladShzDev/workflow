@@ -1136,7 +1136,7 @@ class GenericTaskSubmissionAcknowledgementTests(unittest.IsolatedAsyncioTestCase
         self.assertIsInstance(request_id, str)
 
         state_before_nlu = request_manager.get(request_id)
-        self.assertEqual(state_before_nlu["status"], "created")
+        self.assertEqual(state_before_nlu["status"], "queued")
 
         await asyncio.sleep(0.08)
 

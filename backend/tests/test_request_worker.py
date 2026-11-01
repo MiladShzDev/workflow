@@ -1,5 +1,7 @@
 import asyncio
 import unittest
+
+from tests.request_store_isolation import RequestStoreIsolationMixin
 from unittest.mock import patch
 
 from agent.core.request_state import RequestStateManager
@@ -99,7 +101,7 @@ class CancellationSchedulingEngine(ControlledEngine):
         return True
 
 
-class RequestWorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
+class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedAsyncioTestCase):
 
     def _create(self, manager, request_id):
         manager.create(request_id, "auto", "test prompt")

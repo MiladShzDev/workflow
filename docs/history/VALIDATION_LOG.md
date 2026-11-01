@@ -1287,3 +1287,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - These tests were added after the developer-reported 41-test Batch 2 Backend run and have **not** been run. No result is claimed.
 - Required next local command from `backend/`: `python -m unittest tests.test_gguf_inference -v`, followed by the full Backend suite.
 - Real GGUF cancellation on macOS still requires an actual bundled llama.cpp process and model; mocked process tests are not device acceptance.
+
+
+## 2026-11-01 — Request lifecycle regression cleanup (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Isolated RequestStateManager-backed unit tests from the developer's persistent `backend/data/requests` store by giving each affected test case a fresh temporary RequestStore.
+- Aligned assertions with current source contracts: generic task intake is persisted as `queued` before deferred NLU begins; Computer Use admission after parent cancellation returns the explicit `parent_request_cancelled` rejection reason.
+- Closed the ProcessManager spawn/registration race by holding the process registry lock across child creation and registration. Added deterministic concurrent cancellation coverage. Replaced the obsolete expectation that cancelling an ID with no tracked child leaves a tombstone; that behavior remains intentionally unsupported to avoid stale cancellation markers.
+- **Validation: NOT RUN in the repository-editing environment.** Run focused Backend lifecycle/ProcessManager tests, the full Backend suite and `python -m compileall agent api tests` locally. No PASS is claimed.
+- The macOS Release error is a separate explicit prerequisite: Xcode Release requires a reviewed candidate at `build/macos-arm64-inference-artifacts/candidate/candidate-build-metadata.json`. Generate and preflight it with the documented InferenceEngines candidate scripts before Release; do not bypass the fail-closed staging gate or mark Native Inference ready without candidate evidence.

@@ -3,7 +3,10 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, Mock
+from threading import Event, Thread
+from unittest.mock import AsyncMock, Mock, patch
+
+import subprocess
 
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.execution.execution_engine import ExecutionEngine
@@ -167,12 +170,13 @@ class ExecutionEngineProcessLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
 
 class ProcessManagerCancellationRaceTests(unittest.TestCase):
-    def test_cancellation_before_process_start_prevents_execution(self):
+    def test_cancel_without_a_tracked_child_does_not_leave_a_tombstone(self):
         manager = ProcessManager()
         request_id = "request-pre-cancel"
         token = manager.set_request_id(request_id)
         try:
             self.assertEqual(manager.cancel(request_id), 0)
+            self.assertFalse(manager._is_cancelled(request_id))
             with tempfile.TemporaryDirectory() as directory:
                 marker = Path(directory) / "created.txt"
                 result = manager.run(
@@ -181,12 +185,57 @@ class ProcessManagerCancellationRaceTests(unittest.TestCase):
                     Path(directory),
                     10,
                 )
+                self.assertTrue(result.success)
+                self.assertTrue(marker.exists())
         finally:
             manager.reset_request_id(token)
+        self.assertFalse(result.cancelled)
+        self.assertEqual(manager.active_count(), 0)
 
-        self.assertFalse(result.success)
-        self.assertTrue(result.cancelled)
-        self.assertFalse(marker.exists())
+    def test_cancel_during_spawn_waits_for_registration_then_terminates_child(self):
+        manager = ProcessManager()
+        request_id = "request-cancel-spawn-race"
+        spawn_entered, allow_spawn, cancel_started = Event(), Event(), Event()
+        results = {}
+        with tempfile.TemporaryDirectory() as directory:
+            cwd = Path(directory)
+            real_popen = subprocess.Popen
+
+            def blocked_popen(*args, **kwargs):
+                spawn_entered.set()
+                if not allow_spawn.wait(timeout=5):
+                    raise RuntimeError("test spawn gate timed out")
+                return real_popen(*args, **kwargs)
+
+            def run_process():
+                token = manager.set_request_id(request_id)
+                try:
+                    results["run"] = manager.run(
+                        "python", ["-c", "import time; time.sleep(30)"], cwd, 30
+                    )
+                finally:
+                    manager.reset_request_id(token)
+
+            def cancel_process():
+                cancel_started.set()
+                results["cancel"] = manager.cancel(request_id)
+
+            with patch("agent.process_manager.subprocess.Popen", side_effect=blocked_popen):
+                runner = Thread(target=run_process)
+                runner.start()
+                self.assertTrue(spawn_entered.wait(timeout=5))
+                canceller = Thread(target=cancel_process)
+                canceller.start()
+                self.assertTrue(cancel_started.wait(timeout=5))
+                allow_spawn.set()
+                runner.join(timeout=8)
+                canceller.join(timeout=8)
+
+        self.assertFalse(runner.is_alive())
+        self.assertFalse(canceller.is_alive())
+        self.assertEqual(results["cancel"], 1)
+        self.assertFalse(results["run"].success)
+        self.assertTrue(results["run"].cancelled)
         self.assertEqual(manager.active_count(), 0)
 
 
