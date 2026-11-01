@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document describes the CU-03 review-only proposal lifecycle. It does not define or enable OS execution.
+This document describes the CU-03 review lifecycle and the CU-04A durable approval-consumption state machine. It does not define or enable OS execution.
 
 ## API
 
@@ -34,9 +34,9 @@ The model cannot set the destructive classification. The current policy rejects 
 - New records start as `pending_approval`.
 - Approve/reject requires the exact digest and conversation identity.
 - Repeating the same decision is idempotent; a conflicting decision is rejected.
-- Expired records transition to `expired` and cannot be approved.
+- Expired `pending_approval` and `approved` records transition to `expired` and cannot be approved or claimed.
 - A request-scoped idempotency key returns the original record only when the digest matches.
-- A process-local reentrant lock serializes operations within the single Backend process. Multi-worker/multi-process storage is not supported by this JSON store.
+- A process-local reentrant lock serializes operations within the single Backend process. Multi-worker/multi-process storage is not supported by this JSON store; do not deploy multiple Backend workers against this approval directory.
 - Cancelling the owning Chat request invalidates all of its unconsumed proposals (`pending_approval` and `approved`) as `cancelled`. This hook currently covers the Task API-backed Chat cancellation lifecycle; the separate Local Ollama/GGUF generation cancellation path is not yet unified with Task cancellation. The task-cancel endpoint performs this transition; terminal-status polling and Backend startup reconciliation repeat it idempotently for requests persisted as `cancelled`.
 - The decision endpoint independently checks the owning request state and refuses a late approval after cancellation, even if a prior invalidation attempt could not complete. Proposal admission also refuses late submissions for a Task-backed request already marked `cancelled`. It rechecks the owning request after persistence and invalidates the just-created record if cancellation raced admission. Rejected and expired proposals are not rewritten; an approval that has not been consumed is invalidated with its parent request.
 
@@ -45,15 +45,17 @@ The model cannot set the destructive classification. The current policy rejects 
 - Provider output is untrusted and never reaches an execution method directly.
 - ActionProtocol, ComputerUsePolicy, adapter capability and macOS proposal parameter checks run before a proposal is stored.
 - The current API binds proposal decisions to a conversation and digest, but it does not yet implement a cryptographic local-client/session identity or full caller authentication.
-- Provider/WebView proposal extraction, full local-client/session authentication, and execution-time approval consumption remain future work. Cancellation invalidation is implemented for the owning Task's `cancelled` state; broader execution reconciliation remains future work.
-- **No execute endpoint exists.** An `approved` record is a review decision only and cannot trigger OS interaction. Keep OS Action execution disabled until the later trusted execution gate and local acceptance tests are complete.
+- CU-04A adds a state-only `claim_for_execution` transition (`approved` → `executing`) bound to the exact digest, request, conversation, provider and model identities. The claim returns a private execution token that is omitted from public proposal records. `finish_execution` requires that token and records `succeeded`, `failed` or `unknown`; repeating the same terminal result is idempotent and conflicting outcomes are rejected.
+- Backend startup changes leftover `executing` records to `unknown` (`interrupted_by_restart`). Such records are never automatically replayed because the OS side effect may already have occurred before the process stopped.
+- Provider/WebView proposal extraction and full local-client/session authentication remain future work. The claim state machine is not yet connected to an OS execution endpoint. Cancellation invalidation is implemented for the owning Task's `cancelled` state; Local Ollama/GGUF cancellation remains a separate integration gap.
+- **No execute endpoint exists.** An `approved` record can now be atomically consumed into an `executing` claim, but no caller currently consumes it and no OS adapter is invoked by the store. Keep OS Action execution disabled until local-client/session authorization, trusted runtime integration, observation/verification, cancellation semantics and local acceptance tests are complete.
 
 ## Local validation
 
 Run from `backend/`:
 
 ```bash
-python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v
+python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_execution_claim tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter tests.test_main_lifespan -v
 python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v
 python -m compileall agent api
 ```
