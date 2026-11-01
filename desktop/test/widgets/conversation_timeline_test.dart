@@ -137,4 +137,81 @@ void main() {
     expect(find.text('Reject'), findsNothing);
   });
 
+  testWidgets('shows Execute only for an approved proposal and reports backend-disabled execution', (tester) async {
+    Map<String, dynamic>? executed;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            expand: true,
+            proposals: const [
+              {
+                'proposal_id': 'proposal-approved',
+                'status': 'approved',
+                'digest': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                'action': 'click',
+                'parameters': {'x': 1, 'y': 2},
+              },
+            ],
+            onProposalExecute: (proposal) async => executed = proposal,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Execute approved action'), findsOneWidget);
+    await tester.tap(find.text('Execute approved action'));
+    await tester.pump();
+    expect(executed?['proposal_id'], 'proposal-approved');
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            proposals: [
+              {
+                'proposal_id': 'proposal-approved',
+                'status': 'approved',
+                'action': 'click',
+                'parameters': {'x': 1, 'y': 2},
+              },
+            ],
+            executionStates: {
+              'proposal-approved': {'status': 'disabled', 'execution_enabled': false},
+            },
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Execution disabled by backend'), findsOneWidget);
+    expect(find.text('Execute approved action'), findsNothing);
+  });
+
+  testWidgets('does not offer retry for unknown execution outcomes', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            proposals: [
+              {
+                'proposal_id': 'proposal-unknown',
+                'status': 'approved',
+                'action': 'click',
+                'parameters': {'x': 1, 'y': 2},
+              },
+            ],
+            executionStates: {
+              'proposal-unknown': {'status': 'unknown', 'result_code': 'worker_interrupted'},
+            },
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Execution outcome unknown — do not retry'), findsOneWidget);
+    expect(find.text('Execute approved action'), findsNothing);
+    expect(find.textContaining('Do not submit it again.'), findsOneWidget);
+  });
+
 }

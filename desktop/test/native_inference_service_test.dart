@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:desktop/services/native_inference_service.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:desktop/services/local_backend_auth.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
 
@@ -470,6 +472,61 @@ void main() {
     } finally {
       await directory.delete(recursive: true);
     }
+  });
+
+Future<void> _initializeLocalBackendAuthForTest() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('com.myagent/backend-supervisor');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (_) async => 'a' * 64);
+  await LocalBackendAuth.initialize();
+}
+
+
+  test('executes only through the authenticated proposal endpoint and accepts failed terminal status', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-1/execute');
+      expect(jsonDecode(request.body), {'digest': 'a' * 64});
+      expect(request.headers['Authorization'], startsWith('Bearer '));
+      return http.Response(jsonEncode({
+        'success': false,
+        'proposal_id': 'proposal-1',
+        'status': 'failed',
+        'result_code': 'adapter_failed',
+        'execution_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.executeComputerUseProposal(
+      proposalId: 'proposal-1',
+      digest: 'a' * 64,
+      client: client,
+    );
+    expect(result['status'], 'failed');
+    expect(result['result_code'], 'adapter_failed');
+    expect(result['execution_enabled'], isFalse);
+  });
+
+  test('reads proposal execution status without dispatching an action', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-2/execution');
+      return http.Response(jsonEncode({
+        'success': true,
+        'proposal_id': 'proposal-2',
+        'status': 'unknown',
+        'result_code': 'worker_interrupted',
+        'execution_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.getComputerUseExecutionStatus(
+      proposalId: 'proposal-2',
+      client: client,
+    );
+    expect(result['status'], 'unknown');
+    expect(result['result_code'], 'worker_interrupted');
   });
 
 }

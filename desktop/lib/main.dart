@@ -112,6 +112,8 @@ class _AgentShellState extends State<AgentShell> {
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
   List<Map<String, dynamic>> computerUseProposals = const [];
+  final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
+  final Set<String> _computerUseExecutingProposalIds = {};
 
   @override
   void initState() {
@@ -169,6 +171,8 @@ class _AgentShellState extends State<AgentShell> {
       conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
       conversationMessages = const [];
       computerUseProposals = const [];
+      _computerUseExecutionStates.clear();
+      _computerUseExecutingProposalIds.clear();
       conversationStarted = false;
       conversationLoading = false;
       conversationError = null;
@@ -302,6 +306,8 @@ class _AgentShellState extends State<AgentShell> {
       conversationStarted = true;
       conversationMessages = const [];
       computerUseProposals = const [];
+      _computerUseExecutionStates.clear();
+      _computerUseExecutingProposalIds.clear();
       conversationLoading = true;
       conversationError = null;
       _computerUseEnabled = false;
@@ -352,6 +358,59 @@ class _AgentShellState extends State<AgentShell> {
       await _loadComputerUseProposals(conversationId);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action decision failed: $error')));
+    }
+  }
+
+  Future<void> _executeComputerUseProposal(Map<String, dynamic> proposal) async {
+    final conversationId = activeConversationId;
+    final proposalId = proposal['proposal_id']?.toString();
+    final digest = proposal['digest']?.toString();
+    if (conversationId == null || proposalId == null || digest == null ||
+        proposal['status'] != 'approved' ||
+        _computerUseExecutionStates.containsKey(proposalId) ||
+        _computerUseExecutingProposalIds.contains(proposalId)) {
+      return;
+    }
+    setState(() => _computerUseExecutingProposalIds.add(proposalId));
+    try {
+      final result = await NativeInferenceService.executeComputerUseProposal(proposalId: proposalId, digest: digest);
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() => _computerUseExecutionStates[proposalId] = result);
+      await _loadComputerUseProposals(conversationId);
+    } catch (error) {
+      if (!mounted || activeConversationId != conversationId) return;
+      // A lost response can happen after dispatch. Never offer an automatic retry.
+      setState(() => _computerUseExecutionStates[proposalId] = {
+        'status': 'unknown',
+        'result_code': 'execution_response_unavailable',
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Execution outcome is unknown; do not retry automatically. $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _computerUseExecutingProposalIds.remove(proposalId));
+    }
+  }
+
+  Future<void> _refreshComputerUseExecutionStatus(Map<String, dynamic> proposal) async {
+    final proposalId = proposal['proposal_id']?.toString();
+    if (proposalId == null || proposalId.isEmpty) return;
+    try {
+      final status = await NativeInferenceService.getComputerUseExecutionStatus(proposalId: proposalId);
+      if (!mounted) return;
+      setState(() {
+        // The status endpoint reports the durable proposal state. An approved
+        // state means execution was not claimed (for example, capacity was busy).
+        if (status['status'] == 'approved') {
+          _computerUseExecutionStates.remove(proposalId);
+        } else {
+          _computerUseExecutionStates[proposalId] = status;
+        }
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not refresh execution status: $error')));
+      }
     }
   }
 
@@ -570,6 +629,10 @@ class _AgentShellState extends State<AgentShell> {
                     conversationMessages: conversationMessages,
                     computerUseProposals: computerUseProposals,
                     onComputerUseDecision: _decideComputerUseProposal,
+                    onComputerUseExecute: _executeComputerUseProposal,
+                    onComputerUseRefresh: _refreshComputerUseExecutionStatus,
+                    computerUseExecutionStates: _computerUseExecutionStates,
+                    computerUseExecutingProposalIds: _computerUseExecutingProposalIds,
                     conversationLoading: conversationLoading,
                     conversationError: conversationError,
                     onRetryConversation: activeConversationId == null
@@ -602,6 +665,10 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
   final Future<void> Function(Map<String, dynamic>, String)? onComputerUseDecision;
+  final Future<void> Function(Map<String, dynamic>)? onComputerUseExecute;
+  final Future<void> Function(Map<String, dynamic>)? onComputerUseRefresh;
+  final Map<String, Map<String, dynamic>> computerUseExecutionStates;
+  final Set<String> computerUseExecutingProposalIds;
   final bool conversationLoading;
   final String? conversationError;
   final VoidCallback? onRetryConversation;
@@ -622,6 +689,10 @@ class AgentHome extends StatelessWidget {
     required this.conversationMessages,
     this.computerUseProposals = const [],
     this.onComputerUseDecision,
+    this.onComputerUseExecute,
+    this.onComputerUseRefresh,
+    this.computerUseExecutionStates = const {},
+    this.computerUseExecutingProposalIds = const <String>{},
     required this.conversationLoading,
     required this.conversationError,
     required this.onRetryConversation,
@@ -1040,6 +1111,10 @@ class AgentHome extends StatelessWidget {
                     messages: conversationMessages,
                     proposals: computerUseProposals,
                     onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
                     isLoading: conversationLoading,
                     error: conversationError,
                     onRetry: onRetryConversation,

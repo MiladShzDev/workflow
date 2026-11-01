@@ -18,6 +18,10 @@ class ConversationTimeline extends StatelessWidget {
     this.isAssistantLoading = false,
     this.proposals = const [],
     this.onProposalDecision,
+    this.onProposalExecute,
+    this.onProposalRefresh,
+    this.executionStates = const {},
+    this.executingProposalIds = const {},
   });
 
   final List<Map<String, dynamic>> messages;
@@ -29,6 +33,10 @@ class ConversationTimeline extends StatelessWidget {
   final bool isAssistantLoading;
   final List<Map<String, dynamic>> proposals;
   final Future<void> Function(Map<String, dynamic>, String)? onProposalDecision;
+  final Future<void> Function(Map<String, dynamic>)? onProposalExecute;
+  final Future<void> Function(Map<String, dynamic>)? onProposalRefresh;
+  final Map<String, Map<String, dynamic>> executionStates;
+  final Set<String> executingProposalIds;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +121,10 @@ class ConversationTimeline extends StatelessWidget {
             return _ComputerUseProposalCard(
               proposal: proposal,
               onDecision: onProposalDecision == null ? null : (decision) => onProposalDecision!(proposal, decision),
+              onExecute: onProposalExecute == null ? null : () => onProposalExecute!(proposal),
+              onRefresh: onProposalRefresh == null ? null : () => onProposalRefresh!(proposal),
+              executionState: executionStates[proposal['proposal_id']?.toString()],
+              isExecuting: executingProposalIds.contains(proposal['proposal_id']?.toString()),
             );
           }
           if (isAssistantLoading && index == messages.length + proposals.length) {
@@ -163,16 +175,44 @@ class ConversationTimeline extends StatelessWidget {
 
 
 class _ComputerUseProposalCard extends StatelessWidget {
-  const _ComputerUseProposalCard({required this.proposal, this.onDecision});
+  const _ComputerUseProposalCard({
+    required this.proposal,
+    this.onDecision,
+    this.onExecute,
+    this.onRefresh,
+    this.executionState,
+    this.isExecuting = false,
+  });
   final Map<String, dynamic> proposal;
   final ValueChanged<String>? onDecision;
+  final VoidCallback? onExecute;
+  final VoidCallback? onRefresh;
+  final Map<String, dynamic>? executionState;
+  final bool isExecuting;
 
   @override
   Widget build(BuildContext context) {
-    final status = proposal['status']?.toString() ?? 'unknown';
+    final proposalStatus = proposal['status']?.toString() ?? 'unknown';
+    final executionStatus = executionState?['status']?.toString();
+    final status = executionStatus ?? proposalStatus;
     final action = proposal['action']?.toString() ?? 'unknown';
     final parameters = proposal['parameters'];
-    final pending = status == 'pending_approval';
+    final pending = proposalStatus == 'pending_approval';
+    final approved = proposalStatus == 'approved' && executionState == null;
+    final terminal = const {'succeeded', 'failed', 'unknown', 'disabled', 'cancelled', 'not_found', 'conflict', 'request_failed'};
+    final resultCode = executionState?['result_code'] ?? proposal['execution_result_code'];
+    final statusLabel = switch (status) {
+      'disabled' => 'Execution disabled by backend',
+      'busy' => 'Execution busy',
+      'succeeded' => 'Execution succeeded',
+      'failed' => 'Execution failed',
+      'unknown' || 'request_failed' => 'Execution outcome unknown — do not retry',
+      'executing' => 'Executing',
+      'cancelled' => 'Execution cancelled',
+      'not_found' => 'Proposal not found',
+      'conflict' => 'Execution conflict',
+      _ => status,
+    };
     return Align(
       alignment: Alignment.centerLeft,
       child: ConstrainedBox(
@@ -188,20 +228,58 @@ class _ComputerUseProposalCard extends StatelessWidget {
                 const Icon(Icons.desktop_windows_outlined, size: 18),
                 const SizedBox(width: 8),
                 const Expanded(child: Text('Computer Use action proposal', style: TextStyle(fontWeight: FontWeight.w600))),
-                Text(status, style: Theme.of(context).textTheme.labelSmall),
+                Flexible(child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall)),
               ]),
               const SizedBox(height: 10),
               Text(action, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
               SelectableText(parameters is Map ? parameters.toString() : '{}'),
-              const SizedBox(height: 8),
-              const Text('Approval records your decision only. No OS action will run in this milestone.'),
+              if (resultCode is String && resultCode.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SelectableText('Result code: $resultCode', style: Theme.of(context).textTheme.bodySmall),
+              ],
               if (pending) ...[
+                const SizedBox(height: 10),
+                const Text('Approval records your decision only. Execution requires a separate explicit action.'),
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, children: [
                   OutlinedButton(onPressed: onDecision == null ? null : () => onDecision!('rejected'), child: const Text('Reject')),
                   FilledButton(onPressed: onDecision == null ? null : () => onDecision!('approved'), child: const Text('Approve action')),
                 ]),
+              ],
+              if (approved) ...[
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: ValueKey<String>('execute-computer-use-${proposal['proposal_id']}'),
+                  onPressed: isExecuting ? null : onExecute,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: const Text('Execute approved action'),
+                ),
+              ],
+              if (isExecuting) ...[
+                const SizedBox(height: 10),
+                const Row(children: [
+                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  SizedBox(width: 8),
+                  Text('Submitting execution request…'),
+                ]),
+              ],
+              if ((status == 'executing' || status == 'busy') && onRefresh != null) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: onRefresh,
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: const Text('Refresh execution status'),
+                ),
+              ],
+              if (terminal.contains(status)) ...[
+                const SizedBox(height: 8),
+                Text(
+                  status == 'unknown' || status == 'request_failed'
+                      ? 'The action may have taken effect. Do not submit it again.'
+                      : 'Execution cannot be automatically repeated.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
             ]),
           ),
