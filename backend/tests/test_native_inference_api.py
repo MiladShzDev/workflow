@@ -175,6 +175,44 @@ class NativeInferenceStatusReasonCodeTests(unittest.TestCase):
         self.assertFalse(body["runtime"]["verified_for_generation"])
 
 
+class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
+    def test_registration_requires_exact_conversation_ownership(self):
+        from unittest.mock import Mock
+        from api import native_inference
+
+        manager = Mock()
+        with patch("api.conversations.store.find_request_conversation", return_value="b" * 32), patch(
+            "core.agent_container.container.request_manager", manager
+        ):
+            with self.assertRaises(Exception) as raised:
+                native_inference._register_local_computer_use_request({
+                    "request_id": "local-request-1",
+                    "conversation_id": "a" * 32,
+                    "provider_id": "provider-local",
+                }, "inspect screen")
+        self.assertEqual(getattr(raised.exception, "status_code", None), 409)
+        manager.register_local_computer_use_request.assert_not_called()
+
+    def test_registration_persists_correlated_local_request_as_computer_use_enabled(self):
+        from unittest.mock import Mock
+        from api import native_inference
+
+        manager = Mock()
+        manager.register_local_computer_use_request.return_value = True
+        metadata = {
+            "request_id": "local-request-1",
+            "conversation_id": "a" * 32,
+            "provider_id": "provider-local",
+        }
+        with patch("api.conversations.store.find_request_conversation", return_value="a" * 32), patch(
+            "core.agent_container.container.request_manager", manager
+        ):
+            native_inference._register_local_computer_use_request(metadata, "inspect screen")
+        manager.register_local_computer_use_request.assert_called_once_with(
+            request_id="local-request-1", provider="provider-local", prompt="inspect screen",
+        )
+
+
 class NativeInferenceGenerationGateTests(unittest.TestCase):
     def test_gguf_generation_is_blocked_until_bundled_runtime_verification(self):
         from agent.inference.gguf_inference import GGUFInferenceService
