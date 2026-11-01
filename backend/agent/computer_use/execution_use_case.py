@@ -33,12 +33,15 @@ class ComputerUseExecutionUseCase:
         coordinator: ComputerUseExecutionCoordinator,
         request_state_getter: Callable[[str], dict | None],
         conversation_id_for_request: Callable[[str], str | None],
+        request_admission: Callable[[str, Callable[[], object]], tuple[bool, object]],
         enabled: bool = False,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
         if not callable(conversation_id_for_request):
             raise TypeError("conversation_id_for_request must be callable")
+        if not callable(request_admission):
+            raise TypeError("request_admission must be callable")
         if type(enabled) is not bool:
             raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
@@ -46,6 +49,7 @@ class ComputerUseExecutionUseCase:
         self._coordinator = coordinator
         self._request_state_getter = request_state_getter
         self._conversation_id_for_request = conversation_id_for_request
+        self._request_admission = request_admission
         self._enabled = enabled
 
     def execute(self, request: ComputerUseExecutionRequest) -> ComputerUseExecutionResult:
@@ -125,20 +129,29 @@ class ComputerUseExecutionUseCase:
             if request_state.get("computer_use_enabled") is not True:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "computer_use_not_enabled_for_request")
 
+            # The request manager serializes this durable approval claim with
+            # cancel(). It returns admitted=False when cancellation won first.
             try:
-                claim = self._approval_store.claim_for_execution(
-                    request.proposal_id,
-                    expected_digest=request.expected_digest,
-                    **identity,
+                admitted, claim = self._request_admission(
+                    request.request_id,
+                    lambda: self._approval_store.claim_for_execution(
+                        request.proposal_id,
+                        expected_digest=request.expected_digest,
+                        **identity,
+                    ),
                 )
             except ApprovalNotFound:
                 return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "proposal_not_found")
             except (ApprovalConflict, TypeError, ValueError):
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_not_claimable")
+            except Exception:
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "atomic_admission_failed")
+            if admitted is not True or not isinstance(claim, dict):
+                return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
-            # Recheck after the durable claim and immediately before dispatch.
-            # RequestStateManager currently has no atomic admission/claim primitive,
-            # so this narrows but does not eliminate a concurrent cancellation race.
+            # Recheck identity and feature policy after the durable claim.
+            # Cancellation is serialized with the claim above; once claimed,
+            # later cancellation cannot retroactively revoke an accepted Action.
             try:
                 latest_request_state = self._request_state_getter(request.request_id)
             except Exception:
