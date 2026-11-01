@@ -1134,3 +1134,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Coverage spans composition/policy, Computer Use contracts, macOS adapter boundaries and proposal validation, execution use-case cancellation/replay/dispatch behavior, approval API, Native Inference API (including local request registration and GGUF/Ollama gates), and request-state persistence.
 - This is a focused integrated Computer Use / Native Inference regression batch, not the entire Backend test suite or product acceptance. It does not establish real OS Action execution, macOS permission acceptance, Flutter/macOS release validation, or Workspace non-regression. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
 - Evidence source: developer-provided terminal output; not independently executed in this environment.
+
+
+## 2026-11-01 — Isolated Request Lifecycle / TaskRunner regression batch (USER-REPORTED PASS)
+
+- Developer-reported local validation from `backend/`: an inline Python `unittest` runner executed five modules with `RequestStore.__init__` patched to use a fresh `TemporaryDirectory` for the default `data/requests` path. The isolated store prevented collisions with persistent developer request data; no existing `data/` files were cleaned or reset.
+- Modules: `tests.test_task_runner_project_execution_composition`, `tests.test_request_lifecycle`, `tests.test_request_state_response_contract`, `tests.test_request_worker`, and `tests.test_request_worker_reliability`.
+- Result: **49/49 tests PASS**, elapsed **1.432s**, unittest result `OK`.
+- Coverage includes deferred admission identity/reuse/cancellation, async TaskRunner admission, request state transitions and response contracts, persistence-failure atomicity, worker concurrency limits, queued/running cancellation, timeout cleanup, duplicate submission rejection, and terminal-state race handling. Expected error/timeout log records were emitted by tests that deliberately exercise those failure paths; all corresponding tests passed.
+- The preceding developer-reported `python -m compileall agent api` completed without errors.
+- The deferred identity regression assertion was aligned with the intended lifecycle: after initial admission, the request remains `queued`, not `created`. Test-only commit: `9a7dc756aae6212bdcf38c0362b1555e3c660152`.
+- Evidence source: developer-provided terminal output; not independently executed in this environment.
+- Scope: focused Backend lifecycle validation only. This is not a full Backend suite or product acceptance pass. Full Backend, Flutter/macOS acceptance, and remaining end-to-end gates are not established by this batch.
