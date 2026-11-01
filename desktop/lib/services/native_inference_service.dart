@@ -135,7 +135,7 @@ class NativeInferenceService {
           .post(
             Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/generate'),
             headers: const {'content-type': 'application/json'},
-            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (computerUseEnabled) 'request_id': requestId!.trim()}),
+            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (requestId != null) 'request_id': requestId.trim()}),
           )
           .timeout(const Duration(seconds: 125));
       final decoded = jsonDecode(response.body);
@@ -207,7 +207,7 @@ class NativeInferenceService {
               'computer_use_enabled': computerUseEnabled,
               if (computerUseEnabled) 'provider_id': providerId!.trim(),
               if (computerUseEnabled) 'conversation_id': conversationId!.trim(),
-              if (computerUseEnabled) 'request_id': requestId!.trim(),
+              if (requestId != null) 'request_id': requestId.trim(),
             }),
           )
           .timeout(const Duration(minutes: 11));
