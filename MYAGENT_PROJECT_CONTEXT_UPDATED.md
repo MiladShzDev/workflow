@@ -1,3 +1,8 @@
+## 2026-11-01 — CU-04C local validation result
+
+- Developer-reported local validation after pulling `99ae6eb9`: 103/103 focused Backend tests passed across 11 modules (3.267s); `python -m compileall agent api tests` completed without reported errors.
+- This is focused regression evidence only. Full Backend, Flutter, real macOS OS Action, READ_SCREEN observer cancellation and packaged product acceptance remain outstanding. OS execution remains disabled.
+
 ## 2026-11-01 — CU-04C authenticated active-process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added a bearer-authenticated API route to request termination of an already executing proposal's tracked macOS helper process. Request/conversation ownership, opt-in and durable execution admission are rechecked.
