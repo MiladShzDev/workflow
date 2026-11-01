@@ -3250,3 +3250,11 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Source commits: `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, `b1c58f824d18afbee9d98b26cda6852c47766435`, `fa73d95ba32843f28b1a4890e6838f8181bec095`, `1af590883ff0c06e6fc087afcdec5b50f47f3a96`, `f6d4b9703abb5f9ecd642af95df8278155f83ee5`, `557f29f1f1a0284853cbeb97ebb35f2898d50fff`, `223c9e36903e06b14d9996d43acfcd44a8d94582`.
 - Local validation: NOT RUN. Focused Backend/Flutter tests, full suites, analyzer, macOS build and explicit Workspace Computer Use regression checks remain required. No PASS is claimed.
 - Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
+
+## 2026-11-01 — CU-04C cancellation/admission and Desktop auth focused validation update
+
+- Developer-reported local Backend validation: `python -m unittest tests.test_request_state_persistence tests.test_computer_use_execution_use_case -v` — **18/18 PASS**, including the three cancellation/admission boundary cases.
+- Developer-reported `python -m compileall agent api tests` completed without errors.
+- Auth-aware Flutter BackendSupervisor test repair committed on `main`: `d2320fc631aa1451207a7d6b152011b5a0c48999`. Developer then ran `flutter test test/backend_supervisor_test.dart` — **3/3 PASS**.
+- These are focused, user-reported results, not a full Flutter-suite pass. An earlier full Flutter run had three failures in this test file before the repair; the full suite must be rerun.
+- CU-04C remains PARTIAL / NOT ACCEPTED: macOS Debug/Release validation, full Flutter suite, analyzer follow-up, cooperative cancellation, Accessibility/Screen Recording permission tests and Workspace regression remain outstanding. OS Action execution remains disabled. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
