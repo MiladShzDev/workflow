@@ -881,4 +881,66 @@ class NativeInferenceService {
     }
   }
 
+
+  /// Requests execution of one explicitly approved proposal.
+  ///
+  /// The Backend currently returns `disabled`; this client never treats an
+  /// approval decision as an execution trigger and never retries automatically.
+  static Future<Map<String, dynamic>> executeComputerUseProposal({
+    required String proposalId,
+    required String digest,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty || !_sha256Pattern.hasMatch(digest)) {
+      throw ArgumentError('A proposal id and its SHA-256 digest are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/execute'),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: jsonEncode({'digest': digest}),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> || response.statusCode != 200) {
+        throw FormatException('Computer Use execution request failed: HTTP ${response.statusCode}');
+      }
+      final status = decoded['status'];
+      if (status is! String ||
+          !const {'disabled', 'busy', 'not_found', 'cancelled', 'conflict', 'succeeded', 'unknown'}.contains(status) ||
+          decoded['execution_enabled'] != false) {
+        throw const FormatException('Computer Use execution response violates the fail-closed runtime contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reads the durable execution outcome for a proposal without dispatching it.
+  static Future<Map<String, dynamic>> getComputerUseExecutionStatus({
+    required String proposalId,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty) throw ArgumentError('proposalId is required.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/execution'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['proposal_id'] != proposalId ||
+          decoded['status'] is! String || decoded['execution_enabled'] != false) {
+        throw const FormatException('Computer Use execution status violates the fail-closed runtime contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
 }
