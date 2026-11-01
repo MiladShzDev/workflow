@@ -1,4 +1,12 @@
-## 2026-10-31 — CU-04C first Backend execution slice added (LOCAL VALIDATION PENDING)
+## 2026-11-01 — Computer Use repository audit and current execution boundary
+
+- Full source/documentation inventory: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+- Workspace/IDE Computer Use from Phase 11/17 is an existing implementation; do not rebuild its macOS discovery, observation, guarded input, process-boundary or workflow primitives.
+- Chat Computer Use has Local Ollama/GGUF proposal intake, durable approval, authenticated proposal APIs, one-time approval claim/recovery, a typed single-Action execution use case, AgentContainer composition, and authenticated Execute/Status routes.
+- Execute/Status routes exist but API composition constructs the execution use case with `enabled=False`; OS Action execution remains disabled. Route/use-case presence is not activation.
+- Remaining gates include Local request-state identity lifecycle, Flutter/API Execute/Status contract parity, AgentContainer capability/dependency parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- This was a static audit; no local tests or OS acceptance were run. Historical validation results remain attributed to their original reports.
+- Current contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 
 - Added typed execution DTOs, bounded coordinator and disabled-by-default one-Action use case; direct Backend tests added but not locally run.
 - No AgentContainer/FastAPI wiring or execute endpoint; OS Action execution remains disabled.
