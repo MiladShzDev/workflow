@@ -5285,3 +5285,12 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - The healthy Debug backend case now asserts the Bearer authorization header on `/api/v1/computer-use/auth-check`. The no-backend case provides the auth token before checking startup behavior. The missing-native-auth case now explicitly expects fail-closed startup and verifies no HTTP backend request is made.
 - Commit: `d2320fc631aa1451207a7d6b152011b5a0c48999`.
 - Developer-reported focused result: `flutter test test/backend_supervisor_test.dart` — **3/3 PASS**. Full Flutter suite and macOS acceptance remain outstanding. OS execution remains disabled.
+
+
+## 2026-11-01 — Computer Use approval and local inference regression test fixtures
+
+- Corrected approval API test fixtures so request states carry the required opted-in Computer Use identity and the destructive close-application case reaches the trusted-policy denial boundary.
+- Corrected Ollama/GGUF local inference test fixtures to provide canonical request-to-conversation ownership and successful request registration, preserving production ownership and fail-closed checks.
+- No production code, OS execution capability, or security policy was relaxed. API execution remains disabled.
+- Source commits on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`.
+- Developer-reported focused validation: approval API **13/13 PASS**; `LocalComputerUseEnvelopeApiTests` **6/6 PASS**. This does not imply full Backend or product acceptance; see `docs/history/VALIDATION_LOG.md`.
