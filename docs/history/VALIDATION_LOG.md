@@ -1058,3 +1058,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Source commits: `da69a8a70d37d3a1f49694e5b102a03475efc803`, `645dc075622161c1e011a3be95ca77a2c2b82f0a`, `50ffc5725c1ec2b15d4aa96dc0774b16277dd48d`.
 - NOT RUN: Backend race tests, broader Backend suite, compileall, Flutter tests/analyzer, macOS Debug/Release build, real Accessibility and Screen Recording permission checks, real click/type/read-screen/cancel tests, and Workspace regression.
 - Result: SOURCE UPDATED; VALIDATION PENDING. This is not a PASS. The Flutter changes are service-layer only; conversation UI state/action integration remains open. Execution remains disabled.
+
+## 2026-11-01 — CU-04C cancellation/admission and Desktop auth regression validation (USER-REPORTED PASS)
+
+- Developer-reported Backend command from `backend/`: `python -m unittest tests.test_request_state_persistence tests.test_computer_use_execution_use_case -v`.
+- Result: **18 tests PASS** (`Ran 18 tests`, `OK`). This includes cancel-before-admission, admission-before-cancel with durable fence, and fail-closed behavior when fence persistence fails.
+- Developer-reported `python -m compileall agent api tests`: completed without compile errors.
+- Developer-reported focused Flutter command from `desktop/`: `flutter test test/backend_supervisor_test.dart`.
+- Result: **3/3 tests PASS** (`00:01 +3: All tests passed!`). Coverage verifies the authenticated healthy Debug backend path, no-start behavior when no healthy external backend exists, and fail-closed behavior when the native local-client auth provider is unavailable.
+- The test fix is committed on `main`: `d2320fc631aa1451207a7d6b152011b5a0c48999`. The file was fetched again from `main` after commit and its content SHA was verified as `b9796df8e4b4c8c3e8449bd30e6134be8f78ac4e`.
+- Evidence is supplied by the developer in the project conversation; it was not independently executed in this environment.
+- **Status:** cancellation/admission focused Backend tests PASS (USER-REPORTED); Python compileall PASS (USER-REPORTED); focused BackendSupervisor Flutter tests PASS (USER-REPORTED). Full Flutter suite remains FAIL/PENDING REPAIR based on the earlier supplied run (3 BackendSupervisor test failures); that run predates this test fix and must be rerun. Flutter analyzer findings remain unresolved. macOS Debug/Release build and controlled OS-interaction acceptance remain NOT RUN.
+- **Safety boundary:** Computer Use execution remains disabled. These results validate admission/authentication boundaries and test harness behavior only; they do not validate actual OS Action dispatch, cooperative in-flight cancellation, Accessibility/Screen Recording permissions, or Workspace non-regression.
