@@ -32,16 +32,20 @@ class ComputerUseExecutionUseCase:
         action_executor,
         coordinator: ComputerUseExecutionCoordinator,
         request_state_getter: Callable[[str], dict | None],
+        conversation_id_for_request: Callable[[str], str | None],
         enabled: bool = False,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
+        if not callable(conversation_id_for_request):
+            raise TypeError("conversation_id_for_request must be callable")
         if type(enabled) is not bool:
             raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
         self._action_executor = action_executor
         self._coordinator = coordinator
         self._request_state_getter = request_state_getter
+        self._conversation_id_for_request = conversation_id_for_request
         self._enabled = enabled
 
     def execute(self, request: ComputerUseExecutionRequest) -> ComputerUseExecutionResult:
@@ -103,6 +107,12 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_record_digest_invalid")
 
             try:
+                owning_conversation_id = self._conversation_id_for_request(request.request_id)
+            except Exception:
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_conversation_unavailable")
+            if owning_conversation_id != request.conversation_id:
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_conversation_mismatch")
+            try:
                 request_state = self._request_state_getter(request.request_id)
             except Exception:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_unavailable")
@@ -142,6 +152,15 @@ class ComputerUseExecutionUseCase:
                 return self._finish_before_dispatch(
                     request, claim["execution_id"], ComputerUseExecutionStatus.CANCELLED,
                     "parent_request_cancelled_before_dispatch",
+                )
+            try:
+                latest_conversation_id = self._conversation_id_for_request(request.request_id)
+            except Exception:
+                latest_conversation_id = None
+            if latest_conversation_id != request.conversation_id:
+                return self._finish_before_dispatch(
+                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                    "parent_conversation_changed_before_dispatch",
                 )
             if latest_request_state.get("computer_use_enabled") is not True:
                 return self._finish_before_dispatch(
