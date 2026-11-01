@@ -270,37 +270,40 @@ class TaskService {
     }
 
     try {
-      final response = await _client
-          .post(
-            Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/cancel'),
-          )
-          .timeout(requestTimeout);
+      for (var attempt = 0; attempt < 3; attempt++) {
+        final response = await _client
+            .post(
+              Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/cancel'),
+            )
+            .timeout(requestTimeout);
 
-      if (response.statusCode != 200) {
-        debugPrint('TASK CANCEL ERROR: HTTP ${response.statusCode}');
-        return false;
+        if (response.statusCode != 200) {
+          debugPrint('TASK CANCEL ERROR: HTTP ${response.statusCode}');
+          return false;
+        }
+
+        final payload = jsonDecode(response.body);
+        if (payload is! Map<String, dynamic>) return false;
+        if (payload['status'] == 'not_found' && attempt < 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          continue;
+        }
+        if (payload['success'] != true) return false;
+
+        final request = payload['request'];
+        if (request is! Map<String, dynamic>) return false;
+
+        final returnedRequestId = request['id'];
+        final returnedStatus = request['status'];
+        if (returnedRequestId is! String ||
+            returnedRequestId != requestId ||
+            returnedStatus is! String ||
+            returnedStatus != 'cancelled') {
+          return false;
+        }
+        return true;
       }
-
-      final payload = jsonDecode(response.body);
-      if (payload is! Map<String, dynamic> || payload['success'] != true) {
-        return false;
-      }
-
-      final request = payload['request'];
-      if (request is! Map<String, dynamic>) {
-        return false;
-      }
-
-      final returnedRequestId = request['id'];
-      final returnedStatus = request['status'];
-      if (returnedRequestId is! String ||
-          returnedRequestId != requestId ||
-          returnedStatus is! String ||
-          returnedStatus != 'cancelled') {
-        return false;
-      }
-
-      return true;
+      return false;
     } catch (error) {
       debugPrint('TASK CANCEL REQUEST ERROR: ${error.runtimeType}');
       return false;
