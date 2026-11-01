@@ -1,10 +1,10 @@
 ## 2026-11-01 — Deferred TaskRunner request identity fencing (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
-- Fixed the deferred semantic-admission path so it reuses the original persisted request instead of attempting a second RequestStateManager.create() with the same ID.
-- Deferred continuation now verifies request ID, provider, original prompt and computer_use_enabled against persisted state and fails closed on mismatch.
-- After asynchronous semantic admission, TaskRunner rechecks the request lifecycle before continuing. If cancellation reaches a terminal state during NLU, execution submission and project side effects are skipped.
-- Added focused regressions for request reuse, identity mismatch and cancellation during NLU. Local Backend tests and compile checks have NOT yet been run; no PASS is claimed.
-- The separate created-state cancellation contract discrepancy remains open for review; no RequestStateManager transition policy was changed.
+- Fixed deferred semantic admission to reuse the original persisted request rather than attempting a duplicate RequestStateManager.create() with the same ID.
+- Generic requests now enter the persisted `queued` state before background NLU starts. This aligns API acknowledgement with stored lifecycle state and allows cancellation during semantic admission; `created` requests are not cancellable, matching the lifecycle contract.
+- Deferred continuation verifies request ID, provider, original prompt and computer_use_enabled against persisted state. After NLU it rechecks the same request is still queued; cancellation prevents execution submission and project initialization.
+- Queued requests may terminate as intelligence_proposed, planning_review_required, clarify or rejected after semantic admission. Added regression tests for request reuse, identity mismatch and cancellation during NLU.
+- Local Backend tests and compile checks have NOT yet been run; no PASS is claimed.
 
 ## 2026-11-01 — Batch C composition and policy alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
