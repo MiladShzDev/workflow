@@ -1,10 +1,18 @@
-## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-10-31 — CU-04B authentication validated; CU-04C execution runtime design started
 
-- Added a Backend dependency for the Computer Use proposal API requiring a 256-bit Bearer token from `MYAGENT_LOCAL_CLIENT_TOKEN`; missing server configuration fails with 503 and missing/incorrect credentials fail with 401 using constant-time comparison.
-- Packaged macOS AppDelegate provisions a fresh per-launch cryptographic token and shares it only with its child Backend and owning Flutter engine over the private MethodChannel. Debug mode requires the same exported token in both manually started processes.
-- Flutter obtains and validates the token before Backend readiness checks; readiness now includes an authenticated `/api/v1/computer-use/auth-check` call. Computer Use proposal list/create/decision calls attach the token.
-- Scope is intentionally limited to Computer Use proposal APIs, not every Backend route. Token possession does not defend against a compromised same-user process. No OS execution endpoint was added; OS Action execution remains disabled.
-- Local Backend tests, Flutter tests/analyzer, macOS build and manual Debug/packaged credential checks are pending. No PASS is claimed.
+- CU-04B source is implemented and local Debug validation is **USER-REPORTED PASS**: Backend focused suites 54/54 + 14/14, Flutter auth test 2/2, Python compileall, macOS Debug build, unauthenticated auth-check 401 and Flutter-authenticated readiness 200. `flutter analyze` still reports 35 issues; packaged Release credential flow is not validated. Full evidence: `docs/history/VALIDATION_LOG.md`.
+- Debug Backend launch must retain both `MYAGENT_APP_BUNDLE_PATH` (Debug app bundle discovery) and `MYAGENT_LOCAL_CLIENT_TOKEN` (256-bit local caller credential). They serve different purposes.
+- CU-04C is now **DESIGN ONLY**. Repository review found the approval claim/finish/recovery state machine and the ComputerUseEngine/ActionExecutor boundaries, but no connected execution use case or execute endpoint. OS Action execution remains disabled.
+- Canonical CU-04C design: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+- Hard constraints: one approved proposal authorizes exactly one Action; reconstruct execution input server-side; claim before side effects; route through ActionExecutor → ComputerUseEngine → trusted adapter; never replay an unknown outcome; do not reuse multi-step workflow orchestration; preserve single-process store constraint until storage is made cross-process safe.
+
+## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; USER-REPORTED DEBUG VALIDATION PASS)
+
+- Backend focused suites: 54/54 + 14/14 PASS; Flutter auth test: 2/2 PASS; `python -m compileall agent api`: success; macOS Debug build and manual unauthenticated 401 / authenticated 200 checks reported successful.
+- `flutter analyze` reports 35 issues. Evidence is developer-reported, not independently executed here. Packaged Release credential flow and full execution lifecycle are not validated.
+- Debug Backend environment requires both `MYAGENT_APP_BUNDLE_PATH` and `MYAGENT_LOCAL_CLIENT_TOKEN`; the former identifies the app bundle and the latter authenticates the local Desktop caller.
+- No OS execution endpoint exists or is enabled. The JSON approval store remains single-process; see ADR-070 and the detailed validation log.
+
 
 ## 2026-10-31 — CU-04A local validation accepted (USER-REPORTED)
 
