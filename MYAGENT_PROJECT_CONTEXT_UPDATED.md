@@ -1,3 +1,10 @@
+## 2026-10-31 — CU-04A single-use approval claim state machine (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The approval store now supports a digest- and identity-bound one-time claim from `approved` to `executing`, terminal result recording with an internal claim token, and startup recovery of interrupted claims to `unknown` without replay.
+- Expiry now applies to both pending and approved proposals. The JSON store remains single-process only; multi-worker/multi-process deployment is unsupported.
+- Added execution-claim tests and startup-lifespan recovery coverage. No execute endpoint or OS interaction was added. Local caller/session authentication, trusted runtime integration, observation/verification and local macOS acceptance remain open. OS Action execution remains disabled.
+- Required local validation is recorded in `docs/history/VALIDATION_LOG.md`; all new tests and compile checks are LOCAL VALIDATION PENDING.
+
 ## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Unconsumed proposals (`pending_approval` and `approved`) belonging to a cancelled Chat request are now transitioned to `cancelled` in the durable approval store. The transition is request-scoped and idempotent; rejected, expired and unrelated proposals are preserved.
