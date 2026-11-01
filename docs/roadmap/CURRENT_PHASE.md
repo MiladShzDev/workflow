@@ -6,6 +6,7 @@
 - Execute/Status API composition keeps the use case `enabled=False`; OS Action execution remains disabled. API presence is not activation.
 - Current blockers: Local Chat RequestState identity lifecycle, Flutter/API contract parity, capability/dependency policy parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
 - The 2026-11-01 audit was static; no local tests were run for it. Historical validation evidence remains attributed to its original reports.
+- Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 - Canonical runtime contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; implementation checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 
 - Added typed single-Action execution DTOs, bounded coordinator and disabled-by-default approval-consuming use case.
