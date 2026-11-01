@@ -1,3 +1,10 @@
+## 2026-11-01 — Batch B Local request identity and Execute DTO (SOURCE UPDATED)
+
+- Bound Local Ollama/GGUF Computer Use inference to the exact ConversationStore request identity and persisted RequestStateManager record.
+- Added idempotent Local request registration, duplicate-ID protection under the admission lock, and cancellation support while the Local request is in its initial state.
+- Aligned Backend Execute response with Flutter's strict disabled-mode DTO.
+- Added Backend regression tests. Local validation has not been run; see `docs/history/VALIDATION_LOG.md`. OS execution remains disabled.
+
 ## 2026-11-01 — Computer Use contract and ADR reconciliation (DOCUMENTATION ONLY)
 
 - Reconciled Chat integration, approval lifecycle, execution runtime, ADR-069/070/071, cross-platform architecture, Desktop UI and Current Phase with the audited repository source.
