@@ -28,7 +28,7 @@ class RequestStateManager:
     })
 
     ALLOWED_TRANSITIONS = {
-        "created": frozenset({"queued", "failed", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
+        "created": frozenset({"queued", "failed", "cancelled", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled"}),
         "running": frozenset({"completed", "failed", "cancelled", "planning_review_required"}),
         "completed": frozenset(),
