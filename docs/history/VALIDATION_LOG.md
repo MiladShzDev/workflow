@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-04A local validation (USER-REPORTED PASS)
+
+- Focused approval/store/API/macOS/lifespan suite: `tests.test_computer_use_approval_store`, `tests.test_computer_use_approval_execution_claim`, `tests.test_computer_use_approval_api`, `tests.test_macos_computer_use_adapter`, `tests.test_main_lifespan` — **52/52 tests PASS**.
+- Computer Use/Action regression suite: `tests.test_computer_use_contract`, `tests.test_computer_use_execution_orchestration`, `tests.test_action_executor_contract` — **14/14 tests PASS**.
+- `python -m compileall agent api` — completed without reported errors.
+- **Result:** 66 focused Backend tests PASS; compileall PASS, based on developer-provided local terminal output. This validates the CU-04A state-only claim/recovery implementation and its focused regression boundaries. It does not validate OS execution, real macOS input/observation, caller authentication, or the full Backend suite.
+- **Safety boundary unchanged:** no execution endpoint was added; OS Action execution remains disabled.
+
 ## 2026-10-31 — CU-04A single-use approval claim state machine (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `ComputerUseApprovalStore.claim_for_execution`: only an unexpired `approved` proposal can transition to `executing` after exact digest and request/conversation/provider/model identity checks. The store returns an internal execution token while omitting it from public records.
