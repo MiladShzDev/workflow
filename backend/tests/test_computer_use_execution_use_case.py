@@ -352,7 +352,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             return original_save(request_id, state)
 
         use_case = self._use_case_for_request_manager(manager)
-        with unittest.mock.patch.object(
+        with patch.object(
             manager.store,
             "save",
             side_effect=fail_admission_fence,
