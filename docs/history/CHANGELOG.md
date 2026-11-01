@@ -5234,3 +5234,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported Backend command `python -m unittest tests.test_native_inference_api -v` completed successfully: **33 tests passed** in 1.052s (`OK`).
 - The suite includes regression coverage for correlated Ollama envelopes, GGUF model identity matching, strict boolean and identity validation, disabled-mode metadata rejection, and fail-closed behavior when the bundled runtime is unverified.
 - This is user-reported API/unit validation only; real model-backed E2E, approval, OS execution, and Workspace regression remain pending.
+
+
+## 2026-10-31 — CU-04B Local Desktop authentication validated; CU-04C contract design started
+
+- Recorded developer-reported Backend (54/54 + 14/14), Flutter (2/2), compileall and macOS Debug integration evidence in `VALIDATION_LOG.md`.
+- Clarified the Debug startup environment contract: preserve `MYAGENT_APP_BUNDLE_PATH` for app-bundle discovery and `MYAGENT_LOCAL_CLIENT_TOKEN` for caller authentication.
+- CU-04C begins as a design-only execution-runtime contract. No execution endpoint or OS Action execution is enabled by this documentation change.
