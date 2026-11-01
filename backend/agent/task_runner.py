@@ -102,12 +102,37 @@ class TaskRunner:
             if provider_names is not None
             else provider_name or "auto"
         )
-        self.request_manager.create(
-            request_id,
-            request_provider,
-            task,
-            computer_use_enabled=computer_use_enabled,
-        )
+        if _deferred:
+            existing_state = self.request_manager.get(request_id)
+            if existing_state is None:
+                raise RuntimeError("Deferred request does not exist")
+            if (
+                existing_state.get("request_id") != request_id
+                or existing_state.get("provider") != request_provider
+                or existing_state.get("prompt") != task
+                or existing_state.get("computer_use_enabled") is not computer_use_enabled
+            ):
+                raise RuntimeError("Deferred request identity does not match its original admission")
+            if existing_state.get("status") in self.request_manager.TERMINAL_STATUSES:
+                return {
+                    "success": existing_state.get("status") != "failed",
+                    "id": request_id,
+                    "task": task,
+                    "status": existing_state.get("status"),
+                    "message": "Deferred request is already terminal",
+                    "created_at": existing_state.get("created_at", datetime.now().isoformat()),
+                    "data": existing_state.get("response") if isinstance(existing_state.get("response"), dict) else {},
+                    "actions": [],
+                }
+            if existing_state.get("status") != "created":
+                raise RuntimeError("Deferred request is not in its original created state")
+        else:
+            self.request_manager.create(
+                request_id,
+                request_provider,
+                task,
+                computer_use_enabled=computer_use_enabled,
+            )
 
         # Provider-backed generic natural-language admission may take longer than
         # the HTTP submission SLA because it waits for a WebView provider. The
@@ -165,6 +190,21 @@ class TaskRunner:
                 getattr(intent_result, "kind", None),
             )
             self._set_progress(request_id, "semantic_admission", "در حال تحلیل درخواست و تشخیص هدف...", active=False)
+            if _deferred:
+                current_state = self.request_manager.get(request_id)
+                if current_state is None or current_state.get("status") in self.request_manager.TERMINAL_STATUSES:
+                    return {
+                        "success": False,
+                        "id": request_id,
+                        "task": task,
+                        "status": current_state.get("status", "failed") if current_state else "failed",
+                        "message": "Deferred request ended before admission completed",
+                        "created_at": current_state.get("created_at", datetime.now().isoformat()) if current_state else datetime.now().isoformat(),
+                        "data": current_state.get("response") if current_state and isinstance(current_state.get("response"), dict) else {},
+                        "actions": [],
+                    }
+                if current_state.get("request_id") != request_id or current_state.get("status") != "created":
+                    raise RuntimeError("Deferred request changed identity or lifecycle state during admission")
             if (
                 conversation_id
                 and self.conversation_store is not None
