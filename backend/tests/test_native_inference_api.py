@@ -596,7 +596,13 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         ), patch(
             "core.agent_container.container.request_manager.register_local_computer_use_request",
             return_value=True,
-        ) as register_request, patch.object(
+        ) as register_request, patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch.object(
             OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
         ) as generate:
             response = self._client().post(
@@ -646,6 +652,12 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "core.agent_container.container.request_manager.register_local_computer_use_request",
             return_value=True,
         ) as register_request, patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch(
             "api.native_inference._verify_bundled_runtime",
             return_value=verification,
         ), patch.object(
@@ -719,6 +731,49 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "UNEXPECTED_COMPUTER_USE_METADATA")
+
+    def test_ordinary_local_ollama_request_is_registered_for_cancellation(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        result = {
+            "status": "completed",
+            "model_id": "qwen2.5:0.5b",
+            "response": "ordinary local answer",
+            "generation_enabled": True,
+        }
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.create",
+        ) as create_request, patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b",
+                    "prompt": "hello",
+                    "computer_use_enabled": False,
+                    "request_id": "local-request-1",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("computer_use", response.json())
+        create_request.assert_called_once_with(
+            request_id="local-request-1",
+            provider="local-ollama",
+            prompt="hello",
+            computer_use_enabled=False,
+        )
+        generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
     def test_gguf_computer_use_still_fails_closed_before_generation_without_verified_runtime(self):
         from agent.inference.gguf_inference import GGUFInferenceService
