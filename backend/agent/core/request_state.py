@@ -51,21 +51,24 @@ class RequestStateManager:
         *,
         computer_use_enabled: bool = False,
     ):
-        now = self._now()
-        state = {
-            "request_id": request_id,
-            "provider": provider,
-            "prompt": prompt,
-            "computer_use_enabled": computer_use_enabled,
-            "status": "created",
-            "response": None,
-            "progress": [],
-            "created_at": now,
-            "updated_at": now,
-        }
-        self.store.save(request_id, state)
-        self.requests[request_id] = state
-        request_metrics.request_created(request_id)
+        with self._computer_use_admission_lock:
+            if request_id in self.requests:
+                raise ValueError("request_id_already_exists")
+            now = self._now()
+            state = {
+                "request_id": request_id,
+                "provider": provider,
+                "prompt": prompt,
+                "computer_use_enabled": computer_use_enabled,
+                "status": "created",
+                "response": None,
+                "progress": [],
+                "created_at": now,
+                "updated_at": now,
+            }
+            self.store.save(request_id, state)
+            self.requests[request_id] = state
+            request_metrics.request_created(request_id)
 
     def register_local_computer_use_request(
         self,
