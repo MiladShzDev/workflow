@@ -1,3 +1,13 @@
+## 2026-11-01 — CU-04C typed single-Action use case and coordinator (USER-REPORTED LOCAL VALIDATION PASS)
+
+- Developer ran from `backend/`:
+  `python -m unittest tests.test_computer_use_execution_use_case tests.test_computer_use_approval_execution_claim tests.test_computer_use_approval_store tests.test_computer_use_action_integration -v`
+- **36/36 tests PASS** (`Ran 36 tests in 2.059s`; final result `OK`). This includes the 12 direct use-case tests, approval execution-claim tests, approval-store tests and canonical Computer Use Action integration tests.
+- `python -m compileall agent api tests` completed without reported errors.
+- **Evidence classification:** output was supplied directly by the developer in this project conversation; it was not independently executed in the repository-editing environment.
+- **Result:** direct Backend validation for the bounded CU-04C use-case/coordinator slice is USER-REPORTED PASS. This does not validate an API execute/status endpoint, AgentContainer wiring, Flutter integration, macOS OS Action execution, cancellation atomicity, full Backend suite or end-to-end product behavior.
+- **Safety boundary unchanged:** use case remains disabled by default and uncomposed; no execute/status endpoint exists; OS Action execution remains disabled. The RequestStateManager cancellation/admission race remains an explicit blocker to enabling execution.
+
 ## 2026-10-31 — CU-04C typed single-Action use case and coordinator (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added immutable typed execution request/result/status DTOs in `backend/agent/computer_use/execution_models.py`.
