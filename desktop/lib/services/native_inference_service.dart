@@ -538,7 +538,7 @@ class NativeInferenceService {
         {
           'q': query.trim(),
           'limit': '$limit',
-          if (cursor != null) 'cursor': cursor,
+          'cursor': ?cursor,
         },
         client: client,
       );
