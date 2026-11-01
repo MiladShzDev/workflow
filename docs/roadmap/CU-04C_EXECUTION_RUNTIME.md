@@ -1,6 +1,6 @@
 # CU-04C — Trusted Execution Runtime
 
-**Status:** DESIGN STARTED · IMPLEMENTATION NOT STARTED · OS ACTION EXECUTION DISABLED
+**Status:** FIRST BACKEND USE-CASE/COORDINATOR SOURCE ADDED · LOCAL VALIDATION PENDING · OS ACTION EXECUTION DISABLED
 
 ## Entry criteria
 
@@ -9,8 +9,8 @@
 - [x] Developer-reported CU-04B local Debug validation is recorded.
 - [x] Repository inventory of approval store, ActionExecutor, ComputerUseEngine, macOS adapter, workflow orchestrator and RequestWorker is documented.
 - [x] Execution Runtime contract drafted.
-- [ ] Contract review and acceptance criteria approved.
-- [ ] Typed single-action execution use case/coordinator implemented.
+- [ ] Contract review and acceptance criteria approved.\n- [ ] Close the RequestStateManager cancellation/admission race with an atomic lifecycle boundary before enabling dispatch.
+- [x] Typed single-action execution request/result, bounded coordinator and disabled-by-default use case source added.\n- [x] Direct Backend tests added for canonical ActionExecutor dispatch, replay, digest/identity checks, cancellation and unknown timeout outcomes.\n- [ ] Local validation of the new direct Backend tests.
 - [ ] Authenticated execute/status API implemented.
 - [ ] Confirmed macOS cancellation and bounded non-blocking execution implemented.
 - [ ] Concurrency, replay, crash/restart and failure tests pass locally.
@@ -35,3 +35,8 @@
 ## Next implementation batch
 
 After contract review, implement only the typed execution use case/coordinator and its direct Backend unit tests. Do not expose the execute endpoint in the same batch until the coordinator and state semantics are validated.
+
+
+## Current implementation boundary
+
+The first use-case slice is source-only and disabled by default. It is not composed into `AgentContainer` and no API route exposes it. The coordinator reserves bounded capacity before consuming an approval and retains capacity for a timed-out worker until its thread exits. Since the existing RequestStateManager does not offer atomic cancellation-versus-execution admission, a narrow race remains and is an explicit enablement blocker.
