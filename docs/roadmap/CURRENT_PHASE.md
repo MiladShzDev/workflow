@@ -1,4 +1,12 @@
-## 2026-10-31 — CU-04C typed Backend use case/coordinator added (LOCAL VALIDATION PENDING)
+## 2026-11-01 — Computer Use current repository status
+
+- Full inventory and gap analysis: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+- Workspace/IDE Phase 11/17 capabilities are implemented; do not rebuild discovery, observation, guarded input, process-boundary or workflow primitives.
+- Chat proposal/approval, one-time claim/recovery, typed single-Action use case, AgentContainer composition and authenticated Execute/Status routes exist in Source.
+- Execute/Status API composition keeps the use case `enabled=False`; OS Action execution remains disabled. API presence is not activation.
+- Current blockers: Local Chat RequestState identity lifecycle, Flutter/API contract parity, capability/dependency policy parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- The 2026-11-01 audit was static; no local tests were run for it. Historical validation evidence remains attributed to its original reports.
+- Canonical runtime contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; implementation checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 
 - Added typed single-Action execution DTOs, bounded coordinator and disabled-by-default approval-consuming use case.
 - Added direct Backend tests for canonical ActionExecutor dispatch, replay protection, digest/identity checks, request opt-in/cancellation and timeout-to-unknown handling.
