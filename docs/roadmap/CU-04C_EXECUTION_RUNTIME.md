@@ -63,3 +63,12 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - Source commits: `caecfe606433c382fe7d374368c5fdb5df69c2d9`, `b464b51a915b46183feac3640d7707ff214c3657`, `cc3106ba97e1d7a178aef76e9d810206866e5c83`, `d644543ad6c478c6704b2d46b8dd361ac63fc64f`, `1b9a142d7dd217d9cd10cca05006aad19b5a6e8b`, `319b4224a09d9bb52379d639d326337f0a667ae5`.
 - NOT RUN: Backend focused/full tests, Python compileall, Flutter tests/analyzer, macOS build/manual UI, actual OS cancellation/permissions, and Workspace regression. No PASS is claimed.
 - Remaining blockers: add and run deterministic manager-level race tests (including store-save failure), implement cooperative cancellation for OS subprocesses, connect Flutter controls/status UI, run restart/failure/concurrency integration tests, and perform controlled macOS plus Workspace validation.
+
+
+## 2026-11-01 — cancel/admission race tests and Desktop execution client (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added deterministic RequestStateManager tests for cancel-before-admission, admission-before-cancel, and admission-fence persistence failure. The persistence-failure test asserts that the approval claim is returned only to the internal caller and that no admission fence is published; cancellation remains possible because execution was not admitted.
+- Added authenticated Flutter service methods for POST execute and GET execution status. The client validates the response contract and accepts only the currently fail-closed `execution_enabled: false` state; it does not retry and does not expose an OS-cancel operation because the Backend contract has no cooperative cancellation endpoint.
+- This is service-layer connectivity only. The conversation proposal card does not yet expose execution state/actions, and the API runtime remains disabled.
+- NOT RUN in this editing environment: Backend tests/compileall, Flutter tests/analyzer, macOS build, Accessibility/Screen Recording permission tests, click/type/read-screen acceptance, and Workspace regression.
+- No PASS is claimed. Do not enable execution until local validation and controlled macOS acceptance are complete.
