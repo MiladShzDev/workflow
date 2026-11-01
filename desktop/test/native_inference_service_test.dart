@@ -292,6 +292,7 @@ void main() {
       expect(body['model_path'], '/app/models/downloaded.gguf');
       expect(body['prompt'], 'Explain local inference');
       expect(body['max_tokens'], 512);
+      expect(body['request_id'], 'local-gguf-request-1');
       return http.Response(jsonEncode({
         'status': 'completed',
         'model_path': '/app/models/downloaded.gguf',
@@ -304,6 +305,7 @@ void main() {
     final result = await NativeInferenceService.generateWithLocalGGUF(
       modelPath: '/app/models/downloaded.gguf',
       prompt: 'Explain local inference',
+      requestId: 'local-gguf-request-1',
       client: client,
     );
     expect(result['response'], 'Local response');
