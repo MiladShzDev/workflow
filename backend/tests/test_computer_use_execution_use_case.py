@@ -45,7 +45,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running"},
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             enabled=True,
         )
 
@@ -105,7 +105,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=canonical_executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "completed"},
+            request_state_getter=lambda _request_id: {"status": "completed", "computer_use_enabled": True},
             enabled=True,
         )
 
@@ -146,7 +146,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "cancelled"},
+            request_state_getter=lambda _request_id: {"status": "cancelled", "computer_use_enabled": True},
             enabled=True,
         )
         result = cancelled.execute(self._request())
@@ -155,7 +155,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.executor.execute.assert_not_called()
 
     def test_cancellation_after_claim_but_before_dispatch_is_not_executed(self):
-        states = iter(({"status": "running"}, {"status": "cancelled"}))
+        states = iter(({"status": "running", "computer_use_enabled": True}, {"status": "cancelled", "computer_use_enabled": True}))
         guarded = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,
