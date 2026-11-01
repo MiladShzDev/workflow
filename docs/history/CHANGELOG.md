@@ -5249,3 +5249,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Recorded developer-reported Backend (54/54 + 14/14), Flutter (2/2), compileall and macOS Debug integration evidence in `VALIDATION_LOG.md`.
 - Clarified the Debug startup environment contract: preserve `MYAGENT_APP_BUNDLE_PATH` for app-bundle discovery and `MYAGENT_LOCAL_CLIENT_TOKEN` for caller authentication.
 - CU-04C begins as a design-only execution-runtime contract. No execution endpoint or OS Action execution is enabled by this documentation change.
+
+## 2026-11-01 — Repair BackendSupervisor auth-aware Flutter tests
+
+- Updated `desktop/test/backend_supervisor_test.dart` to mock the native local-client token and authenticated readiness probe.
+- The healthy Debug backend case now asserts the Bearer authorization header on `/api/v1/computer-use/auth-check`. The no-backend case provides the auth token before checking startup behavior. The missing-native-auth case now explicitly expects fail-closed startup and verifies no HTTP backend request is made.
+- Commit: `d2320fc631aa1451207a7d6b152011b5a0c48999`.
+- Developer-reported focused result: `flutter test test/backend_supervisor_test.dart` — **3/3 PASS**. Full Flutter suite and macOS acceptance remain outstanding. OS execution remains disabled.
