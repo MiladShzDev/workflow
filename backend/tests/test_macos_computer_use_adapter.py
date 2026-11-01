@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.macos_screen_observer import MacOSScreenObserver, ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.process_manager import ProcessManager, ProcessResult
 
@@ -168,6 +169,35 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(run.call_args.args[0], ["open", "-a", "Visual Studio Code"])
         self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_read_screen_uses_process_manager_and_reports_cancellation(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            False,
+            "Process execution cancelled",
+            "",
+            "",
+            -15,
+            cancelled=True,
+        )
+        observer = MacOSScreenObserver(process_manager=manager)
+        with patch("agent.computer_use.macos_screen_observer.platform.system", return_value="Darwin"):
+            with self.assertRaises(ScreenObservationCancelled):
+                observer.capture_png_base64(timeout_seconds=7)
+
+        self.assertEqual(manager.run.call_args.args[0], "screencapture")
+        self.assertEqual(manager.run.call_args.args[1][:3], ["-x", "-t", "png"])
+
+    def test_read_screen_cancellation_is_exposed_in_computer_use_result(self):
+        adapter = MacOSComputerAdapter(process_manager=Mock())
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture",
+            side_effect=ScreenObservationCancelled("Screen capture was cancelled"),
+        ):
+            result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
+
+        self.assertFalse(result.success)
+        self.assertTrue(result.cancelled)
 
     def test_read_screen_uses_observation_boundary(self):
         adapter = MacOSComputerAdapter()
