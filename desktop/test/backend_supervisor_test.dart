@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.myagent/backend-supervisor');
+  final testToken = List<String>.filled(64, 'a').join();
 
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
@@ -20,16 +21,27 @@ void main() {
   test('accepts a healthy external MyAgent backend in Debug', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      channel,
-      (call) async => '/Applications/MyAgent.app',
-    );
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'getLocalClientToken') return testToken;
+      if (call.method == 'getAppBundlePath') return '/Applications/MyAgent.app';
+      throw MissingPluginException();
+    });
     final client = MockClient((request) async {
-      expect(request.url.path, '/health');
-      return http.Response(
-        jsonEncode({'status': 'ok', 'service': 'myagent-agent', 'app_bundle_path': '/Applications/MyAgent.app'}),
-        200,
-      );
+      if (request.url.path == '/health') {
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'service': 'myagent-agent',
+            'app_bundle_path': '/Applications/MyAgent.app',
+          }),
+          200,
+        );
+      }
+      if (request.url.path == '/api/v1/computer-use/auth-check') {
+        expect(request.headers['authorization'], 'Bearer $testToken');
+        return http.Response(jsonEncode({'success': true}), 200);
+      }
+      fail('Unexpected backend request: ${request.url.path}');
     });
 
     final result = await BackendSupervisor.ensureStarted(client: client);
@@ -44,11 +56,12 @@ void main() {
     var startBackendCalled = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'getLocalClientToken') return testToken;
       if (call.method == 'startBackend') startBackendCalled = true;
       if (call.method == 'getAppBundlePath') return '/Applications/MyAgent.app';
       throw MissingPluginException();
     });
-    final client = MockClient((_) async => http.Response(
+    final client = MockClient((request) async => http.Response(
       jsonEncode({'status': 'ok', 'service': 'other-service'}),
       200,
     ));
@@ -64,22 +77,29 @@ void main() {
     client.close();
   });
 
-  test('accepts a manually launched source backend without bundle identity in Debug', () async {
+  test('fails closed when Debug has no native local-client auth provider', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     var channelCalled = false;
+    var backendRequested = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async {
       channelCalled = true;
       throw MissingPluginException();
     });
-    final client = MockClient((_) async => http.Response(
-      jsonEncode({'status': 'ok', 'service': 'myagent-agent', 'app_bundle_path': null}),
-      200,
-    ));
+    final client = MockClient((_) async {
+      backendRequested = true;
+      return http.Response(
+        jsonEncode({'status': 'ok', 'service': 'myagent-agent', 'app_bundle_path': null}),
+        200,
+      );
+    });
+
     final result = await BackendSupervisor.ensureStarted(client: client);
-    expect(result.code, 'external_backend_ready');
-    expect(result.isReady, isTrue);
-    expect(channelCalled, isFalse);
+
+    expect(result.code, 'local_client_auth_unavailable');
+    expect(result.isReady, isFalse);
+    expect(channelCalled, isTrue);
+    expect(backendRequested, isFalse);
     client.close();
   });
 }
