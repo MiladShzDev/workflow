@@ -1,7 +1,7 @@
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** CU-03 BACKEND + LOCAL CHAT REVIEW UI SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; OS ACTION EXECUTION DISABLED  
+**وضعیت:** CU-03 BACKEND + LOCAL CHAT REVIEW UI SOURCE IMPLEMENTED; CU-04A APPROVAL CLAIM STATE MACHINE SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING; OS ACTION EXECUTION DISABLED  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
@@ -310,6 +310,15 @@ GitHub Actions فقط اطلاعات جانبی است؛ پذیرش فقط بر 
 - تست اجرا نشده با برچسب NOT RUN ثبت می‌شود؛ تست کاربر با برچسب USER-REPORTED ثبت می‌شود تا evidence و provenance روشن بماند.
 - مرحله فقط وقتی complete است که کد، تست، مستندات و evidence با هم سازگار باشند.
 
+
+
+## CU-04A implementation update — 2026-10-31 (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Durable approval records now support a single-use claim from `approved` to `executing`, bound to the exact digest and request/conversation/provider/model identities. The internal execution token is not exposed in public proposal records.
+- Terminal result persistence is fenced by the execution token. Restart recovery marks interrupted claims `unknown` and does not retry them.
+- The JSON approval store remains single-process; multi-worker/multi-process deployment is not supported. No OS execute endpoint or adapter invocation was added.
+- Local caller/session authentication, trusted runtime execution, observation/verification, cancellation of in-flight OS operations, provider/WebView proposal extraction, and local macOS acceptance remain open. Keep OS Action execution disabled.
+- Focused tests and compile checks are required locally; see `docs/history/VALIDATION_LOG.md`. No validation PASS is claimed for this source update.
 
 ## 13. Workspace non-regression constraint (binding)
 
