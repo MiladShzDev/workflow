@@ -144,7 +144,8 @@ class AppDelegate: FlutterAppDelegate {
     #else
     var bytes = [UInt8](repeating: 0, count: 32)
     let status = bytes.withUnsafeMutableBytes { buffer in
-      SecRandomCopyBytes(kSecRandomDefault, buffer.count, buffer.baseAddress!)
+      guard let baseAddress = buffer.baseAddress else { return errSecParam }
+      return SecRandomCopyBytes(kSecRandomDefault, buffer.count, baseAddress)
     }
     guard status == errSecSuccess else {
       throw NSError(domain: "MyAgentBackendSupervisor", code: 21)
