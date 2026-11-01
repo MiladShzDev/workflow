@@ -2,6 +2,8 @@
 
 **Status:** DIRECT BACKEND VALIDATION PASS (USER-REPORTED) · EXECUTION STILL DISABLED
 
+> **Current status — 2026-11-01:** Source includes AgentContainer composition and authenticated Execute/Status routes. The API composition passes `enabled=False`, so no OS Action is dispatched. Older checklist/history statements in this roadmap that say the use case is unwired or that Execute/Status routes do not exist are superseded. This roadmap records the development sequence; the full source inventory and remaining gaps are in `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+
 ## Entry criteria
 
 - [x] CU-04A approval claim / finish / startup recovery source exists.
