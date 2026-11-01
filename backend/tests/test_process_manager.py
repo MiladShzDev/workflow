@@ -3,6 +3,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 from agent.process_manager import ProcessManager
 
@@ -57,6 +58,13 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertTrue(results[0].cancelled)
         self.assertFalse(results[0].timed_out)
         self.assertEqual(manager.active_count(), 0)
+
+    def test_already_exited_process_is_not_reported_as_cancelled(self):
+        process = Mock()
+        process.poll.return_value = 0
+
+        self.assertFalse(ProcessManager._terminate_process_group(process))
+        process.wait.assert_not_called()
 
     def test_cancel_without_active_child_does_not_leave_stale_request_marker(self):
         manager = ProcessManager()
