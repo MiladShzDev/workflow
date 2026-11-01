@@ -1,6 +1,6 @@
 # CU-04C — Computer Use Trusted Execution Runtime Contract
 
-**Status:** DESIGN BASELINE ONLY — NOT IMPLEMENTED  
+**Status:** CONTRACT + DISABLED BACKEND USE-CASE/COORDINATOR SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Prerequisites:** CU-03 proposal/review path; CU-04A one-time approval claim state machine; CU-04B local Desktop caller authentication  
 **Product invariants:** Local execution · Selected provider/model only · Every Action separately approved
 
@@ -104,3 +104,24 @@ Result payloads must be bounded and sanitized. Screen bytes, arbitrary process s
 No arbitrary shell or executable; no provider-selected adapter; no multi-Action/batch execution; no automatic retries/replay; no privilege escalation or permission bypass; no Workspace-rooted implicit authority; no claim of cross-platform support without a validated adapter on that platform.
 
 This document is a design contract only. It adds no runtime, endpoint or OS execution capability.
+
+
+## 10. First implementation slice — disabled typed use case
+
+The initial Backend slice now exists in:
+
+- `backend/agent/computer_use/execution_models.py`: immutable typed request, status enum and sanitized result DTO.
+- `backend/agent/computer_use/execution_coordinator.py`: bounded active-plus-pending capacity lease and thread dispatch. A timed-out worker retains its slot until the underlying thread actually exits.
+- `backend/agent/computer_use/execution_use_case.py`: persisted proposal lookup, identity and digest recomputation, parent request cancellation checks, one-time claim, server-side Action reconstruction, canonical `ActionExecutor.execute()` dispatch, and terminal result fencing.
+- `backend/tests/test_computer_use_execution_use_case.py`: direct unit coverage including canonical ActionExecutor integration, replay prevention, digest/identity mismatch, cancellation, timeout and conservative unknown outcomes.
+
+Safety properties of this slice:
+
+- `enabled=False` is the default. It is not wired into `AgentContainer`, FastAPI, or application startup; there is still no execute/status endpoint.
+- The public result DTO exposes only proposal ID, coarse status and a bounded result code. It does not expose the execution ID, Action result data, screen bytes or arbitrary adapter messages.
+- Adapter false results, worker exceptions and timeouts become `unknown` because the current adapter contract cannot prove that no side effect occurred.
+- A timeout does not cancel the worker thread. Its capacity lease remains held until actual worker completion, preventing unbounded orphan work.
+- A second parent-request cancellation check occurs after claim and before dispatch. `RequestStateManager` currently has no atomic cancellation/admission transaction, so a narrow race remains; the feature stays disabled until that lifecycle race is closed or explicitly accepted with a stronger synchronization boundary.
+- Dispatch is synchronous from the use-case caller's perspective. Any future async API must call it off the event loop (for example via a managed worker thread) and must not treat request disconnect as OS-operation cancellation.
+
+This is a bounded source implementation only. It has not been locally executed or validated. Do not enable it or expose it through an API until direct Backend tests and the remaining cancellation, lifecycle and macOS acceptance gates pass.
