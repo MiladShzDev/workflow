@@ -70,7 +70,12 @@ class ComputerUseExecutionUseCase:
             }
             if any(proposal.get(key) != value for key, value in identity.items()):
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_identity_mismatch")
-            if not hmac.compare_digest(str(proposal.get("digest", "")), request.expected_digest):
+            if (
+                not isinstance(request.expected_digest, str)
+                or len(request.expected_digest) != 64
+                or any(char not in "0123456789abcdef" for char in request.expected_digest)
+                or not hmac.compare_digest(str(proposal.get("digest", "")), request.expected_digest)
+            ):
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_digest_mismatch")
 
             try:
@@ -95,6 +100,8 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_unavailable")
             if request_state is None:
                 return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "parent_request_not_found")
+            if not isinstance(request_state, dict):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_state_invalid")
             if request_state.get("status") == "cancelled":
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
