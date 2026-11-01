@@ -1,3 +1,10 @@
+## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Parent request identity now follows canonical Computer Use Action dispatch into the ProcessManager context; context is reset in `finally`.
+- MacOSComputerAdapter can terminate tracked helper processes through the injected ProcessManager, including pointer/keyboard AppleScript and application helper commands; RUN_PROCESS already uses the same manager via TerminalProcessBoundary.
+- This is not yet end-to-end active cancellation: the post-admission cancellation API path and READ_SCREEN observer cancellation remain open. Uncertain outcomes remain non-replayable; API execution stays disabled.
+- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-01 — CU-04C admission and recovery validation update
 
 - Added deterministic coverage for RequestStateManager cancellation/admission ordering, failure to persist the durable admission fence, and restart recovery without replay.
