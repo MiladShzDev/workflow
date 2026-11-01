@@ -1,5 +1,7 @@
 import tempfile
+import threading
 import unittest
+from unittest.mock import Mock
 from pathlib import Path
 
 from agent.core.request_state import RequestStateManager
@@ -58,7 +60,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             manager = RequestStateManager(RequestStore(directory))
             manager.create("request-race", "local", "inspect", computer_use_enabled=True)
             self.assertTrue(manager.update_status("request-race", "queued"))
-            operation = unittest.mock.Mock(return_value={"claimed": True})
+            operation = Mock(return_value={"claimed": True})
 
             self.assertTrue(manager.cancel("request-race"))
             admitted, result = manager.run_if_computer_use_active(
@@ -144,7 +146,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 "computer_use_execution_admitted",
                 manager.get("request-race"),
             )
-            self.assertFalse(manager.cancel("request-race") is False)
+            self.assertTrue(manager.cancel("request-race"))
 
 
 if __name__ == "__main__":
