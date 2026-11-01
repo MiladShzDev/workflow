@@ -1,3 +1,14 @@
+## 2026-11-01 — CU-04C request-scoped macOS process cancellation regression (USER-REPORTED LOCAL VALIDATION PASS)
+
+- Developer pulled `main` through `6b444000f5a5add6c19543d9991b8d2395154ef1` and ran an isolated 11-module Backend regression batch with the default RequestStore redirected to a fresh `TemporaryDirectory`.
+- Modules: `test_computer_use_execution_use_case`, `test_computer_use_approval_execution_claim`, `test_computer_use_approval_store`, `test_computer_use_approval_api`, `test_macos_computer_use_adapter`, `test_agent_container_computer_use_composition`, `test_computer_use_contract`, `test_computer_use_action_integration`, `test_main_lifespan`, `test_process_manager`, `test_terminal_process_boundary`.
+- **98/98 tests PASS** (`Ran 98 tests in 3.244s`; final result `OK`).
+- `python -m compileall agent api tests` completed without reported errors.
+- New regression coverage includes ProcessManager-backed macOS pointer/keyboard helper execution, confirmed cancellation reporting, and request-ID context propagation/cleanup across canonical Action dispatch.
+- **Evidence classification:** terminal output supplied by the developer; not independently executed in the repository-editing environment.
+- **Scope:** focused Backend regression only. No full Backend suite, Flutter validation, real macOS Accessibility/OS Action scenario, active post-admission API cancellation, READ_SCREEN observer cancellation or packaged product acceptance was run.
+- **Safety boundary unchanged:** Execute API remains composed with `enabled=False`; OS Action execution remains disabled. CU-04C remains partial/not accepted.
+
 ## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Propagated the canonical parent request ID through `ActionRequest` and scoped it around `ComputerUseActionExecutor` dispatch, restoring the previous ProcessManager context in `finally`.
