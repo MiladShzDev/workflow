@@ -9,9 +9,7 @@
 - Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 - Current contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 
-- Added typed execution DTOs, bounded coordinator and disabled-by-default one-Action use case; direct Backend tests added but not locally run.
-- No AgentContainer/FastAPI wiring or execute endpoint; OS Action execution remains disabled.
-- Cancellation/admission race in RequestStateManager remains an enablement blocker.
+**Historical 2026-10-31 implementation snapshot (superseded):** At that point the typed use case had not yet been wired and no Execute endpoint existed. Current 2026-11-01 status is recorded in the audit above: AgentContainer composition and authenticated Execute/Status routes now exist, but API composition remains disabled with enabled=False. Local Chat RequestState identity and remaining runtime acceptance gates remain open.
 - Canonical details: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`; validation: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-10-31 — CU-04B authentication validated; CU-04C execution runtime design started
