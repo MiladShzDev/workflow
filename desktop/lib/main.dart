@@ -36,6 +36,8 @@ void main() async {
         'A different MyAgent backend is already using port 8765. Stop the conflicting backend, then reopen MyAgent.',
       'local_client_auth_unavailable' =>
         'Local Desktop authentication is not configured. In Debug, export the same 64-character lowercase hex MYAGENT_LOCAL_CLIENT_TOKEN before starting both Backend and Flutter.',
+      'backend_auth_mismatch' =>
+        'The running Backend belongs to a different Desktop launch credential. Stop that Backend and restart it with the current local authentication token.',
       'backend_not_running' =>
         'Debug mode does not start the backend. In another terminal run: cd backend && python3 -m uvicorn main:app --host 127.0.0.1 --port 8765',
       'backend_executable_missing' =>
