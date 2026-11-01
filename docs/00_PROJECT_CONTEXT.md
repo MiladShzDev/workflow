@@ -6,7 +6,7 @@
 - Late Local inference responses/errors are ignored in Desktop after Backend-confirmed cancellation. Cancellation is not reported as successful unless the same request ID is confirmed in cancelled state.
 - Developer-reported focused validation: Backend **41/41 PASS** plus `python -m compileall agent api tests`; Flutter **63/63 PASS** across the three cancellation-related targets. This does not establish full-suite or device-level acceptance.
 - A follow-up analyzer cleanup updated async BuildContext guards, removed dead inference UI code, migrated deprecated opacity/state APIs, and applied a null-aware map entry. These source changes have NOT yet been revalidated locally; the previous 34-finding analyzer output must be rerun.
-- Canonical Desktop lifecycle and current evidence: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md` and `docs/history/VALIDATION_LOG.md`. Current source tip: `074bef4207c997264d02e4846df016c366d9e598`. Full suites, macOS Debug/Release, real Ollama/GGUF cancellation, and Workspace regression remain pending. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
+- Canonical Desktop lifecycle and current evidence: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md` and `docs/history/VALIDATION_LOG.md`. Current source tip: `7d228c63d0fffbc9c1f42058434282cc5b93017c`. Two mocked GGUF child cleanup regression tests have since been added; they are not yet run. Full suites, macOS Debug/Release, real Ollama/GGUF cancellation, and Workspace regression remain pending. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
 
 ## 2026-11-01 — CU-04D READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
