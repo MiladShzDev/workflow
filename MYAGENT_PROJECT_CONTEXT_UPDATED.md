@@ -1,3 +1,10 @@
+## 2026-11-01 — CU-04C authenticated active-process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a bearer-authenticated API route to request termination of an already executing proposal's tracked macOS helper process. Request/conversation ownership, opt-in and durable execution admission are rechecked.
+- Supported actions are limited to managed app launch/focus and pointer/keyboard helper processes. READ_SCREEN cancellation is not yet supported.
+- Confirmed process termination is not proof that an OS side effect was not already applied; outcome remains unknown until worker persistence. ProcessManager does not retain stale cancellation markers for requests with no tracked child.
+- New API/ProcessManager tests are pending local validation. Execute API remains disabled; OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Parent request identity now follows canonical Computer Use Action dispatch into the ProcessManager context; context is reset in `finally`.
