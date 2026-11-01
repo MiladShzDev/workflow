@@ -1,9 +1,11 @@
 import unittest
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.process_manager import ProcessManager, ProcessResult
 
 
 class _RecordingAdapter:
@@ -88,6 +90,52 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(run.call_args.args[0][:2], ["osascript", "-e"])
         self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_cancel_reports_only_confirmed_process_termination(self):
+        manager = Mock()
+        manager.cancel.return_value = 1
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        self.assertTrue(adapter.cancel("request-1"))
+        manager.cancel.assert_called_once_with("request-1")
+
+        manager.cancel.return_value = 0
+        self.assertFalse(adapter.cancel("request-2"))
+
+    def test_pointer_keyboard_operation_uses_injected_process_manager(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(True, "Process completed successfully", "", "", 0)
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        token = ProcessManager.set_request_id("request-pointer-1")
+        try:
+            with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+                result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+        finally:
+            ProcessManager.reset_request_id(token)
+
+        self.assertTrue(result.success)
+        args = manager.run.call_args.args
+        self.assertEqual(args[0], "osascript")
+        self.assertEqual(args[1][:1], ["-e"])
+        self.assertEqual(args[2], Path.cwd())
+        self.assertEqual(args[3], 5)
+
+    def test_terminated_pointer_keyboard_operation_is_reported_as_cancelled(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            False,
+            "Process execution cancelled",
+            "",
+            "",
+            -15,
+            cancelled=True,
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+
+        self.assertFalse(result.success)
+        self.assertTrue(result.cancelled)
 
     def test_non_macos_host_fails_closed(self):
         adapter = MacOSComputerAdapter()
