@@ -133,9 +133,9 @@ class _SettingsTile extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.13),
+                color: color.withValues(alpha: 0.13),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: color.withOpacity(0.42)),
+                border: Border.all(color: color.withValues(alpha: 0.42)),
               ),
               child: Icon(icon, color: color, size: 22),
             ),
