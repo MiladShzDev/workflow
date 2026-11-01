@@ -11,7 +11,7 @@
 
 - Added typed single-Action execution DTOs, bounded coordinator and disabled-by-default approval-consuming use case.
 - Added direct Backend tests for canonical ActionExecutor dispatch, replay protection, digest/identity checks, request opt-in/cancellation and timeout-to-unknown handling.
-- The use case is not wired into AgentContainer or FastAPI. No execute endpoint or OS Action activation exists.
+- The typed use case is composed through AgentContainer and authenticated Execute/Status routes exist; API composition passes enabled=False, so OS Action execution remains disabled. Local Chat request identity and end-to-end Desktop execution lifecycle remain incomplete.
 - The RequestStateManager cancellation/admission race remains an enablement blocker. Local tests have not been run.
 - Canonical contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`; validation: `docs/history/VALIDATION_LOG.md`.
 
@@ -19,7 +19,7 @@
 
 - CU-04B source is implemented and local Debug validation is **USER-REPORTED PASS**: Backend focused suites 54/54 + 14/14, Flutter auth test 2/2, Python compileall, macOS Debug build, unauthenticated auth-check 401 and Flutter-authenticated readiness 200. `flutter analyze` still reports 35 issues; packaged Release credential flow is not validated. Full evidence: `docs/history/VALIDATION_LOG.md`.
 - Debug Backend launch must retain both `MYAGENT_APP_BUNDLE_PATH` (Debug app bundle discovery) and `MYAGENT_LOCAL_CLIENT_TOKEN` (256-bit local caller credential). They serve different purposes.
-- CU-04C is now **DESIGN ONLY**. Repository review found the approval claim/finish/recovery state machine and the ComputerUseEngine/ActionExecutor boundaries, but no connected execution use case or execute endpoint. OS Action execution remains disabled.
+- At the 2026-10-31 snapshot, CU-04C was treated as **DESIGN ONLY** and no connected execution use case or Execute endpoint was present. This historical snapshot is superseded by the 2026-11-01 source status above: AgentContainer composition and authenticated Execute/Status routes now exist, while API execution remains disabled.
 - Canonical CU-04C design: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 - Hard constraints: one approved proposal authorizes exactly one Action; reconstruct execution input server-side; claim before side effects; route through ActionExecutor → ComputerUseEngine → trusted adapter; never replay an unknown outcome; do not reuse multi-step workflow orchestration; preserve single-process store constraint until storage is made cross-process safe.
 
