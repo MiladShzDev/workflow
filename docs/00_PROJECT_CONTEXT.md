@@ -1,3 +1,8 @@
+## 2026-11-01 — CU-04C validation update
+
+- The authenticated managed-process cancellation API and ProcessManager changes passed the developer-reported focused local regression: 103/103 tests across 11 Backend modules, plus successful `compileall` (see Validation Log).
+- Full Backend suite, Flutter, real macOS Accessibility/OS Action, READ_SCREEN cancellation and packaged acceptance remain unvalidated. Execute API remains disabled.
+
 ## 2026-11-01 — CU-04C active helper cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added an authenticated cancellation route for a proposal currently in `executing` state. It verifies request/conversation ownership, request-level opt-in and the durable admission fence before delegating to ComputerUseEngine cancellation.
