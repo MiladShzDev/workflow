@@ -105,6 +105,117 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
         self.assertFalse(decided.json()["execution_enabled"])
 
+    def _create_executing_proposal(self, action="click"):
+        proposal = self.store.create(
+            request_id=self.payload["request_id"],
+            conversation_id=self.conversation_id,
+            provider_id=self.payload["provider_id"],
+            model_id=self.payload["model_id"],
+            action=action,
+            parameters={"x": 10, "y": 20} if action == "click" else {},
+            timeout_seconds=30,
+            destructive=False,
+            idempotency_key=f"cancel-{action}-proposal",
+        )
+        self.store.decide(
+            proposal["proposal_id"],
+            decision="approved",
+            expected_digest=proposal["digest"],
+        )
+        self.store.claim_for_execution(
+            proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id=self.payload["request_id"],
+            conversation_id=self.conversation_id,
+            provider_id=self.payload["provider_id"],
+            model_id=self.payload["model_id"],
+        )
+        return proposal
+
+    def test_cancel_execution_requires_admitted_executing_proposal(self):
+        proposal = self._create_executing_proposal()
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "status": "running",
+                "computer_use_enabled": True,
+                "computer_use_execution_admitted": True,
+            },
+        ), patch.object(
+            approval_api.container.computer_use_engine,
+            "cancel",
+            return_value=True,
+        ) as cancel:
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/cancel"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "cancellation_confirmed")
+        self.assertEqual(response.json()["outcome"], "unknown")
+        cancel.assert_called_once_with(self.payload["request_id"])
+
+    def test_cancel_execution_does_not_claim_unconfirmed_termination(self):
+        proposal = self._create_executing_proposal()
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "status": "running",
+                "computer_use_enabled": True,
+                "computer_use_execution_admitted": True,
+            },
+        ), patch.object(
+            approval_api.container.computer_use_engine,
+            "cancel",
+            return_value=False,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/cancel"
+            )
+
+        self.assertEqual(response.json()["status"], "cancellation_unconfirmed")
+        self.assertIs(response.json()["success"], False)
+        self.assertEqual(response.json()["outcome"], "unknown")
+
+    def test_cancel_execution_rejects_screen_observation_without_managed_boundary(self):
+        proposal = self._create_executing_proposal(action="read_screen")
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "status": "running",
+                "computer_use_enabled": True,
+                "computer_use_execution_admitted": True,
+            },
+        ), patch.object(
+            approval_api.container.computer_use_engine,
+            "cancel",
+        ) as cancel:
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/cancel"
+            )
+
+        self.assertEqual(response.json()["status"], "unsupported")
+        self.assertEqual(
+            response.json()["reason"],
+            "action_has_no_managed_cancellation_boundary",
+        )
+        cancel.assert_not_called()
+
     def test_execute_response_includes_explicit_disabled_flag(self):
         from types import SimpleNamespace
         from agent.computer_use.execution_models import ComputerUseExecutionStatus
