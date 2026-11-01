@@ -72,3 +72,14 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - This is service-layer connectivity only. The conversation proposal card does not yet expose execution state/actions, and the API runtime remains disabled.
 - NOT RUN in this editing environment: Backend tests/compileall, Flutter tests/analyzer, macOS build, Accessibility/Screen Recording permission tests, click/type/read-screen acceptance, and Workspace regression.
 - No PASS is claimed. Do not enable execution until local validation and controlled macOS acceptance are complete.
+
+## 2026-11-01 — Focused cancellation/admission and Desktop auth tests validated
+
+- [x] Local cancellation/admission regression tests: **18/18 PASS** (developer-reported); includes cancellation before admission, cancellation rejected after durable admission fence, and fence-persistence failure.
+- [x] Python compile check: `python -m compileall agent api tests` completed without errors (developer-reported).
+- [x] Focused Desktop BackendSupervisor tests: **3/3 PASS** (developer-reported) after commit `d2320fc631aa1451207a7d6b152011b5a0c48999`.
+- [ ] Rerun the full Flutter suite; the earlier full run had three failures in this test file before the auth-aware test fix.
+- [ ] Resolve/review existing Flutter analyzer warnings and rerun analyzer.
+- [ ] Complete macOS Debug/Release validation, local auth handshake checks, permission-gated UI observation, and safe cancellation tests.
+- [ ] Implement and validate cooperative cancellation before any OS execution enablement.
+- **Status:** focused tests PASS; CU-04C remains PARTIAL / NOT ACCEPTED. Execute API remains hard-disabled and no OS Action can be dispatched.
