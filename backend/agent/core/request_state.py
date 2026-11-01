@@ -67,6 +67,53 @@ class RequestStateManager:
         self.requests[request_id] = state
         request_metrics.request_created(request_id)
 
+    def register_local_computer_use_request(
+        self,
+        request_id: str,
+        provider: str,
+        prompt: str,
+    ) -> bool:
+        """Atomically register a Local Chat request eligible for proposal review.
+
+        Registration is idempotent only for the exact same, still-created
+        request. It never upgrades an existing non-Computer-Use request or
+        reopens a terminal/cancelled request.
+        """
+        if (
+            not isinstance(request_id, str) or not request_id.strip()
+            or len(request_id) > 256
+            or not isinstance(provider, str) or not provider.strip()
+            or len(provider) > 256
+            or not isinstance(prompt, str) or not prompt.strip()
+        ):
+            return False
+        with self._computer_use_admission_lock:
+            existing = self.requests.get(request_id)
+            if existing is not None:
+                return (
+                    existing.get("provider") == provider
+                    and existing.get("prompt") == prompt
+                    and existing.get("computer_use_enabled") is True
+                    and existing.get("status") == "created"
+                    and existing.get("computer_use_execution_admitted") is not True
+                )
+            now = self._now()
+            state = {
+                "request_id": request_id,
+                "provider": provider,
+                "prompt": prompt,
+                "computer_use_enabled": True,
+                "status": "created",
+                "response": None,
+                "progress": [],
+                "created_at": now,
+                "updated_at": now,
+            }
+            self.store.save(request_id, state)
+            self.requests[request_id] = state
+            request_metrics.request_created(request_id)
+            return True
+
     def recover_interrupted_requests(self) -> int:
         """Fail closed requests left queued/running across a process restart."""
         recovered = 0
