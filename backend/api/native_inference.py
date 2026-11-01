@@ -1,9 +1,11 @@
 """Read-only status and local-model discovery for native inference."""
+import asyncio
 import os
 import platform
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 
 from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
@@ -406,13 +408,87 @@ def _local_cu_metadata(payload: dict) -> dict | None:
         raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_FLAG"})
     keys = ("provider_id", "conversation_id", "request_id")
     if not enabled:
-        if any(key in payload for key in keys):
+        # Ordinary Local Chat may provide only its opaque request ID so the
+        # existing Task cancellation endpoint can address the active inference.
+        if any(key in payload for key in ("provider_id", "conversation_id")):
             raise HTTPException(status_code=422, detail={"code": "UNEXPECTED_COMPUTER_USE_METADATA"})
-        return None
+        request_id = payload.get("request_id")
+        if request_id is None:
+            return None
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            raise HTTPException(status_code=422, detail={"code": "INVALID_LOCAL_REQUEST_ID"})
+        return {"request_id": request_id}
     values = {key: payload.get(key) for key in keys}
     if any(not isinstance(value, str) or not value.strip() or len(value) > 256 for value in values.values()):
         raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_IDENTITY"})
     return values
+
+
+def _register_local_inference_request(metadata: dict | None, prompt: str, *, provider: str, computer_use_enabled: bool) -> str | None:
+    """Persist a Local request as queued before exposing it to Desktop cancellation."""
+    if metadata is None:
+        return None
+    from api.conversations import store as conversation_store
+    from core.agent_container import container
+
+    request_id = metadata["request_id"]
+    conversation_id = conversation_store.find_request_conversation(request_id)
+    if not isinstance(conversation_id, str) or not conversation_id.strip():
+        raise HTTPException(status_code=409, detail={"code": "REQUEST_CONVERSATION_NOT_FOUND"})
+
+    if computer_use_enabled:
+        _register_local_computer_use_request(metadata, prompt)
+    else:
+        try:
+            container.request_manager.create(
+                request_id=request_id,
+                provider=provider,
+                prompt=prompt,
+                computer_use_enabled=False,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"}) from exc
+
+    if not container.request_manager.update_status(request_id, "queued"):
+        raise HTTPException(status_code=409, detail={"code": "REQUEST_NOT_QUEUEABLE"})
+    return request_id
+
+
+async def _run_registered_local_inference(request_id: str | None, operation):
+    """Run a registered inference coroutine under the shared request lifecycle."""
+    if request_id is None:
+        return await operation()
+
+    from core.agent_container import container
+    from agent.inference.request_cancellation import local_inference_cancellations
+
+    task = asyncio.current_task()
+    if task is None or not local_inference_cancellations.register(request_id, task):
+        raise HTTPException(status_code=409, detail={"code": "LOCAL_INFERENCE_ALREADY_ACTIVE"})
+
+    manager = container.request_manager
+    try:
+        state = manager.get(request_id)
+        if state is None or state.get("status") != "queued" or not manager.update_status(request_id, "running"):
+            raise HTTPException(status_code=409, detail={"code": "LOCAL_REQUEST_NOT_ACTIVE"})
+        try:
+            result = await operation()
+        except asyncio.CancelledError:
+            state = manager.get(request_id)
+            if state is not None and state.get("status") == "cancelled":
+                return JSONResponse(status_code=409, content={"detail": {"code": "REQUEST_CANCELLED"}})
+            raise
+        except Exception:
+            manager.update_status(request_id, "failed")
+            raise
+        if not manager.update_status(request_id, "completed"):
+            state = manager.get(request_id)
+            if state is not None and state.get("status") == "cancelled":
+                return JSONResponse(status_code=409, content={"detail": {"code": "REQUEST_CANCELLED"}})
+            raise HTTPException(status_code=409, detail={"code": "LOCAL_REQUEST_STATE_CONFLICT"})
+        return result
+    finally:
+        local_inference_cancellations.unregister(request_id, task)
 
 
 def _local_cu_response(result: dict, metadata: dict | None, model_id: str | None = None) -> dict:
@@ -454,16 +530,23 @@ async def generate_with_local_ollama(request: dict):
     if not isinstance(request, dict) or set(request) - {"model", "prompt", "computer_use_enabled", "provider_id", "conversation_id", "request_id"} or not {"model", "prompt"}.issubset(request):
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
     metadata = _local_cu_metadata(request)
-    _register_local_computer_use_request(metadata, request["prompt"])
-    try:
-        result = await OllamaInferenceService().generate(model=request["model"], prompt=request["prompt"])
-        return _local_cu_response(result, metadata)
-    except OllamaInferenceError as exc:
-        code = str(exc).upper()
-        status_code = 504 if str(exc) == "inference_timeout" else 400
-        if str(exc) == "ollama_inference_unavailable":
-            status_code = 503
-        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+    request_id = _register_local_inference_request(
+        metadata, request["prompt"], provider="local-ollama",
+        computer_use_enabled=request.get("computer_use_enabled", False),
+    )
+
+    async def run_inference():
+        try:
+            result = await OllamaInferenceService().generate(model=request["model"], prompt=request["prompt"])
+            return _local_cu_response(result, metadata if request.get("computer_use_enabled", False) else None)
+        except OllamaInferenceError as exc:
+            code = str(exc).upper()
+            status_code = 504 if str(exc) == "inference_timeout" else 400
+            if str(exc) == "ollama_inference_unavailable":
+                status_code = 503
+            raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+
+    return await _run_registered_local_inference(request_id, run_inference)
 
 
 def _verify_bundled_runtime(registry: RuntimeRegistry):
@@ -485,30 +568,40 @@ async def generate_with_local_gguf(
     verification = _verify_bundled_runtime(registry)
     if not verification.verified:
         raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
-    _register_local_computer_use_request(metadata, payload["prompt"])
+    request_id = _register_local_inference_request(
+        metadata, payload["prompt"], provider="local-gguf",
+        computer_use_enabled=payload.get("computer_use_enabled", False),
+    )
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
-    try:
-        result = await GGUFInferenceService(registry).generate(
-            model_path=payload["model_path"], prompt=payload["prompt"], max_tokens=payload.get("max_tokens", 512),
-            threads=payload.get("threads", 4), gpu_layers=payload.get("gpu_layers", 0),
-            context_size=payload.get("context_size", 4096)
+
+    async def run_inference():
+        try:
+            result = await GGUFInferenceService(registry).generate(
+                model_path=payload["model_path"], prompt=payload["prompt"], max_tokens=payload.get("max_tokens", 512),
+                threads=payload.get("threads", 4), gpu_layers=payload.get("gpu_layers", 0),
+                context_size=payload.get("context_size", 4096)
+            )
+        except GGUFInferenceError as exc:
+            code = str(exc)
+            if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "invalid_threads", "invalid_gpu_layers",
+                        "invalid_context_size", "unsupported_model_format",
+                        "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds"}:
+                status_code = 422
+            elif code in {"model_file_unavailable", "model_file_not_readable"}:
+                status_code = 404
+            elif code == "inference_timeout":
+                status_code = 504
+            else:
+                status_code = 503
+            raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+        if result.get("status") == "completed" and isinstance(result.get("response"), str) and result["response"].strip():
+            request.app.state.native_inference_generation_verified = True
+        return _local_cu_response(
+            result, metadata if payload.get("computer_use_enabled", False) else None,
+            model_id=Path(result.get("model_path", "")).name,
         )
-    except GGUFInferenceError as exc:
-        code = str(exc)
-        if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "invalid_threads", "invalid_gpu_layers",
-                    "invalid_context_size", "unsupported_model_format",
-                    "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds"}:
-            status_code = 422
-        elif code in {"model_file_unavailable", "model_file_not_readable"}:
-            status_code = 404
-        elif code == "inference_timeout":
-            status_code = 504
-        else:
-            status_code = 503
-        raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
-    if result.get("status") == "completed" and isinstance(result.get("response"), str) and result["response"].strip():
-        request.app.state.native_inference_generation_verified = True
-    return _local_cu_response(result, metadata, model_id=Path(result.get("model_path", "")).name)
+
+    return await _run_registered_local_inference(request_id, run_inference)
 
 
 @router.get("/hugging-face/review")
