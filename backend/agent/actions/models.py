@@ -6,6 +6,7 @@ from typing import Any
 class ActionRequest:
     name: str
     parameters: dict[str, Any] = field(default_factory=dict)
+    request_id: str | None = None
 
 
 @dataclass
