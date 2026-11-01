@@ -278,6 +278,56 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             self.assertEqual(manager.get(request_id)["status"], "queued")
             self.assertEqual(manager.get(request_id)["prompt"], "say hello")
 
+    def test_deferred_admission_stops_when_request_is_cancelled_during_nlu(self):
+        class Intent:
+            def __init__(self, manager):
+                self.manager = manager
+
+            async def evaluate_async(self, *, request_id, task):
+                self.manager.cancel(request_id)
+                return SimpleNamespace(
+                    handled=False,
+                    execution_intent=None,
+                    resolved_intent={"intent_class": "CHAT"},
+                )
+
+        class Worker:
+            def __init__(self):
+                self.calls = 0
+
+            async def submit(self, **kwargs):
+                self.calls += 1
+                return True
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manager = RequestStateManager(
+                store=RequestStore(str(Path(temporary) / "requests"))
+            )
+            request_id = "deferred-request-cancelled-during-nlu"
+            manager.create(request_id, "auto", "say hello")
+            worker = Worker()
+            runner = TaskRunner(
+                workspace_manager=None,
+                orchestrator=None,
+                planner=None,
+                request_worker=worker,
+                context=None,
+                request_manager=manager,
+                intent_integration=Intent(manager),
+            )
+
+            result = asyncio.run(
+                runner.run(
+                    "say hello",
+                    _request_id=request_id,
+                    _deferred=True,
+                )
+            )
+
+            self.assertEqual(result["status"], "cancelled")
+            self.assertEqual(manager.get(request_id)["status"], "cancelled")
+            self.assertEqual(worker.calls, 0)
+
     def test_deferred_admission_rejects_mismatched_request_identity(self):
         class UnexpectedIntent:
             async def evaluate_async(self, *, request_id, task):
