@@ -5,6 +5,10 @@ import unittest
 from unittest.mock import Mock
 
 from agent.actions.models import ActionResult
+from agent.actions.computer_use import ComputerUseActionExecutor
+from agent.actions.executor import ActionExecutor
+from agent.actions.registry import ActionRegistry
+from agent.computer_use.models import ComputerUseResult
 from agent.computer_use.approval_store import ComputerUseApprovalStore
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_models import (
@@ -90,6 +94,28 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         })
         self.assertNotIn("execution_id", result.__dict__)
         self.assertNotIn("sensitive", result.__dict__)
+
+    def test_use_case_dispatches_through_canonical_action_executor(self):
+        engine = Mock()
+        engine.execute.return_value = ComputerUseResult(True, "done", {})
+        registry = ActionRegistry()
+        registry.register(ComputerUseActionExecutor(engine))
+        canonical_executor = ActionExecutor(registry)
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=canonical_executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "completed"},
+            enabled=True,
+        )
+
+        result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        engine.execute.assert_called_once()
+        computer_request = engine.execute.call_args.args[0]
+        self.assertEqual(computer_request.action.value, "click")
+        self.assertEqual(computer_request.parameters, {"x": 10, "y": 20})
 
     def test_replay_does_not_dispatch_twice(self):
         first = self.use_case.execute(self._request())
