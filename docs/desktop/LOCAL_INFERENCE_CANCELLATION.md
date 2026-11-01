@@ -1,7 +1,7 @@
 # Local inference request cancellation
 
 **Status:** SOURCE IMPLEMENTED · LOCAL VALIDATION PENDING  
-**Implementation source tip:** `4e003894dfc53e60de4b076219864d9755850094`
+**Implementation source tip:** `0006e17f06eb6304083241114334577d613962bc`
 
 ## Scope
 
