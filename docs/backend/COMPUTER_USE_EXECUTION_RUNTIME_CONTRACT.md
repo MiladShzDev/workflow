@@ -1,3 +1,11 @@
+## 2026-11-01 — Batch B source update (LOCAL VALIDATION PENDING)
+
+- Local Ollama/GGUF Computer Use requests are now bound to the canonical RequestStateManager after the request ID is confirmed to belong to the supplied conversation. Registration is idempotent only for the same provider/prompt and a still-created, opted-in request; it does not upgrade ordinary requests or reopen cancelled/terminal requests.
+- Request identity creation and Local Computer Use registration share the admission lock. Duplicate request IDs are rejected instead of overwriting an existing lifecycle record. A Local request in the initial created state can be cancelled through the existing request manager lifecycle.
+- Execute API now includes the explicit `execution_enabled: false` field required by the Flutter fail-closed DTO.
+- Added focused regression tests for persisted/idempotent Local registration, collision/cancellation rejection, conversation ownership and Execute response shape.
+- Local tests, compileall, Flutter tests/analyzer and runtime checks have NOT been run in this environment. This source update is not validated. API composition remains `enabled=False`; no OS Action can execute.
+
 # CU-04C — Computer Use Trusted Execution Runtime Contract
 
 > **Repository status correction (2026-11-01):** Earlier statements in this contract that the use case is not wired or that Execute/Status endpoints do not exist are superseded. Current Source includes AgentContainer composition and authenticated Execute/Status routes. The API constructs the use case with `enabled=False`; OS execution remains disabled. See `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md` for the full source inventory and remaining integration gaps.
