@@ -183,6 +183,20 @@ void main() {
     expect(client.requests.first.url.path, '/api/v1/task/local-request-1/cancel');
   });
 
+  test('retries only a bounded not-found race while registering a local request', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': false, 'status': 'not_found'}),
+      _jsonResponse({
+        'success': true,
+        'request': {'id': 'local-request-2', 'status': 'cancelled'},
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    expect(await TaskService.cancelTask('local-request-2'), isTrue);
+    expect(client.requests, hasLength(2));
+  });
+
   test('cancelled polling stops scheduling additional status requests', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
