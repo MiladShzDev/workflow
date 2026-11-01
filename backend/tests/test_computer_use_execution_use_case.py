@@ -46,6 +46,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
         )
 
@@ -72,6 +73,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running"},
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
         )
         result = disabled.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
@@ -85,6 +87,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": False},
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
         )
         result = disabled_request.execute(self._request())
@@ -122,6 +125,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "completed", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
         )
 
@@ -147,6 +151,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "b" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
         )
         result = mismatched.execute(self._request())
@@ -179,6 +184,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "cancelled", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
         )
         result = cancelled.execute(self._request())
@@ -194,13 +200,13 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: next(states),
             conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (False, None),
             enabled=True,
         )
         result = guarded.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
         record = self.store.get(self.proposal["proposal_id"])
-        self.assertEqual(record["status"], "failed")
-        self.assertEqual(record["execution_result_code"], "parent_request_cancelled_before_dispatch")
+        self.assertEqual(record["status"], "approved")
         self.executor.execute.assert_not_called()
 
     def test_timeout_is_unknown_and_worker_slot_is_held_until_thread_exits(self):
