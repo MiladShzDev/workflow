@@ -425,6 +425,25 @@ def _local_cu_response(result: dict, metadata: dict | None, model_id: str | None
     }}
 
 
+def _register_local_computer_use_request(metadata: dict | None, prompt: str) -> None:
+    """Bind Local inference identity to the canonical request lifecycle."""
+    if metadata is None:
+        return
+    from api.conversations import store as conversation_store
+    from core.agent_container import container
+
+    request_id = metadata["request_id"]
+    conversation_id = metadata["conversation_id"]
+    if conversation_store.find_request_conversation(request_id) != conversation_id:
+        raise HTTPException(status_code=409, detail={"code": "REQUEST_CONVERSATION_MISMATCH"})
+    if not container.request_manager.register_local_computer_use_request(
+        request_id=request_id,
+        provider=metadata["provider_id"],
+        prompt=prompt,
+    ):
+        raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"})
+
+
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
     """Run one explicit prompt on a model already installed in loopback Ollama."""
@@ -433,6 +452,7 @@ async def generate_with_local_ollama(request: dict):
     if not isinstance(request, dict) or set(request) - {"model", "prompt", "computer_use_enabled", "provider_id", "conversation_id", "request_id"} or not {"model", "prompt"}.issubset(request):
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
     metadata = _local_cu_metadata(request)
+    _register_local_computer_use_request(metadata, request["prompt"])
     try:
         result = await OllamaInferenceService().generate(model=request["model"], prompt=request["prompt"])
         return _local_cu_response(result, metadata)
@@ -460,6 +480,7 @@ async def generate_with_local_gguf(
             or "model_path" not in payload or "prompt" not in payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
     metadata = _local_cu_metadata(payload)
+    _register_local_computer_use_request(metadata, payload["prompt"])
     verification = _verify_bundled_runtime(registry)
     if not verification.verified:
         raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
