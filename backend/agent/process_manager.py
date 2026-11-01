@@ -171,22 +171,26 @@ class ProcessManager:
 
     @staticmethod
     def _terminate_process_group(process: subprocess.Popen) -> bool:
+        # A process that exited before the cancellation signal is not a
+        # confirmed cancellation, even though it is no longer running.
         if process.poll() is not None:
-            return True
+            return False
         try:
             os.killpg(process.pid, signal.SIGTERM)
             process.wait(timeout=2)
-        except (OSError, subprocess.TimeoutExpired):
+        except subprocess.TimeoutExpired:
             if process.poll() is not None:
                 return True
             try:
                 os.killpg(process.pid, signal.SIGKILL)
             except OSError:
-                return process.poll() is not None
+                return False
             try:
                 process.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 return False
+        except OSError:
+            return False
         return process.poll() is not None
 
     @staticmethod
