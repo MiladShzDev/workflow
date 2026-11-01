@@ -6075,3 +6075,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Result: **98/98 PASS**, unittest `OK`, elapsed **2.946s**.
 - This is an integrated Computer Use / Native Inference regression batch, not the full Backend suite or product acceptance. OS Action execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Request lifecycle / TaskRunner focused validation
+
+- Developer-reported isolated Backend regression batch: **49/49 PASS** across TaskRunner composition, Request Lifecycle, response contract, RequestWorker lifecycle and reliability (1.432s). The test runner used a temporary RequestStore to avoid collisions with persistent local request data.
+- Developer-reported `python -m compileall agent api` completed without errors. This is focused subsystem validation only; full Backend/product acceptance remain outstanding. Details: `docs/history/VALIDATION_LOG.md`.
