@@ -1,7 +1,7 @@
 # Local inference request cancellation
 
-**Status:** SOURCE IMPLEMENTED · LOCAL VALIDATION PENDING  
-**Implementation source tip:** `0006e17f06eb6304083241114334577d613962bc`
+**Status:** FOCUSED LOCAL TESTS PASS (USER-REPORTED) · FULL / DEVICE ACCEPTANCE PENDING  
+**Current source tip after analyzer follow-up:** `074bef4207c997264d02e4846df016c366d9e598`
 
 ## Scope
 
@@ -38,4 +38,10 @@ It does not enable Computer Use OS Action execution and does not change proposal
 
 ## Validation
 
-Focused Backend and Flutter regression tests were added for request registration, exact-ID cancellation, cancellation fan-out, GGUF child cleanup, and Desktop cancellation response validation. They have **not yet been run locally**. See `docs/history/VALIDATION_LOG.md` after local evidence is supplied.
+Developer-reported focused local validation passed:
+- Backend: **41/41** across `test_local_inference_cancellation`, `test_task_api_cancellation`, and `test_native_inference_api`; Backend `compileall` completed without errors.
+- Flutter: **63/63** across NativeInferenceService (26), TaskService (35), and AgentHome cancellation widget (2).
+
+The test evidence establishes the named test modules/targets only. It does not independently establish a real Ollama daemon interruption or on-device GGUF child-process termination. Those runtime behaviors still require manual macOS acceptance. Flutter analyzer previously reported 34 warning/info findings; a source cleanup was committed afterward, but analyzer and tests have not yet been rerun against that cleanup.
+
+See `docs/history/VALIDATION_LOG.md` for exact commands and scope. Full Backend/Flutter suites, macOS Debug/Release builds, real local-provider cancellation, and Workspace regression remain pending.
