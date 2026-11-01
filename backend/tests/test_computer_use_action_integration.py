@@ -7,6 +7,7 @@ from agent.actions.protocol import ActionProtocol
 from agent.actions.registry import ActionRegistry
 from agent.actions.computer_use import ComputerUseActionExecutor
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
+from agent.process_manager import ProcessManager
 
 
 class ComputerUseActionIntegrationTests(unittest.TestCase):
@@ -60,6 +61,31 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         request = engine.execute.call_args.args[0]
         self.assertEqual(request.action, ComputerUseAction.READ_SCREEN)
         self.assertEqual(request.timeout_seconds, 30)
+
+    def test_action_executor_scopes_process_request_identity_and_resets_context(self):
+        observed_request_ids = []
+        engine = Mock()
+        engine.execute.side_effect = lambda _request: (
+            observed_request_ids.append(ProcessManager.current_request_id())
+            or ComputerUseResult(True, "done")
+        )
+        registry = ActionRegistry()
+        registry.register(ComputerUseActionExecutor(engine))
+        executor = ActionExecutor(registry)
+
+        result = executor.execute(ActionRequest(
+            "computer_use",
+            {
+                "action": ComputerUseAction.READ_SCREEN.value,
+                "parameters": {},
+                "timeout_seconds": 5,
+            },
+            request_id="computer-use-request-42",
+        ))
+
+        self.assertTrue(result.success)
+        self.assertEqual(observed_request_ids, ["computer-use-request-42"])
+        self.assertIsNone(ProcessManager.current_request_id())
 
     def test_action_executor_fails_closed_for_invalid_computer_use_action(self):
         engine = Mock()
