@@ -9,7 +9,7 @@ from agent.inference.runtime_bootstrap import build_runtime_registry
 
 from api.events import router as events_router
 from api.conversations import router as conversations_router
-from api.computer_use_approvals import router as computer_use_approvals_router
+from api.computer_use_approvals import approval_store, router as computer_use_approvals_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
 from api.provider_definitions import router as provider_definitions_router
@@ -21,7 +21,8 @@ from api.workspace import router as workspace_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Reconcile durable Task transcripts before serving requests."""
+    """Recover durable Computer Use claims and Task transcripts before serving."""
+    approval_store.recover_interrupted_executions()
     reconcile_terminal_conversation_turns()
     yield
 
