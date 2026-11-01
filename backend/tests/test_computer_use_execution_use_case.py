@@ -1,6 +1,5 @@
 import tempfile
 import threading
-import time
 import unittest
 from unittest.mock import Mock
 
@@ -74,6 +73,19 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         )
         result = disabled.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
+    def test_request_level_computer_use_flag_is_required(self):
+        disabled_request = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": False},
+            enabled=True,
+        )
+        result = disabled_request.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
         self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
         self.executor.execute.assert_not_called()
 
