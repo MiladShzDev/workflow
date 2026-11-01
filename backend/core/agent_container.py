@@ -82,6 +82,8 @@ from agent.runtime.application_intent_integration import ApplicationIntentIntegr
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.engine import ComputerUseEngine
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.context.context_event_listener import ContextEventListener
@@ -424,6 +426,33 @@ class AgentContainer:
             artifact_manager=artifact_manager,
             filesystem=self.filesystem,
             verification_by_reference=verification_by_reference,
+        )
+
+    def build_computer_use_execution_use_case(
+        self,
+        *,
+        approval_store,
+        conversation_id_for_request,
+        enabled: bool = False,
+    ) -> ComputerUseExecutionUseCase:
+        """Compose the bounded Computer Use execution path.
+
+        Disabled by default. The request manager's admission lock serializes
+        approval consumption with cancellation. The API layer supplies the
+        canonical conversation ownership lookup.
+        """
+        coordinator = ComputerUseExecutionCoordinator(
+            max_concurrent=1,
+            max_pending=0,
+        )
+        return ComputerUseExecutionUseCase(
+            approval_store=approval_store,
+            action_executor=self.action_executor,
+            coordinator=coordinator,
+            request_state_getter=self.request_manager.get,
+            conversation_id_for_request=conversation_id_for_request,
+            request_admission=self.request_manager.run_if_computer_use_active,
+            enabled=enabled,
         )
 
     def sync_provider_runtime(self) -> None:
