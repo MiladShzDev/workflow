@@ -1,3 +1,14 @@
+## 2026-11-01 — CU-04C authenticated active-process cancellation API (USER-REPORTED LOCAL VALIDATION PASS)
+
+- Developer pulled `main` through `99ae6eb9` and ran the isolated 11-module Backend regression batch. The default RequestStore was redirected to a fresh `TemporaryDirectory` to preserve persistent local request data.
+- Modules: `test_computer_use_execution_use_case`, `test_computer_use_approval_execution_claim`, `test_computer_use_approval_store`, `test_computer_use_approval_api`, `test_macos_computer_use_adapter`, `test_agent_container_computer_use_composition`, `test_computer_use_contract`, `test_computer_use_action_integration`, `test_main_lifespan`, `test_process_manager`, `test_terminal_process_boundary`.
+- **103/103 tests PASS** (`Ran 103 tests in 3.267s`; final result `OK`).
+- `python -m compileall agent api tests` completed without reported errors.
+- This run includes the new authenticated active-execution cancellation route semantics, rejection of unsupported READ_SCREEN cancellation, confirmed/unconfirmed cancellation responses, stale-marker prevention and naturally-exited-process handling.
+- **Evidence classification:** terminal output supplied by the developer; not independently executed in the repository-editing environment.
+- **Scope:** focused Backend regression only. No full Backend suite, Flutter validation, real macOS Accessibility/OS Action scenario, READ_SCREEN observer cancellation or packaged product acceptance was run.
+- **Safety boundary unchanged:** Execute API remains composed with `enabled=False`; OS Action execution remains disabled. CU-04C remains partial/not accepted.
+
 ## 2026-11-01 — CU-04C authenticated active-process cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added a Local Desktop bearer-authenticated `POST /api/v1/computer-use/proposals/{proposal_id}/cancel` route for proposals already in `executing` state. The route verifies conversation/request ownership, Computer Use opt-in and the durable admission fence.
