@@ -92,16 +92,18 @@ python -m compileall agent api
 These commands are required local validation; source commits alone are not a PASS.
 
 
-# CU-04C — Trusted single-Action Execution Runtime contract (DESIGN ONLY)
+# CU-04C — Trusted single-Action Execution Runtime contract
+
+**Current status (2026-11-01):** The typed single-Action use case/coordinator is composed through AgentContainer. Authenticated Execute and execution-Status routes exist. The API composition passes enabled=False, so these routes cannot dispatch OS Actions. Local Chat request identity is not yet registered as a valid RequestState for execution, and the Flutter conversation UI does not yet provide the complete execution lifecycle. This status supersedes the historical design-only boundary below; historical implementation notes remain evidence of earlier stages.
 
 ## Current repository boundary
 
-The current implementation has three distinct pieces, but no connected execution API:
+The current implementation contains the following connected and unconnected pieces:
 
 - `ComputerUseApprovalStore.claim_for_execution()` atomically changes an approved record to `executing`, binds the claim to the proposal digest and request/conversation/provider/model identities, and returns an internal `execution_id`.
 - `finish_execution()` fences terminal result writes with that execution ID and supports idempotent same-outcome retries. Startup recovery changes interrupted `executing` records to `unknown`; it never replays them.
 - `ComputerUseEngine.execute()` delegates a validated request to the injected platform adapter. `ActionExecutor` is the canonical Action validation/registry boundary.
-- The current `/api/v1/computer-use` router exposes auth-check, proposal create/list and approve/reject only. Its module contract explicitly says no endpoint executes OS actions. The claim store and engine are not wired together by an execution use case.
+- backend/api/computer_use_approvals.py exposes authenticated proposal create/list/decision, Execute and execution-Status routes. The Execute route is connected to the typed use case, but the API composition sets enabled=False; no OS Action is dispatched.
 
 The JSON approval store uses a process-local lock and atomic file replacement. It is not a cross-process transactional claim service. Keep the Backend single-process while this storage implementation is in use.
 
