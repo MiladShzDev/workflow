@@ -1,11 +1,13 @@
 import Cocoa
 import FlutterMacOS
+import Security
 
 @main
 class AppDelegate: FlutterAppDelegate {
   private let backendChannelName = "com.myagent/backend-supervisor"
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
+  private var localClientToken: String?
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
@@ -20,6 +22,14 @@ class AppDelegate: FlutterAppDelegate {
     )
     backendChannel = channel
     channel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "getLocalClientToken" {
+        do {
+          result(try self?.resolveLocalClientToken())
+        } catch {
+          result(FlutterError(code: "local_client_auth_unavailable", message: "The local Desktop authentication token is unavailable.", details: nil))
+        }
+        return
+      }
       if call.method == "getAppBundlePath" {
         result(Bundle.main.bundleURL.path)
         return
@@ -86,7 +96,8 @@ class AppDelegate: FlutterAppDelegate {
         "TMPDIR": NSTemporaryDirectory(),
         "MYAGENT_APP_STATE_ROOT": appStateRoot.path,
           "MYAGENT_APP_BUNDLE_PATH": Bundle.main.bundleURL.path,
-        "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path
+        "MYAGENT_MANAGED_RUNTIME_ROOT": appStateRoot.appendingPathComponent("runtimes").path,
+        "MYAGENT_LOCAL_CLIENT_TOKEN": try resolveLocalClientToken()
       ]
       // A missing or invalid release-owned resource intentionally leaves the variable
       // unset so the backend catalog endpoint fails closed. Never inherit this setting.
@@ -121,6 +132,26 @@ class AppDelegate: FlutterAppDelegate {
     }
   }
 
+  private func resolveLocalClientToken() throws -> String {
+    if let localClientToken { return localClientToken }
+    #if DEBUG
+    guard let token = ProcessInfo.processInfo.environment["MYAGENT_LOCAL_CLIENT_TOKEN"],
+          token.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil else {
+      throw NSError(domain: "MyAgentBackendSupervisor", code: 20)
+    }
+    localClientToken = token
+    return token
+    #else
+    var bytes = [UInt8](repeating: 0, count: 32)
+    let status = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+    guard status == errSecSuccess else {
+      throw NSError(domain: "MyAgentBackendSupervisor", code: 21)
+    }
+    let token = bytes.map { String(format: "%02x", $0) }.joined()
+    localClientToken = token
+    return token
+    #endif
+  }
   // Keep backend startup failures inspectable instead of discarding Python/Uvicorn output.
   // Logs live in the app's private Application Support area.
   private func backendLogHandles(appStateRoot: URL) throws -> (stdout: FileHandle, stderr: FileHandle) {
