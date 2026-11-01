@@ -6,7 +6,7 @@
 
 ### Context
 
-CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. A disabled-by-default Backend use case now connects approval claim to canonical ActionExecutor dispatch, but it is not composed into application startup and there is still no Chat Computer Use execute endpoint.
+CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. A disabled-by-default Backend use case connects approval claim to canonical ActionExecutor dispatch. It is composed through AgentContainer and authenticated Execute/Status routes are exposed by FastAPI; the API composition passes enabled=False, so no OS Action is dispatched.
 
 Reusing the existing multi-step workflow orchestrator would violate ADR-069 because one per-Action approval could authorize subsequent steps. The approval JSON store is also explicitly single-process, and current adapter cancellation is not yet proven.
 
@@ -24,10 +24,10 @@ Reusing the existing multi-step workflow orchestrator would violate ADR-069 beca
 
 ### Consequences
 
-- A bounded execution coordinator and explicit result-state contract are required before exposing an execute endpoint.
+- A bounded execution coordinator and explicit result-state contract are required; source composition and authenticated Execute/Status routes now exist, but remain disabled until the acceptance gates below pass.
 - Existing synchronous adapter calls require a non-blocking execution strategy with real cancellation semantics.
 - A separate screen observation remains a separately approved Action; no hidden verification reads are allowed.
-- The initial typed use case/coordinator is implemented as disabled source only. It is not wired into AgentContainer or FastAPI. Local tests have not been run. The RequestStateManager cancellation/admission race and macOS cancellation/timeout acceptance remain blockers. OS Action execution remains disabled.
+- The typed use case/coordinator is composed through AgentContainer and authenticated Execute/Status routes exist. The API composition keeps the use case disabled. Local Chat's synthetic request identity is not yet registered as an execution-eligible RequestState; local execution lifecycle validation, cooperative OS cancellation and controlled macOS acceptance remain blockers. OS Action execution remains disabled.
 
 ---
 
@@ -43,7 +43,7 @@ Binding FastAPI to loopback and checking the Backend health identity does not au
 
 ### Decision
 
-1. Computer Use review API routes require an HTTP Bearer credential containing 256 bits of entropy, encoded as exactly 64 lowercase hexadecimal characters.
+1. Computer Use proposal, decision, Execute and Status API routes require an HTTP Bearer credential containing 256 bits of entropy, encoded as exactly 64 lowercase hexadecimal characters.
 2. In packaged macOS builds, the native AppDelegate creates a fresh per-launch token using the operating-system cryptographic random generator, passes it only in the child Backend process environment, and returns it to the owning Flutter engine over the private MethodChannel.
 3. In Debug, the developer explicitly exports `MYAGENT_LOCAL_CLIENT_TOKEN`; the same shell environment must be inherited by both the manually started Backend and Flutter. Missing or malformed configuration fails closed.
 4. Backend compares the credential using constant-time comparison. Missing/invalid server configuration returns 503; absent or incorrect caller credentials return 401. Credentials are never logged or persisted by this feature.
