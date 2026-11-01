@@ -1,6 +1,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import logging
+import threading
 from typing import Any
 
 from agent.core.request_metrics import request_metrics
@@ -36,6 +37,9 @@ class RequestStateManager:
     }
 
     def __init__(self, store: RequestStore | None = None):
+        # Serializes cancellation with Computer Use execution admission. The
+        # approval claim callback must run while this lock is held.
+        self._computer_use_admission_lock = threading.RLock()
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
 
@@ -250,33 +254,50 @@ class RequestStateManager:
             "response": response,
         }
 
-    def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
-        state = self.requests.get(request_id)
-        if state is None or state["status"] in self.TERMINAL_STATUSES:
-            return False
-        if "cancelled" not in self.ALLOWED_TRANSITIONS.get(
-            state["status"],
-            frozenset(),
-        ):
-            return False
+    def run_if_computer_use_active(self, request_id: str, operation):
+        """Run an admission operation atomically against request cancellation.
 
-        updated_state = deepcopy(state)
-        updated_state["response"] = {
-            "success": False,
-            "status": "cancelled",
-            "reason": reason,
-        }
-        updated_state["progress"] = []
-        updated_state["status"] = "cancelled"
-        updated_state["updated_at"] = self._now()
-        self.store.save(request_id, updated_state)
-        self.requests[request_id] = updated_state
-        request_metrics.status_changed(
-            request_id,
-            state["status"],
-            "cancelled",
-        )
-        return True
+        The callback must be short and must only perform the durable approval
+        claim; never dispatch an OS action while this lock is held.
+        """
+        if not callable(operation):
+            raise TypeError("operation must be callable")
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None or state.get("status") == "cancelled":
+                return False, None
+            if state.get("computer_use_enabled") is not True:
+                return False, None
+            return True, operation()
+
+    def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None or state["status"] in self.TERMINAL_STATUSES:
+                return False
+            if "cancelled" not in self.ALLOWED_TRANSITIONS.get(
+                state["status"],
+                frozenset(),
+            ):
+                return False
+
+            updated_state = deepcopy(state)
+            updated_state["response"] = {
+                "success": False,
+                "status": "cancelled",
+                "reason": reason,
+            }
+            updated_state["progress"] = []
+            updated_state["status"] = "cancelled"
+            updated_state["updated_at"] = self._now()
+            self.store.save(request_id, updated_state)
+            self.requests[request_id] = updated_state
+            request_metrics.status_changed(
+                request_id,
+                state["status"],
+                "cancelled",
+            )
+            return True
 
     def set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> bool:
         if (
