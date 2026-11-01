@@ -1,3 +1,11 @@
+## 2026-11-01 — Computer Use contract and ADR reconciliation (DOCUMENTATION ONLY; NOT A TEST RUN)
+
+- Reconciled the Chat integration contract, CU-04C approval/runtime contracts, ADR-069/070/071, cross-platform architecture, Desktop approval UI contract and Current Phase against the audited source.
+- Corrected stale claims about missing AgentContainer wiring and missing Execute/Status routes. Clarified that authenticated routes exist but API composition passes enabled=False; OS Action execution remains disabled.
+- Distinguished target cross-platform capabilities from implemented macOS capabilities; no Windows adapter or unsupported Phase 17 actions are represented as implemented.
+- No source code, runtime policy, feature gate, tests or OS behavior changed. No local test, formatter, analyzer, build or macOS E2E was run. No PASS is claimed.
+- Historical entries remain historical evidence and were not rewritten.
+
 ## 2026-11-01 — Computer Use repository audit (DOCUMENTATION RECONCILIATION; NOT A TEST RUN)
 
 - Performed a static comparison of current `main` Source, Computer Use test inventory, and current/historical documentation. Full findings: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
