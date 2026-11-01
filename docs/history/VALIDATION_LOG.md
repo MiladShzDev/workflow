@@ -1215,3 +1215,16 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Expected error/timeout/rejection log output was emitted by tests intentionally exercising those failure paths; all corresponding tests passed.
 - Evidence source: developer-provided terminal output; not independently executed in this environment.
 - Scope: integrated focused Backend regression validation across the 12 named modules. This is not the full Backend suite or product acceptance. Flutter/macOS acceptance, model-backed E2E, Workspace non-regression, and other remaining gates are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
+
+
+## 2026-11-01 — Batch 1 Flutter Execution UI integration validation (USER-REPORTED PASS)
+
+- Developer-reported local commands executed from `desktop/`:
+  - `flutter test test/native_inference_service_test.dart`
+  - `flutter test test/widgets/conversation_timeline_test.dart`
+  - `flutter analyze`
+- Results: NativeInferenceService tests **25/25 PASS**; ConversationTimeline widget tests **7/7 PASS**. The earlier widget assertion failure was caused by an outdated expected UI message; the assertion was updated in commit `34a7fa232a7480ea526edb8453a530030ce8c27a`, and the developer-reported rerun passed.
+- Analyzer result: **34 existing info/warning findings; no error-severity findings were reported**. The two `use_build_context_synchronously` infos in `desktop/lib/main.dart` were verified against base commit `1ed3ed8f6aaf7fa3e82444e6af878496721573c5` and predate Batch 1. Remaining findings are in pre-existing Native Inference, Settings, TaskService, WebView bridge, and WebView test code; they are not included in Batch 1 scope. The Batch 1 interpolation finding previously reported in `main.dart` was corrected in `34a7fa232a7480ea526edb8453a530030ce8c27a`.
+- Evidence source: developer-provided terminal output; tests/analyzer were not independently executed in this environment.
+- Scope: focused Flutter service and ConversationTimeline tests plus analyzer. This does not establish the full Flutter test suite, macOS Debug/Release build, real Accessibility/Screen Recording permission checks, actual OS Action execution, cancellation UI integration, or Workspace non-regression.
+- **Status:** Batch 1 focused Flutter tests PASS (USER-REPORTED); analyzer has 34 non-error findings, with no Batch 1-specific analyzer finding identified. Batch 1 source integration is validated within its focused scope. Computer Use execution remains disabled; no Backend/feature-gate activation is implied.
