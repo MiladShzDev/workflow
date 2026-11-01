@@ -1,6 +1,9 @@
 # CU-04C — Computer Use Trusted Execution Runtime Contract
 
-**Status:** CONTRACT + DISABLED BACKEND USE-CASE/COORDINATOR SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+> **Repository status correction (2026-11-01):** Earlier statements in this contract that the use case is not wired or that Execute/Status endpoints do not exist are superseded. Current Source includes AgentContainer composition and authenticated Execute/Status routes. The API constructs the use case with `enabled=False`; OS execution remains disabled. See `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md` for the full source inventory and remaining integration gaps.
+
+
+**Status:** CONTRACT + EXECUTION USE-CASE/COORDINATOR + AGENTCONTAINER/FASTAPI ROUTES IMPLEMENTED — API EXECUTION DISABLED; LOCAL VALIDATION STATUS IS RECORDED IN VALIDATION_LOG  
 **Prerequisites:** CU-03 proposal/review path; CU-04A one-time approval claim state machine; CU-04B local Desktop caller authentication  
 **Product invariants:** Local execution · Selected provider/model only · Every Action separately approved
 
@@ -11,14 +14,14 @@ The current repository contains:
 - `backend/agent/computer_use/approval_store.py`: durable JSON proposal records, digest binding, expiry, idempotent decision handling, one-time `approved → executing` claim, execution-ID-fenced terminal result persistence, and startup recovery of interrupted executions to `unknown`.
 - `backend/agent/computer_use/engine.py`: policy/capability validation and delegation to an injected `ComputerUseAdapter`.
 - `backend/agent/actions/executor.py` + `validator.py` + `registry.py`: canonical Action validation and registry dispatch.
-- `backend/api/computer_use_approvals.py`: authenticated proposal create/list/decision and auth-check endpoints only. The module explicitly states that no endpoint executes OS Actions.
+- `backend/api/computer_use_approvals.py`: authenticated proposal create/list/decision/auth-check plus Execute and execution-status routes. The Execute route is composed with the use case disabled, so it cannot dispatch OS Actions.
 - `backend/agent/computer_use/adapter.py`: trusted adapter abstraction; unsupported adapter fails closed; base cancellation currently returns false.
 - `backend/agent/computer_use/macos_adapter.py`: macOS adapter for application, screen, pointer/keyboard and bounded process operations. Its synchronous OS calls and cancellation behavior need explicit runtime integration/verification.
 - `backend/agent/computer_use/orchestration.py` and `workflow.py`: sequential multi-step workflow execution through ActionExecutor. This is not a valid Chat execution primitive because an approval must authorize one Action only.
 - `backend/agent/computer_use/terminal.py`: Workspace-rooted process boundary allowing only `flutter` and `dart`; it is not a general Chat process authority.
 - `backend/agent/execution/request_worker.py`: bounded request concurrency, pending limits, timeout and cancellation lifecycle for the general request pipeline; it is not yet an execution coordinator for a claimed Computer Use proposal.
 
-A disabled-by-default use case now connects approval claim → canonical ActionExecutor → ComputerUseEngine → adapter → finish_execution. It is not wired into AgentContainer or FastAPI; there is still no execute API endpoint.
+A disabled-by-default use case connects approval claim → canonical ActionExecutor → ComputerUseEngine → trusted adapter → finish_execution. It is constructed through AgentContainer and exposed through authenticated Execute/Status API routes; the API composition passes `enabled=False`, so OS dispatch remains disabled.
 
 ## 2. Trust and authority model
 
@@ -103,7 +106,7 @@ Result payloads must be bounded and sanitized. Screen bytes, arbitrary process s
 
 No arbitrary shell or executable; no provider-selected adapter; no multi-Action/batch execution; no automatic retries/replay; no privilege escalation or permission bypass; no Workspace-rooted implicit authority; no claim of cross-platform support without a validated adapter on that platform.
 
-This document is a design contract only. It adds no runtime, endpoint or OS execution capability.
+This contract describes the intended safety boundary and current runtime implementation. Execute/Status routes and the disabled use case are present; this does not mean OS execution is activated.
 
 
 ## 10. First implementation slice — disabled typed use case
@@ -117,7 +120,7 @@ The initial Backend slice now exists in:
 
 Safety properties of this slice:
 
-- `enabled=False` is the default. It is not wired into `AgentContainer`, FastAPI, or application startup; there is still no execute/status endpoint.
+- `enabled=False` is the default. The use case is constructed by `AgentContainer` and the authenticated FastAPI Execute/Status routes are present. The current API composition explicitly keeps execution disabled; no OS Action is dispatched.
 - The public result DTO exposes only proposal ID, coarse status and a bounded result code. It does not expose the execution ID, Action result data, screen bytes or arbitrary adapter messages.
 - Adapter false results, worker exceptions and timeouts become `unknown` because the current adapter contract cannot prove that no side effect occurred.
 - A timeout does not cancel the worker thread. Its capacity lease remains held until actual worker completion, preventing unbounded orphan work.
