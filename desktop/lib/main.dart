@@ -572,14 +572,8 @@ class _AgentShellState extends State<AgentShell> {
       }
     } catch (error) {
       // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
-      // error/result and reload the persisted terminal turn for the same chat.
-      if (!mounted) return;
-      if (activeRequestId != requestId) {
-        if (conversationId != null && activeConversationId == conversationId) {
-          await openConversation(conversationId);
-        }
-        return;
-      }
+      // error/result from that request; the Backend owns persisted terminal state.
+      if (!mounted || activeRequestId != requestId) return;
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: $error'}]);
     } finally {
       if (mounted && activeRequestId == requestId) {
