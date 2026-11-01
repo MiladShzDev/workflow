@@ -1146,3 +1146,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The deferred identity regression assertion was aligned with the intended lifecycle: after initial admission, the request remains `queued`, not `created`. Test-only commit: `9a7dc756aae6212bdcf38c0362b1555e3c660152`.
 - Evidence source: developer-provided terminal output; not independently executed in this environment.
 - Scope: focused Backend lifecycle validation only. This is not a full Backend suite or product acceptance pass. Full Backend, Flutter/macOS acceptance, and remaining end-to-end gates are not established by this batch.
+
+
+## 2026-11-01 — Integrated Computer Use / Native Inference / Request Lifecycle regression batch (USER-REPORTED PASS)
+
+- Developer-reported local validation from `backend/`: one integrated `unittest` run covering 12 modules, with `RequestStore.__init__` patched so the default `data/requests` path used a fresh `TemporaryDirectory`. Existing persistent request records were not cleared or modified by the test runner.
+- Modules: `tests.test_agent_container_computer_use_composition`, `tests.test_computer_use_contract`, `tests.test_macos_computer_use_adapter`, `tests.test_computer_use_execution_use_case`, `tests.test_computer_use_approval_api`, `tests.test_native_inference_api`, `tests.test_request_state_persistence`, `tests.test_task_runner_project_execution_composition`, `tests.test_request_lifecycle`, `tests.test_request_state_response_contract`, `tests.test_request_worker`, and `tests.test_request_worker_reliability`.
+- Result: **147/147 tests PASS**, elapsed **4.445s**, unittest result `OK`.
+- The earlier run of this same batch had one failure because the persistence test attempted to cancel a request still in `created`. Test-only commit `36f53fdd1ca6637e1cda8ca37320d92fa447a470` now advances that fixture to `queued` before cancellation, matching the lifecycle contract; the rerun passed.
+- Developer-reported `python -m compileall agent api` completed without errors.
+- Expected error/timeout/rejection log output was emitted by tests intentionally exercising those failure paths; all corresponding tests passed.
+- Evidence source: developer-provided terminal output; not independently executed in this environment.
+- Scope: integrated focused Backend regression validation across the 12 named modules. This is not the full Backend suite or product acceptance. Flutter/macOS acceptance, model-backed E2E, Workspace non-regression, and other remaining gates are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
