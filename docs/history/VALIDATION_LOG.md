@@ -1049,3 +1049,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Source commits: caecfe606433c382fe7d374368c5fdb5df69c2d9; b464b51a915b46183feac3640d7707ff214c3657; cc3106ba97e1d7a178aef76e9d810206866e5c83; d644543ad6c478c6704b2d46b8dd361ac63fc64f; 1b9a142d7dd217d9cd10cca05006aad19b5a6e8b; 319b4224a09d9bb52379d639d326337f0a667ae5.
 - NOT RUN: Backend focused/full tests, compileall, Flutter tests/analyzer, macOS build/manual UI, cooperative OS cancellation, macOS permissions, and Workspace regression. No PASS is claimed.
 - Known limitation: after execution admission is persisted, RequestStateManager refuses cancellation rather than interrupting an in-flight OS call. A safe cooperative cancellation protocol and explicit UI state are still required. The approval JSON store remains single-process only.
+
+
+## 2026-11-01 — cancel/admission tests and Flutter execution client (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added three RequestStateManager tests covering cancellation winning before admission, admission winning before cancellation, and admission-fence persistence failure.
+- Added authenticated Flutter methods for execute request and execution-status retrieval. The client enforces the disabled execution contract and does not automatically retry.
+- Source commits: `da69a8a70d37d3a1f49694e5b102a03475efc803`, `645dc075622161c1e011a3be95ca77a2c2b82f0a`, `50ffc5725c1ec2b15d4aa96dc0774b16277dd48d`.
+- NOT RUN: Backend race tests, broader Backend suite, compileall, Flutter tests/analyzer, macOS Debug/Release build, real Accessibility and Screen Recording permission checks, real click/type/read-screen/cancel tests, and Workspace regression.
+- Result: SOURCE UPDATED; VALIDATION PENDING. This is not a PASS. The Flutter changes are service-layer only; conversation UI state/action integration remains open. Execution remains disabled.
