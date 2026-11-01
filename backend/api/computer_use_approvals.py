@@ -167,6 +167,62 @@ async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
     }
 
 
+@router.post("/proposals/{proposal_id}/cancel")
+async def cancel_proposal_execution(proposal_id: str):
+    """Request termination of a currently tracked, approved OS helper process.
+
+    This does not cancel RequestState admission or prove that an OS side effect
+    was not already applied. The execution outcome remains unknown until the
+    original worker persists its terminal result.
+    """
+    proposal = approval_store.get(proposal_id)
+    if proposal is None:
+        return {"success": False, "status": "not_found"}
+    if proposal.get("status") != "executing":
+        return {
+            "success": False,
+            "status": "conflict",
+            "reason": "proposal_not_executing",
+            "outcome": "unknown",
+        }
+    request_id = proposal.get("request_id")
+    conversation_id = proposal.get("conversation_id")
+    if (
+        not isinstance(request_id, str)
+        or not isinstance(conversation_id, str)
+        or conversation_store.find_request_conversation(request_id) != conversation_id
+    ):
+        return {"success": False, "status": "conflict", "reason": "proposal_identity_invalid"}
+    request_state = container.request_manager.get(request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("computer_use_execution_admitted") is not True
+    ):
+        return {"success": False, "status": "conflict", "reason": "execution_admission_invalid"}
+    cancellable_actions = {
+        ComputerUseAction.LAUNCH_APPLICATION.value,
+        ComputerUseAction.FOCUS_APPLICATION.value,
+        ComputerUseAction.CLICK.value,
+        ComputerUseAction.TYPE_TEXT.value,
+        ComputerUseAction.PRESS_KEY.value,
+    }
+    if proposal.get("action") not in cancellable_actions:
+        return {
+            "success": False,
+            "status": "unsupported",
+            "reason": "action_has_no_managed_cancellation_boundary",
+            "outcome": "unknown",
+        }
+    confirmed = container.computer_use_engine.cancel(request_id)
+    return {
+        "success": confirmed is True,
+        "status": "cancellation_confirmed" if confirmed is True else "cancellation_unconfirmed",
+        "proposal_id": proposal_id,
+        "outcome": "unknown",
+    }
+
+
 @router.get("/proposals/{proposal_id}/execution")
 async def get_proposal_execution_status(proposal_id: str):
     proposal = approval_store.get(proposal_id)
