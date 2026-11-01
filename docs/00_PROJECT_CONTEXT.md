@@ -6,6 +6,7 @@
 - The API composes the execution use case with `enabled=False`; OS Action execution remains disabled. Route/use-case presence is not activation.
 - Remaining integration gates: Local request-state identity lifecycle, Flutter/API response contract parity, AgentContainer capability/dependency parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
 - This status is based on static Source/documentation review; no tests were run for this documentation batch.
+- Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 
 ## 2026-10-31 — CU-04C first Backend execution slice added (LOCAL VALIDATION PENDING)
 
