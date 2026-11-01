@@ -23,7 +23,7 @@ Stage B starts only after successful Stage A. It receives the original canonical
 
 ### Correlation and Ordering
 
-request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response.
+request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response. The TaskRunner deferred continuation must reuse this same persisted outer request and must not call request creation again. Before semantic admission it verifies the exact request ID, provider, original prompt and Computer Use opt-in value against persisted state; an identity mismatch fails closed. After asynchronous semantic admission it rechecks that the same request is still non-terminal before continuing to execution or project side effects. If cancellation wins during admission, no later execution submission or project initialization may start.
 
 ### Per-Stage Timeout
 
