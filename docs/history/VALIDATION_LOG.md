@@ -1095,3 +1095,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence is supplied by the developer in the project conversation; it was not independently executed in this environment.
 - **Status:** cancellation/admission focused Backend tests PASS (USER-REPORTED); Python compileall PASS (USER-REPORTED); focused BackendSupervisor Flutter tests PASS (USER-REPORTED). Full Flutter suite remains FAIL/PENDING REPAIR based on the earlier supplied run (3 BackendSupervisor test failures); that run predates this test fix and must be rerun. Flutter analyzer findings remain unresolved. macOS Debug/Release build and controlled OS-interaction acceptance remain NOT RUN.
 - **Safety boundary:** Computer Use execution remains disabled. These results validate admission/authentication boundaries and test harness behavior only; they do not validate actual OS Action dispatch, cooperative in-flight cancellation, Accessibility/Screen Recording permissions, or Workspace non-regression.
+
+## 2026-11-01 — Batch C composition and policy alignment (LOCAL VALIDATION NOT RUN)
+
+- Source changes: AgentContainer injects ProcessManager and WorkspaceManager into MacOSComputerAdapter; Chat policy allowlist excludes destructive CLOSE_APPLICATION and policy-disabled RUN_PROCESS.
+- Added tests: `backend/tests/test_agent_container_computer_use_composition.py` (adapter dependency identity, fail-closed policy and explicit safe allowlist).
+- Command: NOT RUN in this environment. No local Backend test, compileall, Flutter test/analyzer or macOS acceptance is claimed.
+- Status: SOURCE UPDATED / LOCAL VALIDATION PENDING. API execution remains disabled (`enabled=False`).
+- Relevant source commits: `603a91755d1b9df6e217cc2dd67a282ecaf8a118`, `8d0e29152973ee4d0ee1b24648feabb67b38ba3a`. Documentation commits are recorded in the root context and changelog.
