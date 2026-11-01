@@ -432,6 +432,8 @@ def _register_local_computer_use_request(metadata: dict | None, prompt: str) -> 
     from api.conversations import store as conversation_store
     from core.agent_container import container
 
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_PROMPT"})
     request_id = metadata["request_id"]
     conversation_id = metadata["conversation_id"]
     if conversation_store.find_request_conversation(request_id) != conversation_id:
@@ -480,10 +482,10 @@ async def generate_with_local_gguf(
             or "model_path" not in payload or "prompt" not in payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_INFERENCE_REQUEST"})
     metadata = _local_cu_metadata(payload)
-    _register_local_computer_use_request(metadata, payload["prompt"])
     verification = _verify_bundled_runtime(registry)
     if not verification.verified:
         raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
+    _register_local_computer_use_request(metadata, payload["prompt"])
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
     try:
         result = await GGUFInferenceService(registry).generate(
