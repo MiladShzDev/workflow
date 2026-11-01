@@ -1,3 +1,9 @@
+## 2026-11-01 — Batch C composition and policy alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- AgentContainer now injects the existing ProcessManager and WorkspaceManager into MacOSComputerAdapter, so its optional RUN_PROCESS implementation is backed by the Workspace-rooted TerminalProcessBoundary rather than an unconfigured adapter.
+- The Chat Computer Use policy allowlist now contains only the six currently permitted non-destructive actions. CLOSE_APPLICATION remains destructive and RUN_PROCESS remains policy-disabled; adapter implementation/capability alone does not grant authority.
+- Added focused composition/policy tests covering dependency identity and fail-closed policy decisions. Tests and compileall have NOT been run locally. API execution remains `enabled=False`.
+
 ## 2026-11-01 — Batch B source update (LOCAL VALIDATION PENDING)
 
 - Local Ollama/GGUF Computer Use requests are now bound to the canonical RequestStateManager after the request ID is confirmed to belong to the supplied conversation. Registration is idempotent only for the same provider/prompt and a still-created, opted-in request; it does not upgrade ordinary requests or reopen cancelled/terminal requests.
