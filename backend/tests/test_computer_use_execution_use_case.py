@@ -15,6 +15,8 @@ from agent.computer_use.execution_models import (
     ComputerUseExecutionStatus,
 )
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
 
 
 class ComputerUseExecutionUseCaseTests(unittest.TestCase):
@@ -242,6 +244,183 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "unknown")
         self.assertEqual(self.use_case.execute(self._request()).status, ComputerUseExecutionStatus.CONFLICT)
         self.executor.execute.assert_called_once()
+
+
+    def _request_manager(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        manager = RequestStateManager(RequestStore(temp.name))
+        manager.create(
+            "request-1",
+            "provider-1",
+            "original prompt",
+            computer_use_enabled=True,
+        )
+        self.assertTrue(manager.update_status("request-1", "queued"))
+        self.assertTrue(manager.update_status("request-1", "running"))
+        return manager
+
+    def _use_case_for_request_manager(self, manager, *, request_admission=None):
+        return ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=manager.get,
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=request_admission or manager.run_if_computer_use_active,
+            enabled=True,
+        )
+
+    def test_cancel_wins_before_execution_admission_and_preserves_approval(self):
+        manager = self._request_manager()
+        self.assertTrue(manager.cancel("request-1"))
+
+        use_case = self._use_case_for_request_manager(manager)
+        result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
+        self.assertEqual(
+            self.store.get(self.proposal["proposal_id"])["status"],
+            "approved",
+        )
+        self.executor.execute.assert_not_called()
+
+    def test_execution_admission_wins_concurrent_cancel_race(self):
+        manager = self._request_manager()
+        claim_entered = threading.Event()
+        release_claim = threading.Event()
+        cancel_started = threading.Event()
+        execution_result = {}
+        cancellation_result = {}
+
+        def admission(request_id, operation):
+            def claim_while_locked():
+                claim_entered.set()
+                if not release_claim.wait(timeout=5):
+                    raise TimeoutError("test did not release the admission gate")
+                return operation()
+
+            return manager.run_if_computer_use_active(request_id, claim_while_locked)
+
+        use_case = self._use_case_for_request_manager(
+            manager,
+            request_admission=admission,
+        )
+
+        def execute():
+            execution_result["result"] = use_case.execute(self._request())
+
+        def cancel():
+            cancel_started.set()
+            cancellation_result["result"] = manager.cancel("request-1")
+
+        execution_thread = threading.Thread(target=execute)
+        execution_thread.start()
+        self.assertTrue(claim_entered.wait(timeout=2))
+
+        cancellation_thread = threading.Thread(target=cancel)
+        cancellation_thread.start()
+        self.assertTrue(cancel_started.wait(timeout=2))
+
+        # The admission callback owns the RequestStateManager lock. Releasing
+        # it commits the approval claim and durable admission fence before the
+        # competing cancellation can inspect the request state.
+        release_claim.set()
+        execution_thread.join(timeout=5)
+        cancellation_thread.join(timeout=5)
+
+        self.assertFalse(execution_thread.is_alive())
+        self.assertFalse(cancellation_thread.is_alive())
+        self.assertEqual(
+            execution_result["result"].status,
+            ComputerUseExecutionStatus.SUCCEEDED,
+        )
+        self.assertIs(cancellation_result["result"], False)
+        self.assertIs(
+            manager.get("request-1").get("computer_use_execution_admitted"),
+            True,
+        )
+        self.executor.execute.assert_called_once()
+
+    def test_admission_fence_persistence_failure_marks_claim_unknown_without_dispatch(self):
+        manager = self._request_manager()
+        original_save = manager.store.save
+
+        def fail_admission_fence(request_id, state):
+            if state.get("computer_use_execution_admitted") is True:
+                raise OSError("simulated request-state persistence failure")
+            return original_save(request_id, state)
+
+        use_case = self._use_case_for_request_manager(manager)
+        with unittest.mock.patch.object(
+            manager.store,
+            "save",
+            side_effect=fail_admission_fence,
+        ):
+            result = use_case.execute(self._request())
+
+        record = self.store.get(self.proposal["proposal_id"])
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNKNOWN)
+        self.assertEqual(record["status"], "unknown")
+        self.assertEqual(
+            record["execution_result_code"],
+            "admission_persistence_failed",
+        )
+        self.assertIsNone(
+            manager.get("request-1").get("computer_use_execution_admitted"),
+        )
+        self.executor.execute.assert_not_called()
+
+    def test_restart_recovers_admitted_request_and_execution_as_non_replayable(self):
+        manager = self._request_manager()
+        identity = {
+            "expected_digest": self.proposal["digest"],
+            "request_id": "request-1",
+            "conversation_id": "a" * 32,
+            "provider_id": "provider-1",
+            "model_id": "model-1",
+        }
+        admitted, claim = manager.run_if_computer_use_active(
+            "request-1",
+            lambda: self.store.claim_for_execution(
+                self.proposal["proposal_id"],
+                **identity,
+            ),
+        )
+        self.assertTrue(admitted)
+        self.assertIsInstance(claim, dict)
+
+        restored_store = ComputerUseApprovalStore(self.temp.name, ttl_seconds=60)
+        self.assertEqual(restored_store.recover_interrupted_executions(), 1)
+        self.assertEqual(
+            restored_store.get(self.proposal["proposal_id"])["status"],
+            "unknown",
+        )
+
+        request_temp = tempfile.TemporaryDirectory()
+        self.addCleanup(request_temp.cleanup)
+        restored_manager = RequestStateManager(RequestStore(request_temp.name))
+        # Re-open the same request-state directory used by the original manager.
+        restored_manager = RequestStateManager(manager.store)
+        self.assertEqual(restored_manager.recover_interrupted_requests(), 1)
+        self.assertEqual(restored_manager.get("request-1")["status"], "failed")
+
+        recovered_use_case = ComputerUseExecutionUseCase(
+            approval_store=restored_store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=restored_manager.get,
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=restored_manager.run_if_computer_use_active,
+            enabled=True,
+        )
+        replay = recovered_use_case.execute(self._request())
+        self.assertEqual(replay.status, ComputerUseExecutionStatus.CONFLICT)
+        self.assertEqual(
+            restored_store.get(self.proposal["proposal_id"])["status"],
+            "unknown",
+        )
+        self.executor.execute.assert_not_called()
 
 
 if __name__ == "__main__":
