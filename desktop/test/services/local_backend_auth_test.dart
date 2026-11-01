@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../lib/services/local_backend_auth.dart';
+import 'package:desktop/services/local_backend_auth.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
