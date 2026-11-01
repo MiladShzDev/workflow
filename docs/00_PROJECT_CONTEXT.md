@@ -1,3 +1,12 @@
+## 2026-11-01 — Computer Use current status (documentation reconciliation)
+
+- Full repository audit: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+- Workspace/IDE Computer Use Phase 11/17 is an existing implementation; do not rebuild its discovery, observation, guarded input, process-boundary or workflow primitives.
+- Chat proposal/approval, one-time claim/recovery, typed one-Action use case, AgentContainer composition and authenticated Execute/Status routes exist in Source.
+- The API composes the execution use case with `enabled=False`; OS Action execution remains disabled. Route/use-case presence is not activation.
+- Remaining integration gates: Local request-state identity lifecycle, Flutter/API response contract parity, AgentContainer capability/dependency parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- This status is based on static Source/documentation review; no tests were run for this documentation batch.
+
 ## 2026-10-31 — CU-04C first Backend execution slice added (LOCAL VALIDATION PENDING)
 
 - Added typed execution DTOs, a bounded worker coordinator and a disabled-by-default single-Action use case under `backend/agent/computer_use/`.
