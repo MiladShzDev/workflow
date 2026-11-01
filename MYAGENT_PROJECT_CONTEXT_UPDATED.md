@@ -1,3 +1,8 @@
+## 2026-11-01 — CU-04D READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- macOS screen capture now runs through the shared request-scoped ProcessManager, and the authenticated active-execution cancellation route includes READ_SCREEN. Cancellation propagates as a cancelled ComputerUseResult while temporary screenshot cleanup remains guaranteed.
+- Observer, adapter and API tests added; local validation pending. No real macOS Screen Recording/E2E validation is claimed; Execute API remains disabled.
+
 ## 2026-11-01 — CU-04C local validation result
 
 - Developer-reported local validation after pulling `99ae6eb9`: 103/103 focused Backend tests passed across 11 modules (3.267s); `python -m compileall agent api tests` completed without reported errors.
