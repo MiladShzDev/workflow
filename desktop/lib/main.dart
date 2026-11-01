@@ -572,8 +572,14 @@ class _AgentShellState extends State<AgentShell> {
       }
     } catch (error) {
       // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
-      // error/result from the request that the user has already cancelled.
-      if (!mounted || activeRequestId != requestId) return;
+      // error/result and reload the persisted terminal turn for the same chat.
+      if (!mounted) return;
+      if (activeRequestId != requestId) {
+        if (conversationId != null && activeConversationId == conversationId) {
+          await openConversation(conversationId);
+        }
+        return;
+      }
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: $error'}]);
     } finally {
       if (mounted && activeRequestId == requestId) {
@@ -606,7 +612,7 @@ class _AgentShellState extends State<AgentShell> {
       _activeTaskPollingCancellation = null;
       _taskCancellationInProgress = false;
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation confirmed')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cancellation accepted')));
   }
 
 
