@@ -105,6 +105,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.executor.execute.assert_called_once()
         action = self.executor.execute.call_args.args[0]
         self.assertEqual(action.name, "computer_use")
+        self.assertEqual(action.request_id, "request-1")
         self.assertEqual(action.parameters, {
             "action": "click",
             "parameters": {"x": 10, "y": 20},
