@@ -116,6 +116,30 @@ class ComputerUseExecutionUseCase:
             except (ApprovalConflict, TypeError, ValueError):
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_not_claimable")
 
+            # Recheck after the durable claim and immediately before dispatch.
+            # RequestStateManager currently has no atomic admission/claim primitive,
+            # so this narrows but does not eliminate a concurrent cancellation race.
+            try:
+                latest_request_state = self._request_state_getter(request.request_id)
+            except Exception:
+                latest_request_state = None
+            if latest_request_state is None or not isinstance(latest_request_state, dict):
+                self._approval_store.finish_execution(
+                    request.proposal_id,
+                    execution_id=claim["execution_id"],
+                    outcome="failed",
+                    result_code="parent_request_unavailable_before_dispatch",
+                )
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_unavailable_before_dispatch")
+            if latest_request_state.get("status") == "cancelled":
+                self._approval_store.finish_execution(
+                    request.proposal_id,
+                    execution_id=claim["execution_id"],
+                    outcome="failed",
+                    result_code="parent_request_cancelled_before_dispatch",
+                )
+                return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled_before_dispatch")
+
             action_request = ActionRequest(
                 name="computer_use",
                 parameters={
