@@ -5377,3 +5377,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported focused Flutter validation passed: `native_inference_service_test.dart` **25/25** and `conversation_timeline_test.dart` **7/7**.
 - Recorded `flutter analyze` output: 34 non-error findings remain; the two findings in `main.dart` were confirmed in the pre-Batch-1 base revision. No Batch 1-specific analyzer finding remains open.
 - Validation evidence and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`. Full Flutter suite and macOS/real-OS acceptance are not claimed. Computer Use execution remains disabled.
+
+
+## 2026-11-01 — Batch 2 cancellation integration locally validated
+
+- Developer-reported focused Backend validation: **41/41 PASS** across local inference cancellation registry, Task API cancellation fan-out, and Native Inference API tests; `python -m compileall agent api tests` completed without errors.
+- Developer-reported focused Flutter validation: NativeInferenceService **26/26**, TaskService **35/35**, and AgentHome cancellation widget **2/2**; **63/63 PASS**.
+- `flutter analyze` reports **34 warning/info findings** and no error-severity findings in the supplied output. Analyzer cleanup/review remains open; this is not a clean-analyze result.
+- Evidence is developer-supplied terminal output, not independently executed here. Scope is focused cancellation integration validation, not full-suite or macOS/product acceptance. Computer Use OS execution remains disabled. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
