@@ -299,6 +299,10 @@ async def cancel_task(request_id: str):
         }
 
     cancelled = runner.cancel(request_id)
+    from agent.inference.request_cancellation import cancel_local_inference_request
+    local_inference_cancelled = (
+        cancel_local_inference_request(request_id) if cancelled else False
+    )
     updated = runner.get_status(request_id)
     invalidated_proposals = 0
     if updated is not None:
@@ -307,6 +311,7 @@ async def cancel_task(request_id: str):
     return {
         "success": cancelled,
         "invalidated_computer_use_proposals": invalidated_proposals,
+        "local_inference_cancelled": local_inference_cancelled,
         "request": updated,
         "message": "Task cancelled" if cancelled else "Task could not be cancelled",
     }
