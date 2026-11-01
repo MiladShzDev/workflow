@@ -7,7 +7,7 @@
 - NativeInferenceService adds the Bearer header to Computer Use proposal list/create/decision requests only. The token is not passed to WebView/provider content and is not logged or persisted in Dart.
 - Debug launch command and limitations are documented in `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md`.
 
-Local Flutter tests, Dart formatting/analyzer, macOS build and end-to-end credential validation are pending. This change does not enable OS Action execution.
+Run from `desktop/`: `dart format lib/services/local_backend_auth.dart lib/services/backend_supervisor.dart lib/services/native_inference_service.dart lib/main.dart test/services/local_backend_auth_test.dart`, then `flutter test test/services/local_backend_auth_test.dart` and `flutter analyze`. Local Flutter tests, macOS build and end-to-end credential validation are pending. This change does not enable OS Action execution.
 
 # Computer Use Chat Approval UI — Desktop
 
