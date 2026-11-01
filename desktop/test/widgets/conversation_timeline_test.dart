@@ -154,7 +154,9 @@ void main() {
                 'parameters': {'x': 1, 'y': 2},
               },
             ],
-            onProposalExecute: (proposal) async => executed = proposal,
+            onProposalExecute: (proposal) async {
+              executed = proposal;
+            },
           ),
         ),
       ),

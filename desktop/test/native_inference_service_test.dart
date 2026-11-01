@@ -1,12 +1,21 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:desktop/services/local_backend_auth.dart';
 import 'package:desktop/services/native_inference_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:desktop/services/local_backend_auth.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
+
+
+Future<void> _initializeLocalBackendAuthForTest() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('com.myagent/backend-supervisor');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (_) async => 'a' * 64);
+  await LocalBackendAuth.initialize();
+}
 
 void main() {
   test('returns native inference status when backend contract is valid', () async {
@@ -473,15 +482,6 @@ void main() {
       await directory.delete(recursive: true);
     }
   });
-
-Future<void> _initializeLocalBackendAuthForTest() async {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.myagent/backend-supervisor');
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(channel, (_) async => 'a' * 64);
-  await LocalBackendAuth.initialize();
-}
-
 
   test('executes only through the authenticated proposal endpoint and accepts failed terminal status', () async {
     await _initializeLocalBackendAuthForTest();
