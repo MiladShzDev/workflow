@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C authenticated active-process cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a Local Desktop bearer-authenticated `POST /api/v1/computer-use/proposals/{proposal_id}/cancel` route for proposals already in `executing` state. The route verifies conversation/request ownership, Computer Use opt-in and the durable admission fence.
+- Cancellation is restricted to managed macOS helper actions (launch/focus/click/type/press-key); READ_SCREEN and other actions are explicitly unsupported.
+- Confirmed process-group termination is reported separately from unconfirmed cancellation. The public outcome remains `unknown` because termination cannot prove no side effect occurred before the process stopped.
+- ProcessManager no longer records cancellation tombstones when no child process is tracked. Added route and process-manager tests.
+- **Validation pending:** these changes have not yet been run locally. No PASS is claimed. Execute API remains `enabled=False`; OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C request-scoped macOS process cancellation regression (USER-REPORTED LOCAL VALIDATION PASS)
 
 - Developer pulled `main` through `6b444000f5a5add6c19543d9991b8d2395154ef1` and ran an isolated 11-module Backend regression batch with the default RequestStore redirected to a fresh `TemporaryDirectory`.
