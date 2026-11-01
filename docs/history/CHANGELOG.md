@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-04C typed single-Action execution use case and coordinator (SOURCE ADDED; VALIDATION PENDING)
+
+- Added typed execution request/result contracts, bounded dispatch coordinator and disabled-by-default approval-consuming use case.
+- The use case verifies persisted proposal identity/digest, re-computes the digest, checks parent request cancellation, claims one approved proposal, reconstructs one canonical ActionRequest and dispatches through ActionExecutor.
+- Added direct Backend tests for ActionExecutor integration, one-time consumption, replay, tampered digest, identity mismatch, cancellation and timeout/unknown behavior.
+- No AgentContainer/FastAPI wiring or execute endpoint was added. OS Action execution remains disabled.
+- Local tests have not been run; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a Backend dependency for the Computer Use proposal API requiring a 256-bit Bearer token from `MYAGENT_LOCAL_CLIENT_TOKEN`; missing server configuration fails with 503 and missing/incorrect credentials fail with 401 using constant-time comparison.
