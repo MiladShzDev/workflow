@@ -121,6 +121,11 @@ class GGUFInferenceService:
             process.kill()
             await process.communicate()
             raise GGUFInferenceError("inference_timeout") from exc
+        except asyncio.CancelledError:
+            # HTTP request cancellation must not orphan the model process.
+            process.kill()
+            await process.communicate()
+            raise
 
         raw_output = stdout.decode("utf-8", errors="replace")
         output = self._extract_response(raw_output, prompt)
