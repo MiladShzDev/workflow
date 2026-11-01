@@ -67,7 +67,7 @@ class AppDelegate: FlutterAppDelegate {
     return
     #else
 
-    guard let resources = Bundle.main.resourceURL else {}
+    guard let resources = Bundle.main.resourceURL else {
       result(FlutterError(code: "backend_bundle_unavailable",
                           message: "Application resources are unavailable.",
                           details: nil))
