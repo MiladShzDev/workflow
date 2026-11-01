@@ -1,3 +1,12 @@
+## 2026-11-01 — CU-04C admission-race and restart-recovery hardening
+
+- Added RequestStateManager-backed admission-race tests covering cancellation-before-admission and execution-admission-before-cancellation.
+- Added persistence-failure coverage proving a claimed approval becomes `unknown` and the Action is not dispatched if the durable request admission fence cannot be saved.
+- Added restart-recovery coverage proving an admitted request and in-flight approval are recovered conservatively and cannot be replayed.
+- Request admission now reports distinct internal rejection reasons for missing parent request, cancelled parent, missing Computer Use opt-in and an already-admitted execution; the execution use case maps these to truthful fail-closed result codes.
+- Developer-reported local validation: 84/84 focused Computer Use Backend tests PASS; `python -m compileall agent api tests` completed without errors. See `docs/history/VALIDATION_LOG.md`.
+- API execution remains `enabled=False`; OS Action execution remains disabled. Adapter-level active-operation cancellation and real macOS acceptance remain outstanding.
+
 ## 2026-11-01 — Deferred TaskRunner request identity fencing (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed deferred semantic admission to reuse the original persisted request rather than attempting a duplicate RequestStateManager.create() with the same ID.
