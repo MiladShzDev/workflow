@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C admission and recovery validation update
+
+- Added deterministic coverage for RequestStateManager cancellation/admission ordering, failure to persist the durable admission fence, and restart recovery without replay.
+- Latest developer-reported local run: 84/84 focused Computer Use Backend tests PASS across nine modules; `python -m compileall agent api tests` completed without reported errors.
+- Validation evidence and explicit exclusions are recorded in `docs/history/VALIDATION_LOG.md`.
+- Remaining execution-runtime gates include adapter-level active-operation cancellation, post-action verification, Flutter integration and real macOS acceptance.
+- Execute API remains hard-disabled (`enabled=False`); OS Action execution has not been activated.
+
 ## 2026-11-01 — Deferred TaskRunner request identity fencing (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed deferred semantic admission to reuse the original persisted request rather than attempting a duplicate RequestStateManager.create() with the same ID.
