@@ -6,6 +6,9 @@ import re
 from fastapi import Header, HTTPException, status
 
 _TOKEN_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+# Remove the launch secret from the process environment immediately after import
+# so ActionExecutor child processes cannot inherit it.
+_LOCAL_CLIENT_TOKEN = os.environ.pop("MYAGENT_LOCAL_CLIENT_TOKEN", "")
 
 
 def require_local_desktop_client(authorization: str | None = Header(default=None)) -> None:
@@ -15,7 +18,7 @@ def require_local_desktop_client(authorization: str | None = Header(default=None
     by the developer environment in Debug. Missing or malformed configuration
     fails closed; this dependency never creates or logs credentials.
     """
-    expected = os.environ.get("MYAGENT_LOCAL_CLIENT_TOKEN", "")
+    expected = _LOCAL_CLIENT_TOKEN
     if not _TOKEN_PATTERN.fullmatch(expected):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
