@@ -1,3 +1,11 @@
+## 2026-11-01 — Computer Use contract and ADR reconciliation (DOCUMENTATION ONLY)
+
+- Reconciled Chat integration, approval lifecycle, execution runtime, ADR-069/070/071, cross-platform architecture, Desktop UI and Current Phase with the audited repository source.
+- Corrected current-state statements: AgentContainer composition and authenticated Execute/Status routes exist; API execution remains hard-disabled with enabled=False.
+- Clarified Local Chat RequestState identity, Provider/WebView extraction, execution UI, adapter cancellation and verification as outstanding integration gates. Distinguished cross-platform target architecture from currently evidenced macOS support.
+- No runtime source, policy, feature flags or tests changed. No local validation was run; see VALIDATION_LOG.md.
+- Historical snapshots were retained and labeled rather than retroactively rewritten.
+
 ## 2026-11-01 — Computer Use documentation reconciliation (SOURCE UNCHANGED)
 
 - Reconciled the root project context and Current Phase with the current Computer Use Source: AgentContainer composition and authenticated Execute/Status routes exist, while API execution remains disabled with `enabled=False`.
