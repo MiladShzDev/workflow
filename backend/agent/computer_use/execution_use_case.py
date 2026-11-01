@@ -147,6 +147,20 @@ class ComputerUseExecutionUseCase:
             except Exception:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "atomic_admission_failed")
             if admitted is not True or not isinstance(claim, dict):
+                if isinstance(claim, dict) and claim.get("admission_persistence_failed") is True:
+                    claimed = claim.get("claim")
+                    if isinstance(claimed, dict) and isinstance(claimed.get("execution_id"), str):
+                        try:
+                            self._approval_store.finish_execution(
+                                request.proposal_id,
+                                execution_id=claimed["execution_id"],
+                                outcome="unknown",
+                                result_code="admission_persistence_failed",
+                            )
+                        except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
+                            return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_recovery_required")
+                        return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_persistence_failed")
+                    return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_recovery_required")
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
             # Recheck identity and feature policy after the durable claim.
