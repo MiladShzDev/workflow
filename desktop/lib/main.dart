@@ -244,7 +244,7 @@ class _AgentShellState extends State<AgentShell> {
                                   );
                                   if (confirmed != true || !mounted) return;
                                   final deleted = await TaskService.deleteConversation(id);
-                                  if (!mounted) return;
+                                  if (!context.mounted) return;
                                   if (!deleted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(content: Text('Could not delete this chat')),
@@ -274,7 +274,7 @@ class _AgentShellState extends State<AgentShell> {
                                     });
                                     await startNewChat();
                                   }
-                                  if (mounted) {
+                                  if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(content: Text('Chat deleted')),
                                     );
