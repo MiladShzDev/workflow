@@ -255,6 +255,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             )
             request_id = "deferred-request-reuse"
             manager.create(request_id, "auto", "say hello")
+            self.assertTrue(manager.update_status(request_id, "queued"))
             runner = TaskRunner(
                 workspace_manager=None,
                 orchestrator=None,
@@ -339,6 +340,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             )
             request_id = "deferred-request-identity-mismatch"
             manager.create(request_id, "auto", "original prompt")
+            self.assertTrue(manager.update_status(request_id, "queued"))
             runner = TaskRunner(
                 workspace_manager=None,
                 orchestrator=None,
