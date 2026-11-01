@@ -5361,3 +5361,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported integrated validation across 12 Backend test modules: **147/147 tests PASS** (4.445s, unittest `OK`), using an isolated temporary RequestStore for the default request-data path.
 - Developer-reported `python -m compileall agent api` completed without errors. No production behavior or security boundary was changed by this test-fixture correction.
 - This is focused integrated regression evidence, not a full Backend/product acceptance pass; Computer Use OS execution remains disabled. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Validate Batch 1 Flutter Execution UI integration
+
+- Developer-reported focused Flutter validation passed: `native_inference_service_test.dart` **25/25** and `conversation_timeline_test.dart` **7/7**.
+- Recorded `flutter analyze` output: 34 non-error findings remain; the two findings in `main.dart` were confirmed in the pre-Batch-1 base revision. No Batch 1-specific analyzer finding remains open.
+- Validation evidence and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`. Full Flutter suite and macOS/real-OS acceptance are not claimed. Computer Use execution remains disabled.
