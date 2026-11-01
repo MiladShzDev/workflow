@@ -127,8 +127,8 @@ class TaskRunner:
                     "data": existing_state.get("response") if isinstance(existing_state.get("response"), dict) else {},
                     "actions": [],
                 }
-            if existing_state.get("status") != "created":
-                raise RuntimeError("Deferred request is not in its original created state")
+            if existing_state.get("status") != "queued":
+                raise RuntimeError("Deferred request is not in its original queued state")
         else:
             self.request_manager.create(
                 request_id,
@@ -145,6 +145,8 @@ class TaskRunner:
         if self.intent_integration is not None and not _deferred:
             normalized = task.casefold()
             if not normalized.startswith(self._EXPLICIT_PREFIXES):
+                if not self.request_manager.update_status(request_id, "queued"):
+                    raise RuntimeError("Deferred request could not enter queued state")
                 background = asyncio.create_task(
                     self._run_deferred(
                         task=task,
@@ -206,7 +208,7 @@ class TaskRunner:
                         "data": current_state.get("response") if current_state and isinstance(current_state.get("response"), dict) else {},
                         "actions": [],
                     }
-                if current_state.get("request_id") != request_id or current_state.get("status") != "created":
+                if current_state.get("request_id") != request_id or current_state.get("status") != "queued":
                     raise RuntimeError("Deferred request changed identity or lifecycle state during admission")
             if (
                 conversation_id
