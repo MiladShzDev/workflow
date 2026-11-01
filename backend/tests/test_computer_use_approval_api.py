@@ -168,6 +168,14 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}
         ), patch.object(
             approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id
+        ), patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "request_id": self.payload["request_id"],
+                "status": "running",
+                "computer_use_enabled": True,
+            },
         ):
             payload = dict(self.payload, action="close_application", parameters={"application": "Calculator"})
             payload.pop("destructive", None)
@@ -240,8 +248,16 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             side_effect=[
-                {"request_id": self.payload["request_id"], "status": "running"},
-                {"request_id": self.payload["request_id"], "status": "cancelled"},
+                {
+                    "request_id": self.payload["request_id"],
+                    "status": "running",
+                    "computer_use_enabled": True,
+                },
+                {
+                    "request_id": self.payload["request_id"],
+                    "status": "cancelled",
+                    "computer_use_enabled": True,
+                },
             ],
         ):
             response = self.client.post("/api/v1/computer-use/proposals", json=self.payload)
@@ -258,7 +274,11 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         with patch.object(
             approval_api.container.request_manager,
             "get",
-            return_value={"request_id": self.payload["request_id"], "status": "cancelled"},
+            return_value={
+                "request_id": self.payload["request_id"],
+                "status": "cancelled",
+                "computer_use_enabled": True,
+            },
         ):
             response = self.client.post("/api/v1/computer-use/proposals", json=self.payload)
         self.assertEqual(response.json()["status"], "request_cancelled")
