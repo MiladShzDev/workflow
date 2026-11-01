@@ -268,12 +268,28 @@ class RequestStateManager:
                 return False, None
             if state.get("computer_use_enabled") is not True:
                 return False, None
-            return True, operation()
+            if state.get("computer_use_execution_admitted") is True:
+                return False, None
+            result = operation()
+            if not isinstance(result, dict):
+                return True, result
+            # Persist the admission fence before releasing the cancellation
+            # lock. A subsequent cancel cannot report success while this Action
+            # owns the request. Startup recovery resolves an interrupted claim
+            # as unknown in the approval store.
+            updated_state = deepcopy(state)
+            updated_state["computer_use_execution_admitted"] = True
+            updated_state["updated_at"] = self._now()
+            self.store.save(request_id, updated_state)
+            self.requests[request_id] = updated_state
+            return True, result
 
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
             if state is None or state["status"] in self.TERMINAL_STATUSES:
+                return False
+            if state.get("computer_use_execution_admitted") is True:
                 return False
             if "cancelled" not in self.ALLOWED_TRANSITIONS.get(
                 state["status"],
