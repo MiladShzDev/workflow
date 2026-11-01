@@ -1,3 +1,12 @@
+## 2026-11-01 — Authenticated managed-process cancellation endpoint (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `POST /api/v1/computer-use/proposals/{proposal_id}/cancel`, protected by the router's Local Desktop bearer-auth dependency.
+- The route accepts only a proposal already in `executing`, revalidates conversation/request ownership, `computer_use_enabled` and `computer_use_execution_admitted`, then delegates to the trusted `ComputerUseEngine.cancel(request_id)` boundary.
+- Current supported cancellation surface is deliberately narrow: launch_application, focus_application, click, type_text and press_key, where the injected ProcessManager owns the helper process. READ_SCREEN and other actions return unsupported; no generic thread cancellation is claimed.
+- `cancellation_confirmed` means a tracked helper process group was observed stopped. It does not prove that no side effect occurred before termination. `cancellation_unconfirmed` does not change the execution result. In both cases the outcome remains unknown until the original worker persists its terminal result; automatic retry/replay remains prohibited.
+- ProcessManager returns zero without recording a cancellation tombstone when no child process is tracked, avoiding stale request-ID markers. A caller may retry while the helper is active; cancellation is not queued for future processes.
+- API and ProcessManager regression tests added; local validation pending. Execute composition remains disabled (`enabled=False`).
+
 ## 2026-11-01 — Request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - `ActionRequest.request_id` carries the parent request identity into `ComputerUseActionExecutor`; a ProcessManager context is installed only for the duration of that trusted Computer Use dispatch and reset in `finally`.
