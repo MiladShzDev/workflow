@@ -1262,3 +1262,17 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer-provided terminal output; commands were not independently executed in this environment.
 - **Batch 2 focused local validation: PASS for the three named Flutter test targets, three named Backend test modules, and Backend compileall.** Analyzer follow-up remains open. This does not establish the full Backend/Flutter suites, macOS Debug/Release acceptance, real Ollama daemon cancellation semantics, process-level GGUF acceptance on-device, OS Action execution, or Workspace non-regression. Computer Use OS execution remains disabled.
 - Source branch HEAD at documentation sync: `d8f625512ed62b4ec2d40bfff554d3a52256aa71`.
+
+
+## 2026-11-01 — Flutter analyzer follow-up source cleanup (REVALIDATION PENDING)
+
+- Following the developer-reported `flutter analyze` result of 34 warning/info findings, a bounded source cleanup was committed on `main`:
+  - Replaced the two async dialog BuildContext guards in `desktop/lib/main.dart` with `context.mounted`.
+  - Removed the unused `recommendationFitsStorage` local and the unreferenced `_localPromptSection` method from `native_inference_screen.dart`.
+  - Migrated deprecated `MaterialStatePropertyAll` and `Color.withOpacity` usages in Native Inference / Settings UI to `WidgetStatePropertyAll` and `withValues(alpha: ...)`.
+  - Replaced the TaskService conditional map entry with Dart null-aware entry syntax.
+  - Removed an unnecessary interpolation brace around `sizeLabel`.
+- Source commit tip: `074bef4207c997264d02e4846df016c366d9e598`.
+- **NOT RUN after these source changes:** `dart format`, focused Flutter tests, full Flutter tests, `flutter analyze`, macOS Debug/Release builds. No post-cleanup analyzer count or test PASS is claimed.
+- The previously supplied 34-finding analyzer output is historical evidence only. Remaining WebView bridge string-escape and test-style diagnostics have not been changed in this cleanup.
+- Full Backend/Flutter suites, actual Ollama/GGUF cancellation on macOS, and Workspace regression remain open. This environment has no Flutter/Dart executable and cannot resolve GitHub from its shell; local macOS validation must be run on the developer machine.
