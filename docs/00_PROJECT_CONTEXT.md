@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C active helper cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added an authenticated cancellation route for a proposal currently in `executing` state. It verifies request/conversation ownership, request-level opt-in and the durable admission fence before delegating to ComputerUseEngine cancellation.
+- Cancellation is currently supported only for managed macOS helper actions (launch/focus/click/type/press-key). Screen observation remains explicitly unsupported by this route.
+- API reports confirmed helper termination separately from unconfirmed cancellation and always preserves an `unknown` outcome until the original worker persists its result; no claim is made that side effects were rolled back.
+- ProcessManager avoids stale cancellation markers when no child process is active. New API/ProcessManager tests are pending local validation.
+- Execute API remains `enabled=False`; OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Canonical Action dispatch now carries the owning request ID into a scoped ProcessManager context.
