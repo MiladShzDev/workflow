@@ -39,7 +39,9 @@ class BackendSupervisor {
         final deadline = DateTime.now().add(readinessTimeout);
         do {
           if (await _healthyMyAgentBackend(healthClient)) {
-            return const BackendSupervisorResult('external_backend_ready');
+            return await _authenticatedBackend(healthClient)
+                ? const BackendSupervisorResult('external_backend_ready')
+                : const BackendSupervisorResult('backend_auth_mismatch');
           }
           if (!DateTime.now().isBefore(deadline)) break;
           await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -53,7 +55,9 @@ class BackendSupervisor {
       }
       final initialHealth = await _healthIdentity(healthClient, expectedBundlePath);
       if (initialHealth == true) {
-        return const BackendSupervisorResult('already_running');
+        return await _authenticatedBackend(healthClient)
+            ? const BackendSupervisorResult('already_running')
+            : const BackendSupervisorResult('backend_auth_mismatch');
       }
       if (initialHealth == false) {
         return const BackendSupervisorResult('backend_identity_mismatch');
@@ -72,7 +76,9 @@ class BackendSupervisor {
         await Future<void>.delayed(const Duration(milliseconds: 300));
         final health = await _healthIdentity(healthClient, expectedBundlePath);
         if (health == true) {
-          return const BackendSupervisorResult('started');
+          return await _authenticatedBackend(healthClient)
+              ? const BackendSupervisorResult('started')
+              : const BackendSupervisorResult('backend_auth_mismatch');
         }
         if (health == false) {
           return const BackendSupervisorResult('backend_identity_mismatch');
@@ -81,6 +87,18 @@ class BackendSupervisor {
       return const BackendSupervisorResult('backend_readiness_timeout');
     } finally {
       if (ownsClient) healthClient.close();
+    }
+  }
+
+  static Future<bool> _authenticatedBackend(http.Client client) async {
+    try {
+      final response = await client.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/auth-check'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(milliseconds: 800));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
     }
   }
 
