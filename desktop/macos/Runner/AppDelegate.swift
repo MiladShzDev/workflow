@@ -65,9 +65,9 @@ class AppDelegate: FlutterAppDelegate {
       details: nil
     ))
     return
-    #endif
+    #else
 
-    guard let resources = Bundle.main.resourceURL else {
+    guard let resources = Bundle.main.resourceURL else {}
       result(FlutterError(code: "backend_bundle_unavailable",
                           message: "Application resources are unavailable.",
                           details: nil))
@@ -130,6 +130,7 @@ class AppDelegate: FlutterAppDelegate {
                           message: "The packaged backend could not be started.",
                           details: nil))
     }
+    #endif
   }
 
   private func resolveLocalClientToken() throws -> String {
