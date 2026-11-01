@@ -94,3 +94,14 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - [ ] Complete macOS Debug/Release validation, local auth handshake checks, permission-gated UI observation, and safe cancellation tests.
 - [ ] Implement and validate cooperative cancellation before any OS execution enablement.
 - **Status:** focused tests PASS; CU-04C remains PARTIAL / NOT ACCEPTED. Execute API remains hard-disabled and no OS Action can be dispatched.
+
+
+## 2026-11-01 — Batch 2 cancellation UI / local inference focused validation
+
+- [x] Backend cancellation registry, Task API fan-out, and Native Inference API focused tests: **41/41 PASS** (developer-reported).
+- [x] Backend `python -m compileall agent api tests`: completed without reported errors (developer-reported).
+- [x] Flutter NativeInferenceService, TaskService, and AgentHome cancellation widget tests: **63/63 PASS** (26 + 35 + 2; developer-reported).
+- [ ] Review the 34 Flutter analyzer warning/info findings; no error-severity findings were shown, but analyzer is not clean.
+- [ ] Run full Backend/Flutter suites and complete macOS Debug/Release, device-level cancellation, and Workspace regression acceptance.
+- **Status:** Batch 2 focused local test targets PASS; analyzer cleanup and broader product acceptance remain open. OS Action execution remains disabled.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
