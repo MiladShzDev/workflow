@@ -1,10 +1,17 @@
-## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-10-31 — CU-04B Local Desktop authentication validation (USER-REPORTED PASS)
 
-- Added a Backend dependency for the Computer Use proposal API requiring a 256-bit Bearer token from `MYAGENT_LOCAL_CLIENT_TOKEN`; missing server configuration fails with 503 and missing/incorrect credentials fail with 401 using constant-time comparison.
-- Packaged macOS AppDelegate provisions a fresh per-launch cryptographic token and shares it only with its child Backend and owning Flutter engine over the private MethodChannel. Debug mode requires the same exported token in both manually started processes.
-- Flutter obtains and validates the token before Backend readiness checks; readiness now includes an authenticated `/api/v1/computer-use/auth-check` call. Computer Use proposal list/create/decision calls attach the token.
-- Scope is intentionally limited to Computer Use proposal APIs, not every Backend route. Token possession does not defend against a compromised same-user process. No OS execution endpoint was added; OS Action execution remains disabled.
-- Local Backend tests, Flutter tests/analyzer, macOS build and manual Debug/packaged credential checks are pending. No PASS is claimed.
+- Backend focused authentication/API validation: **54/54 tests PASS** and related Computer Use/Action regression suite: **14/14 tests PASS** (developer-reported).
+- `python -m compileall agent api`: completed without reported errors.
+- Flutter `flutter test test/services/local_backend_auth_test.dart`: **2/2 tests PASS**.
+- macOS Debug app build: reported successful.
+- Manual Debug integration: unauthenticated `GET /api/v1/computer-use/auth-check` returned HTTP 401 with `LOCAL_CLIENT_UNAUTHORIZED` and `WWW-Authenticate: Bearer`; the Flutter-owned authenticated readiness request returned HTTP 200. Health, provider definitions, conversation reads and conversation creation/message requests also returned HTTP 200.
+- `flutter analyze`: **35 issues** remained, including existing unused-member diagnostics; this is not an analyzer-clean result.
+- A non-blocking `Failed to foreground app; open returned 1` message was observed. It did not prevent the reported build or authenticated requests.
+- Debug Backend startup must preserve both `MYAGENT_APP_BUNDLE_PATH` (the built Debug app bundle path) and `MYAGENT_LOCAL_CLIENT_TOKEN` (the shared 256-bit credential) in the Backend process environment. The bundle-path variable is not an authentication secret and must not be conflated with the token.
+- **Evidence classification:** all results above were supplied by the developer; they were not independently executed in this repository-editing environment.
+- **Scope:** this closes local validation of the CU-04B authentication boundary only. It does not validate the full proposal→approval→execution lifecycle, packaged Release credential flow, or real OS Action execution. No OS execution endpoint is present or enabled. The approval JSON store remains single-process only; same-user process compromise is outside this token boundary.
+- **Result:** CU-04B authentication source and the reported local Debug integration are validated; broader Computer Use execution remains disabled and out of scope.
+
 
 ## 2026-10-31 — CU-04A local validation (USER-REPORTED PASS)
 
