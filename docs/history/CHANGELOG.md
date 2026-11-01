@@ -5385,3 +5385,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported focused Flutter validation: NativeInferenceService **26/26**, TaskService **35/35**, and AgentHome cancellation widget **2/2**; **63/63 PASS**.
 - `flutter analyze` reports **34 warning/info findings** and no error-severity findings in the supplied output. Analyzer cleanup/review remains open; this is not a clean-analyze result.
 - Evidence is developer-supplied terminal output, not independently executed here. Scope is focused cancellation integration validation, not full-suite or macOS/product acceptance. Computer Use OS execution remains disabled. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Batch 2 analyzer follow-up source cleanup
+
+- Addressed the reported async BuildContext guards, unused Native Inference code, deprecated opacity/state APIs, and TaskService null-aware map-entry lint.
+- Source commit tip: `074bef4207c997264d02e4846df016c366d9e598`.
+- This is a source-only cleanup until the developer reruns formatter, focused/full Flutter tests, analyzer and macOS builds. The prior 34-finding analyzer result is not evidence for the post-cleanup source.
+- Full Backend/Flutter suites, real Ollama/GGUF cancellation and Workspace regression remain open. See `docs/history/VALIDATION_LOG.md`.
