@@ -362,7 +362,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 )
 
             self.assertEqual(manager.get(request_id)["prompt"], "original prompt")
-            self.assertEqual(manager.get(request_id)["status"], "created")
+            self.assertEqual(manager.get(request_id)["status"], "queued")
 
     def test_resume_build_delegates_to_existing_execution_application(self):
         plan = self.make_plan()
