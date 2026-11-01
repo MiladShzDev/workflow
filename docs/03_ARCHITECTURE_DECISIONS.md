@@ -27,7 +27,9 @@ Reusing the existing multi-step workflow orchestrator would violate ADR-069 beca
 - A bounded execution coordinator and explicit result-state contract are required; source composition and authenticated Execute/Status routes now exist, but remain disabled until the acceptance gates below pass.
 - Existing synchronous adapter calls require a non-blocking execution strategy with real cancellation semantics.
 - A separate screen observation remains a separately approved Action; no hidden verification reads are allowed.
-- The typed use case/coordinator is composed through AgentContainer and authenticated Execute/Status routes exist. The API composition keeps the use case disabled. Local Chat's synthetic request identity is not yet registered as an execution-eligible RequestState; local execution lifecycle validation, cooperative OS cancellation and controlled macOS acceptance remain blockers. OS Action execution remains disabled.
+- AgentContainer injects its ProcessManager and WorkspaceManager into MacOSComputerAdapter so the adapter's RUN_PROCESS implementation is always guarded by TerminalProcessBoundary. The Chat Computer Use policy nevertheless excludes RUN_PROCESS until a separate product/security decision and acceptance; adapter support is not authorization.
+- The current Chat policy allowlist is limited to launch, focus, screen observation, click, text input and key press. CLOSE_APPLICATION remains excluded as destructive while destructive execution is disabled.
+- The typed use case/coordinator is composed through AgentContainer and authenticated Execute/Status routes exist. The API composition keeps the use case disabled. Local Chat's RequestState identity update is source-implemented but pending local validation; cooperative OS cancellation and controlled macOS acceptance remain blockers. OS Action execution remains disabled.
 
 ---
 
