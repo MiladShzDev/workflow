@@ -1,3 +1,15 @@
+## 2026-11-01 — CU-04C admission-race and restart-recovery regression (USER-REPORTED LOCAL VALIDATION PASS)
+
+- Developer pulled `main` through commit `33ffc9f76b6f75502edb2afbbec59e7a23565233` and ran the focused isolated Backend suite from `backend/`.
+- Modules: `test_computer_use_execution_use_case`, `test_computer_use_approval_execution_claim`, `test_computer_use_approval_store`, `test_computer_use_approval_api`, `test_macos_computer_use_adapter`, `test_agent_container_computer_use_composition`, `test_computer_use_contract`, `test_computer_use_action_integration`, and `test_main_lifespan`.
+- **84/84 tests PASS** (`Ran 84 tests in 2.177s`; final result `OK`).
+- `python -m compileall agent api tests` completed without reported errors.
+- Test execution patched only the default RequestStore path to a fresh `TemporaryDirectory`. Existing `backend/data/requests` data was not used as the isolated test store or intentionally modified by this runner.
+- Coverage added in this batch: cancellation winning before execution admission; execution admission winning a concurrent cancellation race; admission-fence persistence failure producing `unknown` without dispatch; restart recovery of admitted request/proposal without replay; and distinct fail-closed admission rejection reasons.
+- **Evidence classification:** output was supplied directly by the developer in this project conversation; it was not independently executed in the repository-editing environment.
+- **Scope:** focused Backend regression validation only. It does not validate the full Backend suite, Flutter integration, enabled Execute API composition, real macOS OS Action execution, adapter-level cancellation, post-action verification, packaged Release behavior or product acceptance.
+- **Safety boundary unchanged:** API execution remains `enabled=False`; OS Action execution remains disabled. CU-04C remains partial/not accepted.
+
 ## 2026-11-01 — Batch B Local request identity and Execute DTO (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added atomic/idempotent Local Computer Use request registration in RequestStateManager and wired both Local Ollama and GGUF inference endpoints to require exact ConversationStore request ownership before registering the request with `computer_use_enabled=true`.
