@@ -44,6 +44,10 @@ class ProcessManager:
     def reset_request_id(cls, token):
         cls._request_id.reset(token)
 
+    @classmethod
+    def current_request_id(cls) -> str | None:
+        return cls._request_id.get()
+
     def run(self, executable: str, arguments: list[str], cwd: Path, timeout: int) -> ProcessResult:
         if not isinstance(executable, str) or not executable:
             return self._failure("Executable is required")
@@ -129,18 +133,20 @@ class ProcessManager:
         with self._lock:
             self._cancelled_requests.add(request_id)
             processes = list(self._processes.get(request_id, set()))
-        for process in processes:
-            self._terminate_process_group(process)
-        return len(processes)
+        terminated = sum(
+            1 for process in processes if self._terminate_process_group(process)
+        )
+        return terminated
 
     def cancel_all(self) -> int:
         with self._lock:
             processes = [p for group in self._processes.values() for p in group]
             request_ids = [request_id for request_id in self._processes if request_id is not None]
             self._cancelled_requests.update(request_ids)
-        for process in processes:
-            self._terminate_process_group(process)
-        return len(processes)
+        terminated = sum(
+            1 for process in processes if self._terminate_process_group(process)
+        )
+        return terminated
 
     def active_count(self) -> int:
         with self._lock:
@@ -159,21 +165,24 @@ class ProcessManager:
         return value[: cls.MAX_OUTPUT_BYTES].decode("utf-8", errors="replace")
 
     @staticmethod
-    def _terminate_process_group(process: subprocess.Popen) -> None:
+    def _terminate_process_group(process: subprocess.Popen) -> bool:
         if process.poll() is not None:
-            return
+            return True
         try:
             os.killpg(process.pid, signal.SIGTERM)
             process.wait(timeout=2)
         except (OSError, subprocess.TimeoutExpired):
+            if process.poll() is not None:
+                return True
             try:
                 os.killpg(process.pid, signal.SIGKILL)
             except OSError:
-                pass
+                return process.poll() is not None
             try:
                 process.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                pass
+                return False
+        return process.poll() is not None
 
     @staticmethod
     def _failure(message: str) -> ProcessResult:
