@@ -12,7 +12,7 @@
 - Workspace/IDE Phase 11/17 capabilities are implemented; do not rebuild discovery, observation, guarded input, process-boundary or workflow primitives.
 - Chat proposal/approval, one-time claim/recovery, typed single-Action use case, AgentContainer composition and authenticated Execute/Status routes exist in Source.
 - Execute/Status API composition keeps the use case `enabled=False`; OS Action execution remains disabled. API presence is not activation.
-- Current blockers: Local Chat RequestState identity lifecycle, Flutter/API contract parity, capability/dependency policy parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- Batch B source now addresses Local Chat RequestState identity lifecycle and Execute DTO parity; local validation is pending. Remaining blockers: capability/dependency policy parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
 - The 2026-11-01 audit was static; no local tests were run for it. Historical validation evidence remains attributed to its original reports.
 - Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 - Canonical runtime contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; implementation checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
