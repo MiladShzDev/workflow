@@ -3284,3 +3284,8 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 ## 2026-11-01 — Computer Use focused Backend regression validation
 
 The approval API regression suite (13/13) and local inference envelope test class (6/6) have been reported passing locally after test-fixture corrections on `main`. The fixes align test request states with the required opted-in identity and provide canonical conversation ownership/request registration in local inference fixtures; production security and execution boundaries were not weakened. This is focused Backend validation only, not a full Backend or product acceptance pass. Computer Use OS execution remains disabled. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-01 — Computer Use / Native Inference integrated regression validation
+
+A developer-reported integrated Backend regression batch covering Computer Use composition/contracts, macOS adapter boundaries, execution use case, approval API, Native Inference API, and request-state persistence passed **98/98 tests** (2.946s). This is focused subsystem validation, not a full Backend or product acceptance pass. Computer Use OS execution remains disabled and CU-04C remains PARTIAL / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
