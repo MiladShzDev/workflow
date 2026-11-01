@@ -1115,3 +1115,22 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Test-fixture commits on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`. Production security and execution boundaries were not weakened.
 - Evidence source: developer-provided terminal output; not independently executed in this environment.
 - Scope: focused Backend regression validation only. Full Backend suite, compileall, model-backed E2E, OS Action execution, Flutter/macOS acceptance, and Workspace non-regression are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
+
+
+## 2026-11-01 — Computer Use / Native Inference integrated regression batch (USER-REPORTED PASS)
+
+- Developer-reported command executed locally from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_agent_container_computer_use_composition \
+    tests.test_computer_use_contract \
+    tests.test_macos_computer_use_adapter \
+    tests.test_computer_use_execution_use_case \
+    tests.test_computer_use_approval_api \
+    tests.test_native_inference_api \
+    tests.test_request_state_persistence -v
+  ```
+- Result: **98/98 tests PASS**, completed in **2.946s**, unittest result `OK`.
+- Coverage spans composition/policy, Computer Use contracts, macOS adapter boundaries and proposal validation, execution use-case cancellation/replay/dispatch behavior, approval API, Native Inference API (including local request registration and GGUF/Ollama gates), and request-state persistence.
+- This is a focused integrated Computer Use / Native Inference regression batch, not the entire Backend test suite or product acceptance. It does not establish real OS Action execution, macOS permission acceptance, Flutter/macOS release validation, or Workspace non-regression. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
+- Evidence source: developer-provided terminal output; not independently executed in this environment.
