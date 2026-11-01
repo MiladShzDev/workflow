@@ -58,6 +58,12 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertFalse(results[0].timed_out)
         self.assertEqual(manager.active_count(), 0)
 
+    def test_cancel_without_active_child_does_not_leave_stale_request_marker(self):
+        manager = ProcessManager()
+
+        self.assertEqual(manager.cancel("request-not-running"), 0)
+        self.assertNotIn("request-not-running", manager._cancelled_requests)
+
     def test_capacity_is_bounded(self):
         manager = ProcessManager(max_concurrent=1)
         with tempfile.TemporaryDirectory() as directory:
