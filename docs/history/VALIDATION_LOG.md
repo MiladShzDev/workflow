@@ -1,3 +1,14 @@
+## 2026-10-31 — CU-04C typed single-Action use case and coordinator (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added immutable typed execution request/result/status DTOs in `backend/agent/computer_use/execution_models.py`.
+- Added bounded active-plus-pending thread dispatch capacity in `execution_coordinator.py`. Timed-out work retains its capacity slot until the worker thread actually exits.
+- Added `execution_use_case.py`: proposal identity/digest verification, digest recomputation, parent request cancellation checks, one-time approval claim, server-side reconstruction of one `ActionRequest(name="computer_use")`, canonical ActionExecutor dispatch, and execution-ID-fenced terminal result persistence.
+- Added `backend/tests/test_computer_use_execution_use_case.py` for disabled-by-default behavior, successful one-Action dispatch through the real ActionExecutor/ComputerUseActionExecutor boundary, replay rejection, identity mismatch, persisted digest tampering, parent cancellation before/after claim, timeout/orphan-slot handling and conservative unknown outcomes.
+- Safety boundary: use case defaults disabled, is not wired into AgentContainer or FastAPI, and no execute/status endpoint exists. No OS Action execution has been enabled.
+- The existing RequestStateManager has no atomic cancellation/admission primitive. A post-claim pre-dispatch recheck narrows but does not eliminate the cancellation race; this remains an explicit blocker to enabling execution.
+- **Validation:** tests and compile checks have NOT been run in the developer's local environment. GitHub Actions, if triggered, are not acceptance evidence. No PASS is claimed.
+- **Next local command:** from `backend/`, run `python -m unittest tests.test_computer_use_execution_use_case -v`, then the approval claim/store and Computer Use Action integration regression modules, followed by `python -m compileall agent api tests`.
+
 ## 2026-10-31 — CU-04B Local Desktop authentication validation (USER-REPORTED PASS)
 
 - Backend focused authentication/API validation: **54/54 tests PASS** and related Computer Use/Action regression suite: **14/14 tests PASS** (developer-reported).
