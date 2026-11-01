@@ -45,6 +45,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
             enabled=True,
         )
 
@@ -70,6 +71,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running"},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
         )
         result = disabled.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
@@ -82,6 +84,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": False},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
             enabled=True,
         )
         result = disabled_request.execute(self._request())
@@ -118,6 +121,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=canonical_executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "completed", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
             enabled=True,
         )
 
@@ -159,6 +163,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {"status": "cancelled", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
             enabled=True,
         )
         result = cancelled.execute(self._request())
@@ -173,6 +178,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: next(states),
+            conversation_id_for_request=lambda _request_id: "a" * 32,
             enabled=True,
         )
         result = guarded.execute(self._request())
