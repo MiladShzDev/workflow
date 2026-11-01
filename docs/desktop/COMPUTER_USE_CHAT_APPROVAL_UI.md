@@ -54,3 +54,8 @@ flutter analyze
 ```
 
 Manual macOS validation must confirm proposal display, separate decisions, persistence after reopening a conversation, and absence of OS interaction.
+
+
+## CU-04C execution client boundary — 2026-11-01
+
+Flutter now has authenticated service-layer calls for one approved proposal's execute request and durable execution-status read. Both enforce the Backend's current fail-closed contract (`execution_enabled: false`). The API/runtime remains disabled; these methods do not grant permission to execute OS actions. No cancellation endpoint is available after admission, so Flutter must not display a working in-flight OS cancel control. Proposal-card execution-state presentation and end-to-end wiring remain pending local integration validation.
