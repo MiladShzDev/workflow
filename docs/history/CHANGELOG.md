@@ -1,3 +1,12 @@
+## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Parent `request_id` now travels with the canonical `ActionRequest` into `ComputerUseActionExecutor`; the executor scopes the ProcessManager request context around the trusted Computer Use engine call and always restores the previous context.
+- ProcessManager exposes the current request context and reports only process-group terminations it can confirm after waiting for process exit.
+- MacOSComputerAdapter now exposes cancellation through its injected ProcessManager. Pointer/keyboard AppleScript and application helper commands use the injected ProcessManager when available; the existing Workspace TerminalProcessBoundary continues to use that same request context for RUN_PROCESS.
+- Confirmed process termination is distinguished from a cancellation request that found no active process. Unconfirmed Action outcomes remain conservative (`unknown` at the execution use-case boundary); no automatic retry is introduced.
+- Added tests for request identity propagation/context cleanup, adapter cancellation reporting, and managed/cancelled pointer-keyboard helper execution. Local validation is pending; no PASS is claimed for this source batch.
+- Scope limitation: this adds a request-scoped adapter/process primitive, not a user-facing cancellation route for an already-admitted Computer Use Action. READ_SCREEN observer cancellation and end-to-end API cancellation remain open. Execute API remains `enabled=False`; OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C admission-race and restart-recovery hardening
 
 - Added RequestStateManager-backed admission-race tests covering cancellation-before-admission and execution-admission-before-cancellation.
