@@ -1,11 +1,12 @@
-## 2026-11-01 — Batch 2 Cancellation UI Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-01 — Batch 2 Cancellation UI Integration (FOCUSED LOCAL TESTS PASS; FULL ACCEPTANCE PENDING)
 
 - Desktop now tracks the active request ID for Local Ollama/GGUF generation as well as Task API-backed provider requests. The Cancel control is disabled until the Local user turn is persisted and the request ID is available; a progress state prevents duplicate cancellation submissions.
 - Local generation sends its opaque `request_id` even when Computer Use is disabled. Backend registers the request in the existing RequestStateManager, transitions it through queued/running/completed/failed/cancelled, and reuses the existing `POST /api/v1/task/{request_id}/cancel` endpoint.
 - Added a request-scoped Local inference coroutine registry. Task cancellation signals the matching active handler. GGUF cancellation kills and awaits the exact `llama.cpp` child; Ollama cancellation closes the in-flight HTTP request and does not claim rollback of daemon-side computation.
 - Late Local inference responses/errors are ignored in Desktop after Backend-confirmed cancellation. Cancellation is not reported as successful unless the same request ID is confirmed in cancelled state.
-- Regression tests added for ordinary Local request registration, registry identity/races, Task API cancellation fan-out, Flutter request-ID propagation, TaskService cancellation response validation, and AgentHome Cancel-control enable/progress widget coverage. **Tests have NOT been run locally; no PASS is claimed.**
-- Canonical Desktop lifecycle: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md`. Source implementation tip before documentation synchronization: `0006e17f06eb6304083241114334577d613962bc`. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
+- Developer-reported focused local validation: Backend **41/41 PASS** plus `python -m compileall agent api tests`; Flutter **63/63 PASS** across the three cancellation-related targets. This evidence does not establish full-suite or device-level acceptance.
+- Analyzer follow-up source cleanup now updates async BuildContext guards, removes dead inference UI code, migrates deprecated opacity/state APIs, and uses a null-aware map entry. These changes have NOT yet been rerun through analyzer or tests; the prior 34-finding analyzer output is not the current post-cleanup result.
+- Canonical lifecycle/evidence: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md` and `docs/history/VALIDATION_LOG.md`. Current source tip: `074bef4207c997264d02e4846df016c366d9e598`. Full suites, macOS Debug/Release, real Ollama/GGUF cancellation and Workspace regression remain pending. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
 
 ## 2026-11-01 — CU-04D READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
