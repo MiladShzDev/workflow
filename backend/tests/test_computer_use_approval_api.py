@@ -46,6 +46,11 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             patch.object(approval_api, "approval_store", self.store),
             patch.object(approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.payload["request_id"],
+                "status": "running",
+                "computer_use_enabled": True,
+            }),
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
 
@@ -134,6 +139,18 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "disabled")
         self.assertIs(response.json()["execution_enabled"], False)
+
+    def test_proposal_requires_a_registered_opted_in_request(self):
+        with patch.object(approval_api, "approval_store", self.store), patch.object(
+            approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}
+        ), patch.object(
+            approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id
+        ), patch.object(
+            approval_api.container.request_manager, "get", return_value=None
+        ):
+            response = self.client.post("/api/v1/computer-use/proposals", json=self.payload)
+        self.assertEqual(response.json()["status"], "request_identity_invalid")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
 
     def test_disabled_computer_use_cannot_create_proposal(self):
         patches = self._patch_dependencies()
