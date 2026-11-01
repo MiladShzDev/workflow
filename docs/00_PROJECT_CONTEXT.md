@@ -12,7 +12,7 @@
 - Workspace/IDE Computer Use Phase 11/17 is an existing implementation; do not rebuild its discovery, observation, guarded input, process-boundary or workflow primitives.
 - Chat proposal/approval, one-time claim/recovery, typed one-Action use case, AgentContainer composition and authenticated Execute/Status routes exist in Source.
 - The API composes the execution use case with `enabled=False`; OS Action execution remains disabled. Route/use-case presence is not activation.
-- Remaining integration gates: Local request-state identity lifecycle, Flutter/API response contract parity, AgentContainer capability/dependency parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- Batch B source now registers Local Ollama/GGUF request identity in RequestStateManager and aligns the Execute response DTO with Flutter; local validation is pending. Remaining integration gates: Provider/WebView proposal extraction, AgentContainer capability/dependency parity, execution UI, adapter-level cancellation and post-action verification.
 - This status is based on static Source/documentation review; no tests were run for this documentation batch.
 - Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 
