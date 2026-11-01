@@ -1,3 +1,28 @@
+## CU-04B — Local Desktop caller authentication
+
+Computer Use API routes now depend on `require_local_desktop_client`:
+
+- Header: `Authorization: Bearer <64 lowercase hex chars>`.
+- Secret: `MYAGENT_LOCAL_CLIENT_TOKEN`, exactly 256 bits encoded as hex.
+- Missing/malformed Backend configuration returns HTTP 503 (`LOCAL_CLIENT_AUTH_NOT_CONFIGURED`).
+- Missing/incorrect caller token returns HTTP 401 (`LOCAL_CLIENT_UNAUTHORIZED`); comparison uses `hmac.compare_digest`.
+- `GET /auth-check` is protected by the same dependency and is used by Desktop readiness checks.
+
+Packaged macOS launch creates a cryptographically random token in the native AppDelegate, supplies it to the child Backend environment, and returns it to Flutter only over the app's private MethodChannel. The token is kept in Dart process memory and attached only to Computer Use API calls; it is not sent to WebView content or written to logs.
+
+Debug mode continues to use an externally launched Backend. Export one shared token before starting both processes:
+
+```bash
+export MYAGENT_LOCAL_CLIENT_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+# Start Backend and Flutter from this shell so both inherit the same environment.
+(cd backend && python3 -m uvicorn main:app --host 127.0.0.1 --port 8765) &
+BACKEND_PID=$!
+(cd desktop && flutter run -d macos)
+kill "$BACKEND_PID"
+```
+
+This is a Computer Use API caller-authentication boundary, not general authentication for every Backend route. A compromised process running as the same macOS user may be able to interfere with the app or inspect process memory. The JSON approval store remains single-process only. No OS execution endpoint is enabled.
+
 # Computer Use Chat Approval Lifecycle — Backend
 
 ## Scope
