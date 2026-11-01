@@ -673,12 +673,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     // be identified as difficult rather than being collapsed into a hard fail.
     final artifact = model['recommended_artifact'];
     bool? recommendationFitsRam;
-    bool? recommendationFitsStorage;
     if (artifact is Map) {
       final fitsRam = artifact['fits_available_ram'];
       final fitsStorage = artifact['fits_available_storage'];
       if (fitsRam is bool) recommendationFitsRam = fitsRam;
-      if (fitsStorage is bool) recommendationFitsStorage = fitsStorage;
       if (fitsRam == true && fitsStorage == true) return 'Compatible';
       if (fitsStorage == false) return 'Not compatible';
     }
@@ -922,7 +920,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                             ),
                           ),
                           Text(
-                            '${sizeLabel}: ${size is num ? _humanBytes(size) : 'Not published'}',
+                            '$sizeLabel: ${size is num ? _humanBytes(size) : 'Not published'}',
                             style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
                           ),
                           const SizedBox(height: 4),
@@ -1646,98 +1644,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Widget _localPromptSection({required bool runtimeVerified}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text(
-        'Choose a GGUF model in app-managed storage and send a prompt without leaving this screen. This uses the already-configured local runtime; it does not download or install runtime dependencies.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 10),
-      if (_loadingModels)
-        const LinearProgressIndicator()
-      else if (_managedModels.isEmpty)
-        const Text(
-          'No downloaded GGUF models found. Complete a verified model download above or select a local GGUF file through the existing provider flow.',
-          style: TextStyle(color: MyAgentTokens.textSecondary),
-        )
-      else
-        DropdownButtonFormField<String>(
-          key: const ValueKey<String>('native-inference-local-model-selector'),
-          initialValue: _selectedModelPath,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Downloaded GGUF model'),
-          items: _managedModels.map((model) {
-            final path = model['path'] as String;
-            final name = model['model_id'] as String;
-            return DropdownMenuItem<String>(
-              value: path,
-              child: Text('$name · ${_humanBytes(model['size_bytes'])}', overflow: TextOverflow.ellipsis),
-            );
-          }).toList(growable: false),
-          onChanged: _generating ? null : (value) => setState(() {
-            _selectedModelPath = value;
-            _generationResponse = null;
-            _generationError = null;
-          }),
-        ),
-      const SizedBox(height: 10),
-      TextField(
-        key: const ValueKey<String>('native-inference-local-prompt'),
-        controller: _promptController,
-        minLines: 3,
-        maxLines: 8,
-        enabled: !_generating,
-        onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(
-          labelText: 'Prompt',
-          hintText: 'Ask the selected local model something…',
-          border: OutlineInputBorder(),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
-          key: const ValueKey<String>('native-inference-run-local-prompt'),
-          onPressed: !_generating && runtimeVerified && _selectedModelPath != null &&
-                  _promptController.text.trim().isNotEmpty
-              ? _runLocalPrompt
-              : null,
-          icon: _generating
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.chat_bubble_outline),
-          label: Text(_generating ? 'Generating…' : 'Send prompt'),
-        ),
-      ),
-      if (!runtimeVerified)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'A compatible local inference runtime is not currently available. Runtime acquisition remains disabled until trust and installer safety gates pass.',
-            style: TextStyle(color: MyAgentTokens.warning),
-          ),
-        ),
-      if (_generationError != null) ...[
-        const SizedBox(height: 8),
-        Text(_generationError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      ],
-      if (_generationResponse != null) ...[
-        const Divider(height: 24),
-        const Text('Model response', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        SelectableText(_generationResponse!),
-      ],
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: _loadingModels || _generating ? null : _refreshManagedModels,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Refresh downloaded models'),
-        ),
-      ),
-    ]);
-  }
-
   Widget _hardwareTuningSection({required Map<String, dynamic> system}) {
     final metalSupported = system['metal_supported'] == true;
     final processorCount = Platform.numberOfProcessors.clamp(1, 64);
@@ -2100,7 +2006,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         color: MyAgentTokens.surfaceRaised,
         elevation: 10,
         style: const ButtonStyle(
-          overlayColor: MaterialStatePropertyAll(Colors.transparent),
+          overlayColor: WidgetStatePropertyAll(Colors.transparent),
           splashFactory: NoSplash.splashFactory,
         ),
         shape: RoundedRectangleBorder(
@@ -2497,7 +2403,7 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
     final radius = size.height * 0.29;
     final glow = Paint()
       ..shader = RadialGradient(
-        colors: [primary.withOpacity(0.34), secondary.withOpacity(0.12), Colors.transparent],
+        colors: [primary.withValues(alpha: 0.34), secondary.withOpacity(0.12), Colors.transparent],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 2.4));
     canvas.drawCircle(center, radius * 2.4, glow);
 
