@@ -280,7 +280,12 @@ class RequestStateManager:
             updated_state = deepcopy(state)
             updated_state["computer_use_execution_admitted"] = True
             updated_state["updated_at"] = self._now()
-            self.store.save(request_id, updated_state)
+            try:
+                self.store.save(request_id, updated_state)
+            except Exception:
+                # The approval claim already exists. Return its opaque claim
+                # internally so the caller can fence it as unknown, never run it.
+                return False, {"admission_persistence_failed": True, "claim": result}
             self.requests[request_id] = updated_state
             return True, result
 
