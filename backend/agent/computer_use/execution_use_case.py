@@ -161,6 +161,17 @@ class ComputerUseExecutionUseCase:
                             return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_recovery_required")
                         return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_persistence_failed")
                     return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "admission_recovery_required")
+                rejection = (
+                    claim.get("admission_rejected")
+                    if isinstance(claim, dict)
+                    else None
+                )
+                if rejection == "request_not_found":
+                    return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "parent_request_not_found")
+                if rejection == "computer_use_not_enabled":
+                    return self._result(request, ComputerUseExecutionStatus.CONFLICT, "computer_use_not_enabled_for_request")
+                if rejection == "execution_already_admitted":
+                    return self._result(request, ComputerUseExecutionStatus.CONFLICT, "request_execution_already_admitted")
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
             # Recheck identity and feature policy after the durable claim.
