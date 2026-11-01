@@ -1,7 +1,7 @@
 import tempfile
 import threading
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from agent.actions.models import ActionResult
 from agent.actions.computer_use import ComputerUseActionExecutor
@@ -397,10 +397,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             "unknown",
         )
 
-        request_temp = tempfile.TemporaryDirectory()
-        self.addCleanup(request_temp.cleanup)
-        restored_manager = RequestStateManager(RequestStore(request_temp.name))
-        # Re-open the same request-state directory used by the original manager.
+        # Re-open the same durable request-state store used by the original manager.
         restored_manager = RequestStateManager(manager.store)
         self.assertEqual(restored_manager.recover_interrupted_requests(), 1)
         self.assertEqual(restored_manager.get("request-1")["status"], "failed")
