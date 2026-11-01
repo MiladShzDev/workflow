@@ -5309,3 +5309,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported integrated regression batch covering Computer Use composition, contracts, macOS adapter boundaries, execution use case, approval API, Native Inference API, and request-state persistence: **98/98 tests PASS**.
 - This records validation evidence only; no production behavior or security boundary was changed by this validation run.
 - Full Backend/product acceptance remains outstanding; see `docs/history/VALIDATION_LOG.md`. Computer Use OS execution remains disabled.
+
+
+## 2026-11-01 — Isolated Request Lifecycle / TaskRunner regression validation
+
+- Corrected the deferred identity-mismatch test expectation to reflect the queued admission lifecycle; test-only commit: `9a7dc756aae6212bdcf38c0362b1555e3c660152`.
+- Developer-reported isolated Backend regression batch covering TaskRunner composition, request lifecycle, response contract, RequestWorker lifecycle and reliability: **49/49 tests PASS** (1.432s, unittest `OK`). The runner used a temporary RequestStore to avoid collisions with persistent local request data.
+- `python -m compileall agent api` was also reported successful. These are focused validation results, not a full Backend/product acceptance pass; see `docs/history/VALIDATION_LOG.md`.
