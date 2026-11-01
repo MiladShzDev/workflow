@@ -4,8 +4,8 @@
 - Local generation sends its opaque `request_id` even when Computer Use is disabled. Backend registers the request in the existing RequestStateManager, transitions it through queued/running/completed/failed/cancelled, and reuses the existing `POST /api/v1/task/{request_id}/cancel` endpoint.
 - Added a request-scoped Local inference coroutine registry. Task cancellation signals the matching active handler. GGUF cancellation kills and awaits the exact `llama.cpp` child; Ollama cancellation closes the in-flight HTTP request and does not claim rollback of daemon-side computation.
 - Late Local inference responses/errors are ignored in Desktop after Backend-confirmed cancellation. Cancellation is not reported as successful unless the same request ID is confirmed in cancelled state.
-- Regression tests added for ordinary Local request registration, registry identity/races, Task API cancellation fan-out, Flutter request-ID propagation, and TaskService cancellation response validation. **Tests have NOT been run locally; no PASS is claimed.**
-- Canonical Desktop lifecycle: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md`. Source implementation tip before documentation synchronization: `4e003894dfc53e60de4b076219864d9755850094`. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
+- Regression tests added for ordinary Local request registration, registry identity/races, Task API cancellation fan-out, Flutter request-ID propagation, TaskService cancellation response validation, and AgentHome Cancel-control enable/progress widget coverage. **Tests have NOT been run locally; no PASS is claimed.**
+- Canonical Desktop lifecycle: `docs/desktop/LOCAL_INFERENCE_CANCELLATION.md`. Source implementation tip before documentation synchronization: `0006e17f06eb6304083241114334577d613962bc`. Computer Use proposal approval remains review-only and OS Action execution remains disabled.
 
 ## 2026-11-01 — CU-04D READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
