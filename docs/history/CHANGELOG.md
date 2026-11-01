@@ -5294,3 +5294,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - No production code, OS execution capability, or security policy was relaxed. API execution remains disabled.
 - Source commits on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`.
 - Developer-reported focused validation: approval API **13/13 PASS**; `LocalComputerUseEnvelopeApiTests` **6/6 PASS**. This does not imply full Backend or product acceptance; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Computer Use / Native Inference integrated regression validation
+
+- Developer-reported integrated regression batch covering Computer Use composition, contracts, macOS adapter boundaries, execution use case, approval API, Native Inference API, and request-state persistence: **98/98 tests PASS**.
+- This records validation evidence only; no production behavior or security boundary was changed by this validation run.
+- Full Backend/product acceptance remains outstanding; see `docs/history/VALIDATION_LOG.md`. Computer Use OS execution remains disabled.
