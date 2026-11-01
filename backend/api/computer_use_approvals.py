@@ -1,4 +1,4 @@
-"""Chat Computer Use proposal review API; no endpoint executes OS actions."""
+"""Chat Computer Use proposal review and fail-closed execution API."""
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -67,7 +67,9 @@ async def create_proposal(payload: ProposalRequest):
     if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
         return {"success": False, "status": "request_conversation_mismatch"}
     request_state = container.request_manager.get(payload.request_id)
-    if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
+    if not isinstance(request_state, dict) or request_state.get("computer_use_enabled") is not True:
+        return {"success": False, "status": "request_identity_invalid"}
+    if request_state.get("status") == "cancelled":
         return {"success": False, "status": "request_cancelled"}
     try:
         canonical = ActionProtocol.normalize_many_strict([{
@@ -115,7 +117,10 @@ async def create_proposal(payload: ProposalRequest):
     # Recheck after persistence to close the race where cancellation wins
     # between the admission check and the durable proposal write.
     request_state = container.request_manager.get(payload.request_id)
-    if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
+    if not isinstance(request_state, dict) or request_state.get("computer_use_enabled") is not True:
+        approval_store.cancel_unconsumed_for_request(payload.request_id)
+        return {"success": False, "status": "request_identity_invalid"}
+    if request_state.get("status") == "cancelled":
         approval_store.cancel_unconsumed_for_request(payload.request_id)
         return {"success": False, "status": "request_cancelled"}
     return JSONResponse(
