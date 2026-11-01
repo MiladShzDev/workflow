@@ -1,0 +1,167 @@
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import Mock
+
+from agent.actions.models import ActionResult
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.computer_use.execution_models import (
+    ComputerUseExecutionRequest,
+    ComputerUseExecutionStatus,
+)
+from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
+
+
+class ComputerUseExecutionUseCaseTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = ComputerUseApprovalStore(self.temp.name, ttl_seconds=60)
+        self.proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="click",
+            parameters={"x": 10, "y": 20},
+            timeout_seconds=2,
+            destructive=False,
+            idempotency_key="request-1-action-1",
+        )
+        self.store.decide(
+            self.proposal["proposal_id"],
+            decision="approved",
+            expected_digest=self.proposal["digest"],
+        )
+        self.executor = Mock()
+        self.executor.execute.return_value = ActionResult(True, "done", {"sensitive": "not returned"})
+        self.coordinator = ComputerUseExecutionCoordinator(max_concurrent=1)
+        self.use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running"},
+            enabled=True,
+        )
+
+    def tearDown(self):
+        self.coordinator.shutdown(wait=True)
+        self.temp.cleanup()
+
+    def _request(self, **overrides):
+        values = {
+            "proposal_id": self.proposal["proposal_id"],
+            "expected_digest": self.proposal["digest"],
+            "request_id": "request-1",
+            "conversation_id": "a" * 32,
+            "provider_id": "provider-1",
+            "model_id": "model-1",
+        }
+        values.update(overrides)
+        return ComputerUseExecutionRequest(**values)
+
+    def test_disabled_by_default_does_not_claim_or_dispatch(self):
+        disabled = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running"},
+        )
+        result = disabled.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
+    def test_executes_exactly_one_server_reconstructed_action(self):
+        result = self.use_case.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "action_succeeded")
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "succeeded")
+        self.executor.execute.assert_called_once()
+        action = self.executor.execute.call_args.args[0]
+        self.assertEqual(action.name, "computer_use")
+        self.assertEqual(action.parameters, {
+            "action": "click",
+            "parameters": {"x": 10, "y": 20},
+            "timeout_seconds": 2,
+            "destructive": False,
+            "confirmation_required": False,
+        })
+        self.assertNotIn("execution_id", result.__dict__)
+        self.assertNotIn("sensitive", result.__dict__)
+
+    def test_replay_does_not_dispatch_twice(self):
+        first = self.use_case.execute(self._request())
+        second = self.use_case.execute(self._request())
+        self.assertEqual(first.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(second.status, ComputerUseExecutionStatus.CONFLICT)
+        self.executor.execute.assert_called_once()
+
+    def test_identity_mismatch_does_not_consume_approval(self):
+        result = self.use_case.execute(self._request(provider_id="other-provider"))
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
+    def test_persisted_record_digest_is_recomputed_before_claim(self):
+        path = self.store.base_path / f"{self.proposal['proposal_id']}.json"
+        import json
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["parameters"]["x"] = 999
+        path.write_text(json.dumps(record), encoding="utf-8")
+        result = self.use_case.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
+    def test_cancelled_parent_request_prevents_claim(self):
+        cancelled = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "cancelled"},
+            enabled=True,
+        )
+        result = cancelled.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
+    def test_timeout_is_unknown_and_worker_slot_is_held_until_thread_exits(self):
+        started = threading.Event()
+        release = threading.Event()
+        finished = threading.Event()
+
+        def slow_action(_request):
+            started.set()
+            release.wait(timeout=5)
+            finished.set()
+            return ActionResult(True, "late completion")
+
+        self.executor.execute.side_effect = slow_action
+        result = self.use_case.execute(self._request())
+        self.assertTrue(started.is_set())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNKNOWN)
+        record = self.store.get(self.proposal["proposal_id"])
+        self.assertEqual(record["status"], "unknown")
+        self.assertEqual(record["execution_result_code"], "execution_timeout_outcome_unknown")
+        # The timed-out OS call may still be running; capacity must not be reused.
+        second = self.use_case.execute(self._request())
+        self.assertEqual(second.status, ComputerUseExecutionStatus.BUSY)
+        release.set()
+        self.assertTrue(finished.wait(timeout=2))
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "unknown")
+        self.executor.execute.assert_called_once()
+
+    def test_unconfirmed_action_failure_is_unknown_not_retried(self):
+        self.executor.execute.return_value = ActionResult(False, "adapter failed")
+        result = self.use_case.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNKNOWN)
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "unknown")
+        self.assertEqual(self.use_case.execute(self._request()).status, ComputerUseExecutionStatus.CONFLICT)
+        self.executor.execute.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()
