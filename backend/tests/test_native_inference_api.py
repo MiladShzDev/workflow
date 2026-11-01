@@ -590,7 +590,13 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "response": "untrusted answer",
             "generation_enabled": True,
         }
-        with patch.object(
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.register_local_computer_use_request",
+            return_value=True,
+        ) as register_request, patch.object(
             OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
         ) as generate:
             response = self._client().post(
@@ -610,6 +616,11 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "proposal_available": False,
             "execution_enabled": False,
         })
+        register_request.assert_called_once_with(
+            request_id="request-1",
+            provider="local-provider-1",
+            prompt="hello",
+        )
         generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
     def test_gguf_model_identity_matches_flutter_basename_contract(self):
@@ -628,7 +639,16 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             verified=True, signature_verified=True,
             artifact_digest_verified=True, executable_is_bundled=True,
         )
-        with patch("api.native_inference._verify_bundled_runtime", return_value=verification), patch.object(
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.register_local_computer_use_request",
+            return_value=True,
+        ) as register_request, patch(
+            "api.native_inference._verify_bundled_runtime",
+            return_value=verification,
+        ), patch.object(
             GGUFInferenceService, "generate", new_callable=AsyncMock, return_value=result
         ) as generate:
             response = self._client().post(
@@ -647,6 +667,11 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         self.assertEqual(body["computer_use"]["status"], "untrusted_model_output")
         self.assertIs(body["computer_use"]["proposal_available"], False)
         self.assertIs(body["computer_use"]["execution_enabled"], False)
+        register_request.assert_called_once_with(
+            request_id="request-1",
+            provider="local-provider-1",
+            prompt="hello",
+        )
         generate.assert_awaited_once_with(
             model_path=model_path, prompt="hello", max_tokens=512,
             threads=4, gpu_layers=0, context_size=4096,
