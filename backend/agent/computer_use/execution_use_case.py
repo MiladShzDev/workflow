@@ -1,0 +1,161 @@
+"""Trusted, one-approved-proposal/one-Action execution use case."""
+from __future__ import annotations
+
+import hmac
+from typing import Callable
+
+from agent.actions.models import ActionRequest, ActionResult
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ApprovalNotFound,
+    ComputerUseApprovalStore,
+)
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.computer_use.execution_models import (
+    ComputerUseExecutionRequest,
+    ComputerUseExecutionResult,
+    ComputerUseExecutionStatus,
+)
+
+
+class ComputerUseExecutionUseCase:
+    """Consumes one approved proposal and dispatches exactly one canonical Action.
+
+    Disabled by default. This class is not wired into FastAPI or application
+    startup in this implementation slice.
+    """
+
+    def __init__(
+        self,
+        *,
+        approval_store: ComputerUseApprovalStore,
+        action_executor,
+        coordinator: ComputerUseExecutionCoordinator,
+        request_state_getter: Callable[[str], dict | None],
+        enabled: bool = False,
+    ):
+        if not callable(request_state_getter):
+            raise TypeError("request_state_getter must be callable")
+        if type(enabled) is not bool:
+            raise TypeError("enabled must be a boolean")
+        self._approval_store = approval_store
+        self._action_executor = action_executor
+        self._coordinator = coordinator
+        self._request_state_getter = request_state_getter
+        self._enabled = enabled
+
+    def execute(self, request: ComputerUseExecutionRequest) -> ComputerUseExecutionResult:
+        if not isinstance(request, ComputerUseExecutionRequest):
+            raise TypeError("request must be ComputerUseExecutionRequest")
+        if not self._enabled:
+            return self._result(request, ComputerUseExecutionStatus.DISABLED, "execution_disabled")
+
+        lease = self._coordinator.reserve()
+        if lease is None:
+            return self._result(request, ComputerUseExecutionStatus.BUSY, "execution_capacity_exhausted")
+
+        with lease:
+            try:
+                proposal = self._approval_store.get(request.proposal_id)
+            except (TypeError, ValueError):
+                return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "proposal_not_found")
+            if proposal is None:
+                return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "proposal_not_found")
+
+            identity = {
+                "request_id": request.request_id,
+                "conversation_id": request.conversation_id,
+                "provider_id": request.provider_id,
+                "model_id": request.model_id,
+            }
+            if any(proposal.get(key) != value for key, value in identity.items()):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_identity_mismatch")
+            if not hmac.compare_digest(str(proposal.get("digest", "")), request.expected_digest):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_digest_mismatch")
+
+            try:
+                recomputed_digest = self._approval_store.digest_payload(
+                    request_id=proposal["request_id"],
+                    conversation_id=proposal["conversation_id"],
+                    provider_id=proposal["provider_id"],
+                    model_id=proposal["model_id"],
+                    action=proposal["action"],
+                    parameters=proposal["parameters"],
+                    timeout_seconds=proposal["timeout_seconds"],
+                    destructive=proposal["destructive"],
+                )
+            except (KeyError, TypeError, ValueError):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_record_invalid")
+            if not hmac.compare_digest(recomputed_digest, request.expected_digest):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_record_digest_invalid")
+
+            try:
+                request_state = self._request_state_getter(request.request_id)
+            except Exception:
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_unavailable")
+            if request_state is None:
+                return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "parent_request_not_found")
+            if request_state.get("status") == "cancelled":
+                return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
+
+            try:
+                claim = self._approval_store.claim_for_execution(
+                    request.proposal_id,
+                    expected_digest=request.expected_digest,
+                    **identity,
+                )
+            except ApprovalNotFound:
+                return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "proposal_not_found")
+            except (ApprovalConflict, TypeError, ValueError):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_not_claimable")
+
+            action_request = ActionRequest(
+                name="computer_use",
+                parameters={
+                    "action": claim["action"],
+                    "parameters": dict(claim["parameters"]),
+                    "timeout_seconds": claim["timeout_seconds"],
+                    "destructive": claim["destructive"],
+                    "confirmation_required": claim["destructive"],
+                },
+            )
+            dispatch_status, action_result = lease.dispatch(
+                lambda: self._action_executor.execute(action_request),
+                timeout_seconds=claim["timeout_seconds"],
+            )
+
+            if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
+                outcome = "succeeded"
+                result_code = "action_succeeded"
+                public_status = ComputerUseExecutionStatus.SUCCEEDED
+            else:
+                # A false result/exception/timeout does not prove that the OS
+                # adapter produced no side effect. Preserve uncertainty.
+                outcome = "unknown"
+                result_code = {
+                    "timed_out": "execution_timeout_outcome_unknown",
+                    "dispatch_failed": "dispatch_failed_before_worker_start",
+                    "worker_failed": "worker_exception_outcome_unknown",
+                    "completed": "action_result_unconfirmed",
+                }.get(dispatch_status, "execution_outcome_unknown")
+                public_status = ComputerUseExecutionStatus.UNKNOWN
+
+            try:
+                self._approval_store.finish_execution(
+                    request.proposal_id,
+                    execution_id=claim["execution_id"],
+                    outcome=outcome,
+                    result_code=result_code,
+                )
+            except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
+                return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
+
+            return self._result(request, public_status, result_code)
+
+    @staticmethod
+    def _result(request, status, result_code) -> ComputerUseExecutionResult:
+        return ComputerUseExecutionResult(
+            proposal_id=request.proposal_id,
+            status=status,
+            result_code=result_code,
+        )
