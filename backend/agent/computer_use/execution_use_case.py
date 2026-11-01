@@ -208,6 +208,7 @@ class ComputerUseExecutionUseCase:
 
             action_request = ActionRequest(
                 name="computer_use",
+                request_id=request.request_id,
                 parameters={
                     "action": claim["action"],
                     "parameters": dict(claim["parameters"]),
