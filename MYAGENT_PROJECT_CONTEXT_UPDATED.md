@@ -13,7 +13,7 @@
 - Workspace/IDE Computer Use from Phase 11/17 is an existing implementation; do not rebuild its macOS discovery, observation, guarded input, process-boundary or workflow primitives.
 - Chat Computer Use has Local Ollama/GGUF proposal intake, durable approval, authenticated proposal APIs, one-time approval claim/recovery, a typed single-Action execution use case, AgentContainer composition, and authenticated Execute/Status routes.
 - Execute/Status routes exist but API composition constructs the execution use case with `enabled=False`; OS Action execution remains disabled. Route/use-case presence is not activation.
-- Remaining gates include Local request-state identity lifecycle, Flutter/API Execute/Status contract parity, AgentContainer capability/dependency parity, Provider/WebView proposal extraction, execution UI, adapter-level cancellation and post-action verification.
+- Batch B source now registers Local Ollama/GGUF request identity in RequestStateManager and aligns the Execute response DTO with Flutter; local validation is pending. Remaining gates include Provider/WebView proposal extraction, execution UI, AgentContainer capability/dependency parity, adapter-level cancellation and post-action verification.
 - This was a static audit; no local tests or OS acceptance were run. Historical validation results remain attributed to their original reports.
 - Older dated entries retained below are historical snapshots as of their own dates; they are not the current Computer Use status where they conflict with this 2026-11-01 update.
 - Current contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
