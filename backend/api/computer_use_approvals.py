@@ -158,6 +158,7 @@ async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
         "proposal_id": result.proposal_id,
         "status": result.status.value,
         "result_code": result.result_code,
+        "execution_enabled": False,
     }
 
 
