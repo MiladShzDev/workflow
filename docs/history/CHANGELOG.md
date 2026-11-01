@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C authenticated active-process cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `POST /api/v1/computer-use/proposals/{proposal_id}/cancel` behind the existing Local Desktop bearer-authenticated router dependency.
+- Cancellation is restricted to a digest/identity-bound proposal in `executing` state, a matching conversation-owned request with Computer Use opt-in and a persisted execution-admission fence, and the currently managed macOS helper actions (launch/focus/click/type/press-key). READ_SCREEN is explicitly unsupported until its observer process is managed.
+- The endpoint delegates to the trusted ComputerUseEngine/adapter cancellation boundary and reports `cancellation_confirmed` only when ProcessManager confirms a tracked process group stopped. An unconfirmed request returns `cancellation_unconfirmed`; neither response claims that an OS side effect was not already applied. Outcome remains `unknown` pending the original worker's terminal result.
+- ProcessManager no longer leaves a cancellation tombstone when no child process is tracked; callers can retry while the helper is active.
+- Added API and ProcessManager regression tests. Local validation is pending; no PASS is claimed. Execute API remains `enabled=False`; OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Parent `request_id` now travels with the canonical `ActionRequest` into `ComputerUseActionExecutor`; the executor scopes the ProcessManager request context around the trusted Computer Use engine call and always restores the previous context.
