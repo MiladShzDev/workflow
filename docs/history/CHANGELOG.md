@@ -1,3 +1,8 @@
+## 2026-11-01 — CU-04C local regression evidence
+
+- The developer reported **103/103 focused Backend tests passing** (11 Computer Use/process modules; 3.267s) after pulling `99ae6eb9`; `python -m compileall agent api tests` also completed without reported errors. Exact scope and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- This does not enable OS execution or constitute full Backend/macOS product acceptance.
+
 ## 2026-11-01 — CU-04C authenticated active-process cancellation API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `POST /api/v1/computer-use/proposals/{proposal_id}/cancel` behind the existing Local Desktop bearer-authenticated router dependency.
