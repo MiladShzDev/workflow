@@ -1,12 +1,12 @@
 ## ADR-071 — Single-Action Chat Computer Use Execution Runtime
 
 **Date:** 2026-10-31  
-**Status:** PROPOSED — contract review required; no execution implementation authorized yet  
+**Status:** PROPOSED — contract review and local validation pending; disabled Backend use-case source added  
 **Related:** ADR-069, ADR-070; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`
 
 ### Context
 
-CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. However, there is no use case connecting the approval claim to the canonical Action execution path and no Chat Computer Use execute endpoint.
+CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. A disabled-by-default Backend use case now connects approval claim to canonical ActionExecutor dispatch, but it is not composed into application startup and there is still no Chat Computer Use execute endpoint.
 
 Reusing the existing multi-step workflow orchestrator would violate ADR-069 because one per-Action approval could authorize subsequent steps. The approval JSON store is also explicitly single-process, and current adapter cancellation is not yet proven.
 
@@ -27,7 +27,7 @@ Reusing the existing multi-step workflow orchestrator would violate ADR-069 beca
 - A bounded execution coordinator and explicit result-state contract are required before exposing an execute endpoint.
 - Existing synchronous adapter calls require a non-blocking execution strategy with real cancellation semantics.
 - A separate screen observation remains a separately approved Action; no hidden verification reads are allowed.
-- The proposal is design guidance only. It does not enable or implement execution.
+- The initial typed use case/coordinator is implemented as disabled source only. It is not wired into AgentContainer or FastAPI. Local tests have not been run. The RequestStateManager cancellation/admission race and macOS cancellation/timeout acceptance remain blockers. OS Action execution remains disabled.
 
 ---
 
