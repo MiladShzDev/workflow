@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -16,7 +17,12 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.store = ComputerUseApprovalStore(self.temp.name)
         self.app = FastAPI()
         self.app.include_router(approval_api.router)
-        self.client = TestClient(self.app)
+        self.auth_token = "a" * 64
+        self.auth_environment = patch.dict(os.environ, {"MYAGENT_LOCAL_CLIENT_TOKEN": self.auth_token})
+        self.auth_environment.start()
+        self.addCleanup(self.auth_environment.stop)
+        self.client = TestClient(self.app, headers={"Authorization": "Bearer " + self.auth_token})
+        self.unauthenticated_client = TestClient(self.app)
         self.conversation_id = "a" * 32
         self.payload = {
             "schema_version": 1,
@@ -42,6 +48,32 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
+
+    def test_computer_use_api_rejects_missing_or_invalid_bearer_token(self):
+        response = self.unauthenticated_client.get(
+            "/api/v1/computer-use/proposals",
+            params={"conversation_id": self.conversation_id},
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.json()["detail"]["code"], "LOCAL_CLIENT_UNAUTHORIZED")
+
+        invalid = TestClient(
+            self.app,
+            headers={"Authorization": "Bearer " + "b" * 64},
+        ).get(
+            "/api/v1/computer-use/proposals",
+            params={"conversation_id": self.conversation_id},
+        )
+        self.assertEqual(invalid.status_code, 401)
+
+    def test_computer_use_api_fails_closed_when_auth_is_not_configured(self):
+        with patch.dict(os.environ, {"MYAGENT_LOCAL_CLIENT_TOKEN": "invalid"}):
+            response = self.client.get(
+                "/api/v1/computer-use/proposals",
+                params={"conversation_id": self.conversation_id},
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "LOCAL_CLIENT_AUTH_NOT_CONFIGURED")
 
     def test_create_and_decide_are_review_only(self):
         patches = self._patch_dependencies()
