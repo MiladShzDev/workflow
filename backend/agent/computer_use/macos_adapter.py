@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import platform
 import subprocess
+from pathlib import Path
 from typing import Any
 
 from agent.computer_use.adapter import ComputerUseAdapter
@@ -12,10 +13,19 @@ from agent.computer_use.macos_screen_observation import MacOSScreenObservationAd
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
+from agent.process_manager import ProcessManager
+
+
+class _MacOSOperationCancelled(RuntimeError):
+    """Raised when ProcessManager confirms termination of an OS helper process."""
+
 
 
 class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
     """Trusted macOS implementation of bounded pointer/keyboard input."""
+
+    def __init__(self, process_manager: ProcessManager | None = None):
+        self._process_manager = process_manager
 
     def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
         if request.operation == "click":
@@ -27,6 +37,23 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         else:
             key = request.parameters["key"].lower()
             script = f'tell application "System Events" to key code {self._key_code(key)}'
+        if self._process_manager is not None:
+            managed = self._process_manager.run(
+                "osascript",
+                ["-e", script],
+                Path.cwd(),
+                timeout_seconds,
+            )
+            if managed.cancelled:
+                raise _MacOSOperationCancelled("macOS pointer/keyboard operation was terminated")
+            if not managed.success:
+                detail = (managed.stderr or managed.stdout).strip()
+                raise RuntimeError(
+                    detail or managed.message
+                    or "macOS pointer/keyboard operation failed; Accessibility permission may be required"
+                )
+            return
+
         completed = subprocess.run(
             ["osascript", "-e", script],
             check=False,
@@ -73,9 +100,15 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     )
 
     def __init__(self, process_manager=None, workspace_manager=None):
+        self._process_manager = process_manager
         self._terminal_boundary = None
         if process_manager is not None and workspace_manager is not None:
             self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
+
+    def cancel(self, request_id: str) -> bool:
+        if self._process_manager is None:
+            return False
+        return self._process_manager.cancel(request_id) > 0
 
     @property
     def platform(self) -> str:
@@ -183,10 +216,14 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 ComputerUseAction.PRESS_KEY: "press_key",
             }[action]
             try:
-                PointerKeyboardBoundary(MacOSPointerKeyboardAdapter()).execute(
+                PointerKeyboardBoundary(
+                    MacOSPointerKeyboardAdapter(self._process_manager)
+                ).execute(
                     PointerKeyboardRequest(operation, parameters),
                     timeout_seconds,
                 )
+            except _MacOSOperationCancelled as exc:
+                return ComputerUseResult(False, str(exc), cancelled=True)
             except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired) as exc:
                 return ComputerUseResult(False, str(exc))
             return ComputerUseResult(
@@ -210,6 +247,29 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             else:
                 script = f'tell application "{self._escape_applescript(application)}" to quit'
                 command = ["osascript", "-e", script]
+            if self._process_manager is not None:
+                managed = self._process_manager.run(
+                    command[0],
+                    command[1:],
+                    Path.cwd(),
+                    timeout_seconds,
+                )
+                if managed.cancelled:
+                    return ComputerUseResult(
+                        False,
+                        "macOS application operation was terminated",
+                        cancelled=True,
+                    )
+                if managed.timed_out:
+                    return ComputerUseResult(False, "macOS application operation timed out")
+                if not managed.success:
+                    detail = (managed.stderr or managed.stdout).strip()
+                    return ComputerUseResult(
+                        False,
+                        detail or managed.message or "macOS application operation failed",
+                    )
+                return ComputerUseResult(True, "macOS application operation completed")
+
             completed = subprocess.run(
                 command,
                 check=False,
