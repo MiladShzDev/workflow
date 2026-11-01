@@ -103,7 +103,7 @@ void main() {
     );
 
     expect(find.text('Computer Use action proposal'), findsNWidgets(2));
-    expect(find.text('Approval records your decision only. No OS action will run in this milestone.'), findsNWidgets(2));
+    expect(find.text('Approval records your decision only. Execution requires a separate explicit action.'), findsNWidgets(2));
     expect(find.text('click'), findsOneWidget);
     expect(find.text('type_text'), findsOneWidget);
 

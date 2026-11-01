@@ -550,7 +550,7 @@ class _AgentShellState extends State<AgentShell> {
               action: decoded['action'] as String,
               parameters: Map<String, dynamic>.from(decoded['parameters'] as Map),
               timeoutSeconds: decoded['timeout_seconds'] is int ? decoded['timeout_seconds'] as int : 30,
-              idempotencyKey: '${requestId}-action-1',
+              idempotencyKey: '$requestId-action-1',
             );
             setState(() => computerUseProposals = [...computerUseProposals.where((item) => item['proposal_id'] != proposal['proposal_id']), proposal]);
             responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
