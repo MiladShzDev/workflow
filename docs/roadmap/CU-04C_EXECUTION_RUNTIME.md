@@ -9,9 +9,9 @@
 - [x] Developer-reported CU-04B local Debug validation is recorded.
 - [x] Repository inventory of approval store, ActionExecutor, ComputerUseEngine, macOS adapter, workflow orchestrator and RequestWorker is documented.
 - [x] Execution Runtime contract drafted.
-- [ ] Contract review and acceptance criteria approved.\n- [ ] Close the RequestStateManager cancellation/admission race with an atomic lifecycle boundary before enabling dispatch.
+- [ ] Contract review and acceptance criteria approved.\n- [x] Add a shared RequestStateManager lock for cancellation and approval claim; persist an execution-admitted fence before releasing the lock. Cancellation is rejected after admission. Local race tests still required.
 - [x] Typed single-action execution request/result, bounded coordinator and disabled-by-default use case source added.\n- [x] Direct Backend tests added for canonical ActionExecutor dispatch, replay, digest/identity checks, cancellation and unknown timeout outcomes.\n- [x] Local validation of the new direct Backend tests (36/36 PASS; developer-reported, 2026-11-01).
-- [ ] Authenticated execute/status API implemented.
+- [x] Add authenticated execute/status API routes; execute route is wired to a disabled-by-default use case and cannot dispatch OS actions yet.
 - [ ] Confirmed macOS cancellation and bounded non-blocking execution implemented.
 - [ ] Concurrency, replay, crash/restart and failure tests pass locally.
 - [ ] Flutter integration and controlled macOS E2E pass locally.
@@ -34,12 +34,12 @@
 
 ## Next implementation batch
 
-Next: close the RequestStateManager cancellation/admission race with an atomic lifecycle boundary, then validate cancellation-versus-dispatch and crash/restart semantics. Do not expose an execute endpoint until those gates pass.
+Next: add deterministic concurrent cancel-vs-admission tests, validate persistence-failure behavior and crash/restart semantics, then implement cooperative OS-operation cancellation. Execute API remains disabled pending local acceptance.
 
 
 ## Current implementation boundary
 
-The first use-case slice is source-only and disabled by default. It is not composed into `AgentContainer` and no API route exposes it. The coordinator reserves bounded capacity before consuming an approval and retains capacity for a timed-out worker until its thread exits. Since the existing RequestStateManager does not offer atomic cancellation-versus-execution admission, a narrow race remains and is an explicit enablement blocker.
+The typed use case is composed through AgentContainer and the authenticated API exposes execute/status routes, but execution remains disabled by default. The coordinator reserves bounded capacity before consuming an approval and retains capacity for a timed-out worker until its thread exits. RequestStateManager now serializes cancel() with the durable approval claim and persists a per-request execution-admitted fence; cancel() refuses cancellation after that fence is committed. This prevents a successful cancellation response from racing past an accepted Action. The new concurrency/persistence behavior still requires local tests; it is not yet accepted as validated.
 
 
 ## Local validation evidence — 2026-11-01
@@ -52,3 +52,14 @@ python -m compileall agent api tests
 ```
 
 Result: **36/36 tests PASS** (`OK`); compileall completed without reported errors. Evidence is developer-supplied, not independently executed here. This validates only the direct Backend slice. The use case remains disabled and unwired; no execute/status endpoint or OS execution is enabled. The cancellation/admission race remains an enablement blocker.
+
+
+## 2026-11-01 — Atomic admission source update (VALIDATION PENDING)
+
+- Added RequestStateManager lock shared by cancellation and the durable approval claim callback. A committed execution-admitted marker is persisted before the lock is released; cancellation is rejected after admission.
+- ComputerUseExecutionUseCase now requires an explicit atomic admission callback. AgentContainer composes the use case with the canonical ActionExecutor, RequestStateManager, bounded coordinator, and conversation-ownership lookup.
+- Added authenticated POST execute and GET execution-status routes. They are wired to the use case but the use case is hard-disabled in the API composition; no OS Action can execute through these routes yet.
+- Updated direct use-case tests to provide the admission contract and changed the cancellation race case to assert that cancellation wins before the approval is claimed.
+- Source commits: `caecfe606433c382fe7d374368c5fdb5df69c2d9`, `b464b51a915b46183feac3640d7707ff214c3657`, `cc3106ba97e1d7a178aef76e9d810206866e5c83`, `d644543ad6c478c6704b2d46b8dd361ac63fc64f`, `1b9a142d7dd217d9cd10cca05006aad19b5a6e8b`, `319b4224a09d9bb52379d639d326337f0a667ae5`.
+- NOT RUN: Backend focused/full tests, Python compileall, Flutter tests/analyzer, macOS build/manual UI, actual OS cancellation/permissions, and Workspace regression. No PASS is claimed.
+- Remaining blockers: add and run deterministic manager-level race tests (including store-save failure), implement cooperative cancellation for OS subprocesses, connect Flutter controls/status UI, run restart/failure/concurrency integration tests, and perform controlled macOS plus Workspace validation.
