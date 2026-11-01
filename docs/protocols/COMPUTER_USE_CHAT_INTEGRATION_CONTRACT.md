@@ -241,7 +241,7 @@ Implementation details: `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md` and `d
 - [x] UI کارت Action و approve/reject مستقل برای هر Action در Flutter Chat؛ proposalها پس از بازکردن مجدد conversation از Backend بارگیری می‌شوند.
 - [ ] استخراج proposal ساخت‌یافته از Providerهای WebView و اتصال آن‌ها به همین قرارداد.
 - [ ] enforce مصرف approval در execution boundary و جلوگیری از replay/duplicate side effect در CU-04.
-- [ ] authorization کامل local-client/session.
+- [x] احراز هویت per-launch برای Local Desktop در سطح API proposal (ADR-070؛ source implemented، local validation pending).\n- [ ] authorization کامل user/session و اتصال session به مالک محلی.
 - [x] باطل‌سازی proposalهای مصرف‌نشده (`pending_approval` و `approved`) هنگام cancellation درخواست مالک؛ شامل retry/status polling و reconciliation پس از restart برای requestهای `cancelled`.
 - [ ] reconciliation کامل وضعیت‌های execution و نتیجه‌های نامعلوم (در CU-04/CU-05).
 - [x] تست‌های واحد store برای persistence، idempotency، digest mismatch، conflicting decision، reject isolation و JSON safety (منبع تست اضافه شد؛ اجرا نشده).
