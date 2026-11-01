@@ -6052,3 +6052,18 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Regression fixture fixes are on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`. Production security and OS execution boundaries were not weakened.
 - This is focused Backend validation only; full Backend validation, compileall, model-backed E2E, Flutter/macOS acceptance, and Workspace non-regression are not established by these commands. Computer Use OS execution remains disabled and CU-04C remains PARTIAL / NOT ACCEPTED.
 - Details: `docs/history/VALIDATION_LOG.md`; change summary: `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-01 — Computer Use / Native Inference integrated regression validation (USER-REPORTED PASS)
+
+- Developer-reported integrated test command from `backend/` covered:
+  `tests.test_agent_container_computer_use_composition`,
+  `tests.test_computer_use_contract`,
+  `tests.test_macos_computer_use_adapter`,
+  `tests.test_computer_use_execution_use_case`,
+  `tests.test_computer_use_approval_api`,
+  `tests.test_native_inference_api`, and
+  `tests.test_request_state_persistence`.
+- Result: **98/98 PASS**, unittest `OK`, elapsed **2.946s**.
+- This is an integrated Computer Use / Native Inference regression batch, not the full Backend suite or product acceptance. OS Action execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
