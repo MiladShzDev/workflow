@@ -104,6 +104,8 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_state_invalid")
             if request_state.get("status") == "cancelled":
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
+            if request_state.get("computer_use_enabled") is not True:
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "computer_use_not_enabled_for_request")
 
             try:
                 claim = self._approval_store.claim_for_execution(
@@ -124,21 +126,20 @@ class ComputerUseExecutionUseCase:
             except Exception:
                 latest_request_state = None
             if latest_request_state is None or not isinstance(latest_request_state, dict):
-                self._approval_store.finish_execution(
-                    request.proposal_id,
-                    execution_id=claim["execution_id"],
-                    outcome="failed",
-                    result_code="parent_request_unavailable_before_dispatch",
+                return self._finish_before_dispatch(
+                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                    "parent_request_unavailable_before_dispatch",
                 )
-                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_unavailable_before_dispatch")
             if latest_request_state.get("status") == "cancelled":
-                self._approval_store.finish_execution(
-                    request.proposal_id,
-                    execution_id=claim["execution_id"],
-                    outcome="failed",
-                    result_code="parent_request_cancelled_before_dispatch",
+                return self._finish_before_dispatch(
+                    request, claim["execution_id"], ComputerUseExecutionStatus.CANCELLED,
+                    "parent_request_cancelled_before_dispatch",
                 )
-                return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled_before_dispatch")
+            if latest_request_state.get("computer_use_enabled") is not True:
+                return self._finish_before_dispatch(
+                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                    "computer_use_disabled_before_dispatch",
+                )
 
             action_request = ActionRequest(
                 name="computer_use",
@@ -182,6 +183,16 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
 
             return self._result(request, public_status, result_code)
+
+    def _finish_before_dispatch(self, request, execution_id, status, result_code):
+        try:
+            self._approval_store.finish_execution(
+                request.proposal_id, execution_id=execution_id,
+                outcome="failed", result_code=result_code,
+            )
+        except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
+            return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "pre_dispatch_terminal_persistence_uncertain")
+        return self._result(request, status, result_code)
 
     @staticmethod
     def _result(request, status, result_code) -> ComputerUseExecutionResult:
