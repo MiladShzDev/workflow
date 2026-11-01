@@ -105,3 +105,16 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - [ ] Run full Backend/Flutter suites and complete macOS Debug/Release, device-level cancellation, and Workspace regression acceptance.
 - **Status:** Batch 2 focused local test targets PASS; analyzer cleanup and broader product acceptance remain open. OS Action execution remains disabled.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Batch 2 focused tests and analyzer cleanup follow-up
+
+- [x] Focused Backend cancellation/native-inference tests: **41/41 PASS** (developer-reported); Backend compileall completed.
+- [x] Focused Flutter cancellation tests: **63/63 PASS** (developer-reported).
+- [x] Analyzer source follow-up committed: async BuildContext guards, dead Native Inference code, deprecated opacity/state APIs, and TaskService null-aware entry.
+- [ ] Rerun `dart format`, focused Flutter tests, full Flutter suite and `flutter analyze` against the updated source.
+- [ ] Run the full Backend suite and compileall against the current checkout.
+- [ ] Complete macOS Debug/Release builds and manual Ollama/GGUF cancellation acceptance on-device.
+- [ ] Complete Workspace regression checks and retain OS Action execution disabled.
+- **Status:** focused tests pass on the pre-cleanup code; analyzer cleanup source is updated but unvalidated. Full product acceptance remains OPEN.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
