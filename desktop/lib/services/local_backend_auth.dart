@@ -36,7 +36,7 @@ class LocalBackendAuth {
       throw StateError('Local Desktop authentication is not initialized.');
     }
     return <String, String>{
-      if (additional != null) ...additional,
+      ...?additional,
       'Authorization': 'Bearer $token',
     };
   }
