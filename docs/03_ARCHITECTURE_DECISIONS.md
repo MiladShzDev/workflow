@@ -1,3 +1,36 @@
+## ADR-071 — Single-Action Chat Computer Use Execution Runtime
+
+**Date:** 2026-10-31  
+**Status:** PROPOSED — contract review required; no execution implementation authorized yet  
+**Related:** ADR-069, ADR-070; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`
+
+### Context
+
+CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. However, there is no use case connecting the approval claim to the canonical Action execution path and no Chat Computer Use execute endpoint.
+
+Reusing the existing multi-step workflow orchestrator would violate ADR-069 because one per-Action approval could authorize subsequent steps. The approval JSON store is also explicitly single-process, and current adapter cancellation is not yet proven.
+
+### Proposed decision
+
+1. Each approved proposal authorizes exactly one immutable, server-resolved Action.
+2. The Backend must re-check parent request/conversation eligibility, claim the proposal and persist `executing` before any OS side effect.
+3. Reconstruct the Action exclusively from the stored digest-bound proposal; never trust execution-time client parameters.
+4. Dispatch only through `ActionExecutor → ActionValidator/ActionRegistry → ComputerUseEngine → trusted injected adapter`.
+5. Do not reuse multi-step workflow orchestration for Chat proposal execution.
+6. Fence terminal persistence with the internal execution ID. An interrupted or uncertain execution becomes `unknown` and is never automatically replayed.
+7. Keep execution single-process while the JSON approval store remains in use.
+8. Treat cancellation as confirmed only when the adapter proves termination; otherwise report `unknown`.
+9. Keep OS Action execution disabled until the contract is accepted and local Backend, Flutter and controlled macOS validation pass.
+
+### Consequences
+
+- A bounded execution coordinator and explicit result-state contract are required before exposing an execute endpoint.
+- Existing synchronous adapter calls require a non-blocking execution strategy with real cancellation semantics.
+- A separate screen observation remains a separately approved Action; no hidden verification reads are allowed.
+- The proposal is design guidance only. It does not enable or implement execution.
+
+---
+
 ## ADR-070 — Per-launch local Desktop authentication for Computer Use API
 
 **Date:** 2026-10-31  
