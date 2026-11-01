@@ -131,8 +131,13 @@ class ProcessManager:
         if not isinstance(request_id, str) or not request_id.strip():
             return 0
         with self._lock:
-            self._cancelled_requests.add(request_id)
             processes = list(self._processes.get(request_id, set()))
+            # Do not leave a cancellation tombstone for an Action that has no
+            # tracked child process. This API reports confirmed live-process
+            # termination only; callers may retry while the helper is active.
+            if not processes:
+                return 0
+            self._cancelled_requests.add(request_id)
         terminated = sum(
             1 for process in processes if self._terminate_process_group(process)
         )
