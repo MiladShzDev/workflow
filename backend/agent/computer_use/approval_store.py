@@ -169,6 +169,125 @@ class ComputerUseApprovalStore:
                 cancelled += 1
         return cancelled
 
+    def claim_for_execution(
+        self,
+        proposal_id: str,
+        *,
+        expected_digest: str,
+        request_id: str,
+        conversation_id: str,
+        provider_id: str,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Atomically claim an approved proposal for one trusted execution attempt.
+
+        This store is single-process. The lock serializes claims within the
+        Backend process; atomic file replacement makes each transition durable.
+        This method only changes approval state and never invokes an OS adapter.
+        """
+        identities = {
+            "request_id": request_id,
+            "conversation_id": conversation_id,
+            "provider_id": provider_id,
+            "model_id": model_id,
+        }
+        if any(
+            not isinstance(value, str) or not value.strip() or len(value) > 256
+            for value in identities.values()
+        ):
+            raise ValueError("execution identity fields must be non-empty bounded strings")
+        if (
+            not isinstance(expected_digest, str)
+            or len(expected_digest) != 64
+            or any(char not in "0123456789abcdef" for char in expected_digest)
+        ):
+            raise ValueError("expected_digest must be a SHA-256 digest")
+
+        with self._lock:
+            record = self._read(proposal_id)
+            if record is None:
+                raise ApprovalNotFound(proposal_id)
+            if record.get("digest") != expected_digest:
+                raise ApprovalConflict("proposal digest mismatch")
+            if self._expire(record):
+                self._write(record)
+                raise ApprovalConflict("proposal has expired")
+            if any(record.get(key) != value for key, value in identities.items()):
+                raise ApprovalConflict("proposal execution identity mismatch")
+            if record.get("status") != "approved":
+                raise ApprovalConflict("proposal is not available for execution")
+
+            record["status"] = "executing"
+            record["execution_id"] = uuid.uuid4().hex
+            record["execution_started_at"] = _stamp(_now())
+            record["execution_result_code"] = None
+            self._write(record)
+            return {
+                **self._public(record),
+                "execution_id": record["execution_id"],
+            }
+
+    def finish_execution(
+        self,
+        proposal_id: str,
+        *,
+        execution_id: str,
+        outcome: str,
+        result_code: str | None = None,
+    ) -> dict[str, Any]:
+        """Persist a terminal result for the exact execution claim."""
+        if (
+            not isinstance(execution_id, str)
+            or len(execution_id) != 32
+            or any(char not in "0123456789abcdef" for char in execution_id)
+        ):
+            raise ValueError("invalid execution_id")
+        if outcome not in {"succeeded", "failed", "unknown"}:
+            raise ValueError("invalid execution outcome")
+        if result_code is not None and (
+            not isinstance(result_code, str)
+            or not result_code
+            or len(result_code) > 128
+            or any(ord(char) < 32 for char in result_code)
+        ):
+            raise ValueError("invalid execution result code")
+
+        with self._lock:
+            record = self._read(proposal_id)
+            if record is None:
+                raise ApprovalNotFound(proposal_id)
+            if record.get("execution_id") != execution_id:
+                raise ApprovalConflict("execution claim mismatch")
+            if record.get("status") in {"succeeded", "failed", "unknown"}:
+                if (
+                    record["status"] == outcome
+                    and record.get("execution_result_code") == result_code
+                ):
+                    return self._public(record)
+                raise ApprovalConflict("execution already has a different terminal outcome")
+            if record.get("status") != "executing":
+                raise ApprovalConflict("proposal is not executing")
+
+            record["status"] = outcome
+            record["execution_result_code"] = result_code
+            record["execution_finished_at"] = _stamp(_now())
+            self._write(record)
+            return self._public(record)
+
+    def recover_interrupted_executions(self) -> int:
+        """Mark in-flight executions unknown after restart; never replay them."""
+        recovered = 0
+        with self._lock:
+            for record in self._load_all().values():
+                if record.get("status") != "executing":
+                    continue
+                record["status"] = "unknown"
+                record["execution_result_code"] = "interrupted_by_restart"
+                record["execution_finished_at"] = _stamp(_now())
+                self._write(record)
+                recovered += 1
+        return recovered
+
     def decide(self, proposal_id: str, *, decision: str, expected_digest: str) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be approved or rejected")
@@ -196,7 +315,7 @@ class ComputerUseApprovalStore:
             return self._public(record)
 
     def _expire(self, record: dict[str, Any]) -> bool:
-        if record.get("status") != "pending_approval":
+        if record.get("status") not in {"pending_approval", "approved"}:
             return False
         try:
             expired = datetime.fromisoformat(record["expires_at"]) <= _now()
@@ -248,11 +367,26 @@ class ComputerUseApprovalStore:
     def _validate(record: dict[str, Any], expected_id: str) -> None:
         if not isinstance(record, dict) or record.get("schema_version") != 1 or record.get("proposal_id") != expected_id:
             raise ValueError("approval record identity/schema mismatch")
-        if record.get("status") not in {"pending_approval", "approved", "rejected", "expired", "cancelled", "denied"}:
+        if record.get("status") not in {
+            "pending_approval", "approved", "rejected", "expired", "cancelled",
+            "denied", "executing", "succeeded", "failed", "unknown",
+        }:
             raise ValueError("invalid approval status")
         if not isinstance(record.get("digest"), str) or len(record["digest"]) != 64:
             raise ValueError("invalid approval digest")
+        if record.get("status") in {"executing", "succeeded", "failed", "unknown"}:
+            execution_id = record.get("execution_id")
+            if (
+                not isinstance(execution_id, str)
+                or len(execution_id) != 32
+                or any(char not in "0123456789abcdef" for char in execution_id)
+            ):
+                raise ValueError("invalid execution claim identity")
 
     @staticmethod
     def _public(record: dict[str, Any]) -> dict[str, Any]:
-        return {key: value for key, value in record.items() if key != "idempotency_key"}
+        return {
+            key: value
+            for key, value in record.items()
+            if key not in {"idempotency_key", "execution_id"}
+        }
