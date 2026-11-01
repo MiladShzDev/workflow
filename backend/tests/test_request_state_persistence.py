@@ -48,6 +48,43 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertIsNotNone(state)
             self.assertIs(state["computer_use_enabled"], True)
 
+    def test_local_computer_use_request_registration_is_idempotent_and_persisted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = RequestStateManager(RequestStore(directory))
+            self.assertTrue(first.register_local_computer_use_request(
+                "local-request-1", "provider-local", "inspect screen",
+            ))
+            self.assertTrue(first.register_local_computer_use_request(
+                "local-request-1", "provider-local", "inspect screen",
+            ))
+            state = first.get("local-request-1")
+            self.assertEqual(state["status"], "created")
+            self.assertIs(state["computer_use_enabled"], True)
+            self.assertEqual(state["provider"], "provider-local")
+
+            second = RequestStateManager(RequestStore(directory))
+            restored = second.get("local-request-1")
+            self.assertIsNotNone(restored)
+            self.assertIs(restored["computer_use_enabled"], True)
+            self.assertEqual(restored["prompt"], "inspect screen")
+
+    def test_local_computer_use_registration_never_upgrades_or_reopens_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create("ordinary-request", "provider-local", "inspect screen")
+            self.assertFalse(manager.register_local_computer_use_request(
+                "ordinary-request", "provider-local", "inspect screen",
+            ))
+            manager.create(
+                "local-request", "provider-local", "inspect screen",
+                computer_use_enabled=True,
+            )
+            self.assertTrue(manager.cancel("local-request"))
+            self.assertFalse(manager.register_local_computer_use_request(
+                "local-request", "provider-local", "inspect screen",
+            ))
+            self.assertEqual(manager.get("local-request")["status"], "cancelled")
+
     def test_request_store_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
