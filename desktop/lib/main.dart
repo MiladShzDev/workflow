@@ -529,7 +529,7 @@ class _AgentShellState extends State<AgentShell> {
         ? '\n\nComputer Use is enabled. If one safe supported desktop action is required, respond ONLY as a JSON object with keys type="computer_use_action", action, parameters, timeout_seconds. Allowed action values: launch_application, focus_application, close_application, read_screen, click, type_text, press_key. Otherwise respond with ordinary assistant text. Never claim execution; this is an untrusted proposal requiring separate user approval.'
         : '';
     setState(() {
-      activeRequestId = requestId;
+      activeRequestId = null;
       _taskCancellationInProgress = false;
       taskRunning = true;
       conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
@@ -538,6 +538,8 @@ class _AgentShellState extends State<AgentShell> {
       final saved = await TaskService.appendConversationMessage(conversationId, role: 'user', content: prompt, requestId: requestId);
       if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
     }
+    if (!mounted) return;
+    setState(() => activeRequestId = requestId);
     try {
       final result = configuration['model_kind'] == 'gguf'
           ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId)
@@ -656,6 +658,7 @@ class _AgentShellState extends State<AgentShell> {
                     onSend: sendMessage,
                     onCancel: cancelActiveTask,
                     taskRunning: taskRunning,
+                    canCancel: activeRequestId != null,
                     cancellationInProgress: _taskCancellationInProgress,
                     providers: chatProviders,
                     selectedProviderId: selectedChatProviderId,
@@ -691,6 +694,7 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onCancel;
   final bool taskRunning;
+  final bool canCancel;
   final bool cancellationInProgress;
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
@@ -716,6 +720,7 @@ class AgentHome extends StatelessWidget {
     required this.onSend,
     required this.onCancel,
     required this.taskRunning,
+    this.canCancel = true,
     this.cancellationInProgress = false,
     required this.providers,
     required this.selectedProviderId,
@@ -891,7 +896,7 @@ class AgentHome extends StatelessWidget {
                                           ? Tooltip(
                                               message: 'Cancel',
                                               child: OutlinedButton(
-                                                onPressed: cancellationInProgress ? null : onCancel,
+                                                onPressed: cancellationInProgress || !canCancel ? null : onCancel,
                                                 style: OutlinedButton.styleFrom(
                                                   shape: const CircleBorder(),
                                                   side: BorderSide.none,
