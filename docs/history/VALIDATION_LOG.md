@@ -1038,3 +1038,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - This validates the Backend API/unit-test surface only. It does not establish model-backed Ollama/GGUF end-to-end generation, verified bundled GGUF runtime readiness, proposal generation, approval, OS execution, or Workspace non-regression.
 - Evidence source: developer-provided terminal output in the project conversation. Not executed in this environment.
 - **Status:** CU-02 Backend focused API tests PASS (USER-REPORTED); model-backed E2E and OS execution NOT RUN.
+
+
+## 2026-11-01 — CU-04C atomic admission, AgentContainer composition and authenticated API (SOURCE UPDATED; VALIDATION PENDING)
+
+- RequestStateManager now serializes cancellation against the durable approval claim. It persists a per-request execution-admitted fence while holding the shared lock; cancellation is rejected after admission.
+- ComputerUseExecutionUseCase requires an explicit admission callback; AgentContainer provides the canonical composition with ActionExecutor, RequestStateManager, bounded coordinator, and conversation ownership lookup.
+- Added authenticated POST /api/v1/computer-use/proposals/{proposal_id}/execute and GET /api/v1/computer-use/proposals/{proposal_id}/execution routes. The API composition explicitly sets enabled=False, so no OS Action can be dispatched through these routes.
+- Updated direct use-case tests for the required admission callback. The race test now models cancellation winning before the claim and expects the approval to remain unconsumed.
+- Source commits: caecfe606433c382fe7d374368c5fdb5df69c2d9; b464b51a915b46183feac3640d7707ff214c3657; cc3106ba97e1d7a178aef76e9d810206866e5c83; d644543ad6c478c6704b2d46b8dd361ac63fc64f; 1b9a142d7dd217d9cd10cca05006aad19b5a6e8b; 319b4224a09d9bb52379d639d326337f0a667ae5.
+- NOT RUN: Backend focused/full tests, compileall, Flutter tests/analyzer, macOS build/manual UI, cooperative OS cancellation, macOS permissions, and Workspace regression. No PASS is claimed.
+- Known limitation: after execution admission is persisted, RequestStateManager refuses cancellation rather than interrupting an in-flight OS call. A safe cooperative cancellation protocol and explicit UI state are still required. The approval JSON store remains single-process only.
