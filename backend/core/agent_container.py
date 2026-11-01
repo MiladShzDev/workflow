@@ -210,12 +210,18 @@ class AgentContainer:
         )
 
         self.computer_use_engine = ComputerUseEngine(
-            MacOSComputerAdapter(),
+            MacOSComputerAdapter(
+                process_manager=self.process_manager,
+                workspace_manager=self.workspace_manager,
+            ),
             ComputerUsePolicy(
+                # Keep the effective policy aligned with the currently approved
+                # non-destructive Chat capability surface. CLOSE_APPLICATION
+                # remains destructive and RUN_PROCESS remains gated even though
+                # the adapter has guarded implementations for both.
                 allowed_actions=frozenset({
                     ComputerUseAction.LAUNCH_APPLICATION,
                     ComputerUseAction.FOCUS_APPLICATION,
-                    ComputerUseAction.CLOSE_APPLICATION,
                     ComputerUseAction.READ_SCREEN,
                     ComputerUseAction.CLICK,
                     ComputerUseAction.TYPE_TEXT,
