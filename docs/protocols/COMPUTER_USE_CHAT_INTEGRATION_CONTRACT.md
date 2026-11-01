@@ -10,13 +10,13 @@ The Computer Use proposal list/create/decision API now requires the per-launch D
 - The token is held in Flutter process memory and is attached only to Computer Use proposal API calls; it is never forwarded to WebView/provider content or logged.
 - Scope is deliberately limited to Computer Use API routes in this batch. It is not general Backend authentication and does not defend against a compromised process running as the same OS user.
 
-Local validation evidence is recorded in `docs/history/VALIDATION_LOG.md` (Backend 54/54 + 14/14, Flutter 2/2, compileall and macOS Debug authenticated/unauthenticated checks; all developer-reported). `flutter analyze` still reports 35 issues. Packaged Release credential-flow validation and broader execution lifecycle validation are not claimed. No execute endpoint exists; OS Action execution remains disabled.
+Local validation evidence is recorded in `docs/history/VALIDATION_LOG.md` (Backend 54/54 + 14/14, Flutter 2/2, compileall and macOS Debug authenticated/unauthenticated checks; all developer-reported). `flutter analyze` still reports 35 issues. Packaged Release credential-flow validation and broader execution lifecycle validation are not claimed. Authenticated Execute and execution-Status routes now exist and are composed with the typed execution use case; the API supplies enabled=False, so OS Action execution remains disabled.
 
 
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت:** CU-03 BACKEND + LOCAL CHAT REVIEW UI SOURCE IMPLEMENTED; CU-04A APPROVAL CLAIM STATE MACHINE SOURCE IMPLEMENTED and USER-REPORTED LOCAL VALIDATION PASS; CU-04B AUTHENTICATION SOURCE IMPLEMENTED and USER-REPORTED DEBUG VALIDATION PASS; CU-04C TYPED BACKEND EXECUTION USE CASE/COORDINATOR SOURCE ADDED; LOCAL VALIDATION PENDING; NOT WIRED; OS ACTION EXECUTION DISABLED  
+**وضعیت جاری (2026-11-01):** CU-03 proposal/review و Local Ollama/GGUF extraction در Source موجود؛ CU-04A claim/finish/recovery موجود؛ CU-04B احراز هویت Local Desktop موجود؛ CU-04C typed execution use case/coordinator از AgentContainer ساخته شده و Execute/Status API احراز هویت‌شده وجود دارد. API با enabled=False ساخته می‌شود؛ اجرای OS غیرفعال است. اعتبارسنجی محلی CU-04C و پذیرش اجرای واقعی OS کامل محسوب نمی‌شود. Provider/WebView proposal extraction، اتصال هویت Local Chat به RequestStateManager، UI اجرای Proposal و cancellation/verification عملیاتی همچنان باز هستند. وضعیت‌های قدیمی‌تر پایین سند، snapshot تاریخی‌اند و در تعارض با این بخش، وضعیت جاری حاضر ملاک است.  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
