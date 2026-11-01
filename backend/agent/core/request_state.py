@@ -314,12 +314,14 @@ class RequestStateManager:
             raise TypeError("operation must be callable")
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
-            if state is None or state.get("status") == "cancelled":
-                return False, None
+            if state is None:
+                return False, {"admission_rejected": "request_not_found"}
+            if state.get("status") == "cancelled":
+                return False, {"admission_rejected": "parent_request_cancelled"}
             if state.get("computer_use_enabled") is not True:
-                return False, None
+                return False, {"admission_rejected": "computer_use_not_enabled"}
             if state.get("computer_use_execution_admitted") is True:
-                return False, None
+                return False, {"admission_rejected": "execution_already_admitted"}
             result = operation()
             if not isinstance(result, dict):
                 return True, result
