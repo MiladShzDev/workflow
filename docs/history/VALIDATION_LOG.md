@@ -1276,3 +1276,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - **NOT RUN after these source changes:** `dart format`, focused Flutter tests, full Flutter tests, `flutter analyze`, macOS Debug/Release builds. No post-cleanup analyzer count or test PASS is claimed.
 - The previously supplied 34-finding analyzer output is historical evidence only. Remaining WebView bridge string-escape and test-style diagnostics have not been changed in this cleanup.
 - Full Backend/Flutter suites, actual Ollama/GGUF cancellation on macOS, and Workspace regression remain open. This environment has no Flutter/Dart executable and cannot resolve GitHub from its shell; local macOS validation must be run on the developer machine.
+
+
+## 2026-11-01 — GGUF cancellation process-cleanup regression added (NOT RUN)
+
+- Added two deterministic tests to `backend/tests/test_gguf_inference.py`:
+  - cancellation kills the tracked child and awaits `communicate()` cleanup;
+  - `ProcessLookupError` from a child that has already exited is tolerated while cleanup is still awaited.
+- Test commit: `7d228c63d0fffbc9c1f42058434282cc5b93017c`.
+- These tests were added after the developer-reported 41-test Batch 2 Backend run and have **not** been run. No result is claimed.
+- Required next local command from `backend/`: `python -m unittest tests.test_gguf_inference -v`, followed by the full Backend suite.
+- Real GGUF cancellation on macOS still requires an actual bundled llama.cpp process and model; mocked process tests are not device acceptance.
