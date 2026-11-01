@@ -11,7 +11,7 @@ created → queued → running → completed
 
 ## Two-Stage Provider Lifecycle
 
-For provider-backed requests requiring semantic admission, the lifecycle is ordered: semantic_admission -> admitted -> execution -> completed. semantic_admission and execution are interaction phases under one outer request state, not terminal request states.
+For provider-backed requests requiring semantic admission, the lifecycle is ordered: semantic_admission -> admitted -> execution -> completed. semantic_admission and execution are interaction phases under one outer request state, not terminal request states. For TaskRunner's deferred generic-request path, the outer request is persisted as `queued` before the background semantic-admission task is scheduled. It remains cancellable while Stage A is running; `created` is not a cancellable state.
 
 ### Stage A — Semantic Admission
 
