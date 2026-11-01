@@ -1,3 +1,11 @@
+## 2026-11-01 — Batch B implementation update (LOCAL VALIDATION PENDING)
+
+- Implemented Local Ollama/GGUF request identity registration into RequestStateManager, guarded by exact ConversationStore ownership and idempotent request identity checks.
+- Serialized RequestStateManager request creation with Computer Use admission and rejected duplicate request IDs; allowed cancellation while a Local request is still in its initial created state.
+- Aligned the Backend Execute response with Flutter's required `execution_enabled=false` field.
+- Added Backend regression tests for Local identity persistence/idempotency/collision/cancellation, conversation binding and Execute DTO parity.
+- Validation is pending: tests and compile checks have not been run locally. Keep the API execution feature gate disabled.
+
 ## 2026-11-01 — Computer Use current repository status
 
 - Full inventory and gap analysis: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
