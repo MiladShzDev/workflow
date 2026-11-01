@@ -25,6 +25,9 @@ This is a Computer Use API caller-authentication boundary, not general authentic
 
 # Computer Use Chat Approval Lifecycle — Backend
 
+> **Current Source status (2026-11-01):** This document's historical CU-03/CU-04A descriptions are retained, but statements below that there is no Execute endpoint or no caller authentication have been superseded. The current router has authenticated proposal and Execute/Status routes; AgentContainer constructs the execution use case, and the API keeps it disabled with `enabled=False`. Provider/WebView proposal extraction and full end-to-end OS activation remain incomplete. Full audit: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+
+
 ## Scope
 
 This document describes the CU-03 review lifecycle and the CU-04A durable approval-consumption state machine. It does not define or enable OS execution.
@@ -69,11 +72,11 @@ The model cannot set the destructive classification. The current policy rejects 
 
 - Provider output is untrusted and never reaches an execution method directly.
 - ActionProtocol, ComputerUsePolicy, adapter capability and macOS proposal parameter checks run before a proposal is stored.
-- The current API binds proposal decisions to a conversation and digest, but it does not yet implement a cryptographic local-client/session identity or full caller authentication.
+- The current API binds proposal decisions to a conversation and digest and requires the authenticated native Desktop caller through `require_local_desktop_client` with the configured 256-bit Bearer token. This is an API caller-authentication boundary, not general Backend authentication or protection from a compromised same-user process.
 - CU-04A adds a state-only `claim_for_execution` transition (`approved` → `executing`) bound to the exact digest, request, conversation, provider and model identities. The claim returns a private execution token that is omitted from public proposal records. `finish_execution` requires that token and records `succeeded`, `failed` or `unknown`; repeating the same terminal result is idempotent and conflicting outcomes are rejected.
 - Backend startup changes leftover `executing` records to `unknown` (`interrupted_by_restart`). Such records are never automatically replayed because the OS side effect may already have occurred before the process stopped.
-- Provider/WebView proposal extraction and full local-client/session authentication remain future work. The claim state machine is not yet connected to an OS execution endpoint. Cancellation invalidation is implemented for the owning Task's `cancelled` state; Local Ollama/GGUF cancellation remains a separate integration gap.
-- **No execute endpoint exists.** An `approved` record can now be atomically consumed into an `executing` claim, but no caller currently consumes it and no OS adapter is invoked by the store. Keep OS Action execution disabled until local-client/session authorization, trusted runtime integration, observation/verification, cancellation semantics and local acceptance tests are complete.
+- Provider/WebView proposal extraction remains future work. The claim state machine is now consumed by a typed one-Action execution use case exposed through authenticated Execute/Status routes; the route composition keeps that use case disabled. Cancellation invalidation is implemented for the owning Task's `cancelled` state; Local Ollama/GGUF cancellation remains a separate integration gap.
+- **Execute/Status endpoints exist but OS execution remains disabled.** The authenticated Execute route delegates to the typed one-Action use case, which is constructed with `enabled=False` in the current API composition. An approved record therefore cannot trigger an OS adapter call through the public route. Keep OS Action execution disabled until request identity integration, trusted runtime/policy composition, observation/verification, adapter cancellation semantics and local macOS acceptance tests are complete.
 
 ## Local validation
 
