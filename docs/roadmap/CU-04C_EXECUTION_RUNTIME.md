@@ -34,7 +34,7 @@
 
 ## Next implementation batch
 
-After contract review, implement only the typed execution use case/coordinator and its direct Backend unit tests. Do not expose the execute endpoint in the same batch until the coordinator and state semantics are validated.
+Next: run the direct Backend test module and the approval-store/ActionExecutor regression suites locally; fix any failures. Then close the RequestStateManager cancellation/admission race and validate crash/restart semantics. Do not expose an execute endpoint in the next batch.
 
 
 ## Current implementation boundary
