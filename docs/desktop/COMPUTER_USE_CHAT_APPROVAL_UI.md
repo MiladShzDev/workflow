@@ -4,7 +4,7 @@
 - In Debug, AppDelegate requires `MYAGENT_LOCAL_CLIENT_TOKEN` in the Flutter process environment; the separately started Backend must inherit the exact same value.
 - In packaged builds, AppDelegate creates a fresh cryptographically random token per app launch, passes it to the child Backend environment and exposes it only to the owning Flutter engine.
 - `BackendSupervisor` calls the authenticated `/api/v1/computer-use/auth-check` route before reporting readiness; a different or stale token fails closed.
-- NativeInferenceService adds the Bearer header to Computer Use proposal list/create/decision requests only. The token is not passed to WebView/provider content and is not logged or persisted in Dart.
+- NativeInferenceService adds the Bearer header to Computer Use auth-check, proposal list/create/decision, Execute and execution-Status requests. The token is not passed to WebView/provider content and is not logged or persisted in Dart.
 - Debug launch command and limitations are documented in `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md`.
 
 Run from `desktop/`: `dart format lib/services/local_backend_auth.dart lib/services/backend_supervisor.dart lib/services/native_inference_service.dart lib/main.dart test/services/local_backend_auth_test.dart`, then `flutter test test/services/local_backend_auth_test.dart` and `flutter analyze`. Local Flutter tests, macOS build and end-to-end credential validation are pending. This change does not enable OS Action execution.
@@ -58,4 +58,4 @@ Manual macOS validation must confirm proposal display, separate decisions, persi
 
 ## CU-04C execution client boundary — 2026-11-01
 
-Flutter now has authenticated service-layer calls for one approved proposal's execute request and durable execution-status read. Both enforce the Backend's current fail-closed contract (`execution_enabled: false`). The API/runtime remains disabled; these methods do not grant permission to execute OS actions. No cancellation endpoint is available after admission, so Flutter must not display a working in-flight OS cancel control. Proposal-card execution-state presentation and end-to-end wiring remain pending local integration validation.
+Flutter now has authenticated service-layer calls for one approved proposal's Execute request and durable execution-Status read. Both enforce the Backend's current fail-closed contract (`execution_enabled: false`). The API/runtime remains disabled; these methods do not grant permission to execute OS actions. No Computer Use execution-cancellation endpoint is exposed; the existing Chat Task cancellation path must not be represented as proof that an already-started OS operation stopped. Proposal-card execution-state presentation and end-to-end wiring remain pending local integration validation.
