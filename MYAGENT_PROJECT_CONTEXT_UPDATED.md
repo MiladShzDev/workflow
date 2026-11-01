@@ -6081,3 +6081,13 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Developer-reported isolated Backend regression batch: **49/49 PASS** across TaskRunner composition, Request Lifecycle, response contract, RequestWorker lifecycle and reliability (1.432s). The test runner used a temporary RequestStore to avoid collisions with persistent local request data.
 - Developer-reported `python -m compileall agent api` completed without errors. This is focused subsystem validation only; full Backend/product acceptance remain outstanding. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Integrated Computer Use / Native Inference / Request Lifecycle validation (USER-REPORTED PASS)
+
+- Developer-reported integrated Backend test run covered 12 modules spanning Computer Use composition/contracts, macOS adapter boundaries, execution use case, approval API, Native Inference API, request persistence, TaskRunner composition, request lifecycle/response contracts, and RequestWorker lifecycle/reliability.
+- Result: **147/147 PASS**, unittest `OK`, elapsed **4.445s**. The test runner patched the default RequestStore path to a fresh temporary directory to avoid collisions with persistent local request data.
+- Test-only fixture correction commit: `36f53fdd1ca6637e1cda8ca37320d92fa447a470` transitions the relevant request to `queued` before testing cancellation.
+- Developer-reported `python -m compileall agent api` completed without errors.
+- This is integrated focused Backend validation only; full Backend/product acceptance, Flutter/macOS acceptance, model-backed E2E, and Workspace non-regression are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
