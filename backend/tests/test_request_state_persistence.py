@@ -79,6 +79,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 "local-request", "provider-local", "inspect screen",
                 computer_use_enabled=True,
             )
+            self.assertTrue(manager.update_status("local-request", "queued"))
             self.assertTrue(manager.cancel("local-request"))
             self.assertFalse(manager.register_local_computer_use_request(
                 "local-request", "provider-local", "inspect screen",
