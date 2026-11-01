@@ -1,3 +1,9 @@
+## 2026-11-01 — CU-04D managed READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Routed macOS `screencapture` through the request-scoped `ProcessManager` when the trusted adapter is composed with it; temporary PNG cleanup remains in `finally`.
+- A confirmed helper termination is represented distinctly as `ScreenObservationCancelled` and surfaced as `ComputerUseResult(cancelled=True)`. The authenticated cancellation route now includes `READ_SCREEN` in its supported managed-action set.
+- Added observer/adapter/API regression tests. Local validation is pending; no PASS is claimed. OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C local regression evidence
 
 - The developer reported **103/103 focused Backend tests passing** (11 Computer Use/process modules; 3.267s) after pulling `99ae6eb9`; `python -m compileall agent api tests` also completed without reported errors. Exact scope and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
