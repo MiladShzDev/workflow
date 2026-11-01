@@ -3351,3 +3351,11 @@ A developer-reported integrated Backend regression batch covering Computer Use c
 ## 2026-11-01 — Integrated Computer Use / Native Inference / Request Lifecycle validation
 
 The developer-reported integrated Backend regression batch covering 12 modules passed **147/147 tests** (4.445s, unittest `OK`) using a temporary RequestStore for the default request-data path. The final test-only correction advances the persistence fixture to `queued` before cancellation, consistent with the lifecycle contract (commit `36f53fdd1ca6637e1cda8ca37320d92fa447a470`). `python -m compileall agent api` was also reported successful. This is focused integrated validation, not full Backend or product acceptance; Computer Use OS execution remains disabled and CU-04C remains PARTIAL / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Batch 2 cancellation integration validation update
+
+- Developer-reported local focused validation passed: Backend **41/41** tests plus `python -m compileall agent api tests`; Flutter **63/63** tests across NativeInferenceService, TaskService, and AgentHome cancellation widget targets.
+- Flutter analyzer reports 34 warning/info findings; analyzer follow-up is still open and no clean-analyze claim is made.
+- This evidence validates only the named focused suites and compile check. Full suites, macOS Debug/Release acceptance, device-level cancellation behavior, and Workspace regression remain separate gates. Computer Use OS execution remains disabled.
+- Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
