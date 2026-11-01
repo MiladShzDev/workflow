@@ -3279,3 +3279,8 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Auth-aware Flutter BackendSupervisor test repair committed on `main`: `d2320fc631aa1451207a7d6b152011b5a0c48999`. Developer then ran `flutter test test/backend_supervisor_test.dart` — **3/3 PASS**.
 - These are focused, user-reported results, not a full Flutter-suite pass. An earlier full Flutter run had three failures in this test file before the repair; the full suite must be rerun.
 - CU-04C remains PARTIAL / NOT ACCEPTED: macOS Debug/Release validation, full Flutter suite, analyzer follow-up, cooperative cancellation, Accessibility/Screen Recording permission tests and Workspace regression remain outstanding. OS Action execution remains disabled. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+
+
+## 2026-11-01 — Computer Use focused Backend regression validation
+
+The approval API regression suite (13/13) and local inference envelope test class (6/6) have been reported passing locally after test-fixture corrections on `main`. The fixes align test request states with the required opted-in identity and provide canonical conversation ownership/request registration in local inference fixtures; production security and execution boundaries were not weakened. This is focused Backend validation only, not a full Backend or product acceptance pass. Computer Use OS execution remains disabled. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
