@@ -154,6 +154,22 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
         self.executor.execute.assert_not_called()
 
+    def test_cancellation_after_claim_but_before_dispatch_is_not_executed(self):
+        states = iter(({"status": "running"}, {"status": "cancelled"}))
+        guarded = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: next(states),
+            enabled=True,
+        )
+        result = guarded.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
+        record = self.store.get(self.proposal["proposal_id"])
+        self.assertEqual(record["status"], "failed")
+        self.assertEqual(record["execution_result_code"], "parent_request_cancelled_before_dispatch")
+        self.executor.execute.assert_not_called()
+
     def test_timeout_is_unknown_and_worker_slot_is_held_until_thread_exits(self):
         started = threading.Event()
         release = threading.Event()
