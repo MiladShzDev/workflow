@@ -1,3 +1,12 @@
+## 2026-11-01 — Batch B implementation update (LOCAL VALIDATION PENDING)
+
+- Local Ollama/GGUF Computer Use request IDs are now registered in RequestStateManager only after exact conversation ownership is verified. Registration is idempotent and refuses identity collisions or cancelled/non-created requests.
+- Request creation is serialized with Computer Use admission; initial Local requests can be cancelled.
+- Backend Execute response now includes `execution_enabled=false` to match Flutter's strict response contract.
+- Added focused Backend regression tests. No local test/compile/Flutter validation has been run for this update.
+- OS Action execution remains disabled: API composition still uses `enabled=False`.
+- Detailed contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; validation status: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-01 — Computer Use repository audit and current execution boundary
 
 - Full source/documentation inventory: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
