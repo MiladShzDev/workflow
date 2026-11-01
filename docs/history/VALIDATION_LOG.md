@@ -1,3 +1,11 @@
+## 2026-11-01 — Computer Use repository audit (DOCUMENTATION RECONCILIATION; NOT A TEST RUN)
+
+- Performed a static comparison of current `main` Source, Computer Use test inventory, and current/historical documentation. Full findings: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+- Corrected current documentation to state that AgentContainer constructs the typed one-Action execution use case and authenticated Execute/Status routes exist.
+- The API composition still passes `enabled=False`; no OS Action execution was enabled or validated by this documentation batch.
+- This entry records no test command and claims no test PASS. No Backend/Flutter test, formatter, analyzer, build, or real macOS E2E was run as part of this documentation-only batch.
+- Historical test reports remain attributed to their original dates and authors; they were not rerun or rewritten.
+
 ## 2026-11-01 — CU-04C typed single-Action use case and coordinator (USER-REPORTED LOCAL VALIDATION PASS)
 
 - Developer ran from `backend/`:
