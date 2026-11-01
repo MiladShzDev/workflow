@@ -258,6 +258,32 @@ void main() {
   });
 
 
+  test('includes the local request ID when Computer Use is disabled', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['computer_use_enabled'], isFalse);
+      expect(body['request_id'], 'local-request-1');
+      expect(body.containsKey('provider_id'), isFalse);
+      expect(body.containsKey('conversation_id'), isFalse);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_id': 'qwen2.5:0.5b',
+        'response': 'local answer',
+        'generation_enabled': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.generateWithLocalOllama(
+      model: 'qwen2.5:0.5b',
+      prompt: 'hello',
+      requestId: 'local-request-1',
+      client: client,
+    );
+    expect(result['response'], 'local answer');
+  });
+
   test('sends a local GGUF prompt and validates the generated response envelope', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
