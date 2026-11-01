@@ -123,7 +123,10 @@ class GGUFInferenceService:
             raise GGUFInferenceError("inference_timeout") from exc
         except asyncio.CancelledError:
             # HTTP request cancellation must not orphan the model process.
-            process.kill()
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
             await process.communicate()
             raise
 
