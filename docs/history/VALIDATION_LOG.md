@@ -1103,3 +1103,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Command: NOT RUN in this environment. No local Backend test, compileall, Flutter test/analyzer or macOS acceptance is claimed.
 - Status: SOURCE UPDATED / LOCAL VALIDATION PENDING. API execution remains disabled (`enabled=False`).
 - Relevant source commits: `603a91755d1b9df6e217cc2dd67a282ecaf8a118`, `8d0e29152973ee4d0ee1b24648feabb67b38ba3a`. Documentation commits are recorded in the root context and changelog.
+
+
+## 2026-11-01 — CU focused approval and local inference regression validation (USER-REPORTED PASS)
+
+- Developer-reported commands executed locally from `backend/`:
+  - `python -m unittest tests.test_computer_use_approval_api -v`
+  - `python -m unittest tests.test_native_inference_api.LocalComputerUseEnvelopeApiTests -v`
+- Results: approval API **13/13 PASS** and `LocalComputerUseEnvelopeApiTests` **6/6 PASS**; **19/19 focused tests passed**. Both unittest runs ended with `OK`.
+- Coverage includes cancellation/proposal races, cancelled-request late-action prevention, trusted-policy denial, authentication and opt-in identity checks, request registration, strict local inference envelope validation, GGUF identity compatibility/fail-closed behavior, and correlated Ollama envelopes.
+- Test-fixture commits on `main`: `caf28671e5ebf96b58ad87fe5939f4589d6f9885` and `9feb551221dd9fa29c8a08a175ad52cb728a57a3`. Production security and execution boundaries were not weakened.
+- Evidence source: developer-provided terminal output; not independently executed in this environment.
+- Scope: focused Backend regression validation only. Full Backend suite, compileall, model-backed E2E, OS Action execution, Flutter/macOS acceptance, and Workspace non-regression are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
