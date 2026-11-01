@@ -272,7 +272,7 @@ class TaskService {
     try {
       final response = await _client
           .post(
-            Uri.parse('$baseUrl/api/v1/task/$requestId/cancel'),
+            Uri.parse('$baseUrl/api/v1/task/${Uri.encodeComponent(requestId)}/cancel'),
           )
           .timeout(requestTimeout);
 
