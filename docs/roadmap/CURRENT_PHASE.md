@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-04C typed Backend use case/coordinator added (LOCAL VALIDATION PENDING)
+
+- Added typed single-Action execution DTOs, bounded coordinator and disabled-by-default approval-consuming use case.
+- Added direct Backend tests for canonical ActionExecutor dispatch, replay protection, digest/identity checks, request opt-in/cancellation and timeout-to-unknown handling.
+- The use case is not wired into AgentContainer or FastAPI. No execute endpoint or OS Action activation exists.
+- The RequestStateManager cancellation/admission race remains an enablement blocker. Local tests have not been run.
+- Canonical contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`; validation: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-31 — CU-04B authentication validated; CU-04C execution runtime design started
 
 - CU-04B source is implemented and local Debug validation is **USER-REPORTED PASS**: Backend focused suites 54/54 + 14/14, Flutter auth test 2/2, Python compileall, macOS Debug build, unauthenticated auth-check 401 and Flutter-authenticated readiness 200. `flutter analyze` still reports 35 issues; packaged Release credential flow is not validated. Full evidence: `docs/history/VALIDATION_LOG.md`.
