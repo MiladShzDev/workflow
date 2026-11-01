@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C admission and recovery validation update
+
+- Added atomic admission/cancellation race, admission-fence persistence failure and restart/no-replay regression coverage.
+- Latest developer-reported focused validation: 84/84 tests PASS across nine Computer Use Backend modules; `python -m compileall agent api tests` completed without reported errors.
+- Evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused Backend validation only. Adapter-level active OS operation cancellation, post-action verification, Flutter integration and full product acceptance remain open.
+- Execute API composition remains `enabled=False`; real OS Action execution remains disabled.
+
 ## 2026-11-01 — Deferred TaskRunner request identity fencing (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed deferred semantic admission to reuse the original persisted request rather than attempting a duplicate RequestStateManager.create() with the same ID.
