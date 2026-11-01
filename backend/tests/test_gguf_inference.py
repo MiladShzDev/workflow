@@ -112,6 +112,42 @@ Exiting..."""
                 model_path=str(self.model), prompt="  "
             )
 
+    async def test_cancellation_kills_and_reaps_child_process(self):
+        process = AsyncMock()
+        process.communicate.side_effect = [
+            asyncio.CancelledError(),
+            (b"", b""),
+        ]
+        process.kill = Mock()
+        with patch(
+            "agent.inference.gguf_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(return_value=process),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                await GGUFInferenceService(self.registry).generate(
+                    model_path=str(self.model), prompt="hello"
+                )
+        process.kill.assert_called_once()
+        self.assertEqual(process.communicate.await_count, 2)
+
+    async def test_cancellation_reaps_child_when_process_already_exited(self):
+        process = AsyncMock()
+        process.communicate.side_effect = [
+            asyncio.CancelledError(),
+            (b"", b""),
+        ]
+        process.kill = Mock(side_effect=ProcessLookupError())
+        with patch(
+            "agent.inference.gguf_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(return_value=process),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                await GGUFInferenceService(self.registry).generate(
+                    model_path=str(self.model), prompt="hello"
+                )
+        process.kill.assert_called_once()
+        self.assertEqual(process.communicate.await_count, 2)
+
     async def test_times_out_and_kills_process(self):
         process = AsyncMock()
         process.communicate.side_effect = [__import__("asyncio").TimeoutError(), (b"", b"")]
