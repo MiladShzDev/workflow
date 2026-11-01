@@ -3297,3 +3297,9 @@ The approval API regression suite (13/13) and local inference envelope test clas
 ## 2026-11-01 — Computer Use / Native Inference integrated regression validation
 
 A developer-reported integrated Backend regression batch covering Computer Use composition/contracts, macOS adapter boundaries, execution use case, approval API, Native Inference API, and request-state persistence passed **98/98 tests** (2.946s). This is focused subsystem validation, not a full Backend or product acceptance pass. Computer Use OS execution remains disabled and CU-04C remains PARTIAL / NOT ACCEPTED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Request lifecycle / TaskRunner focused validation
+
+- Developer-reported isolated Backend regression batch: **49/49 PASS** across TaskRunner composition, Request Lifecycle, response contract, RequestWorker lifecycle and reliability (1.432s). Tests used a temporary RequestStore, leaving persistent local `data/` request records untouched.
+- Developer-reported `python -m compileall agent api` completed without errors. This is focused subsystem validation only; full Backend and product acceptance remain outstanding. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
