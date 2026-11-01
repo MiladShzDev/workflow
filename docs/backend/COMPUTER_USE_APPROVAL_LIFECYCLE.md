@@ -81,6 +81,7 @@ Run from `backend/`:
 
 ```bash
 python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_execution_claim tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter tests.test_main_lifespan -v
+python -m compileall api
 python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v
 python -m compileall agent api
 ```
