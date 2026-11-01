@@ -39,7 +39,7 @@ void main() async {
       'backend_auth_mismatch' =>
         'The running Backend belongs to a different Desktop launch credential. Stop that Backend and restart it with the current local authentication token.',
       'backend_not_running' =>
-        'Debug mode does not start the backend. In another terminal run: cd backend && python3 -m uvicorn main:app --host 127.0.0.1 --port 8765',
+        'Debug mode uses an external Backend. Export one MYAGENT_LOCAL_CLIENT_TOKEN (64 lowercase hex characters), then start Backend and Flutter from the same shell so both inherit it.',
       'backend_executable_missing' =>
         'The bundled backend executable is missing. Rebuild the macOS app with the backend packaging step enabled.',
       'development_backend_launch_failed' =>
