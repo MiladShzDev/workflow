@@ -118,3 +118,12 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - [ ] Complete Workspace regression checks and retain OS Action execution disabled.
 - **Status:** focused tests pass on the pre-cleanup code; analyzer cleanup source is updated but unvalidated. Full product acceptance remains OPEN.
 - Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — GGUF cancellation cleanup test coverage added
+
+- Added two mocked subprocess cancellation tests in `backend/tests/test_gguf_inference.py` for child kill/reap and the `ProcessLookupError` already-exited case.
+- Commit: `7d228c63d0fffbc9c1f42058434282cc5b93017c`.
+- [ ] Run `python -m unittest tests.test_gguf_inference -v` locally; these tests were added after the 41-test Batch 2 validation run.
+- [ ] Verify real Ollama request cancellation and GGUF process termination on macOS with a controlled test prompt/model.
+- **Status:** test coverage added, not yet validated. Do not interpret mocked subprocess tests as macOS acceptance.
