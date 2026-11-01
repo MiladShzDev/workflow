@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import 'local_backend_auth.dart';
+
 /// Starts the packaged macOS backend only when a healthy MyAgent backend is
 /// not already available. Development sessions can keep using an explicitly
 /// launched local backend; this service never downloads or installs anything.
@@ -22,6 +24,10 @@ class BackendSupervisor {
   }) async {
     if (defaultTargetPlatform != TargetPlatform.macOS) {
       return const BackendSupervisorResult('unsupported_platform');
+    }
+
+    if (!await LocalBackendAuth.initialize()) {
+      return const BackendSupervisorResult('local_client_auth_unavailable');
     }
 
     final ownsClient = client == null;
