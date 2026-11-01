@@ -1,3 +1,10 @@
+## 2026-11-01 — Batch B source update (LOCAL VALIDATION PENDING)
+
+- Local Ollama/GGUF inference now requires the request ID to map to the exact conversation and registers the same request ID/provider/prompt in RequestStateManager with `computer_use_enabled=true` before proposal intake can proceed.
+- Registration is fail-closed on missing/mismatched conversation ownership, conflicting request identity, duplicate lifecycle identity, or a cancelled/non-created request. It is idempotent for an exact retry of the same created Local request.
+- The Backend Execute response now returns `execution_enabled=false`, matching Flutter's existing strict client validation.
+- Regression tests were added; no local Backend/Flutter test or compile command has yet been run. Execution remains disabled in API composition.
+
 ## CU-04B — Local Desktop authentication boundary (SOURCE IMPLEMENTED; LOCAL DEBUG VALIDATION USER-REPORTED PASS)
 
 The Computer Use proposal list/create/decision API now requires the per-launch Desktop Bearer credential:
