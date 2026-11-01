@@ -1,3 +1,10 @@
+## 2026-11-01 — READ_SCREEN managed cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- `MacOSScreenObservationAdapter` injects the shared ProcessManager into `MacOSScreenObserver`; `screencapture` runs as a non-shell managed child process scoped by the current Action request ID.
+- The observer raises a dedicated cancellation signal only when ProcessManager reports a cancelled helper; `MacOSComputerAdapter` maps it to `ComputerUseResult(cancelled=True)`. The authenticated proposal cancellation route now permits READ_SCREEN.
+- Temporary screenshot files are still removed in `finally`. A terminated capture does not establish whether a screenshot was fully produced or whether other effects occurred; execution outcome remains unknown until persisted by the original worker.
+- New tests are pending local validation. This does not enable OS Action execution.
+
 ## 2026-11-01 — Authenticated managed-process cancellation endpoint (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `POST /api/v1/computer-use/proposals/{proposal_id}/cancel`, protected by the router's Local Desktop bearer-auth dependency.
