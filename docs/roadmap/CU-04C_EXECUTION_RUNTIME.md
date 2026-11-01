@@ -39,7 +39,7 @@ Next: add deterministic concurrent cancel-vs-admission tests, validate persisten
 
 ## Current implementation boundary
 
-The typed use case is composed through AgentContainer and the authenticated API exposes execute/status routes, but execution remains disabled by default. The coordinator reserves bounded capacity before consuming an approval and retains capacity for a timed-out worker until its thread exits. RequestStateManager now serializes cancel() with the durable approval claim and persists a per-request execution-admitted fence; cancel() refuses cancellation after that fence is committed. This prevents a successful cancellation response from racing past an accepted Action. The new concurrency/persistence behavior still requires local tests; it is not yet accepted as validated.
+The typed use case is composed through AgentContainer and the authenticated API exposes Execute/Status routes, but execution remains disabled by default. The coordinator reserves bounded capacity before consuming an approval and retains capacity for a timed-out worker until its thread exits. RequestStateManager now serializes cancel() with the durable approval claim and persists a per-request execution-admitted fence; cancel() refuses cancellation after that fence is committed. This prevents a successful cancellation response from racing past an accepted Action. The new concurrency/persistence behavior still requires local tests; it is not yet accepted as validated.
 
 
 ## Local validation evidence — 2026-11-01
@@ -51,7 +51,7 @@ python -m unittest tests.test_computer_use_execution_use_case tests.test_compute
 python -m compileall agent api tests
 ```
 
-Result: **36/36 tests PASS** (`OK`); compileall completed without reported errors. Evidence is developer-supplied, not independently executed here. This validates only the direct Backend slice. The use case remains disabled and unwired; no execute/status endpoint or OS execution is enabled. The cancellation/admission race remains an enablement blocker.
+Result: **36/36 tests PASS** (`OK`); compileall completed without reported errors. Evidence is developer-supplied, not independently executed here. This validates only the direct Backend slice. The use case is composed and Execute/Status routes exist, but the API keeps execution disabled. The then-current validation report does not establish OS execution acceptance.
 
 
 ## 2026-11-01 — Atomic admission source update (VALIDATION PENDING)
