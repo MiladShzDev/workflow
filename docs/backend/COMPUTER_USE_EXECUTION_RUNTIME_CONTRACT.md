@@ -18,7 +18,7 @@ The current repository contains:
 - `backend/agent/computer_use/terminal.py`: Workspace-rooted process boundary allowing only `flutter` and `dart`; it is not a general Chat process authority.
 - `backend/agent/execution/request_worker.py`: bounded request concurrency, pending limits, timeout and cancellation lifecycle for the general request pipeline; it is not yet an execution coordinator for a claimed Computer Use proposal.
 
-No execution use case currently connects approval claim → canonical ActionExecutor → ComputerUseEngine → adapter → finish_execution. There is no execute API endpoint.
+A disabled-by-default use case now connects approval claim → canonical ActionExecutor → ComputerUseEngine → adapter → finish_execution. It is not wired into AgentContainer or FastAPI; there is still no execute API endpoint.
 
 ## 2. Trust and authority model
 
