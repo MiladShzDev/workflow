@@ -23,7 +23,7 @@ Local validation evidence is recorded in `docs/history/VALIDATION_LOG.md` (Backe
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
-**وضعیت جاری (2026-11-01):** CU-03 proposal/review و Local Ollama/GGUF extraction در Source موجود؛ CU-04A claim/finish/recovery موجود؛ CU-04B احراز هویت Local Desktop موجود؛ CU-04C typed execution use case/coordinator از AgentContainer ساخته شده و Execute/Status API احراز هویت‌شده وجود دارد. API با enabled=False ساخته می‌شود؛ اجرای OS غیرفعال است. اعتبارسنجی محلی CU-04C و پذیرش اجرای واقعی OS کامل محسوب نمی‌شود. Provider/WebView proposal extraction، اتصال هویت Local Chat به RequestStateManager، UI اجرای Proposal و cancellation/verification عملیاتی همچنان باز هستند. وضعیت‌های قدیمی‌تر پایین سند، snapshot تاریخی‌اند و در تعارض با این بخش، وضعیت جاری حاضر ملاک است.  
+**وضعیت جاری (2026-11-01):** CU-03 proposal/review و Local Ollama/GGUF extraction در Source موجود؛ CU-04A claim/finish/recovery موجود؛ CU-04B احراز هویت Local Desktop موجود؛ CU-04C typed execution use case/coordinator از AgentContainer ساخته شده و Execute/Status API احراز هویت‌شده وجود دارد. API با enabled=False ساخته می‌شود؛ اجرای OS غیرفعال است. اعتبارسنجی محلی CU-04C و پذیرش اجرای واقعی OS کامل محسوب نمی‌شود. Provider/WebView proposal extraction، UI اجرای Proposal و cancellation/verification عملیاتی همچنان باز هستند. اتصال Local Chat به RequestStateManager در Batch B پیاده‌سازی شده اما validation محلی آن pending است. وضعیت‌های قدیمی‌تر پایین سند، snapshot تاریخی‌اند و در تعارض با این بخش، وضعیت جاری حاضر ملاک است.  
 **شاخه هدف:** `main`  
 **تصمیم‌های مالک محصول:** Local execution / Selected model / Every action requires approval
 
