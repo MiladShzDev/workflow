@@ -7,6 +7,8 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.execution_models import ComputerUseExecutionRequest
+from starlette.concurrency import run_in_threadpool
 from core.agent_container import container
 from api.conversations import store as conversation_store
 from api.local_client_auth import require_local_desktop_client
@@ -17,6 +19,12 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
+# Deliberately disabled until local macOS cancellation and permission tests pass.
+execution_use_case = container.build_computer_use_execution_use_case(
+    approval_store=approval_store,
+    conversation_id_for_request=conversation_store.find_request_conversation,
+    enabled=False,
+)
 
 
 @router.get("/auth-check")
@@ -114,6 +122,57 @@ async def create_proposal(payload: ProposalRequest):
         status_code=201,
         content={"success": True, "proposal": record, "execution_enabled": False},
     )
+
+
+class ExecuteProposalRequest(BaseModel):
+    digest: str = Field(min_length=64, max_length=64)
+
+
+@router.post("/proposals/{proposal_id}/execute")
+async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
+    """Attempt one approved execution; runtime remains disabled by default."""
+    proposal = approval_store.get(proposal_id)
+    if proposal is None:
+        return {"success": False, "status": "not_found"}
+    if proposal.get("status") != "approved":
+        return {"success": False, "status": "conflict", "reason": "proposal_not_approved"}
+    if proposal.get("digest") != payload.digest:
+        return {"success": False, "status": "conflict", "reason": "proposal_digest_mismatch"}
+    request_id = proposal.get("request_id")
+    conversation_id = proposal.get("conversation_id")
+    if not isinstance(request_id, str) or not isinstance(conversation_id, str):
+        return {"success": False, "status": "conflict", "reason": "proposal_identity_invalid"}
+    if conversation_store.find_request_conversation(request_id) != conversation_id:
+        return {"success": False, "status": "conflict", "reason": "request_conversation_mismatch"}
+    request = ComputerUseExecutionRequest(
+        proposal_id=proposal_id,
+        expected_digest=payload.digest,
+        request_id=request_id,
+        conversation_id=conversation_id,
+        provider_id=proposal.get("provider_id"),
+        model_id=proposal.get("model_id"),
+    )
+    result = await run_in_threadpool(execution_use_case.execute, request)
+    return {
+        "success": result.status.value == "succeeded",
+        "proposal_id": result.proposal_id,
+        "status": result.status.value,
+        "result_code": result.result_code,
+    }
+
+
+@router.get("/proposals/{proposal_id}/execution")
+async def get_proposal_execution_status(proposal_id: str):
+    proposal = approval_store.get(proposal_id)
+    if proposal is None:
+        return {"success": False, "status": "not_found"}
+    return {
+        "success": True,
+        "proposal_id": proposal_id,
+        "status": proposal.get("status"),
+        "result_code": proposal.get("execution_result_code"),
+        "execution_enabled": False,
+    }
 
 
 @router.get("/proposals")
