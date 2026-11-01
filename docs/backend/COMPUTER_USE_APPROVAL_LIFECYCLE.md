@@ -87,3 +87,56 @@ python -m compileall agent api
 ```
 
 These commands are required local validation; source commits alone are not a PASS.
+
+
+# CU-04C — Trusted single-Action Execution Runtime contract (DESIGN ONLY)
+
+## Current repository boundary
+
+The current implementation has three distinct pieces, but no connected execution API:
+
+- `ComputerUseApprovalStore.claim_for_execution()` atomically changes an approved record to `executing`, binds the claim to the proposal digest and request/conversation/provider/model identities, and returns an internal `execution_id`.
+- `finish_execution()` fences terminal result writes with that execution ID and supports idempotent same-outcome retries. Startup recovery changes interrupted `executing` records to `unknown`; it never replays them.
+- `ComputerUseEngine.execute()` delegates a validated request to the injected platform adapter. `ActionExecutor` is the canonical Action validation/registry boundary.
+- The current `/api/v1/computer-use` router exposes auth-check, proposal create/list and approve/reject only. Its module contract explicitly says no endpoint executes OS actions. The claim store and engine are not wired together by an execution use case.
+
+The JSON approval store uses a process-local lock and atomic file replacement. It is not a cross-process transactional claim service. Keep the Backend single-process while this storage implementation is in use.
+
+## Required execution flow
+
+`Authenticated Desktop caller → execution admission → persisted request/cancellation check → approval claim → immutable Action reconstruction → ActionExecutor/ActionValidator → ComputerUseEngine → trusted platform adapter → terminal result persistence → response`
+
+1. The caller must pass the existing local Desktop Bearer dependency. WebView/provider content must never receive the credential or call the execution boundary directly.
+2. Resolve the proposal server-side. Do not accept action name, parameters, provider/model identity, timeout or destructive classification from the execute request body.
+3. Re-check conversation and request identity and reject a cancelled or terminally ineligible parent request. Local Ollama/GGUF cancellation unification and stronger user/session ownership remain separate prerequisites.
+4. Claim exactly one proposal using the stored digest and all four stored identities. Persist `executing` before any adapter side effect.
+5. Reconstruct exactly one canonical `ActionRequest(name="computer_use")` from the stored record and pass it through the existing `ActionExecutor` validation/registry path. Do not invoke the adapter from the API route.
+6. Execute one Action only. Do not pass an approved proposal into `ComputerUseExecutionOrchestrator`, `IDEWorkflowComposer`, or another multi-step workflow: one approval must never authorize subsequent Actions.
+7. Persist `succeeded` or `failed` using the exact internal execution ID. If the process loses certainty after claim or side-effect start, persist/retain `unknown`; never automatically retry or replay it.
+8. Return a bounded, sanitized result envelope. Do not return the internal execution ID, Bearer token, arbitrary process output, screen bytes or sensitive application content without an explicit product-level data contract.
+
+## Lifecycle and cancellation semantics
+
+- Before claim: cancellation/expiry/rejection prevents execution.
+- After claim but before adapter start: cancellation may stop dispatch and record a known non-execution failure only if the runtime can prove no side effect began.
+- During adapter execution: cancellation is best-effort. A confirmed stop may be reported as cancelled only after the adapter/process boundary proves termination; otherwise the outcome is `unknown`.
+- A timeout does not imply rollback. Side effects may already have occurred; do not re-run the Action.
+- Restart while `executing` remains `unknown`, consistent with current recovery behavior.
+- A separate observation such as `read_screen` is itself a Computer Use Action and must have its own proposal and approval. Verification must not silently perform unapproved OS reads or inputs.
+
+## Runtime requirements before implementation
+
+- A single bounded execution coordinator with explicit per-action task identity, concurrency limit, total/action deadline and cancellation handle.
+- Non-blocking integration with FastAPI. The current synchronous adapter/process calls must not block the event loop; cancellation of an awaiting coroutine must not be mistaken for termination of the underlying OS operation.
+- Adapter cancellation must report whether termination is confirmed. The base adapter currently returns `False`; macOS cancellation behavior must be implemented and tested before claiming cancellability.
+- One authoritative execution path through `ActionExecutor` → `ComputerUseEngine` → injected adapter. No parallel API-level adapter or ProcessManager authority.
+- A result schema that distinguishes completed, failed, cancelled-confirmed and unknown; current approval storage terminal outcomes are only `succeeded`, `failed`, and `unknown`, so any cancelled terminal state requires an explicit schema/state-machine decision before coding.
+- Startup recovery, duplicate request handling, concurrent claim races, capacity limits, malformed/corrupt records and partial-write behavior covered by tests.
+- Single-process deployment enforcement until the approval store is replaced by a cross-process transactional store.
+
+## Non-goals and safety gates
+
+- No arbitrary shell, arbitrary executable, provider-selected adapter, batch execution, automatic retries, privilege escalation or permission bypass.
+- Do not reuse Workspace context as an implicit Computer Use authority. The existing macOS terminal boundary is Workspace-rooted and allowlists only `flutter`/`dart`; it is not a general Chat execution runtime.
+- Keep execution disabled until local Backend tests, Flutter/API integration tests, macOS permission/adapter tests and success/failure/cancellation/timeout/restart acceptance all pass.
+- This contract is a design baseline only. It adds no endpoint, worker, adapter behavior or execution capability.
