@@ -78,6 +78,14 @@ class ComputerUseExecutionUseCase:
             ):
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_digest_mismatch")
 
+            if (
+                not isinstance(proposal.get("action"), str) or not proposal["action"].strip()
+                or not isinstance(proposal.get("parameters"), dict)
+                or type(proposal.get("timeout_seconds")) is not int
+                or not 1 <= proposal["timeout_seconds"] <= 120
+                or type(proposal.get("destructive")) is not bool
+            ):
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "proposal_record_invalid")
             try:
                 recomputed_digest = self._approval_store.digest_payload(
                     request_id=proposal["request_id"],
