@@ -1,3 +1,14 @@
+## CU-04B — Local Backend credential lifecycle
+
+- Before Backend readiness checks, Flutter obtains a 256-bit token from the native macOS AppDelegate MethodChannel.
+- In Debug, AppDelegate requires `MYAGENT_LOCAL_CLIENT_TOKEN` in the Flutter process environment; the separately started Backend must inherit the exact same value.
+- In packaged builds, AppDelegate creates a fresh cryptographically random token per app launch, passes it to the child Backend environment and exposes it only to the owning Flutter engine.
+- `BackendSupervisor` calls the authenticated `/api/v1/computer-use/auth-check` route before reporting readiness; a different or stale token fails closed.
+- NativeInferenceService adds the Bearer header to Computer Use proposal list/create/decision requests only. The token is not passed to WebView/provider content and is not logged or persisted in Dart.
+- Debug launch command and limitations are documented in `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md`.
+
+Local Flutter tests, Dart formatting/analyzer, macOS build and end-to-end credential validation are pending. This change does not enable OS Action execution.
+
 # Computer Use Chat Approval UI — Desktop
 
 ## Scope
