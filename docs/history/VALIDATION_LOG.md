@@ -1,3 +1,12 @@
+## 2026-10-31 — CU-04A single-use approval claim state machine (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `ComputerUseApprovalStore.claim_for_execution`: only an unexpired `approved` proposal can transition to `executing` after exact digest and request/conversation/provider/model identity checks. The store returns an internal execution token while omitting it from public records.
+- Added `finish_execution` with claim-token fencing, terminal outcomes (`succeeded`, `failed`, `unknown`), same-result idempotency and conflicting-result rejection.
+- Approved records now expire before claim. Startup recovery marks interrupted `executing` records `unknown` and never replays them. The JSON store remains explicitly single-process; multi-worker/multi-process deployment is unsupported.
+- Added focused execution-claim tests and extended the application lifespan test to assert startup recovery.
+- **Safety boundary:** no execute endpoint or OS adapter call was added. Local caller/session authentication, trusted runtime integration, observation/verification and end-to-end execution remain open. OS Action execution remains disabled.
+- **Validation:** NOT RUN in this repository-editing environment. Run from `backend/`: `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_approval_execution_claim tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter tests.test_main_lifespan -v`; then `python -m unittest tests.test_computer_use_contract tests.test_computer_use_execution_orchestration tests.test_action_executor_contract -v`; then `python -m compileall agent api`. No PASS is claimed.
+
 ## 2026-10-31 — CU-03 cancellation-bound approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `ComputerUseApprovalStore.cancel_unconsumed_for_request(request_id)`: under the store lock it marks matching, unexpired `pending_approval` and unconsumed `approved` records as `cancelled`; rejected, expired and unrelated records remain unchanged. Repeated calls are idempotent.
