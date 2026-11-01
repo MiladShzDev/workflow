@@ -5316,3 +5316,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Corrected the deferred identity-mismatch test expectation to reflect the queued admission lifecycle; test-only commit: `9a7dc756aae6212bdcf38c0362b1555e3c660152`.
 - Developer-reported isolated Backend regression batch covering TaskRunner composition, request lifecycle, response contract, RequestWorker lifecycle and reliability: **49/49 tests PASS** (1.432s, unittest `OK`). The runner used a temporary RequestStore to avoid collisions with persistent local request data.
 - `python -m compileall agent api` was also reported successful. These are focused validation results, not a full Backend/product acceptance pass; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Integrated Computer Use / Native Inference / Request Lifecycle regression validation
+
+- Test-only fixture correction: `test_local_computer_use_registration_never_upgrades_or_reopens_requests` now transitions its opted-in request to `queued` before asserting cancellation and non-reopening behavior. Commit: `36f53fdd1ca6637e1cda8ca37320d92fa447a470`.
+- Developer-reported integrated validation across 12 Backend test modules: **147/147 tests PASS** (4.445s, unittest `OK`), using an isolated temporary RequestStore for the default request-data path.
+- Developer-reported `python -m compileall agent api` completed without errors. No production behavior or security boundary was changed by this test-fixture correction.
+- This is focused integrated regression evidence, not a full Backend/product acceptance pass; Computer Use OS execution remains disabled. See `docs/history/VALIDATION_LOG.md`.
