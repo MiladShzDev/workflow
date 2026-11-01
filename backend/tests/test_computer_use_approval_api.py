@@ -100,6 +100,41 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
         self.assertFalse(decided.json()["execution_enabled"])
 
+    def test_execute_response_includes_explicit_disabled_flag(self):
+        from types import SimpleNamespace
+        from agent.computer_use.execution_models import ComputerUseExecutionStatus
+
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        created = self.client.post("/api/v1/computer-use/proposals", json=self.payload).json()["proposal"]
+        approved = self.client.post(
+            f"/api/v1/computer-use/proposals/{created['proposal_id']}/decision",
+            json={
+                "conversation_id": self.conversation_id,
+                "digest": created["digest"],
+                "decision": "approved",
+            },
+        )
+        self.assertTrue(approved.json()["success"])
+        with patch.object(
+            approval_api.execution_use_case,
+            "execute",
+            return_value=SimpleNamespace(
+                status=ComputerUseExecutionStatus.DISABLED,
+                proposal_id=created["proposal_id"],
+                result_code="execution_disabled",
+            ),
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{created['proposal_id']}/execute",
+                json={"digest": created["digest"]},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "disabled")
+        self.assertIs(response.json()["execution_enabled"], False)
+
     def test_disabled_computer_use_cannot_create_proposal(self):
         patches = self._patch_dependencies()
         for item in patches:
