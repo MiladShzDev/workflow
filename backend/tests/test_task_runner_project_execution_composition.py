@@ -306,6 +306,7 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
             )
             request_id = "deferred-request-cancelled-during-nlu"
             manager.create(request_id, "auto", "say hello")
+            self.assertTrue(manager.update_status(request_id, "queued"))
             worker = Worker()
             runner = TaskRunner(
                 workspace_manager=None,
