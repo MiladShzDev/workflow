@@ -1,3 +1,9 @@
+## 2026-11-01 — CU-04D managed READ_SCREEN cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added request-scoped ProcessManager execution for `screencapture`, dedicated cancellation propagation through screen observer/adapter, and READ_SCREEN support in the authenticated proposal cancellation route.
+- Added tests for managed screen-capture process invocation, cancellation result propagation and API route behavior.
+- **Validation pending:** developer has not yet run these changes locally. No PASS is claimed. Real macOS Screen Recording permission and E2E behavior remain unverified; Execute API remains disabled.
+
 ## 2026-11-01 — CU-04C authenticated active-process cancellation API (USER-REPORTED LOCAL VALIDATION PASS)
 
 - Developer pulled `main` through `99ae6eb9` and ran the isolated 11-module Backend regression batch. The default RequestStore was redirected to a fresh `TemporaryDirectory` to preserve persistent local request data.
