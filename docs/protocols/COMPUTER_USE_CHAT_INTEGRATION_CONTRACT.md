@@ -1,3 +1,18 @@
+## CU-04B — Local Desktop authentication boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Computer Use proposal list/create/decision API now requires the per-launch Desktop Bearer credential:
+
+- 256-bit random secret encoded as 64 lowercase hexadecimal characters.
+- Packaged macOS: native AppDelegate creates the secret, injects it into the child Backend environment, and returns it to the Flutter engine through the private MethodChannel.
+- Debug: the developer exports `MYAGENT_LOCAL_CLIENT_TOKEN` before starting both the external Backend and Flutter; both processes must inherit the same value.
+- Backend uses constant-time comparison and fails closed when the secret is missing/malformed or the caller token is absent/incorrect.
+- Desktop verifies the credential against a protected Backend readiness endpoint before declaring Backend ready.
+- The token is held in Flutter process memory and is attached only to Computer Use proposal API calls; it is never forwarded to WebView/provider content or logged.
+- Scope is deliberately limited to Computer Use API routes in this batch. It is not general Backend authentication and does not defend against a compromised process running as the same OS user.
+
+Tests and local macOS validation remain pending. No execute endpoint exists; OS Action execution remains disabled.
+
+
 # قرارداد یکپارچه‌سازی Computer Use با Chat
 
 **تاریخ ثبت:** 2026-10-31  
