@@ -1,3 +1,31 @@
+## ADR-070 — Per-launch local Desktop authentication for Computer Use API
+
+**Date:** 2026-10-31  
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
+**Related:** ADR-067, ADR-069; `backend/api/local_client_auth.py`, `desktop/lib/services/local_backend_auth.dart`
+
+### Context
+
+Binding FastAPI to loopback and checking the Backend health identity does not authenticate the caller. Any local process or browser-originated request able to reach the port could otherwise call Computer Use proposal review endpoints.
+
+### Decision
+
+1. Computer Use review API routes require an HTTP Bearer credential containing 256 bits of entropy, encoded as exactly 64 lowercase hexadecimal characters.
+2. In packaged macOS builds, the native AppDelegate creates a fresh per-launch token using the operating-system cryptographic random generator, passes it only in the child Backend process environment, and returns it to the owning Flutter engine over the private MethodChannel.
+3. In Debug, the developer explicitly exports `MYAGENT_LOCAL_CLIENT_TOKEN`; the same shell environment must be inherited by both the manually started Backend and Flutter. Missing or malformed configuration fails closed.
+4. Backend compares the credential using constant-time comparison. Missing/invalid server configuration returns 503; absent or incorrect caller credentials return 401. Credentials are never logged or persisted by this feature.
+5. Desktop verifies the credential against an authenticated Backend readiness route before declaring the Backend ready. A healthy but mismatched Backend is rejected.
+6. The credential is scoped to the Computer Use API only in this slice. It is not a general authentication system for every Backend API and does not replace OS process isolation, user authorization, conversation ownership checks, or per-action approval.
+7. The token is a bearer secret, not proof against a compromised same-user process. Future hardening may use an OS-authenticated IPC transport and stronger app identity.
+
+### Consequences
+
+- The proposal list/create/decision endpoints are no longer callable without the current Desktop launch credential.
+- Local Ollama/GGUF proposal requests must carry the credential through the native Flutter service; WebView/provider content never receives it.
+- Debug launch requires a shared exported token. Packaged macOS Backend and Flutter use a fresh per-launch token.
+- No OS execution endpoint is added or enabled. The CU-04A claim state machine remains state-only.
+- Backend, Flutter and macOS native validation must pass locally before this ADR is considered accepted.
+
 ## ADR-069 — Chat-wide Local Computer Use with Selected Provider and Per-Action Approval
 
 **Date:** 2026-10-31  
