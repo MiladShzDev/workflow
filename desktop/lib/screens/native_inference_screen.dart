@@ -2403,29 +2403,29 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
     final radius = size.height * 0.29;
     final glow = Paint()
       ..shader = RadialGradient(
-        colors: [primary.withValues(alpha: 0.34), secondary.withOpacity(0.12), Colors.transparent],
+        colors: [primary.withValues(alpha: 0.34), secondary.withValues(alpha: 0.12), Colors.transparent],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 2.4));
     canvas.drawCircle(center, radius * 2.4, glow);
 
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = primary.withOpacity(0.85);
+      ..color = primary.withValues(alpha: 0.85);
     canvas.drawCircle(center, radius, ring);
-    ring.color = secondary.withOpacity(0.8);
+    ring.color = secondary.withValues(alpha: 0.8);
     ring.strokeWidth = 1;
     canvas.drawCircle(center, radius * 1.23, ring);
-    ring.color = primary.withOpacity(0.34);
+    ring.color = primary.withValues(alpha: 0.34);
     canvas.drawCircle(center, radius * 1.48, ring);
 
     final core = Paint()
       ..shader = RadialGradient(
-        colors: [Colors.white.withOpacity(0.95), primary, secondary.withOpacity(0.35)],
+        colors: [Colors.white.withValues(alpha: 0.95), primary, secondary.withValues(alpha: 0.35)],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 0.68));
     canvas.drawCircle(center, radius * 0.68, core);
 
     final circuit = Paint()
-      ..color = primary.withOpacity(0.72)
+      ..color = primary.withValues(alpha: 0.72)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     for (var i = 0; i < 6; i++) {
@@ -2444,14 +2444,14 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
       canvas.drawPath(right, circuit);
     }
 
-    final nodePaint = Paint()..color = secondary.withOpacity(0.95);
+    final nodePaint = Paint()..color = secondary.withValues(alpha: 0.95);
     for (var i = 0; i < 10; i++) {
       final x = size.width * ((i * 37 % 91 + 4) / 100);
       final y = size.height * ((i * 23 % 83 + 8) / 100);
       canvas.drawCircle(Offset(x, y), i.isEven ? 2.2 : 1.4, nodePaint);
     }
 
-    final scan = Paint()..color = Colors.white.withOpacity(0.035);
+    final scan = Paint()..color = Colors.white.withValues(alpha: 0.035);
     for (var y = 0.0; y < size.height; y += 5) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), scan);
     }
@@ -2460,7 +2460,7 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
       text: TextSpan(
         text: 'AI  /  NEURAL CORE',
         style: TextStyle(
-          color: Colors.white.withOpacity(0.78),
+          color: Colors.white.withValues(alpha: 0.78),
           fontSize: 8,
           fontWeight: FontWeight.w700,
           letterSpacing: 2.1,
