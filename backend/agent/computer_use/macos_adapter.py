@@ -10,6 +10,7 @@ from typing import Any
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
+from agent.computer_use.macos_screen_observer import ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
@@ -191,9 +192,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
 
         if action is ComputerUseAction.READ_SCREEN:
             try:
-                observation = MacOSScreenObservationAdapter().capture(
+                observation = MacOSScreenObservationAdapter(self._process_manager).capture(
                     ScreenObservationRequest(timeout_seconds=timeout_seconds)
                 )
+            except ScreenObservationCancelled as exc:
+                return ComputerUseResult(False, str(exc), cancelled=True)
             except (OSError, RuntimeError, ValueError) as exc:
                 return ComputerUseResult(False, str(exc))
             return ComputerUseResult(
