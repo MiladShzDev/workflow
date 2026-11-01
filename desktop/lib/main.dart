@@ -107,6 +107,7 @@ class _AgentShellState extends State<AgentShell> {
   String? activeRequestId;
   TaskPollingCancellation? _activeTaskPollingCancellation;
   bool taskRunning = false;
+  bool _taskCancellationInProgress = false;
   List<Map<String, dynamic>> chatProviders = const [];
   String? selectedChatProviderId;
   bool loadingChatProviders = true;
@@ -528,6 +529,8 @@ class _AgentShellState extends State<AgentShell> {
         ? '\n\nComputer Use is enabled. If one safe supported desktop action is required, respond ONLY as a JSON object with keys type="computer_use_action", action, parameters, timeout_seconds. Allowed action values: launch_application, focus_application, close_application, read_screen, click, type_text, press_key. Otherwise respond with ordinary assistant text. Never claim execution; this is an untrusted proposal requiring separate user approval.'
         : '';
     setState(() {
+      activeRequestId = requestId;
+      _taskCancellationInProgress = false;
       taskRunning = true;
       conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
     });
@@ -539,7 +542,7 @@ class _AgentShellState extends State<AgentShell> {
       final result = configuration['model_kind'] == 'gguf'
           ? await NativeInferenceService.generateWithLocalGGUF(modelPath: configuration['model_path']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId)
           : await NativeInferenceService.generateWithLocalOllama(model: configuration['model_id']?.toString() ?? '', prompt: promptWithContext + computerUsePrompt, computerUseEnabled: computerUseEnabled, providerId: providerId, conversationId: conversationId, requestId: requestId);
-      if (!mounted) return;
+      if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
       if (computerUseEnabled && conversationId != null && responseText.trimLeft().startsWith('{')) {
         try {
@@ -566,19 +569,29 @@ class _AgentShellState extends State<AgentShell> {
         if (!saved && mounted) debugPrint('LOCAL CHAT: assistant response was not persisted');
       }
     } catch (error) {
-      if (!mounted) return;
+      // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
+      // error/result from the request that the user has already cancelled.
+      if (!mounted || activeRequestId != requestId) return;
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: $error'}]);
     } finally {
-      if (mounted) setState(() => taskRunning = false);
+      if (mounted && activeRequestId == requestId) {
+        setState(() {
+          activeRequestId = null;
+          taskRunning = false;
+          _taskCancellationInProgress = false;
+        });
+      }
     }
   }
 
   Future<void> cancelActiveTask() async {
     final requestId = activeRequestId;
-    if (requestId == null || !taskRunning) return;
+    if (requestId == null || !taskRunning || _taskCancellationInProgress) return;
+    setState(() => _taskCancellationInProgress = true);
     final success = await TaskService.cancelTask(requestId);
     if (!mounted) return;
     if (!success) {
+      setState(() => _taskCancellationInProgress = false);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
@@ -589,8 +602,9 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = false;
       activeRequestId = null;
       _activeTaskPollingCancellation = null;
+      _taskCancellationInProgress = false;
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation requested')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Task cancellation confirmed')));
   }
 
 
@@ -642,6 +656,7 @@ class _AgentShellState extends State<AgentShell> {
                     onSend: sendMessage,
                     onCancel: cancelActiveTask,
                     taskRunning: taskRunning,
+                    cancellationInProgress: _taskCancellationInProgress,
                     providers: chatProviders,
                     selectedProviderId: selectedChatProviderId,
                     providersLoading: loadingChatProviders,
@@ -676,6 +691,7 @@ class AgentHome extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onCancel;
   final bool taskRunning;
+  final bool cancellationInProgress;
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
   final bool providersLoading;
@@ -700,6 +716,7 @@ class AgentHome extends StatelessWidget {
     required this.onSend,
     required this.onCancel,
     required this.taskRunning,
+    this.cancellationInProgress = false,
     required this.providers,
     required this.selectedProviderId,
     required this.providersLoading,
@@ -874,7 +891,7 @@ class AgentHome extends StatelessWidget {
                                           ? Tooltip(
                                               message: 'Cancel',
                                               child: OutlinedButton(
-                                                onPressed: onCancel,
+                                                onPressed: cancellationInProgress ? null : onCancel,
                                                 style: OutlinedButton.styleFrom(
                                                   shape: const CircleBorder(),
                                                   side: BorderSide.none,
@@ -882,7 +899,13 @@ class AgentHome extends StatelessWidget {
                                                   minimumSize: circle,
                                                   fixedSize: circle,
                                                 ),
-                                                child: const Icon(Icons.stop_rounded, size: 19),
+                                                child: cancellationInProgress
+                                                    ? const SizedBox(
+                                                        width: 18,
+                                                        height: 18,
+                                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                                      )
+                                                    : const Icon(Icons.stop_rounded, size: 19),
                                               ),
                                             )
                                           : Tooltip(
