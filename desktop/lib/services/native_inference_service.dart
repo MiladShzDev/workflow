@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'local_backend_auth.dart';
+
 /// Read-only view of the native inference readiness contract.
 ///
 /// This client exposes model lifecycle operations and read-only runtime readiness.
@@ -800,7 +802,7 @@ class NativeInferenceService {
     final requestClient = client ?? http.Client();
     try {
       final uri = Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals').replace(queryParameters: {'conversation_id': conversationId});
-      final response = await requestClient.get(uri).timeout(const Duration(seconds: 10));
+      final response = await requestClient.get(uri, headers: LocalBackendAuth.headers()).timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
           decoded['success'] != true || decoded['execution_enabled'] != false || decoded['proposals'] is! List) {
@@ -828,7 +830,7 @@ class NativeInferenceService {
     try {
       final response = await requestClient.post(
         Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals'),
-        headers: const {'content-type': 'application/json'},
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
         body: jsonEncode({
           'schema_version': 1, 'computer_use_enabled': true,
           'conversation_id': conversationId, 'request_id': requestId,
@@ -863,7 +865,7 @@ class NativeInferenceService {
     try {
       final response = await requestClient.post(
         Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/decision'),
-        headers: const {'content-type': 'application/json'},
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
         body: jsonEncode({'conversation_id': conversationId, 'digest': digest, 'decision': decision}),
       ).timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
