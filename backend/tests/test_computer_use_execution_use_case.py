@@ -140,6 +140,21 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(second.status, ComputerUseExecutionStatus.CONFLICT)
         self.executor.execute.assert_called_once()
 
+    def test_parent_request_must_belong_to_bound_conversation(self):
+        mismatched = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "b" * 32,
+            enabled=True,
+        )
+        result = mismatched.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
+        self.assertEqual(result.result_code, "parent_conversation_mismatch")
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
+        self.executor.execute.assert_not_called()
+
     def test_identity_mismatch_does_not_consume_approval(self):
         result = self.use_case.execute(self._request(provider_id="other-provider"))
         self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
