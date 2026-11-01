@@ -19,6 +19,12 @@ router = APIRouter(
 approval_store = ComputerUseApprovalStore()
 
 
+@router.get("/auth-check")
+async def local_client_auth_check():
+    """Confirm that the caller possesses the current Desktop launch credential."""
+    return {"authenticated": True}
+
+
 class ProposalRequest(BaseModel):
     schema_version: int = Field(default=1, strict=True)
     computer_use_enabled: bool = Field(default=False, strict=True)
