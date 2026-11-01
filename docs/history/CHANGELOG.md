@@ -5393,3 +5393,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Source commit tip: `074bef4207c997264d02e4846df016c366d9e598`.
 - This is a source-only cleanup until the developer reruns formatter, focused/full Flutter tests, analyzer and macOS builds. The prior 34-finding analyzer result is not evidence for the post-cleanup source.
 - Full Backend/Flutter suites, real Ollama/GGUF cancellation and Workspace regression remain open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Add GGUF child-process cancellation cleanup tests
+
+- Added deterministic mocked-process regressions proving cancellation attempts to kill and reap the GGUF child, including when the child has already exited (`ProcessLookupError`).
+- Commit: `7d228c63d0fffbc9c1f42058434282cc5b93017c`.
+- Tests have not yet been run; real macOS GGUF/Ollama cancellation and full-suite validation remain open.
