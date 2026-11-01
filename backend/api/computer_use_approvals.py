@@ -1,5 +1,5 @@
 """Chat Computer Use proposal review API; no endpoint executes OS actions."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -9,8 +9,13 @@ from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from core.agent_container import container
 from api.conversations import store as conversation_store
+from api.local_client_auth import require_local_desktop_client
 
-router = APIRouter(prefix="/api/v1/computer-use", tags=["computer-use-approvals"])
+router = APIRouter(
+    prefix="/api/v1/computer-use",
+    tags=["computer-use-approvals"],
+    dependencies=[Depends(require_local_desktop_client)],
+)
 approval_store = ComputerUseApprovalStore()
 
 
