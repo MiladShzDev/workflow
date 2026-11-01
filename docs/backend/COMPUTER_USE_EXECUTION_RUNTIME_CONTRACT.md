@@ -1,3 +1,11 @@
+## 2026-11-01 — Request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- `ActionRequest.request_id` carries the parent request identity into `ComputerUseActionExecutor`; a ProcessManager context is installed only for the duration of that trusted Computer Use dispatch and reset in `finally`.
+- The injected MacOSComputerAdapter delegates cancellation to the same ProcessManager used by the Workspace TerminalProcessBoundary. Managed AppleScript pointer/keyboard and application helper processes are registered under the parent request ID and can be terminated by process group.
+- ProcessManager cancellation reports the number of child processes whose termination was confirmed after wait; a request with no tracked process does not report successful termination. This boolean/count is not proof that an OS side effect did not occur before termination; execution result remains conservative.
+- This is a lower-level adapter/process capability only. The current RequestStateManager refuses cancellation after durable execution admission, and no API route yet connects a post-admission cancellation request to `ComputerUseEngine.cancel`. READ_SCREEN observer cancellation also remains unimplemented. These are explicit integration gates; do not advertise end-to-end active cancellation.
+- Added local regression tests; validation pending. API execution remains `enabled=False` and OS Action execution remains disabled.
+
 ## 2026-11-01 — Batch C composition and policy alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - AgentContainer now injects the existing ProcessManager and WorkspaceManager into MacOSComputerAdapter, so its optional RUN_PROCESS implementation is backed by the Workspace-rooted TerminalProcessBoundary rather than an unconfigured adapter.
