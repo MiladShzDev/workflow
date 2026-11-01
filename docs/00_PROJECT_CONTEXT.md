@@ -1,3 +1,11 @@
+## 2026-11-01 — CU-04C request-scoped macOS process cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Canonical Action dispatch now carries the owning request ID into a scoped ProcessManager context.
+- MacOSComputerAdapter delegates cancellation to its injected ProcessManager; managed AppleScript/application helpers and Workspace-rooted RUN_PROCESS can be terminated by exact parent request ID where a tracked child process exists.
+- Process termination is reported as confirmed only after the child process is observed stopped. Uncertain Action outcomes remain `unknown` and are not replayed.
+- Added focused tests; local Backend validation is pending. This does not yet add an end-to-end API cancellation route, READ_SCREEN cancellation or post-action verification.
+- Execute API remains disabled (`enabled=False`); real OS Action execution remains disabled.
+
 ## 2026-11-01 — CU-04C admission and recovery validation update
 
 - Added atomic admission/cancellation race, admission-fence persistence failure and restart/no-replay regression coverage.
