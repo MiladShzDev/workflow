@@ -1,0 +1,52 @@
+import unittest
+
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.terminal import TerminalProcessBoundary
+from core.agent_container import container
+
+
+class AgentContainerComputerUseCompositionTests(unittest.TestCase):
+    def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
+        adapter = container.computer_use_engine._adapter
+
+        self.assertIsInstance(adapter._terminal_boundary, TerminalProcessBoundary)
+        self.assertIs(adapter._terminal_boundary._process_manager, container.process_manager)
+        self.assertIs(adapter._terminal_boundary._workspace_manager, container.workspace_manager)
+
+    def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
+        engine = container.computer_use_engine
+
+        for action in (ComputerUseAction.CLOSE_APPLICATION, ComputerUseAction.RUN_PROCESS):
+            with self.subTest(action=action):
+                error = engine.validate_request(
+                    ComputerUseRequest(
+                        action=action,
+                        parameters=(
+                            {"application": "Calculator"}
+                            if action is ComputerUseAction.CLOSE_APPLICATION
+                            else {"executable": "flutter", "arguments": [], "cwd": "."}
+                        ),
+                        destructive=action is ComputerUseAction.CLOSE_APPLICATION,
+                        confirmation_required=action is ComputerUseAction.CLOSE_APPLICATION,
+                    )
+                )
+                self.assertEqual(error, "Computer-use action is not allowed")
+
+    def test_non_destructive_policy_actions_are_explicitly_allowlisted(self):
+        policy = container.computer_use_engine._policy
+
+        self.assertEqual(
+            policy.allowed_actions,
+            frozenset({
+                ComputerUseAction.LAUNCH_APPLICATION,
+                ComputerUseAction.FOCUS_APPLICATION,
+                ComputerUseAction.READ_SCREEN,
+                ComputerUseAction.CLICK,
+                ComputerUseAction.TYPE_TEXT,
+                ComputerUseAction.PRESS_KEY,
+            }),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
