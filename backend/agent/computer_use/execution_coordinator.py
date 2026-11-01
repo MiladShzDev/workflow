@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
-from typing import Callable, Generic, TypeVar
+from typing import Callable, TypeVar
 
 
 T = TypeVar("T")
