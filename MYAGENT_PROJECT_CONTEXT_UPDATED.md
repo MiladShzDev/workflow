@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-04A local validation accepted (USER-REPORTED)
+
+- Developer ran the focused Backend approval/store/API/macOS/lifespan suite: **52/52 PASS**.
+- Related Computer Use/Action contract and orchestration suite: **14/14 PASS**.
+- `python -m compileall agent api`: completed without reported errors.
+- Total: **66 focused Backend tests PASS** plus compileall. Evidence is developer-reported and recorded in `docs/history/VALIDATION_LOG.md`; it is not a full Backend suite or real OS-interaction acceptance.
+- CU-04A state-only approval claim and restart recovery are locally validated. No execute endpoint exists; OS Action execution remains disabled pending caller/session authorization, trusted runtime integration, observation/verification, cancellation handling and macOS acceptance.
+
 ## 2026-10-31 — CU-04A single-use approval claim state machine (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - The approval store now supports a digest- and identity-bound one-time claim from `approved` to `executing`, terminal result recording with an internal claim token, and startup recovery of interrupted claims to `unknown` without replay.
