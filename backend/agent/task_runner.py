@@ -115,7 +115,10 @@ class TaskRunner:
                 raise RuntimeError("Deferred request identity does not match its original admission")
             if existing_state.get("status") in self.request_manager.TERMINAL_STATUSES:
                 return {
-                    "success": existing_state.get("status") != "failed",
+                    "success": (
+                        isinstance(existing_state.get("response"), dict)
+                        and existing_state["response"].get("success") is True
+                    ),
                     "id": request_id,
                     "task": task,
                     "status": existing_state.get("status"),
