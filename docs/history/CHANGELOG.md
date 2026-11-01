@@ -1,3 +1,11 @@
+## 2026-11-01 — Computer Use documentation reconciliation (SOURCE UNCHANGED)
+
+- Reconciled the root project context and Current Phase with the current Computer Use Source: AgentContainer composition and authenticated Execute/Status routes exist, while API execution remains disabled with `enabled=False`.
+- Updated the CU-04C execution runtime contract, approval lifecycle contract and CU-04C roadmap to remove stale current-state claims that the use case is unwired or that Execute/Status routes do not exist.
+- Added the full repository audit reference: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+- No runtime code, tests, policy, or feature flags were changed. No local validation was run; see `docs/history/VALIDATION_LOG.md` for the explicit validation boundary.
+- Historical entries were retained as historical evidence and were not retroactively rewritten.
+
 ## 2026-10-31 — CU-04C typed single-Action execution use case and coordinator (SOURCE ADDED; VALIDATION PENDING)
 
 - Added typed execution request/result contracts, bounded dispatch coordinator and disabled-by-default approval-consuming use case.
