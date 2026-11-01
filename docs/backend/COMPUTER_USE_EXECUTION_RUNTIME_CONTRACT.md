@@ -1,0 +1,106 @@
+# CU-04C — Computer Use Trusted Execution Runtime Contract
+
+**Status:** DESIGN BASELINE ONLY — NOT IMPLEMENTED  
+**Prerequisites:** CU-03 proposal/review path; CU-04A one-time approval claim state machine; CU-04B local Desktop caller authentication  
+**Product invariants:** Local execution · Selected provider/model only · Every Action separately approved
+
+## 1. Repository findings (main)
+
+The current repository contains:
+
+- `backend/agent/computer_use/approval_store.py`: durable JSON proposal records, digest binding, expiry, idempotent decision handling, one-time `approved → executing` claim, execution-ID-fenced terminal result persistence, and startup recovery of interrupted executions to `unknown`.
+- `backend/agent/computer_use/engine.py`: policy/capability validation and delegation to an injected `ComputerUseAdapter`.
+- `backend/agent/actions/executor.py` + `validator.py` + `registry.py`: canonical Action validation and registry dispatch.
+- `backend/api/computer_use_approvals.py`: authenticated proposal create/list/decision and auth-check endpoints only. The module explicitly states that no endpoint executes OS Actions.
+- `backend/agent/computer_use/adapter.py`: trusted adapter abstraction; unsupported adapter fails closed; base cancellation currently returns false.
+- `backend/agent/computer_use/macos_adapter.py`: macOS adapter for application, screen, pointer/keyboard and bounded process operations. Its synchronous OS calls and cancellation behavior need explicit runtime integration/verification.
+- `backend/agent/computer_use/orchestration.py` and `workflow.py`: sequential multi-step workflow execution through ActionExecutor. This is not a valid Chat execution primitive because an approval must authorize one Action only.
+- `backend/agent/computer_use/terminal.py`: Workspace-rooted process boundary allowing only `flutter` and `dart`; it is not a general Chat process authority.
+- `backend/agent/execution/request_worker.py`: bounded request concurrency, pending limits, timeout and cancellation lifecycle for the general request pipeline; it is not yet an execution coordinator for a claimed Computer Use proposal.
+
+No execution use case currently connects approval claim → canonical ActionExecutor → ComputerUseEngine → adapter → finish_execution. There is no execute API endpoint.
+
+## 2. Trust and authority model
+
+The only permitted caller is the authenticated native Desktop client through the existing `require_local_desktop_client` dependency. WebView/provider content is untrusted and must never receive the Bearer token or invoke the runtime directly.
+
+The Backend is responsible for resolving the persisted proposal. An execute request must not supply or override action name, parameters, provider/model identity, timeout, destructive classification, adapter identity, or execution policy. These values come only from the stored, digest-bound record and trusted configuration.
+
+The platform adapter is injected by trusted application composition. Provider output must never choose, instantiate, or reconfigure an adapter.
+
+## 3. Single-Action execution sequence
+
+```text
+Authenticated Desktop
+  → execution admission
+  → resolve proposal + parent request/conversation
+  → cancellation/expiry/identity checks
+  → atomic one-time approval claim (persist executing)
+  → reconstruct one canonical ActionRequest
+  → ActionExecutor / ActionValidator / ActionRegistry
+  → ComputerUseEngine policy + capability validation
+  → injected trusted platform adapter
+  → persist terminal result with execution_id fence
+  → sanitized response
+```
+
+The runtime MUST execute exactly one Action per proposal. It MUST NOT pass an approved Chat proposal into `ComputerUseExecutionOrchestrator`, `IDEWorkflowComposer`, or any multi-step/batch workflow. A subsequent Action requires a separate proposal and explicit user decision.
+
+## 4. Claim, idempotency and crash semantics
+
+- Claim is performed immediately before dispatch and persists `executing` before any OS side effect.
+- Digest and request/conversation/provider/model identities must match the stored proposal.
+- Concurrent claims must yield exactly one winner. A second request must not dispatch the Action.
+- The internal execution ID is a fencing token for result persistence and must never be exposed to the Desktop client.
+- A repeated API call after a successful/failed terminal result returns the stored terminal result; it must not execute again.
+- A process restart while a record is `executing` leaves it `unknown`; unknown is never automatically retried or replayed.
+- A timeout, lost response, or process crash after dispatch may mean the side effect occurred. The runtime must report `unknown` unless it can prove the operation did not start or was terminated before side effects.
+- Existing JSON store is single-process only. Until replaced by a cross-process transactional store, the application must enforce one Backend worker/process for the approval directory.
+
+## 5. Cancellation and deadlines
+
+Cancellation before claim prevents execution. Cancellation after claim is best-effort and must be propagated to the exact adapter/process operation. A coroutine cancellation or HTTP disconnect is not proof that a synchronous OS call stopped.
+
+The coordinator must own a bounded task handle, action deadline, concurrency slot and cancellation state. FastAPI integration must not block the event loop. Moving work to a thread is not sufficient unless the underlying operation has a real cancellation/termination strategy.
+
+The adapter must distinguish cancellation requested from termination confirmed. The current base adapter returns false for cancellation; a macOS implementation and tests are prerequisites before advertising cancellation support.
+
+The current approval store terminal outcomes are `succeeded`, `failed`, and `unknown`. A distinct `cancelled` terminal status must not be added casually: define whether it means confirmed no-side-effect termination, update schema/validation/recovery, and add migration/regression coverage. If the result is uncertain, use `unknown`.
+
+## 6. Observation and verification
+
+A separate `read_screen` action is itself an OS observation and requires its own proposal and approval. Do not silently capture screen content as a hidden verification step. Any product-level verification strategy must be explicit about which observations are included in an approved Action and which require separate approval.
+
+Result payloads must be bounded and sanitized. Screen bytes, arbitrary process stdout/stderr, application content, credentials and other sensitive data must not be returned or logged by default. The result contract should expose only the minimum structured status needed by the UI.
+
+## 7. Failure modes and required tests
+
+- expired, rejected, cancelled, malformed or digest-mismatched proposal;
+- parent request cancellation racing execution admission/claim;
+- wrong conversation/provider/model/request identity;
+- two concurrent execute requests for the same proposal;
+- adapter validation rejection and unsupported platform;
+- adapter exception, malformed result, timeout and confirmed cancellation;
+- cancellation requested but operation continues;
+- Backend restart before claim, after claim/before dispatch, during dispatch and after side effect/before result persistence;
+- duplicate client retry after success, failure, unknown and lost HTTP response;
+- corrupt/oversized approval records and store capacity exhaustion;
+- single-process deployment guard;
+- Workspace Computer Use regression and proof that Chat execution does not acquire implicit Workspace authority.
+
+## 8. Implementation gates
+
+1. Define the typed execution request/result and terminal state semantics.
+2. Implement a single execution use case/coordinator; keep API handlers thin.
+3. Reconstruct the canonical Action from persisted proposal data and dispatch only through ActionExecutor.
+4. Add an authenticated execute/status API without exposing internal execution IDs.
+5. Implement truthful macOS cancellation/termination reporting and non-blocking dispatch.
+6. Add store/API/concurrency/restart tests and Desktop integration tests.
+7. Run local Backend and Flutter tests, macOS Debug build and controlled macOS success/failure/timeout/cancellation/restart scenarios.
+8. Keep the feature disabled until all required local evidence passes.
+
+## 9. Explicit non-goals
+
+No arbitrary shell or executable; no provider-selected adapter; no multi-Action/batch execution; no automatic retries/replay; no privilege escalation or permission bypass; no Workspace-rooted implicit authority; no claim of cross-platform support without a validated adapter on that platform.
+
+This document is a design contract only. It adds no runtime, endpoint or OS execution capability.
