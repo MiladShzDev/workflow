@@ -1,6 +1,7 @@
 from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.process_manager import ProcessManager
 
 
 class ComputerUseActionExecutor(Action):
@@ -23,7 +24,11 @@ class ComputerUseActionExecutor(Action):
             destructive=parameters.get("destructive", False),
             confirmation_required=parameters.get("confirmation_required", False),
         )
-        result = self._engine.execute(computer_request)
+        request_token = ProcessManager.set_request_id(request.request_id)
+        try:
+            result = self._engine.execute(computer_request)
+        finally:
+            ProcessManager.reset_request_id(request_token)
         return ActionResult(
             success=result.success,
             message=result.message,
