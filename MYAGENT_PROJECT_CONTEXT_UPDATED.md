@@ -6132,3 +6132,12 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Developer-reported `python -m compileall agent api` completed without errors.
 - This is integrated focused Backend validation only; full Backend/product acceptance, Flutter/macOS acceptance, model-backed E2E, and Workspace non-regression are not established. Computer Use OS execution remains disabled; CU-04C remains PARTIAL / NOT ACCEPTED.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-01 — Batch 2 cancellation integration local validation
+
+- Developer-reported Backend focused tests: **41/41 PASS** across `test_local_inference_cancellation`, `test_task_api_cancellation`, and `test_native_inference_api`; `python -m compileall agent api tests` completed without reported errors.
+- Developer-reported Flutter focused tests: **63/63 PASS** across `native_inference_service_test.dart` (26), `task_service_test.dart` (35), and `agent_home_cancellation_test.dart` (2).
+- `flutter analyze`: 34 warning/info findings; analyzer follow-up remains open. No clean analyzer result is claimed.
+- Evidence source is developer-provided terminal output; no local commands were run by the assistant. Full-suite/macOS/device acceptance and Workspace regression are not established. Computer Use OS execution remains disabled.
+- Detailed validation record: `docs/history/VALIDATION_LOG.md`.
