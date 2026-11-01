@@ -35,7 +35,7 @@ class SettingsHubScreen extends StatelessWidget {
                     border: Border.all(color: MyAgentTokens.glassBorder),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.28),
+                        color: Colors.black.withValues(alpha: 0.28),
                         blurRadius: 32,
                         offset: const Offset(0, 14),
                       ),
