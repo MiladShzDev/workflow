@@ -1,3 +1,11 @@
+## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a Backend dependency for the Computer Use proposal API requiring a 256-bit Bearer token from `MYAGENT_LOCAL_CLIENT_TOKEN`; missing server configuration fails with 503 and missing/incorrect credentials fail with 401 using constant-time comparison.
+- Packaged macOS AppDelegate provisions a fresh per-launch cryptographic token and shares it only with its child Backend and owning Flutter engine over the private MethodChannel. Debug mode requires the same exported token in both manually started processes.
+- Flutter obtains and validates the token before Backend readiness checks; readiness now includes an authenticated `/api/v1/computer-use/auth-check` call. Computer Use proposal list/create/decision calls attach the token.
+- Scope is intentionally limited to Computer Use proposal APIs, not every Backend route. Token possession does not defend against a compromised same-user process. No OS execution endpoint was added; OS Action execution remains disabled.
+- Local Backend tests, Flutter tests/analyzer, macOS build and manual Debug/packaged credential checks are pending. No PASS is claimed.
+
 ## 2026-10-31 — CU-03 cancellation-bound unconsumed approval invalidation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Unconsumed proposals (`pending_approval` and `approved`) belonging to a cancelled Chat request are now transitioned to `cancelled` in the durable approval store. The transition is request-scoped and idempotent; rejected, expired and unrelated proposals are preserved.
