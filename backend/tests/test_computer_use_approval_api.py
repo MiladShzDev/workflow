@@ -1,4 +1,3 @@
-import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from agent.computer_use.approval_store import ComputerUseApprovalStore
 from api import computer_use_approvals as approval_api
+from api import local_client_auth
 from api import task as task_api
 
 
@@ -18,7 +18,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.app = FastAPI()
         self.app.include_router(approval_api.router)
         self.auth_token = "a" * 64
-        self.auth_environment = patch.dict(os.environ, {"MYAGENT_LOCAL_CLIENT_TOKEN": self.auth_token})
+        self.auth_environment = patch.object(local_client_auth, "_LOCAL_CLIENT_TOKEN", self.auth_token)
         self.auth_environment.start()
         self.addCleanup(self.auth_environment.stop)
         self.client = TestClient(self.app, headers={"Authorization": "Bearer " + self.auth_token})
@@ -67,7 +67,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(invalid.status_code, 401)
 
     def test_computer_use_api_fails_closed_when_auth_is_not_configured(self):
-        with patch.dict(os.environ, {"MYAGENT_LOCAL_CLIENT_TOKEN": "invalid"}):
+        with patch.object(local_client_auth, "_LOCAL_CLIENT_TOKEN", "invalid"):
             response = self.client.get(
                 "/api/v1/computer-use/proposals",
                 params={"conversation_id": self.conversation_id},
