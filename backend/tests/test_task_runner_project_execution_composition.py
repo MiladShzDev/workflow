@@ -25,6 +25,7 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.task_runner import TaskRunner
 from agent.workspace import WorkspaceManager
 from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
 
 
 class _FakeIntentIntegration:
@@ -231,6 +232,84 @@ class TaskRunnerProjectExecutionCompositionTests(unittest.TestCase):
                 materializer.statuses,
                 [("project-production-path", "planning_review_required")],
             )
+
+    def test_deferred_admission_reuses_the_original_request(self):
+        class Intent:
+            async def evaluate_async(self, *, request_id, task):
+                return SimpleNamespace(
+                    handled=False,
+                    execution_intent=None,
+                    resolved_intent={"intent_class": "CHAT"},
+                )
+
+        class Worker:
+            async def submit(self, **kwargs):
+                return kwargs["request_manager"].update_status(
+                    kwargs["request_id"],
+                    "queued",
+                )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manager = RequestStateManager(
+                store=RequestStore(str(Path(temporary) / "requests"))
+            )
+            request_id = "deferred-request-reuse"
+            manager.create(request_id, "auto", "say hello")
+            runner = TaskRunner(
+                workspace_manager=None,
+                orchestrator=None,
+                planner=None,
+                request_worker=Worker(),
+                context=None,
+                request_manager=manager,
+                intent_integration=Intent(),
+            )
+
+            result = asyncio.run(
+                runner.run(
+                    "say hello",
+                    _request_id=request_id,
+                    _deferred=True,
+                )
+            )
+
+            self.assertTrue(result["success"])
+            self.assertEqual(result["id"], request_id)
+            self.assertEqual(manager.get(request_id)["status"], "queued")
+            self.assertEqual(manager.get(request_id)["prompt"], "say hello")
+
+    def test_deferred_admission_rejects_mismatched_request_identity(self):
+        class UnexpectedIntent:
+            async def evaluate_async(self, *, request_id, task):
+                raise AssertionError("mismatched deferred identity must fail before provider admission")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manager = RequestStateManager(
+                store=RequestStore(str(Path(temporary) / "requests"))
+            )
+            request_id = "deferred-request-identity-mismatch"
+            manager.create(request_id, "auto", "original prompt")
+            runner = TaskRunner(
+                workspace_manager=None,
+                orchestrator=None,
+                planner=None,
+                request_worker=None,
+                context=None,
+                request_manager=manager,
+                intent_integration=UnexpectedIntent(),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "identity does not match"):
+                asyncio.run(
+                    runner.run(
+                        "different prompt",
+                        _request_id=request_id,
+                        _deferred=True,
+                    )
+                )
+
+            self.assertEqual(manager.get(request_id)["prompt"], "original prompt")
+            self.assertEqual(manager.get(request_id)["status"], "created")
 
     def test_resume_build_delegates_to_existing_execution_application(self):
         plan = self.make_plan()
