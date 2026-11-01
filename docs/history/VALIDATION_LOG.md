@@ -1,3 +1,12 @@
+## 2026-11-01 — Batch B Local request identity and Execute DTO (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added atomic/idempotent Local Computer Use request registration in RequestStateManager and wired both Local Ollama and GGUF inference endpoints to require exact ConversationStore request ownership before registering the request with `computer_use_enabled=true`.
+- Request creation now shares the admission lock and rejects duplicate request IDs; initial created requests may be cancelled.
+- Added Backend regression tests in `test_request_state_persistence.py`, `test_native_inference_api.py` and `test_computer_use_approval_api.py`.
+- Added `execution_enabled=false` to the Backend Execute response to satisfy Flutter's existing strict DTO validation.
+- **Validation:** no local tests, compileall, Flutter tests/analyzer, build, or OS acceptance were run in this environment. No PASS is claimed. GitHub Actions is not a substitute for required local validation.
+- **Safety:** Execute API remains composed with `enabled=False`; OS Action execution remains disabled.
+
 ## 2026-11-01 — Computer Use contract and ADR reconciliation (DOCUMENTATION ONLY; NOT A TEST RUN)
 
 - Reconciled the Chat integration contract, CU-04C approval/runtime contracts, ADR-069/070/071, cross-platform architecture, Desktop approval UI contract and Current Phase against the audited source.
