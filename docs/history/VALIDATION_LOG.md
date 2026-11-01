@@ -1237,3 +1237,28 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer-provided terminal output; tests/analyzer were not independently executed in this environment.
 - Scope: focused Flutter service and ConversationTimeline tests plus analyzer. This does not establish the full Flutter test suite, macOS Debug/Release build, real Accessibility/Screen Recording permission checks, actual OS Action execution, cancellation UI integration, or Workspace non-regression.
 - **Status:** Batch 1 focused Flutter tests PASS (USER-REPORTED); analyzer has 34 non-error findings, with no Batch 1-specific analyzer finding identified. Batch 1 source integration is validated within its focused scope. Computer Use execution remains disabled; no Backend/feature-gate activation is implied.
+
+
+## 2026-11-01 — Batch 2 Local Request Cancellation / Cancellation UI validation (USER-REPORTED PASS)
+
+- Developer-reported local Backend commands executed from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_local_inference_cancellation \
+    tests.test_task_api_cancellation \
+    tests.test_native_inference_api -v
+  python -m compileall agent api tests
+  ```
+- Result: **41/41 Backend tests PASS** (`Ran 41 tests in 0.755s`, unittest `OK`); `compileall` completed without reported errors.
+- Developer-reported local Flutter commands executed from `desktop/`:
+  ```bash
+  flutter test test/native_inference_service_test.dart
+  flutter test test/services/task_service_test.dart
+  flutter test test/widgets/agent_home_cancellation_test.dart
+  flutter analyze
+  ```
+- Results: NativeInferenceService **26/26 PASS**; TaskService **35/35 PASS**; AgentHome cancellation widget **2/2 PASS**; **63/63 focused Flutter tests PASS**.
+- Analyzer result: **34 findings** (warnings/info; no error-severity finding shown). Output includes two `use_build_context_synchronously` infos in `lib/main.dart`, unused local/declaration warnings in `lib/screens/native_inference_screen.dart`, deprecation and style infos, and a `use_null_aware_elements` info in `lib/services/task_service.dart`. Findings are recorded as outstanding; this run does not establish a clean analyzer result or prove every finding predates Batch 2.
+- Evidence source: developer-provided terminal output; commands were not independently executed in this environment.
+- **Batch 2 focused local validation: PASS for the three named Flutter test targets, three named Backend test modules, and Backend compileall.** Analyzer follow-up remains open. This does not establish the full Backend/Flutter suites, macOS Debug/Release acceptance, real Ollama daemon cancellation semantics, process-level GGUF acceptance on-device, OS Action execution, or Workspace non-regression. Computer Use OS execution remains disabled.
+- Source branch HEAD at documentation sync: `d8f625512ed62b4ec2d40bfff554d3a52256aa71`.
