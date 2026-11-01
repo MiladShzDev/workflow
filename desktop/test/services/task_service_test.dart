@@ -163,6 +163,26 @@ void main() {
     expect(client.requests, hasLength(2));
   });
 
+  test('cancels the exact request only when backend confirms its cancelled state', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {'id': 'local-request-1', 'status': 'cancelled'},
+      }),
+      _jsonResponse({
+        'success': true,
+        'request': {'id': 'other-request', 'status': 'cancelled'},
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    expect(await TaskService.cancelTask('local-request-1'), isTrue);
+    expect(await TaskService.cancelTask('local-request-1'), isFalse);
+    expect(client.requests, hasLength(2));
+    expect(client.requests.first.method, 'POST');
+    expect(client.requests.first.url.path, '/api/v1/task/local-request-1/cancel');
+  });
+
   test('cancelled polling stops scheduling additional status requests', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
