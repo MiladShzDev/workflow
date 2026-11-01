@@ -53,21 +53,21 @@ Binding FastAPI to loopback and checking the Backend health identity does not au
 
 ### Consequences
 
-- The proposal list/create/decision endpoints are no longer callable without the current Desktop launch credential.
+- The proposal list/create/decision and Execute/Status endpoints are protected by the current Desktop launch credential.
 - Local Ollama/GGUF proposal requests must carry the credential through the native Flutter service; WebView/provider content never receives it.
 - Debug launch requires a shared exported token. Packaged macOS Backend and Flutter use a fresh per-launch token.
-- No OS execution endpoint is added or enabled. The CU-04A claim state machine remains state-only.
+- Authenticated Execute and execution-Status endpoints are connected to the disabled-by-default CU-04C use case. The API composition passes enabled=False; therefore no OS execution is enabled.
 - Backend focused tests (54/54 plus 14/14 regression), Flutter auth tests (2/2), compileall and macOS Debug integration are developer-reported PASS and recorded in `docs/history/VALIDATION_LOG.md`. Flutter analyzer still reports 35 issues. Packaged Release credential flow and full execution lifecycle are not validated.
 
 ## ADR-069 — Chat-wide Local Computer Use with Selected Provider and Per-Action Approval
 
 **Date:** 2026-10-31  
-**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; CU-01 SOURCE IMPLEMENTED, LOCAL VALIDATION PENDING  
+**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; Chat proposal/review and disabled execution foundation source-implemented; end-to-end Chat execution NOT ACCEPTED  
 **Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
 
-Computer Use must be available from Chat, not only from Workspace-oriented flows. The existing Composer toggle was source-reviewed as presentation-only; the Chat request path does not yet carry an effective Computer Use flag. Provider-backed Chat and Local inference use different request paths. Existing structured action execution validates a batch before executing it, which does not by itself satisfy the owner's requirement for explicit approval of every individual action.
+Computer Use must be available from Chat, not only from Workspace-oriented flows. The Composer toggle and per-request intent transport now exist for the Task-backed path; Local Ollama/GGUF has a separate proposal path. Provider-backed Chat and Local inference still have different request paths and Provider/WebView proposal extraction is incomplete. Existing structured action execution validates a batch before executing it, which does not by itself satisfy the owner's requirement for explicit approval of every individual action.
 
 ### Decision
 
@@ -83,11 +83,11 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 ### Consequences
 
 - Chat request, Flutter Composer, provider adapters, local inference, Backend task lifecycle and Computer Use runtime require coordinated contract changes.
-- A durable Pending Action store and Backend create/list/approve/reject API now exist. They bind each decision to an immutable digest, conversation identity and expiry. Local Ollama/GGUF Chat can submit one structured proposal; Flutter displays independent review controls and reloads decisions from durable storage. Task API-backed request cancellation now invalidates unconsumed proposals and blocks late proposal/decision requests; cancellation unification for Local Ollama/GGUF, Provider/WebView proposal extraction, schemas for future platform adapters, per-launch local Desktop caller authentication is now source-implemented under ADR-070 (local validation pending); full per-user/session authorization and execution-time approval consumption remain open. The current macOS adapter has side-effect-free proposal validation for its supported actions. Approval is review-only; OS execution stays disabled.
+- A durable Pending Action store and Backend create/list/approve/reject API exist. They bind each decision to an immutable digest, conversation identity and expiry. Local Ollama/GGUF Chat can submit one structured proposal; Flutter displays independent review controls and reloads decisions from durable storage. Task API-backed request cancellation invalidates unconsumed proposals and blocks late proposal/decision requests; Local Ollama/GGUF cancellation is not yet unified. Per-launch local Desktop caller authentication is source-implemented under ADR-070. A typed one-Action execution use case/coordinator is composed through AgentContainer and authenticated Execute/Status routes exist, but API composition passes enabled=False; execution is not active. Local Chat request identity is not yet a RequestStateManager execution identity, Provider/WebView proposal extraction and full per-user/session authorization remain open. The current macOS adapter has side-effect-free proposal validation for its supported actions. Approval remains distinct from execution; OS execution stays disabled.
 - Existing batch execution must not be reused unchanged where it can execute multiple actions after one approval.
 - Local execution must support cancellation, timeout, bounded resources and duplicate-execution prevention.
 - Platform support is only claimed for adapters and device tests actually implemented and validated.
-- The staged plan and acceptance gates are normative in the linked protocol. CU-00 established the baseline; CU-01 now carries a per-request intent flag from Composer through Backend admission and durable request state. It does not create proposals, approvals, or OS execution.
+- The staged plan and acceptance gates are normative in the linked protocol. CU-00 established the baseline; CU-01 carries a per-request intent flag from Composer through the Task-backed Backend admission and durable request state. Local Chat proposal generation is separately source-implemented. Neither proposal approval nor the existence of Execute/Status routes enables OS execution.
 - Local inference remains outside CU-01. The local-provider path rejects a send with Computer Use enabled rather than silently bypassing the Backend contract.
 - The existing Workspace Computer Use execution path is not modified by CU-01. No claim of regression-free validation is made until local Workspace regression tests are run.
 - CU-01 source commits are recorded in the protocol and Changelog; local validation remains pending.
