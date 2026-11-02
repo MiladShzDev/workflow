@@ -1,3 +1,10 @@
+## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI source update (VALIDATION PENDING)
+
+- Source commits: `b4598aa164d5808ee5779fd2eb217a0276dcff2c`, `2092235c10bea64e2e6ec14f8a4b501b2a7ef25d`, `e9dc70e875d85b0648588ca2fa5e78a09a63aa2d`, `833d0a8698217a3d7126572c5a894851b85147d7`, `4fb858def63abbfa815f9240048a1051293b3ebb`, `04461127e2cee4d60cd28c9186a89aeec9370905`.
+- Added the authenticated Desktop cancellation client and connected the proposal card's Cancel action through AgentHome. Cancel is available only for an `executing` proposal and uses the existing authenticated `/api/v1/computer-use/proposals/{proposal_id}/cancel` endpoint.
+- Added duplicate-submit protection, cancellation progress state, response validation and explicit unknown-outcome messaging. The UI does not equate helper termination with rollback or claim that the action had no effect.
+- Added service-client and widget tests. **NOT RUN locally**; no PASS is claimed. `enabled=False` remains unchanged and OS Action execution remains disabled.
+
 ## 2026-11-02 — Packaged macOS Release bundle static inspection (USER-REPORTED; ACCEPTANCE BLOCKED)
 
 - Developer inspected `desktop/build/macos/Build/Products/Release/desktop.app` locally. Bundle identity is `com.example.desktop`, executable `desktop`, universal app binary (`x86_64 arm64`).
