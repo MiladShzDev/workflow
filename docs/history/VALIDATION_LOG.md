@@ -1458,3 +1458,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Scope limitation: this does **not** establish Screen Recording or Accessibility authorization for the signed packaged MyAgent Release app or its bundled Backend child, nor packaged-app end-to-end observation/rendering. No click, typing, or other OS input action was performed.
 - Next gate: inspect and validate the packaged Release app's bundle identity, signing/entitlements, TCC authorization and Backend-child process identity; then perform read-only screen observation from the packaged app. Workspace/product review and packaged-product acceptance remain open.
 - Overall Batch 3 remains **NOT ACCEPTED**. Safety boundary unchanged: `execution_enabled=False`, `enabled=False`, and OS Action execution remain disabled.
+
+## 2026-11-02 — Batch 3 Desktop observation payload hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a pre-decode Base64 length bound, an 8 MiB decoded-image bound and PNG-signature validation before Flutter receives screen-observation bytes.
+- Added widget tests for malformed PNG payloads and oversized Base64 observations.
+- Commits: `0aadb2e11f5055bfd08a6e9888a21e363ed22c39` (widget hardening), `02aea293df23446b6508ce5ea2e2a052fe2e82ee` (regression tests).
+- **NOT RUN:** `flutter test test/widgets/conversation_timeline_test.dart`, `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`, full Flutter suite and `flutter analyze`.
+- **Status:** source updated on `main`; local validation pending. No PASS is claimed. Backend/API execution remains disabled.
+
