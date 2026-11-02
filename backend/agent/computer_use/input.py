@@ -61,24 +61,24 @@ class PointerKeyboardBoundary:
 
         parameters = request.parameters
         if request.operation == "click":
+            cls._validate_target_application(parameters)
             if set(parameters) != {"x", "y", "target_application"}:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             cls._validate_coordinates(parameters)
-            cls._validate_target_application(parameters)
         elif request.operation == "type_text":
+            cls._validate_target_application(parameters)
             if set(parameters) != {"text", "target_application"}:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
-            cls._validate_target_application(parameters)
         else:
+            cls._validate_target_application(parameters)
             if set(parameters) != {"key", "target_application"}:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             key = parameters.get("key")
             if not isinstance(key, str) or key.lower() not in cls._ALLOWED_KEYS:
                 raise ValueError("Key is not in the allowed key set")
-            cls._validate_target_application(parameters)
 
     @classmethod
     def _validate_target_application(cls, parameters: dict[str, Any]) -> None:
