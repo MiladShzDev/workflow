@@ -1,3 +1,12 @@
+## 2026-11-02 — macOS input automation regression test alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Corrected the mocked click test to satisfy the current target-bound input contract and provide a valid helper PID in stdout.
+- Production code and target-process validation remain unchanged.
+- Focused and full Backend tests must be rerun locally; no PASS is claimed yet.
+- Commits: `7c61b1b0ddf2dcc95be0eb3d55249fd5b1fbb27b`, `e832d86844a5dc375f37efa908037ecf2ee1d547`.
+
+---
+
 ## 2026-11-02 — CU-BD-02 typed envelope and payload store (SOURCE UPDATED; FULL REPOSITORY VALIDATION PENDING)
 
 - Added an immutable typed data envelope and request-scoped temporary payload store under the existing Computer Use package; no parallel execution authority or Provider/OS integration was added.
