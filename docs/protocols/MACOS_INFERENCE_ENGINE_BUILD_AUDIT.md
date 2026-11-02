@@ -74,3 +74,10 @@
 - Developer-reported throughput was approximately 19.9–20.2 generated tokens/s, with prompt processing approximately 73–89 tokens/s across the supplied runs. The verbose run was capped at 64 generated tokens and context 512; this is a smoke test, not a benchmark or quality evaluation.
 - The separately downloaded Qwen 27B NVFP4 GGUF has not been tested for format/backend compatibility or execution. Its 15.95 GiB weight file exceeds the host's 16 GiB unified-memory capacity by itself; do not attempt execution on this host without a separately reviewed memory/compatibility plan.
 - This evidence is user-reported and does not establish packaged runtime acceptance, signing/notarization, or readiness. Candidate and all readiness flags remain not accepted/false.
+
+
+### 2026-11-02 supplemental evidence — explicit 33/33 Dolphin layer offload (USER-REPORTED)
+
+- The developer subsequently extracted the explicit model weight-layer placement summary from the verbose log: `offloading 31 repeating layers to GPU`, `offloading output layer to GPU`, and `offloaded 33/33 layers to GPU` (reported twice in the log).
+- The associated buffer report shows `CPU_Mapped model buffer size = 281.82 MiB` and `MTL0_Mapped model buffer size = 4403.50 MiB`. Together with the previously supplied Metal kernel and MTL0 compute/KV evidence and successful text generation, this establishes full 33/33 layer offload for the tested Dolphin run on the Apple M4 candidate.
+- Scope limitation: this does not establish that every runtime allocation is GPU-resident, nor does it validate Qwen NVFP4, other architectures, packaged-app runtime, signing/notarization, or full product acceptance. Candidate remains NOT ACCEPTED.
