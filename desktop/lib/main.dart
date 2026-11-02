@@ -115,6 +115,7 @@ class _AgentShellState extends State<AgentShell> {
   List<Map<String, dynamic>> computerUseProposals = const [];
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
   final Set<String> _computerUseExecutingProposalIds = {};
+  final Set<String> _computerUseCancellingProposalIds = {};
 
   @override
   void initState() {
@@ -393,6 +394,31 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
+  Future<void> _cancelComputerUseProposal(Map<String, dynamic> proposal) async {
+    final conversationId = activeConversationId;
+    final proposalId = proposal['proposal_id']?.toString();
+    if (conversationId == null || proposalId == null || proposalId.isEmpty ||
+        _computerUseCancellingProposalIds.contains(proposalId)) {
+      return;
+    }
+    setState(() => _computerUseCancellingProposalIds.add(proposalId));
+    try {
+      final result = await NativeInferenceService.cancelComputerUseProposal(
+        proposalId: proposalId,
+      );
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() => _computerUseExecutionStates[proposalId] = result);
+      await _loadComputerUseProposals(conversationId);
+    } catch (error) {
+      if (!mounted || activeConversationId != conversationId) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Cancellation request could not be confirmed. Check execution status. $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _computerUseCancellingProposalIds.remove(proposalId));
+    }
+  }
+
   Future<void> _refreshComputerUseExecutionStatus(Map<String, dynamic> proposal) async {
     final proposalId = proposal['proposal_id']?.toString();
     if (proposalId == null || proposalId.isEmpty) return;
@@ -647,8 +673,10 @@ class _AgentShellState extends State<AgentShell> {
                     onComputerUseDecision: _decideComputerUseProposal,
                     onComputerUseExecute: _executeComputerUseProposal,
                     onComputerUseRefresh: _refreshComputerUseExecutionStatus,
+                    onComputerUseCancel: _cancelComputerUseProposal,
                     computerUseExecutionStates: _computerUseExecutionStates,
                     computerUseExecutingProposalIds: _computerUseExecutingProposalIds,
+                    computerUseCancellingProposalIds: _computerUseCancellingProposalIds,
                     conversationLoading: conversationLoading,
                     conversationError: conversationError,
                     onRetryConversation: activeConversationId == null
@@ -685,8 +713,10 @@ class AgentHome extends StatelessWidget {
   final Future<void> Function(Map<String, dynamic>, String)? onComputerUseDecision;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseExecute;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseRefresh;
+  final Future<void> Function(Map<String, dynamic>)? onComputerUseCancel;
   final Map<String, Map<String, dynamic>> computerUseExecutionStates;
   final Set<String> computerUseExecutingProposalIds;
+  final Set<String> computerUseCancellingProposalIds;
   final bool conversationLoading;
   final String? conversationError;
   final VoidCallback? onRetryConversation;
@@ -711,8 +741,10 @@ class AgentHome extends StatelessWidget {
     this.onComputerUseDecision,
     this.onComputerUseExecute,
     this.onComputerUseRefresh,
+    this.onComputerUseCancel,
     this.computerUseExecutionStates = const {},
     this.computerUseExecutingProposalIds = const <String>{},
+    this.computerUseCancellingProposalIds = const <String>{},
     required this.conversationLoading,
     required this.conversationError,
     required this.onRetryConversation,
@@ -1141,8 +1173,10 @@ class AgentHome extends StatelessWidget {
                     onProposalDecision: onComputerUseDecision,
                     onProposalExecute: onComputerUseExecute,
                     onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
                     executionStates: computerUseExecutionStates,
                     executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
                     isLoading: conversationLoading,
                     error: conversationError,
                     onRetry: onRetryConversation,
