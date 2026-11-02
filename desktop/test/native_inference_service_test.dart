@@ -536,6 +536,27 @@ void main() {
     expect(result['execution_enabled'], isFalse);
   });
 
+  test('requests cancellation through the authenticated proposal endpoint and preserves unknown outcome', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-3/cancel');
+      expect(request.headers['Authorization'], startsWith('Bearer '));
+      return http.Response(jsonEncode({
+        'success': true,
+        'status': 'cancellation_confirmed',
+        'proposal_id': 'proposal-3',
+        'outcome': 'unknown',
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.cancelComputerUseProposal(
+      proposalId: 'proposal-3',
+      client: client,
+    );
+    expect(result['status'], 'cancellation_confirmed');
+    expect(result['outcome'], 'unknown');
+  });
+
   test('reads proposal execution status without dispatching an action', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
