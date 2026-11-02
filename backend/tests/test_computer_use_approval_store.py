@@ -127,5 +127,56 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
             self.store.cancel_unconsumed_for_request(" ")
 
 
+    def test_execution_result_data_is_persisted_and_bound_to_execution(self):
+        proposal = self._create()
+        self.store.decide(
+            proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"]
+        )
+        claim = self.store.claim_for_execution(
+            proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-local",
+            model_id="model.gguf",
+        )
+        result_data = {"message": "captured", "mime_type": "image/png"}
+        finished = self.store.finish_execution(
+            proposal["proposal_id"],
+            execution_id=claim["execution_id"],
+            outcome="succeeded",
+            result_code="action_succeeded",
+            result_data=result_data,
+        )
+        restored = ComputerUseApprovalStore(self.temp.name).get(proposal["proposal_id"])
+        self.assertEqual(finished["execution_result_data"], result_data)
+        self.assertEqual(restored["execution_result_data"], result_data)
+        self.assertEqual(restored["execution_result_code"], "action_succeeded")
+
+    def test_execution_result_data_rejects_non_object_and_oversized_payload(self):
+        proposal = self._create()
+        self.store.decide(
+            proposal["proposal_id"], decision="approved", expected_digest=proposal["digest"]
+        )
+        claim = self.store.claim_for_execution(
+            proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-local",
+            model_id="model.gguf",
+        )
+        with self.assertRaises(ValueError):
+            self.store.finish_execution(
+                proposal["proposal_id"], execution_id=claim["execution_id"],
+                outcome="succeeded", result_data=["not", "an", "object"],
+            )
+        with self.assertRaises(ValueError):
+            self.store.finish_execution(
+                proposal["proposal_id"], execution_id=claim["execution_id"],
+                outcome="succeeded", result_data={"payload": "x" * (9 * 1024 * 1024)},
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
