@@ -84,3 +84,31 @@ class ProcessManagerTests(unittest.TestCase):
             result = ProcessManager().run("python", [], Path(directory), 0)
         self.assertFalse(result.success)
         self.assertEqual(result.message, "Invalid process timeout")
+
+    def test_runs_with_bounded_stdin_without_shell(self):
+        payload = "سلام 👋 e\\u0301".encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            result = ProcessManager().run(
+                "python",
+                ["-c", "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"],
+                Path(directory),
+                10,
+                input_data=payload,
+            )
+        self.assertTrue(result.success)
+        self.assertEqual(result.stdout, payload.decode("utf-8"))
+
+    def test_rejects_oversized_or_non_bytes_stdin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = ProcessManager()
+            oversized = manager.run(
+                "python", ["-c", "pass"], Path(directory), 10,
+                input_data=b"x" * (manager.MAX_INPUT_BYTES + 1),
+            )
+            invalid = manager.run(
+                "python", ["-c", "pass"], Path(directory), 10,
+                input_data="not-bytes",
+            )
+        self.assertFalse(oversized.success)
+        self.assertFalse(invalid.success)
+        self.assertEqual(oversized.message, invalid.message)
