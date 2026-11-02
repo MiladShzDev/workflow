@@ -1,3 +1,7 @@
+> **ADR-072 bidirectional scope extension (2026-11-02):** Chat Computer Use covers both approved data ingress (computer/application → Agent → exact selected Provider/model) and approved data egress (Agent/selected Provider → supported computer application). Both directions use the existing request identity, per-Action proposal/approval, ActionExecutor and trusted local runtime. Ingress is an explicit data-disclosure boundary; egress is an explicit application-mutation boundary. No Provider fan-out, direct Provider filesystem/OS access, or separate transfer runtime is introduced. See `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`. This update does not claim the new paths are implemented; execution remains disabled.
+
+---
+
 ## 2026-11-01 — Batch B source update (LOCAL VALIDATION PENDING)
 
 - Local Ollama/GGUF inference now requires the request ID to map to the exact conversation and registers the same request ID/provider/prompt in RequestStateManager with `computer_use_enabled=true` before proposal intake can proceed.
