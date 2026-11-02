@@ -1,3 +1,12 @@
+## 2026-11-02 — macOS Unicode helper SDK compatibility and llama.cpp overflow classification
+
+- Updated the Unicode helper to current Swift/CoreGraphics SDK signatures: NSAppleScript result/error handling, Int character count and `CGEvent.postToPid`.
+- Updated llama.cpp deadline handling to drain stdout/stderr readers before final error classification so an observed capture overflow is not hidden by timeout.
+- Developer's pre-fix output showed Swift compile failure on macOS 27.2 and one capture-limit test failure in the 2,244-test Backend run. Post-fix validation is pending.
+- Commits: `700a3c6107deafd81a3432d13e2192e7b59c5b05`, `2b8abda9e885a52516b728b79af0a3c5532a62ea`.
+
+---
+
 ## 2026-11-02 — ProcessManager stdin cancellation regression coverage
 
 - Added a bounded-stdin cancellation regression test. The child confirms it consumed the full payload before the test cancels the request-scoped process and checks registry cleanup.
