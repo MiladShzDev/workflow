@@ -5416,3 +5416,12 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Corrected tests to match the persisted queued-before-NLU and explicit cancelled-admission rejection contracts.
 - Made ProcessManager child spawn and registry publication atomic relative to cancellation; added concurrent spawn/cancel coverage and removed the obsolete pre-cancel tombstone assumption.
 - Source updated; local validation remains pending.
+
+
+## 2026-11-02 — macOS Whisper fallback candidate locally exercised
+
+- Developer-reported macOS 27.2 candidate build completed for pinned llama.cpp and whisper.cpp sources; three arm64 executables were produced.
+- Candidate preflight passed metadata/SHA-256, architecture/linkage audits, and CLI startup checks.
+- A real `whisper-cli` transcription of the pinned JFK sample using `ggml-tiny.bin` succeeded on Apple M4 with the Metal backend initialized; total reported time was 587.47 ms.
+- The optional `ggml-tiny-encoder.mlmodelc` Core ML encoder failed to load, but transcription continued through the configured ggml fallback. This validates fallback transcription, **not Core ML acceleration**.
+- Evidence is developer-reported. Candidate remains **not accepted**: no llama.cpp model-backed generation, app staging, final signing/notarization or readiness promotion is established. All readiness flags remain false. See `docs/history/VALIDATION_LOG.md`.
