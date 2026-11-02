@@ -185,6 +185,23 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "system_events_frontmost_check_coregraphics_unicode_event",
         )
 
+    def test_unicode_helper_rejects_unconfirmed_payload_length(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", "4321:1\\n", "", 0
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "hello", "target_application": "TextEdit"},
+                5,
+            )
+
+        self.assertFalse(result.success)
+        self.assertIn("did not confirm target and payload length", result.message)
+
     def test_unicode_helper_cancellation_is_reported(self):
         manager = Mock()
         manager.run.return_value = ProcessResult(
