@@ -86,7 +86,7 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertEqual(result.message, "Invalid process timeout")
 
     def test_runs_with_bounded_stdin_without_shell(self):
-        payload = "سلام 👋 e\\u0301".encode("utf-8")
+        payload = "سلام 👋 e\u0301".encode("utf-8")
         with tempfile.TemporaryDirectory() as directory:
             result = ProcessManager().run(
                 "python",
