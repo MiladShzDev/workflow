@@ -188,7 +188,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
     def test_unicode_helper_rejects_unconfirmed_payload_length(self):
         manager = Mock()
         manager.run.return_value = ProcessResult(
-            True, "Process completed successfully", "4321:1\\n", "", 0
+            True, "Process completed successfully", "4321:1\n", "", 0
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
 
