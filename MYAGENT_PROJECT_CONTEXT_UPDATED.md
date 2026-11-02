@@ -1,3 +1,12 @@
+## 2026-11-02 — Batch 3 bounded observation rendering hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Desktop now rejects screen-observation payloads whose Base64 representation exceeds a UI-side bound, whose decoded PNG exceeds 8 MiB, or whose bytes do not carry the PNG signature. This check occurs before handing bytes to Flutter's image decoder.
+- Added widget regressions for malformed PNG data and oversized encoded observations.
+- Implementation commits: `0aadb2e11f5055bfd08a6e9888a21e363ed22c39`, `02aea293df23446b6508ce5ea2e2a052fe2e82ee`.
+- Local Flutter tests, formatting and analyzer have NOT been rerun for this follow-up. Do not treat this source update as validated.
+- Execution remains disabled (`enabled=False`); no Release work is part of this step.
+
+---
 ## 2026-11-02 — Packaged macOS Release inspection (USER-REPORTED; ACCEPTANCE OPEN)
 
 - Local inspection found the Release app at `desktop/build/macos/Build/Products/Release/desktop.app`, with Bundle ID `com.example.desktop`, universal outer executable, bundled arm64 Backend, and Ad-hoc signatures without Team ID. Local codesign verification passed, but Developer ID signing/notarization is not established.
