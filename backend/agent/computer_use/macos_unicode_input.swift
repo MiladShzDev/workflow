@@ -7,18 +7,25 @@ func fail(_ reason: String, code: Int32 = 2) -> Never {
     exit(code)
 }
 
-guard CommandLine.arguments.count == 2,
-      let rawPID = Int32(CommandLine.arguments[1]),
-      rawPID > 0 else {
-    fail("invalid_target_process")
+let input = FileHandle.standardInput.readDataToEndOfFile()
+guard !input.isEmpty, input.count <= 32_768,
+      let object = try? JSONSerialization.jsonObject(with: input),
+      let payload = object as? [String: Any],
+      Set(payload.keys) == Set(["target_application", "text"]),
+      let targetApplication = payload["target_application"] as? String,
+      let text = payload["text"] as? String,
+      !text.isEmpty,
+      text.utf8.count <= 16_384 else {
+    fail("invalid_or_oversized_unicode_input")
 }
 
-let targetPID = pid_t(rawPID)
-let input = FileHandle.standardInput.readDataToEndOfFile()
-guard !input.isEmpty, input.count <= 16_384,
-      let text = String(data: input, encoding: .utf8),
-      !text.isEmpty else {
-    fail("invalid_or_oversized_utf8_input")
+guard !targetApplication.isEmpty,
+      targetApplication == targetApplication.trimmingCharacters(in: .whitespacesAndNewlines),
+      targetApplication.count <= 256,
+      targetApplication.unicodeScalars.allSatisfy({
+          !CharacterSet.controlCharacters.contains($0)
+      }) else {
+    fail("invalid_target_application")
 }
 
 let units = Array(text.utf16)
@@ -30,7 +37,33 @@ guard CGPreflightPostEventAccess() else {
     fail("accessibility_event_permission_required", code: 3)
 }
 
-guard let application = NSRunningApplication(processIdentifier: targetPID),
+func escapeAppleScript(_ value: String) -> String {
+    value
+        .replacingOccurrences(of: "\\", with: "\\\\")
+        .replacingOccurrences(of: "\"", with: "\\\"")
+}
+
+let escapedTarget = escapeAppleScript(targetApplication)
+let resolverSource = """
+tell application "System Events"
+ set matchingProcesses to every application process whose name is "\(escapedTarget)"
+ if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"
+ set targetProcess to item 1 of matchingProcesses
+ if frontmost of targetProcess is not true then error "Target application is not frontmost"
+ return unix id of targetProcess
+end tell
+"""
+
+guard let resolver = NSAppleScript(source: resolverSource) else {
+    fail("target_application_resolver_unavailable", code: 4)
+}
+var scriptError: NSDictionary?
+guard let resolvedPID = resolver.executeAndReturnError(&scriptError) else {
+    fail("target_application_resolution_failed", code: 4)
+}
+let targetPID = pid_t(resolvedPID.int32Value)
+guard targetPID > 0,
+      let application = NSRunningApplication(processIdentifier: targetPID),
       !application.isTerminated,
       NSWorkspace.shared.frontmostApplication?.processIdentifier == targetPID else {
     fail("target_application_is_not_frontmost", code: 4)
@@ -83,4 +116,4 @@ while offset < units.count {
     offset = end
 }
 
-print("\(rawPID):\(units.count)")
+print("\(targetPID):\(units.count)")
