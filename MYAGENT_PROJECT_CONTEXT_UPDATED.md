@@ -1,3 +1,14 @@
+## 2026-11-02 — macOS Computer Use managed cancellation + post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- macOS application Actions now expose explicit post-action verification: launch checks process existence, focus checks frontmost state, and close checks process absence through System Events. Failed/unavailable verification fails closed.
+- Pointer/keyboard Actions report only successful helper completion, not verified UI effect. READ_SCREEN remains a separate proposal/approval; no hidden screenshot or OCR verification is performed.
+- Added tests for application verification, mismatch/failure semantics, adapter cancellation reporting, and request-ID propagation from ComputerUseActionExecutor to the exact ProcessManager child process.
+- Source commits: 957a71b5b8232647fc6299dae30ad480e853e504, eab6e979d9982a9c2a240471055cd9d39f2920e8, c7cf0cc0972bf0df8e35fd52ce53a65d6f39be5b, 45cee41b8d0a89a57040ce61a770961e6843327b.
+- Local Backend tests, compileall, live macOS Debug validation and Workspace regression are pending. Do not infer runtime acceptance from source changes.
+- enabled=False and execution_enabled=False remain unchanged; Chat Computer Use OS Action execution is still disabled.
+
+---
+
 ## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (USER-REPORTED LOCAL FLUTTER VALIDATION PASS)
 
 - Added authenticated proposal-scoped cancellation from the Chat proposal card through AgentHome and the Desktop service. Cancel is offered only for `executing` proposals, duplicate in-flight submissions are blocked, status refresh remains available, and unknown outcome is not presented as rollback.
