@@ -1,3 +1,15 @@
+## 2026-11-02 — Chat proposal cancellation UI wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- [x] Add authenticated Desktop cancellation client for the existing proposal-scoped API route.
+- [x] Wire Cancel from Chat proposal card through AgentHome to the authenticated client; guard duplicate submissions and expose an in-flight state.
+- [x] Preserve `outcome=unknown` after cancellation and communicate that helper termination does not prove rollback of an OS side effect.
+- [x] Retain explicit execution status refresh and structured terminal result rendering.
+- [ ] Run focused Flutter service and timeline tests locally; run the full Flutter suite.
+- [ ] Validate the cancellation UI against a controlled macOS Debug session after the Backend cancellation path is accepted.
+- **Status:** Execute/Status/Cancel source wiring is present; local validation pending. Backend execution remains disabled (`enabled=False`); no OS Action is enabled by this UI change.
+
+---
+
 ## 2026-11-01 — Batch 2 Cancellation UI Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Desktop now tracks the active request ID for Local Ollama/GGUF generation as well as Task API-backed provider requests. The Cancel control is disabled until the Local user turn is persisted and the request ID is available; a progress state prevents duplicate cancellation submissions.
