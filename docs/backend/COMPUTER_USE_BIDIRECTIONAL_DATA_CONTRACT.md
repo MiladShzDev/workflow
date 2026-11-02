@@ -1,15 +1,25 @@
 # Computer Use Bidirectional Interaction & Data Transfer Contract
 
 **Date:** 2026-11-02  
-**Status:** ACCEPTED ARCHITECTURE CONTRACT / PARTIAL IMPLEMENTATION (CU-BD-02 DATA ENVELOPE AND PAYLOAD STORE)  
+**Status:** ACCEPTED ARCHITECTURE CONTRACT / PARTIAL IMPLEMENTATION (CU-BD-02 BASELINE; CU-BD-03A UNICODE TEXT SOURCE UPDATED, LOCAL VALIDATION PENDING)  
 **Scope owner:** Computer Use (not a separate product capability)  
 **Related:** ADR-069, ADR-070, ADR-071, ADR-072; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 
 
-## Implementation status — 2026-11-02 (CU-BD-02 partial)
+## Implementation status — 2026-11-02 (CU-BD-02 baseline)
 
-The first bounded implementation slice adds the immutable typed envelope and a request-scoped temporary payload store in `backend/agent/computer_use/data_envelope.py` and `payload_store.py`. It enforces opaque references, request ownership, expiry, per-item and aggregate quotas, digest/length verification, restricted temporary-file permissions, explicit cleanup/deletion and basic known-format MIME checks. Focused isolated tests pass in the available Linux environment (10/10); full Backend/Workspace regression and macOS validation remain pending. This store is not yet wired into Action execution or Provider delivery, and all Computer Use activation flags remain disabled. The implementation must not be interpreted as completion of CU-BD-02 or of the bidirectional transfer capability until repository-integrated tests and the remaining contract gates pass.
+The first bounded implementation slice adds the immutable typed envelope and a request-scoped temporary payload store in `backend/agent/computer_use/data_envelope.py` and `payload_store.py`. It enforces opaque references, request ownership, expiry, per-item and aggregate quotas, digest/length verification, restricted temporary-file permissions, explicit cleanup/deletion and basic known-format MIME checks. Developer-reported local validation covers the 10 payload-store tests, compileall, 32 approval/execution tests and the subsequent full Backend suite. This does not validate real macOS transfer or Provider delivery. The store is not yet wired into Action execution or Provider delivery, and all Computer Use activation flags remain disabled.
+
+## Implementation status — 2026-11-02 (CU-BD-03A Unicode text source updated; local validation pending)
+
+- `TYPE_TEXT` now routes through one trusted `macos_unicode_input.swift` helper. The helper resolves exactly one System Events process by the approved `target_application`, checks that it is frontmost, verifies the process is still live, checks `CGPreflightPostEventAccess()`, and posts Unicode text to that exact PID through CoreGraphics Unicode keyboard events.
+- Unicode is encoded as UTF-8 over the existing managed `ProcessManager` child's bounded stdin; it is not placed in process arguments, shell text, AppleScript source, logs or the shared clipboard. The helper splits UTF-16 into bounded chunks without splitting surrogate pairs.
+- `ProcessManager.run` gained an optional bytes-only stdin input bounded to 64 KiB. The helper is one request-scoped managed process, preserving the existing cancellation and timeout boundary.
+- The helper returns only the resolved PID and UTF-16 unit count. The Action result remains `helper_completed`; this is not proof that the target UI visibly inserted the text. No hidden screen observation is introduced.
+- Added focused regression tests for bounded stdin, Unicode/combining-mark payloads, invalid surrogate rejection and helper cancellation. These source changes have **NOT YET BEEN RUN locally**. macOS toolchain/TCC behavior and live TextEdit insertion remain unverified.
+- This is only the Unicode text sub-slice of CU-BD-03. Image, file, document and rich-data staging/import are not implemented. No Computer Use feature flag is enabled.
+
 
 ## 1. Purpose and ownership
 
@@ -119,7 +129,7 @@ Binary content must be staged by the trusted Local Agent/data store and referenc
 Existing actions such as `READ_SCREEN`, `CLICK`, `TYPE_TEXT`, `PRESS_KEY`, application launch/focus and the current ProcessManager cancellation path are retained. They are not discarded or reimplemented from scratch.
 
 - `TYPE_TEXT` remains a narrow text/UI-control operation, not the universal transport for arbitrary data.
-- Keyboard events remain appropriate for key-level controls, shortcuts and navigation; they are not the canonical transport for arbitrary Unicode, images, documents or binary payloads.
+- Raw keycode events remain appropriate for key-level controls, shortcuts and navigation. The bounded native Unicode text path is a text-input transport only; it is not a universal transport for images, documents or binary payloads.
 - `READ_SCREEN` remains an explicitly approved observation. Hidden screenshots/OCR must not be introduced as a verification shortcut.
 - Existing action names and payloads remain backward-compatible unless a separately reviewed contract migration is approved.
 
@@ -194,7 +204,7 @@ The following current implementation is the foundation and must be extended in p
 - Existing Chat Composer, request identity, Local Desktop authentication and per-Action review lifecycle remain in place.
 - Workspace access and mutation continue through existing Workspace/Local Agent boundaries; Provider must never write Workspace directly.
 
-The current macOS `TYPE_TEXT` implementation uses System Events `keystroke` and is input-layout dependent. It does not satisfy arbitrary Unicode fidelity. This is a known implementation gap, not a reason to remove the existing targeted-input boundary. Replace the transport behind the existing approved Computer Use action path with a tested Unicode-capable strategy, while preserving target binding, approval digest, process management and truthful verification.
+Before CU-BD-03A, the macOS `TYPE_TEXT` implementation used System Events `keystroke` and was input-layout dependent. The source now contains a CoreGraphics Unicode-event helper behind the same approved Action path. It remains unaccepted until local unit/compile validation and a real macOS Debug insertion test establish fidelity for non-Latin text, combining marks and emoji, while confirming target binding, managed cancellation and truthful helper-completion semantics.
 
 ## 10. Bounded implementation sequence
 
