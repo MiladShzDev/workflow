@@ -1,3 +1,20 @@
+## 2026-11-02 — ProcessManager bounded-stdin cancellation regression (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `test_stdin_process_cancellation_terminates_child_and_cleans_registry` to `backend/tests/test_process_manager.py`.
+- The test sends a bounded stdin payload to a request-scoped child, waits until the child is registered, cancels the exact request, and asserts confirmed cancellation, non-timeout classification, worker completion and an empty active-process registry.
+- Production ProcessManager behavior is unchanged. This closes a direct test-coverage gap for cancellation when `communicate(input=...)` is used by the CU-BD-03A Unicode helper; it does not prove real Swift/macOS behavior.
+- **NOT RUN:** focused ProcessManager tests, compileall and the full Backend suite. No PASS is claimed.
+- Required local validation from `backend/`:
+  ```bash
+  python -m unittest tests.test_process_manager -v
+  python -m compileall agent api tests
+  python -m unittest discover -s tests -v
+  git diff --check
+  ```
+- Source commit: `2b09ead60f15276f372a42716b7f97436ecad984`. Computer Use activation flags remain disabled.
+
+---
+
 ## 2026-11-02 — CU-BD-03A layout-independent Unicode text input (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Replaced the macOS `TYPE_TEXT` transport behind the existing approved Computer Use Action with a trusted Swift/CoreGraphics helper. The helper resolves exactly one System Events process using the approved `target_application`, requires it to be frontmost, checks the target PID is still live, preflights event-posting permission, and sends Unicode events to that exact PID.
