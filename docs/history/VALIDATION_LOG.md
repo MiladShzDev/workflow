@@ -1,5 +1,7 @@
 ## 2026-11-01 — Whisper Core ML encoder fallback candidate profile (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
+- Implementation commit on `main`: `6d0436c197ecf22c2e77eb51241c310e584a607f`.
+
 - Updated the macOS CMake candidate profile to keep `WHISPER_COREML=ON` and `GGML_METAL=ON`, while enabling `WHISPER_COREML_ALLOW_FALLBACK=ON`.
 - The pinned whisper.cpp revision attempts to load a separate `ggml-*-encoder.mlmodelc` artifact when Core ML is compiled in. With fallback disabled, a missing encoder aborts context initialization; with fallback enabled, execution continues through the active ggml backend (Metal when available, CPU when explicitly selected).
 - Candidate metadata now records the exact llama.cpp/whisper.cpp build profiles. Candidate preflight and app staging reject metadata that does not declare the expected profile, preventing a stale Core-ML-required candidate from being silently reused.

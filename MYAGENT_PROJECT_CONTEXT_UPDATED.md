@@ -1,5 +1,7 @@
 ## 2026-11-02 — Whisper Core ML fallback candidate correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
+- Implementation commit on `main`: `6d0436c197ecf22c2e77eb51241c310e584a607f`.
+
 - The macOS Whisper candidate profile retains Core ML and Metal while enabling `WHISPER_COREML_ALLOW_FALLBACK=ON`, so a missing separately supplied `.mlmodelc` encoder does not block the ggml Metal/CPU path.
 - Candidate metadata records exact llama.cpp/whisper.cpp profiles; preflight and app staging reject missing or mismatched profile metadata.
 - This is a source/build-profile correction only. It does not package a Core ML encoder or prove Core ML acceleration, Metal execution, model-backed transcription, signing, or readiness. All readiness flags remain false.

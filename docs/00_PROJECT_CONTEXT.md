@@ -1,5 +1,7 @@
 ## 2026-11-01 — Whisper Core ML fallback build-profile correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
+- Implementation commit on `main`: `6d0436c197ecf22c2e77eb51241c310e584a607f`.
+
 - The pinned whisper.cpp source requires a separate `ggml-*-encoder.mlmodelc` when Core ML is compiled in unless `WHISPER_COREML_ALLOW_FALLBACK` is defined. The macOS candidate build profile now enables that fallback while preserving `WHISPER_COREML=ON` and `GGML_METAL=ON`.
 - Candidate metadata records exact build profiles; candidate verification and staging fail closed when profile metadata is absent or mismatched. This prevents reusing the earlier candidate built with fallback disabled.
 - This change permits the ggml Metal/CPU path when the optional Core ML encoder is missing; it does not package an encoder or prove Core ML acceleration. Real transcription and Metal execution remain local validation gates. No readiness flags were changed.
