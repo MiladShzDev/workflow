@@ -5425,3 +5425,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - A real `whisper-cli` transcription of the pinned JFK sample using `ggml-tiny.bin` succeeded on Apple M4 with the Metal backend initialized; total reported time was 587.47 ms.
 - The optional `ggml-tiny-encoder.mlmodelc` Core ML encoder failed to load, but transcription continued through the configured ggml fallback. This validates fallback transcription, **not Core ML acceleration**.
 - Evidence is developer-reported. Candidate remains **not accepted**: no llama.cpp model-backed generation, app staging, final signing/notarization or readiness promotion is established. All readiness flags remain false. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-02 — llama.cpp Dolphin model-backed Metal smoke test
+
+- Developer-reported Dolphin GGUF generation succeeded with the pinned macOS candidate `llama-cli`; the interactive run handled multiple prompts and generated a non-empty response.
+- Verbose evidence shows MTL0 KV-cache placement, an MTL0 compute buffer, and Metal kernels compiled/loaded. Reported generation throughput was approximately 19.9–20.2 tokens/s.
+- Exact model weight-layer offload count is not present in the supplied excerpt; do not infer full GPU offload. This focused smoke test does not accept the candidate or enable readiness. See `docs/history/VALIDATION_LOG.md`.
