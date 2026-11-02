@@ -23,8 +23,10 @@ class ConversationTimeline extends StatelessWidget {
     this.onProposalDecision,
     this.onProposalExecute,
     this.onProposalRefresh,
+    this.onProposalCancel,
     this.executionStates = const {},
     this.executingProposalIds = const {},
+    this.cancellingProposalIds = const {},
   });
 
   final List<Map<String, dynamic>> messages;
@@ -38,8 +40,10 @@ class ConversationTimeline extends StatelessWidget {
   final Future<void> Function(Map<String, dynamic>, String)? onProposalDecision;
   final Future<void> Function(Map<String, dynamic>)? onProposalExecute;
   final Future<void> Function(Map<String, dynamic>)? onProposalRefresh;
+  final Future<void> Function(Map<String, dynamic>)? onProposalCancel;
   final Map<String, Map<String, dynamic>> executionStates;
   final Set<String> executingProposalIds;
+  final Set<String> cancellingProposalIds;
 
   @override
   Widget build(BuildContext context) {
@@ -126,8 +130,10 @@ class ConversationTimeline extends StatelessWidget {
               onDecision: onProposalDecision == null ? null : (decision) => onProposalDecision!(proposal, decision),
               onExecute: onProposalExecute == null ? null : () => onProposalExecute!(proposal),
               onRefresh: onProposalRefresh == null ? null : () => onProposalRefresh!(proposal),
+              onCancel: onProposalCancel == null ? null : () => onProposalCancel!(proposal),
               executionState: executionStates[proposal['proposal_id']?.toString()],
               isExecuting: executingProposalIds.contains(proposal['proposal_id']?.toString()),
+              isCancelling: cancellingProposalIds.contains(proposal['proposal_id']?.toString()),
             );
           }
           if (isAssistantLoading && index == messages.length + proposals.length) {
@@ -183,15 +189,19 @@ class _ComputerUseProposalCard extends StatelessWidget {
     this.onDecision,
     this.onExecute,
     this.onRefresh,
+    this.onCancel,
     this.executionState,
     this.isExecuting = false,
+    this.isCancelling = false,
   });
   final Map<String, dynamic> proposal;
   final ValueChanged<String>? onDecision;
   final VoidCallback? onExecute;
   final VoidCallback? onRefresh;
+  final VoidCallback? onCancel;
   final Map<String, dynamic>? executionState;
   final bool isExecuting;
+  final bool isCancelling;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +250,9 @@ class _ComputerUseProposalCard extends StatelessWidget {
       'failed' => 'Execution failed',
       'unknown' || 'request_failed' => 'Execution outcome unknown — do not retry',
       'executing' => 'Executing',
+      'cancellation_confirmed' => 'Cancellation confirmed — outcome unknown',
+      'cancellation_unconfirmed' => 'Cancellation unconfirmed — outcome unknown',
+      'cancellation_requested' => 'Cancellation requested — outcome unknown',
       'cancelled' => 'Execution cancelled',
       'not_found' => 'Proposal not found',
       'conflict' => 'Execution conflict',
@@ -316,13 +329,32 @@ class _ComputerUseProposalCard extends StatelessWidget {
                   Text('Submitting execution request…'),
                 ]),
               ],
-              if ((status == 'executing' || status == 'busy') && onRefresh != null) ...[
+              if ((status == 'executing' || status == 'busy' ||
+                      status == 'cancellation_confirmed' ||
+                      status == 'cancellation_unconfirmed') &&
+                  (onRefresh != null || onCancel != null)) ...[
                 const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: onRefresh,
-                  icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Refresh execution status'),
-                ),
+                Wrap(spacing: 8, children: [
+                  if (onRefresh != null)
+                    TextButton.icon(
+                      onPressed: onRefresh,
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      label: const Text('Refresh execution status'),
+                    ),
+                  if (status == 'executing' && onCancel != null)
+                    OutlinedButton.icon(
+                      key: ValueKey<String>('cancel-computer-use-${proposal['proposal_id']}'),
+                      onPressed: isCancelling ? null : onCancel,
+                      icon: isCancelling
+                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.stop_circle_outlined, size: 16),
+                      label: Text(isCancelling ? 'Requesting cancellation…' : 'Cancel action'),
+                    ),
+                ]),
+              ],
+              if (status == 'cancellation_requested' || status == 'cancellation_confirmed' || status == 'cancellation_unconfirmed') ...[
+                const SizedBox(height: 6),
+                Text('Cancellation does not prove that an OS side effect was rolled back. The final outcome remains unknown until status is refreshed.', style: Theme.of(context).textTheme.bodySmall),
               ],
               if (terminal.contains(status)) ...[
                 const SizedBox(height: 8),
