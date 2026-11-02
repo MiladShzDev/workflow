@@ -1,3 +1,16 @@
+## 2026-11-02 — Packaged macOS Release bundle static inspection (USER-REPORTED; ACCEPTANCE BLOCKED)
+
+- Developer inspected `desktop/build/macos/Build/Products/Release/desktop.app` locally. Bundle identity is `com.example.desktop`, executable `desktop`, universal app binary (`x86_64 arm64`).
+- Outer app and bundled `Contents/Resources/backend/myagent-backend` both report Ad-hoc signatures with no TeamIdentifier. `codesign --verify --deep --strict --verbose=2` reported the app valid on disk and satisfying its designated requirement; this validates the current local Ad-hoc seal only, not Developer ID distribution signing or notarization.
+- The packaged Backend exists as a 9.6 MiB arm64 Mach-O executable and independently passes `codesign --verify --strict`; it is not a universal binary in this inspected bundle.
+- Inspected outer-app entitlements include `com.apple.security.app-sandbox=true`, `com.apple.security.get-task-allow=true`, and `com.apple.security.network.client=true`. The source `desktop/macos/Runner/Release.entitlements` currently declares app sandbox and network client only; the observed get-task-allow value is therefore a packaged-build discrepancy requiring build-setting/signing investigation.
+- `desktop/macos/Runner/Info.plist` contains no camera, microphone, Apple Events, or screen-capture usage-description keys; the corresponding four lookups in the built Info.plist reported Entry Does Not Exist. This is a recorded observation, not a conclusion that all four keys are required for current features. TCC/Accessibility behavior of the packaged app and its child Backend remains untested.
+- Source review confirms Release `AppDelegate.swift` launches the bundled Backend via `Process`, with a deliberately restricted child environment; Debug uses an external source-checkout Backend. Source `AppInfo.xcconfig` still sets `PRODUCT_BUNDLE_IDENTIFIER=com.example.desktop` and generic product/copyright values.
+- No code, entitlement, bundle identity, feature gate, or runtime behavior was changed in this inspection. No local test/build was run as part of this entry. Evidence is developer-supplied terminal output plus static source inspection.
+- **Status:** packaged Release identity/signing/privacy/child-process acceptance remains OPEN / NOT ACCEPTED. Do not infer packaged Screen Recording or Accessibility permission from the earlier Terminal/source-checkout checks. Keep `execution_enabled=False` and `enabled=False`; do not activate Computer Use or bypass inference-candidate staging.
+
+---
+
 ## 2026-11-01 — Whisper Core ML encoder fallback candidate profile (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Implementation commit on `main`: `6d0436c197ecf22c2e77eb51241c310e584a607f`.
