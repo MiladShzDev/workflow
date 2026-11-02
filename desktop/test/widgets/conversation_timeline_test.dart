@@ -216,6 +216,50 @@ void main() {
     expect(find.textContaining('Do not submit it again.'), findsOneWidget);
   });
 
+  testWidgets('offers cancellation only for an executing proposal and reports unknown outcome', (tester) async {
+    Map<String, dynamic>? cancelled;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            proposals: const [
+              {'proposal_id': 'proposal-running', 'status': 'approved', 'action': 'click', 'parameters': {}},
+            ],
+            executionStates: const {
+              'proposal-running': {'status': 'executing'},
+            },
+            onProposalCancel: (proposal) async { cancelled = proposal; },
+            onProposalRefresh: (_) async {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Cancel action'), findsOneWidget);
+    await tester.tap(find.text('Cancel action'));
+    await tester.pump();
+    expect(cancelled?['proposal_id'], 'proposal-running');
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            proposals: [
+              {'proposal_id': 'proposal-running', 'status': 'approved', 'action': 'click', 'parameters': {}},
+            ],
+            executionStates: {
+              'proposal-running': {'status': 'cancellation_confirmed', 'outcome': 'unknown'},
+            },
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Cancellation confirmed — outcome unknown'), findsOneWidget);
+    expect(find.textContaining('does not prove that an OS side effect was rolled back'), findsOneWidget);
+    expect(find.text('Cancel action'), findsNothing);
+  });
+
   testWidgets('rejects malformed and oversized screen observations', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
