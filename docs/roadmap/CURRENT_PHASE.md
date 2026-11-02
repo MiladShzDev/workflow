@@ -1,3 +1,14 @@
+## 2026-11-02 — CU-04C live macOS Debug, managed process lifecycle and Workspace regression (USER-REPORTED LOCAL PASS; FULL ACCEPTANCE OPEN)
+
+- Developer-reported local macOS Debug checks verified Calculator launch, focus and close state through the injected ProcessManager-backed adapter; READ_SCREEN returned a valid PNG (1,756,931 bytes).
+- Terminal-context `screencapture` and System Events probes returned code 0. This does not establish TCC permissions for the Flutter app identity or packaged Release, and permission-denied behavior has not been forced.
+- Developer-reported ProcessManager cancellation/timeout probes passed with zero active child processes after completion; the related regression batch passed 39/39.
+- Workspace regression: **53 tests + 2 subtests PASS** across nine focused modules (pytest; 0.29s).
+- Remaining gates: independently validate Flutter/packaged-app TCC, permission-denied fail-closed behavior, actual click/type/key effects, and final security review. Do not infer activation readiness from Debug Terminal success.
+- API execution remains disabled (`enabled=False`); `execution_enabled=False` remains unchanged. No OS Action execution is accepted or enabled.
+
+---
+
 ## 2026-11-02 — CU-04C focused Backend validation checkpoint
 
 - User-reported local validation: 73/73 focused Backend tests PASS across verification, ProcessManager, macOS adapter, execution use case and approval API suites.

@@ -1,3 +1,54 @@
+## 2026-11-02 — CU-04C live macOS Debug, managed process lifecycle and Workspace regression (USER-REPORTED LOCAL PASS; FULL ACCEPTANCE OPEN)
+
+### Real macOS Debug / TCC observations
+
+- Developer-reported diagnostic used `MacOSComputerAdapter(process_manager=ProcessManager())` on the local macOS Debug environment with Calculator:
+  - `LAUNCH_APPLICATION`: success; post-action verification reported `status=verified`, `property=running`, actual `true`.
+  - `FOCUS_APPLICATION`: success; verification reported `status=verified`, `property=frontmost`, actual `true`.
+  - `READ_SCREEN`: success; `mime_type=image/png`; first reported payload size **1,865,448 bytes** with a valid PNG signature.
+  - `PRESS_KEY Escape`: helper completed successfully, but verification was explicitly `helper_completed`; no independent UI effect was observed.
+  - `CLOSE_APPLICATION`: success; verification reported `status=verified`, `property=closed`, actual `false`.
+- Permission probes from the developer's Terminal session: `screencapture -x /tmp/myagent-cu-screen-check.png` returned code 0 with no stderr; `osascript -e 'tell application "System Events" to get name of first process'` returned code 0 and `loginwindow`.
+- A subsequent real adapter `READ_SCREEN` returned `success=True`, `mime_type=image/png`, **1,756,931 bytes**, and a valid PNG signature.
+- These observations establish successful Screen Capture and System Events operations in the tested Terminal/source-checkout Debug context. They do **not** establish TCC permissions for the independently launched Flutter app or packaged Release app, nor do they test a deliberately denied permission path.
+
+### Managed cancellation and timeout
+
+- Developer-reported one-off `/bin/sleep` ProcessManager checks:
+  - Cancellation: `terminated=1`, `cancelled=True`, `active_processes=0` (**PASS**).
+  - Timeout: `success=False`, `timed_out=True`, `cancelled=False`, `active_processes=0` (**PASS**).
+- Regression command from `backend/`: `python -m unittest tests.test_process_manager tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **39/39 PASS** (7 + 17 + 15 tests; reported runtime 3.230s).
+- Coverage reported in the run includes exact managed-process cancellation/cleanup, timeout process-group termination, admission/cancellation races, duplicate/replay protection, disabled-by-default non-dispatch, timeout-to-unknown behavior and cancellation API constraints.
+
+### Workspace regression
+
+- Developer-reported command from `backend/`:
+
+```bash
+python -m pytest -q \
+  tests/test_workspace_manager_defaults.py \
+  tests/test_project_workspace_contract.py \
+  tests/test_workspace_publication.py \
+  tests/test_workspace_visibility_verifier.py \
+  tests/test_terminal_process_boundary.py \
+  tests/test_agent_container_computer_use_composition.py \
+  tests/test_computer_use_action_integration.py \
+  tests/test_computer_use_adapter_hardening.py \
+  tests/test_project_revision_workspace_mutation.py
+```
+
+- Result: **53 tests PASS, 2 subtests PASS**, in **0.29s**; no failures were reported.
+
+### Acceptance interpretation and remaining gates
+
+- **PASS (user-reported):** real Debug-context application launch/focus/close state verification; adapter Screen Capture returning a valid PNG; ProcessManager cancellation and timeout cleanup; focused Workspace regression.
+- **PARTIAL / OPEN:** Escape/click/type UI effects have not been independently observed. The successful Terminal probes do not prove TCC authorization for Flutter's own app identity or packaged Release. Permission-denied behavior has not been deliberately exercised.
+- The tests and manual diagnostics were run by the developer locally; they were not independently executed in this documentation environment. This entry records supplied evidence, not an independent test claim.
+- This evidence does not establish end-to-end API-driven OS Action execution, Release acceptance, or completion of the final security review.
+- **Safety boundary unchanged:** API composition remains `enabled=False`; `execution_enabled=False` remains unchanged. No OS Action execution is enabled or accepted.
+
+---
+
 ## 2026-11-02 — CU-04C focused Backend regression and compile validation (USER-REPORTED LOCAL PASS; MACOS RUNTIME PENDING)
 
 - Developer supplied local terminal output from `backend/`:

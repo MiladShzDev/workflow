@@ -1,3 +1,13 @@
+## 2026-11-02 — CU-04C live macOS Debug, managed process lifecycle and Workspace regression (USER-REPORTED LOCAL PASS; FULL ACCEPTANCE OPEN)
+
+- Latest developer-reported local validation adds real macOS Debug adapter evidence: Calculator launch/focus/close returned verified process state; READ_SCREEN returned a valid PNG; ProcessManager cancellation and timeout probes cleaned up all child processes; focused regression passed 39/39; Workspace regression passed 53 tests plus 2 subtests.
+- Terminal-context Screen Recording and System Events probes succeeded. These results do not prove TCC permission for the Flutter app identity or packaged Release, and permission-denied behavior has not yet been exercised.
+- Click/type/key resulting UI effects are not independently verified; the keyboard helper reports helper completion only. Packaged Release and end-to-end OS execution acceptance remain open.
+- Evidence is developer-reported local output. Detailed scope and commands/results: `docs/history/VALIDATION_LOG.md`; CU-04C checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+- API composition remains `enabled=False`; `execution_enabled=False` remains unchanged. Computer Use OS Action execution is not enabled or accepted.
+
+---
+
 ## 2026-11-02 — macOS Computer Use managed cancellation + post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - macOS application Actions now expose explicit post-action verification: launch checks process existence, focus checks frontmost state, and close checks process absence through System Events. Failed/unavailable verification fails closed.
