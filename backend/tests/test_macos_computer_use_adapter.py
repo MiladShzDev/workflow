@@ -145,24 +145,55 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("did not confirm the target process identity", result.message)
 
-    def test_type_text_is_sent_through_the_selected_process(self):
+    def test_type_text_uses_managed_layout_independent_unicode_helper(self):
+        text = "سلام 👋 e\u0301"
+        expected_units = len(text.encode("utf-16-le")) // 2
         manager = Mock()
-        manager.run.return_value = ProcessResult(True, "Process completed successfully", "4321\n", "", 0)
+        manager.run.return_value = ProcessResult(
+            True,
+            "Process completed successfully",
+            f"4321:{expected_units}\\n",
+            "",
+            0,
+        )
         adapter = MacOSComputerAdapter(process_manager=manager)
 
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "hello", "target_application": "TextEdit"},
+                {"text": text, "target_application": "TextEdit"},
                 5,
             )
 
         self.assertTrue(result.success)
-        script = manager.run.call_args.args[1][1]
-        self.assertIn('whose name is "TextEdit"', script)
-        self.assertIn("frontmost of targetProcess", script)
-        self.assertIn('tell targetProcess to keystroke "hello"', script)
+        manager.run.assert_called_once()
+        executable, arguments, cwd, timeout = manager.run.call_args.args
+        self.assertEqual(executable, "/usr/bin/swift")
+        self.assertEqual(arguments[0], str(Path(__file__).parents[1] / "agent" / "computer_use" / "macos_unicode_input.swift"))
+        self.assertEqual(cwd, Path.cwd())
+        self.assertEqual(timeout, 5)
+        payload = manager.run.call_args.kwargs["input_data"].decode("utf-8")
+        self.assertIn('"target_application":"TextEdit"', payload)
+        self.assertIn(text, payload)
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
+
+    def test_unicode_helper_cancellation_is_reported(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            False, "Process execution cancelled", "", "", -15, cancelled=True
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "مرحبا", "target_application": "TextEdit"},
+                5,
+            )
+
+        self.assertFalse(result.success)
+        self.assertTrue(result.cancelled)
+        manager.run.assert_called_once()
 
     def test_cancel_reports_only_confirmed_process_termination(self):
         manager = Mock()
