@@ -1411,3 +1411,13 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Backend full-suite regression gate is **PASS**. This supersedes the earlier focused-only Backend status; it does not establish the remaining Desktop/macOS/product acceptance gates.
 - Overall Batch 3 remains **NOT ACCEPTED** pending full Flutter regression validation, macOS Screen Recording/Accessibility integration checks, Workspace non-regression/product acceptance review, and packaged-product acceptance.
 - Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
+
+
+## 2026-11-02 — Batch 3 full Flutter regression validation (USER-REPORTED PASS)
+
+- Developer clarified that the full `flutter test` run completed successfully and all tests passed; the previously pasted excerpt was only the tail of a long log. The leading `TASK REJECTED: success=false` line was part of the test output and did not indicate a failing test run.
+- The visible terminal tail ends with `00:11 +443: All tests passed!`; full-run outcome is **443/443 tests PASS**, with no test failures reported by the developer.
+- Workspace service contract tests shown in the excerpt also passed, including normalization of valid entries and fail-closed handling of malformed entries.
+- Evidence source: developer clarification plus terminal output excerpt. This establishes the full Flutter test-suite gate as **PASS**; it does not by itself establish runtime/manual macOS permission tests or packaged-product acceptance.
+- Backend full suite remains 2,212 passed / 6 skipped / 0 failures. Desktop focused timeline formatting and 7 widget tests also pass. Overall Batch 3 remains **NOT ACCEPTED** pending macOS Screen Recording/Accessibility integration checks, final Workspace non-regression/product review, and packaged-product acceptance.
+- Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
