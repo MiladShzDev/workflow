@@ -3377,3 +3377,10 @@ The developer-reported integrated Backend regression batch covering 12 modules p
 - Flutter analyzer reports 34 warning/info findings; analyzer follow-up is still open and no clean-analyze claim is made.
 - This evidence validates only the named focused suites and compile check. Full suites, macOS Debug/Release acceptance, device-level cancellation behavior, and Workspace regression remain separate gates. Computer Use OS execution remains disabled.
 - Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-02 — llama.cpp Dolphin model-backed generation locally exercised (USER-REPORTED PASS)
+
+- The pinned macOS candidate `llama-cli` loaded the developer's existing `~/.myagent/models/dolphin3-ollama.gguf` (GGUF v3, 292 tensors, 77 metadata entries, 4.58 GiB; runtime `Q4_K - Medium`) and generated non-empty text. A separate interactive session also handled a second prompt.
+- Developer-supplied verbose output shows MTL0 KV-cache placement, MTL0 compute allocation, and Metal kernels compiled/loaded; reported generation throughput was about 19.9–20.2 tokens/s. Exact model weight-layer offload count is not established by the excerpt.
+- This is a focused user-reported model-backed smoke test, not full performance/quality validation or product acceptance. Candidate remains NOT ACCEPTED; app staging/signing/notarization and readiness promotion remain open. Qwen 27B NVFP4 remains untested. Details: `docs/history/VALIDATION_LOG.md` and `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md`.
