@@ -265,7 +265,7 @@ class _ComputerUseProposalCard extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
                   child: Image.memory(
-                    observationBytes!,
+                    observationBytes,
                     fit: BoxFit.contain,
                     gaplessPlayback: true,
                     errorBuilder: (_, _, _) => const Text('Screen observation could not be displayed.'),
