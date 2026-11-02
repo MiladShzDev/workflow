@@ -43,6 +43,7 @@ class ComputerUseApprovalStore:
     MAX_TTL_SECONDS = 900
     MAX_RECORDS = 5000
     MAX_PARAMETER_BYTES = 16 * 1024
+    MAX_RESULT_DATA_BYTES = 9 * 1024 * 1024
 
     def __init__(self, storage_path: str = "data/computer_use_approvals", *, ttl_seconds: int = 300):
         if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
@@ -234,6 +235,7 @@ class ComputerUseApprovalStore:
         execution_id: str,
         outcome: str,
         result_code: str | None = None,
+        result_data: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Persist a terminal result for the exact execution claim."""
         if (
@@ -252,6 +254,16 @@ class ComputerUseApprovalStore:
         ):
             raise ValueError("invalid execution result code")
 
+        if result_data is None:
+            safe_result_data = None
+        else:
+            if not isinstance(result_data, dict):
+                raise ValueError("result_data must be an object")
+            encoded_result_data = _canonical(result_data)
+            if len(encoded_result_data) > self.MAX_RESULT_DATA_BYTES:
+                raise ValueError("execution result data exceeds the 9 MiB limit")
+            safe_result_data = json.loads(encoded_result_data.decode("utf-8"))
+
         with self._lock:
             record = self._read(proposal_id)
             if record is None:
@@ -262,6 +274,7 @@ class ComputerUseApprovalStore:
                 if (
                     record["status"] == outcome
                     and record.get("execution_result_code") == result_code
+                    and record.get("execution_result_data") == safe_result_data
                 ):
                     return self._public(record)
                 raise ApprovalConflict("execution already has a different terminal outcome")
@@ -270,6 +283,7 @@ class ComputerUseApprovalStore:
 
             record["status"] = outcome
             record["execution_result_code"] = result_code
+            record["execution_result_data"] = safe_result_data
             record["execution_finished_at"] = _stamp(_now())
             self._write(record)
             return self._public(record)
@@ -283,6 +297,7 @@ class ComputerUseApprovalStore:
                     continue
                 record["status"] = "unknown"
                 record["execution_result_code"] = "interrupted_by_restart"
+                record["execution_result_data"] = None
                 record["execution_finished_at"] = _stamp(_now())
                 self._write(record)
                 recovered += 1

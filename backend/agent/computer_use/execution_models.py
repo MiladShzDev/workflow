@@ -28,3 +28,5 @@ class ComputerUseExecutionResult:
     proposal_id: str
     status: ComputerUseExecutionStatus
     result_code: str
+    execution_id: str | None = None
+    result_data: dict | None = None

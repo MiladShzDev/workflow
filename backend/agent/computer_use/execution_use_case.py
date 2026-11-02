@@ -238,17 +238,22 @@ class ComputerUseExecutionUseCase:
                 }.get(dispatch_status, "execution_outcome_unknown")
                 public_status = ComputerUseExecutionStatus.UNKNOWN
 
+            result_data = None
+            if outcome == "succeeded" and isinstance(action_result, ActionResult):
+                result_data = action_result.data
+
             try:
                 self._approval_store.finish_execution(
                     request.proposal_id,
                     execution_id=claim["execution_id"],
                     outcome=outcome,
                     result_code=result_code,
+                    result_data=result_data,
                 )
             except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
                 return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
 
-            return self._result(request, public_status, result_code)
+            return self._result(request, public_status, result_code, claim["execution_id"], result_data)
 
     def _finish_before_dispatch(self, request, execution_id, status, result_code):
         try:
@@ -261,9 +266,11 @@ class ComputerUseExecutionUseCase:
         return self._result(request, status, result_code)
 
     @staticmethod
-    def _result(request, status, result_code) -> ComputerUseExecutionResult:
+    def _result(request, status, result_code, execution_id=None, result_data=None) -> ComputerUseExecutionResult:
         return ComputerUseExecutionResult(
             proposal_id=request.proposal_id,
             status=status,
             result_code=result_code,
+            execution_id=execution_id,
+            result_data=result_data,
         )

@@ -163,6 +163,8 @@ async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
         "proposal_id": result.proposal_id,
         "status": result.status.value,
         "result_code": result.result_code,
+        "execution_id": result.execution_id,
+        "result_data": result.result_data,
         "execution_enabled": False,
     }
 
@@ -234,6 +236,10 @@ async def get_proposal_execution_status(proposal_id: str):
         "proposal_id": proposal_id,
         "status": proposal.get("status"),
         "result_code": proposal.get("execution_result_code"),
+        "execution_id": proposal.get("execution_id"),
+        "result_data": proposal.get("execution_result_data"),
+        "started_at": proposal.get("execution_started_at"),
+        "finished_at": proposal.get("execution_finished_at"),
         "execution_enabled": False,
     }
 
