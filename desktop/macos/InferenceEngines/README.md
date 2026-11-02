@@ -167,17 +167,17 @@ MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
 **این فقط preflight است، نه smoke test موتور:** هیچ مدل واقعی بارگذاری نمی‌شود و اجرای Metal/CoreML، تولید متن GGUF، transcription، بسته‌بندی، امضا یا notarization اثبات نمی‌شود. موفقیت آن به‌تنهایی مجوز تغییر `bundled_engines_manifest.json` یا readiness flags نیست. اجرای محلی این اسکریپت هنوز باید روی مک انجام و خروجی واقعی آن ثبت شود.
 
 
-## Stageٔ candidateهای CMake داخل بستهٔ macOS (هنوز آمادهٔ اجرا نیست)
+## Stageٔ candidateهای CMake در Xcode (پیاده‌سازی‌شده؛ پذیرش نهایی باز است)
 
-پس از ساخت Flutter app و موفقیت preflight کاندیداها، می‌توان فقط دو موتور ساخته‌شدهٔ llama.cpp و whisper.cpp را به یک `.app` تازه stage کرد:
+پروژهٔ `desktop/macos/Runner.xcodeproj/project.pbxproj` هم‌اکنون build phase با نام `Stage Inference Engine Candidates` دارد. این مرحله پس از بسته‌بندی Backend و پیش از امضای نهایی outer app اجرا می‌شود و در صورت وجود candidate، اسکریپت `stage-cmake-candidates-into-app.sh` را فراخوانی می‌کند. بنابراین اجرای دستی اسکریپت stage روی App موجود لازم نیست و توصیه نمی‌شود.
 
-```bash
-cd /Users/milad/Documents/Develop/myagent
-MYAGENT_ENGINE_CANDIDATE_ROOT="$PWD/build/macos-arm64-inference-artifacts/candidate" \
-MYAGENT_MACOS_APP_PATH="$PWD/desktop/build/macos/Build/Products/Release/desktop.app" \
-  bash desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh
-```
+- در Debug، نبود candidate مجاز است و Native Inference غیرفعال می‌ماند. اگر چند candidate محلی وجود داشته باشد، باید مسیر دقیق را صریح تنظیم کنید.
+- در Release، نبود candidate موجب fail-closed شدن build می‌شود.
+- برای جلوگیری از انتخاب مبهم candidate، متغیر `MYAGENT_ENGINE_CANDIDATE_ROOT` را به پوشهٔ `candidate` دقیق تنظیم کنید.
+- اسکریپت staging hash/size و profile را بررسی می‌کند، executableها را در مسیر flat زیر `Contents/Frameworks/InferenceEngines/` کپی می‌کند، nested executableها را امضا می‌کند و `candidate-build-metadata.json` و `staged-engine-payload.json` را می‌سازد.
+- payload inventory عمداً `generation_enabled=false` و readiness تمام engineها را false نگه می‌دارد. Xcode پس از این build phase outer app را امضا می‌کند.
+- در صورت وجود payload کامل قبلی، phase آن را حفظ می‌کند؛ payload ناقص یا موجودیت ناسازگار باعث توقف می‌شود. برای آزمون، یک build output تازه و جداگانه استفاده کنید؛ App قدیمی را دستی پاک یا overwrite نکنید.
 
-اگر خروجی Flutter در مسیر دیگری است، `MYAGENT_MACOS_APP_PATH` را به مسیر واقعی `desktop.app` تنظیم کنید. اسکریپت پیش از کپی hash/size و metadata را بررسی می‌کند، در صورت وجود payload قبلی از overwrite خودداری می‌کند و inventory تازه‌ای در `Contents/Resources/InferenceEngines/staged-engine-payload.json` می‌سازد. این inventory عمداً `generation_enabled=false` و تمام readinessهای engine را false نگه می‌دارد. این مرحله هنوز در Xcode build phase خودکار نشده و به‌تنهایی Backend را به موتور وصل نمی‌کند.
+**مرز این مرحله:** این integration فقط دو candidate فعلی llama.cpp و whisper.cpp را stage می‌کند؛ ONNX Runtime و MLC LLM در آن نیستند. `verify-bundle.sh` ممیزی نهایی قرارداد چهارموتوره و artifactهای انتشار است و تا وقتی آن ورودی‌ها واقعاً تولید نشده‌اند، برای پذیرش این candidate دو‌موتوره ابزار مناسبی نیست. برای آزمون میانی، staged inventory، امضای App و endpoint وضعیت Backend را بررسی کنید؛ سپس تولید واقعی GGUF را از صفحهٔ Native Inference داخل خود App انجام دهید.
 
-پس از stage، باید executableها به‌عنوان nested code امضا شوند، سپس اپ امضا و signatureها بررسی شوند. در پایان باید یک GGUF مجاز از داخل همان اپ با prompt واقعی اجرا شود و خروجی غیرخالی/exit status معتبر ثبت شود. ONNX Runtime و MLC LLM در candidate فعلی وجود ندارند و نباید packaged یا ready گزارش شوند. تا تکمیل این مراحل، این اسکریپت صرفاً staging است و نه engine acceptance.
+مدل‌ها جدا از engineها باقی می‌مانند. صفحهٔ Native Inference امکان Import فایل GGUF موجود را به storage مدیریت‌شدهٔ برنامه دارد؛ import یک کپی امن می‌سازد و فایل مبدأ را جابه‌جا یا حذف نمی‌کند. موفقیت CLI خارج از App به‌تنهایی آزمون packaged runtime یا UI محسوب نمی‌شود.
