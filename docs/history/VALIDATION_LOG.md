@@ -1381,3 +1381,13 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer-provided terminal output. Flutter test pass is accepted for the focused test only. Formatter clean status and post-fix analyzer result remain pending. No claim that `flutter analyze` is clean.
 - Backend focused validation remains 48/48 PASS as recorded above. Overall Batch 3 remains **NOT ACCEPTED** pending post-fix Desktop checks, full-suite/regression gates, and macOS/product acceptance.
 - `execution_enabled=False` remains unchanged.
+
+
+## 2026-11-02 — Batch 3 Desktop post-fix revalidation (USER-REPORTED)
+
+- Developer pulled `main` through commit `6c18836aee261836a4b90ffd5ea6c2c2ac344472` and reran the focused Desktop checks.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **all 7 tests passed**.
+- `flutter analyze`: **16 issues remain** (3 warnings and 13 infos). The warning in `conversation_timeline.dart` for the redundant non-null assertion is gone. The 3 remaining warnings are unused declarations in `lib/screens/native_inference_screen.dart`; the 13 infos are style findings in `webview_bridge_service.dart` and `webview_bridge_service_semantic_extraction_test.dart`.
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart` again reported `Formatted ... (1 changed)`. Therefore a clean format-check PASS is **not** established; the formatter modified the file on this run. Re-run the check once more after formatting and report its exit/result.
+- Evidence source: developer-provided terminal output. No claim that the analyzer is clean. Focused Backend remains 48/48 PASS; focused Flutter widget test is 7/7 PASS. Overall Batch 3 remains **NOT ACCEPTED** pending clean format verification, broader Backend/Flutter regression suites, macOS permission/OS integration checks, Workspace non-regression, and packaged-product acceptance.
+- Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
