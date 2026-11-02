@@ -1348,3 +1348,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The durable result payload is a JSON object bounded to 9 MiB, persisted only with successful Action results, compared during idempotent terminal writes, and returned by authenticated Execute/Status endpoints. The Desktop card renders structured fields and PNG READ_SCREEN data.
 - **NOT RUN in this editing environment:** Python unit tests, compileall, Flutter tests, dart format, flutter analyze, macOS permissions/capture, and Workspace regression. No PASS is claimed.
 - Developer should pull `main` and run the commands supplied with this update. Report exact output before the source is considered validated. Execute API remains disabled (`enabled=False`).
+
+
+## 2026-11-02 — Batch 3 first local regression report (USER-REPORTED FAIL; FIX COMMITTED)
+
+- Developer ran the three focused Backend modules after pulling Batch 3. Result: **46 passed, 1 failed, 1 errored** across 48 tests. `python -m compileall agent api tests` completed without reported errors.
+- Two compatibility regressions were identified:
+  - The Execute API assumed every execution-use-case result object exposes the newly added `execution_id` and `result_data`; a legacy/simple test double did not.
+  - The execution-use-case test still asserted the old contract that execution IDs and result payloads are not returned, which conflicts with the Batch 3 result/observation contract.
+- Fix: API response construction now reads the additive fields with `getattr(..., None)` for compatible result objects. The use-case regression test now asserts the execution ID and successful result data are returned and durably persisted.
+- Evidence source: developer-provided terminal output. The fix is source-updated but has not yet been re-run locally; no post-fix PASS is claimed.
+- `execution_enabled=False` remains unchanged. Batch 3 remains LOCAL REVALIDATION PENDING / NOT ACCEPTED.
