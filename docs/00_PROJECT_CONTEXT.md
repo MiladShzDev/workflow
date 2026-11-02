@@ -1,3 +1,15 @@
+## 2026-11-02 — ADR-072: Bidirectional Computer Use contract recorded (IMPLEMENTATION PENDING)
+
+- Computer Use is one bidirectional capability: Computer → Agent/selected Provider ingress and Agent/selected Provider → Computer egress. Data capture/transfer is an internal Computer Use domain, not a separate product capability.
+- Canonical contract: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`; decision: ADR-072 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+- Extend the current approval/digest, ActionProtocol/ActionExecutor, ComputerUseEngine, discovery/observation, macOS adapter, ProcessManager and Workspace boundaries. Existing code is retained; no rewrite is authorized.
+- Implementation sequence: CU-BD-02 typed envelope/payload store; CU-BD-03 outbound transfer; CU-BD-04 inbound capture to selected Provider; CU-BD-05 capability negotiation; CU-BD-06 verification/acceptance.
+- Known gap: macOS TYPE_TEXT currently uses layout-dependent System Events keystroke and does not satisfy arbitrary Unicode fidelity.
+- This is a documentation/architecture milestone only. No bidirectional transfer implementation or local validation is claimed. Keep `enabled=False` and `execution_enabled=False`.
+- Code baseline reviewed: `5415d9c29d54834d292687af98a3bd0792514ab0`.
+
+---
+
 ## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.
