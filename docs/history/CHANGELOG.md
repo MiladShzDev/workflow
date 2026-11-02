@@ -1,3 +1,9 @@
+## 2026-11-02 — Chat Computer Use cancellation controls
+
+- Added authenticated proposal-scoped cancellation to the Desktop service and wired the Cancel control through the Chat proposal card and AgentHome.
+- Cancellation is offered only for `executing` proposals, prevents duplicate in-flight requests, and preserves the Backend's `outcome=unknown` semantics. The UI warns that process termination cannot establish rollback of an OS side effect.
+- Added service and widget regression coverage. Local test execution is pending; no validation pass is claimed. Computer Use execution remains disabled.
+
 ## 2026-11-01 — Whisper Core ML encoder fallback candidate profile (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Updated the macOS CMake candidate profile to keep `WHISPER_COREML=ON` and `GGML_METAL=ON`, while enabling `WHISPER_COREML_ALLOW_FALLBACK=ON`.
