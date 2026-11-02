@@ -339,7 +339,7 @@ class MacOSProposalValidationTests(unittest.TestCase):
     def test_text_proposal_rejects_unpaired_surrogates(self):
         request = ComputerUseRequest(
             ComputerUseAction.TYPE_TEXT,
-            {"text": "\\ud800", "target_application": "TextEdit"},
+            {"text": "\ud800", "target_application": "TextEdit"},
         )
         self.assertIn(
             "valid Unicode scalar values",
