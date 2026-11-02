@@ -72,6 +72,10 @@ class PointerKeyboardBoundary:
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
+            try:
+                text.encode("utf-8", errors="strict")
+            except UnicodeEncodeError as exc:
+                raise ValueError("Text must contain valid Unicode scalar values") from exc
         else:
             cls._validate_target_application(parameters)
             if set(parameters) != {"key", "target_application"}:
