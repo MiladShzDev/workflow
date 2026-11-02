@@ -127,3 +127,15 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - [ ] Run `python -m unittest tests.test_gguf_inference -v` locally; these tests were added after the 41-test Batch 2 validation run.
 - [ ] Verify real Ollama request cancellation and GGUF process termination on macOS with a controlled test prompt/model.
 - **Status:** test coverage added, not yet validated. Do not interpret mocked subprocess tests as macOS acceptance.
+
+
+## 2026-11-02 — Batch 3 Execution Result & Observation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- [x] Persist bounded structured `ActionResult.data` for successful execution, fenced by the exact execution ID and included in terminal idempotency comparison.
+- [x] Extend the typed execution result and authenticated Execute/Status API with execution ID, result payload and start/finish timestamps.
+- [x] Render structured execution details and PNG READ_SCREEN observation in the Desktop proposal card.
+- [x] Add Approval Store regression tests for durable result-data round-trip and payload validation.
+- [ ] Run new and existing focused Backend tests, full Backend suite and compileall locally.
+- [ ] Run focused Flutter timeline tests, dart format, full Flutter suite and flutter analyze locally.
+- [ ] Verify authenticated API status reload, image payload transport limits, macOS Screen Recording behavior and Workspace non-regression.
+- **Status:** source updated on `main`; validation pending. API composition remains `enabled=False`; no OS Action execution is enabled or accepted.

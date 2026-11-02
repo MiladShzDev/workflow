@@ -166,3 +166,15 @@ Safety properties of this slice:
 - Dispatch is synchronous from the use-case caller's perspective. Any future async API must call it off the event loop (for example via a managed worker thread) and must not treat request disconnect as OS-operation cancellation.
 
 This is a bounded source implementation only. It has not been locally executed or validated. Do not enable it or expose it through an API until direct Backend tests and the remaining cancellation, lifecycle and macOS acceptance gates pass.
+
+
+
+## 2026-11-02 — Execution result and observation payload update (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+The durable approval record now stores a bounded JSON object in `execution_result_data` alongside the terminal status, result code and execution timestamps. The result payload is limited to 9 MiB after canonical JSON encoding, is accepted only as an object, and is fenced by the same execution ID as the terminal transition. Idempotent terminal writes must match status, result code and result data. The trusted use case forwards `ActionResult.data` only for a confirmed successful Action; uncertain outcomes do not publish unconfirmed adapter data.
+
+The Execute and Status responses expose the execution ID, result data and timestamps for the authenticated local Desktop client. The Desktop proposal card renders structured result fields and displays a PNG READ_SCREEN observation when its payload is present. This is a local authenticated API surface, not a public internet API.
+
+The result payload may contain sensitive screen content. It must remain behind the existing local Desktop authentication boundary, must not be written to logs, and is retained in the durable approval JSON record until the existing record-retention policy removes it. The 9 MiB bound is a storage/transport ceiling, not permission to capture arbitrary content. READ_SCREEN remains a separately proposed and approved action.
+
+New store tests cover result-data persistence across store reconstruction and reject non-object or oversized payloads. These tests, the execution-use-case/API tests, Flutter widget tests, format/analyzer, compileall and full suites are **LOCAL VALIDATION PENDING**. Execution remains disabled in API composition (`enabled=False`).

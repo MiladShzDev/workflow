@@ -1339,3 +1339,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The corresponding later allocation lines report `CPU_Mapped model buffer size = 281.82 MiB` and `MTL0_Mapped model buffer size = 4403.50 MiB`. Earlier lines in the same run also report MTL0 KV/compute buffers and compiled/loaded Metal kernels.
 - This closes the prior evidence gap: for this Dolphin run, llama.cpp explicitly reports all 33 model layers offloaded to GPU, with the model buffer mapped to MTL0. The statement is scoped to this exact model, candidate binary, host, and run; it does not imply all runtime allocations reside on GPU or that other models/formats are supported.
 - Evidence remains developer-reported terminal output; not independently executed here. Candidate remains NOT ACCEPTED pending the remaining packaging, signing, notarization, and broader acceptance gates.
+
+
+## 2026-11-02 — Batch 3 Execution Result & Observation source update (LOCAL VALIDATION PENDING)
+
+- Source commits on `main`: `b0eef5163da0820708bfdd5d861705c4405538cf` (durable result payload/API contract), `1daec73e336581a4331770067a51a9894065c828` (Approval Store result-data tests), and `5ef99609bd51ade3b0391cdd45541c64058befff` (Desktop result/PNG observation rendering).
+- Changed scope: `backend/agent/computer_use/approval_store.py`, `backend/agent/computer_use/execution_models.py`, `backend/agent/computer_use/execution_use_case.py`, `backend/api/computer_use_approvals.py`, `backend/tests/test_computer_use_approval_store.py`, and `desktop/lib/widgets/conversation_timeline.dart`.
+- The durable result payload is a JSON object bounded to 9 MiB, persisted only with successful Action results, compared during idempotent terminal writes, and returned by authenticated Execute/Status endpoints. The Desktop card renders structured fields and PNG READ_SCREEN data.
+- **NOT RUN in this editing environment:** Python unit tests, compileall, Flutter tests, dart format, flutter analyze, macOS permissions/capture, and Workspace regression. No PASS is claimed.
+- Developer should pull `main` and run the commands supplied with this update. Report exact output before the source is considered validated. Execute API remains disabled (`enabled=False`).
