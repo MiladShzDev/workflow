@@ -113,8 +113,10 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             "destructive": False,
             "confirmation_required": False,
         })
-        self.assertNotIn("execution_id", result.__dict__)
-        self.assertNotIn("sensitive", result.__dict__)
+        self.assertIsInstance(result.execution_id, str)
+        self.assertEqual(result.result_data, {"sensitive": "not returned"})
+        persisted = self.store.get(self.proposal["proposal_id"])
+        self.assertEqual(persisted["execution_result_data"], {"sensitive": "not returned"})
 
     def test_use_case_dispatches_through_canonical_action_executor(self):
         engine = Mock()
