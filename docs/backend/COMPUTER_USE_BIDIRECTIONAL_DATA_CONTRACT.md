@@ -17,6 +17,7 @@ The first bounded implementation slice adds the immutable typed envelope and a r
 - Unicode is encoded as UTF-8 over the existing managed `ProcessManager` child's bounded stdin; it is not placed in process arguments, shell text, AppleScript source, logs or the shared clipboard. The helper splits UTF-16 into bounded chunks without splitting surrogate pairs.
 - `ProcessManager.run` gained an optional bytes-only stdin input bounded to 64 KiB. The helper is one request-scoped managed process, preserving the existing cancellation and timeout boundary.
 - The helper returns only the resolved PID and UTF-16 unit count. The Action result remains `helper_completed`; this is not proof that the target UI visibly inserted the text. No hidden screen observation is introduced.
+- The macOS PyInstaller packaging script now places the trusted Swift helper source beside the packaged adapter and fails the package step if that resource is absent. The runtime still requires the system Swift toolchain; compiled-helper distribution and Release acceptance are not claimed.
 - Added focused regression tests for bounded stdin, Unicode/combining-mark payloads, invalid surrogate rejection and helper cancellation. These source changes have **NOT YET BEEN RUN locally**. macOS toolchain/TCC behavior and live TextEdit insertion remain unverified.
 - This is only the Unicode text sub-slice of CU-BD-03. Image, file, document and rich-data staging/import are not implemented. No Computer Use feature flag is enabled.
 
