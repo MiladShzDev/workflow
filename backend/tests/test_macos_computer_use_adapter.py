@@ -145,6 +145,25 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("did not confirm the target process identity", result.message)
 
+    def test_type_text_is_sent_through_the_selected_process(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(True, "Process completed successfully", "4321\n", "", 0)
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "hello", "target_application": "TextEdit"},
+                5,
+            )
+
+        self.assertTrue(result.success)
+        script = manager.run.call_args.args[1][1]
+        self.assertIn('whose name is "TextEdit"', script)
+        self.assertIn("frontmost of targetProcess", script)
+        self.assertIn('tell targetProcess to keystroke "hello"', script)
+        self.assertEqual(result.data["verification"]["target_pid"], 4321)
+
     def test_cancel_reports_only_confirmed_process_termination(self):
         manager = Mock()
         manager.cancel.return_value = 1
@@ -186,7 +205,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit"}, 5)
 
         self.assertFalse(result.success)
         self.assertTrue(result.cancelled)
