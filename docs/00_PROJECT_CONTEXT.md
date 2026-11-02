@@ -1,3 +1,11 @@
+## 2026-11-02 — Whisper fallback candidate build, preflight and transcription exercised (USER-REPORTED PASS; ACCEPTANCE PENDING)
+
+- On the developer's Apple M4, the macOS 27.2 candidate build completed for pinned llama.cpp and whisper.cpp sources, producing three arm64 candidate binaries. Developer-reported preflight passed metadata/SHA-256 checks, architecture and dynamic-linkage audits, and both CLI startup checks.
+- A model-backed Whisper transcription of the pinned 11-second JFK sample using `ggml-tiny.bin` succeeded. Runtime output identified the Apple M4 Metal backend; reported total time was 587.47 ms.
+- The separate `ggml-tiny-encoder.mlmodelc` Core ML model failed to load. The configured ggml fallback continued and produced the expected transcription. This validates fallback operation and the tested Metal path, **not Core ML acceleration**.
+- Evidence is developer-supplied terminal output. Candidate remains **not accepted**: llama.cpp model-backed generation, app staging, final bundle signature verification, Developer ID signing, notarization and product readiness are not established. No readiness flags or app payload were changed.
+- Detailed commands, output scope and limitations: `docs/history/VALIDATION_LOG.md`. Build/profile design: `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md` and `desktop/macos/InferenceEngines/README.md`.
+
 ## 2026-11-01 — Whisper Core ML fallback build-profile correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Implementation commit on `main`: `6d0436c197ecf22c2e77eb51241c310e584a607f`.
