@@ -1,4 +1,14 @@
 from agent.computer_use.adapter import ComputerUseAdapter, UnsupportedPlatformAdapter
+from agent.computer_use.data_envelope import (
+    ComputerUseDataDirection,
+    ComputerUseDataEnvelope,
+    ComputerUseDataSensitivity,
+)
+from agent.computer_use.payload_store import (
+    ComputerUsePayloadStore,
+    PayloadAccessDenied,
+    PayloadNotFound,
+)
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.discovery import ApplicationDescriptor, ApplicationDiscoveryRequest, ComputerDiscoveryAdapter, ComputerDiscoveryEngine, DiscoveryLimits, WindowDescriptor, WindowDiscoveryRequest
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
