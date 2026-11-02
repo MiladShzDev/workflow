@@ -1,3 +1,16 @@
+## 2026-11-02 — CU-04C focused Backend regression and compile validation (USER-REPORTED LOCAL PASS; MACOS RUNTIME PENDING)
+
+- Developer supplied local terminal output from `backend/`:
+  - `python -m unittest tests.test_macos_computer_use_verification -v` — **7/7 PASS**.
+  - `python -m unittest tests.test_process_manager tests.test_macos_computer_use_adapter tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **66/66 PASS** (7 + 28 + 16 + 15 tests respectively).
+  - `python -m compileall agent api tests` — completed successfully.
+- **Total:** 73/73 focused Backend tests PASS across five modules; compileall PASS. Evidence is user-reported terminal output and was not independently executed in the repository integration environment.
+- Coverage includes post-action verification semantics, request-ID propagation to the exact managed helper process, ProcessManager lifecycle, macOS adapter behavior, single-Action execution use-case behavior, and authenticated proposal API/cancellation/status behavior.
+- **Not established by this batch:** live macOS Debug/TCC behavior, real application launch/focus/close, real Screen Recording permission behavior, a live API-driven OS Action cancellation (the Execute use case remains disabled), or Workspace non-regression.
+- **Safety boundary unchanged:** API composition remains `enabled=False`; `execution_enabled=False` is unchanged. Do not infer OS execution acceptance or enable the feature from unit tests.
+
+---
+
 ## 2026-11-02 — macOS Computer Use cancellation and post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source commits: 957a71b5b8232647fc6299dae30ad480e853e504 (macOS adapter verification), eab6e979d9982a9c2a240471055cd9d39f2920e8 and c7cf0cc0972bf0df8e35fd52ce53a65d6f39be5b (regression tests), 45cee41b8d0a89a57040ce61a770961e6843327b (execution contract).

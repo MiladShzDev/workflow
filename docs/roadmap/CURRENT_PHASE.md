@@ -1,3 +1,12 @@
+## 2026-11-02 — CU-04C focused Backend validation checkpoint
+
+- User-reported local validation: 73/73 focused Backend tests PASS across verification, ProcessManager, macOS adapter, execution use case and approval API suites.
+- User-reported `python -m compileall agent api tests`: PASS.
+- Remaining acceptance gates: opt-in live macOS Debug smoke/TCC checks, controlled real cancellation and timeout/permission behavior, and Workspace non-regression.
+- Execute API remains disabled (`enabled=False`); `execution_enabled=False` remains unchanged. No Release work is in scope.
+
+---
+
 ## 2026-11-01 — Batch C composition and policy alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - AgentContainer now injects the existing ProcessManager and WorkspaceManager into MacOSComputerAdapter, so its optional RUN_PROCESS implementation is backed by the Workspace-rooted TerminalProcessBoundary rather than an unconfigured adapter.

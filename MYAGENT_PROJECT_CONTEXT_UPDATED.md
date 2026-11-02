@@ -4,7 +4,7 @@
 - Pointer/keyboard Actions report only successful helper completion, not verified UI effect. READ_SCREEN remains a separate proposal/approval; no hidden screenshot or OCR verification is performed.
 - Added tests for application verification, mismatch/failure semantics, adapter cancellation reporting, and request-ID propagation from ComputerUseActionExecutor to the exact ProcessManager child process.
 - Source commits: 957a71b5b8232647fc6299dae30ad480e853e504, eab6e979d9982a9c2a240471055cd9d39f2920e8, c7cf0cc0972bf0df8e35fd52ce53a65d6f39be5b, 45cee41b8d0a89a57040ce61a770961e6843327b.
-- Local Backend tests, compileall, live macOS Debug validation and Workspace regression are pending. Do not infer runtime acceptance from source changes.
+- Developer-reported local Backend validation is now 73/73 focused tests PASS across verification, ProcessManager, macOS adapter, execution use case and approval API; `python -m compileall agent api tests` also PASS. Live macOS Debug/TCC validation and Workspace regression remain pending; do not infer runtime acceptance from source tests.
 - enabled=False and execution_enabled=False remain unchanged; Chat Computer Use OS Action execution is still disabled.
 
 ---

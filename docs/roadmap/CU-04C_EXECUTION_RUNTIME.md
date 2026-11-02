@@ -1,3 +1,16 @@
+## 2026-11-02 — CU-04C focused Backend validation result (USER-REPORTED PASS; LIVE MACOS ACCEPTANCE OPEN)
+
+- [x] Run `tests.test_macos_computer_use_verification` — 7/7 PASS.
+- [x] Run `tests.test_process_manager`, `tests.test_macos_computer_use_adapter`, `tests.test_computer_use_execution_use_case`, and `tests.test_computer_use_approval_api` — 66/66 PASS.
+- [x] Run `python -m compileall agent api tests` — PASS.
+- [ ] Run the opt-in real macOS Debug smoke test with real TCC permissions.
+- [ ] Validate live launch/focus/close verification, Screen Recording permission behavior, timeout and controlled cancellation behavior.
+- [ ] Run Workspace non-regression tests, including the Workspace-rooted TerminalProcessBoundary.
+- **Evidence:** developer-supplied local terminal output; 73 focused tests total. This is not independent runtime acceptance.
+- **Safety:** keep API composition `enabled=False` and `execution_enabled=False`; do not activate OS Actions.
+
+---
+
 ## 2026-11-02 — macOS managed cancellation + post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - [x] Keep Chat execution disabled and preserve one-approved-proposal/one-Action semantics.

@@ -1,3 +1,10 @@
+## 2026-11-02 — CU-04C focused Backend validation checkpoint (USER-REPORTED PASS; MACOS RUNTIME PENDING)
+
+- The developer reports 73/73 focused Backend tests PASS across `test_macos_computer_use_verification`, `test_process_manager`, `test_macos_computer_use_adapter`, `test_computer_use_execution_use_case`, and `test_computer_use_approval_api`.
+- `python -m compileall agent api tests` also completed successfully.
+- These results validate the reported local unit/regression batch only. Live macOS Debug/TCC behavior, real OS helper actions, permission-denied/timeout scenarios and Workspace non-regression remain open.
+- API composition remains `enabled=False`; `execution_enabled=False` remains unchanged. No OS Action execution is accepted or enabled.
+
 ## 2026-11-02 — Whisper fallback candidate build, preflight and transcription exercised (USER-REPORTED PASS; ACCEPTANCE PENDING)
 
 - On the developer's Apple M4, the macOS 27.2 candidate build completed for pinned llama.cpp and whisper.cpp sources, producing three arm64 candidate binaries. Developer-reported preflight passed metadata/SHA-256 checks, architecture and dynamic-linkage audits, and both CLI startup checks.
