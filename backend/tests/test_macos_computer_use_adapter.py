@@ -336,6 +336,16 @@ class MacOSProposalValidationTests(unittest.TestCase):
         request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097, "target_application": "TextEdit"})
         self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
 
+    def test_text_proposal_rejects_unpaired_surrogates(self):
+        request = ComputerUseRequest(
+            ComputerUseAction.TYPE_TEXT,
+            {"text": "\\ud800", "target_application": "TextEdit"},
+        )
+        self.assertIn(
+            "valid Unicode scalar values",
+            self.adapter.validate_proposal_request(request),
+        )
+
     def test_input_proposal_requires_explicit_target_application(self):
         request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "hello"})
         self.assertIn("unexpected or missing fields", self.adapter.validate_proposal_request(request))
