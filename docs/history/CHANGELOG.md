@@ -1,3 +1,13 @@
+## 2026-11-02 — ADR-072 Bidirectional Computer Use architecture contract (DOCUMENTATION UPDATED; IMPLEMENTATION PENDING)
+
+- Recorded Computer Use as one bidirectional capability covering approved data ingress from the user's computer to the exact selected Provider/model and approved data egress from the Agent/selected Provider into supported applications.
+- Added `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and ADR-072. Project context and Computer Use integration contracts are being synchronized.
+- Explicitly retained the existing approval store/digest, one-time claim, ActionExecutor, ComputerUseEngine, macOS adapter, ProcessManager, cancellation/timeout, verification and Workspace boundaries.
+- Defined typed payload references, MIME/size/hash validation, capability-driven transfer strategies, consent for disclosure/mutation, and incremental CU-BD implementation batches.
+- No source-code transfer implementation or local test execution is claimed in this documentation milestone. `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.
