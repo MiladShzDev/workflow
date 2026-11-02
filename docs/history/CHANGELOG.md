@@ -1,3 +1,10 @@
+## 2026-11-02 — macOS Computer Use managed cancellation and post-action verification
+
+- Added explicit macOS application-state verification after launch, focus and close using the trusted System Events boundary. Failed/unavailable verification is not reported as a successful Action.
+- Pointer/keyboard operations expose only helper completion metadata; they do not claim that the resulting UI state was observed. READ_SCREEN remains a separately approved Action and no hidden screenshot is taken.
+- Added regression tests for launch/focus/close verification, mismatch/failure handling, adapter cancellation reporting and request-ID-correlated managed process termination through ComputerUseActionExecutor.
+- Local Backend tests, compileall and live macOS Debug validation are pending. enabled=False and execution_enabled=False remain unchanged.
+
 ## 2026-11-02 — Validate Chat Computer Use Execute/Status/Cancel UI
 
 - Developer-reported local Flutter validation: NativeInferenceService **27/27 PASS**, ConversationTimeline **10/10 PASS**, and full Desktop Flutter suite **447/447 PASS**.
