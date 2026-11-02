@@ -1331,3 +1331,11 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - **Evidence limitation:** the supplied excerpt does not include llama.cpp's summary line reporting the exact number of model weight layers offloaded to GPU. KV-cache placement is not the same as weight-layer offload. Therefore this record confirms model-backed generation and active Metal compute, but does not claim that all model layers were offloaded. Exact offload count can be captured from the beginning of the verbose log if needed.
 - Evidence source: developer-supplied local terminal output and filtered verbose log; commands were not independently executed in this repository-editing environment.
 - Scope: one small-context Dolphin text-generation smoke test on the Apple M4 candidate. This is not full model quality/performance validation, Qwen NVFP4 compatibility validation, packaged-app staging, final signature verification, Developer ID signing, notarization, or full product acceptance. Candidate remains **NOT ACCEPTED** and all readiness flags remain false.
+
+
+### Supplemental GPU-offload evidence — 2026-11-02 (USER-REPORTED)
+
+- Follow-up extraction from the same developer-supplied verbose Dolphin smoke log provides the explicit llama.cpp weight-layer offload summary: `offloading 31 repeating layers to GPU`, `offloading output layer to GPU`, and `offloaded 33/33 layers to GPU` (the log contains this summary twice).
+- The corresponding later allocation lines report `CPU_Mapped model buffer size = 281.82 MiB` and `MTL0_Mapped model buffer size = 4403.50 MiB`. Earlier lines in the same run also report MTL0 KV/compute buffers and compiled/loaded Metal kernels.
+- This closes the prior evidence gap: for this Dolphin run, llama.cpp explicitly reports all 33 model layers offloaded to GPU, with the model buffer mapped to MTL0. The statement is scoped to this exact model, candidate binary, host, and run; it does not imply all runtime allocations reside on GPU or that other models/formats are supported.
+- Evidence remains developer-reported terminal output; not independently executed here. Candidate remains NOT ACCEPTED pending the remaining packaging, signing, notarization, and broader acceptance gates.
