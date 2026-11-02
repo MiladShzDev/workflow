@@ -1,3 +1,21 @@
+## 2026-11-02 — CU-BD-03A Swift SDK compatibility and llama.cpp overflow classification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Developer-reported local results before fixes:
+  - `tests.test_process_manager`: 10/10 PASS.
+  - `tests.test_macos_computer_use_adapter` + `tests.test_macos_input_automation`: 41/41 PASS.
+  - `python -m compileall agent api tests`: completed without reported errors.
+  - `git diff --check`: completed without reported errors.
+  - Full Backend suite: 2,244 tests, 1 failure, 9 skipped. The sole failure was `test_rejects_output_larger_than_capture_limit`, which observed the timeout classification.
+  - Opt-in real Unicode smoke: 2/3 PASS; frontmost TextEdit insertion failed because Swift compilation stopped on SDK API/type errors. Non-frontmost and unknown-target fail-closed checks passed.
+- Fixes committed:
+  - `backend/agent/computer_use/macos_unicode_input.swift`: use the non-optional `NSAppleScript.executeAndReturnError` result and check its error dictionary; pass the CoreGraphics Unicode character count as `Int`; use `CGEvent.postToPid` instead of the Swift-obsoleted C function.
+  - `backend/agent/inference/llama_cpp_adapter.py`: at the generation deadline, terminate/wait and drain both reader threads before classifying the terminal result; if overflow was observed during final drain, report the capture-limit error rather than masking it as timeout.
+- Source commits: `700a3c6107deafd81a3432d13e2192e7b59c5b05` (Swift SDK compatibility), `2b8abda9e885a52516b728b79af0a3c5532a62ea` (overflow classification).
+- **NOT RUN after these changes:** Swift real smoke, focused llama.cpp tests, full Backend suite, PyInstaller Debug packaging. No post-fix PASS is claimed.
+- Required next: rerun the focused and full commands from `backend/`, then repeat the opt-in TextEdit smoke. Keep Computer Use activation flags disabled.
+
+---
+
 ## 2026-11-02 — ProcessManager bounded-stdin cancellation regression (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `test_stdin_process_cancellation_terminates_child_and_cleans_registry` to `backend/tests/test_process_manager.py`.
