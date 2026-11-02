@@ -178,3 +178,19 @@ The Execute and Status responses expose the execution ID, result data and timest
 The result payload may contain sensitive screen content. It must remain behind the existing local Desktop authentication boundary, must not be written to logs, and is retained in the durable approval JSON record until the existing record-retention policy removes it. The 9 MiB bound is a storage/transport ceiling, not permission to capture arbitrary content. READ_SCREEN remains a separately proposed and approved action.
 
 New store tests cover result-data persistence across store reconstruction and reject non-object or oversized payloads. These tests, the execution-use-case/API tests, Flutter widget tests, format/analyzer, compileall and full suites are **LOCAL VALIDATION PENDING**. Execution remains disabled in API composition (`enabled=False`).
+
+## 11. macOS managed cancellation and post-action verification
+
+The canonical ComputerUseActionExecutor binds the persisted parent request_id into the ProcessManager request context before entering ComputerUseEngine. macOS helper processes (osascript, open, and screencapture) must use that injected shared manager; a helper launched outside this boundary is not eligible for a confirmed cancellation response.
+
+The authenticated proposal cancellation route revalidates the persisted proposal, its conversation and the admitted parent request before calling ComputerUseEngine.cancel(request_id). ProcessManager.cancel targets only the process group registered under that exact request ID, sends SIGTERM, escalates to SIGKILL after the bounded grace period, and reports a positive count only when the tracked root process is observed terminated. The API's cancellation_confirmed means helper termination was confirmed; it never means an OS side effect was rolled back. The execution worker remains the sole writer of the durable terminal outcome, which stays unknown when a side effect may already have happened.
+
+Application operations now return explicit verification metadata:
+- launch_application: System Events confirms the named process exists.
+- focus_application: System Events confirms the named process is frontmost.
+- close_application: System Events confirms the named process no longer exists.
+- click, type_text, and press_key: successful osascript exit is reported only as helper_completed; the adapter does not claim the UI effect was observed.
+- read_screen: remains a separately proposed and approved observation. No implicit screenshot, OCR, or hidden screen read is used to verify another Action.
+
+A failed or unavailable application-state check fails closed and must not be converted to a successful Action. Verification data is bounded structured metadata; it must not contain screenshot bytes, arbitrary app content, or credentials. The local regression target tests.test_macos_computer_use_verification covers application-state verification and request-correlated process cancellation. Local macOS permission and live-app behavior still require developer validation. The API feature remains disabled.
+
