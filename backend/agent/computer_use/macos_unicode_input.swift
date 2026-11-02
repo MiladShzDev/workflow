@@ -58,7 +58,8 @@ guard let resolver = NSAppleScript(source: resolverSource) else {
     fail("target_application_resolver_unavailable", code: 4)
 }
 var scriptError: NSDictionary?
-guard let resolvedPID = resolver.executeAndReturnError(&scriptError) else {
+let resolvedPID = resolver.executeAndReturnError(&scriptError)
+guard scriptError == nil else {
     fail("target_application_resolution_failed", code: 4)
 }
 let targetPID = pid_t(resolvedPID.int32Value)
@@ -99,11 +100,11 @@ while offset < units.count {
     mutableChunk.withUnsafeBufferPointer { buffer in
         CGEventKeyboardSetUnicodeString(
             keyDown,
-            UInt32(buffer.count),
+            buffer.count,
             buffer.baseAddress
         )
     }
-    CGEventPostToPid(targetPID, keyDown)
+    keyDown.postToPid(targetPID)
 
     guard let keyUp = CGEvent(
         keyboardEventSource: source,
@@ -112,7 +113,7 @@ while offset < units.count {
     ) else {
         fail("keyboard_event_creation_failed", code: 7)
     }
-    CGEventPostToPid(targetPID, keyUp)
+    keyUp.postToPid(targetPID)
     offset = end
 }
 
