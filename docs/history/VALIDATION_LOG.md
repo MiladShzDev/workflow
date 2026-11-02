@@ -1,3 +1,22 @@
+## 2026-11-02 — CU-BD-03A layout-independent Unicode text input (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Replaced the macOS `TYPE_TEXT` transport behind the existing approved Computer Use Action with a trusted Swift/CoreGraphics helper. The helper resolves exactly one System Events process using the approved `target_application`, requires it to be frontmost, checks the target PID is still live, preflights event-posting permission, and sends Unicode events to that exact PID.
+- The text and target are sent as bounded JSON bytes over the one request-scoped `ProcessManager` child stdin. No shell, provider-authored script, process-argument payload, clipboard read/write, or extra executor/approval path is introduced.
+- `ProcessManager.run` now supports optional bytes-only stdin up to 64 KiB; the default DEVNULL behavior is unchanged. Unicode helper input is separately bounded to 16 KiB UTF-8 and 8,192 UTF-16 code units; event chunks avoid splitting surrogate pairs.
+- Added tests for bounded stdin, Unicode with Persian text/emoji/combining marks, malformed surrogate rejection, and cancellation reporting. These tests and the Swift helper have **NOT RUN locally**; no PASS is claimed.
+- Required from `backend/` after syncing `main`:
+  ```bash
+  python -m unittest tests.test_process_manager tests.test_macos_computer_use_adapter tests.test_macos_input_automation -v
+  python -m compileall agent api tests
+  python -m unittest discover -s tests -v
+  git diff --check
+  ```
+- Required real macOS Debug check: with TextEdit frontmost, use the existing approved `TYPE_TEXT` proposal to insert `سلام 👋 é — € £ 漢字`; visually confirm exact text and unchanged keyboard layout. Confirm a non-frontmost and an unknown target fail without inserting into another app. Record the result as observed by the developer; the adapter still reports only `helper_completed`, not independently verified UI effect.
+- The helper requires the macOS Swift toolchain, System Events automation access and permission to post keyboard events. This source change does not establish TCC access for the packaged Release identity or Release packaging. No binary/image/document/rich-data transfer is included in this sub-slice.
+- `enabled=False` and `execution_enabled=False` remain unchanged. CU-BD-03A is not accepted until local tests and the live macOS check are supplied.
+
+---
+
 ## 2026-11-02 — macOS input automation test contract alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Updated `backend/tests/test_macos_input_automation.py::test_click_uses_osascript_without_shell` to provide the required `target_application` proposal field and a valid mocked PID (`12345\n`) from `osascript`.
