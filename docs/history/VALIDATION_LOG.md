@@ -1,3 +1,13 @@
+## 2026-11-02 — macOS input automation test contract alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Updated `backend/tests/test_macos_input_automation.py::test_click_uses_osascript_without_shell` to provide the required `target_application` proposal field and a valid mocked PID (`12345\n`) from `osascript`.
+- Production adapter behavior and security checks were not weakened or changed.
+- Developer-reported full Backend suite previously had 1 failure in this test (2,235 tests run; 6 skipped). The failure was consistent with the test omitting the target identity and helper PID required by the current adapter contract.
+- The corrected test has **NOT YET BEEN RUN**. Run the focused macOS input test, then the full Backend suite. No PASS is claimed for this correction.
+- Source commits: `7c61b1b0ddf2dcc95be0eb3d55249fd5b1fbb27b`, `e832d86844a5dc375f37efa908037ecf2ee1d547`.
+
+---
+
 ## 2026-11-02 — Developer Mac validation evidence for CU-BD-02
 
 **Evidence source:** test output supplied by the developer in the project conversation. The commands were executed from the `backend/` directory in the developer's macOS `.venv`.
