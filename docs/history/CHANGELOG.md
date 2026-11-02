@@ -1,8 +1,8 @@
 ## 2026-11-02 — ProcessManager stdin cancellation regression coverage
 
-- Added a bounded-stdin cancellation regression test for request-scoped child termination and active-process registry cleanup.
+- Added a bounded-stdin cancellation regression test. The child confirms it consumed the full payload before the test cancels the request-scoped process and checks registry cleanup.
 - Production ProcessManager behavior is unchanged; local validation is pending.
-- Source commit: `2b09ead60f15276f372a42716b7f97436ecad984`.
+- Source commits: `2b09ead60f15276f372a42716b7f97436ecad984`, `56b0eba2f5b10efb2ea8aeab7c099c3fa43d2c12`.
 
 ---
 
