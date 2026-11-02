@@ -1613,3 +1613,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - **NOT RUN:** `flutter test test/widgets/conversation_timeline_test.dart`, `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`, full Flutter suite and `flutter analyze`.
 - **Status:** source updated on `main`; local validation pending. No PASS is claimed. Backend/API execution remains disabled.
 
+
+
+## 2026-11-02 — llama.cpp capture-limit test fixture stabilization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Developer-reported Backend full-suite result: 2,235 tests run, 1 failure, 6 skipped. The sole failure was `test_rejects_output_larger_than_capture_limit`; it received the generation-timeout error instead of the expected capture-limit error.
+- Inspection found the test fixture kept its child process alive for 10 seconds after writing output beyond the configured 64-byte test limit. This made the assertion sensitive to output-reader scheduling.
+- Updated only the test fixture to emit oversized stdout and exit. The existing adapter's reader-join and overflow checks remain unchanged; production timeout and capture-limit behavior were not modified.
+- Source commit: `30dfb0e9997316809f2cb9016b7b6aab46b49b2f`.
+- NOT RUN: focused llama.cpp adapter tests and the full Backend suite after this change. No PASS is claimed.
