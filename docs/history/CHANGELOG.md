@@ -1,3 +1,11 @@
+## 2026-11-02 — ProcessManager stdin cancellation regression coverage
+
+- Added a bounded-stdin cancellation regression test for request-scoped child termination and active-process registry cleanup.
+- Production ProcessManager behavior is unchanged; local validation is pending.
+- Source commit: `2b09ead60f15276f372a42716b7f97436ecad984`.
+
+---
+
 ## 2026-11-02 — CU-BD-03A Unicode text egress source implementation (VALIDATION PENDING)
 
 - Routed the existing approved macOS `TYPE_TEXT` Action through a trusted CoreGraphics Unicode-event helper so insertion does not depend on the active keyboard layout.
