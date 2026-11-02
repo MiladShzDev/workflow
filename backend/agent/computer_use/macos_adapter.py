@@ -231,7 +231,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, str(exc))
             return ComputerUseResult(
                 True,
-                "macOS pointer/keyboard operation completed",
+                "macOS pointer/keyboard helper completed; UI effect was not independently observed",
+                {"verification": {
+                    "status": "helper_completed",
+                    "method": "osascript_exit_status",
+                    "claim": "input helper exited successfully; resulting UI state is not asserted",
+                }},
             )
 
         application = parameters.get("application")
@@ -271,7 +276,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         False,
                         detail or managed.message or "macOS application operation failed",
                     )
-                return ComputerUseResult(True, "macOS application operation completed")
+                return self._verify_application_state(action, application, timeout_seconds)
 
             completed = subprocess.run(
                 command,
@@ -288,7 +293,61 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         if completed.returncode != 0:
             detail = (completed.stderr or completed.stdout).strip()
             return ComputerUseResult(False, detail or "macOS application operation failed")
-        return ComputerUseResult(True, "macOS application operation completed")
+        if self._process_manager is None:
+            return ComputerUseResult(
+                True,
+                "macOS application helper completed; post-action state was not independently verified",
+                {"verification": {"status": "unavailable", "method": "no_managed_process_boundary"}},
+            )
+        return self._verify_application_state(action, application, timeout_seconds)
+
+    def _verify_application_state(self, action, application: str, timeout_seconds: int) -> ComputerUseResult:
+        escaped = self._escape_applescript(application)
+        if action is ComputerUseAction.FOCUS_APPLICATION:
+            script = (
+                'tell application "System Events" to get frontmost of '
+                f'process "{escaped}"'
+            )
+            expected = "true"
+            property_name = "frontmost"
+        else:
+            script = (
+                'tell application "System Events" to get exists process '
+                f'"{escaped}"'
+            )
+            expected = "true" if action is ComputerUseAction.LAUNCH_APPLICATION else "false"
+            property_name = "running" if action is ComputerUseAction.LAUNCH_APPLICATION else "closed"
+        try:
+            checked = self._process_manager.run(
+                "osascript", ["-e", script], Path.cwd(), timeout_seconds
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return ComputerUseResult(
+                False, "macOS post-action verification failed",
+                {"verification": {"status": "unknown", "method": "system_events_process_state"}},
+            )
+        if checked.cancelled:
+            return ComputerUseResult(
+                False, "macOS post-action verification was cancelled", cancelled=True
+            )
+        if checked.timed_out or not checked.success:
+            return ComputerUseResult(
+                False, "macOS post-action verification could not establish application state",
+                {"verification": {"status": "unknown", "method": "system_events_process_state"}},
+            )
+        actual = checked.stdout.strip().lower()
+        verified = actual == expected
+        return ComputerUseResult(
+            verified,
+            "macOS application state verified" if verified else "macOS application state did not match the requested outcome",
+            {"verification": {
+                "status": "verified" if verified else "mismatch",
+                "method": "system_events_process_state",
+                "property": property_name,
+                "expected": expected,
+                "actual": actual[:32],
+            }},
+        )
 
     @staticmethod
     def _escape_applescript(value: str) -> str:
