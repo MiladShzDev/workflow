@@ -143,11 +143,13 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 
 این اسکریپت:
 - فقط revisionهای قفل‌شده و checkoutهای clean با submoduleهای همسان را می‌پذیرد؛
-- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal، بدون fallback، network download، SDL، server یا tests می‌سازد؛
+- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
 - معماری arm64 و نبودن وابستگی آشکار به Homebrew را روی executableهای خروجی بررسی می‌کند؛
 - metadata محلی با SHA-256 تولید می‌کند، اما artifactها را امضا، notarize یا وارد `.app` نمی‌کند.
 
-**محدودهٔ فعلی:** این مرحله فقط candidateهای llama.cpp و whisper.cpp را می‌سازد. ONNX Runtime/CoreML و MLC LLM عمداً در این اسکریپت نیستند؛ پیش از اضافه‌کردن آن‌ها باید lock وابستگی‌های انتقالی/پایتون و روش اجرای smoke test تأیید شود. ساخت موفق این دو موتور نیز جایگزین تست مدل واقعی، staging، امضای توزیع یا قبولی Phase 25.7 نیست. `bundled_engines_manifest.json` را بر اساس metadata این candidateها تغییر ندهید و readiness را true نکنید.
+**رفتار Core ML در Whisper:** پشتیبانی Core ML در باینری کامپایل می‌شود، اما فایل encoder با پسوند `.mlmodelc` یک artifact مدل جداگانه است و این اسکریپت آن را تولید یا بسته‌بندی نمی‌کند. گزینهٔ `WHISPER_COREML_ALLOW_FALLBACK=ON` باعث می‌شود نبودن یا بارگذاری‌نشدن encoder به شکست initialization منجر نشود؛ در این حالت مسیر ggml از backendهای فعال، از جمله Metal یا CPU، استفاده می‌کند. بنابراین fallback موفق، اثبات شتاب‌دهی Core ML نیست. برای پذیرش Core ML باید encoder سازگار جداگانه تهیه/تولید و بارگذاری آن مستقل اثبات شود.
+
+**محدودهٔ فعلی:** این مرحله فقط candidateهای llama.cpp و whisper.cpp را می‌سازد. ONNX Runtime با Core ML Execution Provider و MLC LLM عمداً در این اسکریپت نیستند؛ پیش از اضافه‌کردن آن‌ها باید lock وابستگی‌های انتقالی/پایتون و روش اجرای smoke test تأیید شود. ساخت موفق این دو موتور نیز جایگزین تست مدل واقعی، staging، امضای توزیع یا قبولی Phase 25.7 نیست. `bundled_engines_manifest.json` را بر اساس metadata این candidateها تغییر ندهید و readiness را true نکنید.
 
 
 

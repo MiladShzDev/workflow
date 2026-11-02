@@ -28,6 +28,24 @@ python3 - "$CANDIDATE_ROOT" <<'PY'
 import hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1]).resolve(strict=True)
 data = json.loads((root / "candidate-build-metadata.json").read_text(encoding="utf-8"))
+profiles = data.get("build_profiles")
+expected_profiles = {
+    "llama.cpp": {
+        "ggml_metal": True,
+        "ggml_metal_embed_library": True,
+        "ggml_native": False,
+        "ggml_openmp": False,
+    },
+    "whisper.cpp": {
+        "whisper_coreml": True,
+        "whisper_coreml_allow_fallback": True,
+        "ggml_metal": True,
+        "ggml_native": False,
+        "ggml_openmp": False,
+    },
+}
+if profiles != expected_profiles:
+    raise SystemExit("FAIL: candidate build profile is missing or differs from the required Metal/Core ML fallback profile")
 if data.get("status") != "unsigned_local_candidate_not_packaged":
     raise SystemExit("FAIL: candidate is not explicitly marked unsigned/unpackaged")
 flags = data.get("acceptance")
@@ -77,6 +95,7 @@ import hashlib, json, pathlib, platform, sys
 app = pathlib.Path(sys.argv[1]).resolve(strict=True)
 frameworks = app / "Contents/Frameworks/InferenceEngines"
 resources = app / "Contents/Resources/InferenceEngines"
+candidate_metadata = json.loads((resources / "candidate-build-metadata.json").read_text(encoding="utf-8"))
 artifacts = []
 for rel in ("llama-cli", "llama-gguf", "whisper-cli"):
     path = frameworks / rel
@@ -87,6 +106,7 @@ manifest = {
     "schema_version": 1,
     "status": "staged_unsigned_not_ready",
     "target": {"os": "macos", "architecture": platform.machine()},
+    "build_profiles": candidate_metadata["build_profiles"],
     "artifacts": artifacts,
     "engines": {
         "llama.cpp": {"packaged": True, "signature_verified": False, "digest_verified": True, "smoke_test_passed": False, "ready": False},
