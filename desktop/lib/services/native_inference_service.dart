@@ -938,9 +938,9 @@ class NativeInferenceService {
       ).timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['proposal_id'] != proposalId ||
+          (decoded['status'] != 'not_found' && decoded['proposal_id'] != proposalId) ||
           !const {'cancellation_confirmed', 'cancellation_unconfirmed', 'conflict', 'unsupported', 'not_found'}.contains(decoded['status']) ||
-          decoded['outcome'] != 'unknown' && decoded['status'] != 'not_found') {
+          (decoded['status'] != 'not_found' && decoded['outcome'] != 'unknown')) {
         throw const FormatException('Computer Use cancellation response violates the lifecycle contract.');
       }
       return decoded;
