@@ -120,15 +120,19 @@ class ProcessManagerTests(unittest.TestCase):
         payload = b"request-scoped unicode payload"
 
         def run_process(directory: str):
+            ready_file = Path(directory) / "stdin-consumed"
+            child_code = (
+                "import pathlib, sys, time; "
+                "payload = sys.stdin.buffer.read(); "
+                f"pathlib.Path({str(ready_file)!r}).write_text(str(len(payload))); "
+                "time.sleep(30)"
+            )
             token = manager.set_request_id("request-stdin-cancel")
             try:
                 results.append(
                     manager.run(
                         sys.executable,
-                        [
-                            "-c",
-                            "import sys, time; sys.stdin.buffer.read(); time.sleep(30)",
-                        ],
+                        ["-c", child_code],
                         Path(directory),
                         30,
                         input_data=payload,
@@ -138,12 +142,15 @@ class ProcessManagerTests(unittest.TestCase):
                 manager.reset_request_id(token)
 
         with tempfile.TemporaryDirectory() as directory:
+            ready_file = Path(directory) / "stdin-consumed"
             worker = threading.Thread(target=run_process, args=(directory,))
             worker.start()
             deadline = time.monotonic() + 5
-            while manager.active_count() != 1 and time.monotonic() < deadline:
+            while not ready_file.exists() and time.monotonic() < deadline:
                 time.sleep(0.01)
 
+            self.assertTrue(ready_file.exists(), "child did not consume stdin before cancellation")
+            self.assertEqual(ready_file.read_text(), str(len(payload)))
             self.assertEqual(manager.active_count(), 1)
             self.assertEqual(manager.cancel("request-stdin-cancel"), 1)
             worker.join(timeout=5)
