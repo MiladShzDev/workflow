@@ -33,7 +33,7 @@ class MacOSInputAutomationTests(unittest.TestCase):
     @patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin")
     def test_click_uses_osascript_without_shell(self, _system, run):
         run.return_value.returncode = 0
-        run.return_value.stdout = "12345\\n"
+        run.return_value.stdout = "12345\n"
         result = self.adapter.execute(
             ComputerUseAction.CLICK,
             {"x": 10, "y": 20, "target_application": "Finder"},
