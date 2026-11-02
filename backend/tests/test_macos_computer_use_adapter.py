@@ -169,7 +169,14 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         manager.run.assert_called_once()
         executable, arguments, cwd, timeout = manager.run.call_args.args
         self.assertEqual(executable, "/usr/bin/swift")
-        self.assertEqual(arguments[0], str(Path(__file__).parents[1] / "agent" / "computer_use" / "macos_unicode_input.swift"))
+        helper_path = str(
+            Path(__file__).parents[1]
+            / "agent"
+            / "computer_use"
+            / "macos_unicode_input.swift"
+        )
+        self.assertEqual(arguments, [helper_path])
+        self.assertNotIn(text, arguments)
         self.assertEqual(cwd, Path.cwd())
         self.assertEqual(timeout, 5)
         payload = manager.run.call_args.kwargs["input_data"].decode("utf-8")
