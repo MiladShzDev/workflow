@@ -1421,3 +1421,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer clarification plus terminal output excerpt. This establishes the full Flutter test-suite gate as **PASS**; it does not by itself establish runtime/manual macOS permission tests or packaged-product acceptance.
 - Backend full suite remains 2,212 passed / 6 skipped / 0 failures. Desktop focused timeline formatting and 7 widget tests also pass. Overall Batch 3 remains **NOT ACCEPTED** pending macOS Screen Recording/Accessibility integration checks, final Workspace non-regression/product review, and packaged-product acceptance.
 - Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
+
+
+## 2026-11-02 — Batch 3 macOS Screen Observation and Accessibility preliminary smoke (USER-REPORTED PASS / PARTIAL)
+
+- Developer ran the real Backend adapter path from the macOS source checkout using `MacOSComputerAdapter(process_manager=ProcessManager())` and `ComputerUseAction.READ_SCREEN` with a 15-second timeout.
+- Result: **SCREEN_OBSERVATION_OK**. The adapter returned `mime_type=image/png`; strict Base64 decoding succeeded; the payload began with the PNG signature; decoded image size was **1,870,858 bytes**. This is real host evidence that the invoking Backend process could capture a screen image during this run (not merely a mocked observer test).
+- Developer also ran `osascript -e 'tell application "System Events" to tell process "Finder" to get count of windows'`; it returned `0` without a reported permission error. This is preliminary evidence that the invoking Terminal/osascript context could query System Events, but Finder had no windows; it does **not** yet prove reading a real window's UI elements or the packaged MyAgent app's Accessibility authorization.
+- Scope limitations: this validates source-checkout/Terminal execution only. It does not establish TCC authorization for the signed packaged MyAgent app or its bundled Backend child, nor end-to-end observation rendering in the packaged product. No UI interaction was performed.
+- Next macOS gate: open a Finder window manually and query its window names and UI element count through System Events; then repeat READ_SCREEN from the packaged Release app after checking its Screen Recording authorization. Keep all OS input actions disabled during these checks.
+- Evidence source: developer-provided terminal output in the project conversation; not independently executed by CI or this editing environment.
+- Overall Batch 3 remains **NOT ACCEPTED** pending real Accessibility interaction-free UI inspection, packaged-app TCC checks, Workspace/product review, and packaged-product acceptance.
+- Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
