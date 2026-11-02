@@ -31,6 +31,24 @@ python3 - "${CANDIDATE_ROOT}" "${METADATA}" <<'PY'
 import hashlib, json, pathlib, sys
 root, metadata_path = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
 data = json.loads(metadata_path.read_text(encoding="utf-8"))
+profiles = data.get("build_profiles")
+expected_profiles = {
+    "llama.cpp": {
+        "ggml_metal": True,
+        "ggml_metal_embed_library": True,
+        "ggml_native": False,
+        "ggml_openmp": False,
+    },
+    "whisper.cpp": {
+        "whisper_coreml": True,
+        "whisper_coreml_allow_fallback": True,
+        "ggml_metal": True,
+        "ggml_native": False,
+        "ggml_openmp": False,
+    },
+}
+if profiles != expected_profiles:
+    raise SystemExit("FAIL: candidate build profile is missing or differs from the required Metal/Core ML fallback profile")
 if data.get("status") != "unsigned_local_candidate_not_packaged":
     raise SystemExit("FAIL: metadata status is not an unsigned local candidate")
 acceptance = data.get("acceptance")

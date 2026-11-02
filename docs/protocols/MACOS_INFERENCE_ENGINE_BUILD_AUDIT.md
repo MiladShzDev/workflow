@@ -38,8 +38,9 @@
 ### whisper.cpp — `d1be6fde11ac6e0407606b4e42fe72d34add8037`
 
 - پروژهٔ مستقل CMake است و گزینهٔ `WHISPER_COREML` در CMake وجود دارد؛ مقدار پیش‌فرض آن `OFF` است.
-- manifest فعلی نیازمند تنظیم صریح CoreML است. باید خروجی configure و گزارش build تأیید کند که گزینه واقعاً فعال شده است؛ صرف وجود گزینه در سورس کافی نیست.
-- smoke test باید با فایل صوتی کوچک و وزن Whisper که جداگانه تأمین شده اجرا شود و متن رونویسی‌شدهٔ غیرخالی را بررسی کند.
+- manifest فعلی نیازمند تنظیم صریح CoreML است. پروفایل candidate، `WHISPER_COREML=ON` و `WHISPER_COREML_ALLOW_FALLBACK=ON` را اعمال می‌کند: چارچوب Core ML در باینری موجود است، اما نبود encoder جداگانهٔ `.mlmodelc` نباید initialization را متوقف کند.
+- در صورت نبود encoder یا شکست بارگذاری آن، کد pinned در `whisper.cpp` با فعال‌بودن fallback از مسیر encoder خارجی صرف‌نظر می‌کند و به مسیر ggml ادامه می‌دهد؛ با `GGML_METAL=ON` امکان استفاده از Metal باقی می‌ماند. این حالت **اثبات Core ML acceleration نیست**.
+- smoke test باید با فایل صوتی کوچک و وزن Whisper که جداگانه تأمین شده اجرا شود و متن رونویسی‌شدهٔ غیرخالی را بررسی کند؛ تست Core ML فقط وقتی معتبر است که encoder `.mlmodelc` واقعاً بارگذاری شود.
 
 ## سیاست toolchain در این مرحله
 

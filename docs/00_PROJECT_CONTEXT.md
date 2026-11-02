@@ -1,3 +1,10 @@
+## 2026-11-01 — Whisper Core ML fallback build-profile correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The pinned whisper.cpp source requires a separate `ggml-*-encoder.mlmodelc` when Core ML is compiled in unless `WHISPER_COREML_ALLOW_FALLBACK` is defined. The macOS candidate build profile now enables that fallback while preserving `WHISPER_COREML=ON` and `GGML_METAL=ON`.
+- Candidate metadata records exact build profiles; candidate verification and staging fail closed when profile metadata is absent or mismatched. This prevents reusing the earlier candidate built with fallback disabled.
+- This change permits the ggml Metal/CPU path when the optional Core ML encoder is missing; it does not package an encoder or prove Core ML acceleration. Real transcription and Metal execution remain local validation gates. No readiness flags were changed.
+- Implementation location: `main` (direct commit; branch/PR workflow is not used). local macOS build, preflight, staging and model-backed smoke test pending.
+
 ## 2026-11-01 — Batch 2 Cancellation UI Integration (FOCUSED LOCAL TESTS PASS; FULL ACCEPTANCE PENDING)
 
 - Desktop now tracks the active request ID for Local Ollama/GGUF generation as well as Task API-backed provider requests. The Cancel control is disabled until the Local user turn is persisted and the request ID is available; a progress state prevents duplicate cancellation submissions.
