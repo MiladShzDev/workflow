@@ -1391,3 +1391,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart` again reported `Formatted ... (1 changed)`. Therefore a clean format-check PASS is **not** established; the formatter modified the file on this run. Re-run the check once more after formatting and report its exit/result.
 - Evidence source: developer-provided terminal output. No claim that the analyzer is clean. Focused Backend remains 48/48 PASS; focused Flutter widget test is 7/7 PASS. Overall Batch 3 remains **NOT ACCEPTED** pending clean format verification, broader Backend/Flutter regression suites, macOS permission/OS integration checks, Workspace non-regression, and packaged-product acceptance.
 - Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
+
+
+## 2026-11-02 — Batch 3 Desktop format verification (USER-REPORTED PASS)
+
+- Developer reran `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart` after applying the formatter; result: `Formatted 1 file (0 changed)`.
+- The focused Desktop formatting gate for `conversation_timeline.dart` is now **PASS**. Combined with the previously reported focused widget test result (7/7 PASS), the timeline change passes its focused formatting and widget-test checks.
+- `flutter analyze` still reports 16 pre-existing issues (3 warnings and 13 infos) as recorded in the immediately preceding entry; this is not an analyzer-clean result.
+- Evidence source: developer-provided terminal output. Overall Batch 3 remains **NOT ACCEPTED** pending full Backend and Flutter regression suites, macOS Screen Recording/Accessibility integration checks, Workspace non-regression, and packaged-product acceptance.
+- Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
