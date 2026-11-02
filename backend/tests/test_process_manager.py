@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import threading
 import time
@@ -112,3 +113,44 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertFalse(oversized.success)
         self.assertFalse(invalid.success)
         self.assertEqual(oversized.message, invalid.message)
+
+    def test_stdin_process_cancellation_terminates_child_and_cleans_registry(self):
+        manager = ProcessManager()
+        results = []
+        payload = b"request-scoped unicode payload"
+
+        def run_process(directory: str):
+            token = manager.set_request_id("request-stdin-cancel")
+            try:
+                results.append(
+                    manager.run(
+                        sys.executable,
+                        [
+                            "-c",
+                            "import sys, time; sys.stdin.buffer.read(); time.sleep(30)",
+                        ],
+                        Path(directory),
+                        30,
+                        input_data=payload,
+                    )
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        with tempfile.TemporaryDirectory() as directory:
+            worker = threading.Thread(target=run_process, args=(directory,))
+            worker.start()
+            deadline = time.monotonic() + 5
+            while manager.active_count() != 1 and time.monotonic() < deadline:
+                time.sleep(0.01)
+
+            self.assertEqual(manager.active_count(), 1)
+            self.assertEqual(manager.cancel("request-stdin-cancel"), 1)
+            worker.join(timeout=5)
+
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(len(results), 1)
+        self.assertFalse(results[0].success)
+        self.assertTrue(results[0].cancelled)
+        self.assertFalse(results[0].timed_out)
+        self.assertEqual(manager.active_count(), 0)
