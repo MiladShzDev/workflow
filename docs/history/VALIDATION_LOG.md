@@ -1359,3 +1359,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Fix: API response construction now reads the additive fields with `getattr(..., None)` for compatible result objects. The use-case regression test now asserts the execution ID and successful result data are returned and durably persisted.
 - Evidence source: developer-provided terminal output. The fix is source-updated but has not yet been re-run locally; no post-fix PASS is claimed.
 - `execution_enabled=False` remains unchanged. Batch 3 remains LOCAL REVALIDATION PENDING / NOT ACCEPTED.
+
+
+## 2026-11-02 — Batch 3 focused Backend regression revalidation (USER-REPORTED PASS)
+
+- Developer pulled the compatibility fix through commit `6b4bcbde98435f338b01fb17754236b4b3215f96` and reran from `backend/`:
+  `python -m unittest tests.test_computer_use_approval_store tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`
+- Result: **48/48 tests PASS** (`Ran 48 tests in 2.168s`; final result `OK`). This includes the durable result-data persistence/size-bound tests, execution result propagation and persistence assertions, and the Execute API compatibility test.
+- `python -m compileall agent api tests` completed without reported errors.
+- Evidence source: developer-provided terminal output in the project conversation; not independently executed in the repository-editing environment.
+- Scope: focused Backend regression only. Flutter formatting/tests/analyzer, full Backend suite, real macOS Screen Recording/Accessibility behavior, Workspace non-regression and packaged-product acceptance remain unvalidated. Batch 3 is **Backend focused validation PASS; overall Batch 3 NOT ACCEPTED pending remaining gates**.
+- Safety boundary unchanged: Execute API remains composed with `enabled=False`; OS Action execution remains disabled.
