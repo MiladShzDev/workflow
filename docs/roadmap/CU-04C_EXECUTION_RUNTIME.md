@@ -1,9 +1,9 @@
-## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-02 — Explicit macOS input target binding and Unicode text transport (SOURCE UPDATED; CU-BD-03A VALIDATION PENDING)
 
-- \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.
-- Missing, ambiguous, non-frontmost, malformed or unconfirmed target identity fails closed before the Action is reported successful. The approved proposal digest binds the target process name.
-- Result status remains \`helper_completed\`: target-process precondition/PID confirmation is not proof that the intended UI effect occurred. No hidden screenshot or OCR verification is added.
-- Focused Backend tests, compileall and controlled live TextEdit verification have **NOT RUN** for this source update. Keep \`enabled=False\` and \`execution_enabled=False\` unchanged.
+- \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals continue to require an exact \`target_application\` process name. Click/key input resolves exactly one matching System Events process, checks frontmost state and dispatches through that process object.
+- \`TYPE_TEXT\` now uses the trusted Swift/CoreGraphics helper. In one managed ProcessManager child it resolves the exact target process through System Events, verifies frontmost/live identity, preflights event-posting permission and posts bounded Unicode events to that PID without relying on the active keyboard layout.
+- The approved proposal digest still binds the exact target and text. Helper completion reports only \`helper_completed\`; it does not prove that the UI visibly inserted the text. The helper does not read or mutate the shared clipboard and does not perform hidden screenshots/OCR.
+- Focused Backend tests, compileall, packaged macOS backend build and controlled live TextEdit Unicode verification have **NOT RUN** after this source update. Keep \`enabled=False\` and \`execution_enabled=False\` unchanged.
 
 ---
 
