@@ -6173,3 +6173,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 
 - Follow-up verbose-log lines explicitly report `offloaded 33/33 layers to GPU`, including 31 repeating layers and the output layer. The same log reports a 4403.50 MiB MTL0-mapped model buffer and a 281.82 MiB CPU-mapped model buffer.
 - This confirms full model-layer offload to Metal for the tested Dolphin run on the Apple M4 candidate. It does not imply all runtime allocations are GPU-resident or establish support for Qwen NVFP4. Candidate remains NOT ACCEPTED pending remaining product acceptance gates. See the validation log and macOS inference build audit.
+
+
+## 2026-11-02 — macOS Xcode candidate staging path audited; packaged-app test is next
+
+- Repository source already wires `Stage Inference Engine Candidates` into `Runner.xcodeproj` after Python Backend packaging and before outer-app signing. The stage script verifies and signs the three current candidate executables, creates an interim inventory with readiness false, and refuses to overwrite an existing payload. README documentation was corrected; no code behavior change was needed for this step.
+- The Xcode phase must receive the exact candidate path via `MYAGENT_ENGINE_CANDIDATE_ROOT` because more than one local candidate may exist. Release fails closed without a candidate; Debug may proceed without one but keeps Native Inference unavailable.
+- Packaged Backend receives the actual app bundle path; bootstrap resolves only the bundled `llama-cli`, and the GGUF API verifies the staged inventory, source pin, digest, signatures and arm64 before execution. Native Inference UI supports importing an existing GGUF into managed storage without moving/deleting the original.
+- Next local validation: build into a fresh isolated output directory with the exact candidate path; inspect the staged payload and outer/nested signatures; launch that fresh app; import the existing Dolphin GGUF and generate a short response from the Native Inference screen. This source audit is not build/test evidence. The two-engine candidate remains NOT ACCEPTED, and the four-engine release audit/readiness remain open.
