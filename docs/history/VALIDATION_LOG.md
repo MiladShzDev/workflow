@@ -1400,3 +1400,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - `flutter analyze` still reports 16 pre-existing issues (3 warnings and 13 infos) as recorded in the immediately preceding entry; this is not an analyzer-clean result.
 - Evidence source: developer-provided terminal output. Overall Batch 3 remains **NOT ACCEPTED** pending full Backend and Flutter regression suites, macOS Screen Recording/Accessibility integration checks, Workspace non-regression, and packaged-product acceptance.
 - Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
+
+
+## 2026-11-02 — Batch 3 full Backend regression validation (USER-REPORTED PASS)
+
+- Developer ran `python -m compileall agent api tests` from `backend/`; no compilation errors were reported.
+- Developer ran `python -m unittest discover -s tests -v` from `backend/`.
+- Result: **2,212 tests passed, 6 skipped, 0 failures/errors** (`Ran 2212 tests in 12.178s`; final result `OK (skipped=6)`).
+- Evidence source: developer-provided terminal output. The supplied output includes the final unittest summary and representative Workspace publication tests; the full suite is reported by the developer as completed.
+- Backend full-suite regression gate is **PASS**. This supersedes the earlier focused-only Backend status; it does not establish the remaining Desktop/macOS/product acceptance gates.
+- Overall Batch 3 remains **NOT ACCEPTED** pending full Flutter regression validation, macOS Screen Recording/Accessibility integration checks, Workspace non-regression/product acceptance review, and packaged-product acceptance.
+- Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
