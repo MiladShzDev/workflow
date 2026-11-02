@@ -1370,3 +1370,14 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer-provided terminal output in the project conversation; not independently executed in the repository-editing environment.
 - Scope: focused Backend regression only. Flutter formatting/tests/analyzer, full Backend suite, real macOS Screen Recording/Accessibility behavior, Workspace non-regression and packaged-product acceptance remain unvalidated. Batch 3 is **Backend focused validation PASS; overall Batch 3 NOT ACCEPTED pending remaining gates**.
 - Safety boundary unchanged: Execute API remains composed with `enabled=False`; OS Action execution remains disabled.
+
+
+## 2026-11-02 — Batch 3 Desktop focused validation (USER-REPORTED; analyzer findings recorded)
+
+- Developer ran `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart`; formatter reported that the file was reformatted (1 file changed). Because the command reports a formatting difference, this is not yet a clean format-check PASS for the committed source.
+- Developer ran `flutter test test/widgets/conversation_timeline_test.dart`; result: **all focused widget tests passed** (`+7: All tests passed!`).
+- Developer ran `flutter analyze`; result: **17 issues**: 4 warnings and 13 infos. Three warnings are in pre-existing `native_inference_screen.dart` declarations; one warning was a redundant non-null assertion in `conversation_timeline.dart`. The infos are existing unnecessary string escapes and string-concatenation style findings in `webview_bridge_service.dart` and its semantic-extraction tests.
+- Follow-up source fix committed: removed the redundant `!` from the already-guarded observation byte value in `conversation_timeline.dart` (commit `24d29be148d0ed08f84a2146be90a72b648c0123`). This is not yet locally revalidated.
+- Evidence source: developer-provided terminal output. Flutter test pass is accepted for the focused test only. Formatter clean status and post-fix analyzer result remain pending. No claim that `flutter analyze` is clean.
+- Backend focused validation remains 48/48 PASS as recorded above. Overall Batch 3 remains **NOT ACCEPTED** pending post-fix Desktop checks, full-suite/regression gates, and macOS/product acceptance.
+- `execution_enabled=False` remains unchanged.
