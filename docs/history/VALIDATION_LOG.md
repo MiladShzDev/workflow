@@ -1,3 +1,25 @@
+## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.
+- Missing, ambiguous, non-frontmost, malformed or unconfirmed target identity fails closed before the Action is reported successful. The approved proposal digest binds the target process name.
+- Result status remains \`helper_completed\`: target-process precondition/PID confirmation is not proof that the intended UI effect occurred. No hidden screenshot or OCR verification is added.
+- Focused Backend tests, compileall and controlled live TextEdit verification have **NOT RUN** for this source update. Keep \`enabled=False\` and \`execution_enabled=False\` unchanged.
+
+---
+
+## Validation commands required on the developer's macOS checkout
+
+Run from \`backend/\` after syncing this commit:
+
+\`\`\`bash
+python -m unittest tests.test_macos_computer_use_adapter tests.test_macos_computer_use_verification -v
+python -m compileall agent api tests
+\`\`\`
+
+Then perform a controlled live TextEdit test with \`target_application="TextEdit"\`, confirming that the process is uniquely resolved/frontmost and independently observing the resulting text in the TextEdit document. Also verify that a non-frontmost target and an unknown/ambiguous target fail without typing into Terminal. These commands and live checks are requirements only; no result is claimed here.
+
+---
+
 ## 2026-11-02 — CU-04C live macOS Debug, managed process lifecycle and Workspace regression (USER-REPORTED LOCAL PASS; FULL ACCEPTANCE OPEN)
 
 ### Real macOS Debug / TCC observations

@@ -28,16 +28,41 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
 
-    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> int:
+        target_application = request.parameters.get("target_application")
+        if (
+            not isinstance(target_application, str)
+            or not target_application
+            or target_application != target_application.strip()
+            or len(target_application) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in target_application)
+        ):
+            raise ValueError("A valid target application process name is required")
+
+        escaped_target = self._escape_applescript(target_application)
         if request.operation == "click":
             x, y = request.parameters["x"], request.parameters["y"]
-            script = f'tell application "System Events" to click at {{{x}, {y}}}'
+            input_statement = f"tell targetProcess to click at {{{x}, {y}}}"
         elif request.operation == "type_text":
-            escaped = self._escape_applescript(request.parameters["text"])
-            script = f'tell application "System Events" to keystroke "{escaped}"'
+            escaped_text = self._escape_applescript(request.parameters["text"])
+            input_statement = f'tell targetProcess to keystroke "{escaped_text}"'
         else:
             key = request.parameters["key"].lower()
-            script = f'tell application "System Events" to key code {self._key_code(key)}'
+            input_statement = f"tell targetProcess to key code {self._key_code(key)}"
+
+        script = (
+            'tell application "System Events"\n'
+            f' set matchingProcesses to every application process whose name is "{escaped_target}"\n'
+            ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"\n'
+            ' set targetProcess to item 1 of matchingProcesses\n'
+            ' if frontmost of targetProcess is not true then error "Target application is not frontmost"\n'
+            ' set targetPid to unix id of targetProcess\n'
+            f' {input_statement}\n'
+            ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed"\n'
+            ' return targetPid\n'
+            'end tell'
+        )
+
         if self._process_manager is not None:
             managed = self._process_manager.run(
                 "osascript",
@@ -53,22 +78,31 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                     detail or managed.message
                     or "macOS pointer/keyboard operation failed; Accessibility permission may be required"
                 )
-            return
-
-        completed = subprocess.run(
-            ["osascript", "-e", script],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-            shell=False,
-        )
-        if completed.returncode != 0:
-            detail = (completed.stderr or completed.stdout).strip()
-            raise RuntimeError(
-                detail
-                or "macOS pointer/keyboard operation failed; Accessibility permission may be required"
+            output = managed.stdout
+        else:
+            completed = subprocess.run(
+                ["osascript", "-e", script],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=timeout_seconds,
+                shell=False,
             )
+            if completed.returncode != 0:
+                detail = (completed.stderr or completed.stdout).strip()
+                raise RuntimeError(
+                    detail
+                    or "macOS pointer/keyboard operation failed; Accessibility permission may be required"
+                )
+            output = completed.stdout
+
+        try:
+            target_pid = int((output or "").strip())
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("macOS input helper did not confirm the target process identity") from exc
+        if target_pid <= 0:
+            raise RuntimeError("macOS input helper returned an invalid target process identity")
+        return target_pid
 
     @staticmethod
     def _key_code(key: str) -> int:
@@ -128,7 +162,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 ComputerUseAction.TYPE_TEXT: "type_text",
                 ComputerUseAction.PRESS_KEY: "press_key",
             }[request.action]
-            expected = {"x", "y"} if operation == "click" else {"text"} if operation == "type_text" else {"key"}
+            expected = ({"x", "y", "target_application"} if operation == "click" else {"text", "target_application"} if operation == "type_text" else {"key", "target_application"})
             if set(parameters) != expected:
                 return "Computer-use parameters contain unexpected or missing fields"
             try:
@@ -219,7 +253,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 ComputerUseAction.PRESS_KEY: "press_key",
             }[action]
             try:
-                PointerKeyboardBoundary(
+                target_pid = PointerKeyboardBoundary(
                     MacOSPointerKeyboardAdapter(self._process_manager)
                 ).execute(
                     PointerKeyboardRequest(operation, parameters),
@@ -229,13 +263,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, str(exc), cancelled=True)
             except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired) as exc:
                 return ComputerUseResult(False, str(exc))
+            if not isinstance(target_pid, int) or isinstance(target_pid, bool) or target_pid <= 0:
+                return ComputerUseResult(False, "macOS input helper did not confirm the target process identity")
             return ComputerUseResult(
                 True,
-                "macOS pointer/keyboard helper completed; UI effect was not independently observed",
+                "macOS input helper completed for the selected application; UI effect was not independently observed",
                 {"verification": {
                     "status": "helper_completed",
-                    "method": "osascript_exit_status",
-                    "claim": "input helper exited successfully; resulting UI state is not asserted",
+                    "method": "osascript_target_process_frontmost_check",
+                    "target_application": parameters["target_application"],
+                    "target_pid": target_pid,
+                    "claim": "the selected process was uniquely resolved and frontmost before input; resulting UI effect is not asserted",
                 }},
             )
 

@@ -70,15 +70,17 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         self.assertIn("could not establish", result.message)
 
     def test_pointer_action_reports_helper_completion_not_visual_verification(self):
-        manager = self._manager(self._ok())
+        manager = self._manager(self._ok("4321\n"))
         adapter = MacOSComputerAdapter(process_manager=manager)
 
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 10, "y": 20}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 10, "y": 20, "target_application": "TextEdit"}, 5)
 
         self.assertTrue(result.success)
         self.assertEqual(result.data["verification"]["status"], "helper_completed")
         self.assertIn("not asserted", result.data["verification"]["claim"])
+        self.assertEqual(result.data["verification"]["target_application"], "TextEdit")
+        self.assertEqual(result.data["verification"]["target_pid"], 4321)
 
     def test_cancel_reports_only_confirmed_managed_termination(self):
         manager = Mock()
@@ -123,7 +125,7 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
             request_id="computer-use-cancel-test",
             parameters={
                 "action": "click",
-                "parameters": {"x": 1, "y": 1},
+                "parameters": {"x": 1, "y": 1, "target_application": "TextEdit"},
                 "timeout_seconds": 30,
             },
         )

@@ -190,6 +190,8 @@ Application operations now return explicit verification metadata:
 - focus_application: System Events confirms the named process is frontmost.
 - close_application: System Events confirms the named process no longer exists.
 - click, type_text, and press_key: successful osascript exit is reported only as helper_completed; the adapter does not claim the UI effect was observed.
+
+For all three pointer/keyboard Actions, the immutable approved parameters must include an exact \`target_application\` process name. The macOS adapter resolves exactly one matching System Events application process, requires it to be frontmost, dispatches the event through that process object, and returns its positive PID as bounded verification metadata. Missing, ambiguous or non-frontmost targets fail closed. This confirms the target precondition only; it does not assert the resulting UI effect. The target name is part of the proposal digest; no implicit screenshot/OCR verification is permitted.
 - read_screen: remains a separately proposed and approved observation. No implicit screenshot, OCR, or hidden screen read is used to verify another Action.
 
 A failed or unavailable application-state check fails closed and must not be converted to a successful Action. Verification data is bounded structured metadata; it must not contain screenshot bytes, arbitrary app content, or credentials. The local regression target tests.test_macos_computer_use_verification covers application-state verification and request-correlated process cancellation. Local macOS permission and live-app behavior still require developer validation. The API feature remains disabled.

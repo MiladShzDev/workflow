@@ -21,7 +21,7 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
     def test_click_is_bounded_and_delegated_once(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
-        boundary.execute(PointerKeyboardRequest("click", {"x": 10, "y": 20}), 5)
+        boundary.execute(PointerKeyboardRequest("click", {"x": 10, "y": 20, "target_application": "TextEdit"}), 5)
         self.assertEqual(len(adapter.calls), 1)
         self.assertEqual(adapter.calls[0][1], 5)
 
@@ -29,28 +29,45 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("click", {"x": -1, "y": 2}), 5)
+            boundary.execute(PointerKeyboardRequest("click", {"x": -1, "y": 2, "target_application": "TextEdit"}), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_text_is_bounded(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097}), 5)
+            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit"}), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_key_allowlist_is_enforced(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("press_key", {"key": "command-q"}), 5)
+            boundary.execute(PointerKeyboardRequest("press_key", {"key": "command-q", "target_application": "TextEdit"}), 5)
+        self.assertEqual(adapter.calls, [])
+
+    def test_input_requires_an_explicit_target_application(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaisesRegex(ValueError, "target application"):
+            boundary.execute(PointerKeyboardRequest("type_text", {"text": "hello"}), 5)
+        self.assertEqual(adapter.calls, [])
+
+    def test_target_application_rejects_control_characters(self):
+        adapter = _RecordingAdapter()
+        boundary = PointerKeyboardBoundary(adapter)
+        with self.assertRaisesRegex(ValueError, "target application"):
+            boundary.execute(
+                PointerKeyboardRequest("click", {"x": 1, "y": 2, "target_application": "TextEdit\nquit"}),
+                5,
+            )
         self.assertEqual(adapter.calls, [])
 
     def test_timeout_is_bounded(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("click", {"x": 1, "y": 1}), 31)
+            boundary.execute(PointerKeyboardRequest("click", {"x": 1, "y": 1, "target_application": "TextEdit"}), 31)
 
 
 class MacOSComputerAdapterInputTests(unittest.TestCase):
@@ -59,7 +76,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+            execute.return_value = 4321
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit"}, 5)
         self.assertTrue(result.success)
         execute.assert_called_once()
 
@@ -68,7 +86,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
-            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello"}, 5)
+            execute.return_value = 4321
+            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello", "target_application": "TextEdit"}, 5)
         self.assertTrue(result.success)
         execute.assert_called_once()
 
@@ -77,20 +96,54 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
-            result = adapter.execute(ComputerUseAction.PRESS_KEY, {"key": "return"}, 5)
+            execute.return_value = 4321
+            result = adapter.execute(ComputerUseAction.PRESS_KEY, {"key": "return", "target_application": "TextEdit"}, 5)
         self.assertTrue(result.success)
         execute.assert_called_once()
 
     def test_macos_input_uses_non_shell_osascript(self):
         adapter = MacOSComputerAdapter()
-        completed = type("Completed", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+        completed = type("Completed", (), {"returncode": 0, "stdout": "4321\n", "stderr": ""})()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.subprocess.run", return_value=completed
         ) as run:
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2, "target_application": "TextEdit"}, 5)
         self.assertTrue(result.success)
         self.assertEqual(run.call_args.args[0][:2], ["osascript", "-e"])
         self.assertFalse(run.call_args.kwargs["shell"])
+        script = run.call_args.args[0][2]
+        self.assertIn('whose name is "TextEdit"', script)
+        self.assertIn("frontmost of targetProcess", script)
+        self.assertIn("tell targetProcess to click at {1, 2}", script)
+        self.assertEqual(result.data["verification"]["target_pid"], 4321)
+
+    def test_non_frontmost_target_fails_closed(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            False, "Process failed", "", "Target application is not frontmost", 1
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "must not reach Terminal", "target_application": "TextEdit"},
+                5,
+            )
+        self.assertFalse(result.success)
+        self.assertIn("not frontmost", result.message)
+
+    def test_missing_target_pid_fails_closed(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(True, "Process completed successfully", "", "", 0)
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "hello", "target_application": "TextEdit"},
+                5,
+            )
+        self.assertFalse(result.success)
+        self.assertIn("did not confirm the target process identity", result.message)
 
     def test_cancel_reports_only_confirmed_process_termination(self):
         manager = Mock()
@@ -105,12 +158,12 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
 
     def test_pointer_keyboard_operation_uses_injected_process_manager(self):
         manager = Mock()
-        manager.run.return_value = ProcessResult(True, "Process completed successfully", "", "", 0)
+        manager.run.return_value = ProcessResult(True, "Process completed successfully", "4321\n", "", 0)
         adapter = MacOSComputerAdapter(process_manager=manager)
         token = ProcessManager.set_request_id("request-pointer-1")
         try:
             with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-                result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34}, 5)
+                result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit"}, 5)
         finally:
             ProcessManager.reset_request_id(token)
 
@@ -218,20 +271,24 @@ class MacOSProposalValidationTests(unittest.TestCase):
         self.adapter = MacOSComputerAdapter()
 
     def test_click_proposal_validates_coordinates_without_executing(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34})
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit"})
         self.assertIsNone(self.adapter.validate_proposal_request(request))
 
     def test_click_proposal_rejects_out_of_range_coordinates(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": -1, "y": 34})
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": -1, "y": 34, "target_application": "TextEdit"})
         self.assertIn("outside the allowed range", self.adapter.validate_proposal_request(request))
 
     def test_click_proposal_rejects_extra_parameters(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "script": "ignored"})
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "script": "ignored"})
         self.assertIn("unexpected or missing fields", self.adapter.validate_proposal_request(request))
 
     def test_text_proposal_is_bounded(self):
-        request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097})
+        request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097, "target_application": "TextEdit"})
         self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
+
+    def test_input_proposal_requires_explicit_target_application(self):
+        request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "hello"})
+        self.assertIn("unexpected or missing fields", self.adapter.validate_proposal_request(request))
 
     def test_application_proposal_rejects_control_characters(self):
         request = ComputerUseRequest(ComputerUseAction.LAUNCH_APPLICATION, {"application": "Calculator\nquit"})

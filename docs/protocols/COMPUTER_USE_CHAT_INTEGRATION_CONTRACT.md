@@ -183,6 +183,7 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 - پارامترها در زمان proposal و دوباره درست پیش از execution validate می‌شوند.
 - shell دلخواه، command string و انتخاب Adapter توسط Provider ممنوع است.
 - مسیرها، processها، app identity، مختصات، timeout، اندازه ورودی/خروجی و concurrency باید محدود و validate شوند.
+- برای `click`، `type_text` و `press_key`، proposal باید `target_application` را به‌صورت نام دقیق process macOS مشخص کند؛ target بخشی از digest تأییدشده است. Adapter باید process یکتا را resolve کند، frontmost بودن آن را بررسی کند و event را از طریق همان process dispatch کند؛ target ناموجود/مبهم/غیرفعال باید fail-closed رد شود.
 - تأیید باید پس از نمایش خلاصه اثر و برای همان Action انجام شود.
 - داده‌های حساس صفحه، credentials و secrets نباید بی‌دلیل در prompt، log یا audit payload ذخیره شوند.
 - audit باید actor، proposal digest، تصمیم، زمان و نتیجه را ثبت کند؛ نه محتوای حساس غیرضروری.

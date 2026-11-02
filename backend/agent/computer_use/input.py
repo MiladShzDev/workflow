@@ -24,7 +24,8 @@ class PointerKeyboardAdapter(ABC):
     """Trusted platform adapter for already-bounded pointer/keyboard input."""
 
     @abstractmethod
-    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> int | None:
+        """Execute against the explicitly selected application and return its PID when targeted."""
         raise NotImplementedError
 
 
@@ -37,6 +38,7 @@ class PointerKeyboardBoundary:
 
     _MAX_COORDINATE = 10000
     _MAX_TEXT_LENGTH = 4096
+    _MAX_TARGET_APPLICATION_LENGTH = 256
     _ALLOWED_KEYS = frozenset(
         {
             "return", "enter", "tab", "escape", "esc", "space", "delete",
@@ -56,21 +58,43 @@ class PointerKeyboardBoundary:
             raise ValueError("Invalid pointer/keyboard timeout")
         if timeout_seconds < 1 or timeout_seconds > 30:
             raise ValueError("Pointer/keyboard timeout is outside the allowed range")
+
         parameters = request.parameters
         if request.operation == "click":
+            if set(parameters) != {"x", "y", "target_application"}:
+                raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             cls._validate_coordinates(parameters)
+            cls._validate_target_application(parameters)
         elif request.operation == "type_text":
+            if set(parameters) != {"text", "target_application"}:
+                raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
+            cls._validate_target_application(parameters)
         else:
+            if set(parameters) != {"key", "target_application"}:
+                raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             key = parameters.get("key")
             if not isinstance(key, str) or key.lower() not in cls._ALLOWED_KEYS:
                 raise ValueError("Key is not in the allowed key set")
+            cls._validate_target_application(parameters)
 
-    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> None:
+    @classmethod
+    def _validate_target_application(cls, parameters: dict[str, Any]) -> None:
+        target = parameters.get("target_application")
+        if (
+            not isinstance(target, str)
+            or not target
+            or target != target.strip()
+            or len(target) > cls._MAX_TARGET_APPLICATION_LENGTH
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in target)
+        ):
+            raise ValueError("A valid target application process name is required")
+
+    def execute(self, request: PointerKeyboardRequest, timeout_seconds: int) -> int | None:
         self.validate_request(request, timeout_seconds)
-        self._adapter.execute(request, timeout_seconds)
+        return self._adapter.execute(request, timeout_seconds)
 
     @classmethod
     def _validate_coordinates(cls, parameters: dict[str, Any]) -> None:
