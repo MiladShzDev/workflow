@@ -5443,3 +5443,11 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Repository audit confirmed the Xcode Runner target already contains the `Stage Inference Engine Candidates` build phase after Backend packaging and before outer-app signing. Updated the InferenceEngines README and bundled-engine protocol to describe the actual automatic stage path, explicit candidate-root selection, fail-closed behavior and interim validation boundary.
 - No runtime/build code changed and no local Xcode or packaged-app validation is claimed. Next gate is a fresh isolated Release build and in-app GGUF generation smoke test.
+
+## 2026-11-02 — Batch 3 bounded Desktop observation rendering
+
+- Hardened PNG observation rendering with Base64 input bounds, an 8 MiB decoded-image cap and PNG signature validation before image decoding.
+- Added widget regression coverage for malformed and oversized screen observations.
+- Commits: `0aadb2e11f5055bfd08a6e9888a21e363ed22c39`, `02aea293df23446b6508ce5ea2e2a052fe2e82ee`.
+- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
