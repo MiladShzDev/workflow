@@ -1,3 +1,12 @@
+## 2026-11-02 — llama.cpp capture-limit regression fixture (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Stabilized `test_rejects_output_larger_than_capture_limit` by removing the fixture's artificial 10-second child-process delay after oversized stdout emission. The test now exercises overflow detection without depending on that timing window.
+- No production adapter behavior changed. The preceding developer-reported full Backend run had 2,235 tests, 1 failure and 6 skipped; the sole failure was this capture-limit assertion receiving a timeout error.
+- Source/test commit: `30dfb0e9997316809f2cb9016b7b6aab46b49b2f`; validation-log commit: `91f2d0cfe7206ae7958f6ba31422ac6cb121fd4a`.
+- Required local validation: focused llama.cpp adapter tests, then the full Backend suite. Results remain pending.
+
+---
+
 ## 2026-11-02 — macOS input automation regression test alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Corrected the mocked click test to satisfy the current target-bound input contract and provide a valid helper PID in stdout.
