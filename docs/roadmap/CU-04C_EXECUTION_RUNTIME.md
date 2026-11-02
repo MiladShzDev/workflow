@@ -1,3 +1,18 @@
+## 2026-11-02 — macOS managed cancellation + post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- [x] Keep Chat execution disabled and preserve one-approved-proposal/one-Action semantics.
+- [x] Route macOS helper execution through the shared request-scoped ProcessManager; cancellation remains bound to the exact parent request ID.
+- [x] Add regression coverage that invokes ComputerUseActionExecutor and terminates its exact managed helper process through ProcessManager.cancel.
+- [x] Return explicit verification metadata for launch (process exists), focus (frontmost), and close (process absent).
+- [x] Mark pointer/keyboard helper success as helper_completed only; do not claim visual/UI-state verification.
+- [x] Keep READ_SCREEN as a separate approved Action; no hidden screenshot/OCR verification is introduced.
+- [ ] Run focused Backend tests and compileall locally.
+- [ ] Validate live macOS app launch/focus/close verification and cancellation with Debug Backend, including permission-denied and timeout behavior.
+- [ ] Run the Computer Use API cancellation/status tests and Workspace non-regression.
+- **Status:** source updated on main; local validation pending. API execution remains disabled (enabled=False); execution_enabled=False is unchanged.
+
+---
+
 ## 2026-11-02 — Chat proposal cancellation UI wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - [x] Add authenticated Desktop cancellation client for the existing proposal-scoped API route.
