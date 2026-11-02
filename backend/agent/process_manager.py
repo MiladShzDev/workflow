@@ -26,6 +26,7 @@ class ProcessManager:
     MAX_CONCURRENT_PROCESSES = 2
     MAX_TIMEOUT_SECONDS = 600
     MAX_OUTPUT_BYTES = 1_048_576
+    MAX_INPUT_BYTES = 65_536
     _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
 
     def __init__(self, max_concurrent: int = MAX_CONCURRENT_PROCESSES):
@@ -48,11 +49,23 @@ class ProcessManager:
     def current_request_id(cls) -> str | None:
         return cls._request_id.get()
 
-    def run(self, executable: str, arguments: list[str], cwd: Path, timeout: int) -> ProcessResult:
+    def run(
+        self,
+        executable: str,
+        arguments: list[str],
+        cwd: Path,
+        timeout: int,
+        *,
+        input_data: bytes | None = None,
+    ) -> ProcessResult:
         if not isinstance(executable, str) or not executable:
             return self._failure("Executable is required")
         if not isinstance(arguments, list) or not all(isinstance(arg, str) for arg in arguments):
             return self._failure("Process arguments must be a list of strings")
+        if input_data is not None and (
+            not isinstance(input_data, bytes) or len(input_data) > self.MAX_INPUT_BYTES
+        ):
+            return self._failure("Process input must be bytes within the configured size limit")
         if not isinstance(cwd, Path) or not cwd.is_absolute() or not cwd.exists() or not cwd.is_dir():
             return self._failure("Process working directory is invalid")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS:
@@ -75,7 +88,7 @@ class ProcessManager:
                     [executable, *arguments],
                     cwd=str(cwd),
                     shell=False,
-                    stdin=subprocess.DEVNULL,
+                    stdin=subprocess.PIPE if input_data is not None else subprocess.DEVNULL,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     start_new_session=True,
@@ -86,7 +99,10 @@ class ProcessManager:
                 self._terminate_process_group(process)
 
             try:
-                stdout, stderr = process.communicate(timeout=timeout)
+                if input_data is None:
+                    stdout, stderr = process.communicate(timeout=timeout)
+                else:
+                    stdout, stderr = process.communicate(input=input_data, timeout=timeout)
                 cancelled = self._is_cancelled(request_id)
                 if cancelled:
                     return ProcessResult(
