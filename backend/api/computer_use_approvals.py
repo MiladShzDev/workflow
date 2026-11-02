@@ -163,8 +163,8 @@ async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
         "proposal_id": result.proposal_id,
         "status": result.status.value,
         "result_code": result.result_code,
-        "execution_id": result.execution_id,
-        "result_data": result.result_data,
+        "execution_id": getattr(result, "execution_id", None),
+        "result_data": getattr(result, "result_data", None),
         "execution_enabled": False,
     }
 
