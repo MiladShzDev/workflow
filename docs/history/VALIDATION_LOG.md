@@ -11,7 +11,12 @@
   python -m unittest discover -s tests -v
   git diff --check
   ```
-- Required real macOS Debug check: with TextEdit frontmost, use the existing approved `TYPE_TEXT` proposal to insert `سلام 👋 é — € £ 漢字`; visually confirm exact text and unchanged keyboard layout. Confirm a non-frontmost and an unknown target fail without inserting into another app. Record the result as observed by the developer; the adapter still reports only `helper_completed`, not independently verified UI effect.
+- Required opt-in macOS adapter smoke (open a new blank TextEdit document first):
+  ```bash
+  MYAGENT_REAL_UNICODE_INPUT=1 python -m unittest tests.test_macos_unicode_input_real_smoke -v
+  ```
+  The smoke focuses TextEdit before each case, verifies Finder/nonexistent targets fail closed, then inserts `سلام 👋 é — € £ 漢字`. Visually confirm the exact text and unchanged keyboard layout. This is a low-level adapter smoke, not approval/API execution acceptance.
+- Build the Debug Desktop app through the normal project workflow to exercise PyInstaller resource inclusion. Record the build result separately.
 - The helper requires the macOS Swift toolchain, System Events automation access and permission to post keyboard events. This source change does not establish TCC access for the packaged Release identity or Release packaging.
 - The PyInstaller macOS package script now adds the helper source to `_internal/agent/computer_use` and checks that the resource exists. The packaging script/build has **NOT RUN** after this change. No binary/image/document/rich-data transfer is included in this sub-slice.
 - `enabled=False` and `execution_enabled=False` remain unchanged. CU-BD-03A is not accepted until local tests and the live macOS check are supplied. Follow-up source/test commits: `5b56ac9f73deb6f0bfc8601c24fba1b150d696ba`, `8ae172691cb9817ce093633e658b8532ef62cee7`, `f11f996a9af9495a3c71311c6e6d7fa4132f40e9`, `48aafcb75a74516962055d14ad6954a80863454e`, `8ab3674dc8675f1fbbff8c179f9c19023106cfcb`.
