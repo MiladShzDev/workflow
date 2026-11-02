@@ -44,24 +44,29 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             x, y = request.parameters["x"], request.parameters["y"]
             input_statement = f"tell targetProcess to click at {{{x}, {y}}}"
         elif request.operation == "type_text":
-            escaped_text = self._escape_applescript(request.parameters["text"])
-            input_statement = f'tell targetProcess to keystroke "{escaped_text}"'
+            # Unicode text is sent by the trusted CoreGraphics helper below;
+            # AppleScript is used only to resolve and bind the target PID.
+            input_statement = None
         else:
             key = request.parameters["key"].lower()
             input_statement = f"tell targetProcess to key code {self._key_code(key)}"
 
-        script = (
-            'tell application "System Events"\n'
-            f' set matchingProcesses to every application process whose name is "{escaped_target}"\n'
-            ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"\n'
-            ' set targetProcess to item 1 of matchingProcesses\n'
-            ' if frontmost of targetProcess is not true then error "Target application is not frontmost"\n'
-            ' set targetPid to unix id of targetProcess\n'
-            f' {input_statement}\n'
-            ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed"\n'
-            ' return targetPid\n'
-            'end tell'
-        )
+        script_lines = [
+            'tell application "System Events"',
+            f' set matchingProcesses to every application process whose name is "{escaped_target}"',
+            ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
+            ' set targetProcess to item 1 of matchingProcesses',
+            ' if frontmost of targetProcess is not true then error "Target application is not frontmost"',
+            ' set targetPid to unix id of targetProcess',
+        ]
+        if input_statement is not None:
+            script_lines.append(f" {input_statement}")
+        script_lines.extend([
+            ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed"',
+            ' return targetPid',
+            'end tell',
+        ])
+        script = "\\n".join(script_lines)
 
         if self._process_manager is not None:
             managed = self._process_manager.run(
@@ -102,7 +107,73 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             raise RuntimeError("macOS input helper did not confirm the target process identity") from exc
         if target_pid <= 0:
             raise RuntimeError("macOS input helper returned an invalid target process identity")
+        if request.operation == "type_text":
+            self._send_unicode_text(
+                request.parameters["text"],
+                target_pid,
+                timeout_seconds,
+            )
         return target_pid
+
+    def _send_unicode_text(
+        self,
+        text: str,
+        target_pid: int,
+        timeout_seconds: int,
+    ) -> None:
+        try:
+            payload = text.encode("utf-8", errors="strict")
+            expected_units = len(text.encode("utf-16-le", errors="strict")) // 2
+        except (AttributeError, UnicodeEncodeError) as exc:
+            raise ValueError("Text must contain valid Unicode scalar values") from exc
+        if not payload or len(payload) > 16_384 or expected_units > 8_192:
+            raise ValueError("Unicode text payload is outside the supported size limit")
+
+        helper = Path(__file__).with_name("macos_unicode_input.swift")
+        if helper.is_symlink() or not helper.is_file():
+            raise RuntimeError("Trusted macOS Unicode input helper is unavailable")
+
+        arguments = [str(helper), str(target_pid)]
+        if self._process_manager is not None:
+            managed = self._process_manager.run(
+                "/usr/bin/swift",
+                arguments,
+                Path.cwd(),
+                timeout_seconds,
+                input_data=payload,
+            )
+            if managed.cancelled:
+                raise _MacOSOperationCancelled(
+                    "macOS Unicode text operation was terminated"
+                )
+            if not managed.success:
+                detail = (managed.stderr or managed.stdout).strip()
+                raise RuntimeError(
+                    detail or managed.message
+                    or "macOS Unicode text helper failed"
+                )
+            output = managed.stdout
+        else:
+            completed = subprocess.run(
+                ["/usr/bin/swift", *arguments],
+                input=payload,
+                check=False,
+                capture_output=True,
+                timeout=timeout_seconds,
+                shell=False,
+            )
+            if completed.returncode != 0:
+                detail = (completed.stderr or completed.stdout).decode(
+                    "utf-8", errors="replace"
+                ).strip()
+                raise RuntimeError(detail or "macOS Unicode text helper failed")
+            output = completed.stdout.decode("utf-8", errors="replace")
+
+        expected = f"{target_pid}:{expected_units}"
+        if not isinstance(output, str) or output.strip() != expected:
+            raise RuntimeError(
+                "macOS Unicode text helper did not confirm the target and payload length"
+            )
 
     @staticmethod
     def _key_code(key: str) -> int:
