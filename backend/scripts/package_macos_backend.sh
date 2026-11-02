@@ -52,11 +52,18 @@ mkdir -p "$DIST_ROOT" "$WORK_ROOT" "$SPEC_ROOT" "$RESOURCES_PATH"
   --collect-submodules api \
   --collect-submodules core \
   --add-data "$REPO_ROOT/backend/data:backend/data" \
+  --add-data "$REPO_ROOT/backend/agent/computer_use/macos_unicode_input.swift:agent/computer_use" \
   "$REPO_ROOT/backend/packaged_entrypoint.py"
 
 PACKAGED_EXECUTABLE="$DIST_ROOT/myagent-backend/myagent-backend"
 if [[ ! -x "$PACKAGED_EXECUTABLE" ]]; then
   echo "ERROR: PyInstaller completed without the expected executable: $PACKAGED_EXECUTABLE" >&2
+  exit 1
+fi
+
+PACKAGED_UNICODE_HELPER="$DIST_ROOT/myagent-backend/_internal/agent/computer_use/macos_unicode_input.swift"
+if [[ ! -f "$PACKAGED_UNICODE_HELPER" || -L "$PACKAGED_UNICODE_HELPER" ]]; then
+  echo "ERROR: packaged macOS Unicode input helper is missing or unsafe: $PACKAGED_UNICODE_HELPER" >&2
   exit 1
 fi
 
