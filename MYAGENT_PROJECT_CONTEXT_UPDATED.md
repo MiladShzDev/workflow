@@ -1,3 +1,14 @@
+## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added an authenticated Desktop client call for the proposal-scoped cancellation endpoint. The request carries only the proposal ID; the Backend remains authoritative for proposal identity, admission and cancellability.
+- Wired cancellation from the Chat proposal card through AgentHome to the service layer. Cancel is shown only while the persisted execution state is `executing`; duplicate cancellation submissions are blocked while the request is in flight.
+- Cancellation responses preserve `outcome=unknown`; the UI explicitly warns that confirmed helper termination does not prove an OS side effect was rolled back. Status refresh remains available during/after cancellation.
+- Added service and widget regression tests for authenticated cancellation and unknown-outcome presentation.
+- Implementation commits: `b4598aa164d5808ee5779fd2eb217a0276dcff2c`, `2092235c10bea64e2e6ec14f8a4b501b2a7ef25d`, `e9dc70e875d85b0648588ca2fa5e78a09a63aa2d`, `833d0a8698217a3d7126572c5a894851b85147d7`, `4fb858def63abbfa815f9240048a1051293b3ebb`, `04461127e2cee4d60cd28c9186a89aeec9370905`.
+- Local Flutter tests have NOT been run for these changes; no PASS is claimed. Backend execution remains hard-disabled (`enabled=False`); this UI work does not activate OS actions.
+
+---
+
 ## 2026-11-02 — Batch 3 bounded observation rendering hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Desktop now rejects screen-observation payloads whose Base64 representation exceeds a UI-side bound, whose decoded PNG exceeds 8 MiB, or whose bytes do not carry the PNG signature. This check occurs before handing bytes to Flutter's image decoder.
