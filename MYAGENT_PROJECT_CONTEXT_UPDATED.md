@@ -1,3 +1,13 @@
+## 2026-11-02 — CU-BD-03A Unicode text egress source update (LOCAL VALIDATION PENDING)
+
+- The existing approved macOS `TYPE_TEXT` path now uses a trusted Swift/CoreGraphics Unicode helper instead of layout-dependent System Events `keystroke`. It resolves the exact approved target process, requires frontmost/live identity, preflights event-posting permission and posts Unicode events to that PID.
+- Payload travels as bounded UTF-8 JSON through one request-scoped ProcessManager child stdin; no clipboard, shell, process-argument payload or additional execution authority is used. ProcessManager's optional stdin is bytes-only and capped at 64 KiB.
+- Added tests for bounded stdin, Persian/emoji/combining-mark input, malformed surrogate rejection and helper cancellation. Local tests, compileall, full Backend regression and real macOS Debug TextEdit verification are pending; no PASS is claimed for this batch.
+- Scope is Unicode text only. Image/file/document/rich-data transfer remains for later CU-BD-03 work. Helper completion is not UI-effect verification. Computer Use activation flags remain disabled.
+- Details and exact commands: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-02 — llama.cpp capture-limit regression validated (USER-REPORTED BACKEND SUITE PASS)
 
 - Developer reran the full Backend suite after the test-fixture stabilization: `python -m unittest discover -s tests -v` from `backend/`.
