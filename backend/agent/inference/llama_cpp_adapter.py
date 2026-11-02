@@ -131,6 +131,14 @@ class LlamaCppCliAdapter:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     self._stop_process(process)
+                    process.wait()
+                    # Drain both pipes before classifying the terminal condition.
+                    # A child may have emitted over-limit output just before the
+                    # deadline while the reader thread has not yet been scheduled.
+                    stdout_reader.join()
+                    stderr_reader.join()
+                    if output_exceeded.is_set():
+                        raise RuntimeAdapterError("llama.cpp output exceeded the capture limit")
                     raise RuntimeAdapterError("llama.cpp generation timed out")
                 try:
                     return_code = process.wait(timeout=min(0.05, remaining))
