@@ -1,9 +1,9 @@
 ## 2026-11-02 — ProcessManager stdin cancellation coverage added (LOCAL VALIDATION PENDING)
 
-- Added a request-scoped ProcessManager regression test that sends bytes through child stdin, cancels the exact managed child and asserts cancellation classification plus process-registry cleanup.
+- Added a request-scoped ProcessManager regression test whose child signals readiness only after fully consuming stdin; the test then cancels the exact managed child and asserts cancellation classification plus process-registry cleanup.
 - Production behavior is unchanged. The test specifically covers the managed stdin path used by CU-BD-03A; it is not evidence of Swift/macOS UI behavior.
 - Local focused tests, compileall and full Backend regression are pending. No PASS is claimed.
-- Source commit: `2b09ead60f15276f372a42716b7f97436ecad984`; validation command and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+- Source commits: `2b09ead60f15276f372a42716b7f97436ecad984`, `56b0eba2f5b10efb2ea8aeab7c099c3fa43d2c12`; validation command and scope are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
