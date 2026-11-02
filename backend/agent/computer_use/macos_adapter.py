@@ -66,7 +66,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             ' return targetPid',
             'end tell',
         ])
-        script = "\\n".join(script_lines)
+        script = "\n".join(script_lines)
 
         if self._process_manager is not None:
             managed = self._process_manager.run(
