@@ -5432,3 +5432,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Developer-reported Dolphin GGUF generation succeeded with the pinned macOS candidate `llama-cli`; the interactive run handled multiple prompts and generated a non-empty response.
 - Verbose evidence shows MTL0 KV-cache placement, an MTL0 compute buffer, and Metal kernels compiled/loaded. Reported generation throughput was approximately 19.9–20.2 tokens/s.
 - Exact model weight-layer offload count is not present in the supplied excerpt; do not infer full GPU offload. This focused smoke test does not accept the candidate or enable readiness. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Follow-up: full Dolphin GPU offload explicitly confirmed (2026-11-02)
+
+- Developer supplied the missing verbose-log summary: `offloaded 33/33 layers to GPU`, including the output layer. The log reports a 4403.50 MiB MTL0-mapped model buffer and 281.82 MiB CPU-mapped model buffer. This confirms full model-layer offload for this Dolphin smoke run, not full product acceptance. See the validation log and macOS inference audit.
