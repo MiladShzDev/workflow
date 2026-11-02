@@ -1622,3 +1622,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Updated only the test fixture to emit oversized stdout and exit. The existing adapter's reader-join and overflow checks remain unchanged; production timeout and capture-limit behavior were not modified.
 - Source commit: `30dfb0e9997316809f2cb9016b7b6aab46b49b2f`.
 - NOT RUN: focused llama.cpp adapter tests and the full Backend suite after this change. No PASS is claimed.
+
+
+## 2026-11-02 — llama.cpp capture-limit regression and Backend full-suite validation (USER-REPORTED PASS)
+
+- After stabilizing the oversized-output test fixture, developer ran `python -m unittest discover -s tests -v` from `backend/`.
+- Exact reported summary: `Ran 2235 tests in 10.991s` and `OK (skipped=6)`. This establishes **2,235 tests passed, 6 skipped, 0 failures/errors** for the reported full Backend suite.
+- The previously failing `test_rejects_output_larger_than_capture_limit` is included in the full discovery run; its pass is implied by the complete suite's zero-failure result. A separate focused-module run was not supplied and is not recorded as independently run.
+- Evidence source: developer-provided terminal summary. Not independently executed in this editing environment; no CI result is used as acceptance evidence.
+- Status: **Backend full-suite regression gate PASS** for this run. Other project acceptance gates remain independent and are not changed by this result.
