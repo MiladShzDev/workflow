@@ -152,7 +152,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         manager.run.return_value = ProcessResult(
             True,
             "Process completed successfully",
-            f"4321:{expected_units}\\n",
+            f"4321:{expected_units}\n",
             "",
             0,
         )
