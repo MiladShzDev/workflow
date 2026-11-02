@@ -1,3 +1,15 @@
+## 2026-11-02 — Developer Mac validation evidence for CU-BD-02
+
+**Evidence source:** test output supplied by the developer in the project conversation. The commands were executed from the `backend/` directory in the developer's macOS `.venv`.
+
+- `python -m unittest tests.test_computer_use_payload_store -v` — **PASS, 10 tests**.
+- `python -m compileall agent api tests` — **PASS**, completed without reported compilation errors.
+- `python -m unittest tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **PASS, 32 tests**.
+- Total focused/regression tests reported: **42 passed, 0 failed**.
+- Scope limitation: this does not establish full repository/Workspace regression, real application transfer, provider-boundary validation, or end-to-end macOS adapter acceptance. Keep Computer Use activation flags disabled until remaining gates are verified.
+
+---
+
 ## 2026-11-02 — CU-BD-02 typed data envelope and request-scoped payload store (IMPLEMENTED IN SOURCE; REPOSITORY-LOCAL TESTS PASS; MACOS VALIDATION PENDING)
 
 - Added immutable typed envelope fields for direction, opaque reference, normalized MIME, byte length, SHA-256, source, destination, request identity and sensitivity.
