@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import platform
 import subprocess
 from pathlib import Path
@@ -38,6 +39,13 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in target_application)
         ):
             raise ValueError("A valid target application process name is required")
+
+        if request.operation == "type_text":
+            return self._send_unicode_text(
+                request.parameters["text"],
+                target_application,
+                timeout_seconds,
+            )
 
         escaped_target = self._escape_applescript(target_application)
         if request.operation == "click":
@@ -107,33 +115,37 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             raise RuntimeError("macOS input helper did not confirm the target process identity") from exc
         if target_pid <= 0:
             raise RuntimeError("macOS input helper returned an invalid target process identity")
-        if request.operation == "type_text":
-            self._send_unicode_text(
-                request.parameters["text"],
-                target_pid,
-                timeout_seconds,
-            )
         return target_pid
 
     def _send_unicode_text(
         self,
         text: str,
-        target_pid: int,
+        target_application: str,
         timeout_seconds: int,
-    ) -> None:
+    ) -> int:
         try:
-            payload = text.encode("utf-8", errors="strict")
+            text_bytes = text.encode("utf-8", errors="strict")
             expected_units = len(text.encode("utf-16-le", errors="strict")) // 2
-        except (AttributeError, UnicodeEncodeError) as exc:
+            payload = json.dumps(
+                {"target_application": target_application, "text": text},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        except (AttributeError, UnicodeEncodeError, TypeError, ValueError) as exc:
             raise ValueError("Text must contain valid Unicode scalar values") from exc
-        if not payload or len(payload) > 16_384 or expected_units > 8_192:
+        if (
+            not text_bytes
+            or len(text_bytes) > 16_384
+            or expected_units > 8_192
+            or len(payload) > 32_768
+        ):
             raise ValueError("Unicode text payload is outside the supported size limit")
 
         helper = Path(__file__).with_name("macos_unicode_input.swift")
         if helper.is_symlink() or not helper.is_file():
             raise RuntimeError("Trusted macOS Unicode input helper is unavailable")
 
-        arguments = [str(helper), str(target_pid)]
+        arguments = [str(helper)]
         if self._process_manager is not None:
             managed = self._process_manager.run(
                 "/usr/bin/swift",
@@ -169,11 +181,21 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                 raise RuntimeError(detail or "macOS Unicode text helper failed")
             output = completed.stdout.decode("utf-8", errors="replace")
 
-        expected = f"{target_pid}:{expected_units}"
-        if not isinstance(output, str) or output.strip() != expected:
+        if not isinstance(output, str):
+            raise RuntimeError("macOS Unicode text helper returned invalid output")
+        try:
+            raw_pid, raw_units = output.strip().split(":", 1)
+            target_pid = int(raw_pid)
+            confirmed_units = int(raw_units)
+        except (TypeError, ValueError) as exc:
             raise RuntimeError(
-                "macOS Unicode text helper did not confirm the target and payload length"
+                "macOS Unicode text helper did not confirm target identity"
+            ) from exc
+        if target_pid <= 0 or confirmed_units != expected_units:
+            raise RuntimeError(
+                "macOS Unicode text helper did not confirm target and payload length"
             )
+        return target_pid
 
     @staticmethod
     def _key_code(key: str) -> int:
