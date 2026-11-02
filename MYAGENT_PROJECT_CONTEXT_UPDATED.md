@@ -6181,3 +6181,12 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - The Xcode phase must receive the exact candidate path via `MYAGENT_ENGINE_CANDIDATE_ROOT` because more than one local candidate may exist. Release fails closed without a candidate; Debug may proceed without one but keeps Native Inference unavailable.
 - Packaged Backend receives the actual app bundle path; bootstrap resolves only the bundled `llama-cli`, and the GGUF API verifies the staged inventory, source pin, digest, signatures and arm64 before execution. Native Inference UI supports importing an existing GGUF into managed storage without moving/deleting the original.
 - Next local validation: build into a fresh isolated output directory with the exact candidate path; inspect the staged payload and outer/nested signatures; launch that fresh app; import the existing Dolphin GGUF and generate a short response from the Native Inference screen. This source audit is not build/test evidence. The two-engine candidate remains NOT ACCEPTED, and the four-engine release audit/readiness remain open.
+
+
+## 2026-11-02 — Batch 3 Execution Result & Observation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Batch 3 source commits on `main`: `b0eef5163da0820708bfdd5d861705c4405538cf`, `1daec73e336581a4331770067a51a9894065c828`, `5ef99609bd51ade3b0391cdd45541c64058befff`, `548779ed1a15f7e2ab47ddc1fbed44002ffeda70`, and `2bc5ae8c8708c29b346997aaa717520d3fca9f40`.
+- Successful Action result data is durably persisted with execution-ID fencing and a 9 MiB canonical JSON bound. Authenticated Execute/Status responses include execution ID, result data and execution timestamps. Desktop proposal cards render structured result fields and bounded PNG READ_SCREEN observations.
+- Approval Store tests were added for persistence round-trip and invalid/oversized result data. Local tests, compileall, Flutter format/tests/analyzer, macOS permission/capture checks and Workspace regression have NOT been run for this batch.
+- Execution API remains explicitly disabled (`enabled=False`). Batch 3 is **SOURCE UPDATED / VALIDATION PENDING**, not accepted.
+- Canonical details: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`, `docs/backend/SCREEN_OBSERVATION_CONTRACT.md`, `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`, and `docs/history/VALIDATION_LOG.md`.
