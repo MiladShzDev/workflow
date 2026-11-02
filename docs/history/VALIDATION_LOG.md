@@ -1,3 +1,12 @@
+## 2026-11-02 — macOS Computer Use cancellation and post-action verification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source commits: 957a71b5b8232647fc6299dae30ad480e853e504 (macOS adapter verification), eab6e979d9982a9c2a240471055cd9d39f2920e8 and c7cf0cc0972bf0df8e35fd52ce53a65d6f39be5b (regression tests), 45cee41b8d0a89a57040ce61a770961e6843327b (execution contract).
+- Added application-state verification metadata for launch/focus/close. Pointer/keyboard actions are explicitly limited to helper-completion acknowledgement; no implicit screen capture is used.
+- Added a test exercising request-ID propagation through ComputerUseActionExecutor into ProcessManager and confirming exact request-scoped child termination.
+- NOT RUN locally: focused new Backend test module, existing ProcessManager/macOS adapter/Computer Use execution/API suites, python -m compileall agent api tests, live macOS Debug cancellation/verification, and Workspace regression.
+- No PASS is claimed. API composition remains enabled=False; execution_enabled=False is unchanged. OS Action execution remains disabled.
+- Required local command from backend/: python -m unittest tests.test_macos_computer_use_verification -v
+
 ## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (USER-REPORTED LOCAL VALIDATION PASS)
 
 - Developer supplied terminal output from the `desktop` directory:
