@@ -389,6 +389,11 @@ class ComputerUseApprovalStore:
             raise ValueError("invalid approval status")
         if not isinstance(record.get("digest"), str) or len(record["digest"]) != 64:
             raise ValueError("invalid approval digest")
+        if "execution_result_data" in record and record["execution_result_data"] is not None:
+            if not isinstance(record["execution_result_data"], dict):
+                raise ValueError("invalid execution result data")
+            if len(_canonical(record["execution_result_data"])) > ComputerUseApprovalStore.MAX_RESULT_DATA_BYTES:
+                raise ValueError("execution result data exceeds the allowed bound")
         if record.get("status") in {"executing", "succeeded", "failed", "unknown"}:
             execution_id = record.get("execution_id")
             if (

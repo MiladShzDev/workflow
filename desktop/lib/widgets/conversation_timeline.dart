@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -204,10 +205,16 @@ class _ComputerUseProposalCard extends StatelessWidget {
     final terminal = const {'succeeded', 'failed', 'unknown', 'disabled', 'cancelled', 'not_found', 'conflict', 'request_failed'};
     final resultCode = executionState?['result_code'] ?? proposal['execution_result_code'];
     final resultData = executionState?['result_data'] ?? proposal['execution_result_data'];
-    final observation = resultData is Map && resultData['mime_type'] == 'image/png'
-        && resultData['image_base64'] is String
-        ? resultData['image_base64'] as String
-        : null;
+    Uint8List? observationBytes;
+    if (resultData is Map &&
+        resultData['mime_type'] == 'image/png' &&
+        resultData['image_base64'] is String) {
+      try {
+        observationBytes = base64Decode(resultData['image_base64'] as String);
+      } on FormatException {
+        observationBytes = null;
+      }
+    }
     final statusLabel = switch (status) {
       'disabled' => 'Execution disabled by backend',
       'busy' => 'Execution busy',
@@ -252,13 +259,13 @@ class _ComputerUseProposalCard extends StatelessWidget {
                   if (entry.key != 'image_base64')
                     SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
               ],
-              if (observation != null) ...[
+              if (observationBytes != null) ...[
                 const SizedBox(height: 8),
                 const Text('Screen observation', style: TextStyle(fontWeight: FontWeight.w600)),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
                   child: Image.memory(
-                    base64Decode(observation),
+                    observationBytes!,
                     fit: BoxFit.contain,
                     gaplessPlayback: true,
                     errorBuilder: (_, _, _) => const Text('Screen observation could not be displayed.'),
