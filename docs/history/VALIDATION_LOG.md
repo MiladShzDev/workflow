@@ -1,3 +1,14 @@
+## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (USER-REPORTED LOCAL VALIDATION PASS)
+
+- Developer supplied terminal output from the `desktop` directory:
+  - `flutter test test/native_inference_service_test.dart` — **27/27 PASS**.
+  - `flutter test test/widgets/conversation_timeline_test.dart` — **10/10 PASS**.
+  - `flutter test` — **447/447 PASS** (terminal ended with `All tests passed!`).
+- The output contains expected diagnostic logging from task viewer, Workspace and bridge tests; no test failure was reported.
+- This validates the Desktop service/UI integration and the full Flutter test suite on the developer's local environment. It does not validate Backend tests, live macOS OS actions, actual cancellation of a running OS helper, or end-to-end Computer Use activation.
+- `enabled=False` / `execution_enabled=False` remain unchanged; Computer Use OS Action execution remains disabled.
+- Evidence source: developer-provided local terminal output in the project conversation.
+
 ## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI source update (VALIDATION PENDING)
 
 - Source commits: `b4598aa164d5808ee5779fd2eb217a0276dcff2c`, `2092235c10bea64e2e6ec14f8a4b501b2a7ef25d`, `e9dc70e875d85b0648588ca2fa5e78a09a63aa2d`, `833d0a8698217a3d7126572c5a894851b85147d7`, `4fb858def63abbfa815f9240048a1051293b3ebb`, `04461127e2cee4d60cd28c9186a89aeec9370905`.
