@@ -20,6 +20,35 @@ class MacOSUnicodeInputRealSmokeTests(unittest.TestCase):
         self.process_manager = ProcessManager()
         self.adapter = MacOSComputerAdapter(process_manager=self.process_manager)
 
+    def test_non_frontmost_target_fails_closed(self):
+        token = self.process_manager.set_request_id("manual-cu-unicode-negative")
+        try:
+            result = self.adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "must not reach Finder", "target_application": "Finder"},
+                30,
+            )
+        finally:
+            self.process_manager.reset_request_id(token)
+
+        self.assertFalse(result.success)
+
+    def test_unknown_target_fails_closed(self):
+        token = self.process_manager.set_request_id("manual-cu-unicode-unknown")
+        try:
+            result = self.adapter.execute(
+                ComputerUseAction.TYPE_TEXT,
+                {
+                    "text": "must not reach another application",
+                    "target_application": "MyAgentUnknownApplication",
+                },
+                30,
+            )
+        finally:
+            self.process_manager.reset_request_id(token)
+
+        self.assertFalse(result.success)
+
     def test_inserts_non_latin_combining_and_emoji_text_into_frontmost_textedit(self):
         text = "سلام 👋 e\u0301 — € £ 漢字"
         token = self.process_manager.set_request_id("manual-cu-unicode-smoke")
