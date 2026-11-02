@@ -918,6 +918,37 @@ class NativeInferenceService {
     }
   }
 
+  /// Requests cancellation of the exact approved proposal's active operation.
+  ///
+  /// A confirmed cancellation is not proof that an OS side effect was rolled
+  /// back; the Backend reports the operation outcome as unknown until persisted.
+  static Future<Map<String, dynamic>> cancelComputerUseProposal({
+    required String proposalId,
+    http.Client? client,
+  }) async {
+    if (proposalId.trim().isEmpty || proposalId.length > 256) {
+      throw ArgumentError('A valid proposal id is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/proposals/${Uri.encodeComponent(proposalId)}/cancel'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['proposal_id'] != proposalId ||
+          !const {'cancellation_confirmed', 'cancellation_unconfirmed', 'conflict', 'unsupported', 'not_found'}.contains(decoded['status']) ||
+          decoded['outcome'] != 'unknown' && decoded['status'] != 'not_found') {
+        throw const FormatException('Computer Use cancellation response violates the lifecycle contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   /// Reads the durable execution outcome for a proposal without dispatching it.
   static Future<Map<String, dynamic>> getComputerUseExecutionStatus({
     required String proposalId,
