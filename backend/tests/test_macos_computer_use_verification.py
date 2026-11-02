@@ -92,5 +92,57 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         self.assertFalse(adapter.cancel("request-2"))
 
 
+    def test_action_executor_carries_exact_request_id_into_managed_os_process(self):
+        import sys
+        import threading
+        import time
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        from agent.actions.computer_use import ComputerUseActionExecutor
+        from agent.computer_use.models import ComputerUseResult
+        from agent.process_manager import ProcessManager
+
+        manager = ProcessManager(max_concurrent=1)
+        started = threading.Event()
+        results = []
+
+        class Engine:
+            def execute(self, _request):
+                started.set()
+                managed = manager.run(
+                    sys.executable, ["-c", "import time; time.sleep(30)"],
+                    Path.cwd(), 30
+                )
+                return ComputerUseResult(
+                    managed.success, managed.message, {}, cancelled=managed.cancelled
+                )
+
+        executor = ComputerUseActionExecutor(Engine())
+        request = SimpleNamespace(
+            request_id="computer-use-cancel-test",
+            parameters={
+                "action": "click",
+                "parameters": {"x": 1, "y": 1},
+                "timeout_seconds": 30,
+            },
+        )
+        worker = threading.Thread(target=lambda: results.append(executor.execute(request)))
+        worker.start()
+        self.assertTrue(started.wait(timeout=2))
+
+        deadline = time.monotonic() + 3
+        while manager.active_count() == 0 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(manager.active_count(), 1)
+        self.assertEqual(manager.cancel("computer-use-cancel-test"), 1)
+        worker.join(timeout=3)
+
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(len(results), 1)
+        self.assertFalse(results[0].success)
+        manager.shutdown if hasattr(manager, "shutdown") else None
+
+
 if __name__ == "__main__":
     unittest.main()
