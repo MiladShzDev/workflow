@@ -5437,3 +5437,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 ### Follow-up: full Dolphin GPU offload explicitly confirmed (2026-11-02)
 
 - Developer supplied the missing verbose-log summary: `offloaded 33/33 layers to GPU`, including the output layer. The log reports a 4403.50 MiB MTL0-mapped model buffer and 281.82 MiB CPU-mapped model buffer. This confirms full model-layer offload for this Dolphin smoke run, not full product acceptance. See the validation log and macOS inference audit.
+
+
+## 2026-11-02 — Correct macOS candidate staging documentation
+
+- Repository audit confirmed the Xcode Runner target already contains the `Stage Inference Engine Candidates` build phase after Backend packaging and before outer-app signing. Updated the InferenceEngines README and bundled-engine protocol to describe the actual automatic stage path, explicit candidate-root selection, fail-closed behavior and interim validation boundary.
+- No runtime/build code changed and no local Xcode or packaged-app validation is claimed. Next gate is a fresh isolated Release build and in-app GGUF generation smoke test.
