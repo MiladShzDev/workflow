@@ -354,12 +354,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, str(exc))
             if not isinstance(target_pid, int) or isinstance(target_pid, bool) or target_pid <= 0:
                 return ComputerUseResult(False, "macOS input helper did not confirm the target process identity")
+            verification_method = (
+                "system_events_frontmost_check_coregraphics_unicode_event"
+                if action is ComputerUseAction.TYPE_TEXT
+                else "osascript_target_process_frontmost_check"
+            )
             return ComputerUseResult(
                 True,
                 "macOS input helper completed for the selected application; UI effect was not independently observed",
                 {"verification": {
                     "status": "helper_completed",
-                    "method": "osascript_target_process_frontmost_check",
+                    "method": verification_method,
                     "target_application": parameters["target_application"],
                     "target_pid": target_pid,
                     "claim": "the selected process was uniquely resolved and frontmost before input; resulting UI effect is not asserted",
