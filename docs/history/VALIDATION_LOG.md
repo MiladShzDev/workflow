@@ -1,3 +1,14 @@
+## 2026-11-02 — CU-BD-02 typed data envelope and request-scoped payload store (IMPLEMENTED IN SOURCE; REPOSITORY-LOCAL TESTS PASS; MACOS VALIDATION PENDING)
+
+- Added immutable typed envelope fields for direction, opaque reference, normalized MIME, byte length, SHA-256, source, destination, request identity and sensitivity.
+- Added a private temporary payload store with generated opaque references, per-request access checks, digest/length verification on read, expiry cleanup, explicit deletion, per-payload and aggregate quotas, item-count bounds, restrictive file permissions, and basic MIME/signature checks for PNG/JPEG/GIF/PDF plus UTF-8 text.
+- Added focused unit tests covering immutability, invalid/path-like refs, digest integrity, request isolation, expiry, quotas, MIME mismatch, private file mode, and deletion.
+- Local isolated validation in the available Linux environment: `python -m unittest discover -s tests -v` — **10/10 PASS**; `python -m compileall -q agent tests` — **PASS**. This is not the full repository regression suite and not macOS validation.
+- Not integrated into the Action/Provider execution path; no new operation is exposed and Computer Use feature flags remain disabled. MIME sniffing is intentionally limited to known signatures; trusted adapter-level format validation remains required for other formats.
+- Required next: run focused and Workspace regression tests from the actual Backend checkout, then validate macOS permission/lifecycle behavior on the developer's Mac before advancing CU-BD-03.
+
+---
+
 ## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.

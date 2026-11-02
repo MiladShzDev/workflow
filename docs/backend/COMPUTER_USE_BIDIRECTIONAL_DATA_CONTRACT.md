@@ -1,9 +1,15 @@
 # Computer Use Bidirectional Interaction & Data Transfer Contract
 
 **Date:** 2026-11-02  
-**Status:** ACCEPTED ARCHITECTURE CONTRACT / IMPLEMENTATION NOT YET COMPLETE  
+**Status:** ACCEPTED ARCHITECTURE CONTRACT / PARTIAL IMPLEMENTATION (CU-BD-02 DATA ENVELOPE AND PAYLOAD STORE)  
 **Scope owner:** Computer Use (not a separate product capability)  
 **Related:** ADR-069, ADR-070, ADR-071, ADR-072; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+
+
+
+## Implementation status — 2026-11-02 (CU-BD-02 partial)
+
+The first bounded implementation slice adds the immutable typed envelope and a request-scoped temporary payload store in `backend/agent/computer_use/data_envelope.py` and `payload_store.py`. It enforces opaque references, request ownership, expiry, per-item and aggregate quotas, digest/length verification, restricted temporary-file permissions, explicit cleanup/deletion and basic known-format MIME checks. Focused isolated tests pass in the available Linux environment (10/10); full Backend/Workspace regression and macOS validation remain pending. This store is not yet wired into Action execution or Provider delivery, and all Computer Use activation flags remain disabled. The implementation must not be interpreted as completion of CU-BD-02 or of the bidirectional transfer capability until repository-integrated tests and the remaining contract gates pass.
 
 ## 1. Purpose and ownership
 

@@ -1,3 +1,11 @@
+## 2026-11-02 — CU-BD-02 typed envelope and payload store (SOURCE UPDATED; FULL REPOSITORY VALIDATION PENDING)
+
+- Added an immutable typed data envelope and request-scoped temporary payload store under the existing Computer Use package; no parallel execution authority or Provider/OS integration was added.
+- Enforced opaque references, request ownership, expiry, per-item/aggregate quotas, digest checks, restricted file permissions and basic MIME checks. Isolated Linux unit tests: 10/10 PASS; compileall PASS. These are not full-repository or macOS results.
+- Computer Use feature flags remain disabled. Required next: validate from the actual Backend checkout, run Workspace regression and Mac-local tests, then continue CU-BD-03 only after gates are met.
+
+---
+
 ## 2026-11-02 — Explicit macOS input target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - \`CLICK\`, \`TYPE_TEXT\` and \`PRESS_KEY\` proposals now require an exact \`target_application\` process name. The macOS helper resolves exactly one matching System Events application process, checks that it is frontmost, sends the event through that process object, and returns the resolved PID.

@@ -1,0 +1,105 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataEnvelope, ComputerUseDataSensitivity
+from agent.computer_use.payload_store import ComputerUsePayloadStore, PayloadAccessDenied, PayloadNotFound
+
+
+class ComputerUseDataEnvelopeTests(unittest.TestCase):
+    def test_immutable_typed_envelope(self):
+        envelope = ComputerUseDataEnvelope(ComputerUseDataDirection.AGENT_TO_COMPUTER, "opaque-ref",
+            "text/plain", 2, hashlib.sha256(b"hi").hexdigest(), "provider:model", "TextEdit", "req-1",
+            ComputerUseDataSensitivity.CONFIDENTIAL)
+        with self.assertRaises(Exception):
+            envelope.byte_length = 3
+
+    def test_rejects_path_like_reference_and_bad_digest(self):
+        base = dict(direction=ComputerUseDataDirection.COMPUTER_TO_AGENT, media_type="text/plain", byte_length=0,
+            sha256=hashlib.sha256(b"").hexdigest(), source="TextEdit", destination="provider:model", request_id="r1",
+            sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL)
+        with self.assertRaises(ValueError):
+            ComputerUseDataEnvelope(payload_ref="../outside", **base)
+        with self.assertRaises(ValueError):
+            ComputerUseDataEnvelope(payload_ref="opaque", **{**base, "sha256": "not-a-digest"})
+
+
+class ComputerUsePayloadStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = ComputerUsePayloadStore(self.temp.name, max_payload_bytes=32, ttl_seconds=30)
+
+    def tearDown(self):
+        self.store.close()
+        self.temp.cleanup()
+
+    def stage(self, data=b"hello", **kwargs):
+        values = dict(data=data, direction=ComputerUseDataDirection.COMPUTER_TO_AGENT, media_type="text/plain",
+            source="TextEdit", destination="provider:model", request_id="request-1",
+            sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL)
+        values.update(kwargs)
+        return self.store.stage(**values)
+
+    def test_round_trip_and_digest(self):
+        envelope = self.stage()
+        self.assertEqual(self.store.read(envelope.payload_ref, request_id="request-1"), b"hello")
+        self.assertEqual(envelope.byte_length, 5)
+        self.assertEqual(envelope.sha256, hashlib.sha256(b"hello").hexdigest())
+        self.assertEqual(self.store.describe(envelope.payload_ref, request_id="request-1"), envelope)
+
+    def test_cross_request_access_is_denied(self):
+        envelope = self.stage()
+        with self.assertRaises(PayloadAccessDenied):
+            self.store.read(envelope.payload_ref, request_id="request-2")
+
+    def test_unknown_or_expired_reference_fails_closed(self):
+        with self.assertRaises(PayloadNotFound):
+            self.store.read("not-a-real-ref", request_id="request-1")
+        now = [100.0]
+        store = ComputerUsePayloadStore(Path(self.temp.name) / "ttl", ttl_seconds=1, clock=lambda: now[0])
+        self.addCleanup(store.close)
+        envelope = store.stage(data=b"x", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            media_type="application/octet-stream", source="provider:model", destination="TextEdit", request_id="r1")
+        now[0] += 2
+        with self.assertRaises(PayloadNotFound):
+            store.read(envelope.payload_ref, request_id="r1")
+
+    def test_size_and_mime_limits(self):
+        with self.assertRaises(ValueError):
+            self.stage(data=b"x" * 33)
+        with self.assertRaises(ValueError):
+            self.stage(media_type="text/plain; arbitrary=parameter")
+
+    def test_payload_bytes_are_not_in_metadata_and_storage_is_private(self):
+        envelope = self.stage(data=b"secret-content")
+        self.assertNotIn(b"secret-content", repr(envelope).encode())
+        path = next(Path(self.temp.name).iterdir())
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertNotEqual(path.name, envelope.payload_ref)
+
+    def test_rejects_mime_signature_mismatch(self):
+        with self.assertRaises(ValueError):
+            self.stage(data=b"not a png", media_type="image/png")
+        with self.assertRaises(ValueError):
+            self.stage(data=b"\xff\xfe", media_type="text/plain")
+
+    def test_aggregate_quota_is_enforced(self):
+        store = ComputerUsePayloadStore(Path(self.temp.name) / "quota", max_payload_bytes=8,
+            max_total_bytes=5, max_items=2)
+        self.addCleanup(store.close)
+        store.stage(data=b"1234", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            media_type="text/plain", source="p:m", destination="TextEdit", request_id="r1")
+        with self.assertRaises(ValueError):
+            store.stage(data=b"12", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                media_type="text/plain", source="p:m", destination="TextEdit", request_id="r1")
+
+    def test_explicit_delete_removes_payload(self):
+        envelope = self.stage()
+        self.assertTrue(self.store.delete(envelope.payload_ref, request_id="request-1"))
+        with self.assertRaises(PayloadNotFound):
+            self.store.read(envelope.payload_ref, request_id="request-1")
+
+
+if __name__ == "__main__":
+    unittest.main()

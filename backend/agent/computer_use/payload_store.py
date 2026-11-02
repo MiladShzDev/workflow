@@ -1,0 +1,218 @@
+"""Request-scoped temporary payload storage for the trusted Computer Use runtime.
+
+This store is not a Workspace API and provides no path-based access to callers.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import secrets
+import tempfile
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from agent.computer_use.data_envelope import (
+    ComputerUseDataDirection,
+    ComputerUseDataEnvelope,
+    ComputerUseDataSensitivity,
+)
+
+
+class PayloadNotFound(LookupError):
+    pass
+
+
+class PayloadAccessDenied(PermissionError):
+    pass
+
+
+@dataclass(frozen=True)
+class _PayloadRecord:
+    path: Path
+    envelope: ComputerUseDataEnvelope
+    expires_at: float
+
+
+class ComputerUsePayloadStore:
+    """Private temp-file store with opaque references, request ownership and TTL."""
+
+    DEFAULT_MAX_PAYLOAD_BYTES = 10 * 1024 * 1024
+    DEFAULT_TTL_SECONDS = 300
+    DEFAULT_MAX_TOTAL_BYTES = 50 * 1024 * 1024
+    DEFAULT_MAX_ITEMS = 128
+    MAX_TTL_SECONDS = 900
+
+    def __init__(self, storage_dir: str | os.PathLike[str] | None = None, *,
+                 max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
+                 max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES,
+                 max_items: int = DEFAULT_MAX_ITEMS,
+                 ttl_seconds: int = DEFAULT_TTL_SECONDS, clock=time.monotonic):
+        if type(max_payload_bytes) is not int or not 1 <= max_payload_bytes <= 100 * 1024 * 1024:
+            raise ValueError("max_payload_bytes must be between 1 byte and 100 MiB")
+        if type(max_total_bytes) is not int or not 1 <= max_total_bytes <= 500 * 1024 * 1024:
+            raise ValueError("max_total_bytes must be between 1 byte and 500 MiB")
+        if type(max_items) is not int or not 1 <= max_items <= 10000:
+            raise ValueError("max_items must be between 1 and 10000")
+        if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
+            raise ValueError("ttl_seconds must be between 1 and 900")
+        self._owns_dir = storage_dir is None
+        if storage_dir is None:
+            self._root = Path(tempfile.mkdtemp(prefix="myagent-cu-payloads-"))
+        else:
+            self._root = Path(storage_dir)
+            self._root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self._root.is_symlink() or not self._root.is_dir():
+            raise ValueError("payload storage root must be a real directory")
+        try:
+            self._root.chmod(0o700)
+        except OSError:
+            if os.name == "posix":
+                raise
+        self._max_payload_bytes = max_payload_bytes
+        self._max_total_bytes = max_total_bytes
+        self._max_items = max_items
+        self._ttl_seconds = ttl_seconds
+        self._clock = clock
+        self._records: dict[str, _PayloadRecord] = {}
+        self._lock = threading.RLock()
+
+    def stage(self, *, data: bytes, direction: ComputerUseDataDirection,
+              media_type: str, source: str, destination: str, request_id: str,
+              sensitivity: ComputerUseDataSensitivity = ComputerUseDataSensitivity.CONFIDENTIAL
+              ) -> ComputerUseDataEnvelope:
+        if not isinstance(data, bytes):
+            raise ValueError("payload data must be bytes")
+        if len(data) > self._max_payload_bytes:
+            raise ValueError("payload exceeds configured size limit")
+        if not isinstance(media_type, str) or not re.fullmatch(
+            r"[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+", media_type
+        ) or len(media_type) > 127:
+            raise ValueError("media_type must be a normalized MIME type")
+        if not isinstance(direction, ComputerUseDataDirection):
+            raise ValueError("invalid data direction")
+        self._validate_content_type(media_type, data)
+        if not isinstance(sensitivity, ComputerUseDataSensitivity):
+            raise ValueError("invalid data sensitivity")
+        for name, value in (("source", source), ("destination", destination), ("request_id", request_id)):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{name} must be a non-empty bounded string")
+
+        payload_ref = secrets.token_urlsafe(32)
+        filename = hashlib.sha256(payload_ref.encode("ascii")).hexdigest() + ".payload"
+        target = self._root / filename
+        digest = hashlib.sha256(data).hexdigest()
+        envelope = ComputerUseDataEnvelope(
+            direction=direction, payload_ref=payload_ref, media_type=media_type.lower(),
+            byte_length=len(data), sha256=digest, source=source, destination=destination,
+            request_id=request_id, sensitivity=sensitivity,
+        )
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                target.unlink(missing_ok=True)
+            finally:
+                raise
+        with self._lock:
+            self._purge_expired_locked()
+            total_bytes = sum(item.envelope.byte_length for item in self._records.values())
+            if len(self._records) >= self._max_items or total_bytes + len(data) > self._max_total_bytes:
+                target.unlink(missing_ok=True)
+                raise ValueError("payload store capacity has been reached")
+            self._records[payload_ref] = _PayloadRecord(target, envelope, self._clock() + self._ttl_seconds)
+        return envelope
+
+    def read(self, payload_ref: str, *, request_id: str) -> bytes:
+        if not isinstance(payload_ref, str) or not payload_ref or len(payload_ref) > 128:
+            raise PayloadNotFound("payload reference was not found")
+        with self._lock:
+            self._purge_expired_locked()
+            record = self._records.get(payload_ref)
+            if record is None:
+                raise PayloadNotFound("payload reference was not found or has expired")
+            if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
+                raise PayloadAccessDenied("payload belongs to a different request")
+            try:
+                data = record.path.read_bytes()
+            except OSError as exc:
+                self._records.pop(payload_ref, None)
+                raise PayloadNotFound("payload bytes are unavailable") from exc
+            if len(data) != record.envelope.byte_length or not secrets.compare_digest(
+                hashlib.sha256(data).hexdigest(), record.envelope.sha256
+            ):
+                self._records.pop(payload_ref, None)
+                record.path.unlink(missing_ok=True)
+                raise PayloadNotFound("payload integrity check failed")
+            return data
+
+    def describe(self, payload_ref: str, *, request_id: str) -> ComputerUseDataEnvelope:
+        with self._lock:
+            self._purge_expired_locked()
+            record = self._records.get(payload_ref)
+            if record is None:
+                raise PayloadNotFound("payload reference was not found or has expired")
+            if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
+                raise PayloadAccessDenied("payload belongs to a different request")
+            return record.envelope
+
+    def delete(self, payload_ref: str, *, request_id: str) -> bool:
+        with self._lock:
+            record = self._records.get(payload_ref)
+            if record is None:
+                return False
+            if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
+                raise PayloadAccessDenied("payload belongs to a different request")
+            self._records.pop(payload_ref, None)
+            record.path.unlink(missing_ok=True)
+            return True
+
+    def cleanup(self) -> int:
+        with self._lock:
+            return self._purge_expired_locked()
+
+    def close(self) -> None:
+        with self._lock:
+            records = list(self._records.values())
+            self._records.clear()
+            for record in records:
+                record.path.unlink(missing_ok=True)
+            if self._owns_dir:
+                try:
+                    self._root.rmdir()
+                except OSError:
+                    pass
+
+    @staticmethod
+    def _validate_content_type(media_type: str, data: bytes) -> None:
+        """Reject obvious MIME/signature mismatches; unknown formats remain adapter-validated."""
+        normalized = media_type.lower()
+        signatures = (
+            ("image/png", b"\x89PNG\r\n\x1a\n"),
+            ("image/jpeg", b"\xff\xd8\xff"),
+            ("application/pdf", b"%PDF-"),
+            ("image/gif", b"GIF87a"),
+            ("image/gif", b"GIF89a"),
+        )
+        for expected, signature in signatures:
+            if normalized == expected and not data.startswith(signature):
+                raise ValueError(f"payload bytes do not match declared media type {expected}")
+        if normalized.startswith("text/"):
+            try:
+                data.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError("text payload must be valid UTF-8") from exc
+
+    def _purge_expired_locked(self) -> int:
+        now = self._clock()
+        expired = [key for key, value in self._records.items() if value.expires_at <= now]
+        for key in expired:
+            record = self._records.pop(key)
+            record.path.unlink(missing_ok=True)
+        return len(expired)

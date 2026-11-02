@@ -50,3 +50,12 @@ __all__ = [
     "ComputerUseResult",
     "UnsupportedPlatformAdapter",
 ]
+
+__all__.extend([
+    "ComputerUseDataDirection",
+    "ComputerUseDataEnvelope",
+    "ComputerUseDataSensitivity",
+    "ComputerUsePayloadStore",
+    "PayloadAccessDenied",
+    "PayloadNotFound",
+])
