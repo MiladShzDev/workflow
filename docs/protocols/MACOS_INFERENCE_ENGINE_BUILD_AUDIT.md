@@ -64,3 +64,13 @@
 ## وضعیت شواهد
 
 این ممیزی از سورس‌های قابل‌مشاهده در commitهای قفل‌شده و فایل‌های repository تهیه شده است. فرمان ساخت روی مک کاربر اجرا نشده است. نسخه‌های دقیق وابستگی‌های انتقالی، صحت ساخت، خروجی‌های باینری، CoreML/Metal فعال، امضا و smoke test همچنان **تأییدنشده** هستند.
+
+
+## 2026-11-02 — Developer-reported llama.cpp model-backed smoke evidence (candidate only)
+
+- On the developer's Apple M4, the pinned candidate `llama-cli` loaded `~/.myagent/models/dolphin3-ollama.gguf` (GGUF v3; 292 tensors; 77 metadata entries; runtime quantization label `Q4_K - Medium`; 4.58 GiB) and generated non-empty text. The model remains outside the application/candidate payload.
+- The supplied verbose runtime excerpt reports KV-cache layers 19–31 on `MTL0`, a 64 MiB MTL0 KV buffer, a 116.51 MiB MTL0 compute buffer, a 32.52 MiB CPU compute buffer, and multiple compiled/loaded Metal kernels. This supports that Metal compute was active during model-backed generation.
+- The excerpt does not show the summary count for model weight layers offloaded to GPU. KV-cache placement must not be represented as weight-layer offload. Capture the explicit offload summary from the start of the verbose log before claiming a layer count or complete GPU residency.
+- Developer-reported throughput was approximately 19.9–20.2 generated tokens/s, with prompt processing approximately 73–89 tokens/s across the supplied runs. The verbose run was capped at 64 generated tokens and context 512; this is a smoke test, not a benchmark or quality evaluation.
+- The separately downloaded Qwen 27B NVFP4 GGUF has not been tested for format/backend compatibility or execution. Its 15.95 GiB weight file exceeds the host's 16 GiB unified-memory capacity by itself; do not attempt execution on this host without a separately reviewed memory/compatibility plan.
+- This evidence is user-reported and does not establish packaged runtime acceptance, signing/notarization, or readiness. Candidate and all readiness flags remain not accepted/false.
