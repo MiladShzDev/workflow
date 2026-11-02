@@ -176,6 +176,14 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn('"target_application":"TextEdit"', payload)
         self.assertIn(text, payload)
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
+        self.assertEqual(
+            result.data["verification"]["status"],
+            "helper_completed",
+        )
+        self.assertEqual(
+            result.data["verification"]["method"],
+            "system_events_frontmost_check_coregraphics_unicode_event",
+        )
 
     def test_unicode_helper_cancellation_is_reported(self):
         manager = Mock()
