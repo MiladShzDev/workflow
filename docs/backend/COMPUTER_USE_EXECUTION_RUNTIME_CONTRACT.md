@@ -1,3 +1,7 @@
+> **ADR-072 contract extension (2026-11-02):** This existing trusted execution runtime is the foundation for bidirectional Computer Use. Computer → selected Provider data ingress and selected Provider → Computer data egress remain inside this same approval/execution boundary; they do not introduce a parallel runtime. See `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`. Existing source behavior is retained; new transfer paths are not yet implemented or validated. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-01 — READ_SCREEN managed cancellation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - `MacOSScreenObservationAdapter` injects the shared ProcessManager into `MacOSScreenObserver`; `screencapture` runs as a non-shell managed child process scoped by the current Action request ID.
