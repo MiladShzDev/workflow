@@ -1,3 +1,13 @@
+## 2026-11-02 — llama.cpp capture-limit regression validated (USER-REPORTED BACKEND SUITE PASS)
+
+- Developer reran the full Backend suite after the test-fixture stabilization: `python -m unittest discover -s tests -v` from `backend/`.
+- Exact reported result: 2,235 tests in 10.991s; `OK (skipped=6)` — 2,235 passed, 6 skipped, zero failures/errors.
+- The capture-limit regression test is covered by the successful full discovery run. No separate focused-module result was supplied.
+- Test fix commit: `30dfb0e9997316809f2cb9016b7b6aab46b49b2f`; validation evidence recorded in `docs/history/VALIDATION_LOG.md` at commit `5030d523ed5fb34c026007e00b1fffdba01399e7`.
+- Evidence is developer-reported local macOS execution; no CI result is used. This closes the current Backend full-suite regression gate only; it does not imply other product or platform acceptance gates passed.
+
+---
+
 ## 2026-11-02 — llama.cpp capture-limit regression fixture (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Stabilized `test_rejects_output_larger_than_capture_limit` by removing the fixture's artificial 10-second child-process delay after oversized stdout emission. The test now exercises overflow detection without depending on that timing window.
