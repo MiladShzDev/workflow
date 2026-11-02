@@ -1,3 +1,12 @@
+## 2026-11-02 — Packaged macOS Release inspection (USER-REPORTED; ACCEPTANCE OPEN)
+
+- Local inspection found the Release app at `desktop/build/macos/Build/Products/Release/desktop.app`, with Bundle ID `com.example.desktop`, universal outer executable, bundled arm64 Backend, and Ad-hoc signatures without Team ID. Local codesign verification passed, but Developer ID signing/notarization is not established.
+- The built app reports App Sandbox and `get-task-allow=true`; the source Release entitlement file does not declare get-task-allow, so the discrepancy needs Xcode build-setting/signing investigation. Four checked privacy usage-description keys (camera, microphone, Apple Events, screen capture) are absent; feature-specific requirements and packaged TCC behavior remain unverified.
+- Source review confirms Release launches the bundled Backend as a child process; Debug uses the external source-checkout Backend. The configured bundle ID/product metadata remain generic placeholders.
+- This is inspection evidence only. No implementation or readiness flag changed. Packaged Release acceptance remains OPEN / NOT ACCEPTED; preserve `execution_enabled=False` and `enabled=False`. Details: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-02 — Whisper fallback candidate local validation update (USER-REPORTED PASS; ACCEPTANCE PENDING)
 
 - The macOS 27.2 candidate build completed on the developer's Apple M4 for pinned llama.cpp and whisper.cpp sources; all three candidate binaries were arm64. Candidate preflight passed metadata/SHA-256, architecture/linkage and CLI startup checks.
