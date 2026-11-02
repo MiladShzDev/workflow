@@ -139,3 +139,9 @@ Result: **36/36 tests PASS** (`OK`); compileall completed without reported error
 - [ ] Run focused Flutter timeline tests, dart format, full Flutter suite and flutter analyze locally.
 - [ ] Verify authenticated API status reload, image payload transport limits, macOS Screen Recording behavior and Workspace non-regression.
 - **Status:** source updated on `main`; validation pending. API composition remains `enabled=False`; no OS Action execution is enabled or accepted.
+
+
+- [x] Add UI-side Base64/decoded-size bounds and PNG-signature validation before rendering READ_SCREEN observations.
+- [x] Add malformed and oversized observation widget regressions.
+- [ ] Run the new focused Flutter tests and formatter locally; rerun full Flutter suite and analyzer as required.
+- **Follow-up status (2026-11-02):** source committed on `main`; local validation is pending. This hardening does not enable OS execution.
