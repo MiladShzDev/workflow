@@ -19,6 +19,12 @@ class MacOSUnicodeInputRealSmokeTests(unittest.TestCase):
             self.skipTest("real Unicode input smoke test requires macOS")
         self.process_manager = ProcessManager()
         self.adapter = MacOSComputerAdapter(process_manager=self.process_manager)
+        focus = self.adapter.execute(
+            ComputerUseAction.FOCUS_APPLICATION,
+            {"application": "TextEdit"},
+            15,
+        )
+        self.assertTrue(focus.success, focus.message)
 
     def test_non_frontmost_target_fails_closed(self):
         token = self.process_manager.set_request_id("manual-cu-unicode-negative")
