@@ -185,7 +185,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             confirmed_units = int(raw_units)
         except (TypeError, ValueError) as exc:
             raise RuntimeError(
-                "macOS Unicode text helper did not confirm target identity"
+                "macOS Unicode text helper did not confirm the target process identity"
             ) from exc
         if target_pid <= 0 or confirmed_units != expected_units:
             raise RuntimeError(
