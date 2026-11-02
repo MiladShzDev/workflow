@@ -1,3 +1,14 @@
+## 2026-11-02 — CU-BD-03A Unicode text egress source implementation (VALIDATION PENDING)
+
+- Routed the existing approved macOS `TYPE_TEXT` Action through a trusted CoreGraphics Unicode-event helper so insertion does not depend on the active keyboard layout.
+- The helper resolves the exact approved target process, checks frontmost/live identity and event-posting permission, and posts to the resolved PID. It receives bounded JSON over the existing ProcessManager stdin channel; no clipboard is accessed.
+- Added optional bounded bytes-only stdin to ProcessManager and focused regression coverage. The helper remains under the existing ProcessManager request-scoped timeout/cancellation lifecycle.
+- This implements only the Unicode text portion of CU-BD-03; image/file/document/rich-data transfer remains unimplemented. UI effect remains unverified by the helper.
+- Source commits: `de07003b50ff9440238a139c207370c1c946f876`, `2f568e6ac33fa54fe921d5c4891a86e5535c03d6`, `387e5e9555a77ff4696835a12b4e642d19defac2`, `bc567ce751bc91856bc59aa0c588c20f97c9a5e6`, `98379e1490675761e21bdd183743ed5379774d66`, `e0cedfa8406ac3294c51f4e68544d9e572fcbc89`, `a8618d9e08be2eac5f3b288e7ce45dac19b26230`, `4b6e8b3e612567a8bb4c1cba86e9d281824a6472`, `c927431aa8033a94329905387662e3de92f48aab`, `29dd0acca9854b9fe916c48d08726bf1ed0d9b51`, `8d05b96e14035faed8f080950e53ef68190c7712`, `09c3a85c4f42f8ed724811b1afc6a41f05a7510d`, `6d70eb2a48f2d16a451a62d3de281d48b6751653`, `903929ba2cb07948e3bf016edf9caa4c05d5634a`, `c424b2464dc07bca20b1bf0b739ce0f5aab58565`, `8b1a13d0e88265f7e8dc43ca8b689536c45be85f`.
+- No local validation or feature-flag change is claimed.
+
+---
+
 ## 2026-11-02 — ADR-072 Bidirectional Computer Use architecture contract (DOCUMENTATION UPDATED; IMPLEMENTATION PENDING)
 
 - Recorded Computer Use as one bidirectional capability covering approved data ingress from the user's computer to the exact selected Provider/model and approved data egress from the Agent/selected Provider into supported applications.
