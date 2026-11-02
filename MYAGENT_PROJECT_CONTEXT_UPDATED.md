@@ -1,3 +1,13 @@
+## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (USER-REPORTED LOCAL FLUTTER VALIDATION PASS)
+
+- Added authenticated proposal-scoped cancellation from the Chat proposal card through AgentHome and the Desktop service. Cancel is offered only for `executing` proposals, duplicate in-flight submissions are blocked, status refresh remains available, and unknown outcome is not presented as rollback.
+- Developer-reported local validation from `desktop`: `flutter test test/native_inference_service_test.dart` **27/27 PASS**; `flutter test test/widgets/conversation_timeline_test.dart` **10/10 PASS**; full `flutter test` **447/447 PASS**.
+- This validates the affected Flutter client paths and the full Flutter test suite. It does not validate Backend tests, actual macOS OS-action cancellation, or end-to-end execution acceptance.
+- `enabled=False` and `execution_enabled=False` remain unchanged; Computer Use OS Action execution is still disabled.
+- Implementation commits: `b4598aa164d5808ee5779fd2eb217a0276dcff2c`, `2092235c10bea64e2e6ec14f8a4b501b2a7ef25d`, `e9dc70e875d85b0648588ca2fa5e78a09a63aa2d`, `833d0a8698217a3d7126572c5a894851b85147d7`, `4fb858def63abbfa815f9240048a1051293b3ebb`, `04461127e2cee4d60cd28c9186a89aeec9370905`.
+
+---
+
 ## 2026-11-02 — Chat Computer Use Execute/Status/Cancel UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added an authenticated Desktop client call for the proposal-scoped cancellation endpoint. The request carries only the proposal ID; the Backend remains authoritative for proposal identity, admission and cancellability.
