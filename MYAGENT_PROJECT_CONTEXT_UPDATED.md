@@ -1,3 +1,12 @@
+## 2026-11-02 — CU-BD-03A SDK compatibility and capture-limit fixes (LOCAL REVALIDATION PENDING)
+
+- Developer-reported tests before fixes: ProcessManager 10/10 and macOS adapter/input automation 41/41 passed; compileall and git diff --check completed cleanly. Full Backend suite had 2,244 tests, one llama.cpp capture-limit classification failure and 9 skipped. Opt-in Unicode smoke had 2 passes and one failure because the Swift helper did not compile against macOS 27.2 SDK.
+- Updated Swift API usage for NSAppleScript result/error handling, CoreGraphics Unicode length type and PID-targeted event posting. Updated llama.cpp timeout-boundary handling to drain reader threads and prioritize an observed output overflow over a timeout classification.
+- Source commits: `700a3c6107deafd81a3432d13e2192e7b59c5b05`, `2b8abda9e885a52516b728b79af0a3c5532a62ea`.
+- Post-fix focused/full tests, real TextEdit smoke and PyInstaller Debug packaging remain pending. No acceptance or readiness flag changed; Computer Use execution remains disabled.
+
+---
+
 ## 2026-11-02 — ProcessManager stdin cancellation coverage added (LOCAL VALIDATION PENDING)
 
 - Added a request-scoped ProcessManager regression test whose child signals readiness only after fully consuming stdin; the test then cancels the exact managed child and asserts cancellation classification plus process-registry cleanup.
