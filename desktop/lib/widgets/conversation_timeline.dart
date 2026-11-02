@@ -209,10 +209,28 @@ class _ComputerUseProposalCard extends StatelessWidget {
     if (resultData is Map &&
         resultData['mime_type'] == 'image/png' &&
         resultData['image_base64'] is String) {
-      try {
-        observationBytes = base64Decode(resultData['image_base64'] as String);
-      } on FormatException {
-        observationBytes = null;
+      final encodedImage = resultData['image_base64'] as String;
+      // The Backend caps the complete canonical result payload. Apply a
+      // separate UI-side bound before allocating decoded image memory.
+      const maxEncodedImageLength = 12 * 1024 * 1024;
+      const maxDecodedImageBytes = 8 * 1024 * 1024;
+      if (encodedImage.length <= maxEncodedImageLength) {
+        try {
+          final decodedImage = base64Decode(encodedImage);
+          const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+          final hasPngSignature = decodedImage.length >= pngSignature.length &&
+              List<int>.generate(
+                pngSignature.length,
+                (index) => decodedImage[index],
+              ).toString() ==
+                  pngSignature.toString();
+          if (decodedImage.length <= maxDecodedImageBytes &&
+              hasPngSignature) {
+            observationBytes = decodedImage;
+          }
+        } on FormatException {
+          observationBytes = null;
+        }
       }
     }
     final statusLabel = switch (status) {
