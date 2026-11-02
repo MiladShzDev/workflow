@@ -1,3 +1,8 @@
+## 2026-11-02 — Validate Chat Computer Use Execute/Status/Cancel UI
+
+- Developer-reported local Flutter validation: NativeInferenceService **27/27 PASS**, ConversationTimeline **10/10 PASS**, and full Desktop Flutter suite **447/447 PASS**.
+- This closes the local Flutter validation gap for the cancellation UI integration. Backend activation, live macOS OS-action/cancellation behavior and end-to-end Computer Use acceptance remain separate gates; execution remains disabled.
+
 ## 2026-11-02 — Chat Computer Use cancellation controls
 
 - Added authenticated proposal-scoped cancellation to the Desktop service and wired the Cancel control through the Chat proposal card and AgentHome.
