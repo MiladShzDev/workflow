@@ -216,4 +216,69 @@ void main() {
     expect(find.textContaining('Do not submit it again.'), findsOneWidget);
   });
 
+  testWidgets('rejects malformed and oversized screen observations', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            proposals: [
+              {
+                'proposal_id': 'proposal-invalid-image',
+                'status': 'succeeded',
+                'action': 'read_screen',
+                'parameters': {},
+              },
+            ],
+            executionStates: {
+              'proposal-invalid-image': {
+                'status': 'succeeded',
+                'result_data': {
+                  'mime_type': 'image/png',
+                  'image_base64': 'bm90LWEtcG5n',
+                },
+              },
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Screen observation'), findsNothing);
+    expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets('does not decode screen observations above the encoded size limit', (tester) async {
+    final oversizedBase64 = List<String>.filled(12 * 1024 * 1024 + 1, 'A').join();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            proposals: const [
+              {
+                'proposal_id': 'proposal-large-image',
+                'status': 'succeeded',
+                'action': 'read_screen',
+                'parameters': {},
+              },
+            ],
+            executionStates: {
+              'proposal-large-image': {
+                'status': 'succeeded',
+                'result_data': {
+                  'mime_type': 'image/png',
+                  'image_base64': oversizedBase64,
+                },
+              },
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Screen observation'), findsNothing);
+    expect(find.byType(Image), findsNothing);
+  });
+
 }
