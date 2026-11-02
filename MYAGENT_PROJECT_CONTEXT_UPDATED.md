@@ -6167,3 +6167,9 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - The pinned macOS candidate `llama-cli` loaded the developer's existing `~/.myagent/models/dolphin3-ollama.gguf` (GGUF v3, 292 tensors, 77 metadata entries, 4.58 GiB; runtime `Q4_K - Medium`) and generated non-empty text. A separate interactive session also handled a second prompt.
 - Developer-supplied verbose output shows MTL0 KV-cache placement, MTL0 compute allocation, and Metal kernels compiled/loaded; reported generation throughput was about 19.9–20.2 tokens/s. Exact model weight-layer offload count is not established by the excerpt.
 - This is a focused user-reported model-backed smoke test, not full performance/quality validation or product acceptance. Candidate remains NOT ACCEPTED; app staging/signing/notarization and readiness promotion remain open. Qwen 27B NVFP4 remains untested. Details: `docs/history/VALIDATION_LOG.md` and `docs/protocols/MACOS_INFERENCE_ENGINE_BUILD_AUDIT.md`.
+
+
+### Supplemental result — Dolphin 33/33 GPU-layer offload confirmed (2026-11-02, USER-REPORTED)
+
+- Follow-up verbose-log lines explicitly report `offloaded 33/33 layers to GPU`, including 31 repeating layers and the output layer. The same log reports a 4403.50 MiB MTL0-mapped model buffer and a 281.82 MiB CPU-mapped model buffer.
+- This confirms full model-layer offload to Metal for the tested Dolphin run on the Apple M4 candidate. It does not imply all runtime allocations are GPU-resident or establish support for Qwen NVFP4. Candidate remains NOT ACCEPTED pending remaining product acceptance gates. See the validation log and macOS inference build audit.
