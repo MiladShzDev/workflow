@@ -1433,3 +1433,15 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Evidence source: developer-provided terminal output in the project conversation; not independently executed by CI or this editing environment.
 - Overall Batch 3 remains **NOT ACCEPTED** pending real Accessibility interaction-free UI inspection, packaged-app TCC checks, Workspace/product review, and packaged-product acceptance.
 - Safety boundary unchanged: `execution_enabled=False` and OS Action execution remain disabled.
+
+
+## 2026-11-02 — Batch 3 macOS Accessibility Finder UI inspection (USER-REPORTED PASS; TERMINAL CONTEXT)
+
+- Developer opened a real Finder window with AppleScript; Finder returned window ID `1289`.
+- Developer then queried the Finder process through System Events, retrieving the window name and UI-element count. Actual output: `Milad’s MacBook Air, 6`.
+- This confirms that the invoking Terminal/osascript context could enumerate a real Finder window and read its UI-element count without an Accessibility permission error. The earlier `NO_FINDER_WINDOWS` result was an empty-window condition, not a permission denial.
+- Combined with the previously recorded real READ_SCREEN result (`image/png`, valid PNG signature, 1,870,858 decoded bytes), source-checkout/Terminal Screen Observation and interaction-free Finder Accessibility inspection have both been demonstrated on the developer's macOS host.
+- Evidence source: developer-supplied terminal output in the project conversation; not independently executed in this editing environment.
+- Scope limitation: this does **not** establish Screen Recording or Accessibility authorization for the signed packaged MyAgent Release app or its bundled Backend child, nor packaged-app end-to-end observation/rendering. No click, typing, or other OS input action was performed.
+- Next gate: inspect and validate the packaged Release app's bundle identity, signing/entitlements, TCC authorization and Backend-child process identity; then perform read-only screen observation from the packaged app. Workspace/product review and packaged-product acceptance remain open.
+- Overall Batch 3 remains **NOT ACCEPTED**. Safety boundary unchanged: `execution_enabled=False`, `enabled=False`, and OS Action execution remain disabled.
