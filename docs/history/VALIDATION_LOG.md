@@ -1,7 +1,7 @@
 ## 2026-11-02 — ProcessManager bounded-stdin cancellation regression (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added `test_stdin_process_cancellation_terminates_child_and_cleans_registry` to `backend/tests/test_process_manager.py`.
-- The test sends a bounded stdin payload to a request-scoped child, waits until the child is registered, cancels the exact request, and asserts confirmed cancellation, non-timeout classification, worker completion and an empty active-process registry.
+- The child now writes a readiness marker only after it has fully consumed the bounded stdin payload. The test waits for that marker before cancelling the exact request, then asserts confirmed cancellation, non-timeout classification, worker completion and an empty active-process registry.
 - Production ProcessManager behavior is unchanged. This closes a direct test-coverage gap for cancellation when `communicate(input=...)` is used by the CU-BD-03A Unicode helper; it does not prove real Swift/macOS behavior.
 - **NOT RUN:** focused ProcessManager tests, compileall and the full Backend suite. No PASS is claimed.
 - Required local validation from `backend/`:
@@ -11,7 +11,7 @@
   python -m unittest discover -s tests -v
   git diff --check
   ```
-- Source commit: `2b09ead60f15276f372a42716b7f97436ecad984`. Computer Use activation flags remain disabled.
+- Initial test commit: `2b09ead60f15276f372a42716b7f97436ecad984`; deterministic stdin-consumption synchronization: `56b0eba2f5b10efb2ea8aeab7c099c3fa43d2c12`. Computer Use activation flags remain disabled.
 
 ---
 
