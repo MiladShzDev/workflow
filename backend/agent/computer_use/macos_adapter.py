@@ -51,10 +51,6 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         if request.operation == "click":
             x, y = request.parameters["x"], request.parameters["y"]
             input_statement = f"tell targetProcess to click at {{{x}, {y}}}"
-        elif request.operation == "type_text":
-            # Unicode text is sent by the trusted CoreGraphics helper below;
-            # AppleScript is used only to resolve and bind the target PID.
-            input_statement = None
         else:
             key = request.parameters["key"].lower()
             input_statement = f"tell targetProcess to key code {self._key_code(key)}"
