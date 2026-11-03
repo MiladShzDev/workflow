@@ -5605,3 +5605,8 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Preserved staged application files until their bounded 300-second TTL because `open -a` dispatch does not establish that the target application has finished reading the file. The existing 30-second expiry sweep remains responsible for those staged copies.
 - Hardened failed-unlink behavior so in-memory records survive for retry; expired source references fail closed. Added lifecycle and cleanup-failure regression tests.
 - Source branch: `codex/cu-bd-03b-terminal-payload-cleanup`. Local validation is pending; exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`. Computer Use remains disabled.
+
+### Follow-up — cleanup safety and retry boundary
+
+- Request-terminal cleanup removes source payload bytes immediately, but deliberately retains files already dispatched to target applications until the 300-second TTL; no application-consumption acknowledgement exists.
+- Unlink failures retain records for in-process retry. The payload store and temporary-root index are process-local, so crash-time orphan discovery across process restarts remains open.
