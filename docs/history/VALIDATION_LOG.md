@@ -1,3 +1,16 @@
+## 2026-11-03 — CU-BD-03B local Backend validation (USER-REPORTED PASS; RUNTIME INTEGRATION OPEN)
+
+- Evidence source: developer-supplied terminal output from the macOS `.venv`, run from `backend/`. These commands were not independently executed in this documentation environment.
+- `python -m unittest tests.test_macos_payload_transfer tests.test_computer_use_payload_store -v` — **18/18 tests PASS**, 0 failures/errors (0.009s). Coverage includes exact staged payload dispatch without shell, request-scoped cleanup, non-macOS rejection, MIME/destination/digest/direction validation, unknown dispatch outcome retention, payload-store isolation, quotas, permissions, MIME/signature checks, expiry and digest integrity.
+- `python -m compileall agent api tests` — **PASS**, completed without reported compilation errors.
+- `git diff --check` — **PASS**, no error output reported.
+- `python -m unittest discover -s tests -v` — **2,253 tests passed, 9 skipped, 0 failures/errors** (11.072s; final result `OK (skipped=9)`).
+- **Validation status:** focused transfer/store tests and full Backend regression suite are **PASS (developer-reported)**. Compile and diff checks are also PASS (developer-reported).
+- **Scope limitation:** this evidence does not establish end-to-end invocation through the canonical ActionProtocol/approval/execution composition, nor a real target-application import/acceptance check. CU-BD-03B therefore remains **PARTIALLY VALIDATED / NOT ACCEPTED** until runtime integration and the corresponding approval-bound end-to-end checks are implemented and validated.
+- Computer Use activation flags remain unchanged: `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B controlled macOS payload handoff (SOURCE UPDATED; VALIDATION NOT RUN)
 
 - Added `backend/agent/computer_use/macos_payload_transfer.py` and `backend/tests/test_macos_payload_transfer.py`. The tests cover bounded MIME allowlisting, request-scoped payload identity, destination/digest/direction binding, private staging permissions, managed no-shell dispatch, cleanup authorization and unknown dispatch outcomes.
