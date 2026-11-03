@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B cross-process recovery validation complete (USER-REPORTED PASS; PRODUCT GATES OPEN)
+
+- Developer-reported local evidence: focused recovery/payload/transfer/AgentContainer suite **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped**; `compileall` and `git diff --check` clean.
+- Nine-module Workspace Regression **61 passed, 2 subtests passed**.
+- Real macOS Preview smoke **1/1 PASS**; developer visually confirmed the 64×64 checkerboard rendered with no import/error dialog.
+- The local validation gates for this recovery update are closed. This is not overall Computer Use product acceptance and does not establish packaged-app/TCC behavior or arbitrary destination-app acceptance.
+- Keep `enabled=False` and `execution_enabled=False` pending remaining contract/product gates. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temp recovery Backend validation (USER-REPORTED PASS; ACCEPTANCE GATES OPEN)
 
 - Developer-reported local Backend validation: focused recovery/payload/transfer/AgentContainer suite **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped, zero failures/errors**.
