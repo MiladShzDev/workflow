@@ -1,3 +1,4 @@
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -46,7 +47,10 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         from core.agent_container import AgentContainer
         from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
         from agent.computer_use.payload_store import ComputerUsePayloadStore
+        from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
         instance = AgentContainer.__new__(AgentContainer)
         instance._payload_resources_closed = True
         instance.process_manager = Mock()
@@ -56,7 +60,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         previous_transfer.close.return_value = True
         instance.computer_use_payload_store = previous_store
         instance.computer_use_payload_transfer = previous_transfer
-        instance.computer_use_disclosure_store = Mock()
+        instance.computer_use_disclosure_store = ComputerUseDisclosureStore(temp.name)
         instance.computer_use_engine = SimpleNamespace(
             _adapter=SimpleNamespace(_payload_transfer=previous_transfer)
         )
