@@ -189,6 +189,19 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertFalse(payload_path.exists())
         self.assertFalse(storage_root.exists())
 
+    def test_close_retains_payload_record_when_unlink_fails(self):
+        envelope = self.stage(data=b"close-retry")
+        payload_path = self.store._records[envelope.payload_ref].path
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            self.assertFalse(self.store.close())
+
+        self.assertIn(envelope.payload_ref, self.store._records)
+        self.assertTrue(payload_path.exists())
+        self.assertTrue(self.store.close())
+        self.assertNotIn(envelope.payload_ref, self.store._records)
+        self.assertFalse(payload_path.exists())
+
     def test_explicit_delete_removes_payload(self):
         envelope = self.stage()
         self.assertTrue(self.store.delete(envelope.payload_ref, request_id="request-1"))
