@@ -1,3 +1,10 @@
+## 2026-11-03 — Flutter analyzer cleanup source update (LOCAL VALIDATION PENDING)
+
+- Removed the unused `_runLocalPrompt` GGUF generation path and its write-only response/error state from `NativeInferenceScreen`; retained the model-refresh loading lifecycle and selection behavior.
+- Added a `mounted` guard after asynchronous Computer Use session creation and before using the State context to open a dialog. Cleaned the reported string interpolation and flow-control style findings in `main.dart`.
+- Source commits: `13d9dad29599b668deeb18e8f4d2125dfe29ced9`, `cd17c98cbcdbd047d12a2b37b6b7bf1218e7e54f`, `ef3459afd2f553796f8036b0ccb2bc29a4fa6f8d`.
+- NOT RUN: `flutter analyze`, `dart format`, and Flutter tests after these edits. The previous 454/454 result predates this cleanup and is not evidence for this source revision.
+
 ## 2026-11-03 — Flutter TaskService prompt-log privacy regression locally validated (USER-REPORTED PASS)
 
 - The TaskService rejection diagnostic no longer logs Backend-controlled `message` content, because that field may echo the user's private task prompt. Rejection logs retain only the bounded lifecycle `status` metadata.
