@@ -1,7 +1,7 @@
 ## 2026-11-03 — CU-BD-03B cross-process temporary artifact recovery source added
 
 - Added locked per-process temp roots under stable app-owned directories for payloads and staged application files. Startup recovery is conservative: it skips active owners and removes only known regular artifacts after TTL; symlinks, unknown entries and unexpired staged files are preserved.
-- Close paths retain records and locks when unlink fails. Added regression tests for orphan cleanup and active-owner/symlink/unknown-file safety.
+- Close paths retain records and locks when unlink fails; AgentContainer refuses to replace prior indexes until cleanup succeeds. Added regression tests for orphan cleanup, active-owner/fresh-lock/symlink/unknown-file safety, startup wiring and retryable close.
 - Local tests, compileall, full Backend/Workspace regression and Preview smoke have **not run** for this update. Computer Use remains disabled.
 - Details and exact validation commands: `docs/history/VALIDATION_LOG.md` and `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
 
