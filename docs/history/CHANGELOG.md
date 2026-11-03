@@ -5558,3 +5558,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Commits: `0aadb2e11f5055bfd08a6e9888a21e363ed22c39`, `02aea293df23446b6508ce5ea2e2a052fe2e82ee`.
 - Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-11-03 — Align macOS Computer Use capability matrix regression test
+
+- Updated the hardening test's expected supported-action set to include `IMPORT_PAYLOAD`, matching the macOS adapter's existing implementation and advertised capability.
+- Test-only change; production behavior and Computer Use activation flags are unchanged. Post-fix local validation is pending.
+- Commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
