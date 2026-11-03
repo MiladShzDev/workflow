@@ -470,6 +470,19 @@ class AgentContainer:
             enabled=enabled,
         )
 
+    def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
+        """Purge expired source payloads and staged macOS transfers."""
+        return (
+            self.computer_use_payload_store.cleanup(),
+            self.computer_use_payload_transfer.cleanup_expired(),
+        )
+
+    def close(self) -> None:
+        """Release request-scoped OS helpers and all temporary payload files."""
+        self.process_manager.cancel_all()
+        self.computer_use_payload_transfer.close()
+        self.computer_use_payload_store.close()
+
     def sync_provider_runtime(self) -> None:
         self.provider_manager.sync_dynamic(
             self.provider_registry.list(),
