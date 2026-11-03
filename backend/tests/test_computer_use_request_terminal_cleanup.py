@@ -88,6 +88,28 @@ class ComputerUseRequestTerminalCleanupTests(unittest.TestCase):
             restored = RequestStateManager(RequestStore(directory))
             self.assertEqual(restored.get("request-cleanup-failure")["status"], "failed")
 
+    def test_cleanup_callback_failure_is_retried_by_periodic_sweep(self):
+        with tempfile.TemporaryDirectory() as directory:
+            attempts = []
+
+            def flaky_cleanup(request_id):
+                attempts.append(request_id)
+                if len(attempts) == 1:
+                    raise OSError("temporary filesystem failure")
+
+            manager = RequestStateManager(
+                RequestStore(directory),
+                on_terminal=flaky_cleanup,
+            )
+            manager.create("request-retry", "local", "prompt", computer_use_enabled=True)
+
+            with self.assertLogs("agent.core.request_state", level="ERROR"):
+                self.assertTrue(manager.update_status("request-retry", "failed"))
+
+            self.assertEqual(manager.retry_terminal_cleanup(), 1)
+            self.assertEqual(attempts, ["request-retry", "request-retry"])
+            self.assertEqual(manager.retry_terminal_cleanup(), 0)
+
     def test_non_computer_use_terminal_request_does_not_invoke_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
             cleaned = []
