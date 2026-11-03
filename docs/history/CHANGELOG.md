@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B canonical Action runtime integration (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added `IMPORT_PAYLOAD` to the existing Computer Use action model and allowlist, injected the trusted payload store/transfer primitive into the canonical macOS adapter composition, and bound the transfer to the active ProcessManager request identity.
+- The authenticated proposal route validates the exact transfer fields and the existing durable approval digest binds payload reference, digest, MIME and destination. Request-scoped cancellation now includes payload import.
+- Added an end-to-end source test from approved proposal through ComputerUseExecutionUseCase and canonical ActionExecutor to the macOS adapter, plus API cancellation coverage. The test asserts exact staged bytes and the conservative `unknown` outcome after `open -a` dispatch.
+- **NOT RUN after this update:** the new integration/API tests, related Computer Use regression, compileall, full Backend suite, Workspace regression or live macOS application acceptance. No PASS is claimed. API execution remains disabled.
+- Commits: `3aa30c44866ab6b09cb914658a198138d2ada5ec`, `b28221c3ce804832ab7e98a65fda17cd5a8599a3`, `6419da0b2a5229411410566b9fd41c5ca769967d`, `83b3eb4744e3de280d6f02be35b15683e5241c6d`, `2c388ad52b3685e72ed7d819a929fcf8d8c6886a`, `e2b6ff78831cc9df76b2bba9eaaee8111f9adf2d`, `5dfea8621848cf7ed8dfe76dcc39f57a745b09d0`, `5b1cafa0e9a365dac9eb655726867dcaac479112`, `eca6477a133691156e56f10845395d1fe2cf374d`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff source slice
 
 - Added a bounded trusted macOS payload transfer primitive that checks request ownership, egress direction, exact target application, MIME allowlist and approved SHA-256 before staging and dispatch. It uses private staging permissions and managed ProcessManager execution without a shell.
