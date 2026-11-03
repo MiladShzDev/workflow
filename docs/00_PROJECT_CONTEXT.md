@@ -1,3 +1,11 @@
+## 2026-11-03 — TaskService prompt-log privacy regression fixed and Flutter-validated
+
+- Task rejection diagnostics no longer include Backend `message` text, preventing user prompt disclosure through logs; status-only rejection metadata is retained.
+- Implementation commit: `34ea14b73fdf257a5c0783d3919bcb06eac9f246`.
+- Developer-reported local validation: focused TaskService tests PASS and full Flutter suite **454/454 PASS**. This is Flutter test evidence only; fresh analyzer/build and Backend validation are not implied. Details: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-04 regression fixes (LOCAL VALIDATION PENDING)
 
 - Updated the GGUF Computer Use API regression expectation to assert the persisted `model_id="quantized-model.gguf"` passed to request registration.
