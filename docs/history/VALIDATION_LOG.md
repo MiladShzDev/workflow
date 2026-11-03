@@ -1840,3 +1840,18 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The developer also reported the focused Backend validation batch passed **57/57** tests (8 adapter-hardening tests plus 49 payload-import/transfer/store/approval/composition integration tests); `python -m compileall agent api tests` and `git diff --check` completed without reported errors. These are developer-supplied local results, not independently executed here.
 - The Preview smoke and visual confirmation establish this tested PNG-to-Preview path only. They do not establish all CU-BD-03B acceptance gates, request-terminal payload cleanup integration, full Backend regression after the capability-matrix fixture correction, broader Workspace non-regression, or other application/file formats.
 - **Status:** Preview real-app smoke = PASS (user-reported); CU-BD-03B overall = PARTIAL / NOT ACCEPTED pending remaining contract and regression gates. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+## 2026-11-03 — CU-BD-03B Preview visual confirmation (USER-REPORTED PASS)
+
+- Developer confirmed that the real Preview window opened and visibly rendered the red-and-blue checkerboard PNG. The confirmation answers the smoke test's requested human check; the user reported no import/error dialog.
+- This closes the visual-confirmation sub-gate for the previously run Preview smoke only. The smoke result remains developer-reported: **1/1 PASS** (0.294s), staged bytes matched the fixture, and Preview listed the PNG document.
+- This evidence predates the request-terminal cleanup source batch below and must not be treated as validation of that new branch.
+
+## 2026-11-03 — CU-BD-03B request-terminal cleanup wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source branch: `codex/cu-bd-03b-terminal-payload-cleanup`. Changes add an optional RequestStateManager terminal callback for opted-in Computer Use requests; it runs after durable completion/failure/cancellation/recovery transitions. AgentContainer binds it to source-payload cleanup, and FastAPI startup retries cleanup for terminal requests left by a crash between persistence and callback.
+- Staged application copies are intentionally retained until the existing 300-second TTL because `open -a` completion does not prove the target application has finished reading the file. The existing 30-second expiry sweep removes them after expiry. Source payload bytes are cleaned at request terminal.
+- Failed unlink operations retain their in-memory records for retry. Expired source payload references fail closed while cleanup is pending. Cleanup callback failures are logged and do not change the durable Request state.
+- Regression source added/extended for terminal `set_response`, `update_status`, `cancel`, restart recovery, startup retry, callback failure, AgentContainer composition, request isolation, failed unlink retry, and expired payload/transfer cleanup retry.
+- **NOT RUN on this branch:** from `backend/`, run `python -m unittest tests.test_computer_use_request_terminal_cleanup tests.test_computer_use_payload_store tests.test_macos_payload_transfer tests.test_agent_container_computer_use_composition tests.test_request_state_persistence tests.test_request_worker_reliability -v`; then `python -m compileall agent api tests`, `git diff --check`, and `python -m unittest discover -s tests -v`. Rerun `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` to confirm the live app path against this branch.
+- Evidence status: source and regression tests committed to the feature branch; no local validation PASS is claimed. Computer Use flags remain disabled.
