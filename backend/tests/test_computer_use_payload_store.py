@@ -61,9 +61,11 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.addCleanup(store.close)
         envelope = store.stage(data=b"x", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
             media_type="application/octet-stream", source="provider:model", destination="TextEdit", request_id="r1")
+        payload_path = store._records[envelope.payload_ref].path
         now[0] += 2
         with self.assertRaises(PayloadNotFound):
             store.read(envelope.payload_ref, request_id="r1")
+        self.assertFalse(payload_path.exists())
 
     def test_size_and_mime_limits(self):
         with self.assertRaises(ValueError):
