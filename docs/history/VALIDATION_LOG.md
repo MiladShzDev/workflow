@@ -10,7 +10,7 @@
   git diff --check
   ```
 - The real TextEdit smoke is the decisive check for actual Unicode insertion. CU-BD-03A remains unaccepted; Computer Use activation flags remain disabled.
-- Commit: pending.
+- Commit: `3e801e50fc142edc9f57636bb25e9f4ff51e8e33`.
 
 ---
 

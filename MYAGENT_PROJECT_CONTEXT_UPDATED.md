@@ -3,7 +3,7 @@
 - Replaced the obsolete C-style `CGEventKeyboardSetUnicodeString` call with the Swift instance API `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`; the chunk buffer is immutable.
 - Added a focused source-regression test to prevent reintroduction of the obsolete API.
 - Local Python tests and macOS Swift/TextEdit smoke have **not** been run in this environment. Do not mark CU-BD-03A accepted until the focused suite and opt-in real macOS smoke pass. Keep Computer Use activation flags disabled.
-- Commit: pending.
+- Commit: `3e801e50fc142edc9f57636bb25e9f4ff51e8e33`.
 
 ---
 

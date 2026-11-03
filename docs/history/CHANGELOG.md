@@ -3,7 +3,7 @@
 - Replaced the obsolete C-style CoreGraphics Unicode keyboard function with the current Swift instance method, and made the bounded UTF-16 chunk immutable.
 - Added a focused regression test asserting the helper uses the current method signature and does not call the obsolete API.
 - Validation has not been run locally; real macOS TextEdit insertion and the focused regression suite remain required before acceptance.
-- Commit: pending.
+- Commit: `3e801e50fc142edc9f57636bb25e9f4ff51e8e33`.
 
 ---
 
