@@ -1,3 +1,9 @@
+## 2026-11-03 — Prevent TaskService rejection logs from exposing private prompts
+
+- Removed Backend response `message` content from TaskService rejection diagnostics; backend messages may echo user-controlled task content. Lifecycle status remains logged.
+- Implementation commit: `34ea14b73fdf257a5c0783d3919bcb06eac9f246`.
+- Developer-reported local macOS validation: focused `task_service_test.dart` passed; full `flutter test` suite passed **454/454**. Evidence and scope: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-03 — CU-BD-04 regression fixes
 
 - Corrected the GGUF model-bound registration regression expectation.
