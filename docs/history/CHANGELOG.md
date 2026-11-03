@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B focused integration validation checkpoint
+
+- Developer-reported local validation: adapter hardening **8/8 PASS** and the five-module payload/approval/composition integration batch **49/49 PASS**; combined **57/57 PASS**.
+- `python -m compileall agent api tests` and `git diff --check` also completed without reported errors.
+- Evidence is local terminal output supplied by the developer, not an independent run by this agent. Exact commands, scope and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused test evidence only: full Backend/Workspace regression and live macOS Preview/target-application acceptance remain open. Do not infer that the destination application accepted imported content from `open -a` dispatch.
+- Computer Use activation remains disabled (`enabled=False`, `execution_enabled=False`).
+
+---
+
 ## 2026-11-03 — macOS payload import capability discovery hardening
 
 - `MacOSComputerAdapter.supports()` now reports `IMPORT_PAYLOAD` only when the trusted `MacOSPayloadTransfer` dependency is configured. This removes a false-positive capability advertisement for default adapter instances.
