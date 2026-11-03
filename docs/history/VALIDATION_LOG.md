@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B controlled macOS payload handoff (SOURCE UPDATED; VALIDATION NOT RUN)
+
+- Added `backend/agent/computer_use/macos_payload_transfer.py` and `backend/tests/test_macos_payload_transfer.py`. The tests cover bounded MIME allowlisting, request-scoped payload identity, destination/digest/direction binding, private staging permissions, managed no-shell dispatch, cleanup authorization and unknown dispatch outcomes.
+- **NOT RUN:** `python -m unittest tests.test_macos_payload_transfer tests.test_computer_use_payload_store -v`, `python -m compileall agent api tests`, `python -m unittest discover -s tests -v`, `git diff --check`, Workspace regression and live macOS import smoke.
+- Runtime integration into canonical ActionProtocol/approval composition is still pending. No PASS or end-to-end acceptance is claimed. `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-03 — CU-BD-03A local macOS validation (PASS)
 
 - Developer-reported local results from `backend/`:
