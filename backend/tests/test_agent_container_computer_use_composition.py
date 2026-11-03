@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import Mock
 
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.terminal import TerminalProcessBoundary
@@ -17,7 +18,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         from core.agent_container import AgentContainer
 
         instance = AgentContainer.__new__(AgentContainer)
-        instance.process_manager = unittest.mock.Mock()
+        instance.process_manager = Mock()
         instance.computer_use_payload_transfer = unittest.mock.Mock()
         instance.computer_use_payload_store = unittest.mock.Mock()
 
