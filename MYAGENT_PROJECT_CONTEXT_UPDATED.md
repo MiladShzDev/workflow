@@ -1,3 +1,12 @@
+## 2026-11-02 — Focused post-fix validation (PARTIAL PASS)
+
+- Developer-reported: combined focused command had 51 passing tests and one import error caused by requesting the nonexistent module `tests.test_macos_unicode_input`. The real macOS smoke test is `tests.test_macos_unicode_input_real_smoke` and requires `MYAGENT_REAL_UNICODE_INPUT=1`.
+- `tests.test_llama_cpp_adapter`: 6 passed, 1 skipped; capture-limit regression passed.
+- `python -m compileall agent api tests`: completed without reported errors.
+- Real TextEdit smoke and full Backend suite remain unverified after the latest source fixes. See `docs/history/VALIDATION_LOG.md` for exact commands and scope. Computer Use activation flags remain disabled.
+
+---
+
 ## 2026-11-02 — CU-BD-03A SDK compatibility and capture-limit fixes (LOCAL REVALIDATION PENDING)
 
 - Developer-reported tests before fixes: ProcessManager 10/10 and macOS adapter/input automation 41/41 passed; compileall and git diff --check completed cleanly. Full Backend suite had 2,244 tests, one llama.cpp capture-limit classification failure and 9 skipped. Opt-in Unicode smoke had 2 passes and one failure because the Swift helper did not compile against macOS 27.2 SDK.
