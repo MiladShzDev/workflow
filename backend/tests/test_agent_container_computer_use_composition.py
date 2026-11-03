@@ -13,6 +13,31 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIs(adapter._terminal_boundary._process_manager, container.process_manager)
         self.assertIs(adapter._terminal_boundary._workspace_manager, container.workspace_manager)
 
+    def test_container_closes_payload_resources_on_shutdown(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.process_manager = unittest.mock.Mock()
+        instance.computer_use_payload_transfer = unittest.mock.Mock()
+        instance.computer_use_payload_store = unittest.mock.Mock()
+
+        instance.close()
+
+        instance.process_manager.cancel_all.assert_called_once_with()
+        instance.computer_use_payload_transfer.close.assert_called_once_with()
+        instance.computer_use_payload_store.close.assert_called_once_with()
+
+    def test_container_exposes_expiry_cleanup_for_both_payload_layers(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.computer_use_payload_store = unittest.mock.Mock()
+        instance.computer_use_payload_transfer = unittest.mock.Mock()
+        instance.computer_use_payload_store.cleanup.return_value = 2
+        instance.computer_use_payload_transfer.cleanup_expired.return_value = 3
+
+        self.assertEqual(instance.cleanup_expired_computer_use_payloads(), (2, 3))
+
     def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
         engine = container.computer_use_engine
 
