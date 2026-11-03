@@ -162,6 +162,61 @@ async def capture_selected_window(payload: CaptureWindowRequest):
     }
 
 
+class CreateComputerUseSessionRequest(BaseModel):
+    schema_version: int = Field(default=1, strict=True)
+    computer_use_enabled: bool = Field(default=False, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32)
+    request_id: str = Field(min_length=1, max_length=256)
+    provider_id: str = Field(min_length=1, max_length=256)
+    model_id: str = Field(min_length=1, max_length=256)
+    prompt: str = Field(min_length=1, max_length=100000)
+
+
+@router.post("/sessions", status_code=201)
+async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
+    if payload.schema_version != 1:
+        return {"success": False, "status": "unsupported_schema"}
+    if payload.computer_use_enabled is not True:
+        return {"success": False, "status": "computer_use_disabled"}
+    if not payload.prompt.strip() or "\x00" in payload.prompt:
+        return {"success": False, "status": "invalid_prompt"}
+    try:
+        conversation = conversation_api.store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if conversation is None or conversation_api.store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    if not container.request_manager.register_local_computer_use_request(
+        request_id=payload.request_id,
+        provider=payload.provider_id,
+        prompt=payload.prompt,
+        model_id=payload.model_id,
+    ):
+        return {"success": False, "status": "request_identity_conflict"}
+    state = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(state, dict)
+        or state.get("status") != "created"
+        or state.get("provider") != payload.provider_id
+        or state.get("computer_use_model_id") != payload.model_id
+        or state.get("prompt") != payload.prompt
+        or state.get("computer_use_enabled") is not True
+    ):
+        return {"success": False, "status": "request_identity_conflict"}
+    return {
+        "success": True,
+        "session": {
+            "request_id": payload.request_id,
+            "conversation_id": payload.conversation_id,
+            "provider_id": payload.provider_id,
+            "model_id": payload.model_id,
+            "status": "created",
+            "capture_enabled": True,
+            "disclosure_approval_required": True,
+        },
+    }
+
+
 @router.post("/disclosures", status_code=201)
 async def create_disclosure(payload: CreateDisclosureRequest):
     _state, error = _request_state(payload)
