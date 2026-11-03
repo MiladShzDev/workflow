@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff (SOURCE ADDED; INTEGRATION AND VALIDATION PENDING)
+
+- Added `MacOSPayloadTransfer`, a bounded helper for opening an already-approved request-owned payload in one explicit macOS application. It checks direction, exact destination, MIME, digest and payload length; only a small explicit MIME allowlist is supported. Files are staged with private directory/file permissions and retained until request-scoped cleanup or TTL cleanup because app reads may be asynchronous.
+- Added focused unit tests for exact staged bytes, permissions, destination/digest/direction/MIME rejection, request-scoped cleanup, non-macOS rejection and unknown dispatch outcomes. Tests have NOT been run in this environment.
+- This is a transfer primitive, not yet wired to canonical Computer Use Action/approval composition; no real macOS import is claimed. `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-03 — CU-BD-03A Swift Unicode API correction (LOCAL VALIDATION PASS)
 
 - Replaced the obsolete C-style `CGEventKeyboardSetUnicodeString` call with the Swift instance API `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`; the chunk buffer is immutable.
