@@ -207,6 +207,19 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertFalse(staged_path.exists())
         self.assertFalse(staging_root.exists())
 
+    def test_close_retains_staged_record_when_unlink_fails(self):
+        result = self.call_transfer()
+        record = self.transfer._records[result.transfer_ref]
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            self.assertFalse(self.transfer.close())
+
+        self.assertIn(result.transfer_ref, self.transfer._records)
+        self.assertTrue(record.path.exists())
+        self.assertTrue(self.transfer.close())
+        self.assertNotIn(result.transfer_ref, self.transfer._records)
+        self.assertFalse(record.path.exists())
+
     def test_ttl_expiry_removes_staged_file(self):
         now = [100.0]
         transfer = MacOSPayloadTransfer(
