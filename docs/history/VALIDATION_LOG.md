@@ -1831,3 +1831,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Source commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
 - **NOT YET VALIDATED after the correction.** Required local commands from `backend/`: `python -m unittest tests.test_computer_use_adapter_hardening -v`, then `python -m unittest discover -s tests -v`; also run `python -m compileall agent api tests` and `git diff --check`. The previously reported 2,266-test run remains a FAIL for the pre-fix revision and must not be relabeled PASS.
 - The prior developer-reported 32 focused lifecycle/integration tests and Preview document-registration smoke remain separate evidence; the Preview smoke still requires human visual confirmation of rendering/no error dialog. Computer Use activation flags remain disabled.
+
+
+## 2026-11-03 — CU-BD-03B macOS Preview visual acceptance follow-up (USER-REPORTED PASS)
+
+- Developer confirmed that the real Preview window opened and visibly rendered the red-and-blue checkerboard PNG fixture.
+- This closes the human visual-rendering confirmation that was explicitly pending in the earlier Preview smoke entry. Combined evidence for the real macOS smoke: the automated test passed **1/1** (0.294s), the managed staged bytes matched the fixture, Preview registered the PNG as an open document, and the developer visually saw the checkerboard image.
+- The developer also reported the focused Backend validation batch passed **57/57** tests (8 adapter-hardening tests plus 49 payload-import/transfer/store/approval/composition integration tests); `python -m compileall agent api tests` and `git diff --check` completed without reported errors. These are developer-supplied local results, not independently executed here.
+- The Preview smoke and visual confirmation establish this tested PNG-to-Preview path only. They do not establish all CU-BD-03B acceptance gates, request-terminal payload cleanup integration, full Backend regression after the capability-matrix fixture correction, broader Workspace non-regression, or other application/file formats.
+- **Status:** Preview real-app smoke = PASS (user-reported); CU-BD-03B overall = PARTIAL / NOT ACCEPTED pending remaining contract and regression gates. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
