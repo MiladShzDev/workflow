@@ -23,7 +23,7 @@ from agent.process_manager import ProcessManager
 def _png_fixture() -> bytes:
     width = height = 64
     rows = b"".join(
-        b"\\x00" + b"".join(
+        b"\x00" + b"".join(
             bytes((255, 80, 0) if (x // 8 + y // 8) % 2 else (20, 80, 220))
             for x in range(width)
         )
@@ -35,11 +35,12 @@ def _png_fixture() -> bytes:
                 + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
 
     return (
-        b"\\x89PNG\\r\\n\\x1a\\n"
+        b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 2, 0, 0, 0))
         + chunk(b"IDAT", zlib.compress(rows))
         + chunk(b"IEND", b"")
     )
+
 
 @unittest.skipUnless(
     os.environ.get("MYAGENT_REAL_PAYLOAD_IMPORT") == "1" and os.name == "posix",
