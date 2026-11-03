@@ -1,3 +1,15 @@
+## 2026-11-03 — CU-BD-03B request-terminal cleanup locally validated
+
+- Developer-reported local macOS validation passed the six focused Backend modules: **55/55 tests**.
+- Full Backend regression reported **2,281 tests, 10 skipped, zero failures/errors**.
+- `python -m compileall agent api tests` and `git diff --check` completed cleanly.
+- Opt-in macOS Preview smoke passed **1/1**; visual confirmation is recorded in the Preview checkpoint.
+- The PermissionError traces in two cleanup tests are expected fault injection; both tests passed.
+- Evidence is developer-supplied terminal output. The full-suite command was not included in the supplied excerpt. Workspace regression and broader CU-BD-03B/product acceptance remain open; Computer Use flags remain disabled.
+- Detailed commands, evidence provenance and limitations: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal payload cleanup landed directly on main (LOCAL VALIDATION PENDING)
 
 - Implementation and regression tests are committed directly to `main` at `78bece7e9942a9bd58f22334098dece2548616b1`; no new branch or PR was used for this landing.
