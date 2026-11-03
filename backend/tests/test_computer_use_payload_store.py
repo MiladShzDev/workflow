@@ -108,6 +108,21 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertEqual(self.store.cleanup_request("request-2"), 1)
         self.assertEqual(self.store.cleanup_request(""), 0)
 
+    def test_close_removes_payload_files_and_owned_directory(self):
+        store = ComputerUsePayloadStore()
+        envelope = store.stage(
+            data=b"shutdown", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            media_type="application/octet-stream", source="provider:model",
+            destination="Preview", request_id="shutdown-request",
+        )
+        payload_path = store._records[envelope.payload_ref].path
+        storage_root = payload_path.parent
+
+        store.close()
+
+        self.assertFalse(payload_path.exists())
+        self.assertFalse(storage_root.exists())
+
     def test_explicit_delete_removes_payload(self):
         envelope = self.stage()
         self.assertTrue(self.store.delete(envelope.payload_ref, request_id="request-1"))
