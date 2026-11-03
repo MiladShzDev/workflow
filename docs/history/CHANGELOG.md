@@ -5591,3 +5591,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Updated the hardening test's expected supported-action set to include `IMPORT_PAYLOAD`, matching the macOS adapter's existing implementation and advertised capability.
 - Test-only change; production behavior and Computer Use activation flags are unchanged. Post-fix local validation is pending.
 - Commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
+
+
+## 2026-11-03 — CU-BD-03B real Preview import smoke visually confirmed
+
+- Recorded developer confirmation that macOS Preview opened and visibly rendered the red-and-blue checkerboard PNG fixture.
+- The automated real-app smoke passed 1/1; combined with byte-integrity and document-registration checks, the tested PNG-to-Preview path is now visually confirmed. Focused Backend tests were developer-reported as 57/57 PASS, with compileall and diff-check also reported clean.
+- This closes only the Preview visual-confirmation sub-gate. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending remaining lifecycle, full-regression and Workspace gates; Computer Use activation flags remain disabled. Evidence: `docs/history/VALIDATION_LOG.md`.
