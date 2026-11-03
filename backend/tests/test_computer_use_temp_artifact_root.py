@@ -1,5 +1,6 @@
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -43,7 +44,7 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
 
     def test_startup_waits_for_fresh_owner_lock_before_recovery(self):
         run, artifact = self.make_expired_run()
-        now = __import__("time").time()
+        now = time.time()
         os.utime(run / ".owner.lock", (now, now))
 
         manager = ManagedTempArtifactRoot(
