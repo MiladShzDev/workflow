@@ -1,9 +1,9 @@
-## 2026-11-03 — CU-BD-03B focused validation checkpoint (USER-REPORTED LOCAL PASS; ACCEPTANCE OPEN)
+## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE OPEN)
 
-- Developer-reported local validation from the macOS `.venv` in `backend/`: adapter hardening **8/8 PASS** and the payload-import/transfer/store/approval/composition integration batch **49/49 PASS**; combined **57/57 focused tests PASS**.
-- `python -m compileall agent api tests` completed without reported compilation errors; `git diff --check` produced no error output. Exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`.
-- This is not a full Backend or Workspace regression result. Live Preview/target-application import and human visual confirmation remain pending; dispatch through `open -a` is not proof of application acceptance.
-- CU-BD-03B is **PARTIALLY VALIDATED / NOT ACCEPTED**. Explicit request-terminal cleanup wiring remains a documented follow-up where noted in the bidirectional data contract/history.
+- Developer-reported macOS smoke command `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. Preview reported the staged PNG in its open-document list and staged bytes matched the generated fixture.
+- Human visual confirmation that the checkerboard is rendered and no import/error dialog is present has not yet been reported; do not treat document registration as verified application acceptance.
+- Combined focused automated evidence is 57/57 unit/integration tests plus 1/1 live Preview dispatch smoke. This is not full Backend/Workspace acceptance.
+- CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** pending visual confirmation and remaining contract/lifecycle gates. Details: `docs/history/VALIDATION_LOG.md`.
 - Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
