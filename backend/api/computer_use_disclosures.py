@@ -1,9 +1,9 @@
 """Authenticated review API for request-bound Computer Use data disclosures."""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from agent.computer_use.data_envelope import ComputerUseDataDirection
+from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
 from agent.computer_use.disclosure_store import DisclosureConflict, DisclosureNotFound
 from core.agent_container import container
 from api import conversations as conversation_api
@@ -107,6 +107,98 @@ class CaptureWindowRequest(BaseModel):
     application_id: str = Field(min_length=1, max_length=256)
     window_id: str = Field(min_length=1, max_length=32)
     idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/capture/file", status_code=201)
+async def capture_user_selected_image_file(
+    request: Request,
+    request_id: str = Query(min_length=1, max_length=256),
+    conversation_id: str = Query(min_length=32, max_length=32),
+    provider_id: str = Query(min_length=1, max_length=256),
+    model_id: str = Query(min_length=1, max_length=256),
+    filename: str = Query(min_length=1, max_length=255),
+):
+    """Stage one explicitly selected PNG/JPEG upload without exposing its bytes."""
+    from pathlib import PurePath
+
+    state = _active_capture_request(request_id)
+    if state is None:
+        return {"success": False, "status": "request_identity_invalid"}
+    if state.get("provider") != provider_id or state.get("computer_use_model_id") != model_id:
+        return {"success": False, "status": "request_destination_mismatch"}
+    try:
+        conversation = conversation_api.store.get(conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if conversation is None or conversation_api.store.find_request_conversation(request_id) != conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    if (
+        PurePath(filename).name != filename
+        or "/" in filename or "\\" in filename
+        or any(ord(char) < 32 for char in filename)
+    ):
+        return {"success": False, "status": "invalid_filename"}
+
+    media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    allowed = {
+        "image/png": (".png", b"\x89PNG\r\n\x1a\n"),
+        "image/jpeg": (".jpg", b"\xff\xd8\xff"),
+    }
+    signature = allowed.get(media_type)
+    if signature is None or not filename.lower().endswith(signature[0] if media_type == "image/png" else (".jpg", ".jpeg")):
+        return {"success": False, "status": "unsupported_file_type"}
+
+    max_bytes = 8 * 1024 * 1024
+    declared_length = request.headers.get("content-length")
+    if declared_length is not None:
+        try:
+            if int(declared_length) < 1 or int(declared_length) > max_bytes:
+                return {"success": False, "status": "file_size_limit"}
+        except ValueError:
+            return {"success": False, "status": "invalid_content_length"}
+
+    content = bytearray()
+    async for chunk in request.stream():
+        content.extend(chunk)
+        if len(content) > max_bytes:
+            return {"success": False, "status": "file_size_limit"}
+    data = bytes(content)
+    if not data or not data.startswith(signature[1]):
+        return {"success": False, "status": "file_signature_mismatch"}
+
+    try:
+        envelope = await run_in_threadpool(
+            container.computer_use_payload_store.stage,
+            data=data,
+            direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
+            media_type=media_type,
+            source=f"file:upload:{filename}",
+            destination=container.computer_use_payload_store.provider_destination(provider_id, model_id),
+            request_id=request_id,
+            sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
+        )
+    except (TypeError, ValueError, OSError):
+        return {"success": False, "status": "file_staging_failed"}
+
+    current = _active_capture_request(request_id)
+    if current is None or current.get("provider") != provider_id or current.get("computer_use_model_id") != model_id:
+        container.computer_use_payload_store.delete(envelope.payload_ref, request_id=request_id)
+        return {"success": False, "status": "request_terminal"}
+    return {
+        "success": True,
+        "capture": {
+            "payload_ref": envelope.payload_ref,
+            "source": envelope.source,
+            "media_type": envelope.media_type,
+            "byte_length": envelope.byte_length,
+            "sha256": envelope.sha256,
+            "sensitivity": envelope.sensitivity.value,
+            "direction": envelope.direction.value,
+            "destination": envelope.destination,
+            "request_id": envelope.request_id,
+        },
+        "disclosure_approval_required": True,
+    }
 
 
 @router.post("/capture/window", status_code=201)

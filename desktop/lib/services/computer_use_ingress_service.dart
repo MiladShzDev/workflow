@@ -72,6 +72,49 @@ class ComputerUseIngressService {
       'idempotency_key': idempotencyKey},
   );
 
+  static Future<Map<String, dynamic>> captureImageFile({
+    required String requestId,
+    required String conversationId,
+    required String providerId,
+    required String modelId,
+    required String filename,
+    required String mediaType,
+    required List<int> bytes,
+    http.Client? client,
+  }) async {
+    if (bytes.isEmpty || bytes.length > 8 * 1024 * 1024 ||
+        !const {'image/png', 'image/jpeg'}.contains(mediaType) ||
+        filename.trim().isEmpty || filename.length > 255) {
+      throw ArgumentError('Only a non-empty PNG/JPEG image up to 8 MiB can be shared.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('$_base/capture/file').replace(queryParameters: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'provider_id': providerId,
+        'model_id': modelId,
+        'filename': filename,
+      });
+      final request = http.Request('POST', uri)
+        ..headers.addAll(LocalBackendAuth.headers({'content-type': mediaType}))
+        ..bodyBytes = bytes;
+      final streamed = await requestClient.send(request).timeout(const Duration(seconds: 30));
+      final response = await http.Response.fromStream(streamed);
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 201 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['capture'] is! Map<String, dynamic> ||
+          decoded['disclosure_approval_required'] != true) {
+        final status = decoded is Map ? decoded['status'] : null;
+        throw FormatException('Selected image upload failed: ${status ?? 'HTTP_${response.statusCode}'}');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> createDisclosure({
     required String requestId, required String conversationId,
     required String providerId, required String modelId,

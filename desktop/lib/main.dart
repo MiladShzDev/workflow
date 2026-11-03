@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/project_overview.dart';
@@ -544,55 +545,102 @@ class _AgentShellState extends State<AgentShell> {
       requestId: requestId, conversationId: conversationId,
       providerId: providerId, modelId: modelId, prompt: prompt,
     );
-    final applications = await ComputerUseIngressService.listApplications(requestId: requestId);
-    if (!mounted) return null;
-    if (applications.isEmpty) throw StateError('No running applications are available for capture.');
-    final application = await showDialog<Map<String, dynamic>>(
+    final ingressKind = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Select an application'),
-        content: SizedBox(
-          width: 460, height: 360,
-          child: ListView(children: applications.map((app) => ListTile(
-            leading: const Icon(Icons.apps_outlined),
-            title: Text(app['name']?.toString() ?? 'Unnamed application'),
-            subtitle: Text(app['bundle_id']?.toString() ?? app['application_id']?.toString() ?? ''),
-            onTap: () => Navigator.of(dialogContext).pop(app),
-          )).toList(growable: false)),
-        ),
+        title: const Text('Choose what to share'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.desktop_windows_outlined),
+            title: const Text('Capture an application window'),
+            onTap: () => Navigator.of(dialogContext).pop('window'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.image_outlined),
+            title: const Text('Choose an image file'),
+            onTap: () => Navigator.of(dialogContext).pop('file'),
+          ),
+        ]),
         actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel'))],
       ),
     );
-    if (application == null || !mounted) return null;
-    final applicationId = application['application_id']?.toString();
-    if (applicationId == null || applicationId.isEmpty) throw const FormatException('Invalid application identity.');
-    final windows = await ComputerUseIngressService.listWindows(requestId: requestId, applicationId: applicationId);
-    if (!mounted) return null;
-    if (windows.isEmpty) throw StateError('No capturable windows were found for the selected application.');
-    final window = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Select a window'),
-        content: SizedBox(
-          width: 460, height: 360,
-          child: ListView(children: windows.map((item) => ListTile(
-            leading: const Icon(Icons.window_outlined),
-            title: Text(item['title']?.toString() ?? 'Untitled window'),
-            subtitle: Text('Window ID: ' + (item['window_id']?.toString() ?? '')),
-            onTap: () => Navigator.of(dialogContext).pop(item),
-          )).toList(growable: false)),
+    if (ingressKind == null || !mounted) return null;
+
+    late final Map<String, dynamic> capture;
+    late final String sourceLabel;
+    if (ingressKind == 'file') {
+      final selection = await FilePicker.platform.pickFiles(
+        type: FileType.image, allowMultiple: false, withData: true,
+      );
+      if (selection == null || selection.files.isEmpty || !mounted) return null;
+      final file = selection.files.single;
+      final extension = (file.extension ?? '').toLowerCase();
+      final mediaType = extension == 'png'
+          ? 'image/png'
+          : (extension == 'jpg' || extension == 'jpeg' ? 'image/jpeg' : '');
+      final bytes = file.bytes;
+      if (mediaType.isEmpty || bytes == null || bytes.isEmpty || bytes.length > 8 * 1024 * 1024) {
+        throw const FormatException('Choose a PNG or JPEG image no larger than 8 MiB.');
+      }
+      final uploaded = await ComputerUseIngressService.captureImageFile(
+        requestId: requestId, conversationId: conversationId,
+        providerId: providerId, modelId: modelId,
+        filename: file.name, mediaType: mediaType, bytes: bytes,
+      );
+      capture = uploaded;
+      sourceLabel = 'File: ${file.name}';
+    } else {
+      final applications = await ComputerUseIngressService.listApplications(requestId: requestId);
+      if (!mounted) return null;
+      if (applications.isEmpty) throw StateError('No running applications are available for capture.');
+      final application = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Select an application'),
+          content: SizedBox(
+            width: 460, height: 360,
+            child: ListView(children: applications.map((app) => ListTile(
+              leading: const Icon(Icons.apps_outlined),
+              title: Text(app['name']?.toString() ?? 'Unnamed application'),
+              subtitle: Text(app['bundle_id']?.toString() ?? app['application_id']?.toString() ?? ''),
+              onTap: () => Navigator.of(dialogContext).pop(app),
+            )).toList(growable: false)),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel'))],
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel'))],
-      ),
-    );
-    if (window == null || !mounted) return null;
-    final windowId = window['window_id']?.toString();
-    if (windowId == null || windowId.isEmpty) throw const FormatException('Invalid window identity.');
-    final capture = await ComputerUseIngressService.captureWindow(
-      requestId: requestId, conversationId: conversationId, providerId: providerId,
-      modelId: modelId, applicationId: applicationId, windowId: windowId,
-      idempotencyKey: '$requestId-screen-1',
-    );
+      );
+      if (application == null || !mounted) return null;
+      final applicationId = application['application_id']?.toString();
+      if (applicationId == null || applicationId.isEmpty) throw const FormatException('Invalid application identity.');
+      final windows = await ComputerUseIngressService.listWindows(requestId: requestId, applicationId: applicationId);
+      if (!mounted) return null;
+      if (windows.isEmpty) throw StateError('No capturable windows were found for the selected application.');
+      final window = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Select a window'),
+          content: SizedBox(
+            width: 460, height: 360,
+            child: ListView(children: windows.map((item) => ListTile(
+              leading: const Icon(Icons.window_outlined),
+              title: Text(item['title']?.toString() ?? 'Untitled window'),
+              subtitle: Text('Window ID: ' + (item['window_id']?.toString() ?? '')),
+              onTap: () => Navigator.of(dialogContext).pop(item),
+            )).toList(growable: false)),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel'))],
+        ),
+      );
+      if (window == null || !mounted) return null;
+      final windowId = window['window_id']?.toString();
+      if (windowId == null || windowId.isEmpty) throw const FormatException('Invalid window identity.');
+      capture = await ComputerUseIngressService.captureWindow(
+        requestId: requestId, conversationId: conversationId, providerId: providerId,
+        modelId: modelId, applicationId: applicationId, windowId: windowId,
+        idempotencyKey: '$requestId-screen-1',
+      );
+      sourceLabel = '${application['name'] ?? applicationId} — ${window['title'] ?? windowId}';
+    }
     final captureMetadata = capture['capture'];
     if (captureMetadata is! Map<String, dynamic>) throw const FormatException('Capture metadata is missing.');
     final created = await ComputerUseIngressService.createDisclosure(
@@ -616,8 +664,7 @@ class _AgentShellState extends State<AgentShell> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('The selected window image will be sent only to this Local Ollama model for this request.'),
             const SizedBox(height: 12),
-            Text('Application: ' + (application['name']?.toString() ?? applicationId)),
-            Text('Window: ' + (window['title']?.toString() ?? windowId)),
+            Text('Source: ' + sourceLabel),
             Text('Model: $modelId'),
             Text('Media type: ' + (captureMetadata['media_type']?.toString() ?? 'unknown')),
             Text('Size: ' + (captureMetadata['byte_length']?.toString() ?? 'unknown') + ' bytes'),
