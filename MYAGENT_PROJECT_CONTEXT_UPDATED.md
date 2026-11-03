@@ -6397,3 +6397,15 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Evidence is developer-supplied; no local execution is claimed by the assistant.
 - Scope: this confirms the tested PNG-to-Preview path only. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending payload lifecycle/terminal cleanup integration, post-capability-matrix-fix full Backend regression, and Workspace non-regression. Computer Use flags remain `enabled=False`, `execution_enabled=False`.
 - Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-03B terminal source-payload cleanup integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The developer visually confirmed the earlier Preview smoke: the real Preview window opened and rendered the red-and-blue checkerboard. This closes that smoke's human visual-confirmation sub-gate only.
+- Feature branch: `codex/cu-bd-03b-terminal-payload-cleanup`. `RequestStateManager` now invokes an injected cleanup callback after durable terminal transitions for opted-in Computer Use requests; the callback runs outside the admission/cancellation lock. AgentContainer binds it to source-payload cleanup, and FastAPI startup retries cleanup for already-terminal requests.
+- Staged target-application copies are deliberately retained until the 300-second TTL because `open -a` completion does not prove asynchronous app consumption is finished. The existing 30-second expiry sweep removes expired staged copies. Source payload bytes are removed at request terminal.
+- Failed unlink operations keep their records available for retry; expired source payload references fail closed. Callback errors are logged and do not roll back terminal Request state.
+- Added regression tests for completion/failure/cancellation, restart recovery, startup retry, cleanup callback failure, composition wiring, request isolation, unlink retry and TTL expiry behavior.
+- **LOCAL VALIDATION PENDING:** focused lifecycle/payload/transfer/composition/request-worker tests, `python -m compileall agent api tests`, `git diff --check`, full Backend discovery, and a rerun of the real Preview smoke against this branch. No PASS is claimed for the new source batch.
+- CU-BD-03B remains **PARTIAL / NOT ACCEPTED**. Keep `enabled=False` and `execution_enabled=False`.
+- Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
