@@ -174,17 +174,10 @@ class TaskService {
 
     if (queued['success'] != true) {
       final status = queued['status'];
-      final rawMessage = queued['message'];
-      final message = rawMessage is String
-          ? rawMessage.trim().replaceAll('\n', ' ').replaceAll('\r', ' ')
-          : '';
-      final boundedMessage = message.length > 240
-          ? '${message.substring(0, 240)}…'
-          : message;
+      // Backend messages may echo user-controlled task content. Never log them.
       debugPrint(
         'TASK REJECTED: success=false'
-        '${status is String ? ' status=$status' : ''}'
-        '${boundedMessage.isNotEmpty ? ' message=$boundedMessage' : ''}',
+        '${status is String ? ' status=$status' : ''}',
       );
       return queued;
     }
