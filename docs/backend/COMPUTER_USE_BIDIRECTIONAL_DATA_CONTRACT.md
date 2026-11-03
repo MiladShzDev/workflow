@@ -1,11 +1,12 @@
-## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
+## 2026-11-03 — CU-BD-03B request-terminal source cleanup integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
-- Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
-- AgentContainer now exposes TTL cleanup and a shutdown method. Shutdown terminates managed child processes first, then closes the staged-transfer manager and payload store; a subsequent app lifespan recreates the stores and rebinds the adapter.
-- FastAPI lifespan now runs a 30-second expiry sweep and closes the AgentContainer resources during shutdown. The configured payload/transfer TTL remains 300 seconds; expiration is swept on the next interval.
-- Added lifecycle regression source for request isolation and container cleanup, plus opt-in `tests.test_macos_payload_transfer_real_smoke`. The macOS smoke opens a generated PNG in Preview, checks Preview's document list, and requires a human visual confirmation of rendered content/no error dialog.
-- **NOT RUN in this environment:** focused tests, compileall, full Backend suite, `git diff --check`, or live Preview smoke. Do not treat the source test as live macOS evidence. Exact command: `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` from `backend/`.
-- Important scope: TTL expiry is automatically swept; explicit `cleanup_request(request_id)` is exposed for request-terminal integration but is not yet wired to every RequestStateManager terminal transition. Computer Use execution flags remain disabled.
+- `RequestStateManager` accepts an optional terminal-resource callback and invokes it only for opted-in Computer Use requests after durable terminal transitions through `update_status`, `set_response`, `cancel`, and interrupted-request recovery. The callback is outside the cancellation/admission lock; callback failure is logged and does not roll back or mask the persisted terminal state.
+- `AgentContainer` binds that callback to request-scoped source-payload cleanup. FastAPI lifespan also retries cleanup for already-terminal Computer Use requests at startup, covering a process exit between terminal persistence and callback completion.
+- **Staged application copies are deliberately not deleted at request termination.** The managed `open -a` process may return before the target application has finished reading the staged file, and there is no verified-consumption signal. The source payload is removed at terminal state; the private staged copy remains bounded by its 300-second TTL and the 30-second expiry sweep. The transfer manager retains explicit request-scoped cleanup for a future verified-consumption boundary.
+- Cleanup now removes files before dropping their in-memory records. A failed unlink leaves the record available for retry; expired source payloads remain inaccessible even if unlink fails. Expiry sweeps log failures and retry on later sweeps.
+- Added regression coverage for terminal completion/failure/cancellation, restart recovery, startup retry, cleanup callback failure, request isolation, failed unlink retry, and expired-reference fail-closed behavior.
+- **NOT RUN for this source batch:** focused tests, `python -m compileall agent api tests`, full Backend suite, `git diff --check`, or a rerun of the real Preview smoke. Earlier Preview evidence and human visual confirmation are recorded separately and do not validate this branch's new lifecycle changes.
+- Computer Use execution flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
 
