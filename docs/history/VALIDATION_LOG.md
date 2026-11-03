@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-03B canonical Action runtime integration (SOURCE UPDATED; VALIDATION NOT RUN)
+
+- Source changes on `main` add `ComputerUseAction.IMPORT_PAYLOAD`, exact proposal-field validation, AgentContainer composition of `ComputerUsePayloadStore` + `MacOSPayloadTransfer`, ProcessManager request-context binding, and request-scoped cancellation routing.
+- Added `backend/tests/test_computer_use_payload_import_action_integration.py` to exercise the approved proposal → `ComputerUseExecutionUseCase` → canonical `ActionExecutor` → `ComputerUseEngine` → macOS adapter → managed `open -a` dispatch path. It asserts exact staged bytes, request identity propagation and an `unknown` terminal result because application acceptance is not verified.
+- Added API cancellation coverage for the `import_payload` operation.
+- **NOT RUN:** `python -m unittest tests.test_computer_use_payload_import_action_integration tests.test_macos_payload_transfer tests.test_computer_use_payload_store tests.test_computer_use_approval_api tests.test_agent_container_computer_use_composition -v`, `python -m compileall agent api tests`, full Backend discovery, Workspace regression and live macOS target-application import.
+- No validation PASS is claimed for this integration source update. Previously reported 18 focused transfer/store tests and 2,253-test Backend suite apply to the pre-integration source only.
+- API execution remains disabled (`enabled=False`); feature flags `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-03 — CU-BD-03B local Backend validation (USER-REPORTED PASS; RUNTIME INTEGRATION OPEN)
 
 - Evidence source: developer-supplied terminal output from the macOS `.venv`, run from `backend/`. These commands were not independently executed in this documentation environment.
