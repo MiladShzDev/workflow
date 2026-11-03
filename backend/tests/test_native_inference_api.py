@@ -580,6 +580,7 @@ class LocalOllamaDisclosureDeliveryTests(unittest.TestCase):
             "status": "approved", "request_id": "request-1",
             "conversation_id": "conversation-1", "provider_id": "local-provider-1",
             "model_id": "qwen2.5:0.5b", "media_type": "image/png",
+            "byte_length": len(image),
         }
         result = {
             "status": "completed", "model_id": "qwen2.5:0.5b",
