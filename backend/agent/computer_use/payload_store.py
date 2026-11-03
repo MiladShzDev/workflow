@@ -187,7 +187,7 @@ class ComputerUsePayloadStore:
         with self._lock:
             return self._purge_expired_locked()
 
-    def close(self) -> None:
+    def close(self) -> bool:
         with self._lock:
             cleanup_failed = False
             for payload_ref, record in list(self._records.items()):
@@ -202,14 +202,15 @@ class ComputerUsePayloadStore:
                     continue
                 self._records.pop(payload_ref, None)
             if cleanup_failed:
-                return
+                return False
             if self._managed_root is not None:
-                self._managed_root.close()
-            elif self._owns_dir:
+                return self._managed_root.close()
+            if self._owns_dir:
                 try:
                     self._root.rmdir()
                 except OSError:
-                    pass
+                    return False
+            return True
 
     @staticmethod
     def _validate_content_type(media_type: str, data: bytes) -> None:
