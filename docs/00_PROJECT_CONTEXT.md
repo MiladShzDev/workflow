@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff (SOURCE ADDED; VALIDATION PENDING)
+
+- Added `backend/agent/computer_use/macos_payload_transfer.py`, a private staged-file handoff helper for already-approved request-scoped payloads. It validates direction, destination application, digest, MIME allowlist and exact bytes before dispatching `open -a` through ProcessManager. Results are `dispatched_unverified` or `unknown`; no UI-effect success is inferred.
+- Added focused unit-test source; tests, compileall, full Backend regression and live macOS application import have NOT RUN. The helper is not yet wired into the canonical Action/approval runtime, so CU-BD-03B remains incomplete.
+- Computer Use remains disabled (`enabled=False`, `execution_enabled=False`).
+
+---
+
 ## 2026-11-03 — CU-BD-03A Swift Unicode API correction (LOCAL VALIDATION PASS)
 
 - The Unicode helper now uses the Swift instance method `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`, replacing the obsolete C-style API reported by the macOS 27.2 SDK compiler.
