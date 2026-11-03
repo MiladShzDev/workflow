@@ -4,8 +4,8 @@
 - Each run directory holds an advisory exclusive lock for its lifetime. Startup recovery attempts a non-blocking lock and skips active owners. It removes only known regular artifact filenames whose filesystem modification times are at least the configured TTL old; symlinked directories/files, unknown entries, future timestamps and directories with unexpired artifacts are left untouched.
 - Source payload and staged application copies retain independent TTLs. A staged file is not eligible for recovery until its full TTL has elapsed, even if its owner process crashed, because the target application may still be consuming it asynchronously.
 - On platforms without POSIX advisory locking, cross-process orphan deletion is disabled (fail-closed); normal per-process staging remains available. This is not a Workspace API and does not expose local paths to callers.
-- Close paths now retain records and the ownership lock when unlink fails, rather than clearing the index before successful removal.
-- Added helper-level regression tests for expired-orphan cleanup, active-owner protection, unknown-file/symlink preservation and retryable close. **NOT RUN:** local focused tests, compileall, full Backend discovery, Workspace Regression, diff check or live Preview smoke for this source update.
+- Close paths now retain records and the ownership lock when unlink fails, rather than clearing the index before successful removal. AgentContainer refuses to replace prior stores during lifespan restart until both roots report successful close, preserving the retry authority.
+- Added helper and integration regressions for expired-orphan cleanup, active-owner protection, the fresh-lock acquisition race, unknown-file/symlink preservation, startup wiring and retryable close. **NOT RUN:** local focused tests, compileall, full Backend discovery, Workspace Regression, diff check or live Preview smoke for this source update.
 - **Status:** recovery source added; local validation and packaged-app/TCC acceptance remain pending. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
