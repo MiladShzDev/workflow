@@ -2127,3 +2127,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Added Backend API and Flutter service regression tests for accepted image bytes, MIME/signature mismatch, identity binding, authentication and client-side size/type bounds.
 - Validation NOT RUN: focused Backend tests, Flutter tests, formatter/analyzer, macOS file-picker integration and real Ollama image inference remain pending. Feature gates remain disabled.
 - Source commit: `f3e66c34efb5605148a85ec5ae13984b75a7b21f`; test/docs commit pending.
+
+
+## CU-BD-04 destination fail-closed UI guard (2026-11-03)
+
+- Chat now refuses Computer Use sends to non-local Providers and Local GGUF before clearing the composer or creating a request. The UI explicitly states that inbound image ingress is currently limited to Local Ollama.
+- This prevents the Computer Use toggle from silently proceeding without the requested observation data on unsupported destinations.
+- Source change is committed; tests/analyzer remain NOT RUN.
