@@ -583,18 +583,24 @@ class _AgentShellState extends State<AgentShell> {
     late final Map<String, dynamic> capture;
     late final String sourceLabel;
     if (ingressKind == 'file') {
-      final selection = await FilePicker.platform.pickFiles(
-        type: FileType.image, allowMultiple: false, withData: true,
-      );
-      if (selection == null || selection.files.isEmpty || !mounted) return null;
-      final file = selection.files.single;
+      final file = await FilePicker.pickFile(type: FileType.image);
+      if (file == null || !mounted) return null;
       final extension = (file.extension ?? '').toLowerCase();
       final mediaType = extension == 'png'
           ? 'image/png'
           : (extension == 'jpg' || extension == 'jpeg' ? 'image/jpeg' : '');
-      final bytes = file.bytes;
-      if (mediaType.isEmpty || bytes == null || bytes.isEmpty || bytes.length > 8 * 1024 * 1024) {
+      if (mediaType.isEmpty) {
         throw const FormatException('Choose a PNG or JPEG image no larger than 8 MiB.');
+      }
+      final fileLength = await file.length();
+      if (!mounted) return null;
+      if (fileLength <= 0 || fileLength > 8 * 1024 * 1024) {
+        throw const FormatException('Choose a PNG or JPEG image no larger than 8 MiB.');
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return null;
+      if (bytes.isEmpty || bytes.length > 8 * 1024 * 1024 || bytes.length != fileLength) {
+        throw const FormatException('The selected image could not be read safely. Choose a PNG or JPEG image no larger than 8 MiB.');
       }
       final uploaded = await ComputerUseIngressService.captureImageFile(
         requestId: requestId, conversationId: conversationId,
