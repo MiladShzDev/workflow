@@ -207,6 +207,21 @@ class MacOSPayloadTransfer:
                 record.path.unlink(missing_ok=True)
             return len(expired)
 
+
+    def cleanup_request(self, request_id: str) -> int:
+        """Remove every staged transfer owned by one completed/expired request."""
+        if not isinstance(request_id, str) or not request_id.strip():
+            return 0
+        with self._lock:
+            refs = [
+                ref for ref, record in self._records.items()
+                if secrets.compare_digest(record.request_id, request_id)
+            ]
+            for ref in refs:
+                record = self._records.pop(ref)
+                record.path.unlink(missing_ok=True)
+            return len(refs)
+
     def close(self) -> None:
         with self._lock:
             records = list(self._records.values())
