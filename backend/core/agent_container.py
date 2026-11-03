@@ -495,6 +495,9 @@ class AgentContainer:
             self.computer_use_payload_store,
             self.process_manager,
         )
+        self.computer_use_disclosure_service = ComputerUseDisclosureService(
+            self.computer_use_disclosure_store, self.computer_use_payload_store,
+        )
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
         self._payload_resources_closed = False
 

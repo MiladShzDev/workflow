@@ -199,7 +199,7 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
             disclosure = self.store.create(**metadata)
             self.store.decide(disclosure["disclosure_id"], decision="approved", expected_digest=disclosure["digest"])
             service = ComputerUseDisclosureService(self.store, payloads)
-            with self.assertRaises(Exception):
+            with self.assertRaises(DisclosureConflict):
                 service.release(
                     disclosure["disclosure_id"], expected_digest=disclosure["digest"],
                     request_id="request-1", conversation_id="c" * 32,

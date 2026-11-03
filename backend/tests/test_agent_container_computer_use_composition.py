@@ -32,6 +32,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.process_manager = Mock()
         instance.computer_use_payload_transfer = Mock()
         instance.computer_use_payload_store = Mock()
+        instance.computer_use_disclosure_store = Mock()
 
         instance.close()
 
@@ -53,6 +54,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         previous_transfer.close.return_value = True
         instance.computer_use_payload_store = previous_store
         instance.computer_use_payload_transfer = previous_transfer
+        instance.computer_use_disclosure_store = Mock()
         instance.computer_use_engine = SimpleNamespace(
             _adapter=SimpleNamespace(_payload_transfer=previous_transfer)
         )
@@ -68,6 +70,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             instance.computer_use_engine._adapter._payload_transfer,
             instance.computer_use_payload_transfer,
         )
+        self.assertIs(instance.computer_use_disclosure_service._payloads, instance.computer_use_payload_store)
+        self.assertIs(instance.computer_use_disclosure_service._disclosures, instance.computer_use_disclosure_store)
         instance.close()
 
     def test_container_exposes_expiry_cleanup_for_both_payload_layers(self):
@@ -89,6 +93,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance = AgentContainer.__new__(AgentContainer)
         instance.computer_use_payload_store = Mock()
         instance.computer_use_payload_transfer = Mock()
+        instance.computer_use_disclosure_store = Mock()
         instance.computer_use_payload_store.cleanup_request.return_value = 2
 
         self.assertEqual(
@@ -96,6 +101,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             2,
         )
         instance.computer_use_payload_store.cleanup_request.assert_called_once_with("request-1")
+        instance.computer_use_disclosure_store.cancel_unconsumed_for_request.assert_called_once_with("request-1")
         # open -a may return before the target application has finished reading
         # its staged file; only the bounded TTL sweep may remove it automatically.
         instance.computer_use_payload_transfer.cleanup_request.assert_not_called()
