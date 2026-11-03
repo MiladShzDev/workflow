@@ -485,22 +485,14 @@ class AgentContainer:
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
         self._payload_resources_closed = False
 
-    def cleanup_computer_use_payloads_for_request(self, request_id: str) -> tuple[int, int]:
-        """Remove both source and staged payload artifacts owned by one request."""
-        cleanup_errors = []
-        payload_count = 0
-        transfer_count = 0
-        try:
-            transfer_count = self.computer_use_payload_transfer.cleanup_request(request_id)
-        except Exception as exc:
-            cleanup_errors.append(exc)
-        try:
-            payload_count = self.computer_use_payload_store.cleanup_request(request_id)
-        except Exception as exc:
-            cleanup_errors.append(exc)
-        if cleanup_errors:
-            raise cleanup_errors[0]
-        return payload_count, transfer_count
+    def cleanup_computer_use_payloads_for_request(self, request_id: str) -> int:
+        """Remove source bytes; keep app-staged copies until their bounded TTL.
+
+        The target application may read a dispatched file asynchronously after
+        the managed `open -a` process exits. Without a verified consumption
+        signal, request termination is not a safe point to delete that copy.
+        """
+        return self.computer_use_payload_store.cleanup_request(request_id)
 
     def cleanup_terminal_computer_use_payloads(self) -> int:
         """Retry cleanup for terminal Computer Use requests during app startup."""
