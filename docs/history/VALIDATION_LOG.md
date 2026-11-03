@@ -1,3 +1,12 @@
+## 2026-11-03 — Debug macOS Computer Use TCC manifest prepared (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source inspection confirmed `MacOSPointerKeyboardAdapter` sends Apple Events to System Events through `osascript`, while selected-window capture invokes `screencapture`.
+- The Debug/Profile app sandbox did not declare an Apple Events temporary exception for System Events, and the shared `Info.plist` did not contain `NSAppleEventsUsageDescription`. Added the narrowly scoped Debug/Profile exception for `com.apple.systemevents` and the user-facing usage description.
+- Added `desktop/test/macos_permission_manifest_test.dart` to guard the Debug permission declaration and `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md` with build, signed-entitlement inspection, TCC and live Ollama steps.
+- Commits: `d78da28329de80514052d102a7cdf9882985cd77` (Info.plist), `753e58c2999f2faab0885622060d380d499ef508` (DebugProfile entitlement), `fe293ba3d7cdc0c1e4a730af7e5083847f43e4f7` (manifest regression test), `ffa77197a12d003eb83de7c28b0e63f6de6cbf1d` (acceptance runbook).
+- **NOT RUN:** Dart formatter, focused/full Flutter tests, analyzer, macOS Debug build, signed-entitlement inspection, Screen Recording/Automation/Accessibility TCC flow, and live Ollama image inference. No PASS is claimed.
+- Scope boundary: `Release.entitlements` is intentionally unchanged. The System Events temporary exception is Debug/Profile-only pending the distribution decision and Release/App Store entitlement review. Computer Use feature gates remain disabled.
+
 ## 2026-11-03 — Backend compileall and diff checks passed (USER-REPORTED PASS)
 
 - Developer-reported local macOS validation from `backend/`:
