@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B cross-process recovery full local validation
+
+- Developer-reported local results: focused recovery/payload/transfer/AgentContainer tests **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped**; compileall and diff check clean.
+- Nine-module Workspace Regression: **61 passed, 2 subtests passed**.
+- Real macOS Preview smoke: **1/1 PASS**; developer visually confirmed the 64×64 checkerboard rendered and no import/error dialog appeared.
+- These results close the listed local validation gates for this recovery source. They do not establish packaged-app/TCC behavior or overall Computer Use product acceptance; activation flags remain disabled.
+- Evidence provenance and exact scope: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery Backend validation
 
 - Developer-reported local focused recovery/payload/transfer/AgentContainer suite: **46/46 PASS**.
