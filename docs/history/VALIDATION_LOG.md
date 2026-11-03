@@ -1,3 +1,11 @@
+## 2026-11-03 — Backend compileall and diff checks passed (USER-REPORTED PASS)
+
+- Developer-reported local macOS validation from `backend/`:
+  - `python -m compileall agent api tests`: completed successfully; Python reported each package/test directory and no compilation error.
+  - `git diff --check`: completed with no reported whitespace errors.
+- Combined with the preceding developer-reported Backend unittest evidence in this log, the reported local checks now include focused Computer Use tests **27/27 PASS**, full Backend discovery **2,329 tests passed, zero failures/errors, 10 skipped**, compileall PASS, and diff-check PASS.
+- Evidence is user-supplied terminal output and was not independently executed in this documentation environment. The supplied excerpt does not include formatter output, a macOS app build/TCC run, live Ollama image inference, or Computer Use end-to-end acceptance. These remain separate gates; Computer Use feature gates must remain disabled until operational acceptance is complete.
+
 ## 2026-11-03 — Full Backend unittest suite passed after Computer Use fixture corrections (USER-REPORTED PASS)
 
 - Developer-reported local macOS validation from `backend/`:
