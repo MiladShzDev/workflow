@@ -44,6 +44,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
                 ComputerUseAction.CLICK,
                 ComputerUseAction.TYPE_TEXT,
                 ComputerUseAction.PRESS_KEY,
+                ComputerUseAction.IMPORT_PAYLOAD,
             }),
         )
 
