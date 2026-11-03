@@ -539,6 +539,7 @@ def _validate_local_ollama_disclosures(disclosures, metadata: dict | None, model
         raise HTTPException(status_code=422, detail={"code": "COMPUTER_USE_REQUIRED_FOR_DISCLOSURE"})
     from core.agent_container import container
     validated = []
+    total_bytes = 0
     for item in disclosures:
         if (
             not isinstance(item, dict)
@@ -561,8 +562,13 @@ def _validate_local_ollama_disclosures(disclosures, metadata: dict | None, model
             or record.get("model_id") != model_id
             or record.get("digest") != item["digest"]
             or record.get("media_type") not in {"image/png", "image/jpeg"}
+            or type(record.get("byte_length")) is not int
+            or not 1 <= record["byte_length"] <= 10 * 1024 * 1024
         ):
             raise HTTPException(status_code=409, detail={"code": "COMPUTER_USE_DISCLOSURE_NOT_APPROVED_FOR_MODEL"})
+        total_bytes += record["byte_length"]
+        if total_bytes > 20 * 1024 * 1024:
+            raise HTTPException(status_code=422, detail={"code": "COMPUTER_USE_DISCLOSURE_SIZE_LIMIT"})
         validated.append(item)
     return validated
 
