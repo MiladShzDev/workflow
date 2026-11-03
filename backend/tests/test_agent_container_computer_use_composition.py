@@ -47,11 +47,20 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance = AgentContainer.__new__(AgentContainer)
         instance._payload_resources_closed = True
         instance.process_manager = Mock()
+        previous_store = Mock()
+        previous_transfer = Mock()
+        previous_store.close.return_value = True
+        previous_transfer.close.return_value = True
+        instance.computer_use_payload_store = previous_store
+        instance.computer_use_payload_transfer = previous_transfer
         instance.computer_use_engine = SimpleNamespace(
-            _adapter=SimpleNamespace(_payload_transfer=None)
+            _adapter=SimpleNamespace(_payload_transfer=previous_transfer)
         )
 
         instance.start_computer_use_payload_resources()
+
+        previous_transfer.close.assert_called_once_with()
+        previous_store.close.assert_called_once_with()
 
         self.assertIsInstance(instance.computer_use_payload_store, ComputerUsePayloadStore)
         self.assertIsInstance(instance.computer_use_payload_transfer, MacOSPayloadTransfer)
