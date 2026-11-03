@@ -289,9 +289,7 @@ class AgentContainer:
             workspace_visibility_verifier=self.workspace_visibility_verifier,
         )
 
-        self.request_manager = RequestStateManager(
-            on_terminal=self.cleanup_computer_use_payloads_for_request,
-        )
+        self.request_manager = RequestStateManager()
         self.request_manager.recover_interrupted_requests()
         self.application_intent_integration = ApplicationIntentIntegrationBoundary(
             intelligence=self.local_intelligence,
@@ -485,18 +483,8 @@ class AgentContainer:
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
         self._payload_resources_closed = False
 
-    def cleanup_computer_use_payloads_for_request(self, request_id: str) -> int:
-        """Remove source bytes; keep app-staged copies until their bounded TTL.
-
-        The target application may read a dispatched file asynchronously after
-        the managed `open -a` process exits. Without a verified consumption
-        signal, request termination is not a safe point to delete that copy.
-        """
-        return self.computer_use_payload_store.cleanup_request(request_id)
-
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
-        """Retry failed terminal cleanup, then purge expired payload artifacts."""
-        self.request_manager.retry_terminal_cleanup()
+        """Purge expired source payloads and staged macOS transfers."""
         return (
             self.computer_use_payload_store.cleanup(),
             self.computer_use_payload_transfer.cleanup_expired(),

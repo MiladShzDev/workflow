@@ -8,7 +8,6 @@ verification from the `open` helper result.
 from __future__ import annotations
 
 import hashlib
-import logging
 import os
 import platform
 import secrets
@@ -25,9 +24,6 @@ from agent.computer_use.payload_store import (
     PayloadNotFound,
 )
 from agent.process_manager import ProcessManager
-
-
-_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -196,8 +192,8 @@ class MacOSPayloadTransfer:
                 return False
             if not secrets.compare_digest(record.request_id, request_id):
                 raise PayloadAccessDenied("staged transfer belongs to a different request")
-            record.path.unlink(missing_ok=True)
             self._records.pop(transfer_ref, None)
+            record.path.unlink(missing_ok=True)
             return True
 
     def cleanup_expired(self) -> int:
@@ -206,20 +202,10 @@ class MacOSPayloadTransfer:
             expired = [
                 ref for ref, record in self._records.items() if record.expires_at <= now
             ]
-            removed = 0
             for ref in expired:
-                record = self._records[ref]
-                try:
-                    record.path.unlink(missing_ok=True)
-                except OSError:
-                    _logger.warning(
-                        "COMPUTER_USE_STAGED_TRANSFER_EXPIRY_CLEANUP_FAILED",
-                        exc_info=True,
-                    )
-                    continue
-                self._records.pop(ref, None)
-                removed += 1
-            return removed
+                record = self._records.pop(ref)
+                record.path.unlink(missing_ok=True)
+            return len(expired)
 
 
     def cleanup_request(self, request_id: str) -> int:
@@ -231,20 +217,10 @@ class MacOSPayloadTransfer:
                 ref for ref, record in self._records.items()
                 if secrets.compare_digest(record.request_id, request_id)
             ]
-            cleanup_errors = []
-            removed = 0
             for ref in refs:
-                record = self._records[ref]
-                try:
-                    record.path.unlink(missing_ok=True)
-                except OSError as exc:
-                    cleanup_errors.append(exc)
-                    continue
-                self._records.pop(ref, None)
-                removed += 1
-            if cleanup_errors:
-                raise cleanup_errors[0]
-            return removed
+                record = self._records.pop(ref)
+                record.path.unlink(missing_ok=True)
+            return len(refs)
 
     def close(self) -> None:
         with self._lock:

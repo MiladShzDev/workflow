@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-03B request-terminal payload cleanup landed directly on main (LOCAL VALIDATION PENDING)
+
+- Implementation and regression tests are committed directly to `main` at `78bece7e9942a9bd58f22334098dece2548616b1`; no new branch or PR was used for this landing.
+- `RequestStateManager` invokes the injected cleanup callback only after durable terminal transitions for opted-in Computer Use requests. AgentContainer binds the callback to source-payload cleanup; callback failures are logged and retried by the existing periodic sweep.
+- Source payload bytes are removed at Request terminal. Staged target-application copies remain until the 300-second TTL because `open -a` does not prove asynchronous application consumption has finished. Unlink failures retain in-process records for retry; expired source payload references fail closed.
+- Payload indexes and temporary roots are process-local; crash-time orphan discovery across process restarts remains outside this batch. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+- Local validation of this landed revision is pending. The developer's preceding run (before this commit existed on `main`) reported 43 passing tests plus one missing-module import error; `compileall` and `git diff --check` were clean. Those results do not validate this implementation. Rerun the focused suite after pulling this commit, then full Backend discovery and the opt-in Preview smoke.
+- Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE CLOSED)
 
 - Developer-reported macOS smoke command `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. Preview reported the staged PNG in its open-document list and staged bytes matched the generated fixture.

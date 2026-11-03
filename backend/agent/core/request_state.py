@@ -2,7 +2,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import logging
 import threading
-from typing import Any, Callable
+from typing import Any
 
 from agent.core.request_metrics import request_metrics
 from agent.storage.request_store import RequestStore
@@ -36,19 +36,12 @@ class RequestStateManager:
         "cancelled": frozenset(),
     }
 
-    def __init__(
-        self,
-        store: RequestStore | None = None,
-        *,
-        on_terminal: Callable[[str], object] | None = None,
-    ):
+    def __init__(self, store: RequestStore | None = None):
         # Serializes cancellation with Computer Use execution admission. The
         # approval claim callback must run while this lock is held.
         self._computer_use_admission_lock = threading.RLock()
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
-        self._on_terminal = on_terminal
-        self._terminal_cleanup_pending: set[str] = set()
 
     def create(
         self,
@@ -147,7 +140,6 @@ class RequestStateManager:
             self.store.save(request_id, updated_state)
             self.requests[request_id] = updated_state
             request_metrics.status_changed(request_id, current, "failed")
-            self._notify_terminal(request_id, updated_state)
             recovered += 1
 
         return recovered
@@ -159,7 +151,6 @@ class RequestStateManager:
 
         current = state["status"]
         if current == status:
-            self._notify_terminal(request_id, state)
             return True
 
         if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
@@ -171,7 +162,6 @@ class RequestStateManager:
         self.store.save(request_id, updated_state)
         self.requests[request_id] = updated_state
         request_metrics.status_changed(request_id, current, status)
-        self._notify_terminal(request_id, updated_state)
         return True
 
     def set_response(self, request_id: str, response):
@@ -282,7 +272,6 @@ class RequestStateManager:
             state["status"],
             target_status,
         )
-        self._notify_terminal(request_id, updated_state)
         return True
 
     @staticmethod
@@ -381,11 +370,7 @@ class RequestStateManager:
                 state["status"],
                 "cancelled",
             )
-
-        # Payload cleanup performs filesystem I/O and must not run while the
-        # Computer Use admission/cancellation lock is held.
-        self._notify_terminal(request_id, updated_state)
-        return True
+            return True
 
     def set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> bool:
         if (
@@ -439,46 +424,6 @@ class RequestStateManager:
             reverse=True,
         )
         return deepcopy(requests[offset : offset + limit])
-
-    def retry_terminal_cleanup(self) -> int:
-        """Retry terminal cleanup callbacks that failed earlier in this process."""
-        with self._computer_use_admission_lock:
-            pending = tuple(self._terminal_cleanup_pending)
-        for request_id in pending:
-            state = self.requests.get(request_id)
-            if (
-                state is None
-                or state.get("computer_use_enabled") is not True
-                or state.get("status") not in self.TERMINAL_STATUSES
-            ):
-                with self._computer_use_admission_lock:
-                    self._terminal_cleanup_pending.discard(request_id)
-                continue
-            self._notify_terminal(request_id, state)
-        return len(pending)
-
-    def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
-        if (
-            self._on_terminal is None
-            or state.get("computer_use_enabled") is not True
-            or state.get("status") not in self.TERMINAL_STATUSES
-        ):
-            return
-        try:
-            self._on_terminal(request_id)
-        except Exception:
-            # The terminal state is already durable. Cleanup failure must not
-            # roll back or mask that lifecycle result; the bounded expiry sweep retries.
-            with self._computer_use_admission_lock:
-                self._terminal_cleanup_pending.add(request_id)
-            self._logger.exception(
-                "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s",
-                request_id,
-                state.get("status"),
-            )
-        else:
-            with self._computer_use_admission_lock:
-                self._terminal_cleanup_pending.discard(request_id)
 
     def _now(self) -> str:
         return datetime.now(timezone.utc).isoformat()

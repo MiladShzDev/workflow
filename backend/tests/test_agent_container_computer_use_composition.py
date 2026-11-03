@@ -8,16 +8,6 @@ from core.agent_container import container
 
 
 class AgentContainerComputerUseCompositionTests(unittest.TestCase):
-    def test_request_manager_uses_container_terminal_payload_cleanup(self):
-        from core.agent_container import AgentContainer
-
-        callback = container.request_manager._on_terminal
-        self.assertIs(callback.__self__, container)
-        self.assertIs(
-            callback.__func__,
-            AgentContainer.cleanup_computer_use_payloads_for_request,
-        )
-
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 
@@ -69,27 +59,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.computer_use_payload_transfer = Mock()
         instance.computer_use_payload_store.cleanup.return_value = 2
         instance.computer_use_payload_transfer.cleanup_expired.return_value = 3
-        instance.request_manager = Mock()
 
         self.assertEqual(instance.cleanup_expired_computer_use_payloads(), (2, 3))
-        instance.request_manager.retry_terminal_cleanup.assert_called_once_with()
-
-    def test_container_cleans_source_but_retains_app_staged_copy_until_ttl(self):
-        from core.agent_container import AgentContainer
-
-        instance = AgentContainer.__new__(AgentContainer)
-        instance.computer_use_payload_store = Mock()
-        instance.computer_use_payload_transfer = Mock()
-        instance.computer_use_payload_store.cleanup_request.return_value = 2
-
-        self.assertEqual(
-            instance.cleanup_computer_use_payloads_for_request("request-1"),
-            2,
-        )
-        instance.computer_use_payload_store.cleanup_request.assert_called_once_with("request-1")
-        # open -a may return before the target application has finished reading
-        # its staged file; only the bounded TTL sweep may remove it automatically.
-        instance.computer_use_payload_transfer.cleanup_request.assert_not_called()
 
     def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
         engine = container.computer_use_engine
