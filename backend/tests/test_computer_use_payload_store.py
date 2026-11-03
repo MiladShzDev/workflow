@@ -54,7 +54,7 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
     def test_provider_read_is_bound_to_exact_request_provider_and_model(self):
         envelope = self.stage(
             data=b"approved image metadata",
-            destination="local-ollama:llava:latest",
+            destination=ComputerUsePayloadStore.provider_destination("local-ollama", "llava:latest"),
         )
         self.assertEqual(
             self.store.read_for_provider(
@@ -73,6 +73,19 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
             with self.subTest(identity=identity):
                 with self.assertRaises(PayloadAccessDenied):
                     self.store.read_for_provider(envelope.payload_ref, **identity)
+
+    def test_provider_destination_encoding_is_unambiguous(self):
+        envelope = self.stage(
+            data=b"identity",
+            destination=ComputerUsePayloadStore.provider_destination("a:b", "c"),
+        )
+        with self.assertRaises(PayloadAccessDenied):
+            self.store.read_for_provider(
+                envelope.payload_ref,
+                request_id="request-1",
+                provider_id="a",
+                model_id="b:c",
+            )
 
     def test_provider_read_rejects_egress_payload(self):
         envelope = self.stage(

@@ -5,6 +5,7 @@ This store is not a Workspace API and provides no path-based access to callers.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -162,6 +163,20 @@ class ComputerUsePayloadStore:
                 raise PayloadNotFound("payload integrity check failed")
             return data
 
+    @staticmethod
+    def provider_destination(provider_id: str, model_id: str) -> str:
+        """Return an unambiguous canonical destination identity for an exact model."""
+        values = (provider_id, model_id)
+        if any(
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 256
+            or any(ord(char) < 32 for char in value)
+            for value in values
+        ):
+            raise ValueError("Provider/model destination identity is invalid")
+        return json.dumps(list(values), ensure_ascii=False, separators=(",", ":"))
+
     def read_for_provider(
         self,
         payload_ref: str,
@@ -188,7 +203,10 @@ class ComputerUsePayloadStore:
         if not isinstance(payload_ref, str) or not payload_ref or len(payload_ref) > 128:
             raise PayloadNotFound("payload reference was not found")
 
-        expected_destination = f"{provider_id}:{model_id}".encode("utf-8")
+        try:
+            expected_destination = self.provider_destination(provider_id, model_id).encode("utf-8")
+        except ValueError as exc:
+            raise PayloadAccessDenied("payload destination identity is invalid") from exc
         with self._lock:
             self._purge_expired_locked()
             record = self._records.get(payload_ref)
