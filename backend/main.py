@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime
+import logging
 import os
 
 from fastapi import FastAPI
@@ -21,16 +22,23 @@ from api.project import router as project_router
 from api.task import reconcile_terminal_conversation_turns, router as task_router
 from api.workspace import router as workspace_router
 
+logger = logging.getLogger(__name__)
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Recover durable state and own the temporary Computer Use resource lifecycle."""
     approval_store.recover_interrupted_executions()
     reconcile_terminal_conversation_turns()
 
+    container.cleanup_expired_computer_use_payloads()
+
     async def purge_expired_payloads() -> None:
         while True:
             await asyncio.sleep(30)
-            container.cleanup_expired_computer_use_payloads()
+            try:
+                container.cleanup_expired_computer_use_payloads()
+            except Exception:
+                logger.exception("Computer Use payload expiry sweep failed")
 
     cleanup_task = asyncio.create_task(purge_expired_payloads())
     try:
@@ -41,7 +49,8 @@ async def lifespan(_app: FastAPI):
             await cleanup_task
         except asyncio.CancelledError:
             pass
-        container.close()
+        finally:
+            container.close()
 
 
 app = FastAPI(
