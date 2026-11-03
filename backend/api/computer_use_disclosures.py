@@ -1,6 +1,7 @@
 """Authenticated review API for request-bound Computer Use data disclosures."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from agent.computer_use.data_envelope import ComputerUseDataDirection
 from agent.computer_use.disclosure_store import DisclosureConflict, DisclosureNotFound
@@ -53,6 +54,111 @@ def _request_state(payload: CreateDisclosureRequest) -> tuple[dict | None, str |
     if state.get("provider") != payload.provider_id or state.get("computer_use_model_id") != payload.model_id:
         return None, "request_destination_mismatch"
     return state, None
+
+
+
+def _active_capture_request(request_id: str):
+    if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+        return None
+    state = container.request_manager.get(request_id)
+    if (
+        not isinstance(state, dict)
+        or state.get("computer_use_enabled") is not True
+        or state.get("status") in container.request_manager.TERMINAL_STATUSES
+        or not isinstance(state.get("provider"), str)
+        or not isinstance(state.get("computer_use_model_id"), str)
+    ):
+        return None
+    return state
+
+
+@router.get("/capture/applications")
+async def list_capture_applications(request_id: str = Query(min_length=1, max_length=256)):
+    if _active_capture_request(request_id) is None:
+        return {"success": False, "status": "request_identity_invalid"}
+    try:
+        applications = await run_in_threadpool(container.computer_use_capture_service.list_applications)
+    except (RuntimeError, ValueError):
+        return {"success": False, "status": "capture_discovery_unavailable"}
+    return {"success": True, "applications": applications}
+
+
+@router.get("/capture/windows")
+async def list_capture_windows(
+    request_id: str = Query(min_length=1, max_length=256),
+    application_id: str = Query(min_length=1, max_length=256),
+):
+    if _active_capture_request(request_id) is None:
+        return {"success": False, "status": "request_identity_invalid"}
+    try:
+        windows = await run_in_threadpool(container.computer_use_capture_service.list_windows, application_id)
+    except (RuntimeError, ValueError):
+        return {"success": False, "status": "capture_discovery_unavailable"}
+    return {"success": True, "windows": windows}
+
+
+class CaptureWindowRequest(BaseModel):
+    schema_version: int = Field(default=1, strict=True)
+    computer_use_enabled: bool = Field(default=False, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32)
+    request_id: str = Field(min_length=1, max_length=256)
+    provider_id: str = Field(min_length=1, max_length=256)
+    model_id: str = Field(min_length=1, max_length=256)
+    application_id: str = Field(min_length=1, max_length=256)
+    window_id: str = Field(min_length=1, max_length=32)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/capture/window", status_code=201)
+async def capture_selected_window(payload: CaptureWindowRequest):
+    if payload.schema_version != 1:
+        return {"success": False, "status": "unsupported_schema"}
+    if payload.computer_use_enabled is not True:
+        return {"success": False, "status": "computer_use_disabled"}
+    try:
+        conversation = conversation_api.store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if conversation is None or conversation_api.store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    state = _active_capture_request(payload.request_id)
+    if state is None:
+        return {"success": False, "status": "request_identity_invalid"}
+    if state.get("provider") != payload.provider_id or state.get("computer_use_model_id") != payload.model_id:
+        return {"success": False, "status": "request_destination_mismatch"}
+    try:
+        envelope = await run_in_threadpool(
+            container.computer_use_capture_service.capture_window,
+            application_id=payload.application_id,
+            window_id=payload.window_id,
+            request_id=payload.request_id,
+            provider_id=payload.provider_id,
+            model_id=payload.model_id,
+        )
+    except LookupError:
+        return {"success": False, "status": "selected_window_unavailable"}
+    except (RuntimeError, ValueError, OSError) as exc:
+        return {"success": False, "status": "capture_failed", "message": str(exc)[:256]}
+    current = _active_capture_request(payload.request_id)
+    if current is None or current.get("provider") != payload.provider_id or current.get("computer_use_model_id") != payload.model_id:
+        container.computer_use_payload_store.delete(envelope.payload_ref, request_id=payload.request_id)
+        return {"success": False, "status": "request_terminal"}
+    return {
+        "success": True,
+        "capture": {
+            "payload_ref": envelope.payload_ref,
+            "source": envelope.source,
+            "media_type": envelope.media_type,
+            "byte_length": envelope.byte_length,
+            "sha256": envelope.sha256,
+            "sensitivity": envelope.sensitivity.value,
+            "direction": envelope.direction.value,
+            "destination": envelope.destination,
+            "request_id": envelope.request_id,
+            "idempotency_key": payload.idempotency_key,
+        },
+        "disclosure_approval_required": True,
+    }
 
 
 @router.post("/disclosures", status_code=201)

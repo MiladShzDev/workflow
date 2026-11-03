@@ -84,7 +84,6 @@ from agent.runtime.software_factory_application_task_input_binding import Softwa
 from agent.computer_use.discovery import ComputerDiscoveryEngine
 from agent.computer_use.macos_discovery import MacOSComputerDiscoveryAdapter
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
-from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.capture_service import ComputerUseCaptureService
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.disclosure_service import ComputerUseDisclosureService

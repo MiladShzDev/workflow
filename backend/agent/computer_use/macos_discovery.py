@@ -20,7 +20,7 @@ class MacOSComputerDiscoveryAdapter(ComputerDiscoveryAdapter):
 
     def list_applications(self, request: ApplicationDiscoveryRequest, limits: DiscoveryLimits, timeout_seconds: int) -> tuple[ApplicationDescriptor, ...]:
         self._require_macos()
-        script = 'on run argv\nset wantedName to item 1 of argv\nset wantedBundle to item 2 of argv\ntell application "System Events"\nset rows to {}\nrepeat with p in application processes\nset n to name of p\nset b to bundle identifier of p\nif (wantedName is "" or n is wantedName) and (wantedBundle is "" or b is wantedBundle) then set end of rows to n & tab & b & tab & (unix id of p as text)\nend repeat\nend tell\nset AppleScript\\'s text item delimiters to linefeed\nreturn rows as text\nend run'
+        script = 'on run argv\nset wantedName to item 1 of argv\nset wantedBundle to item 2 of argv\ntell application "System Events"\nset rows to {}\nrepeat with p in application processes\nset n to name of p\nset b to bundle identifier of p\nif (wantedName is "" or n is wantedName) and (wantedBundle is "" or b is wantedBundle) then set end of rows to n & tab & b & tab & (unix id of p as text)\nend repeat\nend tell\nset AppleScript\'s text item delimiters to linefeed\nreturn rows as text\nend run'
         output = self._run(script, [request.name or "", request.bundle_id or ""], timeout_seconds)
         result = []
         for row in output.splitlines():

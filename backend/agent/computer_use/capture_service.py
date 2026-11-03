@@ -39,6 +39,10 @@ class ComputerUseCaptureService:
         provider_id: str, model_id: str, timeout_seconds: int = 30,
         max_bytes: int = 8 * 1024 * 1024,
     ):
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 30:
+            raise ValueError("timeout_seconds must be between 1 and 30")
+        if type(max_bytes) is not int or not 1 <= max_bytes <= 8 * 1024 * 1024:
+            raise ValueError("max_bytes is outside the allowed range")
         for name, value in (
             ("application_id", application_id), ("window_id", window_id),
             ("request_id", request_id), ("provider_id", provider_id), ("model_id", model_id),
