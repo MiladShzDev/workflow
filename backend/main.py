@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime
 import os
@@ -6,6 +7,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from agent.inference.runtime_bootstrap import build_runtime_registry
+from core.agent_container import container
 
 from api.events import router as events_router
 from api.conversations import router as conversations_router
@@ -21,10 +23,25 @@ from api.workspace import router as workspace_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Recover durable Computer Use claims and Task transcripts before serving."""
+    """Recover durable state and own the temporary Computer Use resource lifecycle."""
     approval_store.recover_interrupted_executions()
     reconcile_terminal_conversation_turns()
-    yield
+
+    async def purge_expired_payloads() -> None:
+        while True:
+            await asyncio.sleep(30)
+            container.cleanup_expired_computer_use_payloads()
+
+    cleanup_task = asyncio.create_task(purge_expired_payloads())
+    try:
+        yield
+    finally:
+        cleanup_task.cancel()
+        try:
+            await cleanup_task
+        except asyncio.CancelledError:
+            pass
+        container.close()
 
 
 app = FastAPI(
