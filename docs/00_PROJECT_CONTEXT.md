@@ -3473,3 +3473,8 @@ The developer-reported integrated Backend regression batch covering 12 modules p
 - The Xcode phase must receive the exact candidate path via `MYAGENT_ENGINE_CANDIDATE_ROOT` because more than one local candidate may exist. Release fails closed without a candidate; Debug may proceed without one but keeps Native Inference unavailable.
 - Packaged Backend receives the actual app bundle path; bootstrap resolves only the bundled `llama-cli`, and the GGUF API verifies the staged inventory, source pin, digest, signatures and arm64 before execution. Native Inference UI supports importing an existing GGUF into managed storage without moving/deleting the original.
 - Next local validation: build into a fresh isolated output directory with the exact candidate path; inspect the staged payload and outer/nested signatures; launch that fresh app; import the existing Dolphin GGUF and generate a short response from the Native Inference screen. This source audit is not build/test evidence. The two-engine candidate remains NOT ACCEPTED, and the four-engine release audit/readiness remain open.
+
+
+### CU-BD-03B capability-matrix test alignment — 2026-11-03
+
+The macOS adapter's supported-capability regression fixture now includes the already-implemented `IMPORT_PAYLOAD` action. This is a test expectation correction only. The developer-reported pre-fix full Backend run had one stale-expectation failure (2,266 tests, 10 skipped); focused and full local validation must be rerun against commit `75d02ac42179835d20a3b3656ce7ed09478a9523` before this regression can be marked PASS. Computer Use execution remains disabled.
