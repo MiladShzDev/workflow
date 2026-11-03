@@ -40,7 +40,7 @@ class RequestStateManager:
         self,
         store: RequestStore | None = None,
         *,
-        on_terminal: Callable[[str], None] | None = None,
+        on_terminal: Callable[[str], object] | None = None,
     ):
         # Serializes cancellation with Computer Use execution admission. The
         # approval claim callback must run while this lock is held.
@@ -440,7 +440,11 @@ class RequestStateManager:
         return deepcopy(requests[offset : offset + limit])
 
     def cleanup_terminal_requests(self) -> int:
-        """Retry request-scoped cleanup for persisted terminal Computer Use requests."""
+        """Retry request-scoped cleanup for persisted terminal Computer Use requests.
+
+        Returns the number of eligible cleanup attempts, not the number of files
+        removed by the injected cleanup callback.
+        """
         if self._on_terminal is None:
             return 0
         terminal = [
