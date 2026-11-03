@@ -1,3 +1,12 @@
+## 2026-11-03 — CU-BD-04 regression fixes (LOCAL VALIDATION PENDING)
+
+- Updated the GGUF Computer Use API regression expectation to assert the persisted `model_id="quantized-model.gguf"` passed to request registration.
+- Migrated Desktop image import from the removed `FilePicker.platform`/legacy result API to `FilePicker.pickFile()` and `PlatformFile.readAsBytes()`, with length and byte-count bounds retained.
+- Source commits: `ada54b530dff86bda45c6a71aa9bbefc529c399c`, `89ff02874c2b04dd6af65c3a058c26019c2db136`.
+- Local Backend tests, Flutter tests/analyzer, formatting and diff checks have not been run by this agent; validation remains pending. No PASS is claimed.
+
+---
+
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 - Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
