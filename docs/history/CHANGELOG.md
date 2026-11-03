@@ -5598,3 +5598,15 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Recorded developer confirmation that macOS Preview opened and visibly rendered the red-and-blue checkerboard PNG fixture.
 - The automated real-app smoke passed 1/1; combined with byte-integrity and document-registration checks, the tested PNG-to-Preview path is now visually confirmed. Focused Backend tests were developer-reported as 57/57 PASS, with compileall and diff-check also reported clean.
 - This closes only the Preview visual-confirmation sub-gate. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending remaining lifecycle, full-regression and Workspace gates; Computer Use activation flags remain disabled. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-03 — CU-BD-03B request-terminal source-payload cleanup wiring
+
+- Connected opted-in Computer Use request terminal transitions to request-scoped source-payload cleanup.
+- Preserved staged application files until their bounded 300-second TTL because `open -a` dispatch does not establish that the target application has finished reading the file. The existing 30-second expiry sweep remains responsible for those staged copies.
+- Hardened failed-unlink behavior so in-memory records survive for retry; expired source references fail closed. The existing 30-second sweep retries terminal cleanup callbacks that previously failed. Added lifecycle and cleanup-failure regression tests.
+- Source branch: `codex/cu-bd-03b-terminal-payload-cleanup`. Local validation is pending; exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`. Computer Use remains disabled.
+
+### Follow-up — cleanup safety and retry boundary
+
+- Request-terminal cleanup removes source payload bytes immediately, but deliberately retains files already dispatched to target applications until the 300-second TTL; no application-consumption acknowledgement exists.
+- Unlink failures retain records for in-process retry. The payload store and temporary-root index are process-local, so crash-time orphan discovery across process restarts remains open.

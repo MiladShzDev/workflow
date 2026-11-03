@@ -1,9 +1,9 @@
-## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE OPEN)
+## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE CLOSED)
 
 - Developer-reported macOS smoke command `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. Preview reported the staged PNG in its open-document list and staged bytes matched the generated fixture.
-- Human visual confirmation that the checkerboard is rendered and no import/error dialog is present has not yet been reported; do not treat document registration as verified application acceptance.
+- Developer subsequently confirmed that Preview visibly rendered the red-and-blue checkerboard and reported no import/error dialog. This closes the human visual-confirmation sub-gate for that smoke.
 - Combined focused automated evidence is 57/57 unit/integration tests plus 1/1 live Preview dispatch smoke. This is not full Backend/Workspace acceptance.
-- CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** pending visual confirmation and remaining contract/lifecycle gates. Details: `docs/history/VALIDATION_LOG.md`.
+- CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** remaining contract/lifecycle gates. Details: `docs/history/VALIDATION_LOG.md`.
 - Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
@@ -3496,3 +3496,13 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Developer-reported focused Backend tests: 57/57 PASS; compileall and diff-check reported clean. Real Preview automated smoke: 1/1 PASS, with staged-byte integrity and Preview document registration.
 - This is evidence for the tested PNG-to-Preview path only. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending remaining payload lifecycle/cleanup, post-correction full Backend regression, and Workspace/non-regression gates. Keep Computer Use flags disabled.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-03B request-terminal cleanup source update (LOCAL VALIDATION PENDING)
+
+- The developer has visually confirmed the earlier real Preview smoke: Preview opened and rendered the red-and-blue checkerboard; the human visual-confirmation sub-gate is closed for that earlier run.
+- New source branch `codex/cu-bd-03b-terminal-payload-cleanup` wires durable RequestStateManager terminal transitions (including cancellation and restart recovery) to request-scoped cleanup of source payload bytes, 
+- Staged files handed to target applications are intentionally retained until their bounded 300-second TTL: `open -a` dispatch is not proof that the app has finished reading the file. The existing 30-second sweep handles expiry. Failed unlink operations retain records for in-process retry; the existing 30-second sweep retries failed terminal cleanup callbacks. Expired source payload references remain inaccessible. Payload records and temporary roots are process-local, so abrupt-crash orphan discovery across process restarts remains open.
+- Regression tests were added for lifecycle transitions, interrupted-request recovery, cleanup failure, request isolation and TTL retry. **No tests/compile/diff checks have been run for this branch yet.**
+- Status: terminal source-payload cleanup = SOURCE UPDATED / VALIDATION PENDING; CU-BD-03B overall = PARTIAL / NOT ACCEPTED. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+- Exact local validation commands and scope: `docs/history/VALIDATION_LOG.md`; domain rules: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.

@@ -1,9 +1,9 @@
-## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE OPEN)
+## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED PASS; VISUAL ACCEPTANCE CLOSED)
 
 - Developer-reported macOS smoke command `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. Preview reported the staged PNG in its open-document list and staged bytes matched the generated fixture.
-- Human visual confirmation that the checkerboard is rendered and no import/error dialog is present has not yet been reported; do not treat document registration as verified application acceptance.
+- Developer subsequently confirmed that Preview visibly rendered the red-and-blue checkerboard and reported no import/error dialog. This closes the human visual-confirmation sub-gate for that smoke.
 - Combined focused automated evidence is 57/57 unit/integration tests plus 1/1 live Preview dispatch smoke. This is not full Backend/Workspace acceptance.
-- CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** pending visual confirmation and remaining contract/lifecycle gates. Details: `docs/history/VALIDATION_LOG.md`.
+- CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** remaining contract/lifecycle gates. Details: `docs/history/VALIDATION_LOG.md`.
 - Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
@@ -6396,4 +6396,16 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Combined developer-reported evidence: focused Backend tests **57/57 PASS**, `python -m compileall agent api tests` and `git diff --check` clean; real macOS Preview smoke **1/1 PASS** (0.294s), managed staged bytes matched the fixture, Preview registered the PNG document, and the developer visually saw the image.
 - Evidence is developer-supplied; no local execution is claimed by the assistant.
 - Scope: this confirms the tested PNG-to-Preview path only. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending payload lifecycle/terminal cleanup integration, post-capability-matrix-fix full Backend regression, and Workspace non-regression. Computer Use flags remain `enabled=False`, `execution_enabled=False`.
+- Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-03B terminal source-payload cleanup integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The developer visually confirmed the earlier Preview smoke: the real Preview window opened and rendered the red-and-blue checkerboard. This closes that smoke's human visual-confirmation sub-gate only.
+- Source is committed directly to `main`. `RequestStateManager` now invokes an injected cleanup callback after durable terminal transitions for opted-in Computer Use requests; the callback runs outside the admission/cancellation lock. AgentContainer binds it to source-payload cleanup, 
+- Staged target-application copies are deliberately retained until the 300-second TTL because `open -a` completion does not prove asynchronous app consumption is finished. The existing 30-second expiry sweep removes expired staged copies. Source payload bytes are removed at request terminal.
+- Failed unlink operations keep their records available for in-process retry; the existing 30-second sweep retries failed terminal cleanup callbacks. Expired source payload references fail closed. Payload records and temporary roots are process-local, so abrupt-crash orphan discovery across process restarts remains open. Callback errors are logged and do not roll back terminal Request state.
+- Added regression tests for completion/failure/cancellation, interrupted-request recovery, cleanup callback failure, composition wiring, request isolation, unlink retry and TTL expiry behavior.
+- **LOCAL VALIDATION PENDING:** focused lifecycle/payload/transfer/composition/request-worker tests, `python -m compileall agent api tests`, `git diff --check`, full Backend discovery, and a rerun of the real Preview smoke against this branch. No PASS is claimed for the new source batch.
+- CU-BD-03B remains **PARTIAL / NOT ACCEPTED**. Keep `enabled=False` and `execution_enabled=False`.
 - Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
