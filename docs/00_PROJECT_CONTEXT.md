@@ -3488,3 +3488,11 @@ The developer-reported integrated Backend regression batch covering 12 modules p
 ### CU-BD-03B capability-matrix test alignment — 2026-11-03
 
 The macOS adapter's supported-capability regression fixture now includes the already-implemented `IMPORT_PAYLOAD` action. This is a test expectation correction only. The developer-reported pre-fix full Backend run had one stale-expectation failure (2,266 tests, 10 skipped); focused and full local validation must be rerun against commit `75d02ac42179835d20a3b3656ce7ed09478a9523` before this regression can be marked PASS. Computer Use execution remains disabled.
+
+
+## 2026-11-03 — CU-BD-03B Preview visual smoke confirmation
+
+- Developer confirmed the real macOS Preview window opened and visibly rendered the red-and-blue checkerboard PNG. The prior human visual-confirmation sub-gate is closed.
+- Developer-reported focused Backend tests: 57/57 PASS; compileall and diff-check reported clean. Real Preview automated smoke: 1/1 PASS, with staged-byte integrity and Preview document registration.
+- This is evidence for the tested PNG-to-Preview path only. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending remaining payload lifecycle/cleanup, post-correction full Backend regression, and Workspace/non-regression gates. Keep Computer Use flags disabled.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
