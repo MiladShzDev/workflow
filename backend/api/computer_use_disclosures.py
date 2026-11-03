@@ -134,6 +134,7 @@ async def capture_selected_window(payload: CaptureWindowRequest):
             request_id=payload.request_id,
             provider_id=payload.provider_id,
             model_id=payload.model_id,
+            idempotency_key=payload.idempotency_key,
         )
     except LookupError:
         return {"success": False, "status": "selected_window_unavailable"}
