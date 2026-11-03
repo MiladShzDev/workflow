@@ -698,6 +698,9 @@ class _AgentShellState extends State<AgentShell> {
           prompt: promptWithContext + computerUsePrompt,
         );
         if (approved == null) {
+          // A cancelled picker or rejected disclosure must not leave an
+          // active request/session that can accept a later capture.
+          await TaskService.cancelTask(requestId);
           if (mounted) setState(() {
             activeRequestId = null; taskRunning = false; _taskCancellationInProgress = false;
             conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Screen sharing was cancelled or rejected. No image was sent to the model.'}];
@@ -706,6 +709,7 @@ class _AgentShellState extends State<AgentShell> {
         }
         approvedDisclosures = [approved];
       } catch (error) {
+        await TaskService.cancelTask(requestId);
         if (mounted) setState(() {
           activeRequestId = null; taskRunning = false; _taskCancellationInProgress = false;
           conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Computer Use capture could not be completed: $error'}];
