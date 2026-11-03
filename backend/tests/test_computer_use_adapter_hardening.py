@@ -16,6 +16,7 @@ class MacOSAdapterCapabilityMatrixTests(unittest.TestCase):
         ComputerUseAction.TYPE_TEXT,
         ComputerUseAction.PRESS_KEY,
         ComputerUseAction.RUN_PROCESS,
+        ComputerUseAction.IMPORT_PAYLOAD,
     }
 
     UNSUPPORTED = {
