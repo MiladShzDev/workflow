@@ -125,6 +125,19 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertEqual(self.transfer.cleanup_request("request-2"), 1)
         self.assertFalse(other_path.exists())
 
+    def test_cleanup_request_retains_record_when_file_removal_fails(self):
+        result = self.call_transfer()
+        record = self.transfer._records[result.transfer_ref]
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            with self.assertRaises(PermissionError):
+                self.transfer.cleanup_request("request-1")
+
+        self.assertIn(result.transfer_ref, self.transfer._records)
+        self.assertTrue(record.path.exists())
+        self.assertEqual(self.transfer.cleanup_request("request-1"), 1)
+        self.assertFalse(record.path.exists())
+
     def test_close_removes_all_staged_files(self):
         self.call_transfer()
         path = Path(self.process_manager.run.call_args.args[1][2])
