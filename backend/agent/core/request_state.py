@@ -2,7 +2,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import logging
 import threading
-from typing import Any
+from typing import Any, Callable
 
 from agent.core.request_metrics import request_metrics
 from agent.storage.request_store import RequestStore
@@ -36,12 +36,18 @@ class RequestStateManager:
         "cancelled": frozenset(),
     }
 
-    def __init__(self, store: RequestStore | None = None):
+    def __init__(
+        self,
+        store: RequestStore | None = None,
+        *,
+        on_terminal: Callable[[str], None] | None = None,
+    ):
         # Serializes cancellation with Computer Use execution admission. The
         # approval claim callback must run while this lock is held.
         self._computer_use_admission_lock = threading.RLock()
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
+        self._on_terminal = on_terminal
 
     def create(
         self,
@@ -140,6 +146,7 @@ class RequestStateManager:
             self.store.save(request_id, updated_state)
             self.requests[request_id] = updated_state
             request_metrics.status_changed(request_id, current, "failed")
+            self._notify_terminal(request_id, updated_state)
             recovered += 1
 
         return recovered
@@ -151,6 +158,7 @@ class RequestStateManager:
 
         current = state["status"]
         if current == status:
+            self._notify_terminal(request_id, state)
             return True
 
         if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
@@ -162,6 +170,7 @@ class RequestStateManager:
         self.store.save(request_id, updated_state)
         self.requests[request_id] = updated_state
         request_metrics.status_changed(request_id, current, status)
+        self._notify_terminal(request_id, updated_state)
         return True
 
     def set_response(self, request_id: str, response):
@@ -272,6 +281,7 @@ class RequestStateManager:
             state["status"],
             target_status,
         )
+        self._notify_terminal(request_id, updated_state)
         return True
 
     @staticmethod
@@ -370,7 +380,11 @@ class RequestStateManager:
                 state["status"],
                 "cancelled",
             )
-            return True
+
+        # Payload cleanup performs filesystem I/O and must not run while the
+        # Computer Use admission/cancellation lock is held.
+        self._notify_terminal(request_id, updated_state)
+        return True
 
     def set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> bool:
         if (
@@ -424,6 +438,38 @@ class RequestStateManager:
             reverse=True,
         )
         return deepcopy(requests[offset : offset + limit])
+
+    def cleanup_terminal_requests(self) -> int:
+        """Retry request-scoped cleanup for persisted terminal Computer Use requests."""
+        if self._on_terminal is None:
+            return 0
+        terminal = [
+            (request_id, deepcopy(state))
+            for request_id, state in self.requests.items()
+            if state.get("computer_use_enabled") is True
+            and state.get("status") in self.TERMINAL_STATUSES
+        ]
+        for request_id, state in terminal:
+            self._notify_terminal(request_id, state)
+        return len(terminal)
+
+    def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
+        if (
+            self._on_terminal is None
+            or state.get("computer_use_enabled") is not True
+            or state.get("status") not in self.TERMINAL_STATUSES
+        ):
+            return
+        try:
+            self._on_terminal(request_id)
+        except Exception:
+            # The terminal state is already durable. Cleanup failure must not
+            # roll back or mask that lifecycle result; TTL/startup sweeps retry.
+            self._logger.exception(
+                "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s",
+                request_id,
+                state.get("status"),
+            )
 
     def _now(self) -> str:
         return datetime.now(timezone.utc).isoformat()
