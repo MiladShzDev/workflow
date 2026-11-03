@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-04 first security sub-slice (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added exact Provider/model-bound ingress payload reads in the trusted payload store and regression tests for request/provider/model mismatch and direction isolation.
+- Commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`.
+- This does not complete CU-BD-04. Explicit source capture, disclosure approval/release and Provider attachment delivery remain to be implemented. Feature gates stay disabled.
+- Required local validation: see `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-11-02 — CU-04C live macOS Debug, managed process lifecycle and Workspace regression (USER-REPORTED LOCAL PASS; FULL ACCEPTANCE OPEN)
 
 - Developer-reported local macOS Debug checks verified Calculator launch, focus and close state through the injected ProcessManager-backed adapter; READ_SCREEN returned a valid PNG (1,756,931 bytes).

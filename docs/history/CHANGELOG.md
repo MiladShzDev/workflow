@@ -1,4 +1,8 @@
-## 2026-11-03 — CU-BD-03B cross-process recovery full local validation
+## 2026-11-03 — CU-BD-04 Provider-bound payload read foundation
+
+- Added request-, direction-, Provider- and model-bound payload disclosure reads with byte-integrity verification.
+- Added regression tests for identity mismatch and direction isolation.
+- Source commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`. Local validation pending; no test result is claimed. Full CU-BD-04 remains in progress and Computer Use stays disabled.## 2026-11-03 — CU-BD-03B cross-process recovery full local validation
 
 - Developer-reported local results: focused recovery/payload/transfer/AgentContainer tests **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped**; compileall and diff check clean.
 - Nine-module Workspace Regression: **61 passed, 2 subtests passed**.

@@ -1,3 +1,19 @@
+## 2026-11-03 — CU-BD-04 Provider-bound payload read (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`.
+- Added a trusted payload-store read path that requires exact request ownership, `COMPUTER_TO_AGENT` direction, and exact Provider/model destination; payload length and digest are checked before bytes are returned.
+- Added tests for success with exact identity, foreign request, wrong Provider, wrong model, and egress-direction denial.
+- **Not run by this agent:** local tests, compileall, full Backend suite, Workspace regression, or macOS checks. No PASS is claimed for this commit.
+- Developer-local commands:
+  ```bash
+  cd backend
+  python -m unittest tests.test_computer_use_payload_store -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- **Status:** source committed; local validation pending. This is a foundational CU-BD-04 security slice, not stage acceptance. Capture, disclosure approval/release and Provider attachment delivery remain open. Computer Use flags remain disabled.
+
+---
 ## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery full local validation (USER-REPORTED PASS; PRODUCT ACCEPTANCE STILL OPEN)
 
 - Evidence source: developer-supplied terminal output and explicit visual confirmation from the local macOS Backend environment; commands were not independently executed by this agent.

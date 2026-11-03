@@ -1,4 +1,10 @@
-## 2026-11-03 — CU-BD-03B cross-process recovery validation complete (USER-REPORTED PASS; PRODUCT GATES OPEN)
+## 2026-11-03 — CU-BD-04 inbound payload destination binding source added (LOCAL VALIDATION PENDING)
+
+- Direct-main commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`.
+- `ComputerUsePayloadStore.read_for_provider()` now permits disclosure reads only for the exact owning request, `COMPUTER_TO_AGENT` direction, and exact `provider_id:model_id` destination recorded in the immutable envelope. It verifies stored length and SHA-256 before returning bytes; egress payloads and cross-request/provider/model reads fail closed.
+- Added regression source for exact identity success, request/provider/model mismatch, and rejection of egress payloads.
+- This is the first CU-BD-04 security sub-slice, **not completion of inbound capture or Provider attachment delivery**. Explicit app/file capture, durable disclosure proposal/release flow, and selected-provider attachment integration remain open. Feature gates remain disabled.
+- Required developer-local validation is recorded in `docs/history/VALIDATION_LOG.md`.## 2026-11-03 — CU-BD-03B cross-process recovery validation complete (USER-REPORTED PASS; PRODUCT GATES OPEN)
 
 - Developer-reported local evidence: focused recovery/payload/transfer/AgentContainer suite **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped**; `compileall` and `git diff --check` clean.
 - Nine-module Workspace Regression **61 passed, 2 subtests passed**.

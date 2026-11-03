@@ -1,3 +1,12 @@
+## Implementation update — 2026-11-03 (CU-BD-04 provider-bound payload read foundation; LOCAL VALIDATION PENDING)
+
+- Added `ComputerUsePayloadStore.read_for_provider(payload_ref, request_id, provider_id, model_id)`. The method requires the exact owning request, `COMPUTER_TO_AGENT` direction, and destination string `provider_id:model_id` persisted in the envelope. It does not permit caller-selected destination widening.
+- The disclosure read rechecks byte length and SHA-256 before returning the payload; foreign request, Provider, model, expired/missing reference, egress direction and integrity mismatch fail closed.
+- Added unit-test source covering exact identity success, request/Provider/model mismatch and egress rejection.
+- **Scope:** storage-side authorization primitive only. CU-BD-04 still requires explicit application/file capture, a durable disclosure approval bound to source/payload/destination, one-time approved release, and attachment delivery through the exact selected Provider/model. No feature gate is enabled.
+- **Validation:** not run in this environment. Developer-local commands are listed in `docs/history/VALIDATION_LOG.md`.
+
+---
 ## Implementation update — 2026-11-03 (cross-process temporary artifact recovery source added; LOCAL VALIDATION PENDING)
 
 - Added `backend/agent/computer_use/temp_artifact_root.py` and wired both the trusted payload store and macOS staged-transfer manager to stable, application-owned temporary roots with unique per-process run directories.

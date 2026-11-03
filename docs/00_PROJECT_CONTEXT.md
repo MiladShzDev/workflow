@@ -1,4 +1,9 @@
-## 2026-11-03 — CU-BD-03B cross-process temp recovery source added (VALIDATION PENDING)
+## 2026-11-03 — CU-BD-04 inbound payload destination binding source added (LOCAL VALIDATION PENDING)
+
+- Direct-main commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`.
+- Added exact request + Provider + model + direction enforcement to payload disclosure reads, with digest/length revalidation and regression tests.
+- This closes only a storage authorization gap. Full capture, disclosure approval/release, and selected-provider delivery are not yet implemented. Keep Computer Use disabled.
+- Validation commands and evidence status: `docs/history/VALIDATION_LOG.md`.## 2026-11-03 — CU-BD-03B cross-process temp recovery source added (VALIDATION PENDING)
 
 - Payload store and macOS staged transfer now use stable application-owned temp roots, locked per-process run directories and conservative TTL-based orphan recovery. Active owners, symlinks, unknown files and unexpired staged application copies are preserved; AgentContainer retains prior indexes when close fails and refuses unsafe replacement.
 - Added recovery regression tests; this source update has not yet been locally validated. Required focused/full Backend, Workspace, compile/diff and real Preview checks are listed in `docs/history/VALIDATION_LOG.md`.
