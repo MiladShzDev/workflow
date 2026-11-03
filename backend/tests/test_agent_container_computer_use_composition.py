@@ -91,6 +91,26 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         # its staged file; only the bounded TTL sweep may remove it automatically.
         instance.computer_use_payload_transfer.cleanup_request.assert_not_called()
 
+    def test_restart_refuses_to_replace_temp_indexes_when_cleanup_fails(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance._payload_resources_closed = True
+        old_store = Mock()
+        old_transfer = Mock()
+        old_store.close.return_value = True
+        old_transfer.close.return_value = False
+        instance.computer_use_payload_store = old_store
+        instance.computer_use_payload_transfer = old_transfer
+
+        with self.assertRaisesRegex(RuntimeError, "could not be safely closed"):
+            instance.start_computer_use_payload_resources()
+
+        self.assertIs(instance.computer_use_payload_store, old_store)
+        self.assertIs(instance.computer_use_payload_transfer, old_transfer)
+        old_transfer.close.assert_called_once_with()
+        old_store.close.assert_called_once_with()
+
     def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
         engine = container.computer_use_engine
 
