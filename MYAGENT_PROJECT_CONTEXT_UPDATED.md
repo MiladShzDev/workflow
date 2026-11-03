@@ -1,3 +1,9 @@
+## 2026-11-03 — Debug macOS Computer Use TCC readiness source update (LOCAL VALIDATION PENDING)
+
+- Added the missing Apple Events usage description and a Debug/Profile-only sandbox exception scoped to System Events, because the current macOS adapter invokes `osascript` against System Events.
+- Added a permission-manifest regression test and a local macOS build/TCC/live-Ollama acceptance runbook: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- Formatter, Flutter tests/analyzer, macOS Debug build, signed-entitlement inspection, TCC prompts and live Ollama image inference have not been run. Release entitlements remain unchanged pending distribution-target review. Keep Computer Use disabled.
+
 ## 2026-11-03 — Backend compileall and diff checks revalidated
 
 - Developer-reported local macOS `backend/` validation: `python -m compileall agent api tests` completed successfully and `git diff --check` reported no errors.
