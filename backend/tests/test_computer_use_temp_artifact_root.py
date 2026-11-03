@@ -23,6 +23,7 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
         lock_file.touch(mode=0o600)
         artifact = run / ("a" * 64 + ".payload")
         artifact.write_bytes(b"expired")
+        artifact.chmod(0o600)
         old = 1_000_000_000
         os.utime(lock_file, (old, old))
         os.utime(artifact, (old, old))
@@ -62,6 +63,7 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
         )
         artifact = first.path / ("b" * 64 + ".payload")
         artifact.write_bytes(b"still-owned")
+        artifact.chmod(0o600)
         old = 1_000_000_000
         os.utime(artifact, (old, old))
         os.utime(first.path / ".owner.lock", (old, old))
@@ -81,6 +83,7 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
         run, _ = self.make_expired_run()
         unknown = run / "unexpected.data"
         unknown.write_bytes(b"do not delete")
+        unknown.chmod(0o600)
         old = 1_000_000_000
         os.utime(unknown, (old, old))
         os.utime(run, (old, old))
