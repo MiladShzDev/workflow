@@ -159,9 +159,9 @@ async def capture_user_selected_image_file(
 
     content = bytearray()
     async for chunk in request.stream():
-        content.extend(chunk)
-        if len(content) > max_bytes:
+        if len(content) + len(chunk) > max_bytes:
             return {"success": False, "status": "file_size_limit"}
+        content.extend(chunk)
     data = bytes(content)
     if not data or not data.startswith(signature[1]):
         return {"success": False, "status": "file_signature_mismatch"}

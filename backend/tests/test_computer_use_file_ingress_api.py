@@ -103,6 +103,26 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
         )
         self.assertEqual(response.json()["status"], "request_destination_mismatch")
 
+
+    def test_rejects_streamed_file_over_eight_mib(self):
+        image = b"\\x89PNG\\r\\n\\x1a\\n" + (b"x" * (8 * 1024 * 1024))
+        response = self.client.post(
+            "/api/v1/computer-use/capture/file",
+            params=self._params(),
+            content=image,
+            headers={"Content-Type": "image/png"},
+        )
+        self.assertEqual(response.json()["status"], "file_size_limit")
+
+    def test_rejects_path_like_filename(self):
+        response = self.client.post(
+            "/api/v1/computer-use/capture/file",
+            params=self._params(filename="../selected.png"),
+            content=b"\\x89PNG\\r\\n\\x1a\\n",
+            headers={"Content-Type": "image/png"},
+        )
+        self.assertEqual(response.json()["status"], "invalid_filename")
+
     def test_rejects_unauthenticated_file_upload(self):
         response = TestClient(self.app).post(
             "/api/v1/computer-use/capture/file",

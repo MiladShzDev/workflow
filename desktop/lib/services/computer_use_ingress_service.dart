@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'local_backend_auth.dart';
 
 /// Authenticated Desktop client for inbound Computer Use capture and approval.
-/// Image bytes never cross this API surface.
+/// Explicit file bytes are uploaded to Backend; capture responses expose opaque refs only.
 class ComputerUseIngressService {
   ComputerUseIngressService._();
 
