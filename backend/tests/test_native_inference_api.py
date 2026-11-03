@@ -773,6 +773,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             request_id="request-1",
             provider="local-provider-1",
             prompt="hello",
+            model_id="quantized-model.gguf",
         )
         generate.assert_awaited_once_with(
             model_path=model_path, prompt="hello", max_tokens=512,
