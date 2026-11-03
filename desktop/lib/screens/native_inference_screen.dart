@@ -91,8 +91,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _localOllamaModels = const [];
   String? _localOllamaError;
   final TextEditingController _promptController = TextEditingController();
-  String? _generationResponse;
-  String? _generationError;
 
   @override
   void initState() {
@@ -1066,8 +1064,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               onPressed: _generating ? null : () => setState(() {
                 _selectedModelPath = path;
                 _generationResponse = null;
-                _generationError = null;
-              }),
+                      }),
               icon: const Icon(Icons.play_arrow, size: 16),
               label: const Text('Select'),
             );
@@ -1601,46 +1598,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
     } catch (exception) {
       if (!mounted) return;
-      setState(() => _generationError = exception.toString());
     } finally {
       if (mounted) setState(() => _loadingModels = false);
-    }
-  }
-
-  Future<void> _runLocalPrompt() async {
-    final modelPath = _selectedModelPath;
-    final prompt = _promptController.text.trim();
-    if (_generating || modelPath == null || prompt.isEmpty) return;
-    setState(() {
-      _generating = true;
-      _generationError = null;
-      _generationResponse = null;
-    });
-    try {
-      final processorCount = Platform.numberOfProcessors.clamp(1, 64);
-      final threads = ((processorCount * _hardwareBudgetPercent) / 100).round().clamp(1, 64);
-      final system = status?['system'] is Map ? status!['system'] as Map : const {};
-      final gpuLayers = _hardwareTarget == 'cpu' ? 0 : _hardwareTarget == 'gpu' ? _gpuLayers : (system['metal_supported'] == true ? 999 : 0);
-      final contextSize = _responseProfile == 'fast' ? 2048 : _contextSize;
-      final maxTokens = _responseProfile == 'fast' ? 256 : _responseProfile == 'reasoning' ? 1024 : 512;
-      final result = await NativeInferenceService.generateWithLocalGGUF(
-        modelPath: modelPath,
-        prompt: prompt,
-        maxTokens: maxTokens,
-        threads: threads,
-        gpuLayers: gpuLayers,
-        contextSize: contextSize,
-      );
-      if (!mounted) return;
-      setState(() => _generationResponse = result['response'] as String);
-      // The backend records generation verification only after a non-empty
-      // response. Refresh its lifecycle state so the readiness label updates.
-      await _refresh();
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() => _generationError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _generating = false);
     }
   }
 
