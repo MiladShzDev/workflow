@@ -1,3 +1,10 @@
+## 2026-11-03 — Backend full unittest suite revalidated
+
+- Developer-reported local macOS focused Computer Use regression run: **27/27 passed**.
+- Developer-reported full Backend discovery: **2,329 tests passed, zero failures/errors; 10 skipped**.
+- Corrected two test fixtures without changing production security/admission behavior: use a real temporary disclosure store for lifecycle restart composition and preserve registered Provider/model identity in the cancellation-race fixture.
+- Test commits: `05c0354c5d35af38ff22ca0edf9b62cca4053464`, `897ecc1cae15f6e7a0e1fb9ca8169ec2ce2dafb4`. Evidence and limitations: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-03 — Flutter test suite revalidated; analyzer warnings cleared
 
 - Developer-reported local macOS `flutter test`: **454/454 passed**.
