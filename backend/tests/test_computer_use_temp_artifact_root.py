@@ -41,6 +41,20 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
         finally:
             manager.close()
 
+    def test_startup_waits_for_fresh_owner_lock_before_recovery(self):
+        run, artifact = self.make_expired_run()
+        now = __import__("time").time()
+        os.utime(run / ".owner.lock", (now, now))
+
+        manager = ManagedTempArtifactRoot(
+            self.base, ttl_seconds=30, allowed_suffixes={".payload"}
+        )
+        try:
+            self.assertTrue(artifact.exists())
+            self.assertEqual(manager.recovered_files, 0)
+        finally:
+            manager.close()
+
     def test_startup_does_not_remove_artifacts_owned_by_live_process(self):
         first = ManagedTempArtifactRoot(
             self.base, ttl_seconds=30, allowed_suffixes={".payload"}
