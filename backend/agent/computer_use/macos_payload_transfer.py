@@ -254,7 +254,7 @@ class MacOSPayloadTransfer:
                 raise cleanup_errors[0]
             return removed
 
-    def close(self) -> None:
+    def close(self) -> bool:
         with self._lock:
             cleanup_failed = False
             for transfer_ref, record in list(self._records.items()):
@@ -269,11 +269,12 @@ class MacOSPayloadTransfer:
                     continue
                 self._records.pop(transfer_ref, None)
             if cleanup_failed:
-                return
+                return False
             if self._managed_root is not None:
-                self._managed_root.close()
-            elif self._owns_dir:
+                return self._managed_root.close()
+            if self._owns_dir:
                 try:
                     self._root.rmdir()
                 except OSError:
-                    pass
+                    return False
+            return True
