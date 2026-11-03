@@ -102,6 +102,7 @@ class ManagedTempArtifactRoot:
                     or stat.S_ISLNK(info.st_mode)
                     or not stat.S_ISDIR(info.st_mode)
                     or (hasattr(os, "getuid") and info.st_uid != os.getuid())
+                    or (stat.S_IMODE(info.st_mode) & 0o077)
                 ):
                     continue
                 lock_path = candidate / _LOCK_NAME
@@ -114,6 +115,7 @@ class ManagedTempArtifactRoot:
                     if (
                         not stat.S_ISREG(lock_info.st_mode)
                         or (hasattr(os, "getuid") and lock_info.st_uid != os.getuid())
+                        or (stat.S_IMODE(lock_info.st_mode) & 0o077)
                         or lock_info.st_mtime > now
                         or now - lock_info.st_mtime < self._ttl_seconds
                     ):
@@ -138,6 +140,8 @@ class ManagedTempArtifactRoot:
                         if (
                             not self._is_known_artifact(entry.name)
                             or not stat.S_ISREG(item_info.st_mode)
+                            or (hasattr(os, "getuid") and item_info.st_uid != os.getuid())
+                            or (stat.S_IMODE(item_info.st_mode) & 0o077)
                             or item_info.st_mtime > now
                             or now - item_info.st_mtime < self._ttl_seconds
                         ):
