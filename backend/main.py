@@ -27,28 +27,31 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Recover durable state and own the temporary Computer Use resource lifecycle."""
-    approval_store.recover_interrupted_executions()
-    reconcile_terminal_conversation_turns()
-
-    container.cleanup_expired_computer_use_payloads()
-
-    async def purge_expired_payloads() -> None:
-        while True:
-            await asyncio.sleep(30)
-            try:
-                container.cleanup_expired_computer_use_payloads()
-            except Exception:
-                logger.exception("Computer Use payload expiry sweep failed")
-
-    cleanup_task = asyncio.create_task(purge_expired_payloads())
+    container.start_computer_use_payload_resources()
+    cleanup_task = None
     try:
+        approval_store.recover_interrupted_executions()
+        reconcile_terminal_conversation_turns()
+        container.cleanup_expired_computer_use_payloads()
+
+        async def purge_expired_payloads() -> None:
+            while True:
+                await asyncio.sleep(30)
+                try:
+                    container.cleanup_expired_computer_use_payloads()
+                except Exception:
+                    logger.exception("Computer Use payload expiry sweep failed")
+
+        cleanup_task = asyncio.create_task(purge_expired_payloads())
         yield
     finally:
-        cleanup_task.cancel()
         try:
-            await cleanup_task
-        except asyncio.CancelledError:
-            pass
+            if cleanup_task is not None:
+                cleanup_task.cancel()
+                try:
+                    await cleanup_task
+                except asyncio.CancelledError:
+                    pass
         finally:
             container.close()
 
