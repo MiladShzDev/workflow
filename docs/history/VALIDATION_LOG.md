@@ -1,3 +1,16 @@
+## 2026-11-03 — CU-BD-03B live Preview dispatch smoke (USER-REPORTED AUTOMATED PASS; HUMAN VISUAL CHECK OPEN)
+
+- Evidence source: developer-supplied terminal output from the macOS `.venv`, executed from `backend/`. This command was not independently run by this agent.
+- Command: `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v`
+- Result: **1/1 test PASS**, 0 failures/errors (0.294s; final result `OK`).
+- The smoke confirmed that managed transfer dispatch completed with status `dispatched_unverified`, staged PNG bytes matched the fixture, and Preview reported the staged PNG in its open-document list.
+- The test explicitly requests a human visual check that the 64×64 checkerboard is rendered and no import/error dialog is present. The supplied terminal output does **not** state that this visual inspection was performed. Therefore visual rendering and user-visible application acceptance remain **UNCONFIRMED**.
+- Combined developer-reported automated evidence for the current CU-BD-03B focused batch: 57/57 unit/integration tests PASS plus this 1/1 live Preview dispatch smoke PASS; `compileall` and `git diff --check` also previously completed without reported errors.
+- **Status:** automated Preview dispatch/document-registration smoke is **PASS (developer-reported)**; CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** until human visual confirmation and remaining lifecycle/contract acceptance gates are closed.
+- Computer Use activation flags remain unchanged: `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B focused integration validation (USER-REPORTED LOCAL PASS; LIVE APPLICATION ACCEPTANCE OPEN)
 
 - Evidence source: developer-supplied terminal output from the macOS `.venv`, executed from `backend/`. These commands were not independently run by this agent.
