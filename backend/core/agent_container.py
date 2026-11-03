@@ -479,9 +479,13 @@ class AgentContainer:
 
     def close(self) -> None:
         """Release request-scoped OS helpers and all temporary payload files."""
-        self.process_manager.cancel_all()
-        self.computer_use_payload_transfer.close()
-        self.computer_use_payload_store.close()
+        try:
+            self.process_manager.cancel_all()
+        finally:
+            try:
+                self.computer_use_payload_transfer.close()
+            finally:
+                self.computer_use_payload_store.close()
 
     def sync_provider_runtime(self) -> None:
         self.provider_manager.sync_dynamic(
