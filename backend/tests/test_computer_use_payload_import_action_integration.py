@@ -34,7 +34,7 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                 process_manager,
                 staging_dir=root / "staging",
             )
-            payload_bytes = b"\\x89PNG\\r\\n\\x1a\\n" + b"approved-image-data"
+            payload_bytes = b"\x89PNG\r\n\x1a\n" + b"approved-image-data"
             envelope = payload_store.stage(
                 data=payload_bytes,
                 direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
