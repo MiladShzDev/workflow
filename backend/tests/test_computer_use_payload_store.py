@@ -51,6 +51,43 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertEqual(envelope.sha256, hashlib.sha256(b"hello").hexdigest())
         self.assertEqual(self.store.describe(envelope.payload_ref, request_id="request-1"), envelope)
 
+    def test_provider_read_is_bound_to_exact_request_provider_and_model(self):
+        envelope = self.stage(
+            data=b"approved image metadata",
+            destination="local-ollama:llava:latest",
+        )
+        self.assertEqual(
+            self.store.read_for_provider(
+                envelope.payload_ref,
+                request_id="request-1",
+                provider_id="local-ollama",
+                model_id="llava:latest",
+            ),
+            b"approved image metadata",
+        )
+        for identity in (
+            {"request_id": "request-2", "provider_id": "local-ollama", "model_id": "llava:latest"},
+            {"request_id": "request-1", "provider_id": "other-provider", "model_id": "llava:latest"},
+            {"request_id": "request-1", "provider_id": "local-ollama", "model_id": "other-model"},
+        ):
+            with self.subTest(identity=identity):
+                with self.assertRaises(PayloadAccessDenied):
+                    self.store.read_for_provider(envelope.payload_ref, **identity)
+
+    def test_provider_read_rejects_egress_payload(self):
+        envelope = self.stage(
+            data=b"outbound",
+            direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            destination="local-ollama:llava:latest",
+        )
+        with self.assertRaises(PayloadAccessDenied):
+            self.store.read_for_provider(
+                envelope.payload_ref,
+                request_id="request-1",
+                provider_id="local-ollama",
+                model_id="llava:latest",
+            )
+
     def test_cross_request_access_is_denied(self):
         envelope = self.stage()
         with self.assertRaises(PayloadAccessDenied):

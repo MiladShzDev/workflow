@@ -162,6 +162,59 @@ class ComputerUsePayloadStore:
                 raise PayloadNotFound("payload integrity check failed")
             return data
 
+    def read_for_provider(
+        self,
+        payload_ref: str,
+        *,
+        request_id: str,
+        provider_id: str,
+        model_id: str,
+    ) -> bytes:
+        """Read one ingress payload only for its exact approved Provider/model.
+
+        The destination stored in the immutable envelope is the authority. A
+        caller cannot widen access by supplying another Provider or model, and
+        egress payloads are never readable through this disclosure boundary.
+        """
+        identities = (request_id, provider_id, model_id)
+        if any(
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 256
+            or any(ord(char) < 32 for char in value)
+            for value in identities
+        ):
+            raise PayloadAccessDenied("payload destination identity is invalid")
+        if not isinstance(payload_ref, str) or not payload_ref or len(payload_ref) > 128:
+            raise PayloadNotFound("payload reference was not found")
+
+        expected_destination = f"{provider_id}:{model_id}".encode("utf-8")
+        with self._lock:
+            self._purge_expired_locked()
+            record = self._records.get(payload_ref)
+            if record is None or record.expires_at <= self._clock():
+                raise PayloadNotFound("payload reference was not found or has expired")
+            envelope = record.envelope
+            if not secrets.compare_digest(envelope.request_id.encode("utf-8"), request_id.encode("utf-8")):
+                raise PayloadAccessDenied("payload belongs to a different request")
+            if (
+                envelope.direction is not ComputerUseDataDirection.COMPUTER_TO_AGENT
+                or not secrets.compare_digest(envelope.destination.encode("utf-8"), expected_destination)
+            ):
+                raise PayloadAccessDenied("payload is not authorized for this Provider/model")
+            try:
+                data = record.path.read_bytes()
+            except OSError as exc:
+                self._records.pop(payload_ref, None)
+                raise PayloadNotFound("payload bytes are unavailable") from exc
+            if len(data) != envelope.byte_length or not secrets.compare_digest(
+                hashlib.sha256(data).hexdigest(), envelope.sha256
+            ):
+                self._records.pop(payload_ref, None)
+                record.path.unlink(missing_ok=True)
+                raise PayloadNotFound("payload integrity check failed")
+            return data
+
     def describe(self, payload_ref: str, *, request_id: str) -> ComputerUseDataEnvelope:
         with self._lock:
             self._purge_expired_locked()
