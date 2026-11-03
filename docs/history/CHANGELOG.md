@@ -1,3 +1,11 @@
+## 2026-11-03 — AgentContainer restart regression fixture corrected
+
+- Corrected the restart lifecycle test fixture to include the existing closed payload store and staged-transfer manager, matching the invariant enforced by `start_computer_use_payload_resources()`.
+- The test now verifies both prior resources close successfully before replacement.
+- Local revalidation is pending; see `docs/history/VALIDATION_LOG.md`. No production lifecycle behavior or Computer Use activation flag changed.
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temporary artifact recovery source added
 
 - Added locked per-process temp roots under stable app-owned directories for payloads and staged application files. Startup recovery is conservative: it skips active owners and removes only known regular artifacts after TTL; symlinks, unknown entries and unexpired staged files are preserved.
