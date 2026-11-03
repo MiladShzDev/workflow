@@ -530,14 +530,54 @@ def _register_local_computer_use_request(
         raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"})
 
 
+def _validate_local_ollama_disclosures(disclosures, metadata: dict | None, model_id: str) -> list[dict]:
+    if not isinstance(disclosures, list) or len(disclosures) > 4:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_DISCLOSURES"})
+    if not disclosures:
+        return []
+    if metadata is None:
+        raise HTTPException(status_code=422, detail={"code": "COMPUTER_USE_REQUIRED_FOR_DISCLOSURE"})
+    from core.agent_container import container
+    validated = []
+    for item in disclosures:
+        if (
+            not isinstance(item, dict)
+            or set(item) != {"disclosure_id", "digest"}
+            or not isinstance(item.get("disclosure_id"), str)
+            or len(item["disclosure_id"]) != 32
+            or any(char not in "0123456789abcdef" for char in item["disclosure_id"])
+            or not isinstance(item.get("digest"), str)
+            or len(item["digest"]) != 64
+            or any(char not in "0123456789abcdef" for char in item["digest"])
+        ):
+            raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_DISCLOSURE_REFERENCE"})
+        record = container.computer_use_disclosure_store.get(item["disclosure_id"])
+        if (
+            not isinstance(record, dict)
+            or record.get("status") != "approved"
+            or record.get("request_id") != metadata["request_id"]
+            or record.get("conversation_id") != metadata["conversation_id"]
+            or record.get("provider_id") != metadata["provider_id"]
+            or record.get("model_id") != model_id
+            or record.get("digest") != item["digest"]
+            or record.get("media_type") not in {"image/png", "image/jpeg"}
+        ):
+            raise HTTPException(status_code=409, detail={"code": "COMPUTER_USE_DISCLOSURE_NOT_APPROVED_FOR_MODEL"})
+        validated.append(item)
+    return validated
+
+
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
     """Run one explicit prompt on a model already installed in loopback Ollama."""
     from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
 
-    if not isinstance(request, dict) or set(request) - {"model", "prompt", "computer_use_enabled", "provider_id", "conversation_id", "request_id"} or not {"model", "prompt"}.issubset(request):
+    if not isinstance(request, dict) or set(request) - {"model", "prompt", "computer_use_enabled", "provider_id", "conversation_id", "request_id", "computer_use_disclosures"} or not {"model", "prompt"}.issubset(request):
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
     metadata = _local_cu_metadata(request)
+    disclosure_refs = _validate_local_ollama_disclosures(
+        request.get("computer_use_disclosures", []), metadata, request["model"],
+    )
     request_id = _register_local_inference_request(
         metadata, request["prompt"], provider="local-ollama",
         computer_use_enabled=request.get("computer_use_enabled", False),
@@ -546,7 +586,30 @@ async def generate_with_local_ollama(request: dict):
 
     async def run_inference():
         try:
-            result = await OllamaInferenceService().generate(model=request["model"], prompt=request["prompt"])
+            from core.agent_container import container
+            images = []
+            for disclosure in disclosure_refs:
+                try:
+                    image_bytes = await asyncio.to_thread(
+                        container.computer_use_disclosure_service.release,
+                        disclosure["disclosure_id"],
+                        expected_digest=disclosure["digest"],
+                        request_id=metadata["request_id"],
+                        conversation_id=metadata["conversation_id"],
+                        provider_id=metadata["provider_id"],
+                        model_id=request["model"],
+                    )
+                except Exception as exc:
+                    from agent.computer_use.disclosure_store import DisclosureConflict, DisclosureNotFound
+                    if isinstance(exc, (DisclosureConflict, DisclosureNotFound, PermissionError, LookupError, ValueError)):
+                        raise HTTPException(status_code=409, detail={"code": "COMPUTER_USE_DISCLOSURE_RELEASE_DENIED"}) from exc
+                    raise
+                images.append(image_bytes)
+            inference = OllamaInferenceService()
+            if images:
+                result = await inference.generate(model=request["model"], prompt=request["prompt"], images=images)
+            else:
+                result = await inference.generate(model=request["model"], prompt=request["prompt"])
             return _local_cu_response(result, metadata if request.get("computer_use_enabled", False) else None)
         except OllamaInferenceError as exc:
             code = str(exc).upper()
