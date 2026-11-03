@@ -1,6 +1,6 @@
-## Implementation update — 2026-11-03 (Swift API correction; local validation pending)
+## Implementation update — 2026-11-03 (Swift API correction; local validation PASS)
 
-The Unicode helper now calls `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)` rather than the obsolete C-style API. A source-regression test was added. This is a source-level compatibility correction only; local regression tests and live TextEdit insertion have not yet been rerun. CU-BD-03A remains partially implemented and not accepted. Computer Use remains disabled.
+The Unicode helper now calls `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)` rather than the obsolete C-style API. A source-regression test was added. Developer-reported local validation passed: 52 focused regression tests and all 3 live macOS smoke tests, including insertion of non-Latin, combining-mark and emoji text into TextEdit. `compileall` completed without reported errors and `git diff --check` reported no errors; see `docs/history/VALIDATION_LOG.md`. CU-BD-03A local validation passes for this scope. Computer Use remains disabled.
 
 # Computer Use Bidirectional Interaction & Data Transfer Contract
 

@@ -1,3 +1,16 @@
+## 2026-11-03 — CU-BD-03A local macOS validation (PASS)
+
+- Developer-reported local results from `backend/`:
+  - `python -m unittest tests.test_macos_computer_use_adapter tests.test_macos_input_automation tests.test_process_manager -v`: **52 tests passed** in 1.113 seconds.
+  - `MYAGENT_REAL_UNICODE_INPUT=1 python -m unittest tests.test_macos_unicode_input_real_smoke -v`: **3 tests passed** in 2.443 seconds. The smoke test inserted non-Latin, combining-mark and emoji text into frontmost TextEdit; unknown and non-frontmost targets were rejected.
+  - `python -m compileall agent api tests`: completed without reported errors.
+  - `git diff --check`: no error output reported.
+- These are developer-reported terminal results; they were not independently rerun by this agent.
+- Computer Use activation flags remain unchanged (`enabled=False`, `execution_enabled=False`); validation does not authorize activation.
+- Source fix commit: `3e801e50fc142edc9f57636bb25e9f4ff51e8e33`.
+
+---
+
 ## 2026-11-03 — CU-BD-03A Swift Unicode API correction (SOURCE UPDATE; VALIDATION NOT RUN)
 
 - Change: replaced the obsolete `CGEventKeyboardSetUnicodeString` call with `keyDown.keyboardSetUnicodeString(stringLength:unicodeString:)`; made the UTF-16 chunk buffer immutable and added a source-regression assertion.

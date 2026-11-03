@@ -1,8 +1,8 @@
-## 2026-11-03 — CU-BD-03A Swift Unicode API correction (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-03 — CU-BD-03A Swift Unicode API correction (LOCAL VALIDATION PASS)
 
 - The Unicode helper now uses the Swift instance method `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`, replacing the obsolete C-style API reported by the macOS 27.2 SDK compiler.
-- A focused source-regression test was added. No local test command or macOS TextEdit smoke was run during this source update.
-- Acceptance remains open until local regression tests and the opt-in live TextEdit smoke pass. `enabled=False` and `execution_enabled=False` remain unchanged.
+- A focused source-regression test was added. Developer-reported local validation passed: 52 focused regression tests and all 3 opt-in live macOS Unicode smoke tests, including actual TextEdit insertion. `compileall` completed without reported errors and `git diff --check` reported no errors; see `docs/history/VALIDATION_LOG.md`.
+- CU-BD-03A local validation is complete for this test scope. `enabled=False` and `execution_enabled=False` remain unchanged.
 
 ---
 
