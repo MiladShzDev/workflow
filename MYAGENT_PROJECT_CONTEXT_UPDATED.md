@@ -1,3 +1,11 @@
+## 2026-11-03 — AgentContainer restart regression fixture corrected (LOCAL REVALIDATION PENDING)
+
+- Corrected the lifecycle regression fixture to provide the previously-owned closed payload resources that restart must close before replacing them; the test now asserts both close calls.
+- Local revalidation of the corrected focused suite and full Backend suite remains pending. Evidence and exact scope: `docs/history/VALIDATION_LOG.md`.
+- Computer Use remains disabled (`enabled=False`, `execution_enabled=False`).
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temp recovery source added (VALIDATION PENDING)
 
 - Added stable application-owned temp roots and locked per-process run directories for payload and staged-transfer artifacts. Startup cleanup is limited to known regular files older than TTL and skips active owners, symlinks, unknown entries and unexpired files; AgentContainer refuses to replace prior indexes when cleanup fails.
