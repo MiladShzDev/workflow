@@ -84,7 +84,7 @@ class ComputerUseIngressService {
   }) async {
     if (bytes.isEmpty || bytes.length > 8 * 1024 * 1024 ||
         !const {'image/png', 'image/jpeg'}.contains(mediaType) ||
-        filename.trim().isEmpty || filename.length > 255) {
+        filename.trim().isEmpty || filename.length > 240) {
       throw ArgumentError('Only a non-empty PNG/JPEG image up to 8 MiB can be shared.');
     }
     final ownsClient = client == null;

@@ -116,7 +116,7 @@ async def capture_user_selected_image_file(
     conversation_id: str = Query(min_length=32, max_length=32),
     provider_id: str = Query(min_length=1, max_length=256),
     model_id: str = Query(min_length=1, max_length=256),
-    filename: str = Query(min_length=1, max_length=255),
+    filename: str = Query(min_length=1, max_length=240),
 ):
     """Stage one explicitly selected PNG/JPEG upload without exposing its bytes."""
     from pathlib import PurePath
