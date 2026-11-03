@@ -1,3 +1,11 @@
+## 2026-11-03 — macOS payload import capability discovery hardening
+
+- `MacOSComputerAdapter.supports()` now reports `IMPORT_PAYLOAD` only when the trusted `MacOSPayloadTransfer` dependency is configured. This removes a false-positive capability advertisement for default adapter instances.
+- Added regression coverage for both missing and injected transfer dependencies. Local focused tests, compileall and diff checks are pending; see `docs/history/VALIDATION_LOG.md`.
+- Computer Use execution remains disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
 
 - Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
