@@ -1,6 +1,6 @@
 ## 2026-11-03 — CU-BD-03B cross-process temp recovery source added (VALIDATION PENDING)
 
-- Added stable application-owned temp roots and locked per-process run directories for payload and staged-transfer artifacts. Startup cleanup is limited to known regular files older than TTL and skips active owners, symlinks, unknown entries and unexpired files.
+- Added stable application-owned temp roots and locked per-process run directories for payload and staged-transfer artifacts. Startup cleanup is limited to known regular files older than TTL and skips active owners, symlinks, unknown entries and unexpired files; AgentContainer refuses to replace prior indexes when cleanup fails.
 - Added crash-recovery safety tests. This source update has not yet passed local validation; see `docs/history/VALIDATION_LOG.md` for exact commands. Computer Use remains disabled and CU-BD-03B is not accepted.
 
 ---
