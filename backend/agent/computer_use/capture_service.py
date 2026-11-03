@@ -46,25 +46,31 @@ class ComputerUseCaptureService:
             raise ValueError("timeout_seconds must be between 1 and 30")
         if type(max_bytes) is not int or not 1 <= max_bytes <= 8 * 1024 * 1024:
             raise ValueError("max_bytes is outside the allowed range")
-        for name, value in (
+        values = (
             ("application_id", application_id), ("window_id", window_id),
-            ("request_id", request_id), ("provider_id", provider_id), ("model_id", model_id),
-            ("idempotency_key", idempotency_key),
+            ("request_id", request_id), ("provider_id", provider_id),
+            ("model_id", model_id), ("idempotency_key", idempotency_key),
+        )
+        if any(
+            not isinstance(value, str) or not value.strip() or len(value) > 256
+            or any(ord(char) < 32 for char in value)
+            for _, value in values
         ):
-            if not isinstance(value, str) or not value.strip() or len(value) > 256 or any(ord(c) < 32 for c in value):
-                raise ValueError(f"{name} must be a bounded non-empty string")
-        # Do not accept a caller-provided window identifier unless the trusted
-        # discovery adapter currently reports it under the selected application.
+            raise ValueError("capture identity fields must be bounded non-empty strings")
+        if len(idempotency_key) > 128:
+            raise ValueError("idempotency_key exceeds the allowed limit")
+
         windows = self._discovery.list_windows(
             WindowDiscoveryRequest(application_id=application_id),
             timeout_seconds=timeout_seconds,
         )
-        selected = next((item for item in windows if item.window_id == window_id), None)
-        if selected is None:
+        if not any(item.window_id == window_id for item in windows):
             raise LookupError("selected window is no longer available for this application")
+
         source = f"screen:application:{application_id}:window:{window_id}"
         destination = self._payloads.provider_destination(provider_id, model_id)
         key = (request_id, idempotency_key)
+        # Serialize same-key captures through read, capture, validation and stage.
         with self._lock:
             existing = self._captures.get(key)
             if existing is not None:
@@ -72,25 +78,25 @@ class ComputerUseCaptureService:
                     raise ValueError("capture idempotency key was already used for another source or destination")
                 self._payloads.describe(existing.payload_ref, request_id=request_id)
                 return existing
+
             observation = self._observer.capture_window(
                 window_id,
                 ScreenObservationRequest(timeout_seconds=timeout_seconds, max_bytes=max_bytes),
             )
-        try:
-            image_bytes = base64.b64decode(observation.image_base64, validate=True)
-        except (binascii.Error, ValueError) as exc:
-            raise ValueError("screen observer returned invalid base64 image data") from exc
-        if len(image_bytes) > max_bytes or not image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise ValueError("selected-window capture is not a bounded PNG image")
-        envelope = self._payloads.stage(
-            data=image_bytes,
-            direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-            media_type="image/png",
-            source=source,
-            destination=destination,
-            request_id=request_id,
-            sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
-        )
-        with self._lock:
+            try:
+                image_bytes = base64.b64decode(observation.image_base64, validate=True)
+            except (binascii.Error, ValueError) as exc:
+                raise ValueError("screen observer returned invalid base64 image data") from exc
+            if len(image_bytes) > max_bytes or not image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError("selected-window capture is not a bounded PNG image")
+            envelope = self._payloads.stage(
+                data=image_bytes,
+                direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
+                media_type="image/png",
+                source=source,
+                destination=destination,
+                request_id=request_id,
+                sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
+            )
             self._captures[key] = envelope
-        return envelope
+            return envelope
