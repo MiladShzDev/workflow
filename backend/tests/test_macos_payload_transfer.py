@@ -135,6 +135,32 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         # the fixture; the transfer itself must still remove all staged files.
         self.assertTrue(staging_root.exists())
 
+    def test_ttl_expiry_removes_staged_file(self):
+        now = [100.0]
+        transfer = MacOSPayloadTransfer(
+            self.store, self.process_manager,
+            staging_dir=Path(self.temp.name) / "ttl-staging",
+            ttl_seconds=1, clock=lambda: now[0],
+        )
+        result = self.call_transfer_with(transfer)
+        staged_path = transfer._records[result.transfer_ref].path
+        self.assertTrue(staged_path.exists())
+        now[0] += 2
+        self.assertEqual(transfer.cleanup_expired(), 1)
+        self.assertFalse(staged_path.exists())
+        transfer.close()
+
+    def call_transfer_with(self, transfer):
+        with patch("agent.computer_use.macos_payload_transfer.platform.system", return_value="Darwin"):
+            return transfer.open_approved_payload(
+                payload_ref=self.envelope.payload_ref,
+                request_id="request-1",
+                expected_sha256=self.digest,
+                expected_media_type="application/pdf",
+                target_application="Preview",
+                timeout_seconds=10,
+            )
+
     def test_rejects_unsupported_mime(self):
         self.envelope = self.store.stage(
             data=b"plain bytes", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
