@@ -1,3 +1,9 @@
+## 2026-11-03 — Flutter test suite revalidated; analyzer warnings cleared
+
+- Developer-reported local macOS `flutter test`: **454/454 passed**.
+- Developer-reported `flutter analyze`: reduced to **15 info-level lints**, with zero warnings and zero errors. Remaining style lints are itemized in `docs/history/VALIDATION_LOG.md`.
+- Backend, formatter, macOS build and Computer Use end-to-end validation remain separate outstanding checks.
+
 ## 2026-11-03 — Remove unused Flutter inference state and harden Computer Use dialog lifecycle
 
 - Removed the unreferenced GGUF generation method and response/error state from `NativeInferenceScreen`; retained managed-model refresh loading behavior and existing selection behavior.
