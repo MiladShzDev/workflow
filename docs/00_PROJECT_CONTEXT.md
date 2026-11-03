@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B canonical Action runtime integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added the `IMPORT_PAYLOAD` Computer Use Action and wired it through the existing approval digest, authenticated proposal validation, one-time execution claim, ActionExecutor, ComputerUseEngine and injected MacOSComputerAdapter.
+- AgentContainer now composes a trusted request-scoped payload store and MacOSPayloadTransfer using the existing ProcessManager. Request identity is taken from ProcessManager's execution context; the cancellation API now recognizes this managed operation.
+- Exact proposal fields bind opaque payload reference, SHA-256, MIME type and target application. A successful `open -a` dispatch is reported as **unknown/unverified**, never as confirmed application acceptance.
+- Added a canonical approval-to-adapter integration test and cancellation-route coverage. These tests, compileall, full Backend regression and live macOS application import have NOT RUN after this integration.
+- API execution remains disabled (`enabled=False`); Computer Use feature flags remain unchanged.
+
+---
+
 ## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff (SOURCE ADDED; VALIDATION PENDING)
 
 - Added `backend/agent/computer_use/macos_payload_transfer.py`, a private staged-file handoff helper for already-approved request-scoped payloads. It validates direction, destination application, digest, MIME allowlist and exact bytes before dispatching `open -a` through ProcessManager. Results are `dispatched_unverified` or `unknown`; no UI-effect success is inferred.
