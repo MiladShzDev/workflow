@@ -1,3 +1,13 @@
+## 2026-11-03 — Flutter TaskService prompt-log privacy regression locally validated (USER-REPORTED PASS)
+
+- The TaskService rejection diagnostic no longer logs Backend-controlled `message` content, because that field may echo the user's private task prompt. Rejection logs retain only the bounded lifecycle `status` metadata.
+- Developer-reported local macOS validation from `desktop/`: `flutter test test/services/task_service_test.dart` completed with **all focused tests passing**; the full `flutter test` suite completed with **454 tests passed, zero failures** (`All tests passed!`).
+- The focused run exercised the privacy regression; the supplied output shows the rejected request logged only `success=false status=invalid_request`, with no prompt text.
+- Evidence is user-supplied terminal output and was not independently executed in this documentation environment. This validates the Flutter test suite only; it does not establish a fresh `flutter analyze`, formatter, macOS build, Backend suite, or Computer Use product acceptance.
+- Implementation commit: `34ea14b73fdf257a5c0783d3919bcb06eac9f246`. The privacy fix is validated for the reported test scope.
+
+---
+
 ## 2026-11-03 — CU-BD-04 regression fixes (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Updated `test_native_inference_api.py` to assert GGUF request registration includes the authoritative model ID `quantized-model.gguf`.
