@@ -439,24 +439,6 @@ class RequestStateManager:
         )
         return deepcopy(requests[offset : offset + limit])
 
-    def cleanup_terminal_requests(self) -> int:
-        """Retry request-scoped cleanup for persisted terminal Computer Use requests.
-
-        Returns the number of eligible cleanup attempts, not the number of files
-        removed by the injected cleanup callback.
-        """
-        if self._on_terminal is None:
-            return 0
-        terminal = [
-            (request_id, deepcopy(state))
-            for request_id, state in self.requests.items()
-            if state.get("computer_use_enabled") is True
-            and state.get("status") in self.TERMINAL_STATUSES
-        ]
-        for request_id, state in terminal:
-            self._notify_terminal(request_id, state)
-        return len(terminal)
-
     def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
         if (
             self._on_terminal is None
