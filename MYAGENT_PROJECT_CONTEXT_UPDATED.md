@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B cross-process temp recovery Backend validation (USER-REPORTED PASS; ACCEPTANCE GATES OPEN)
+
+- Developer-reported local Backend validation: focused recovery/payload/transfer/AgentContainer suite **46/46 PASS**; full Backend suite **2,291 tests, 10 skipped, zero failures/errors**.
+- `python -m compileall agent api tests` and `git diff --check` completed successfully.
+- Expected fault-injection `PermissionError: temporarily locked` traces occurred only in tests that ended `ok`.
+- Workspace Regression and real Preview smoke/visual confirmation remain to be rerun against this source update. Do not infer overall CU-BD-03B acceptance.
+- Computer Use flags remain disabled (`enabled=False`, `execution_enabled=False`). Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — AgentContainer restart regression fixture corrected (LOCAL REVALIDATION PENDING)
 
 - Corrected the lifecycle regression fixture to provide the previously-owned closed payload resources that restart must close before replacing them; the test now asserts both close calls.
