@@ -15,6 +15,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from agent.computer_use.temp_artifact_root import ManagedTempArtifactRoot
 from agent.computer_use.data_envelope import (
     ComputerUseDataDirection,
     ComputerUseDataEnvelope,
@@ -63,8 +64,13 @@ class ComputerUsePayloadStore:
         if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
             raise ValueError("ttl_seconds must be between 1 and 900")
         self._owns_dir = storage_dir is None
+        self._managed_root = None
         if storage_dir is None:
-            self._root = Path(tempfile.mkdtemp(prefix="myagent-cu-payloads-"))
+            base_dir = Path(tempfile.gettempdir()) / "myagent-cu-payloads-v1"
+            self._managed_root = ManagedTempArtifactRoot(
+                base_dir, ttl_seconds=ttl_seconds, allowed_suffixes={".payload"}
+            )
+            self._root = self._managed_root.path
         else:
             self._root = Path(storage_dir)
             self._root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -183,11 +189,23 @@ class ComputerUsePayloadStore:
 
     def close(self) -> None:
         with self._lock:
-            records = list(self._records.values())
-            self._records.clear()
-            for record in records:
-                record.path.unlink(missing_ok=True)
-            if self._owns_dir:
+            cleanup_failed = False
+            for payload_ref, record in list(self._records.items()):
+                try:
+                    record.path.unlink(missing_ok=True)
+                except OSError:
+                    cleanup_failed = True
+                    _logger.warning(
+                        "COMPUTER_USE_PAYLOAD_CLOSE_CLEANUP_FAILED",
+                        exc_info=True,
+                    )
+                    continue
+                self._records.pop(payload_ref, None)
+            if cleanup_failed:
+                return
+            if self._managed_root is not None:
+                self._managed_root.close()
+            elif self._owns_dir:
                 try:
                     self._root.rmdir()
                 except OSError:
