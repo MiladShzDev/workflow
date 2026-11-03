@@ -28,6 +28,9 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     """Recover durable state and own the temporary Computer Use resource lifecycle."""
     container.start_computer_use_payload_resources()
+    # Retry cleanup if the process exited after persisting a terminal request
+    # but before its immediate request-scoped cleanup callback completed.
+    container.cleanup_terminal_computer_use_payloads()
     cleanup_task = None
     try:
         approval_store.recover_interrupted_executions()
