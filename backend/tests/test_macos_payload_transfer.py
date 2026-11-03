@@ -1,5 +1,7 @@
 import hashlib
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -159,6 +161,28 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertTrue(record.path.exists())
         self.assertEqual(self.transfer.cleanup_request("request-1"), 1)
         self.assertFalse(record.path.exists())
+
+    def test_default_transfer_recovers_expired_orphan_run_directory(self):
+        with patch("agent.computer_use.macos_payload_transfer.tempfile.gettempdir", return_value=self.temp.name):
+            base = Path(self.temp.name) / "myagent-cu-transfers-v1"
+            orphan = base / "run-orphan"
+            orphan.mkdir(parents=True, mode=0o700)
+            lock_file = orphan / ".owner.lock"
+            lock_file.touch(mode=0o600)
+            artifact = orphan / ("d" * 64 + ".pdf")
+            artifact.write_bytes(b"%PDF-orphan")
+            artifact.chmod(0o600)
+            old = time.time() - 1000
+            os.utime(lock_file, (old, old))
+            os.utime(artifact, (old, old))
+            os.utime(orphan, (old, old))
+
+            transfer = MacOSPayloadTransfer(self.store, self.process_manager)
+            try:
+                self.assertEqual(transfer._managed_root.recovered_files, 1)
+                self.assertFalse(orphan.exists())
+            finally:
+                transfer.close()
 
     def test_close_removes_all_staged_files(self):
         self.call_transfer()
