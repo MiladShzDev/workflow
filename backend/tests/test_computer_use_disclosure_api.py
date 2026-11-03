@@ -63,6 +63,34 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
             patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
         )
 
+    def test_create_computer_use_session_binds_prompt_provider_and_model(self):
+        state = {
+            "request_id": self.request_id, "status": "created",
+            "computer_use_enabled": True, "provider": self.provider_id,
+            "computer_use_model_id": self.model_id, "prompt": "inspect this window",
+        }
+        patches = (
+            patch.object(disclosure_api.conversation_api.store, "get", return_value={"conversation_id": self.conversation_id}),
+            patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(disclosure_api.container.request_manager, "register_local_computer_use_request", return_value=True) as register,
+            patch.object(disclosure_api.container.request_manager, "get", return_value=state),
+        )
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        response = self.client.post("/api/v1/computer-use/sessions", json={
+            "schema_version": 1, "computer_use_enabled": True,
+            "conversation_id": self.conversation_id, "request_id": self.request_id,
+            "provider_id": self.provider_id, "model_id": self.model_id,
+            "prompt": "inspect this window",
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["session"]["status"], "created")
+        register.assert_called_once_with(
+            request_id=self.request_id, provider=self.provider_id,
+            prompt="inspect this window", model_id=self.model_id,
+        )
+
     def test_disclosure_requires_local_desktop_auth(self):
         response = TestClient(self.app).post("/api/v1/computer-use/disclosures", json=self.body)
         self.assertEqual(response.status_code, 401)
