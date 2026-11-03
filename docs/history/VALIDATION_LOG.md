@@ -1,3 +1,26 @@
+## 2026-11-03 — CU-BD-03B request-terminal cleanup post-landing validation (USER-REPORTED LOCAL PASS)
+
+- Evidence source: developer-supplied terminal output from the local macOS Backend `.venv`, executed from `backend/`. The commands were not independently executed by this agent.
+- Focused command:
+  ```bash
+  python -m unittest tests.test_computer_use_request_terminal_cleanup tests.test_computer_use_payload_store tests.test_macos_payload_transfer tests.test_agent_container_computer_use_composition tests.test_request_state_persistence tests.test_request_worker_reliability -v
+  ```
+- Result: **55 tests PASS**, 0 failures/errors.
+- Expected fault-injection output: `PermissionError: temporarily locked` was logged by the payload-store and staged-transfer expiry cleanup tests. Both tests ended `ok`; the traces exercise retained-record/retry behavior and are not test failures.
+- `python -m compileall agent api tests` — **PASS**, no compilation errors reported.
+- `git diff --check` — **PASS**, no whitespace errors reported.
+- Full Backend regression — **2,281 tests run, 10 skipped, zero failures/errors** (`OK (skipped=10)`). The exact invocation was not included in the supplied terminal excerpt, so it is intentionally not inferred here.
+- Opt-in real Preview smoke:
+  ```bash
+  MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v
+  ```
+  Result: **1/1 PASS**. The smoke output asks for human confirmation of rendered content/no import dialog; the developer's visual confirmation is recorded in the earlier Preview checkpoint.
+- **Status:** request-terminal cleanup focused suite, full Backend regression (user-reported), compileall, diff check and Preview smoke = **PASS (developer-reported local evidence)**.
+- **Scope limitations:** this evidence does not establish Workspace regression, cross-process orphan discovery after abrupt process crash, packaged-app/TCC behavior, or overall Computer Use product acceptance. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+- Implementation commit under validation: `78bece7e9942a9bd58f22334098dece2548616b1`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal payload cleanup landed directly on main (LOCAL VALIDATION PENDING)
 
 - Implementation and regression tests are committed directly to `main` at `78bece7e9942a9bd58f22334098dece2548616b1`; no new branch or PR was used for this landing.
