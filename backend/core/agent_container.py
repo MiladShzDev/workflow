@@ -81,6 +81,8 @@ from agent.runtime.software_factory_application_submission import SoftwareFactor
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
+from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
+from agent.computer_use.disclosure_service import ComputerUseDisclosureService
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
@@ -181,6 +183,10 @@ class AgentContainer:
         self.command_executor = CommandExecutor()
         self.process_manager = ProcessManager()
         self.computer_use_payload_store = ComputerUsePayloadStore()
+        self.computer_use_disclosure_store = ComputerUseDisclosureStore()
+        self.computer_use_disclosure_service = ComputerUseDisclosureService(
+            self.computer_use_disclosure_store, self.computer_use_payload_store,
+        )
         self.computer_use_payload_transfer = MacOSPayloadTransfer(
             self.computer_use_payload_store,
             self.process_manager,
@@ -499,6 +505,7 @@ class AgentContainer:
         the managed `open -a` process exits. Without a verified consumption
         signal, request termination is not a safe point to delete that copy.
         """
+        self.computer_use_disclosure_store.cancel_unconsumed_for_request(request_id)
         return self.computer_use_payload_store.cleanup_request(request_id)
 
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
