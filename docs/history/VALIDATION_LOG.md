@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-04 regression fixes (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Updated `test_native_inference_api.py` to assert GGUF request registration includes the authoritative model ID `quantized-model.gguf`.
+- Updated Desktop image ingress to the locked `file_picker 12.1.2` API: `FilePicker.pickFile(type: FileType.image)`, `PlatformFile.length()`, and `readAsBytes()`. File size is checked before reading and the returned byte length is checked again.
+- Source commits: `ada54b530dff86bda45c6a71aa9bbefc529c399c`, `89ff02874c2b04dd6af65c3a058c26019c2db136`.
+- NOT RUN by this agent: focused Backend unittest, `python -m compileall agent api tests`, Flutter tests, `dart format`, `flutter analyze`, and `git diff --check`. No PASS is claimed.
+- Run the project’s focused Backend and Flutter validation on the local macOS environment before treating this batch as verified.
+
+---
+
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 - Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
