@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-03B canonical Action runtime integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `IMPORT_PAYLOAD` to the existing Computer Use Action contract and wired the approved payload handoff through the canonical authenticated proposal/approval/execution path: ActionExecutor → ComputerUseEngine → MacOSComputerAdapter → MacOSPayloadTransfer.
+- The approval digest binds the exact payload reference, SHA-256, MIME type and destination application under the existing request/conversation/provider/model identity. The adapter obtains request identity from ProcessManager context and the authenticated cancellation route supports the managed transfer.
+- The adapter deliberately reports a successful `open -a` dispatch as unverified/unknown; it does not claim that the target application accepted the content.
+- Added integration and cancellation tests. Local tests, compileall, full Backend regression and live macOS application import have NOT RUN for this source update. See the bidirectional data contract and Validation Log.
+- Computer Use API execution remains disabled (`enabled=False`); `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff (SOURCE ADDED; INTEGRATION AND VALIDATION PENDING)
 
 - Added `MacOSPayloadTransfer`, a bounded helper for opening an already-approved request-owned payload in one explicit macOS application. It checks direction, exact destination, MIME, digest and payload length; only a small explicit MIME allowlist is supported. Files are staged with private directory/file permissions and retained until request-scoped cleanup or TTL cleanup because app reads may be asynchronous.
