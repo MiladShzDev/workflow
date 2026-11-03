@@ -6388,3 +6388,12 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Test-only change; no production behavior or activation flag changed.
 - Commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
 - The developer-reported pre-fix full Backend run had 2,266 tests, 1 failure and 10 skipped; the only failure was this stale expected-set mismatch. Post-fix focused/full tests, compileall and diff-check remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-03B Preview visual confirmation (USER-REPORTED PASS)
+
+- Developer confirmed the real Preview window opened and visibly rendered the red-and-blue checkerboard PNG fixture. The earlier visual-confirmation item is now closed.
+- Combined developer-reported evidence: focused Backend tests **57/57 PASS**, `python -m compileall agent api tests` and `git diff --check` clean; real macOS Preview smoke **1/1 PASS** (0.294s), managed staged bytes matched the fixture, Preview registered the PNG document, and the developer visually saw the image.
+- Evidence is developer-supplied; no local execution is claimed by the assistant.
+- Scope: this confirms the tested PNG-to-Preview path only. CU-BD-03B remains PARTIAL / NOT ACCEPTED pending payload lifecycle/terminal cleanup integration, post-capability-matrix-fix full Backend regression, and Workspace non-regression. Computer Use flags remain `enabled=False`, `execution_enabled=False`.
+- Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
