@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
+
+- Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
+- AgentContainer now exposes TTL cleanup and a shutdown method. Shutdown terminates managed child processes first, then closes the staged-transfer manager and payload store.
+- FastAPI lifespan now runs a 30-second expiry sweep and closes the AgentContainer resources during shutdown. The configured payload/transfer TTL remains 300 seconds; expiration is swept on the next interval.
+- Added lifecycle regression source for request isolation and container cleanup, plus opt-in `tests.test_macos_payload_transfer_real_smoke`. The macOS smoke opens a generated PNG in Preview, checks Preview's document list, and requires a human visual confirmation of rendered content/no error dialog.
+- **NOT RUN in this environment:** focused tests, compileall, full Backend suite, `git diff --check`, or live Preview smoke. Do not treat the source test as live macOS evidence. Exact command: `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` from `backend/`.
+- Important scope: TTL expiry is automatically swept; explicit `cleanup_request(request_id)` is exposed for request-terminal integration but is not yet wired to every RequestStateManager terminal transition. Computer Use execution flags remain disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-03B canonical Action runtime integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added the `IMPORT_PAYLOAD` Computer Use Action and wired it through the existing approval digest, authenticated proposal validation, one-time execution claim, ActionExecutor, ComputerUseEngine and injected MacOSComputerAdapter.
