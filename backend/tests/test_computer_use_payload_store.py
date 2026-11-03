@@ -97,9 +97,9 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
     def test_cleanup_request_removes_only_owned_payloads(self):
         first = self.stage(data=b"first", request_id="request-1")
         second = self.stage(data=b"second", request_id="request-2")
-        first_path = next(path for path in Path(self.temp.name).iterdir()
-                          if path.name != "")
+        first_path = self.store._records[first.payload_ref].path
         self.assertEqual(self.store.cleanup_request("request-1"), 1)
+        self.assertFalse(first_path.exists())
         with self.assertRaises(PayloadNotFound):
             self.store.read(first.payload_ref, request_id="request-1")
         self.assertEqual(self.store.read(second.payload_ref, request_id="request-2"), b"second")
