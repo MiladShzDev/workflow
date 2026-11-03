@@ -1,3 +1,17 @@
+## Validation update — 2026-11-03 (CU-BD-03B request-terminal cleanup; USER-REPORTED LOCAL PASS)
+
+- The developer reports the six focused Backend modules for request-terminal cleanup, payload store, macOS staged transfer, AgentContainer composition, request-state persistence and worker reliability passed **55/55 tests**.
+- Full Backend regression was reported as **2,281 tests, 10 skipped, zero failures/errors**. The exact full-suite command was not included in the supplied terminal excerpt.
+- `python -m compileall agent api tests` completed successfully; `git diff --check` returned no errors.
+- The opt-in Preview smoke `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. Human visual confirmation of the checkerboard/no error dialog is documented in the separate Preview checkpoint.
+- The two PermissionError traces in the focused run are expected fault-injection scenarios; both tests completed successfully. They verify that failed unlink cleanup remains retryable and does not invalidate the durable terminal state.
+- Evidence source: developer-supplied local terminal output; not independently executed by this agent.
+- **Status:** request-terminal cleanup implementation and Backend regression gate = **PASS (user-reported local evidence)**. This does not close Workspace regression, crash-time orphan discovery across process restarts, packaged-app/TCC acceptance, or overall CU-BD-03B/product acceptance.
+- Process-local payload indexes/temp roots remain a known crash-recovery limitation. Staged target-application copies remain governed by the 300-second TTL because dispatch does not prove asynchronous app consumption.
+- Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal source cleanup integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - `RequestStateManager` accepts an optional terminal-resource callback and invokes it only for opted-in Computer Use requests after durable terminal transitions through `update_status`, `set_response`, `cancel`, and interrupted-request recovery. The callback is outside the cancellation/admission lock; callback failure is logged and does not roll back or mask the persisted terminal state.
