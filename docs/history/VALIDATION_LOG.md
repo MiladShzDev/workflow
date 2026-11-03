@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-03B AgentContainer restart regression fixture correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported local recovery helper discovery: `python -m unittest discover -s tests -p 'test_computer_use_temp_artifact_root.py' -v` passed **5/5**.
+- Developer-reported focused payload/composition run: **41 tests, 1 error**. The sole error was `test_container_restarts_payload_resources_after_lifespan_shutdown`, whose `AgentContainer.__new__` fixture marked resources closed but did not provide the previously-owned payload store and transfer objects that the restart method must close before replacement.
+- Corrected the test fixture to model the production invariant: closed resources exist, both close successfully, and both are closed before fresh resources replace them. Added explicit assertions for those close calls.
+- Correction commit: `fb1eab35943e3d7459cc9383437671ebf0020ccb`.
+- **NOT YET RUN after correction:** focused payload/composition tests, compileall, diff check, full Backend discovery, Workspace Regression and Preview smoke. The prior 41-test result remains a failed pre-correction run and is not a PASS.
+- Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temporary artifact recovery source (LOCAL VALIDATION PENDING)
 
 - Added stable application-owned temporary roots and unique per-process run directories for both payload storage and macOS staged transfers. Each run directory holds an advisory exclusive lock; startup recovery skips active owners and removes only known regular artifact files whose filesystem modification times have passed the configured TTL.
