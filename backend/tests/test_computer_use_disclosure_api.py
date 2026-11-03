@@ -112,6 +112,7 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
                 self.kwargs = kwargs
                 return self.payload
         capture_stub = CaptureStub()
+        capture_stub.payload = self.payload
         patches = self._patch_dependencies()
         for item in patches:
             item.start()
