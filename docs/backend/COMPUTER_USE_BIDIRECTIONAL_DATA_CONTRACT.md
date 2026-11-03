@@ -1,3 +1,12 @@
+## Implementation update — 2026-11-03 (CU-BD-03B source slice; validation and runtime integration pending)
+
+- Added `backend/agent/computer_use/macos_payload_transfer.py` as a trusted transfer primitive for an already-approved `AGENT_TO_COMPUTER` payload. It requires the exact request-owned opaque reference, destination application, approved SHA-256 and MIME type; checks payload length/digest; supports only explicit MIME-to-extension mappings for PNG, JPEG, GIF, PDF, plain text, Markdown, JSON and CSV; and dispatches `open -a` through the managed `ProcessManager` without a shell.
+- Staged files use a private 0700 directory and 0600 file, are named from an opaque transfer reference, and remain until request-scoped cleanup or TTL cleanup to avoid deleting a file while an application may still be reading it. Timeout, cancellation and ambiguous dispatch results remain `unknown`; a successful `open` handoff is `dispatched_unverified`, not proof that the target app accepted/rendered the content.
+- Added focused unit-test source. Tests, `compileall`, full Backend regression, macOS live import and Workspace regression have NOT RUN. This helper is not yet wired into the canonical ActionProtocol/approval/ComputerUseExecutionUseCase composition; CU-BD-03B is therefore SOURCE-ADDED, not accepted.
+- `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## Implementation update — 2026-11-03 (Swift API correction; local validation PASS)
 
 The Unicode helper now calls `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)` rather than the obsolete C-style API. A source-regression test was added. Developer-reported local validation passed: 52 focused regression tests and all 3 live macOS smoke tests, including insertion of non-Latin, combining-mark and emoji text into TextEdit. `compileall` completed without reported errors and `git diff --check` reported no errors; see `docs/history/VALIDATION_LOG.md`. CU-BD-03A local validation passes for this scope. Computer Use remains disabled.
