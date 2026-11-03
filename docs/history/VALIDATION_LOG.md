@@ -1,3 +1,28 @@
+## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
+
+- Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
+- Local Ollama generation now accepts up to four disclosure references (opaque disclosure ID + immutable digest). Before generation, Backend verifies every record is approved and matches the exact request/conversation/Provider/model; only PNG/JPEG disclosures are accepted, with a 10 MiB per-image and 20 MiB aggregate bound.
+- The trusted disclosure service claims each approved record once, revalidates the stored payload envelope and integrity, and supplies bytes only to the selected Local Ollama adapter. Ollama receives base64 image content through its native images field; ordinary text-only calls retain the original request shape. No payload bytes are returned to Desktop or the API response.
+- GGUF and remote/WebView Providers do not yet accept these attachments; unsupported request fields remain rejected. This is not a general multimodal Provider abstraction.
+- Added regression source for model-bound registration, exact approved release, wrong/pending disclosure rejection, Ollama image encoding and size limits, and pre-capture session admission. No tests, compile checks, live Ollama calls or macOS TCC checks were run for this batch.
+- Source commits: ad6679cfffcd66d2fc8f0047556f4687a0076742, f8199d27aeed53d102f2c0c01faba37e291b99da, 7dbd824751b14d7b4c45bcfd416a7fdd04d8f9bc, 51591a11356fdeb908b60b7724221c04eea4882b, 7e1eba7454a8af4d5c5a823e1b9acb9306a8268a, fb9d4cf1e2de2c32e67a72e6ca99f47f4765a539, e606f358e7ddfc1707227c164c86b807b1eee21f, fc54eb6c002b5db5fd351a334e3b49158664de5d, b0d57395033b1089776fcd53ca612aa0cb36da40.
+
+---
+
+- Source commits on main: ad6679cfffcd66d2fc8f0047556f4687a0076742, f8199d27aeed53d102f2c0c01faba37e291b99da, 7dbd824751b14d7b4c45bcfd416a7fdd04d8f9bc, 51591a11356fdeb908b60b7724221c04eea4882b, 7e1eba7454a8af4d5c5a823e1b9acb9306a8268a, fb9d4cf1e2de2c32e67a72e6ca99f47f4765a539, e606f358e7ddfc1707227c164c86b807b1eee21f, fc54eb6c002b5db5fd351a334e3b49158664de5d, b0d57395033b1089776fcd53ca612aa0cb36da40.
+- Focused local validation commands (NOT RUN by this agent):
+  ```bash
+  cd backend
+  python -m unittest tests.test_computer_use_capture_service tests.test_computer_use_disclosure_api tests.test_computer_use_disclosure_store tests.test_computer_use_discovery tests.test_macos_screen_observer tests.test_agent_container_computer_use_composition -v
+  python -m unittest tests.test_native_inference_api tests.test_ollama_inference tests.test_computer_use_payload_store tests.test_computer_use_approval_api tests.test_request_state_persistence -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- Full Backend discovery, Workspace Regression, Flutter tests, live Local Ollama multimodal generation, macOS selected-window capture/Screen Recording & Accessibility permissions, packaged-app/TCC, file import, GGUF attachments and remote Provider attachment delivery remain unvalidated or unimplemented. No PASS is claimed.
+- Computer Use feature gates remain disabled. Explicit approval is required before Local Ollama receives any captured image.
+
+---
+
 ## 2026-11-03 — CU-BD-04 selected-window capture source (LOCAL VALIDATION PENDING)
 
 - Replaced synthetic macOS window IDs with current CoreGraphics window numbers obtained from a bounded Swift/CoreGraphics enumeration filtered by the selected application process ID. Window titles remain display metadata; capture authority is the numeric window ID.
