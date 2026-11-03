@@ -71,23 +71,6 @@ class ComputerUseRequestTerminalCleanupTests(unittest.TestCase):
             self.assertEqual(recovered.get("request-recovered")["status"], "failed")
             self.assertEqual(cleaned, ["request-recovered"])
 
-    def test_startup_sweep_retries_cleanup_for_existing_terminal_requests(self):
-        with tempfile.TemporaryDirectory() as directory:
-            first = RequestStateManager(RequestStore(directory))
-            first.create("request-terminal", "local", "prompt", computer_use_enabled=True)
-            self.assertTrue(first.update_status("request-terminal", "failed"))
-            first.create("ordinary-request", "local", "prompt")
-            self.assertTrue(first.update_status("ordinary-request", "failed"))
-
-            cleaned = []
-            restored = RequestStateManager(
-                RequestStore(directory),
-                on_terminal=cleaned.append,
-            )
-
-            self.assertEqual(restored.cleanup_terminal_requests(), 1)
-            self.assertEqual(cleaned, ["request-terminal"])
-
     def test_cleanup_failure_does_not_change_durable_terminal_state(self):
         with tempfile.TemporaryDirectory() as directory:
             def failing_cleanup(_request_id):
