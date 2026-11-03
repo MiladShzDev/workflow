@@ -8,6 +8,16 @@ from core.agent_container import container
 
 
 class AgentContainerComputerUseCompositionTests(unittest.TestCase):
+    def test_request_manager_uses_container_terminal_payload_cleanup(self):
+        from core.agent_container import AgentContainer
+
+        callback = container.request_manager._on_terminal
+        self.assertIs(callback.__self__, container)
+        self.assertIs(
+            callback.__func__,
+            AgentContainer.cleanup_computer_use_payloads_for_request,
+        )
+
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 
