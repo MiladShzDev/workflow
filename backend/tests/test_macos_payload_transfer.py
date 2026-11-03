@@ -105,6 +105,36 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertTrue(self.transfer.cleanup(result.transfer_ref, request_id="request-1"))
         self.assertFalse(path.exists())
 
+    def test_cleanup_request_removes_only_owned_staged_files(self):
+        result = self.call_transfer()
+        first_path = Path(self.process_manager.run.call_args.args[1][2])
+
+        other = self.store.stage(
+            data=self.data, direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            media_type="application/pdf", source="provider:model",
+            destination="Preview", request_id="request-2",
+        )
+        other_result = self.call_transfer(
+            payload_ref=other.payload_ref, request_id="request-2",
+        )
+        other_path = Path(self.process_manager.run.call_args.args[1][2])
+
+        self.assertEqual(self.transfer.cleanup_request("request-1"), 1)
+        self.assertFalse(first_path.exists())
+        self.assertTrue(other_path.exists())
+        self.assertEqual(self.transfer.cleanup_request("request-2"), 1)
+        self.assertFalse(other_path.exists())
+
+    def test_close_removes_all_staged_files_and_owned_directory(self):
+        result = self.call_transfer()
+        path = Path(self.process_manager.run.call_args.args[1][2])
+        staging_root = path.parent
+        self.transfer.close()
+        self.assertFalse(path.exists())
+        # This test uses an injected staging directory, so ownership stays with
+        # the fixture; the transfer itself must still remove all staged files.
+        self.assertTrue(staging_root.exists())
+
     def test_rejects_unsupported_mime(self):
         self.envelope = self.store.stage(
             data=b"plain bytes", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
