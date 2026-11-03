@@ -18,6 +18,7 @@ class ComputerUseAction(str, Enum):
     WAIT_FOR = "wait_for"
     CLOSE_APPLICATION = "close_application"
     RUN_PROCESS = "run_process"
+    IMPORT_PAYLOAD = "import_payload"
 
 
 @dataclass(frozen=True)
