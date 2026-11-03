@@ -562,6 +562,91 @@ class PublicModelCatalogApiTests(unittest.TestCase):
 
 
 
+class LocalOllamaDisclosureDeliveryTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def test_only_exact_approved_disclosure_is_released_into_ollama_images(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+        from core.agent_container import container
+
+        image = b"\\x89PNG\\r\\n\\x1a\\napproved-image"
+        disclosure_id = "d" * 32
+        digest = "a" * 64
+        record = {
+            "disclosure_id": disclosure_id, "digest": digest,
+            "status": "approved", "request_id": "request-1",
+            "conversation_id": "conversation-1", "provider_id": "local-provider-1",
+            "model_id": "qwen2.5:0.5b", "media_type": "image/png",
+        }
+        result = {
+            "status": "completed", "model_id": "qwen2.5:0.5b",
+            "response": "image described", "generation_enabled": True,
+        }
+        with (
+            patch("api.conversations.store.find_request_conversation", return_value="conversation-1"),
+            patch.object(container.request_manager, "register_local_computer_use_request", return_value=True) as register,
+            patch.object(container.request_manager, "get", return_value={"status": "queued"}),
+            patch.object(container.request_manager, "update_status", side_effect=[True, True, True]),
+            patch.object(container.computer_use_disclosure_store, "get", return_value=record),
+            patch.object(container.computer_use_disclosure_service, "release", return_value=image) as release,
+            patch.object(OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result) as generate,
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b", "prompt": "describe this",
+                    "computer_use_enabled": True, "provider_id": "local-provider-1",
+                    "conversation_id": "conversation-1", "request_id": "request-1",
+                    "computer_use_disclosures": [{"disclosure_id": disclosure_id, "digest": digest}],
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        register.assert_called_once_with(
+            request_id="request-1", provider="local-provider-1",
+            prompt="describe this", model_id="qwen2.5:0.5b",
+        )
+        release.assert_called_once_with(
+            disclosure_id, expected_digest=digest, request_id="request-1",
+            conversation_id="conversation-1", provider_id="local-provider-1",
+            model_id="qwen2.5:0.5b",
+        )
+        generate.assert_awaited_once_with(
+            model="qwen2.5:0.5b", prompt="describe this", images=[image],
+        )
+
+    def test_pending_or_wrong_model_disclosure_never_reaches_ollama(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+        from core.agent_container import container
+
+        record = {
+            "status": "pending_approval", "request_id": "request-1",
+            "conversation_id": "conversation-1", "provider_id": "local-provider-1",
+            "model_id": "other-model", "media_type": "image/png",
+            "digest": "a" * 64,
+        }
+        with (
+            patch.object(container.computer_use_disclosure_store, "get", return_value=record),
+            patch.object(container.request_manager, "register_local_computer_use_request") as register,
+            patch.object(OllamaInferenceService, "generate", new_callable=AsyncMock) as generate,
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b", "prompt": "describe this",
+                    "computer_use_enabled": True, "provider_id": "local-provider-1",
+                    "conversation_id": "conversation-1", "request_id": "request-1",
+                    "computer_use_disclosures": [{"disclosure_id": "d" * 32, "digest": "a" * 64}],
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "COMPUTER_USE_DISCLOSURE_NOT_APPROVED_FOR_MODEL")
+        register.assert_not_called()
+        generate.assert_not_awaited()
+
+
 if __name__ == "__main__":
     unittest.main()
 
