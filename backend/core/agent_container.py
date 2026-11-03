@@ -474,9 +474,16 @@ class AgentContainer:
         )
 
     def start_computer_use_payload_resources(self) -> None:
-        """Recreate temporary stores when an application lifespan is restarted."""
+        """Recreate temporary stores only after prior artifacts are safely closed."""
         if not getattr(self, "_payload_resources_closed", False):
             return
+        transfer_closed = self.computer_use_payload_transfer.close()
+        store_closed = self.computer_use_payload_store.close()
+        if not transfer_closed or not store_closed:
+            raise RuntimeError(
+                "Computer Use temporary artifacts could not be safely closed; "
+                "refusing to replace their ownership indexes"
+            )
         self.computer_use_payload_store = ComputerUsePayloadStore()
         self.computer_use_payload_transfer = MacOSPayloadTransfer(
             self.computer_use_payload_store,
