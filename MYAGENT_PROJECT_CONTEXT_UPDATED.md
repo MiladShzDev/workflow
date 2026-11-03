@@ -6,7 +6,7 @@
 - The two logged `PermissionError: temporarily locked` traces were expected fault-injection paths; their corresponding tests ended `ok`.
 - Evidence is developer-supplied terminal output, not independently executed by this agent. The full-suite invocation was not included in the supplied excerpt.
 - This closes the local Backend regression gate for the landed request-terminal cleanup implementation. It does **not** establish Workspace regression or broader CU-BD-03B/product acceptance. Keep `enabled=False` and `execution_enabled=False`.
-- Commit containing implementation: `78bece7e9942a9bd58f22334098dece2548616b1`. Documentation synchronization is being prepared on `docs/cu-bd-03b-validation-sync`; local working-tree state remains unverified.
+- Commit containing implementation: `78bece7e9942a9bd58f22334098dece2548616b1`. Documentation synchronization has been committed directly to `main`; local working-tree state remains unverified. A temporary documentation branch was created contrary to the repository rules and remains pending deletion because the connected GitHub operations do not expose branch deletion.
 - Canonical evidence: `docs/history/VALIDATION_LOG.md`; implementation contract: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
 
 ---
