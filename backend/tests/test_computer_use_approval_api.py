@@ -414,11 +414,15 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                     "request_id": self.payload["request_id"],
                     "status": "running",
                     "computer_use_enabled": True,
+                    "provider": self.payload["provider_id"],
+                    "computer_use_model_id": self.payload["model_id"],
                 },
                 {
                     "request_id": self.payload["request_id"],
                     "status": "cancelled",
                     "computer_use_enabled": True,
+                    "provider": self.payload["provider_id"],
+                    "computer_use_model_id": self.payload["model_id"],
                 },
             ],
         ):
