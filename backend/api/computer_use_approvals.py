@@ -209,6 +209,7 @@ async def cancel_proposal_execution(proposal_id: str):
         ComputerUseAction.TYPE_TEXT.value,
         ComputerUseAction.PRESS_KEY.value,
         ComputerUseAction.READ_SCREEN.value,
+        ComputerUseAction.IMPORT_PAYLOAD.value,
     }
     if proposal.get("action") not in cancellable_actions:
         return {
