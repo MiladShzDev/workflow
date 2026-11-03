@@ -94,6 +94,18 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
             store.stage(data=b"12", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
                 media_type="text/plain", source="p:m", destination="TextEdit", request_id="r1")
 
+    def test_cleanup_request_removes_only_owned_payloads(self):
+        first = self.stage(data=b"first", request_id="request-1")
+        second = self.stage(data=b"second", request_id="request-2")
+        first_path = next(path for path in Path(self.temp.name).iterdir()
+                          if path.name != "")
+        self.assertEqual(self.store.cleanup_request("request-1"), 1)
+        with self.assertRaises(PayloadNotFound):
+            self.store.read(first.payload_ref, request_id="request-1")
+        self.assertEqual(self.store.read(second.payload_ref, request_id="request-2"), b"second")
+        self.assertEqual(self.store.cleanup_request("request-2"), 1)
+        self.assertEqual(self.store.cleanup_request(""), 0)
+
     def test_explicit_delete_removes_payload(self):
         envelope = self.stage()
         self.assertTrue(self.store.delete(envelope.payload_ref, request_id="request-1"))
