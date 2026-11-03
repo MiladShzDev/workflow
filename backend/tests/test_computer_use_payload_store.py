@@ -1,5 +1,7 @@
 import hashlib
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -149,6 +151,28 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertTrue(payload_path.exists())
         self.assertEqual(self.store.cleanup_request("request-1"), 1)
         self.assertFalse(payload_path.exists())
+
+    def test_default_store_recovers_expired_orphan_run_directory(self):
+        with patch("agent.computer_use.payload_store.tempfile.gettempdir", return_value=self.temp.name):
+            base = Path(self.temp.name) / "myagent-cu-payloads-v1"
+            orphan = base / "run-orphan"
+            orphan.mkdir(parents=True, mode=0o700)
+            lock_file = orphan / ".owner.lock"
+            lock_file.touch(mode=0o600)
+            artifact = orphan / ("c" * 64 + ".payload")
+            artifact.write_bytes(b"orphan")
+            artifact.chmod(0o600)
+            old = time.time() - 1000
+            os.utime(lock_file, (old, old))
+            os.utime(artifact, (old, old))
+            os.utime(orphan, (old, old))
+
+            store = ComputerUsePayloadStore()
+            try:
+                self.assertEqual(store._managed_root.recovered_files, 1)
+                self.assertFalse(orphan.exists())
+            finally:
+                store.close()
 
     def test_close_removes_payload_files_and_owned_directory(self):
         store = ComputerUsePayloadStore()
