@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B controlled macOS file/image handoff source slice
+
+- Added a bounded trusted macOS payload transfer primitive that checks request ownership, egress direction, exact target application, MIME allowlist and approved SHA-256 before staging and dispatch. It uses private staging permissions and managed ProcessManager execution without a shell.
+- Added focused unit-test source covering positive dispatch, tampering/mismatch rejection, unsupported MIME, request-scoped cleanup, non-macOS and ambiguous outcomes. Validation has NOT RUN.
+- The primitive is not yet connected to the canonical Computer Use Action/approval runtime and does not establish live macOS import. Feature flags remain disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-03A Swift Unicode API compatibility correction
 
 - Replaced the obsolete C-style CoreGraphics Unicode keyboard function with the current Swift instance method, and made the bounded UTF-16 chunk immutable.
