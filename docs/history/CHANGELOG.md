@@ -5740,3 +5740,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Connected the macOS selected-window capture and disclosure APIs to Local Ollama Chat through a new authenticated Desktop ingress service.
 - Added explicit application/window selection and a disclosure review dialog; only an approved opaque reference and digest are included in the inference request.
 - Added Flutter regression coverage. No tests, formatter, analyzer, macOS permissions or live Ollama inference were run; acceptance remains pending.
+
+
+## 2026-11-03 — CU-BD-04 user-selected image-file ingress
+
+- Added a bounded authenticated PNG/JPEG upload endpoint and explicit Desktop file-picker flow.
+- User-selected files share the same request-bound opaque payload and disclosure approval boundary as screen captures. No image bytes are returned to Flutter.
+- Added Backend and Flutter regression tests; local validation remains pending.

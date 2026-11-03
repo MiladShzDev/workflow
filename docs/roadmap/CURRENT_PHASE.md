@@ -1229,3 +1229,8 @@ Added a standalone HTTPS-only package downloader with redirect refusal, finite t
 - Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
 
 **CU-01 status:** SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING. Do not mark Computer Use Chat complete until focused and Workspace regression gates pass.
+
+
+### CU-BD-04 update — user-selected file ingress (2026-11-03)
+
+Source now includes explicit PNG/JPEG file selection in addition to selected-window capture. Backend enforces request/provider/model identity, MIME/signature and filename validation, streaming 8 MiB size bound, and opaque payload staging. Desktop sends the file only after a separate disclosure approval. Backend/Flutter regression tests are added but NOT RUN. GGUF and remote/WebView Providers remain unsupported; feature gates remain disabled.

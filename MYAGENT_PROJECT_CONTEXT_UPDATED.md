@@ -6524,3 +6524,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 ## 2026-11-03 — CU-BD-04 Desktop ingress source update
 
 Local Ollama Chat now connects the request-bound macOS selected-window capture flow to the explicit disclosure approval boundary. Flutter carries opaque references only; image bytes remain in Backend. GGUF, WebView/remote Provider and file-picker ingress are not supported in this slice. Source implementation is committed on main; all local validation and macOS permission checks remain pending. Feature gates remain disabled.
+
+
+## 2026-11-03 — CU-BD-04 file ingress source update
+
+Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS application window as inbound Computer Use data. Both paths stage opaque request-bound payloads and require explicit disclosure approval before Local Ollama receives the image reference. Backend streams and bounds file uploads to 8 MiB and validates MIME/signature and exact destination. GGUF and remote/WebView Providers remain unsupported. Tests are added but not run; feature gates remain disabled.

@@ -213,12 +213,12 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 
 ## CU-BD-04 — Desktop ingress integration update (2026-11-03)
 
-Desktop Chat now has a source-level integration path for macOS selected-window ingress:
+Desktop Chat now has a source-level integration path for macOS selected-window and user-selected image-file ingress:
 - Local Ollama Chat creates the request-bound session using the exact request/conversation/provider/model identity and exact inference prompt.
-- The user explicitly selects a running application and currently discoverable window; capture is never automatic.
+- The user explicitly selects either a running application/window or a PNG/JPEG image file; capture/upload is never automatic. File bytes are streamed to Backend with an 8 MiB limit, MIME/signature checks and request/destination binding.
 - Capture metadata becomes a pending disclosure. The UI presents source, destination model, media type, byte count and digest.
 - Only after explicit approval are the opaque disclosure ID and digest sent to the Ollama inference endpoint. Raw image bytes never enter Flutter.
-- Reject/cancel sends no image. GGUF, WebView/remote Providers and file-picker ingress remain unsupported.
+- Reject/cancel sends no image. GGUF and WebView/remote Providers remain unsupported.
 - Source implementation only: feature gates remain disabled and macOS permission/integration validation is pending.
 
 ## 9. برنامه پیاده‌سازی و دروازه‌های پذیرش

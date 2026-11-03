@@ -172,4 +172,49 @@ void main() {
       throwsA(isA<ArgumentError>()),
     );
   });
+  test('uploads a user-selected image as bounded raw bytes with local auth', () async {
+    final bytes = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3];
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/capture/file');
+      expect(request.url.queryParameters['request_id'], 'local-file-1');
+      expect(request.url.queryParameters['filename'], 'selected.png');
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+      expect(request.headers['content-type'], 'image/png');
+      expect(request.bodyBytes, bytes);
+      return http.Response(jsonEncode({
+        'success': true,
+        'disclosure_approval_required': true,
+        'capture': {'payload_ref': 'opaque-file-payload', 'media_type': 'image/png', 'byte_length': bytes.length},
+      }), 201);
+    });
+    final result = await ComputerUseIngressService.captureImageFile(
+      requestId: 'local-file-1', conversationId: 'c' * 32,
+      providerId: 'provider-ollama', modelId: 'qwen2.5:0.5b',
+      filename: 'selected.png', mediaType: 'image/png', bytes: bytes,
+      client: client,
+    );
+    expect((result['capture'] as Map)['payload_ref'], 'opaque-file-payload');
+  });
+
+  test('rejects oversized or unsupported file uploads before network access', () async {
+    final client = MockClient((_) async => fail('Invalid file must not be uploaded.'));
+    await expectLater(
+      ComputerUseIngressService.captureImageFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p',
+        modelId: 'm', filename: 'image.gif', mediaType: 'image/gif',
+        bytes: [1], client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    await expectLater(
+      ComputerUseIngressService.captureImageFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p',
+        modelId: 'm', filename: 'large.png', mediaType: 'image/png',
+        bytes: List<int>.filled(8 * 1024 * 1024 + 1, 0), client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
 }

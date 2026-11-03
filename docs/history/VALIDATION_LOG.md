@@ -2118,3 +2118,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Added focused Flutter service tests for request/model binding, discovery query scope, capture metadata, disclosure approval and Ollama reference forwarding.
 - Validation NOT RUN: Flutter tests/analyze/format, Backend focused tests, macOS Screen Recording/Accessibility permission flow, and real Local Ollama image inference remain user-machine gates. Feature gates remain disabled.
 - Source commit: `3f384988e3b700ad804da72e51985eec32150841`; follow-up test/docs commit pending.
+
+
+## 2026-11-03 — CU-BD-04 user-selected image-file ingress (SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING)
+
+- Added an authenticated raw-byte upload endpoint for user-selected PNG/JPEG images. The endpoint streams with an 8 MiB hard limit, validates filename/path safety, MIME/extension and magic bytes, binds the staged opaque payload to the active request and exact provider/model, and returns metadata only.
+- Desktop file picker is explicit and accepts one PNG/JPEG up to 8 MiB. It uses the same disclosure review and explicit approval step as selected-window capture.
+- Added Backend API and Flutter service regression tests for accepted image bytes, MIME/signature mismatch, identity binding, authentication and client-side size/type bounds.
+- Validation NOT RUN: focused Backend tests, Flutter tests, formatter/analyzer, macOS file-picker integration and real Ollama image inference remain pending. Feature gates remain disabled.
+- Source commit: `f3e66c34efb5605148a85ec5ae13984b75a7b21f`; test/docs commit pending.
