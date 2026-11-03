@@ -220,6 +220,16 @@ The following current implementation is the foundation and must be extended in p
 
 Before CU-BD-03A, the macOS `TYPE_TEXT` implementation used System Events `keystroke` and was input-layout dependent. The source now contains a CoreGraphics Unicode-event helper behind the same approved Action path. It remains unaccepted until local unit/compile validation and a real macOS Debug insertion test establish fidelity for non-Latin text, combining marks and emoji, while confirming target binding, managed cancellation and truthful helper-completion semantics.
 
+### CU-BD-03B runtime integration source slice
+
+- Added the canonical `ComputerUseAction.IMPORT_PAYLOAD` operation with exactly four approved parameters: opaque `payload_ref`, `sha256`, normalized `media_type`, and explicit `target_application`. The existing approval digest covers these parameters together with request/conversation/provider/model identity and timeout.
+- The authenticated proposal route validates the operation through `ComputerUseEngine.validate_proposal_request`; execution reconstructs the immutable stored proposal and dispatches through the existing `ComputerUseActionExecutor → ComputerUseEngine → MacOSComputerAdapter` path.
+- `MacOSComputerAdapter` resolves the owning request from the existing `ProcessManager` request context and invokes the injected `MacOSPayloadTransfer`. The transfer helper remains the only component that reads the trusted request-owned payload and stages private bytes; no Provider-supplied path or shell string is accepted.
+- The same `ProcessManager` request context supplies cancellation identity. The authenticated cancellation route includes `import_payload` among managed cancellable operations.
+- A successful `open -a` process dispatch is deliberately mapped to an unverified Action result. The canonical execution use case therefore persists `unknown`, not `succeeded`; helper exit is not treated as proof that the application imported or accepted the content.
+- AgentContainer composes one in-memory request-scoped `ComputerUsePayloadStore` and one `MacOSPayloadTransfer`, both injected into the existing macOS adapter. This is source composition only; lifecycle/cleanup, API/UI payload staging, and real application acceptance still require validation and follow-up work.
+- Computer Use remains disabled at the authenticated API composition (`enabled=False`); no feature flag is promoted.
+
 ## 10. Bounded implementation sequence
 
 1. **CU-BD-01 — Contract and source mapping:** record this contract and ADR; audit existing ActionProtocol, approval digest, adapters, discovery, data boundaries and tests. No feature flag changes.
