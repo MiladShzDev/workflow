@@ -1,3 +1,29 @@
+## 2026-11-03 — CU-BD-04 durable disclosure review and one-time release source (LOCAL VALIDATION PENDING)
+
+- Added a dedicated ComputerUseDisclosureStore, separate from Action approval records. Disclosure records bind request, conversation, exact Provider/model, opaque payload reference, source label, MIME type, byte length, SHA-256, sensitivity and expiry into an immutable digest.
+- Added authenticated Local Desktop API routes to create a disclosure review record from an already-staged trusted payload and to approve/reject it. The API checks request/conversation ownership, active Computer Use request state, persisted Provider/model identity, ingress direction and exact canonical payload destination. It returns metadata only, never payload bytes.
+- Added ComputerUseDisclosureService.release(): it durably claims an approved disclosure before reading payload bytes, revalidates envelope metadata and uses read_for_provider() for exact request/Provider/model and integrity enforcement. Claiming is at-most-once; interrupted releases recover as unknown and are never replayed.
+- AgentContainer now owns the disclosure store/service, cancels pending/approved disclosures on request termination, and recovers interrupted releases at Backend startup. The service is rebound to the current payload store after lifecycle restart.
+- Added store, service, API and AgentContainer regression source. No tests, compile checks or live macOS capture checks were run for this batch.
+- Scope boundary: this batch implements the durable approval/release boundary only. Trusted app/window/file capture and attachment delivery into the selected Provider request are still outstanding; remote Provider model identity is not yet registered. No endpoint exposes released bytes to Desktop, and all Computer Use feature gates remain disabled.
+- Source commits: c40b03a461f5893be5f81ed84311e8053715aad6, 0ab4965761ccf60732e23211ce7d415b664786de, 96fea0651eb96f8ed4cc40e995313fd62ad6de64.
+
+---
+
+- Source commits on main: c40b03a461f5893be5f81ed84311e8053715aad6, 0ab4965761ccf60732e23211ce7d415b664786de, 96fea0651eb96f8ed4cc40e995313fd62ad6de64.
+- Focused local validation commands (NOT RUN by this agent):
+  ```bash
+  cd backend
+  python -m unittest tests.test_computer_use_disclosure_store tests.test_computer_use_disclosure_api tests.test_agent_container_computer_use_composition -v
+  python -m unittest tests.test_computer_use_payload_store tests.test_computer_use_approval_api tests.test_request_state_persistence tests.test_native_inference_api -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- Full Backend discovery, Workspace Regression, Flutter tests, macOS selected-window/file capture, packaged-app/TCC and Provider attachment delivery remain unvalidated/not implemented. No PASS is claimed.
+- Computer Use feature gates remain disabled; no payload bytes are returned by the disclosure review API.
+
+---
+
 ## 2026-11-03 — CU-BD-04 Local request destination binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source commit on main: 875a9c12cb4d0979bbcabc69afc81e52c284b484.
