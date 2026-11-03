@@ -1,3 +1,10 @@
+## 2026-11-03 — Debug macOS Computer Use TCC readiness source update (VALIDATION PENDING)
+
+- Source inspection identified the current System Events Apple Events dependency and missing Debug/Profile sandbox declaration / Info.plist usage description.
+- Added Debug/Profile-only System Events Apple Events permission declaration, the shared usage description, a manifest regression test and a local macOS acceptance runbook.
+- No local Flutter, macOS build, TCC or live Ollama validation has been run for this update. Release entitlements remain unchanged pending distribution-target review.
+- Details and exact source commits: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md` and `docs/history/VALIDATION_LOG.md`. Computer Use remains disabled.
+
 ## 2026-11-03 — TaskService prompt-log privacy regression fixed and Flutter-validated
 
 - Task rejection diagnostics no longer include Backend `message` text, preventing user prompt disclosure through logs; status-only rejection metadata is retained.
