@@ -559,6 +559,7 @@ class _AgentShellState extends State<AgentShell> {
       requestId: requestId, conversationId: conversationId,
       providerId: providerId, modelId: modelId, prompt: prompt,
     );
+    if (!mounted) return null;
     final ingressKind = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -644,7 +645,7 @@ class _AgentShellState extends State<AgentShell> {
             child: ListView(children: windows.map((item) => ListTile(
               leading: const Icon(Icons.window_outlined),
               title: Text(item['title']?.toString() ?? 'Untitled window'),
-              subtitle: Text('Window ID: ' + (item['window_id']?.toString() ?? '')),
+              subtitle: Text('Window ID: ${item['window_id']?.toString() ?? ''}'),
               onTap: () => Navigator.of(dialogContext).pop(item),
             )).toList(growable: false)),
           ),
@@ -684,10 +685,10 @@ class _AgentShellState extends State<AgentShell> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('The selected image will be sent only to this Local Ollama model for this request.'),
             const SizedBox(height: 12),
-            Text('Source: ' + sourceLabel),
+            Text('Source: $sourceLabel'),
             Text('Model: $modelId'),
-            Text('Media type: ' + (captureMetadata['media_type']?.toString() ?? 'unknown')),
-            Text('Size: ' + (captureMetadata['byte_length']?.toString() ?? 'unknown') + ' bytes'),
+            Text('Media type: ${captureMetadata['media_type']?.toString() ?? 'unknown'}'),
+            Text('Size: ${captureMetadata['byte_length']?.toString() ?? 'unknown'} bytes'),
             Text('SHA-256: ' + (record['digest'] as String)),
           ]),
         ),
@@ -768,19 +769,27 @@ class _AgentShellState extends State<AgentShell> {
           // A cancelled picker or rejected disclosure must not leave an
           // active request/session that can accept a later capture.
           await TaskService.cancelTask(requestId);
-          if (mounted) setState(() {
-            activeRequestId = null; taskRunning = false; _taskCancellationInProgress = false;
+          if (mounted) {
+          setState(() {
+            activeRequestId = null;
+            taskRunning = false;
+            _taskCancellationInProgress = false;
             conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Screen sharing was cancelled or rejected. No image was sent to the model.'}];
           });
+        }
           return;
         }
         approvedDisclosures = [approved];
       } catch (error) {
         await TaskService.cancelTask(requestId);
-        if (mounted) setState(() {
-          activeRequestId = null; taskRunning = false; _taskCancellationInProgress = false;
-          conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Computer Use capture could not be completed: $error'}];
-        });
+        if (mounted) {
+          setState(() {
+            activeRequestId = null;
+            taskRunning = false;
+            _taskCancellationInProgress = false;
+            conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Computer Use capture could not be completed: $error'}];
+          });
+        }
         return;
       }
     }
