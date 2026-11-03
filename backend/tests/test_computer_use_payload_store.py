@@ -2,6 +2,7 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataEnvelope, ComputerUseDataSensitivity
 from agent.computer_use.payload_store import ComputerUsePayloadStore, PayloadAccessDenied, PayloadNotFound
@@ -107,6 +108,19 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertEqual(self.store.read(second.payload_ref, request_id="request-2"), b"second")
         self.assertEqual(self.store.cleanup_request("request-2"), 1)
         self.assertEqual(self.store.cleanup_request(""), 0)
+
+    def test_cleanup_request_retains_record_when_file_removal_fails(self):
+        envelope = self.stage(data=b"retry-cleanup")
+        payload_path = self.store._records[envelope.payload_ref].path
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            with self.assertRaises(PermissionError):
+                self.store.cleanup_request("request-1")
+
+        self.assertIn(envelope.payload_ref, self.store._records)
+        self.assertTrue(payload_path.exists())
+        self.assertEqual(self.store.cleanup_request("request-1"), 1)
+        self.assertFalse(payload_path.exists())
 
     def test_close_removes_payload_files_and_owned_directory(self):
         store = ComputerUsePayloadStore()
