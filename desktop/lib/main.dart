@@ -662,7 +662,7 @@ class _AgentShellState extends State<AgentShell> {
         content: SizedBox(
           width: 460,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('The selected window image will be sent only to this Local Ollama model for this request.'),
+            const Text('The selected image will be sent only to this Local Ollama model for this request.'),
             const SizedBox(height: 12),
             Text('Source: ' + sourceLabel),
             Text('Model: $modelId'),
