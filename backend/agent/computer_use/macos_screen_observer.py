@@ -1,5 +1,4 @@
 """Bounded, permission-respecting macOS screen observation."""
-
 from __future__ import annotations
 
 import base64
@@ -17,33 +16,46 @@ class ScreenObservationCancelled(RuntimeError):
 
 
 class MacOSScreenObserver:
-    """Capture the main display through Apple's screencapture utility.
-
-    The utility is invoked without a shell. macOS controls Screen Recording
-    permission; failures are returned to the caller and never bypassed.
-    """
+    """Capture the main display or one exact CoreGraphics window identifier."""
 
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
 
     def capture_png_base64(self, timeout_seconds: int, max_bytes: int = 8 * 1024 * 1024) -> str:
+        return self._capture_png_base64(
+            ["-x", "-t", "png"], timeout_seconds=timeout_seconds, max_bytes=max_bytes,
+        )
+
+    def capture_window_png_base64(
+        self, window_id: str, timeout_seconds: int, max_bytes: int = 8 * 1024 * 1024,
+    ) -> str:
+        if not isinstance(window_id, str) or not window_id.isascii() or not window_id.isdigit():
+            raise ValueError("window_id must be a numeric CoreGraphics window identifier")
+        numeric_id = int(window_id)
+        if not 1 <= numeric_id <= 0xFFFFFFFF:
+            raise ValueError("window_id is outside the CoreGraphics identifier range")
+        return self._capture_png_base64(
+            ["-x", "-t", "png", "-l", str(numeric_id)],
+            timeout_seconds=timeout_seconds, max_bytes=max_bytes,
+        )
+
+    def _capture_png_base64(
+        self, arguments: list[str], *, timeout_seconds: int, max_bytes: int,
+    ) -> str:
         if platform.system() != "Darwin":
             raise RuntimeError("Screen observation is available only on macOS")
-        if timeout_seconds < 1:
-            raise ValueError("timeout_seconds must be positive")
-        if max_bytes < 1:
-            raise ValueError("max_bytes must be positive")
-
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 30:
+            raise ValueError("timeout_seconds must be between 1 and 30")
+        if type(max_bytes) is not int or not 1 <= max_bytes <= 8 * 1024 * 1024:
+            raise ValueError("max_bytes is outside the allowed range")
         fd, filename = tempfile.mkstemp(prefix="myagent-screen-", suffix=".png")
         os.close(fd)
         path = Path(filename)
         try:
+            command_args = [*arguments, str(path)]
             if self._process_manager is not None:
                 managed = self._process_manager.run(
-                    "screencapture",
-                    ["-x", "-t", "png", str(path)],
-                    Path.cwd(),
-                    timeout_seconds,
+                    "screencapture", command_args, Path.cwd(), timeout_seconds,
                 )
                 if managed.cancelled:
                     raise ScreenObservationCancelled("Screen capture was cancelled")
@@ -54,20 +66,20 @@ class MacOSScreenObserver:
                     raise RuntimeError(detail or managed.message or "Screen capture failed")
             else:
                 completed = subprocess.run(
-                    ["screencapture", "-x", "-t", "png", str(path)],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout_seconds,
-                    shell=False,
+                    ["screencapture", *command_args],
+                    check=False, capture_output=True, text=True,
+                    timeout=timeout_seconds, shell=False,
                 )
                 if completed.returncode != 0:
                     detail = (completed.stderr or completed.stdout).strip()
                     raise RuntimeError(detail or "Screen capture failed")
             size = path.stat().st_size
-            if size <= 0 or size > max_bytes:
+            if size <= 8 or size > max_bytes:
                 raise RuntimeError("Screen capture size is outside the allowed limit")
-            return base64.b64encode(path.read_bytes()).decode("ascii")
+            data = path.read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError("Screen capture did not produce a valid PNG")
+            return base64.b64encode(data).decode("ascii")
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError("Screen capture timed out") from exc
         finally:

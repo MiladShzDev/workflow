@@ -1,5 +1,4 @@
-"""Trusted macOS implementation of the screen observation boundary."""
-
+"""Trusted macOS implementation of bounded screen observation."""
 from __future__ import annotations
 
 import platform
@@ -12,11 +11,13 @@ from agent.computer_use.screen_observation import (
     ScreenObservationRequest,
 )
 
+
 class MacOSScreenObservationAdapter(ScreenObservationAdapter):
-    """Capture one bounded PNG through the existing permission-respecting observer."""
+    """Capture the display or one selected window through Apple's permission boundary."""
 
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
+
     @property
     def platform(self) -> str:
         return "macos"
@@ -25,6 +26,18 @@ class MacOSScreenObservationAdapter(ScreenObservationAdapter):
         if platform.system() != "Darwin":
             raise RuntimeError("Screen observation is available only on macOS")
         image = MacOSScreenObserver(self._process_manager).capture_png_base64(
+            timeout_seconds=request.timeout_seconds,
+            max_bytes=request.max_bytes,
+        )
+        return ScreenObservation(mime_type="image/png", image_base64=image)
+
+    def capture_window(self, window_id: str, request: ScreenObservationRequest) -> ScreenObservation:
+        if not isinstance(request, ScreenObservationRequest):
+            raise TypeError("request must be ScreenObservationRequest")
+        if platform.system() != "Darwin":
+            raise RuntimeError("Screen observation is available only on macOS")
+        image = MacOSScreenObserver(self._process_manager).capture_window_png_base64(
+            window_id,
             timeout_seconds=request.timeout_seconds,
             max_bytes=request.max_bytes,
         )

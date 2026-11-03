@@ -1,0 +1,73 @@
+"""Explicit, bounded capture of one currently-discovered macOS application window."""
+from __future__ import annotations
+
+import base64
+import binascii
+
+from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
+from agent.computer_use.discovery import (
+    ApplicationDiscoveryRequest,
+    ComputerDiscoveryEngine,
+    WindowDiscoveryRequest,
+)
+from agent.computer_use.payload_store import ComputerUsePayloadStore
+from agent.computer_use.screen_observation import ScreenObservationRequest
+
+
+class ComputerUseCaptureService:
+    """Capture only a window ID freshly discovered for the selected application."""
+
+    def __init__(self, *, discovery: ComputerDiscoveryEngine, screen_observer, payload_store: ComputerUsePayloadStore):
+        if not isinstance(discovery, ComputerDiscoveryEngine):
+            raise TypeError("a trusted ComputerDiscoveryEngine is required")
+        if not callable(getattr(screen_observer, "capture_window", None)):
+            raise TypeError("a trusted selected-window screen observer is required")
+        if not isinstance(payload_store, ComputerUsePayloadStore):
+            raise TypeError("a trusted ComputerUsePayloadStore is required")
+        self._discovery = discovery
+        self._observer = screen_observer
+        self._payloads = payload_store
+
+    def list_applications(self):
+        return self._discovery.list_applications(ApplicationDiscoveryRequest(running_only=True))
+
+    def list_windows(self, application_id: str):
+        return self._discovery.list_windows(WindowDiscoveryRequest(application_id=application_id))
+
+    def capture_window(
+        self, *, application_id: str, window_id: str, request_id: str,
+        provider_id: str, model_id: str, timeout_seconds: int = 30,
+        max_bytes: int = 8 * 1024 * 1024,
+    ):
+        for name, value in (
+            ("application_id", application_id), ("window_id", window_id),
+            ("request_id", request_id), ("provider_id", provider_id), ("model_id", model_id),
+        ):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256 or any(ord(c) < 32 for c in value):
+                raise ValueError(f"{name} must be a bounded non-empty string")
+        # Do not accept a caller-provided window identifier unless the trusted
+        # discovery adapter currently reports it under the selected application.
+        windows = self._discovery.list_windows(WindowDiscoveryRequest(application_id=application_id), timeout_seconds=min(timeout_seconds, 30))
+        selected = next((item for item in windows if item.window_id == window_id), None)
+        if selected is None:
+            raise LookupError("selected window is no longer available for this application")
+        observation = self._observer.capture_window(
+            window_id,
+            ScreenObservationRequest(timeout_seconds=timeout_seconds, max_bytes=max_bytes),
+        )
+        try:
+            image_bytes = base64.b64decode(observation.image_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError("screen observer returned invalid base64 image data") from exc
+        if len(image_bytes) > max_bytes or not image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("selected-window capture is not a bounded PNG image")
+        source = f"screen:application:{application_id}:window:{window_id}"
+        return self._payloads.stage(
+            data=image_bytes,
+            direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
+            media_type="image/png",
+            source=source,
+            destination=self._payloads.provider_destination(provider_id, model_id),
+            request_id=request_id,
+            sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
+        )
