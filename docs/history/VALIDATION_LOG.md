@@ -1,3 +1,25 @@
+## 2026-11-03 — Workspace Regression revalidation (USER-REPORTED LOCAL PASS)
+
+- Evidence source: developer-supplied terminal output from the local macOS Backend .venv, executed from backend/. This command was not independently executed by this agent.
+- Command:
+  ```bash
+  python -m pytest -q \
+    tests/test_workspace_manager_defaults.py \
+    tests/test_project_workspace_contract.py \
+    tests/test_workspace_publication.py \
+    tests/test_workspace_visibility_verifier.py \
+    tests/test_terminal_process_boundary.py \
+    tests/test_agent_container_computer_use_composition.py \
+    tests/test_computer_use_action_integration.py \
+    tests/test_computer_use_adapter_hardening.py \
+    tests/test_project_revision_workspace_mutation.py
+  ```
+- Result: **60 passed, 2 subtests passed, 0 failures** in 0.42 seconds.
+- **Status:** the current-main Workspace Regression gate is **PASS (developer-reported local evidence)**.
+- Scope is limited to the nine listed Workspace/process-boundary/Computer Use integration modules. This result does not establish full Computer Use product acceptance, packaged-app/TCC behavior, or cross-process orphan discovery after abrupt process termination. Computer Use flags remain enabled=False and execution_enabled=False.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal cleanup post-landing validation (USER-REPORTED LOCAL PASS)
 
 - Evidence source: developer-supplied terminal output from the local macOS Backend `.venv`, executed from `backend/`. The commands were not independently executed by this agent.
