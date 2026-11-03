@@ -1,8 +1,9 @@
-## 2026-11-03 — macOS payload import capability discovery hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-03 — CU-BD-03B focused validation checkpoint (USER-REPORTED LOCAL PASS; ACCEPTANCE OPEN)
 
-- The macOS adapter advertises `IMPORT_PAYLOAD` only when its trusted `MacOSPayloadTransfer` dependency is injected. Default/unconfigured adapter instances fail closed during capability discovery instead of advertising an action that proposal validation cannot execute.
-- Added deterministic capability-matrix regressions for configured and unconfigured adapter instances.
-- Focused tests, compileall and `git diff --check` have NOT RUN in this environment; see `docs/history/VALIDATION_LOG.md`. No PASS is claimed.
+- Developer-reported local validation from the macOS `.venv` in `backend/`: adapter hardening **8/8 PASS** and the payload-import/transfer/store/approval/composition integration batch **49/49 PASS**; combined **57/57 focused tests PASS**.
+- `python -m compileall agent api tests` completed without reported compilation errors; `git diff --check` produced no error output. Exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is not a full Backend or Workspace regression result. Live Preview/target-application import and human visual confirmation remain pending; dispatch through `open -a` is not proof of application acceptance.
+- CU-BD-03B is **PARTIALLY VALIDATED / NOT ACCEPTED**. Explicit request-terminal cleanup wiring remains a documented follow-up where noted in the bidirectional data contract/history.
 - Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 
 ---
