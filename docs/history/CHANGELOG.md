@@ -1,3 +1,9 @@
+## 2026-11-03 — Prepare Debug macOS Computer Use TCC permissions
+
+- Added the shared `NSAppleEventsUsageDescription` and a Debug/Profile-only App Sandbox temporary Apple Events exception scoped to `com.apple.systemevents`, matching the current `osascript` adapter boundary.
+- Added a Flutter regression test for the permission manifest and a macOS TCC/build/live-Ollama acceptance runbook.
+- Release entitlements remain unchanged pending distribution-target review. Local formatter, Flutter, macOS build/TCC and live Ollama validation are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-03 — Backend compileall and diff checks revalidated
 
 - Developer-reported `python -m compileall agent api tests` completed successfully from `backend/`.
