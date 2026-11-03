@@ -62,6 +62,32 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
         self.assertEqual(instance.cleanup_expired_computer_use_payloads(), (2, 3))
 
+    def test_container_cleans_source_and_staged_payloads_for_one_request(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.computer_use_payload_store = Mock()
+        instance.computer_use_payload_transfer = Mock()
+        instance.computer_use_payload_store.cleanup_request.return_value = 2
+        instance.computer_use_payload_transfer.cleanup_request.return_value = 3
+
+        self.assertEqual(
+            instance.cleanup_computer_use_payloads_for_request("request-1"),
+            (2, 3),
+        )
+        instance.computer_use_payload_transfer.cleanup_request.assert_called_once_with("request-1")
+        instance.computer_use_payload_store.cleanup_request.assert_called_once_with("request-1")
+
+    def test_container_startup_cleanup_retries_terminal_request_cleanup(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.request_manager = Mock()
+        instance.request_manager.cleanup_terminal_requests.return_value = 4
+
+        self.assertEqual(instance.cleanup_terminal_computer_use_payloads(), 4)
+        instance.request_manager.cleanup_terminal_requests.assert_called_once_with()
+
     def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
         engine = container.computer_use_engine
 
