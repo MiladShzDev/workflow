@@ -1,3 +1,15 @@
+## Implementation update — 2026-11-03 (cross-process temporary artifact recovery source added; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/computer_use/temp_artifact_root.py` and wired both the trusted payload store and macOS staged-transfer manager to stable, application-owned temporary roots with unique per-process run directories.
+- Each run directory holds an advisory exclusive lock for its lifetime. Startup recovery attempts a non-blocking lock and skips active owners. It removes only known regular artifact filenames whose filesystem modification times are at least the configured TTL old; symlinked directories/files, unknown entries, future timestamps and directories with unexpired artifacts are left untouched.
+- Source payload and staged application copies retain independent TTLs. A staged file is not eligible for recovery until its full TTL has elapsed, even if its owner process crashed, because the target application may still be consuming it asynchronously.
+- On platforms without POSIX advisory locking, cross-process orphan deletion is disabled (fail-closed); normal per-process staging remains available. This is not a Workspace API and does not expose local paths to callers.
+- Close paths now retain records and the ownership lock when unlink fails, rather than clearing the index before successful removal.
+- Added helper-level regression tests for expired-orphan cleanup, active-owner protection, unknown-file/symlink preservation and retryable close. **NOT RUN:** local focused tests, compileall, full Backend discovery, Workspace Regression, diff check or live Preview smoke for this source update.
+- **Status:** recovery source added; local validation and packaged-app/TCC acceptance remain pending. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## Validation update — 2026-11-03 (CU-BD-03B request-terminal cleanup; USER-REPORTED LOCAL PASS)
 
 - The developer reports the six focused Backend modules for request-terminal cleanup, payload store, macOS staged transfer, AgentContainer composition, request-state persistence and worker reliability passed **55/55 tests**.
