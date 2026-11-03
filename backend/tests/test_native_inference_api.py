@@ -189,7 +189,7 @@ class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
                     "request_id": "local-request-1",
                     "conversation_id": "a" * 32,
                     "provider_id": "provider-local",
-                }, "inspect screen")
+                }, "inspect screen", model_id="model.gguf")
         self.assertEqual(getattr(raised.exception, "status_code", None), 409)
         manager.register_local_computer_use_request.assert_not_called()
 
@@ -207,9 +207,12 @@ class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
         with patch("api.conversations.store.find_request_conversation", return_value="a" * 32), patch(
             "core.agent_container.container.request_manager", manager
         ):
-            native_inference._register_local_computer_use_request(metadata, "inspect screen")
+            native_inference._register_local_computer_use_request(
+                metadata, "inspect screen", model_id="model.gguf"
+            )
         manager.register_local_computer_use_request.assert_called_once_with(
             request_id="local-request-1", provider="provider-local", prompt="inspect screen",
+            model_id="model.gguf",
         )
 
 

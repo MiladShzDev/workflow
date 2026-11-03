@@ -50,6 +50,8 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 "request_id": self.payload["request_id"],
                 "status": "running",
                 "computer_use_enabled": True,
+                "provider": self.payload["provider_id"],
+                "computer_use_model_id": self.payload["model_id"],
             }),
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
@@ -296,6 +298,20 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "request_identity_invalid")
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
 
+    def test_proposal_cannot_rebind_request_to_another_provider_or_model(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        for payload in (
+            dict(self.payload, provider_id="other-provider"),
+            dict(self.payload, model_id="other-model"),
+        ):
+            with self.subTest(payload=payload):
+                response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+                self.assertEqual(response.json()["status"], "request_destination_mismatch")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
     def test_disabled_computer_use_cannot_create_proposal(self):
         patches = self._patch_dependencies()
         for item in patches:
@@ -319,6 +335,8 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 "request_id": self.payload["request_id"],
                 "status": "running",
                 "computer_use_enabled": True,
+                "provider": self.payload["provider_id"],
+                "computer_use_model_id": self.payload["model_id"],
             },
         ):
             payload = dict(self.payload, action="close_application", parameters={"application": "Calculator"})

@@ -424,7 +424,10 @@ def _local_cu_metadata(payload: dict) -> dict | None:
     return values
 
 
-def _register_local_inference_request(metadata: dict | None, prompt: str, *, provider: str, computer_use_enabled: bool) -> str | None:
+def _register_local_inference_request(
+    metadata: dict | None, prompt: str, *, provider: str,
+    computer_use_enabled: bool, provider_model_id: str | None = None,
+) -> str | None:
     """Persist a Local request as queued before exposing it to Desktop cancellation."""
     if metadata is None:
         return None
@@ -437,7 +440,7 @@ def _register_local_inference_request(metadata: dict | None, prompt: str, *, pro
         raise HTTPException(status_code=409, detail={"code": "REQUEST_CONVERSATION_NOT_FOUND"})
 
     if computer_use_enabled:
-        _register_local_computer_use_request(metadata, prompt)
+        _register_local_computer_use_request(metadata, prompt, model_id=provider_model_id)
     else:
         try:
             container.request_manager.create(
@@ -501,7 +504,9 @@ def _local_cu_response(result: dict, metadata: dict | None, model_id: str | None
     }}
 
 
-def _register_local_computer_use_request(metadata: dict | None, prompt: str) -> None:
+def _register_local_computer_use_request(
+    metadata: dict | None, prompt: str, *, model_id: str | None = None
+) -> None:
     """Bind Local inference identity to the canonical request lifecycle."""
     if metadata is None:
         return
@@ -518,6 +523,7 @@ def _register_local_computer_use_request(metadata: dict | None, prompt: str) -> 
         request_id=request_id,
         provider=metadata["provider_id"],
         prompt=prompt,
+        model_id=model_id,
     ):
         raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"})
 
@@ -533,6 +539,7 @@ async def generate_with_local_ollama(request: dict):
     request_id = _register_local_inference_request(
         metadata, request["prompt"], provider="local-ollama",
         computer_use_enabled=request.get("computer_use_enabled", False),
+        provider_model_id=request["model"],
     )
 
     async def run_inference():
@@ -571,6 +578,7 @@ async def generate_with_local_gguf(
     request_id = _register_local_inference_request(
         metadata, payload["prompt"], provider="local-gguf",
         computer_use_enabled=payload.get("computer_use_enabled", False),
+        provider_model_id=Path(payload["model_path"]).name,
     )
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
 

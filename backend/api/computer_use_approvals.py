@@ -71,6 +71,12 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "request_identity_invalid"}
     if request_state.get("status") == "cancelled":
         return {"success": False, "status": "request_cancelled"}
+    # Never trust destination identity supplied by the proposal body.
+    if (
+        request_state.get("provider") != payload.provider_id
+        or request_state.get("computer_use_model_id") != payload.model_id
+    ):
+        return {"success": False, "status": "request_destination_mismatch"}
     try:
         canonical = ActionProtocol.normalize_many_strict([{
             "name": "computer_use",

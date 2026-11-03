@@ -82,6 +82,7 @@ class RequestStateManager:
         request_id: str,
         provider: str,
         prompt: str,
+        model_id: str | None = None,
     ) -> bool:
         """Atomically register a Local Chat request eligible for proposal review.
 
@@ -95,6 +96,10 @@ class RequestStateManager:
             or not isinstance(provider, str) or not provider.strip()
             or len(provider) > 256
             or not isinstance(prompt, str) or not prompt.strip()
+            or (model_id is not None and (
+                not isinstance(model_id, str) or not model_id.strip()
+                or len(model_id) > 256 or any(ord(char) < 32 for char in model_id)
+            ))
         ):
             return False
         with self._computer_use_admission_lock:
@@ -103,6 +108,7 @@ class RequestStateManager:
                 return (
                     existing.get("provider") == provider
                     and existing.get("prompt") == prompt
+                    and existing.get("computer_use_model_id") == model_id
                     and existing.get("computer_use_enabled") is True
                     and existing.get("status") == "created"
                     and existing.get("computer_use_execution_admitted") is not True
@@ -113,6 +119,7 @@ class RequestStateManager:
                 "provider": provider,
                 "prompt": prompt,
                 "computer_use_enabled": True,
+                "computer_use_model_id": model_id,
                 "status": "created",
                 "response": None,
                 "progress": [],

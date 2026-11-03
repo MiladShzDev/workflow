@@ -52,21 +52,23 @@ class RequestStatePersistenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             first = RequestStateManager(RequestStore(directory))
             self.assertTrue(first.register_local_computer_use_request(
-                "local-request-1", "provider-local", "inspect screen",
+                "local-request-1", "provider-local", "inspect screen", model_id="model.gguf",
             ))
             self.assertTrue(first.register_local_computer_use_request(
-                "local-request-1", "provider-local", "inspect screen",
+                "local-request-1", "provider-local", "inspect screen", model_id="model.gguf",
             ))
             state = first.get("local-request-1")
             self.assertEqual(state["status"], "created")
             self.assertIs(state["computer_use_enabled"], True)
             self.assertEqual(state["provider"], "provider-local")
+            self.assertEqual(state["computer_use_model_id"], "model.gguf")
 
             second = RequestStateManager(RequestStore(directory))
             restored = second.get("local-request-1")
             self.assertIsNotNone(restored)
             self.assertIs(restored["computer_use_enabled"], True)
             self.assertEqual(restored["prompt"], "inspect screen")
+            self.assertEqual(restored["computer_use_model_id"], "model.gguf")
 
     def test_local_computer_use_registration_never_upgrades_or_reopens_requests(self):
         with tempfile.TemporaryDirectory() as directory:
