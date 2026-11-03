@@ -16,7 +16,6 @@ class MacOSAdapterCapabilityMatrixTests(unittest.TestCase):
         ComputerUseAction.TYPE_TEXT,
         ComputerUseAction.PRESS_KEY,
         ComputerUseAction.RUN_PROCESS,
-        ComputerUseAction.IMPORT_PAYLOAD,
     }
 
     UNSUPPORTED = {
@@ -35,6 +34,16 @@ class MacOSAdapterCapabilityMatrixTests(unittest.TestCase):
                 {action for action in ComputerUseAction if adapter.supports(action)},
                 self.SUPPORTED,
             )
+
+    def test_import_payload_is_not_advertised_without_transfer_configuration(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            self.assertFalse(adapter.supports(ComputerUseAction.IMPORT_PAYLOAD))
+
+    def test_import_payload_is_advertised_when_transfer_is_configured(self):
+        adapter = MacOSComputerAdapter(payload_transfer=object())
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            self.assertTrue(adapter.supports(ComputerUseAction.IMPORT_PAYLOAD))
 
     def test_unsupported_capabilities_fail_closed(self):
         adapter = MacOSComputerAdapter()
