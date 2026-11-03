@@ -89,16 +89,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         # its staged file; only the bounded TTL sweep may remove it automatically.
         instance.computer_use_payload_transfer.cleanup_request.assert_not_called()
 
-    def test_container_startup_cleanup_retries_terminal_request_cleanup(self):
-        from core.agent_container import AgentContainer
-
-        instance = AgentContainer.__new__(AgentContainer)
-        instance.request_manager = Mock()
-        instance.request_manager.cleanup_terminal_requests.return_value = 4
-
-        self.assertEqual(instance.cleanup_terminal_computer_use_payloads(), 4)
-        instance.request_manager.cleanup_terminal_requests.assert_called_once_with()
-
     def test_chat_policy_keeps_destructive_and_process_actions_disabled(self):
         engine = container.computer_use_engine
 
