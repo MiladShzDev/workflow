@@ -289,7 +289,9 @@ class AgentContainer:
             workspace_visibility_verifier=self.workspace_visibility_verifier,
         )
 
-        self.request_manager = RequestStateManager()
+        self.request_manager = RequestStateManager(
+            on_terminal=self.cleanup_computer_use_payloads_for_request,
+        )
         self.request_manager.recover_interrupted_requests()
         self.application_intent_integration = ApplicationIntentIntegrationBoundary(
             intelligence=self.local_intelligence,
@@ -482,6 +484,27 @@ class AgentContainer:
         )
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
         self._payload_resources_closed = False
+
+    def cleanup_computer_use_payloads_for_request(self, request_id: str) -> tuple[int, int]:
+        """Remove both source and staged payload artifacts owned by one request."""
+        cleanup_errors = []
+        payload_count = 0
+        transfer_count = 0
+        try:
+            transfer_count = self.computer_use_payload_transfer.cleanup_request(request_id)
+        except Exception as exc:
+            cleanup_errors.append(exc)
+        try:
+            payload_count = self.computer_use_payload_store.cleanup_request(request_id)
+        except Exception as exc:
+            cleanup_errors.append(exc)
+        if cleanup_errors:
+            raise cleanup_errors[0]
+        return payload_count, transfer_count
+
+    def cleanup_terminal_computer_use_payloads(self) -> int:
+        """Retry cleanup for terminal Computer Use requests during app startup."""
+        return self.request_manager.cleanup_terminal_requests()
 
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
         """Purge expired source payloads and staged macOS transfers."""
