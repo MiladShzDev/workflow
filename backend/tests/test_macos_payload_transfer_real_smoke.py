@@ -71,8 +71,32 @@ class MacOSPayloadTransferRealSmokeTests(unittest.TestCase):
                 )
                 self.assertTrue(result.success, result.message)
                 self.assertEqual(result.status, "dispatched_unverified")
-                staged_path = Path(
-                    process_manager_run_path_placeholder
+                staged_path = transfer._records[result.transfer_ref].path
+                self.assertTrue(staged_path.is_file())
+                self.assertEqual(staged_path.read_bytes(), _png_1x1())
+
+                deadline = time.monotonic() + 15
+                document_names = ""
+                while time.monotonic() < deadline:
+                    probe = process_manager.run(
+                        "/usr/bin/osascript",
+                        ["-e", 'tell application "Preview" to get name of every document'],
+                        Path.cwd(),
+                        5,
+                    )
+                    if probe.success:
+                        document_names = probe.stdout
+                        if staged_path.name in document_names:
+                            break
+                    time.sleep(0.5)
+                self.assertIn(
+                    staged_path.name,
+                    document_names,
+                    "Preview did not report the staged PNG as an open document",
+                )
+                print(
+                    "LIVE CHECK: Preview lists the PNG. Confirm visually that the "
+                    "1x1 image is rendered and no import/error dialog is present."
                 )
             finally:
                 transfer.close()
