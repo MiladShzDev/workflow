@@ -1,3 +1,16 @@
+## 2026-11-03 — CU-BD-03B request-terminal cleanup local validation (USER-REPORTED PASS)
+
+- Developer supplied local macOS validation from the Backend checkout: the six-module request-terminal/payload-store/macOS-transfer/container/request-state/worker-reliability suite passed **55/55**; full Backend suite reported **2,281 tests, 10 skipped, zero failures/errors**.
+- `python -m compileall agent api tests` completed successfully; `git diff --check` returned no errors.
+- Opt-in Preview smoke `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` passed **1/1**. The supplied output requests visual confirmation; the separate project record already documents the developer's visual confirmation of the checkerboard/no error dialog.
+- The two logged `PermissionError: temporarily locked` traces were expected fault-injection paths; their corresponding tests ended `ok`.
+- Evidence is developer-supplied terminal output, not independently executed by this agent. The full-suite invocation was not included in the supplied excerpt.
+- This closes the local Backend regression gate for the landed request-terminal cleanup implementation. It does **not** establish Workspace regression or broader CU-BD-03B/product acceptance. Keep `enabled=False` and `execution_enabled=False`.
+- Commit containing implementation: `78bece7e9942a9bd58f22334098dece2548616b1`. Documentation synchronization is being prepared on `docs/cu-bd-03b-validation-sync`; local working-tree state remains unverified.
+- Canonical evidence: `docs/history/VALIDATION_LOG.md`; implementation contract: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal payload cleanup landed directly on main (LOCAL VALIDATION PENDING)
 
 - Implementation and regression tests are committed directly to `main` at `78bece7e9942a9bd58f22334098dece2548616b1`; no new branch or PR was used for this landing.
