@@ -1,3 +1,18 @@
+## 2026-11-03 — CU-BD-03B focused integration validation (USER-REPORTED LOCAL PASS; LIVE APPLICATION ACCEPTANCE OPEN)
+
+- Evidence source: developer-supplied terminal output from the macOS `.venv`, executed from `backend/`. These commands were not independently run by this agent.
+- `python -m unittest tests.test_computer_use_adapter_hardening -v` — **8/8 tests PASS**, 0 failures/errors.
+- `python -m unittest tests.test_computer_use_payload_import_action_integration tests.test_macos_payload_transfer tests.test_computer_use_payload_store tests.test_computer_use_approval_api tests.test_agent_container_computer_use_composition -v` — **49/49 tests PASS**, 0 failures/errors (0.108s).
+- Combined focused result across the two commands: **57/57 tests PASS**.
+- `python -m compileall agent api tests` — **PASS**, completed without reported compilation errors.
+- `git diff --check` — **PASS**, no error output reported.
+- Scope covered: adapter capability discovery with/without injected transfer; canonical approved payload-import path; exact proposal-field binding; request-scoped staging/store cleanup; payload ownership, digest, MIME, size and expiry checks; approval API auth/decision/cancellation/fencing; AgentContainer resource lifecycle and policy composition.
+- **Not established by this evidence:** full Backend discovery suite, Workspace regression, live Preview/target-application import and visual confirmation, packaged-app/TCC behavior, or end-to-end user-visible effect. In particular, successful `open -a` dispatch remains unverified/unknown unless the target application's acceptance is independently observed.
+- **Status:** focused CU-BD-03B source/integration tests are **PASS (developer-reported)**. CU-BD-03B remains **PARTIALLY VALIDATED / NOT ACCEPTED** pending live macOS application acceptance and any remaining lifecycle integration/acceptance gates in the bidirectional contract.
+- Computer Use activation flags remain unchanged: `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — macOS payload import capability discovery hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Corrected `MacOSComputerAdapter.supports()` so `IMPORT_PAYLOAD` is advertised only when the adapter has an injected `MacOSPayloadTransfer` instance. The action remains in the implementation allowlist, but an unconfigured adapter no longer reports a capability that proposal validation and execution would reject.
