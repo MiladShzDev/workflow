@@ -1,3 +1,12 @@
+## 2026-11-03 — macOS payload import capability discovery hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Corrected `MacOSComputerAdapter.supports()` so `IMPORT_PAYLOAD` is advertised only when the adapter has an injected `MacOSPayloadTransfer` instance. The action remains in the implementation allowlist, but an unconfigured adapter no longer reports a capability that proposal validation and execution would reject.
+- Updated the capability matrix and added regressions for both unconfigured and configured transfer dependencies.
+- **NOT RUN in this environment:** `python -m unittest tests.test_computer_use_adapter_hardening -v`, `python -m compileall agent api tests`, or `git diff --check`. Run from `backend/` and record the actual local output before marking this change PASS.
+- No runtime or macOS acceptance is inferred. Computer Use execution flags remain disabled (`enabled=False` and `execution_enabled=False`).
+
+---
+
 ## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
 
 - Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
