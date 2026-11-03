@@ -185,6 +185,7 @@ class AgentContainer:
             self.computer_use_payload_store,
             self.process_manager,
         )
+        self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
         self.context_tracker = ContextTracker(self.project_context)
@@ -470,6 +471,18 @@ class AgentContainer:
             enabled=enabled,
         )
 
+    def start_computer_use_payload_resources(self) -> None:
+        """Recreate temporary stores when an application lifespan is restarted."""
+        if not getattr(self, "_payload_resources_closed", False):
+            return
+        self.computer_use_payload_store = ComputerUsePayloadStore()
+        self.computer_use_payload_transfer = MacOSPayloadTransfer(
+            self.computer_use_payload_store,
+            self.process_manager,
+        )
+        self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
+        self._payload_resources_closed = False
+
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
         """Purge expired source payloads and staged macOS transfers."""
         return (
@@ -479,13 +492,18 @@ class AgentContainer:
 
     def close(self) -> None:
         """Release request-scoped OS helpers and all temporary payload files."""
+        if getattr(self, "_payload_resources_closed", False):
+            return
         try:
             self.process_manager.cancel_all()
         finally:
             try:
                 self.computer_use_payload_transfer.close()
             finally:
-                self.computer_use_payload_store.close()
+                try:
+                    self.computer_use_payload_store.close()
+                finally:
+                    self._payload_resources_closed = True
 
     def sync_provider_runtime(self) -> None:
         self.provider_manager.sync_dynamic(
