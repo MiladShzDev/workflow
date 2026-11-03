@@ -1,3 +1,10 @@
+## 2026-11-03 — CU-BD-04 regression fixes
+
+- Corrected the GGUF model-bound registration regression expectation.
+- Migrated image-file selection to the actual `file_picker 12.1.2` API and retained pre-read and post-read size/integrity bounds.
+- Commits: `ada54b530dff86bda45c6a71aa9bbefc529c399c`, `89ff02874c2b04dd6af65c3a058c26019c2db136`.
+- Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 - Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
