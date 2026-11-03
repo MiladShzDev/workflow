@@ -120,6 +120,7 @@ class NativeInferenceService {
     String? providerId,
     String? conversationId,
     String? requestId,
+    List<Map<String, String>> computerUseDisclosures = const [],
     http.Client? client,
   }) async {
     if (computerUseEnabled && [providerId, conversationId, requestId].any((v) => v == null || v.trim().isEmpty)) {
@@ -135,7 +136,7 @@ class NativeInferenceService {
           .post(
             Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/generate'),
             headers: const {'content-type': 'application/json'},
-            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (requestId != null) 'request_id': requestId.trim()}),
+            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (requestId != null) 'request_id': requestId.trim(), if (computerUseDisclosures.isNotEmpty) 'computer_use_disclosures': computerUseDisclosures}),
           )
           .timeout(const Duration(seconds: 125));
       final decoded = jsonDecode(response.body);

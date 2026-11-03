@@ -211,6 +211,16 @@ Provider هرگز مستقیماً OS، filesystem یا Workspace را تغیی�
 - اگر نتیجه اجرای Action نامعلوم باشد: وضعیت `unknown/reconciliation_required` یا معادل قراردادی، نه retry خودکار.
 - نبود Workspace نباید مانع عملیات عمومی desktop شود؛ اما Actionهایی که ذاتاً به Workspace وابسته‌اند باید context و scope مستقل و صریح داشته باشند.
 
+## CU-BD-04 — Desktop ingress integration update (2026-11-03)
+
+Desktop Chat now has a source-level integration path for macOS selected-window ingress:
+- Local Ollama Chat creates the request-bound session using the exact request/conversation/provider/model identity and exact inference prompt.
+- The user explicitly selects a running application and currently discoverable window; capture is never automatic.
+- Capture metadata becomes a pending disclosure. The UI presents source, destination model, media type, byte count and digest.
+- Only after explicit approval are the opaque disclosure ID and digest sent to the Ollama inference endpoint. Raw image bytes never enter Flutter.
+- Reject/cancel sends no image. GGUF, WebView/remote Providers and file-picker ingress remain unsupported.
+- Source implementation only: feature gates remain disabled and macOS permission/integration validation is pending.
+
 ## 9. برنامه پیاده‌سازی و دروازه‌های پذیرش
 
 ### CU-00 — Contract & Repository Baseline (این مرحله)
