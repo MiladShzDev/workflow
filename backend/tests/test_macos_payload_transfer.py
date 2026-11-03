@@ -136,6 +136,18 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertTrue(staging_root.exists())
         self.assertEqual(list(staging_root.iterdir()), [])
 
+    def test_close_removes_owned_staging_directory(self):
+        transfer = MacOSPayloadTransfer(self.store, self.process_manager)
+        result = self.call_transfer_with(transfer)
+        staged_path = transfer._records[result.transfer_ref].path
+        staging_root = staged_path.parent
+        self.assertTrue(staged_path.exists())
+
+        transfer.close()
+
+        self.assertFalse(staged_path.exists())
+        self.assertFalse(staging_root.exists())
+
     def test_ttl_expiry_removes_staged_file(self):
         now = [100.0]
         transfer = MacOSPayloadTransfer(
