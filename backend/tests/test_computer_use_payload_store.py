@@ -109,6 +109,34 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertEqual(self.store.cleanup_request("request-2"), 1)
         self.assertEqual(self.store.cleanup_request(""), 0)
 
+    def test_expired_payload_stays_inaccessible_when_file_removal_fails(self):
+        now = [100.0]
+        store = ComputerUsePayloadStore(
+            Path(self.temp.name) / "expiry-retry",
+            ttl_seconds=1,
+            clock=lambda: now[0],
+        )
+        self.addCleanup(store.close)
+        envelope = store.stage(
+            data=b"expired",
+            direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+            media_type="text/plain",
+            source="provider:model",
+            destination="Preview",
+            request_id="expired-request",
+        )
+        payload_path = store._records[envelope.payload_ref].path
+        now[0] += 2
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            with self.assertRaises(PayloadNotFound):
+                store.read(envelope.payload_ref, request_id="expired-request")
+        self.assertIn(envelope.payload_ref, store._records)
+        self.assertTrue(payload_path.exists())
+
+        self.assertEqual(store.cleanup(), 1)
+        self.assertFalse(payload_path.exists())
+
     def test_cleanup_request_retains_record_when_file_removal_fails(self):
         envelope = self.stage(data=b"retry-cleanup")
         payload_path = self.store._records[envelope.payload_ref].path
