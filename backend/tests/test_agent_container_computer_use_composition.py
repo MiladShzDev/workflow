@@ -19,8 +19,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
         instance = AgentContainer.__new__(AgentContainer)
         instance.process_manager = Mock()
-        instance.computer_use_payload_transfer = unittest.mock.Mock()
-        instance.computer_use_payload_store = unittest.mock.Mock()
+        instance.computer_use_payload_transfer = Mock()
+        instance.computer_use_payload_store = Mock()
 
         instance.close()
 
@@ -32,8 +32,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         from core.agent_container import AgentContainer
 
         instance = AgentContainer.__new__(AgentContainer)
-        instance.computer_use_payload_store = unittest.mock.Mock()
-        instance.computer_use_payload_transfer = unittest.mock.Mock()
+        instance.computer_use_payload_store = Mock()
+        instance.computer_use_payload_transfer = Mock()
         instance.computer_use_payload_store.cleanup.return_value = 2
         instance.computer_use_payload_transfer.cleanup_expired.return_value = 3
 
