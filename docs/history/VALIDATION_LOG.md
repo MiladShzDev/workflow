@@ -1,3 +1,19 @@
+## 2026-11-03 — CU-BD-03B cross-process temporary artifact recovery source (LOCAL VALIDATION PENDING)
+
+- Added stable application-owned temporary roots and unique per-process run directories for both payload storage and macOS staged transfers. Each run directory holds an advisory exclusive lock; startup recovery skips active owners and removes only known regular artifact files whose filesystem modification times have passed the configured TTL.
+- Symlinked roots/files, unknown filenames, future timestamps and unexpired artifacts are preserved. The staged application copy retains its full TTL after a process crash because application consumption may be asynchronous. On platforms without POSIX advisory locking, cross-process deletion is disabled fail-closed.
+- Close now retains records and the ownership lock when unlink fails. Added `tests.test_computer_use_temp_artifact_root` for orphan expiry, active-owner protection, unknown/symlink preservation and close retry.
+- **NOT RUN for this source update:**
+  - `python -m unittest tests.test_computer_use_temp_artifact_root tests.test_computer_use_payload_store tests.test_macos_payload_transfer tests.test_agent_container_computer_use_composition -v`
+  - `python -m compileall agent api tests`
+  - `git diff --check`
+  - `python -m unittest discover -s tests -v`
+  - The nine-module Workspace Regression pytest command recorded above.
+  - `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` and its human Preview rendering check.
+- **Status:** source and regression tests committed to `main`; local validation is pending. Do not infer PASS from source inspection or GitHub commits. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — Workspace Regression revalidation (USER-REPORTED LOCAL PASS)
 
 - Evidence source: developer-supplied terminal output from the local macOS Backend .venv, executed from backend/. This command was not independently executed by this agent.
