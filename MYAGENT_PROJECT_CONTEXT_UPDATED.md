@@ -1,3 +1,9 @@
+## 2026-11-03 — Backend unittest suite revalidated
+
+- Developer-reported local macOS focused Computer Use regression tests: **27/27 passed**; full Backend unittest discovery: **2,329 passed, zero failures/errors, 10 skipped**.
+- Two test-fixture corrections were committed; production security and admission logic were not weakened. See `docs/history/VALIDATION_LOG.md` for the commands, commits and evidence scope.
+- Backend unittest validation is reported PASS. Compile/format/diff checks, macOS build/TCC and Computer Use end-to-end acceptance remain separate validation items.
+
 ## 2026-11-03 — Flutter test suite revalidated; analyzer warnings cleared
 
 - Developer-reported local macOS `flutter test`: **454/454 passed**.
