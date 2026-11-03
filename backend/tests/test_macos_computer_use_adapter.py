@@ -192,6 +192,23 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "system_events_frontmost_check_coregraphics_unicode_event",
         )
 
+    def test_unicode_helper_uses_current_swift_instance_api(self):
+        helper_path = (
+            Path(__file__).parents[1]
+            / "agent"
+            / "computer_use"
+            / "macos_unicode_input.swift"
+        )
+        source = helper_path.read_text(encoding="utf-8")
+
+        self.assertIn(
+            "keyDown.keyboardSetUnicodeString(",
+            source,
+        )
+        self.assertIn("stringLength: buffer.count", source)
+        self.assertIn("unicodeString: buffer.baseAddress!", source)
+        self.assertNotIn("CGEventKeyboardSetUnicodeString(", source)
+
     def test_unicode_helper_rejects_unconfirmed_payload_length(self):
         manager = Mock()
         manager.run.return_value = ProcessResult(

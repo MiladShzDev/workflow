@@ -1,3 +1,19 @@
+## 2026-11-03 — CU-BD-03A Swift Unicode API correction (SOURCE UPDATE; VALIDATION NOT RUN)
+
+- Change: replaced the obsolete `CGEventKeyboardSetUnicodeString` call with `keyDown.keyboardSetUnicodeString(stringLength:unicodeString:)`; made the UTF-16 chunk buffer immutable and added a source-regression assertion.
+- Local validation commands were **not run** during this update. The available execution environment is not a macOS host and could not resolve GitHub for a local checkout; therefore this entry is not a PASS result.
+- Required local commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_macos_computer_use_adapter tests.test_macos_input_automation tests.test_process_manager -v
+  MYAGENT_REAL_UNICODE_INPUT=1 python -m unittest tests.test_macos_unicode_input_real_smoke -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- The real TextEdit smoke is the decisive check for actual Unicode insertion. CU-BD-03A remains unaccepted; Computer Use activation flags remain disabled.
+- Commit: pending.
+
+---
+
 ## 2026-11-02 — Post-fix focused validation report (PARTIAL PASS; REAL SMOKE AND FULL SUITE PENDING)
 
 - Developer-reported command results from `backend/`:

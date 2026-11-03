@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03A Swift Unicode API correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- The Unicode helper now uses the Swift instance method `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`, replacing the obsolete C-style API reported by the macOS 27.2 SDK compiler.
+- A focused source-regression test was added. No local test command or macOS TextEdit smoke was run during this source update.
+- Acceptance remains open until local regression tests and the opt-in live TextEdit smoke pass. `enabled=False` and `execution_enabled=False` remain unchanged.
+
+---
+
 ## 2026-11-02 — ADR-072: Bidirectional Computer Use contract recorded (IMPLEMENTATION PENDING)
 
 - Computer Use is one bidirectional capability: Computer → Agent/selected Provider ingress and Agent/selected Provider → Computer egress. Data capture/transfer is an internal Computer Use domain, not a separate product capability.

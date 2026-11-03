@@ -1,3 +1,12 @@
+## 2026-11-03 — CU-BD-03A Swift Unicode API compatibility correction
+
+- Replaced the obsolete C-style CoreGraphics Unicode keyboard function with the current Swift instance method, and made the bounded UTF-16 chunk immutable.
+- Added a focused regression test asserting the helper uses the current method signature and does not call the obsolete API.
+- Validation has not been run locally; real macOS TextEdit insertion and the focused regression suite remain required before acceptance.
+- Commit: pending.
+
+---
+
 ## 2026-11-02 — macOS Unicode helper SDK compatibility and llama.cpp overflow classification
 
 - Updated the Unicode helper to current Swift/CoreGraphics SDK signatures: NSAppleScript result/error handling, Int character count and `CGEvent.postToPid`.

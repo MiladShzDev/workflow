@@ -1,3 +1,12 @@
+## 2026-11-03 — CU-BD-03A Swift Unicode API correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the obsolete C-style `CGEventKeyboardSetUnicodeString` call with the Swift instance API `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)`; the chunk buffer is immutable.
+- Added a focused source-regression test to prevent reintroduction of the obsolete API.
+- Local Python tests and macOS Swift/TextEdit smoke have **not** been run in this environment. Do not mark CU-BD-03A accepted until the focused suite and opt-in real macOS smoke pass. Keep Computer Use activation flags disabled.
+- Commit: pending.
+
+---
+
 ## 2026-11-02 — Focused post-fix validation (PARTIAL PASS)
 
 - Developer-reported: combined focused command had 51 passing tests and one import error caused by requesting the nonexistent module `tests.test_macos_unicode_input`. The real macOS smoke test is `tests.test_macos_unicode_input_real_smoke` and requires `MYAGENT_REAL_UNICODE_INPUT=1`.

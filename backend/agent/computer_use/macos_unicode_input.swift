@@ -96,12 +96,11 @@ while offset < units.count {
         fail("keyboard_event_creation_failed", code: 7)
     }
 
-    var mutableChunk = chunk
-    mutableChunk.withUnsafeBufferPointer { buffer in
-        CGEventKeyboardSetUnicodeString(
-            keyDown,
-            buffer.count,
-            buffer.baseAddress
+    chunk.withUnsafeBufferPointer { buffer in
+        // A chunk is guaranteed non-empty by the boundary check above.
+        keyDown.keyboardSetUnicodeString(
+            stringLength: buffer.count,
+            unicodeString: buffer.baseAddress!
         )
     }
     keyDown.postToPid(targetPID)
