@@ -1856,3 +1856,13 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - **NOT RUN on this branch:** from `backend/`, run `python -m unittest tests.test_computer_use_request_terminal_cleanup tests.test_computer_use_payload_store tests.test_macos_payload_transfer tests.test_agent_container_computer_use_composition tests.test_request_state_persistence tests.test_request_worker_reliability -v`; then `python -m compileall agent api tests`, `git diff --check`, and `python -m unittest discover -s tests -v`. Rerun `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` to confirm the live app path against this branch.
 - Process-restart limitation: payload records and temporary roots are process-local/in-memory. A crash before callback/shutdown can leave orphaned temporary files that a new process cannot enumerate from the lost store index; cross-process orphan discovery is outside this batch.
 - Evidence status: source and regression tests committed to the feature branch; no local validation PASS is claimed. Computer Use flags remain disabled.
+
+- Source commit references:
+  - RequestStateManager terminal callback/retry: `e2b27537144bb226509eb452448e50fc1cf188c4`
+  - AgentContainer callback composition/periodic sweep: `846efed05d2e634d4e0c73fc25943a7940de658b`
+  - Trusted payload-store cleanup retry/fail-closed expiry: `50eae588d24ef5a9d7f80868321d38ce0d75ed6c`
+  - macOS staged-transfer cleanup retry/TTL: `48f97aa73e7942593fcc06442d5cbdbc84d3c52f`
+  - Lifecycle tests: `e9fe5e8fadfcd6335ff8906e50111473766f70e4`
+  - AgentContainer composition tests: `29ceec9bf7482658e9dd9bdf003f53cac24cb508`
+  - Payload-store cleanup tests: `c5707125a6bd664643c8028193ca177db5b2f178`
+  - macOS transfer cleanup tests: `58da1e4cf4d296e95f86971b0fa28e4341bbebd5`
