@@ -1,3 +1,10 @@
+## 2026-11-03 — Flutter analyzer and full test rerun (USER-REPORTED PASS)
+
+- Developer-reported local macOS `flutter test` from `desktop/`: **454 tests passed, zero failures** (`00:09 +454: All tests passed!`).
+- Developer-reported local macOS `flutter analyze`: **15 info-level lints, zero warnings, zero errors**. Remaining lints: interpolation in `main.dart`; `prefer_final_fields` for `_generating`; four `unnecessary_string_escapes` in `webview_bridge_service.dart`; and nine interpolation lints in `webview_bridge_service_semantic_extraction_test.dart`.
+- This run verifies the current Flutter test suite for the reported checkout. It does not verify Backend tests, formatter, macOS packaging/build, or Computer Use end-to-end behavior.
+- Evidence is user-supplied terminal output and was not independently executed in this documentation environment.
+
 ## 2026-11-03 — Flutter analyzer cleanup source update (LOCAL VALIDATION PENDING)
 
 - Removed the unused `_runLocalPrompt` GGUF generation path and its write-only response/error state from `NativeInferenceScreen`; retained the model-refresh loading lifecycle and selection behavior.
