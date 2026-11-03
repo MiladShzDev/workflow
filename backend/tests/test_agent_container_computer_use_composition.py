@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
@@ -27,6 +28,28 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.process_manager.cancel_all.assert_called_once_with()
         instance.computer_use_payload_transfer.close.assert_called_once_with()
         instance.computer_use_payload_store.close.assert_called_once_with()
+
+    def test_container_restarts_payload_resources_after_lifespan_shutdown(self):
+        from core.agent_container import AgentContainer
+        from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
+        from agent.computer_use.payload_store import ComputerUsePayloadStore
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance._payload_resources_closed = True
+        instance.process_manager = Mock()
+        instance.computer_use_engine = SimpleNamespace(
+            _adapter=SimpleNamespace(_payload_transfer=None)
+        )
+
+        instance.start_computer_use_payload_resources()
+
+        self.assertIsInstance(instance.computer_use_payload_store, ComputerUsePayloadStore)
+        self.assertIsInstance(instance.computer_use_payload_transfer, MacOSPayloadTransfer)
+        self.assertIs(
+            instance.computer_use_engine._adapter._payload_transfer,
+            instance.computer_use_payload_transfer,
+        )
+        instance.close()
 
     def test_container_exposes_expiry_cleanup_for_both_payload_layers(self):
         from core.agent_container import AgentContainer
