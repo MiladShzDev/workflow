@@ -48,6 +48,7 @@ class RequestStateManager:
         self.store = store or RequestStore()
         self.requests: dict[str, dict[str, Any]] = self.store.load_all()
         self._on_terminal = on_terminal
+        self._terminal_cleanup_pending: set[str] = set()
 
     def create(
         self,
@@ -439,6 +440,23 @@ class RequestStateManager:
         )
         return deepcopy(requests[offset : offset + limit])
 
+    def retry_terminal_cleanup(self) -> int:
+        """Retry terminal cleanup callbacks that failed earlier in this process."""
+        with self._computer_use_admission_lock:
+            pending = tuple(self._terminal_cleanup_pending)
+        for request_id in pending:
+            state = self.requests.get(request_id)
+            if (
+                state is None
+                or state.get("computer_use_enabled") is not True
+                or state.get("status") not in self.TERMINAL_STATUSES
+            ):
+                with self._computer_use_admission_lock:
+                    self._terminal_cleanup_pending.discard(request_id)
+                continue
+            self._notify_terminal(request_id, state)
+        return len(pending)
+
     def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
         if (
             self._on_terminal is None
@@ -450,12 +468,17 @@ class RequestStateManager:
             self._on_terminal(request_id)
         except Exception:
             # The terminal state is already durable. Cleanup failure must not
-            # roll back or mask that lifecycle result; TTL/startup sweeps retry.
+            # roll back or mask that lifecycle result; the bounded expiry sweep retries.
+            with self._computer_use_admission_lock:
+                self._terminal_cleanup_pending.add(request_id)
             self._logger.exception(
                 "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s",
                 request_id,
                 state.get("status"),
             )
+        else:
+            with self._computer_use_admission_lock:
+                self._terminal_cleanup_pending.discard(request_id)
 
     def _now(self) -> str:
         return datetime.now(timezone.utc).isoformat()
