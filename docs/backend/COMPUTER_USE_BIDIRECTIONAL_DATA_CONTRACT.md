@@ -1,4 +1,15 @@
-## Implementation update — 2026-11-03 (CU-BD-03B source slice; validation and runtime integration pending)
+## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
+
+- Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
+- AgentContainer now exposes TTL cleanup and a shutdown method. Shutdown terminates managed child processes first, then closes the staged-transfer manager and payload store.
+- FastAPI lifespan now runs a 30-second expiry sweep and closes the AgentContainer resources during shutdown. The configured payload/transfer TTL remains 300 seconds; expiration is swept on the next interval.
+- Added lifecycle regression source for request isolation and container cleanup, plus opt-in `tests.test_macos_payload_transfer_real_smoke`. The macOS smoke opens a generated PNG in Preview, checks Preview's document list, and requires a human visual confirmation of rendered content/no error dialog.
+- **NOT RUN in this environment:** focused tests, compileall, full Backend suite, `git diff --check`, or live Preview smoke. Do not treat the source test as live macOS evidence. Exact command: `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` from `backend/`.
+- Important scope: TTL expiry is automatically swept; explicit `cleanup_request(request_id)` is exposed for request-terminal integration but is not yet wired to every RequestStateManager terminal transition. Computer Use execution flags remain disabled.
+
+---
+
+## Implementation update — 2026-11-03 (CU-BD-03B runtime integrated; lifecycle source updated; local validation pending)
 
 - Added `backend/agent/computer_use/macos_payload_transfer.py` as a trusted transfer primitive for an already-approved `AGENT_TO_COMPUTER` payload. It requires the exact request-owned opaque reference, destination application, approved SHA-256 and MIME type; checks payload length/digest; supports only explicit MIME-to-extension mappings for PNG, JPEG, GIF, PDF, plain text, Markdown, JSON and CSV; and dispatches `open -a` through the managed `ProcessManager` without a shell.
 - Staged files use a private 0700 directory and 0600 file, are named from an opaque transfer reference, and remain until request-scoped cleanup or TTL cleanup to avoid deleting a file while an application may still be reading it. Timeout, cancellation and ambiguous dispatch results remain `unknown`; a successful `open` handoff is `dispatched_unverified`, not proof that the target app accepted/rendered the content.
