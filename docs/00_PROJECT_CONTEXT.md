@@ -1,3 +1,12 @@
+## 2026-11-03 — Workspace Regression locally revalidated (USER-REPORTED PASS)
+
+- Developer-reported local macOS Backend run of the nine prescribed Workspace Regression modules: **60 passed, 2 subtests passed, 0 failures** in 0.42s.
+- Workspace Regression gate: **PASS** for the tested scope. The result is user-supplied local evidence, not an independently executed test run in this documentation environment.
+- This closes the Workspace Regression gate only; it does not establish overall CU-BD-03B/product acceptance. Keep Computer Use flags enabled=False and execution_enabled=False.
+- Exact command and scope limitations: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-03 — CU-BD-03B request-terminal cleanup local validation (USER-REPORTED PASS)
 
 - Developer-reported local macOS Backend validation: six focused modules **55/55 PASS**; full Backend suite **2,281 tests, 10 skipped, zero failures/errors**.
