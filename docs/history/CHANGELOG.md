@@ -5603,7 +5603,7 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 
 - Connected opted-in Computer Use request terminal transitions to request-scoped source-payload cleanup.
 - Preserved staged application files until their bounded 300-second TTL because `open -a` dispatch does not establish that the target application has finished reading the file. The existing 30-second expiry sweep remains responsible for those staged copies.
-- Hardened failed-unlink behavior so in-memory records survive for retry; expired source references fail closed. Added lifecycle and cleanup-failure regression tests.
+- Hardened failed-unlink behavior so in-memory records survive for retry; expired source references fail closed. The existing 30-second sweep retries terminal cleanup callbacks that previously failed. Added lifecycle and cleanup-failure regression tests.
 - Source branch: `codex/cu-bd-03b-terminal-payload-cleanup`. Local validation is pending; exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`. Computer Use remains disabled.
 
 ### Follow-up — cleanup safety and retry boundary
