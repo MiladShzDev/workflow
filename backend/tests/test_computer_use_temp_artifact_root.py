@@ -18,10 +18,12 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
     def make_expired_run(self, name="run-orphan"):
         run = self.base / name
         run.mkdir(parents=True, mode=0o700)
-        (run / ".owner.lock").touch(mode=0o600)
+        lock_file = run / ".owner.lock"
+        lock_file.touch(mode=0o600)
         artifact = run / ("a" * 64 + ".payload")
         artifact.write_bytes(b"expired")
         old = 1_000_000_000
+        os.utime(lock_file, (old, old))
         os.utime(artifact, (old, old))
         os.utime(run, (old, old))
         return run, artifact
@@ -47,6 +49,7 @@ class ManagedTempArtifactRootTests(unittest.TestCase):
         artifact.write_bytes(b"still-owned")
         old = 1_000_000_000
         os.utime(artifact, (old, old))
+        os.utime(first.path / ".owner.lock", (old, old))
 
         second = ManagedTempArtifactRoot(
             self.base, ttl_seconds=30, allowed_suffixes={".payload"}
