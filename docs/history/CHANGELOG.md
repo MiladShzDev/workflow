@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B live Preview dispatch smoke checkpoint
+
+- Developer-reported macOS smoke: `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v` — **1/1 PASS**. Preview listed the staged PNG document and staged bytes matched the fixture.
+- The required human visual confirmation (rendered checkerboard/no error dialog) was not included in the supplied terminal evidence and remains open. Dispatch/document registration is not equivalent to confirmed content rendering.
+- Detailed evidence and limitations: `docs/history/VALIDATION_LOG.md`. Computer Use remains disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-03B focused integration validation checkpoint
 
 - Developer-reported local validation: adapter hardening **8/8 PASS** and the five-module payload/approval/composition integration batch **49/49 PASS**; combined **57/57 PASS**.
