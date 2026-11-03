@@ -173,7 +173,19 @@ class TaskService {
     );
 
     if (queued['success'] != true) {
-      debugPrint('TASK REJECTED: success=false');
+      final status = queued['status'];
+      final rawMessage = queued['message'];
+      final message = rawMessage is String
+          ? rawMessage.trim().replaceAll('\n', ' ').replaceAll('\r', ' ')
+          : '';
+      final boundedMessage = message.length > 240
+          ? '${message.substring(0, 240)}…'
+          : message;
+      debugPrint(
+        'TASK REJECTED: success=false'
+        '${status is String ? ' status=$status' : ''}'
+        '${boundedMessage.isNotEmpty ? ' message=$boundedMessage' : ''}',
+      );
       return queued;
     }
 
