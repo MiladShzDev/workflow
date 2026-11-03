@@ -20,18 +20,26 @@ from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.process_manager import ProcessManager
 
 
-def _png_1x1() -> bytes:
+def _png_fixture() -> bytes:
+    width = height = 64
+    rows = b"".join(
+        b"\\x00" + b"".join(
+            bytes((255, 80, 0) if (x // 8 + y // 8) % 2 else (20, 80, 220))
+            for x in range(width)
+        )
+        for y in range(height)
+    )
+
     def chunk(kind: bytes, data: bytes) -> bytes:
         return (struct.pack(">I", len(data)) + kind + data
                 + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF))
 
     return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", struct.pack(">2I5B", 1, 1, 8, 2, 0, 0, 0))
-        + chunk(b"IDAT", zlib.compress(b"\x00\x00\x00\x00"))
+        b"\\x89PNG\\r\\n\\x1a\\n"
+        + chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(rows))
         + chunk(b"IEND", b"")
     )
-
 
 @unittest.skipUnless(
     os.environ.get("MYAGENT_REAL_PAYLOAD_IMPORT") == "1" and os.name == "posix",
@@ -54,7 +62,7 @@ class MacOSPayloadTransferRealSmokeTests(unittest.TestCase):
             request_id = "live-preview-smoke"
             try:
                 envelope = store.stage(
-                    data=_png_1x1(),
+                    data=_png_fixture(),
                     direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
                     media_type="image/png",
                     source="local-smoke-fixture",
@@ -73,7 +81,7 @@ class MacOSPayloadTransferRealSmokeTests(unittest.TestCase):
                 self.assertEqual(result.status, "dispatched_unverified")
                 staged_path = transfer._records[result.transfer_ref].path
                 self.assertTrue(staged_path.is_file())
-                self.assertEqual(staged_path.read_bytes(), _png_1x1())
+                self.assertEqual(staged_path.read_bytes(), _png_fixture())
 
                 deadline = time.monotonic() + 15
                 document_names = ""
@@ -96,7 +104,7 @@ class MacOSPayloadTransferRealSmokeTests(unittest.TestCase):
                 )
                 print(
                     "LIVE CHECK: Preview lists the PNG. Confirm visually that the "
-                    "1x1 image is rendered and no import/error dialog is present."
+                    "64x64 checkerboard image is rendered and no import/error dialog is present."
                 )
             finally:
                 transfer.close()
