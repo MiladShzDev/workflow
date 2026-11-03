@@ -13,6 +13,7 @@ from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoun
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.macos_screen_observer import ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
+from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 from agent.process_manager import ProcessManager
@@ -220,11 +221,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ComputerUseAction.TYPE_TEXT,
             ComputerUseAction.PRESS_KEY,
             ComputerUseAction.RUN_PROCESS,
+            ComputerUseAction.IMPORT_PAYLOAD,
         }
     )
 
-    def __init__(self, process_manager=None, workspace_manager=None):
+    def __init__(self, process_manager=None, workspace_manager=None, payload_transfer: MacOSPayloadTransfer | None = None):
         self._process_manager = process_manager
+        self._payload_transfer = payload_transfer
         self._terminal_boundary = None
         if process_manager is not None and workspace_manager is not None:
             self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
@@ -268,6 +271,19 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return None
         if request.action is ComputerUseAction.READ_SCREEN:
             return None if not parameters else "Screen observation does not accept parameters"
+        if request.action is ComputerUseAction.IMPORT_PAYLOAD:
+            expected = {"payload_ref", "sha256", "media_type", "target_application"}
+            if set(parameters) != expected:
+                return "Payload import parameters contain unexpected or missing fields"
+            if self._payload_transfer is None:
+                return "Trusted macOS payload transfer is not configured"
+            if not isinstance(parameters.get("payload_ref"), str) or not parameters["payload_ref"]:
+                return "A valid opaque payload reference is required"
+            if not isinstance(parameters.get("sha256"), str) or len(parameters["sha256"]) != 64:
+                return "A valid approved payload digest is required"
+            if not isinstance(parameters.get("media_type"), str) or not isinstance(parameters.get("target_application"), str):
+                return "Approved payload MIME and target application are required"
+            return None
         return "Computer-use proposal action is not supported"
 
     def execute(
@@ -286,6 +302,26 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return ComputerUseResult(False, "macOS adapter used on a non-macOS host")
         if action not in self._SUPPORTED:
             return ComputerUseResult(False, "macOS action is not implemented")
+
+        if action is ComputerUseAction.IMPORT_PAYLOAD:
+            if self._payload_transfer is None:
+                return ComputerUseResult(False, "Trusted macOS payload transfer is not configured")
+            request_id = ProcessManager.current_request_id()
+            if not isinstance(request_id, str) or not request_id:
+                return ComputerUseResult(False, "Owning request identity is unavailable")
+            result = self._payload_transfer.open_approved_payload(
+                payload_ref=parameters.get("payload_ref"),
+                request_id=request_id,
+                expected_sha256=parameters.get("sha256"),
+                expected_media_type=parameters.get("media_type"),
+                target_application=parameters.get("target_application"),
+                timeout_seconds=timeout_seconds,
+            )
+            return ComputerUseResult(
+                result.success,
+                result.message,
+                {"transfer_ref": result.transfer_ref, "status": result.status},
+            )
 
         if action is ComputerUseAction.RUN_PROCESS:
             if self._terminal_boundary is None:
