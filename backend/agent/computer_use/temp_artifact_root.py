@@ -66,7 +66,8 @@ class ManagedTempArtifactRoot:
                 os.close(self._lock_fd)
                 self._lock_fd = None
                 raise
-        os.fchmod(self._lock_fd, 0o600)
+        if hasattr(os, "fchmod"):
+            os.fchmod(self._lock_fd, 0o600)
 
     @staticmethod
     def _ensure_private_directory(path: Path) -> None:
