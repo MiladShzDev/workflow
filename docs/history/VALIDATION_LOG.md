@@ -2134,3 +2134,10 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Chat now refuses Computer Use sends to non-local Providers and Local GGUF before clearing the composer or creating a request. The UI explicitly states that inbound image ingress is currently limited to Local Ollama.
 - This prevents the Computer Use toggle from silently proceeding without the requested observation data on unsupported destinations.
 - Source change is committed; tests/analyzer remain NOT RUN.
+
+
+## 2026-11-03 — CU-BD-04 local validation feedback fixes
+
+- Fixed invalid Python syntax in `test_computer_use_disclosure_api.py`: the request-registration patch is now started as a patcher and its mock is asserted separately, rather than using an invalid `as` clause inside a tuple.
+- Fixed the Flutter malformed-disclosure test to assert the synchronous `ArgumentError` with a synchronous matcher; validation occurs before a Future is returned.
+- User reported the original failures under Python 3.14.6 and Flutter test. These fixes are committed; the focused suites must be rerun locally to establish the next validation result. No pass is claimed.

@@ -5747,3 +5747,9 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Added a bounded authenticated PNG/JPEG upload endpoint and explicit Desktop file-picker flow.
 - User-selected files share the same request-bound opaque payload and disclosure approval boundary as screen captures. No image bytes are returned to Flutter.
 - Added Backend and Flutter regression tests; local validation remains pending.
+
+
+## 2026-11-03 — CU-BD-04 test harness corrections
+
+- Corrected Python unittest patch setup syntax and the Flutter test expectation for synchronous disclosure argument validation.
+- Awaiting rerun of focused Backend and Flutter suites on the user's macOS environment.

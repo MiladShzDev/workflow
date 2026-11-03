@@ -72,9 +72,15 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         patches = (
             patch.object(disclosure_api.conversation_api.store, "get", return_value={"conversation_id": self.conversation_id}),
             patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
-            patch.object(disclosure_api.container.request_manager, "register_local_computer_use_request", return_value=True) as register,
             patch.object(disclosure_api.container.request_manager, "get", return_value=state),
         )
+        register_patch = patch.object(
+            disclosure_api.container.request_manager,
+            "register_local_computer_use_request",
+            return_value=True,
+        )
+        register = register_patch.start()
+        self.addCleanup(register_patch.stop)
         for item in patches:
             item.start()
         self.addCleanup(lambda: [item.stop() for item in reversed(patches)])

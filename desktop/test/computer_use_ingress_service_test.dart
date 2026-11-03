@@ -164,8 +164,8 @@ void main() {
 
   test('rejects malformed disclosure decisions before network access', () async {
     final client = MockClient((_) async => fail('No request expected.'));
-    await expectLater(
-      ComputerUseIngressService.decideDisclosure(
+    expect(
+      () => ComputerUseIngressService.decideDisclosure(
         disclosureId: 'd' * 32, conversationId: 'c' * 32,
         digest: 'bad', decision: 'approved', client: client,
       ),
