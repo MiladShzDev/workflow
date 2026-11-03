@@ -1,3 +1,13 @@
+## Implementation update — 2026-11-03 (CU-BD-04 exact request destination binding; LOCAL VALIDATION PENDING)
+
+- Local Ollama and GGUF Computer Use requests now persist the exact selected model identifier alongside the provider identity in RequestState. Registration retries are idempotent only when request, provider, prompt and model all match.
+- Proposal intake no longer trusts provider_id / model_id from the proposal body as authority: both must match the immutable provider/model identity registered for that request. Provider/model rebinding attempts are rejected before a proposal is persisted.
+- GGUF binds the selected managed model basename; Ollama binds the exact model name sent to the loopback inference adapter. This closes a request-destination identity gap for Local inference only; remote Provider turn/model identity still needs equivalent authoritative registration before it can use this ingress path.
+- Regression source added for persisted model identity, idempotency mismatch, exact Provider/model proposal binding and Local API registration.
+- Validation not run. Do not treat source commit as test evidence. Feature gates remain disabled.
+
+---
+
 ## Implementation update — 2026-11-03 (CU-BD-04 provider-bound payload read foundation; LOCAL VALIDATION PENDING)
 
 - Added `ComputerUsePayloadStore.read_for_provider(payload_ref, request_id, provider_id, model_id)`. The method requires the exact owning request, `COMPUTER_TO_AGENT` direction, and destination string `provider_id:model_id` persisted in the envelope. It does not permit caller-selected destination widening.

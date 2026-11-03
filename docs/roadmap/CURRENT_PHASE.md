@@ -1,3 +1,13 @@
+## 2026-11-03 — CU-BD-04 local Provider/model identity binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Local Ollama and GGUF request registration persists the exact selected model ID with the selected Provider. A retry with a different model is not considered the same request.
+- Proposal intake compares its Provider/model fields to the registered request identity and rejects any mismatch before writing a proposal.
+- This is a Local request-identity security slice, not the complete CU-BD-04 capture/disclosure/delivery workflow. Remote Provider model identity remains unbound in RequestState and must be integrated before remote ingress can be enabled.
+- Commit: 875a9c12cb4d0979bbcabc69afc81e52c284b484.
+- LOCAL VALIDATION PENDING: see docs/history/VALIDATION_LOG.md. Keep all Computer Use feature gates disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-04 first security sub-slice (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added exact Provider/model-bound ingress payload reads in the trusted payload store and regression tests for request/provider/model mismatch and direction isolation.

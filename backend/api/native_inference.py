@@ -515,6 +515,8 @@ def _register_local_computer_use_request(
 
     if not isinstance(prompt, str) or not prompt.strip():
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_PROMPT"})
+    if not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 256:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_COMPUTER_USE_MODEL_ID"})
     request_id = metadata["request_id"]
     conversation_id = metadata["conversation_id"]
     if conversation_store.find_request_conversation(request_id) != conversation_id:
@@ -578,7 +580,10 @@ async def generate_with_local_gguf(
     request_id = _register_local_inference_request(
         metadata, payload["prompt"], provider="local-gguf",
         computer_use_enabled=payload.get("computer_use_enabled", False),
-        provider_model_id=Path(payload["model_path"]).name,
+        provider_model_id=(
+            Path(payload["model_path"]).name
+            if isinstance(payload["model_path"], str) else None
+        ),
     )
     from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
 

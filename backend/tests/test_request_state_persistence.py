@@ -69,6 +69,9 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertIs(restored["computer_use_enabled"], True)
             self.assertEqual(restored["prompt"], "inspect screen")
             self.assertEqual(restored["computer_use_model_id"], "model.gguf")
+            self.assertFalse(first.register_local_computer_use_request(
+                "local-request-1", "provider-local", "inspect screen", model_id="other-model",
+            ))
 
     def test_local_computer_use_registration_never_upgrades_or_reopens_requests(self):
         with tempfile.TemporaryDirectory() as directory:

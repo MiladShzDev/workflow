@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-04 Local request destination binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source commit on main: 875a9c12cb4d0979bbcabc69afc81e52c284b484.
+- Added computer_use_model_id to the Local Computer Use RequestState record. Ollama records the exact model name; GGUF records the selected managed model filename. Registration remains idempotent only for the same request/provider/prompt/model tuple.
+- Proposal intake now requires both provider and model identities to match the persisted request state. A proposal cannot choose a different Provider/model by editing its request body.
+- Added/updated Backend regressions in test_request_state_persistence.py, test_native_inference_api.py, and test_computer_use_approval_api.py.
+- NOT RUN: focused unittest modules, python -m compileall agent api tests, git diff --check, full Backend discovery, Flutter tests, macOS capture/permission checks, and Workspace regression. No PASS is claimed.
+- This closes only Local request-destination binding. Explicit source capture, disclosure approval/release and Provider attachment delivery are still outstanding; remote Provider authoritative model identity is also not yet registered. Feature gates remain disabled.
+
+---
+
 ## 2026-11-03 — CU-BD-04 Provider-bound payload read (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Commit: `e733d5a65d2450b0fdfb044f917b6454df59abfc`.

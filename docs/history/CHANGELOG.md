@@ -1,3 +1,9 @@
+## 2026-11-03 — CU-BD-04 Local request destination binding
+
+- Persisted the exact Local Ollama/GGUF model identifier in the Computer Use request record and enforced exact Provider/model matching at proposal intake.
+- Added regression source for request identity persistence/idempotency and proposal destination-rebinding rejection.
+- Source commit: 875a9c12cb4d0979bbcabc69afc81e52c284b484. Validation pending; no tests are claimed as passing.
+
 ## 2026-11-03 — CU-BD-04 Provider-bound payload read foundation
 
 - Added request-, direction-, Provider- and model-bound payload disclosure reads with byte-integrity verification.
