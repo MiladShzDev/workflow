@@ -1063,7 +1063,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             return TextButton.icon(
               onPressed: _generating ? null : () => setState(() {
                 _selectedModelPath = path;
-                _generationResponse = null;
                       }),
               icon: const Icon(Icons.play_arrow, size: 16),
               label: const Text('Select'),
@@ -1594,10 +1593,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         } else if (_selectedModelPath == null || !availablePaths.contains(_selectedModelPath)) {
           _selectedModelPath = models.isEmpty ? null : models.first['path'] as String?;
         }
-        _generationError = null;
       });
-    } catch (exception) {
-      if (!mounted) return;
+    } catch (_) {
+      // Keep the current model selection when the refresh fails.
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
