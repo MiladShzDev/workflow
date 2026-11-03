@@ -242,7 +242,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         return "macos"
 
     def supports(self, action: ComputerUseAction) -> bool:
-        return platform.system() == "Darwin" and action in self._SUPPORTED
+        if platform.system() != "Darwin":
+            return False
+        if action is ComputerUseAction.IMPORT_PAYLOAD:
+            return self._payload_transfer is not None
+        return action in self._SUPPORTED
 
     def validate_proposal_request(self, request) -> str | None:
         parameters = request.parameters
