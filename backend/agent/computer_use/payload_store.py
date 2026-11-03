@@ -5,6 +5,7 @@ This store is not a Workspace API and provides no path-based access to callers.
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import re
 import secrets
@@ -19,6 +20,9 @@ from agent.computer_use.data_envelope import (
     ComputerUseDataEnvelope,
     ComputerUseDataSensitivity,
 )
+
+
+_logger = logging.getLogger(__name__)
 
 
 class PayloadNotFound(LookupError):
@@ -135,7 +139,7 @@ class ComputerUsePayloadStore:
         with self._lock:
             self._purge_expired_locked()
             record = self._records.get(payload_ref)
-            if record is None:
+            if record is None or record.expires_at <= self._clock():
                 raise PayloadNotFound("payload reference was not found or has expired")
             if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
                 raise PayloadAccessDenied("payload belongs to a different request")
@@ -156,7 +160,7 @@ class ComputerUsePayloadStore:
         with self._lock:
             self._purge_expired_locked()
             record = self._records.get(payload_ref)
-            if record is None:
+            if record is None or record.expires_at <= self._clock():
                 raise PayloadNotFound("payload reference was not found or has expired")
             if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
                 raise PayloadAccessDenied("payload belongs to a different request")
@@ -169,8 +173,8 @@ class ComputerUsePayloadStore:
                 return False
             if not isinstance(request_id, str) or not secrets.compare_digest(record.envelope.request_id, request_id):
                 raise PayloadAccessDenied("payload belongs to a different request")
-            self._records.pop(payload_ref, None)
             record.path.unlink(missing_ok=True)
+            self._records.pop(payload_ref, None)
             return True
 
     def cleanup(self) -> int:
@@ -219,15 +223,35 @@ class ComputerUsePayloadStore:
                 key for key, record in self._records.items()
                 if secrets.compare_digest(record.envelope.request_id, request_id)
             ]
+            cleanup_errors = []
+            removed = 0
             for key in refs:
-                record = self._records.pop(key)
-                record.path.unlink(missing_ok=True)
-            return len(refs)
+                record = self._records[key]
+                try:
+                    record.path.unlink(missing_ok=True)
+                except OSError as exc:
+                    cleanup_errors.append(exc)
+                    continue
+                self._records.pop(key, None)
+                removed += 1
+            if cleanup_errors:
+                raise cleanup_errors[0]
+            return removed
 
     def _purge_expired_locked(self) -> int:
         now = self._clock()
         expired = [key for key, value in self._records.items() if value.expires_at <= now]
+        removed = 0
         for key in expired:
-            record = self._records.pop(key)
-            record.path.unlink(missing_ok=True)
-        return len(expired)
+            record = self._records[key]
+            try:
+                record.path.unlink(missing_ok=True)
+            except OSError:
+                _logger.warning(
+                    "COMPUTER_USE_PAYLOAD_EXPIRY_CLEANUP_FAILED",
+                    exc_info=True,
+                )
+                continue
+            self._records.pop(key, None)
+            removed += 1
+        return removed
