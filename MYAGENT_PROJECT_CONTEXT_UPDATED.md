@@ -1,3 +1,9 @@
+## 2026-11-03 — Backend compileall and diff checks revalidated
+
+- Developer-reported local macOS `backend/` validation: `python -m compileall agent api tests` completed successfully and `git diff --check` reported no errors.
+- Combined Backend evidence: focused Computer Use tests **27/27 PASS**; full Backend suite **2,329 passed, zero failures/errors, 10 skipped**; compileall and diff-check PASS. See `docs/history/VALIDATION_LOG.md`.
+- Formatter, macOS build/TCC, live Ollama image inference and Computer Use end-to-end acceptance remain outstanding. Keep Computer Use feature gates disabled pending those operational gates.
+
 ## 2026-11-03 — Backend unittest suite revalidated
 
 - Developer-reported local macOS focused Computer Use regression tests: **27/27 passed**; full Backend unittest discovery: **2,329 passed, zero failures/errors, 10 skipped**.
