@@ -2108,3 +2108,13 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - Scope: RequestStateManager terminal callback and retry; AgentContainer source-payload cleanup binding; retryable payload-store and staged-transfer unlink cleanup; fail-closed expired-source access; lifecycle/composition regressions; contract/context/changelog synchronization.
 - No local validation has been reported for this exact commit. The earlier developer run was against the pre-landing checkout and had 43 passing tests plus one import error because the new lifecycle test module was absent. `compileall` completed and `git diff --check` was clean, but neither validates the new behavior.
 - Required local validation from `backend/` after pulling `main`: focused lifecycle/payload/transfer/composition/request-state/request-worker tests; `python -m compileall agent api tests`; `git diff --check`; `python -m unittest discover -s tests -v`; and the opt-in Preview smoke. Keep Computer Use flags disabled until acceptance gates pass.
+
+
+## 2026-11-03 — CU-BD-04 Desktop Chat ingress integration (SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING)
+
+- Added an authenticated Flutter ingress client for request session creation, application/window discovery, selected-window capture, disclosure creation and explicit approval/rejection.
+- Local Ollama Chat now creates the same request-bound session before capture, requires the user to select an application and window, presents capture metadata and requires a separate explicit approval before passing only `disclosure_id` + `digest` to the Ollama inference endpoint.
+- Flutter never receives image bytes. Reject/cancel stops before inference. GGUF remains blocked for image ingress; WebView/remote Providers and file-picker import remain unsupported.
+- Added focused Flutter service tests for request/model binding, discovery query scope, capture metadata, disclosure approval and Ollama reference forwarding.
+- Validation NOT RUN: Flutter tests/analyze/format, Backend focused tests, macOS Screen Recording/Accessibility permission flow, and real Local Ollama image inference remain user-machine gates. Feature gates remain disabled.
+- Source commit: `3f384988e3b700ad804da72e51985eec32150841`; follow-up test/docs commit pending.

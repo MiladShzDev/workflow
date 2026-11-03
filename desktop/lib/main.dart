@@ -687,6 +687,7 @@ class _AgentShellState extends State<AgentShell> {
       if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
     }
     if (!mounted) return;
+    setState(() => activeRequestId = requestId);
     List<Map<String, String>> approvedDisclosures = const [];
     if (computerUseEnabled) {
       try {

@@ -1,5 +1,9 @@
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
+## CU-BD-04 — Desktop ingress integration (2026-11-03)
+
+**Status: SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING.** Local Ollama Chat now has a request-bound application/window selection, capture, disclosure review and explicit approval flow. Only approved opaque disclosure references are forwarded to Ollama. GGUF, WebView/remote Provider and file-picker ingress remain unsupported. Feature gates remain disabled. Next gate: user-machine Flutter tests/analyze/format, focused Backend tests, macOS TCC permission validation and real Ollama image-inference verification.
+
 - Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
 - Local Ollama generation now accepts up to four disclosure references (opaque disclosure ID + immutable digest). Before generation, Backend verifies every record is approved and matches the exact request/conversation/Provider/model; only PNG/JPEG disclosures are accepted, with a 10 MiB per-image and 20 MiB aggregate bound.
 - The trusted disclosure service claims each approved record once, revalidates the stored payload envelope and integrity, and supplies bytes only to the selected Local Ollama adapter. Ollama receives base64 image content through its native images field; ordinary text-only calls retain the original request shape. No payload bytes are returned to Desktop or the API response.

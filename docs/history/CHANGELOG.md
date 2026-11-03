@@ -5733,3 +5733,10 @@ Developer-reported: 38 focused unit/API tests passed; `compileall` and `git diff
 - Landed the RequestStateManager terminal cleanup callback, AgentContainer source-payload cleanup composition, retryable unlink handling, fail-closed expiry behavior and lifecycle regression tests directly on `main`.
 - Source commit: `78bece7e9942a9bd58f22334098dece2548616b1`. Local validation of this revision remains pending; see `docs/history/VALIDATION_LOG.md`.
 - Staged target-application copies remain subject to the 300-second TTL; Computer Use execution flags remain disabled.
+
+
+## 2026-11-03 — CU-BD-04 Desktop Chat ingress source integration
+
+- Connected the macOS selected-window capture and disclosure APIs to Local Ollama Chat through a new authenticated Desktop ingress service.
+- Added explicit application/window selection and a disclosure review dialog; only an approved opaque reference and digest are included in the inference request.
+- Added Flutter regression coverage. No tests, formatter, analyzer, macOS permissions or live Ollama inference were run; acceptance remains pending.

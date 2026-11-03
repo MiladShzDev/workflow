@@ -6519,3 +6519,8 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - **LOCAL VALIDATION PENDING:** focused lifecycle/payload/transfer/composition/request-worker tests, `python -m compileall agent api tests`, `git diff --check`, full Backend discovery, and a rerun of the real Preview smoke against this branch. No PASS is claimed for the new source batch.
 - CU-BD-03B remains **PARTIAL / NOT ACCEPTED**. Keep `enabled=False` and `execution_enabled=False`.
 - Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-04 Desktop ingress source update
+
+Local Ollama Chat now connects the request-bound macOS selected-window capture flow to the explicit disclosure approval boundary. Flutter carries opaque references only; image bytes remain in Backend. GGUF, WebView/remote Provider and file-picker ingress are not supported in this slice. Source implementation is committed on main; all local validation and macOS permission checks remain pending. Feature gates remain disabled.
