@@ -8,6 +8,7 @@ verification from the `open` helper result.
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import platform
 import secrets
@@ -24,6 +25,9 @@ from agent.computer_use.payload_store import (
     PayloadNotFound,
 )
 from agent.process_manager import ProcessManager
+
+
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -202,19 +206,19 @@ class MacOSPayloadTransfer:
             expired = [
                 ref for ref, record in self._records.items() if record.expires_at <= now
             ]
-            cleanup_errors = []
             removed = 0
             for ref in expired:
                 record = self._records[ref]
                 try:
                     record.path.unlink(missing_ok=True)
-                except OSError as exc:
-                    cleanup_errors.append(exc)
+                except OSError:
+                    _logger.warning(
+                        "COMPUTER_USE_STAGED_TRANSFER_EXPIRY_CLEANUP_FAILED",
+                        exc_info=True,
+                    )
                     continue
                 self._records.pop(ref, None)
                 removed += 1
-            if cleanup_errors:
-                raise cleanup_errors[0]
             return removed
 
 
