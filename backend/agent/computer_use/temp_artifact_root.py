@@ -114,7 +114,12 @@ class ManagedTempArtifactRoot:
                     if (
                         not stat.S_ISREG(lock_info.st_mode)
                         or (hasattr(os, "getuid") and lock_info.st_uid != os.getuid())
+                        or lock_info.st_mtime > now
+                        or now - lock_info.st_mtime < self._ttl_seconds
                     ):
+                        # A freshly created lock file may belong to a process
+                        # between directory creation and flock acquisition.
+                        # Wait one full TTL before considering it orphaned.
                         continue
                     try:
                         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
