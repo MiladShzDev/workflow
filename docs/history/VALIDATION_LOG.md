@@ -1,3 +1,18 @@
+## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery full local validation (USER-REPORTED PASS; PRODUCT ACCEPTANCE STILL OPEN)
+
+- Evidence source: developer-supplied terminal output and explicit visual confirmation from the local macOS Backend environment; commands were not independently executed by this agent.
+- Focused recovery/payload/transfer/AgentContainer unittest batch: **46/46 PASS**.
+- `python -m compileall agent api tests`: **PASS**.
+- `git diff --check`: **PASS**, no output/errors.
+- Full Backend suite: **2,291 tests run, 10 skipped, zero failures/errors** (`OK (skipped=10)`).
+- Nine-module Workspace Regression command (same scope listed in the Workspace Regression entry below): **61 passed, 2 subtests passed, zero failures** in 0.41s.
+- Opt-in real macOS Preview smoke `MYAGENT_REAL_PAYLOAD_IMPORT=1 python -m unittest tests.test_macos_payload_transfer_real_smoke -v`: **1/1 PASS** in 1.105s. Preview listed the PNG document; developer explicitly confirmed the 64×64 checkerboard rendered visibly and no import/error dialog was present.
+- The logged `PermissionError: temporarily locked` traces in the focused batch were expected fault-injection paths; affected tests ended `ok`.
+- **Status:** cross-process recovery focused tests, compileall, diff check, full Backend suite, Workspace Regression and real Preview dispatch + human visual confirmation are **PASS (developer-reported local evidence)** for the tested source.
+- **Scope limits:** this does not establish packaged-app/TCC behavior, arbitrary target-application acceptance, or overall Computer Use product acceptance. Keep Computer Use flags `enabled=False` and `execution_enabled=False` until the remaining contract/product gates are explicitly closed.
+
+---
+
 ## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery local Backend validation (USER-REPORTED PASS; REMAINING ACCEPTANCE GATES OPEN)
 
 - Evidence source: developer-supplied terminal output from the local macOS Backend virtual environment, executed from `backend/`. The commands were not independently executed by this agent.
