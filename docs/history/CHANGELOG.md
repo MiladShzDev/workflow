@@ -1,3 +1,14 @@
+## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery Backend validation
+
+- Developer-reported local focused recovery/payload/transfer/AgentContainer suite: **46/46 PASS**.
+- `python -m compileall agent api tests` and `git diff --check` completed cleanly.
+- Full Backend regression: **2,291 tests, 10 skipped, zero failures/errors**.
+- Expected fault-injection `PermissionError: temporarily locked` traces were emitted by tests that passed.
+- Workspace Regression and real Preview smoke/visual confirmation must still be rerun against this recovery update; Computer Use remains disabled.
+- Evidence provenance and scope: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-03 — AgentContainer restart regression fixture corrected
 
 - Corrected the restart lifecycle test fixture to include the existing closed payload store and staged-transfer manager, matching the invariant enforced by `start_computer_use_payload_resources()`.
