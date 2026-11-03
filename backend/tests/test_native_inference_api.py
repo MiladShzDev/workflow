@@ -629,6 +629,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             request_id="request-1",
             provider="local-provider-1",
             prompt="hello",
+            model_id="qwen2.5:0.5b",
         )
         generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
