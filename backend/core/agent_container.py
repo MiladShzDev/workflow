@@ -85,6 +85,8 @@ from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
+from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.context.context_event_listener import ContextEventListener
 from agent.context.context_tracker import ContextTracker
@@ -178,6 +180,11 @@ class AgentContainer:
         self.filesystem = FileSystemManager(self.workspace_manager)
         self.command_executor = CommandExecutor()
         self.process_manager = ProcessManager()
+        self.computer_use_payload_store = ComputerUsePayloadStore()
+        self.computer_use_payload_transfer = MacOSPayloadTransfer(
+            self.computer_use_payload_store,
+            self.process_manager,
+        )
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
         self.context_tracker = ContextTracker(self.project_context)
@@ -213,6 +220,7 @@ class AgentContainer:
             MacOSComputerAdapter(
                 process_manager=self.process_manager,
                 workspace_manager=self.workspace_manager,
+                payload_transfer=self.computer_use_payload_transfer,
             ),
             ComputerUsePolicy(
                 # Keep the effective policy aligned with the currently approved
@@ -226,6 +234,7 @@ class AgentContainer:
                     ComputerUseAction.CLICK,
                     ComputerUseAction.TYPE_TEXT,
                     ComputerUseAction.PRESS_KEY,
+                    ComputerUseAction.IMPORT_PAYLOAD,
                 }),
                 allow_destructive=False,
                 require_confirmation_for_destructive=True,
