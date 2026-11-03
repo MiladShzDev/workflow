@@ -1,3 +1,25 @@
+## 2026-11-03 — CU-BD-03B cross-process temp artifact recovery local Backend validation (USER-REPORTED PASS; REMAINING ACCEPTANCE GATES OPEN)
+
+- Evidence source: developer-supplied terminal output from the local macOS Backend virtual environment, executed from `backend/`. The commands were not independently executed by this agent.
+- Focused command:
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_temp_artifact_root \
+    tests.test_computer_use_payload_store \
+    tests.test_macos_payload_transfer \
+    tests.test_agent_container_computer_use_composition -v
+  ```
+- Result: **46/46 tests PASS**, 0 failures/errors. This includes the corrected AgentContainer restart fixture and cross-process temporary-artifact recovery regressions.
+- `python -m compileall agent api tests` — **PASS**, completed without reported compilation errors.
+- `git diff --check` — **PASS**, no whitespace errors reported.
+- Full Backend discovery — **2,291 tests run, 10 skipped, zero failures/errors** (`OK (skipped=10)`). The exact invocation was not included in the supplied terminal excerpt; the reported result is recorded without inferring a command.
+- The `PermissionError: temporarily locked` tracebacks emitted during payload-store and staged-transfer tests are expected fault-injection scenarios; each corresponding test ended `ok` and the overall focused run passed.
+- **Status:** focused recovery/payload/transfer/composition tests, compileall, diff check and full Backend regression are **PASS (developer-reported local evidence)**.
+- **Still open for this recovery source update:** rerun the nine-module Workspace Regression command and rerun the opt-in real Preview smoke plus human visual check against the current source. Prior Workspace and Preview evidence elsewhere in this log predates this recovery update and is not silently carried forward as current-source validation.
+- This result does not establish packaged-app/TCC behavior or overall Computer Use product acceptance. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B AgentContainer restart regression fixture correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported local recovery helper discovery: `python -m unittest discover -s tests -p 'test_computer_use_temp_artifact_root.py' -v` passed **5/5**.
