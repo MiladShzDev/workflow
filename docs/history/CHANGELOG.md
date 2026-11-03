@@ -1,3 +1,11 @@
+## 2026-11-03 — Remove unused Flutter inference state and harden Computer Use dialog lifecycle
+
+- Removed the unreferenced GGUF generation method and response/error state from `NativeInferenceScreen`; retained managed-model refresh loading behavior and existing selection behavior.
+- Added a `mounted` guard after the awaited Computer Use session creation and before opening the first dialog.
+- Applied interpolation and explicit control-flow blocks to the reported `main.dart` style findings.
+- Source commits: `13d9dad29599b668deeb18e8f4d2125dfe29ced9`, `cd17c98cbcdbd047d12a2b37b6b7bf1218e7e54f`, `ef3459afd2f553796f8036b0ccb2bc29a4fa6f8d`.
+- Local analyzer, formatter and Flutter regression tests remain pending; no validation PASS is claimed.
+
 ## 2026-11-03 — Prevent TaskService rejection logs from exposing private prompts
 
 - Removed Backend response `message` content from TaskService rejection diagnostics; backend messages may echo user-controlled task content. Lifecycle status remains logged.
