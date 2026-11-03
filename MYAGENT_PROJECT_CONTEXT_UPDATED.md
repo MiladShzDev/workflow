@@ -1,3 +1,8 @@
+## 2026-11-03 — Flutter test suite revalidated; analyzer warnings cleared
+
+- Developer-reported local macOS `flutter test`: **454/454 passed**.
+- Developer-reported `flutter analyze`: **15 info-level lints**, zero warnings and zero errors. Remaining style lints and validation scope are recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-03 — Flutter analyzer cleanup source update (LOCAL VALIDATION PENDING)
 
 - Removed the unused `_runLocalPrompt` GGUF generation path and its write-only response/error state from `NativeInferenceScreen`; retained the model-refresh loading lifecycle and selection behavior.
