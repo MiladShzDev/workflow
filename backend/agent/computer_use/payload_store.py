@@ -209,6 +209,21 @@ class ComputerUsePayloadStore:
             except UnicodeDecodeError as exc:
                 raise ValueError("text payload must be valid UTF-8") from exc
 
+
+    def cleanup_request(self, request_id: str) -> int:
+        """Delete every payload owned by one completed/expired request."""
+        if not isinstance(request_id, str) or not request_id.strip():
+            return 0
+        with self._lock:
+            refs = [
+                key for key, record in self._records.items()
+                if secrets.compare_digest(record.envelope.request_id, request_id)
+            ]
+            for key in refs:
+                record = self._records.pop(key)
+                record.path.unlink(missing_ok=True)
+            return len(refs)
+
     def _purge_expired_locked(self) -> int:
         now = self._clock()
         expired = [key for key, value in self._records.items() if value.expires_at <= now]
