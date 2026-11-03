@@ -1,3 +1,12 @@
+## 2026-11-03 — macOS payload import capability discovery hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The macOS adapter advertises `IMPORT_PAYLOAD` only when its trusted `MacOSPayloadTransfer` dependency is injected. Default/unconfigured adapter instances fail closed during capability discovery instead of advertising an action that proposal validation cannot execute.
+- Added deterministic capability-matrix regressions for configured and unconfigured adapter instances.
+- Focused tests, compileall and `git diff --check` have NOT RUN in this environment; see `docs/history/VALIDATION_LOG.md`. No PASS is claimed.
+- Computer Use flags remain `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-03 — CU-BD-03B lifecycle hardening + live Preview smoke source (SOURCE UPDATED; LOCAL/macOS VALIDATION PENDING)
 
 - Added request-scoped cleanup methods to the trusted payload store and macOS staged-transfer manager. Cleanup for one request does not remove another request's files.
