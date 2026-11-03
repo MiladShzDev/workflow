@@ -6370,3 +6370,11 @@ The developer ran the documented focused suite on macOS: 38 tests passed; `compi
 - Approval Store tests were added for persistence round-trip and invalid/oversized result data. Local tests, compileall, Flutter format/tests/analyzer, macOS permission/capture checks and Workspace regression have NOT been run for this batch.
 - Execution API remains explicitly disabled (`enabled=False`). Batch 3 is **SOURCE UPDATED / VALIDATION PENDING**, not accepted.
 - Canonical details: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`, `docs/backend/SCREEN_OBSERVATION_CONTRACT.md`, `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`, and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-03 — CU-BD-03B capability-matrix test correction (LOCAL REVALIDATION PENDING)
+
+- Corrected `backend/tests/test_computer_use_adapter_hardening.py` to include `ComputerUseAction.IMPORT_PAYLOAD` in the macOS supported-capability expectation, matching the adapter's implemented capability.
+- Test-only change; no production behavior or activation flag changed.
+- Commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
+- The developer-reported pre-fix full Backend run had 2,266 tests, 1 failure and 10 skipped; the only failure was this stale expected-set mismatch. Post-fix focused/full tests, compileall and diff-check remain pending. See `docs/history/VALIDATION_LOG.md`.
