@@ -125,6 +125,28 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertEqual(self.transfer.cleanup_request("request-2"), 1)
         self.assertFalse(other_path.exists())
 
+    def test_expired_transfer_is_retained_for_cleanup_retry(self):
+        now = [100.0]
+        transfer = MacOSPayloadTransfer(
+            self.store,
+            self.process_manager,
+            staging_dir=Path(self.temp.name) / "expiry-retry",
+            ttl_seconds=1,
+            clock=lambda: now[0],
+        )
+        result = self.call_transfer_with(transfer)
+        record = transfer._records[result.transfer_ref]
+        now[0] += 2
+
+        with patch.object(Path, "unlink", side_effect=PermissionError("temporarily locked")):
+            self.assertEqual(transfer.cleanup_expired(), 0)
+        self.assertIn(result.transfer_ref, transfer._records)
+        self.assertTrue(record.path.exists())
+
+        self.assertEqual(transfer.cleanup_expired(), 1)
+        self.assertFalse(record.path.exists())
+        transfer.close()
+
     def test_cleanup_request_retains_record_when_file_removal_fails(self):
         result = self.call_transfer()
         record = self.transfer._records[result.transfer_ref]
