@@ -1,3 +1,12 @@
+## 2026-11-03 — Full Backend unittest suite passed after Computer Use fixture corrections (USER-REPORTED PASS)
+
+- Developer-reported local macOS validation from `backend/`:
+  - `python -m unittest tests.test_agent_container_computer_use_composition tests.test_computer_use_approval_api -v`: **27 tests passed, zero failures/errors**.
+  - `python -m unittest discover -s tests -v`: **2,329 tests passed, zero failures/errors; 10 skipped** (`OK (skipped=10)`).
+- The focused run covers the two regressions reported in the prior full-suite run: lifecycle restart composition now supplies a real temporary `ComputerUseDisclosureStore`, and the cancellation-race fixture retains the registered Provider/model identity in both running and cancelled request states.
+- Test-only fixture corrections: commits `05c0354c5d35af38ff22ca0edf9b62cca4053464` and `897ecc1cae15f6e7a0e1fb9ca8169ec2ce2dafb4`. Production validation and cancellation logic were not weakened or bypassed.
+- Evidence is user-supplied terminal output and was not independently executed in this documentation environment. This establishes the reported Backend unittest suite result only; it does not establish `compileall`, formatter, `git diff --check`, macOS build/TCC, live Ollama, or Computer Use end-to-end acceptance.
+
 ## 2026-11-03 — Flutter analyzer and full test rerun (USER-REPORTED PASS)
 
 - Developer-reported local macOS `flutter test` from `desktop/`: **454 tests passed, zero failures** (`00:09 +454: All tests passed!`).
