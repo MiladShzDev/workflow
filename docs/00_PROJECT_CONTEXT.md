@@ -1,3 +1,11 @@
+## 2026-11-03 — CU-BD-03B cross-process temp recovery source added (VALIDATION PENDING)
+
+- Payload store and macOS staged transfer now use stable application-owned temp roots, locked per-process run directories and conservative TTL-based orphan recovery. Active owners, symlinks, unknown files and unexpired staged application copies are preserved.
+- Added recovery regression tests; this source update has not yet been locally validated. Required focused/full Backend, Workspace, compile/diff and real Preview checks are listed in `docs/history/VALIDATION_LOG.md`.
+- CU-BD-03B remains not accepted; packaged-app/TCC acceptance is still open. Computer Use flags remain disabled.
+
+---
+
 ## 2026-11-03 — Workspace Regression locally revalidated (USER-REPORTED PASS)
 
 - Developer-reported local macOS Backend run of the nine prescribed Workspace Regression modules: **60 passed, 2 subtests passed, 0 failures** in 0.42s.
