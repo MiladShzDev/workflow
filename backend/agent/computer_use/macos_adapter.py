@@ -317,8 +317,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 target_application=parameters.get("target_application"),
                 timeout_seconds=timeout_seconds,
             )
+            # A successful `open` dispatch is not proof that the target
+            # application accepted or imported the content. Keep the canonical
+            # execution result conservative so the use case records UNKNOWN.
             return ComputerUseResult(
-                result.success,
+                False,
                 result.message,
                 {"transfer_ref": result.transfer_ref, "status": result.status},
             )
