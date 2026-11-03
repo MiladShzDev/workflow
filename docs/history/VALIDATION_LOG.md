@@ -1,3 +1,23 @@
+## 2026-11-02 — Post-fix focused validation report (PARTIAL PASS; REAL SMOKE AND FULL SUITE PENDING)
+
+- Developer-reported command results from `backend/`:
+  - Combined command `python -m unittest tests.test_macos_unicode_input tests.test_macos_computer_use_adapter tests.test_macos_input_automation tests.test_process_manager -v`: 51 tests passed, but the command ended with one import error because `tests.test_macos_unicode_input` does not exist. The real opt-in smoke module is named `tests.test_macos_unicode_input_real_smoke`; the Unicode helper's unit coverage is included in `tests.test_macos_computer_use_adapter`.
+  - `python -m unittest tests.test_llama_cpp_adapter -v`: 6 passed, 1 skipped (explicit real-runtime environment not configured); the capture-limit regression now passes.
+  - `python -m compileall agent api tests`: completed without reported errors.
+- This output does not establish that the opt-in real TextEdit smoke or the full Backend suite passes. The earlier real smoke found Swift compiler errors; the Swift SDK compatibility fix is still awaiting execution of the correctly named smoke module.
+- Next commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_macos_computer_use_adapter tests.test_macos_input_automation tests.test_process_manager -v
+  MYAGENT_REAL_UNICODE_INPUT=1 python -m unittest tests.test_macos_unicode_input_real_smoke -v
+  python -m unittest tests.test_llama_cpp_adapter -v
+  python -m unittest discover -s tests -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- Computer Use activation flags remain disabled. No full-suite, real UI-effect, or packaging acceptance is claimed.
+
+---
+
 ## 2026-11-02 — CU-BD-03A Swift SDK compatibility and llama.cpp overflow classification (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Developer-reported local results before fixes:
