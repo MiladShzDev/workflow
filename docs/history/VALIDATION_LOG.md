@@ -1785,3 +1785,12 @@ Validation evidence: source inspection only. Required local commands: `flutter t
 - The previously failing `test_rejects_output_larger_than_capture_limit` is included in the full discovery run; its pass is implied by the complete suite's zero-failure result. A separate focused-module run was not supplied and is not recorded as independently run.
 - Evidence source: developer-provided terminal summary. Not independently executed in this editing environment; no CI result is used as acceptance evidence.
 - Status: **Backend full-suite regression gate PASS** for this run. Other project acceptance gates remain independent and are not changed by this result.
+
+
+## 2026-11-03 — CU-BD-03B capability-matrix regression expectation corrected (LOCAL REVALIDATION PENDING)
+
+- Developer-supplied full Backend run reported 2,266 tests, 1 failure and 10 skipped. The sole failure was `test_supported_capabilities_are_reported_deterministically`: the macOS adapter correctly advertises the newly implemented `ComputerUseAction.IMPORT_PAYLOAD`, while the test's expected supported-capability set still reflected the pre-CU-BD-03B matrix.
+- Test-only correction: added `ComputerUseAction.IMPORT_PAYLOAD` to `MacOSAdapterCapabilityMatrixTests.SUPPORTED`. No production capability or activation behavior was changed.
+- Source commit: `75d02ac42179835d20a3b3656ce7ed09478a9523`.
+- **NOT YET VALIDATED after the correction.** Required local commands from `backend/`: `python -m unittest tests.test_computer_use_adapter_hardening -v`, then `python -m unittest discover -s tests -v`; also run `python -m compileall agent api tests` and `git diff --check`. The previously reported 2,266-test run remains a FAIL for the pre-fix revision and must not be relabeled PASS.
+- The prior developer-reported 32 focused lifecycle/integration tests and Preview document-registration smoke remain separate evidence; the Preview smoke still requires human visual confirmation of rendering/no error dialog. Computer Use activation flags remain disabled.
