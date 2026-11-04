@@ -1,4 +1,5 @@
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (NOT VALIDATED)
+- Commits on `main`: `b311e51c122c09b694270a909dcfb150a3959473` and `48f75c0057410b29c2d528356dcb4898c2a06381`.
 
 - Source changes: `backend/api/native_inference.py`, `backend/agent/inference/ollama_inference.py`, `backend/tests/test_native_inference_api.py`, `backend/tests/test_ollama_inference.py`.
 - API now rejects legacy `computer_use_disclosures` and media-shaped fields before request registration; Ollama adapter accepts only text prompt/model and no longer emits Base64 image content.

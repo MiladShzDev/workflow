@@ -1,4 +1,5 @@
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary migrated (LOCAL VALIDATION PENDING)
+- Source commits: `b311e51c122c09b694270a909dcfb150a3959473` (Batch 2 migration), `48f75c0057410b29c2d528356dcb4898c2a06381` (preserve GGUF bundled-runtime verification helper).
 
 - Removed the Local Ollama image-disclosure release loop from `/api/v1/native-inference/ollama/generate`; its strict request schema now rejects `computer_use_disclosures`, `images`, Base64 and media URL fields.
 - Removed the `images: list[bytes]` input and Base64 `images` serialization from `OllamaInferenceService.generate`. Local Ollama model interaction is prompt/text only.

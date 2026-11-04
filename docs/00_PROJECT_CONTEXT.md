@@ -1,4 +1,5 @@
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary source migration (LOCAL VALIDATION PENDING)
+- Source commits on `main`: `b311e51c122c09b694270a909dcfb150a3959473` and follow-up preservation fix `48f75c0057410b29c2d528356dcb4898c2a06381`.
 
 - Direct-main source update removes image-byte/Base64 support from `OllamaInferenceService.generate` and removes the Local Ollama API's approved image-disclosure release into inference.
 - The Local Ollama generate API now rejects legacy disclosure references and media-shaped request keys; its correlated Computer Use result remains untrusted text with proposal/execution unavailable.
