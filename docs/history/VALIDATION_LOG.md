@@ -1,3 +1,16 @@
+## 2026-11-04 — ADR-073 full Backend suite first run (FAIL; TEST ALIGNMENT FIX COMMITTED; RERUN PENDING)
+
+- Developer-reported local command from `backend/`: `python -m unittest discover -s tests -v`.
+- Result: **2,354 tests run; 1 failure, 3 errors, 11 skipped**. This is a failed full-suite run; no Backend PASS is claimed.
+- The four blocking test cases were stale relative to ADR-073 / Batch 5 retirement:
+  - `test_action_executor_reaches_computer_use_engine` constructed an image-bearing `ComputerUseResult.data.image_base64`, which is correctly rejected by the text-only result validator.
+  - `test_supported_capabilities_are_reported_deterministically` expected legacy `READ_SCREEN` rather than `OBSERVE_UI_TEXT`.
+  - `test_macos_screen_observer` and `test_screen_observation` imported screenshot/image-observation modules intentionally retired by Batch 5.
+- Test-only corrections committed on `main`: `dd3e9b6de938e829178f9b1806ec07f581809899`, `df513cb3a541440500a5215c58119df83f8e479e`, `09d99d90148ddeaa4f0bf34560da14dc2dc1fa50`, `a61d2b7829cbc28a47bcd677229f721ff4bf36c9`. The ActionExecutor fixture now exercises `OBSERVE_UI_TEXT` with textual result data; the capability matrix expects `OBSERVE_UI_TEXT` and explicitly treats `READ_SCREEN` as unsupported; the two retired-module test files now assert that image-capture modules remain absent.
+- No runtime implementation or feature gate was changed. These test updates have **not yet been run locally**. Rerun the full Backend suite, then `python -m compileall agent api tests` and `git diff --check`. Keep `enabled=False` and `execution_enabled=False`; Batch 6 remains **PARTIAL / NOT ACCEPTED**.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 full Flutter suite report (DEVELOPER-REPORTED PASS; FORMAT CHECK OPEN)
 
 - Developer-reported local command from `desktop/`: `flutter test`.
