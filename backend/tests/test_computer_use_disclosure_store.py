@@ -60,7 +60,7 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
 
     def test_create_rejects_media_mime(self):
         with self.assertRaises(ValueError):
-            self.store.create(**dict(self.metadata, media_type="text/plain"))
+            self.store.create(**dict(self.metadata, media_type="image/png"))
 
     def test_exact_idempotent_create_returns_same_record(self):
         first = self._create()
