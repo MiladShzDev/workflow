@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 1 source scaffold (NOT VALIDATED)
+
+- Source commit on `main`: `943f12c0214432307bae1bc462893630a75e42a4`.
+- Added: `backend/agent/computer_use/text_contract.py`, request/result model guards, exports, and focused regression test source.
+- **Commands NOT RUN:** `python -m unittest tests.test_computer_use_text_contract tests.test_computer_use_contract -v`; `python -m compileall agent api tests`; formatter; `git diff --check`.
+- Reason: no local repository checkout/developer runtime is available in this environment. GitHub merge state is not test evidence. Do not mark this batch PASS until these commands are run locally and their actual output is recorded.
+- No Accessibility/OCR adapter, inference API schema migration, MIME/payload-store migration, Flutter/API allowlist reconciliation, or macOS acceptance was validated. Keep Computer Use disabled.
+
 ## 2026-11-03 — Debug macOS Computer Use TCC manifest prepared (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source inspection confirmed `MacOSPointerKeyboardAdapter` sends Apple Events to System Events through `osascript`, while selected-window capture invokes `screencapture`.

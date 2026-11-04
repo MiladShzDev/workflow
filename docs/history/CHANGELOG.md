@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold landed directly on main (LOCAL VALIDATION PENDING)
+
+- Added bounded structural JSON/UTF-8 validation and version-1 textual UI-observation DTOs in `backend/agent/computer_use/text_contract.py`.
+- Applied the validator to Computer Use request parameters and result data; denied legacy image-valued `READ_SCREEN` at the policy boundary.
+- Added direct regression test source. No real Accessibility/OCR observation action, inference wire-schema migration, MIME allowlist or removal of screenshot/image/Ollama paths is included.
+- Direct-main commit: `943f12c0214432307bae1bc462893630a75e42a4`. PR #334 was merged after a fast-forward to `main`.
+- Local tests/compile/format/diff validation were not run. No PASS is claimed; Computer Use remains disabled.
+
 ## 2026-11-04 — Supersede multimodal Computer Use architecture with text-only OS control
 
 - Added ADR-073, superseding ADR-072's multimodal/binary ingress and egress requirements. The model ↔ Computer Use boundary is text/structured-text only; local Accessibility/OCR may expose bounded text, never screenshots or media.

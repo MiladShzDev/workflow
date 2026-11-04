@@ -1,3 +1,14 @@
+## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold landed on main (LOCAL VALIDATION PENDING)
+
+- Direct-main commit: `943f12c0214432307bae1bc462893630a75e42a4`.
+- Added `backend/agent/computer_use/text_contract.py`: bounded JSON/UTF-8 structural validation and version-1 request/result DTOs for future textual UI observations.
+- Applied structural text-only validation to `ComputerUseRequest.parameters` and `ComputerUseResult.data`; `ComputerUsePolicy` now rejects legacy image-valued `READ_SCREEN`, even if allowlisted.
+- Added focused contract regression source. This is only a preparatory source slice: no Accessibility/OCR adapter or `OBSERVE_UI_TEXT` execution action exists; inference API/wire schemas, MIME allowlisting, payload-store transport migration and removal of existing screenshot/image/Ollama paths are not implemented.
+- Local Backend tests, compile checks, formatter and `git diff --check` have NOT been run. No PASS is claimed. Overall ADR-073 runtime compliance is NOT achieved; keep `enabled=False` and `execution_enabled=False`.
+- PR #334 was closed as merged after the commit was fast-forwarded directly to `main`; the temporary branch ref still requires deletion.
+
+---
+
 ## 2026-11-04 — Computer Use architecture migrated to text-only target (DOCUMENTATION UPDATED; SOURCE MIGRATION PENDING)
 
 - ADR-073 establishes the text-only model ↔ Computer Use boundary and supersedes ADR-072's multimodal/binary transfer scope. Computer Use is limited to local OS/application control using textual commands and bounded textual/structured-text observations.

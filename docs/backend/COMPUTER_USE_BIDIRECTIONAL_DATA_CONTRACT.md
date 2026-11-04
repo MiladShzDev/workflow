@@ -1,3 +1,5 @@
+> **2026-11-04 — Batch 1 source scaffold (LOCAL VALIDATION PENDING):** A bounded structural JSON/UTF-8 validator and version-1 textual observation DTOs have been added; `ComputerUseRequest.parameters` and `ComputerUseResult.data` now pass through that validator, and policy rejects legacy `READ_SCREEN`. This is not a complete inference wire-contract or MIME allowlist migration. No local tests have been run. No Accessibility/OCR adapter or `OBSERVE_UI_TEXT` action is available; legacy screenshot/image/Ollama source paths remain. Overall target conformance is not achieved; keep both Computer Use feature gates disabled.
+>
 > # Current normative contract — Text-only Computer Use (2026-11-04)
 >
 > **Status:** TARGET CONTRACT ACCEPTED; SOURCE MIGRATION / LOCAL VALIDATION PENDING  
