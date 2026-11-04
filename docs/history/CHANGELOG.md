@@ -6,13 +6,13 @@
 - Exact commands, evidence provenance and exclusions are recorded in `docs/history/VALIDATION_LOG.md`.
 - This validates the Batch 2 source slice only. Formatter, full Backend suite, Flutter, macOS/TCC, live Ollama and end-to-end Computer Use remain unvalidated. Feature gates stay disabled.
 
-## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary migrated (LOCAL VALIDATION PENDING)
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary migrated (TARGETED CHECKS PASS; see validation entry above)
 - Source commits: `b311e51c122c09b694270a909dcfb150a3959473` (Batch 2 migration), `48f75c0057410b29c2d528356dcb4898c2a06381` (preserve GGUF bundled-runtime verification helper).
 
 - Removed the Local Ollama image-disclosure release loop from `/api/v1/native-inference/ollama/generate`; its strict request schema now rejects `computer_use_disclosures`, `images`, Base64 and media URL fields.
 - Removed the `images: list[bytes]` input and Base64 `images` serialization from `OllamaInferenceService.generate`. Local Ollama model interaction is prompt/text only.
 - Replaced image-delivery tests with API regression tests proving legacy disclosure/media fields are rejected before request registration or inference. Retained correlated untrusted Computer Use text response semantics and disabled execution flags.
-- **NOT RUN locally:** focused API/Ollama tests, broader Computer Use regression tests, compileall, formatter and `git diff --check`. No PASS is claimed. Capture/disclosure APIs and other image paths remain outstanding; Computer Use stays disabled.
+- **Validation:** focused API/Ollama and Computer Use regression tests 65/65 PASS; compileall and `git diff --check` PASS per developer-reported local output. Formatter and broader acceptance checks remain outstanding; capture/disclosure APIs and other image paths remain. Computer Use stays disabled.
 
 ## 2026-11-04 — ADR-073 Batch 1 text-boundary validator fixed and targeted checks passed
 
