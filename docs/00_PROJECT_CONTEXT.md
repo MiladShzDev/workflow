@@ -1,3 +1,14 @@
+## 2026-11-04 — ADR-073 Batch 6 Chat text-file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Main Chat Composer supports explicit TXT/Markdown/JSON/CSV selection for Computer Use with Local Ollama only; selected files are capped at 64 KiB and validated as UTF-8 without NUL.
+- Upload follows exact local session registration and uses authenticated request-bound ingress. Durable disclosure binds request, conversation, provider, model, payload reference and digest.
+- Blocking review UI displays filename, destination model, MIME, byte length and SHA-256. Reject/dismiss aborts the turn. Only explicit approval sends disclosure ID+digest to the same Local Ollama request.
+- Backend one-time release verifies identity and adds bounded file content as untrusted reference text. No media path is restored; GGUF and remote/WebView Providers remain unsupported.
+- Regression source added for Backend release and Flutter request binding. Local tests, formatting, analyzer, full suites, packaged macOS/TCC and real Ollama E2E are NOT RUN. No PASS is claimed.
+- Source tip: `51630ae807bc217b628f2a55336f115cd4983692`; details in `docs/history/VALIDATION_LOG.md`. Keep both feature gates disabled.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 5 text-only ingress retirement (TARGETED BACKEND VALIDATION PASS)
 
 - Validated source tip on `main`: `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`.
