@@ -1,3 +1,10 @@
+## 2026-11-04 — ADR-073 Flutter regression revalidation (DEVELOPER-REPORTED PASS; OS ACCEPTANCE OPEN)
+
+- Latest local evidence after fast-forward pull to `4fd25fcf17e7733dec93362e270e71b942d8d6e7`: focused `conversation_timeline_test.dart` **9/9 PASS**, full Flutter suite **455/455 PASS**.
+- Backend full suite: **2,355 tests OK, 11 skipped**; `python -m compileall agent api tests` and `git diff --check` completed cleanly.
+- The earlier obsolete oversized-image widget failure and stream-channel shutdown error are superseded by the successful focused and full Flutter reruns.
+- `TASK SEND/QUEUE/REJECTED: invalid_request` runtime log messages were also reported; their origin is not established and they remain a diagnostic follow-up, not a test failure.
+- Batch 6 remains partial: packaged macOS/TCC and live Local Ollama end-to-end acceptance are outstanding. Keep Computer Use `enabled=False` and `execution_enabled=False`.
 ## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (REVALIDATION PENDING)
 
 - Backend: developer-reported full suite **2,355 OK, 11 skipped**; compileall and `git diff --check` clean.
