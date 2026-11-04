@@ -1,3 +1,14 @@
+## 2026-11-04 — Computer Use architecture migrated to text-only target (DOCUMENTATION UPDATED; SOURCE MIGRATION PENDING)
+
+- ADR-073 establishes the text-only model ↔ Computer Use boundary and supersedes ADR-072's multimodal/binary transfer scope. Computer Use is limited to local OS/application control using textual commands and bounded textual/structured-text observations.
+- Existing ActionProtocol/Validator/Executor/Registry, ComputerUseEngine, trusted adapter, app/window discovery, approval/digest, Desktop authentication, request/provider/model binding, execution coordinator, cancellation/timeout and Flutter approval/status UI are designated for reuse; this is not a greenfield rewrite.
+- Required source work: remove screenshot/image-file ingress and Ollama image delivery; replace image-valued READ_SCREEN with actual local Accessibility/OCR text observation; restrict any retained payload transfer to supported UTF-8 text MIME types; align action/API/UI allowlists; define bounded shell-free process policy; revise macOS permission acceptance.
+- The source still contains image capture/disclosure/Ollama image paths and image-valued screen observation. Runtime compliance is NOT achieved. Keep `enabled=False` and `execution_enabled=False`.
+- Updated: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-073), `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`, and `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- Documentation-only change. No source implementation, automated test, macOS build, TCC acceptance or local validation was performed. See changelog; no PASS is claimed.
+
+---
+
 ## 2026-11-03 — Debug macOS Computer Use TCC readiness source update (LOCAL VALIDATION PENDING)
 
 - Added the missing Apple Events usage description and a Debug/Profile-only sandbox exception scoped to System Events, because the current macOS adapter invokes `osascript` against System Events.
