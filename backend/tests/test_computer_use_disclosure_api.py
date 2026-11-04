@@ -97,6 +97,37 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
             prompt="inspect this window", model_id=self.model_id,
         )
 
+    def test_text_file_ingress_enforces_64_kib_before_staging(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+
+        params = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": self.provider_id,
+            "model_id": self.model_id,
+            "filename": "notes.txt",
+        }
+        oversized = self.client.post(
+            "/api/v1/computer-use/ingress/text-file",
+            params=params,
+            content=b"a" * (64 * 1024 + 1),
+            headers={"Content-Type": "text/plain"},
+        )
+        self.assertEqual(oversized.json()["status"], "file_size_limit")
+        self.assertEqual(len(self.payload_store._records), 1)
+
+        boundary = self.client.post(
+            "/api/v1/computer-use/ingress/text-file",
+            params=params,
+            content=b"a" * (64 * 1024),
+            headers={"Content-Type": "text/plain"},
+        )
+        self.assertEqual(boundary.status_code, 201, boundary.text)
+        self.assertEqual(boundary.json()["ingress"]["byte_length"], 64 * 1024)
+
     def test_disclosure_requires_local_desktop_auth(self):
         response = TestClient(self.app).post("/api/v1/computer-use/disclosures", json=self.body)
         self.assertEqual(response.status_code, 401)
