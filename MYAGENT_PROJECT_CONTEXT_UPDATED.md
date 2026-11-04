@@ -6746,3 +6746,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - `python -m compileall agent api tests` completed successfully; `git diff --check` produced no reported errors.
 - This confirms the full Backend regression rerun after correcting stale image-era test assumptions and retired screenshot-module expectations. No runtime media ingress or feature gate was re-enabled.
 - Scope remains limited to Backend regression validation. Flutter format follow-up, packaged macOS build/TCC permissions and live Local Ollama E2E remain open; do not mark Batch 6 or ADR-073 fully accepted. Keep `enabled=False` and `execution_enabled=False`.
+
+
+## 2026-11-04 — Desktop Dart formatting alignment
+
+- Developer ran `dart format lib/main.dart` in the `desktop/` directory and reported **Formatted 1 file (0 changed)**.
+- The local diff supplied for review contained only the formatter's line-wrap change to the fallback backend-startup error message. Applied the exact line-wrap to canonical `desktop/lib/main.dart` on `main`: `c7b676fcf4250c63238bc6347d37f03eb70114db`.
+- No runtime behavior changed. The developer's local modified/untracked `backend/data/` files are preserved runtime/test artifacts; do not remove/reset/stage them indiscriminately.
+- This resolves the identified formatting discrepancy, not overall Batch 6 acceptance. Packaged macOS/TCC validation and live Local Ollama E2E remain outstanding; feature gates stay disabled.
