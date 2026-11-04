@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Batch 6 file_picker v12 API correction (ANALYZER RERUN PENDING)
+
+- Developer-reported rerun after commit `feb80fd10a1ca7dc3683a08e8e6577a127208728`: `flutter analyze` exposed that `file_picker ^12.1.2` returns `List<PlatformFile>` from `pickFiles()`, not a result wrapper; it also deprecates `allowMultiple` and `withData` for single-file selection.
+- Corrected `desktop/lib/main.dart` on `main` to use `FilePicker.pickFile()`, check `PlatformFile.length()` against the 64-KiB bound before reading, then load bytes with `readAsBytes()` and verify the actual byte count. This avoids reading an oversized file into memory before rejecting it.
+- Developer-reported focused Flutter tests still passed before this latest correction: native inference service **30/30**, computer-use ingress service **5/5**. The latest correction has not yet been re-tested or re-analyzed locally.
+- Follow-up source commit: `7b413bf4cb48d1845b1d1d5b59506bc8f1764800`.
+- Batch 6 remains **PARTIAL / VALIDATION PENDING**. Full suites, formatter, analyzer rerun, packaged macOS build, TCC checks and live Local Ollama end-to-end validation remain outstanding. Keep Computer Use `enabled=False` and OS execution `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 developer validation and analyzer follow-up
 
 - Developer-reported local macOS Backend validation against the pulled Batch 6 source:
