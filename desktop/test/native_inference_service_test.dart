@@ -258,6 +258,61 @@ void main() {
   });
 
 
+  test('sends only an explicitly approved text disclosure with its digest and request identity', () async {
+    final client = MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['computer_use_enabled'], isTrue);
+      expect(body['provider_id'], 'provider-ollama');
+      expect(body['conversation_id'], 'c' * 32);
+      expect(body['request_id'], 'local-request-1');
+      expect(body['disclosure_id'], 'd' * 32);
+      expect(body['disclosure_digest'], 'a' * 64);
+      expect(body.containsKey('images'), isFalse);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_id': 'qwen2.5:0.5b',
+        'response': 'answer',
+        'generation_enabled': true,
+        'computer_use': {
+          'schema_version': 1,
+          'status': 'untrusted_model_output',
+          'provider_id': 'provider-ollama',
+          'conversation_id': 'c' * 32,
+          'request_id': 'local-request-1',
+          'model_id': 'qwen2.5:0.5b',
+          'proposal_available': false,
+          'execution_enabled': false,
+        },
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.generateWithLocalOllama(
+      model: 'qwen2.5:0.5b',
+      prompt: 'summarize this file',
+      computerUseEnabled: true,
+      providerId: 'provider-ollama',
+      conversationId: 'c' * 32,
+      requestId: 'local-request-1',
+      disclosureId: 'd' * 32,
+      disclosureDigest: 'a' * 64,
+      client: client,
+    );
+    expect(result['response'], 'answer');
+  });
+
+  test('rejects a disclosure without Computer Use or a valid digest before network access', () async {
+    final client = MockClient((_) async => fail('Invalid disclosure must not be sent.'));
+    await expectLater(
+      NativeInferenceService.generateWithLocalOllama(
+        model: 'qwen2.5:0.5b',
+        prompt: 'hello',
+        disclosureId: 'd' * 32,
+        disclosureDigest: 'invalid',
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('includes the local request ID when Computer Use is disabled', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
