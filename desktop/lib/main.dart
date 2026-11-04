@@ -173,14 +173,11 @@ class _AgentShellState extends State<AgentShell> {
     if (_computerUseTextFileBusy || taskRunning) return;
     setState(() => _computerUseTextFileBusy = true);
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['txt', 'md', 'markdown', 'json', 'csv'],
-        allowMultiple: false,
-        withData: true,
       );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      final file = result.files.single;
+      if (!mounted || file == null) return;
       final extension = (file.extension ?? '').toLowerCase();
       const mediaTypes = {
         'txt': 'text/plain',
@@ -190,9 +187,15 @@ class _AgentShellState extends State<AgentShell> {
         'csv': 'text/csv',
       };
       final mediaType = mediaTypes[extension];
-      final bytes = file.bytes;
-      if (mediaType == null || bytes == null || bytes.isEmpty || bytes.length > 64 * 1024) {
+      final fileLength = await file.length();
+      if (!mounted) return;
+      if (mediaType == null || fileLength <= 0 || fileLength > 64 * 1024) {
         throw ArgumentError('Select a supported text file no larger than 64 KiB.');
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.isEmpty || bytes.length != fileLength || bytes.length > 64 * 1024) {
+        throw ArgumentError('The selected text file changed or could not be read completely.');
       }
       final decoded = utf8.decode(bytes, allowMalformed: false);
       if (decoded.contains('\u0000')) {
