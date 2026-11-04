@@ -1,7 +1,7 @@
 ## ADR-073 — Text-Only Computer Use Interaction Boundary
 
 **Date:** 2026-11-04  
-**Status:** ACCEPTED ARCHITECTURE DECISION / PARTIAL SOURCE IMPLEMENTATION; TARGETED BACKEND VALIDATION PASS (2026-11-04)  
+**Status:** ACCEPTED ARCHITECTURE DECISION / PARTIAL SOURCE IMPLEMENTATION; BATCH 5 TARGETED BACKEND VALIDATION PASS (2026-11-04)  
 **Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)  
 **Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries  
 **Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
@@ -19,7 +19,7 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 5. **Preserve trusted execution:** retain request identity, selected Provider/model binding, Desktop authentication, ActionProtocol canonicalization, ActionValidator/ComputerUsePolicy, immutable per-Action approval, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted platform adapters, execution coordinator, cancellation, timeout, idempotency, terminal fencing and audit boundaries.
 6. **Retire multimodal ingress:** remove Computer Use screen/image capture, image-file selection, image disclosure approval/release and Ollama image attachment delivery. Remove image/media MIME support from the Computer Use payload-transfer contract. Do not remove generic storage code until dependency analysis proves it has no other consumer.
 7. **Text payloads only:** if a payload envelope/store remains useful, its Computer Use allowlist is limited to explicitly supported textual MIME types (initially `text/plain`, `text/markdown`, `application/json`, and `text/csv` only where the consumer supports them). Validate UTF-8, byte limits, digest, request ownership, expiry and destination identity. Reject all other MIME types fail-closed.
-8. **Textual observation action:** replace image-returning `READ_SCREEN` semantics with a text-only observation contract (proposed canonical action: `OBSERVE_UI_TEXT`). Its result must contain bounded, sanitized accessibility/OCR text and stable metadata only. Do not advertise or enable this action until a real local extraction implementation and tests exist. If the platform cannot extract text reliably, return an explicit unsupported/unavailable result; never fall back to an image.
+8. **Textual observation action:** replace image-returning `READ_SCREEN` semantics with a text-only observation contract (proposed canonical action: `OBSERVE_UI_TEXT`). Its result must contain bounded, sanitized accessibility/OCR text and stable metadata only. The action may be advertised only where the real local extraction implementation and its platform-specific tests are available; unsupported targets must fail closed. If the platform cannot extract text reliably, return an explicit unsupported/unavailable result; never fall back to an image.
 9. **OS command execution:** command execution is not unrestricted shell access. Any supported process operation requires an explicit executable/argument allowlist, no shell interpolation, scoped working directory, environment allowlist, timeout, output/CPU/memory limits, cancellation, audit and approval policy. The existing adapter's process capability is not itself authorization.
 10. **Feature gating:** keep Computer Use disabled (`enabled=False` and `execution_enabled=False`) until implementation, local regression, macOS permission checks and end-to-end acceptance are completed. Documentation migration does not imply runtime compliance.
 
@@ -27,10 +27,11 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 
 ### Implementation and validation status — 2026-11-04
 
-- Batch 4 source now provides a macOS Accessibility API text observer, a Swift extraction helper, the `OBSERVE_UI_TEXT` Computer Use action, workflow capability mapping and AgentContainer policy composition. Traversal/output are bounded; secure text-field values are excluded; the adapter validates the exact request parameter shape at proposal and execution boundaries.
-- Legacy image-valued `READ_SCREEN` is retained only as a compatibility action identifier and now fails closed without invoking screenshot capture or returning image data.
-- Developer-reported focused local macOS Backend validation at `8412ed6123179f089fc40056df8748861482e6e2`: 20/20 text-contract, 5 passed + 1 opt-in skipped observer, 41/41 macOS adapter, 9/9 AgentContainer composition and 12/12 IDE workflow tests; compileall and diff-check clean. The opt-in real TextEdit Accessibility smoke test was separately reported 6/6 PASS. See `docs/history/VALIDATION_LOG.md`.
-- This is a partial implementation and targeted Backend validation only. Full ADR-073 conformance, retirement of legacy capture/disclosure APIs and Flutter image-ingress surfaces, full Backend/Flutter validation, packaged macOS build/TCC, and end-to-end Chat acceptance remain open. Keep `enabled=False` and `execution_enabled=False`.
+- Batch 4 provides a read-only macOS Accessibility text observer, a Swift extraction helper and the `OBSERVE_UI_TEXT` action. Traversal/output are bounded, secure text-field values are excluded, and proposal/execution parameter shapes are validated.
+- Batch 5 retires screenshot/window capture routes and the capture-service composition, removes obsolete screen-capture modules/exports, and removes `READ_SCREEN` from adapter support and policy allowlists. The enum identifier remains only for wire compatibility and is rejected fail-closed. The Accessibility text observer remains supported.
+- Desktop Computer Use ingress is now session registration plus bounded UTF-8 text-file upload; the text upload service is not yet wired to a main-chat file-picker UI. Disclosure review APIs remain for the retained text-ingress contract.
+- Developer-reported local macOS Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`: 100 focused tests passed, 2 skipped, 0 failures/errors across disclosure API, text file ingress API, macOS adapter, AgentContainer composition, text contract, Accessibility observer and IDE workflow; compileall and diff-check clean. Exact commands are in `docs/history/VALIDATION_LOG.md`.
+- This remains targeted Backend validation, not full ADR-073/product acceptance. Full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification, and Chat UI integration for text-file upload remain open. Keep `enabled=False` and `execution_enabled=False`.
 
 ### Consequences
 
