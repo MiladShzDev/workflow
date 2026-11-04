@@ -260,7 +260,7 @@ void main() {
     expect(find.text('Cancel action'), findsNothing);
   });
 
-  testWidgets('rejects malformed and oversized screen observations', (tester) async {
+  testWidgets('renders text observations without decoding legacy image payloads', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -268,16 +268,17 @@ void main() {
             messages: [],
             proposals: [
               {
-                'proposal_id': 'proposal-invalid-image',
+                'proposal_id': 'proposal-text-observation',
                 'status': 'succeeded',
-                'action': 'read_screen',
+                'action': 'observe_ui_text',
                 'parameters': {},
               },
             ],
             executionStates: {
-              'proposal-invalid-image': {
+              'proposal-text-observation': {
                 'status': 'succeeded',
                 'result_data': {
+                  'text': 'Settings window is open',
                   'mime_type': 'image/png',
                   'image_base64': 'bm90LWEtcG5n',
                 },
@@ -288,41 +289,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Screen observation'), findsNothing);
+    expect(find.text('text: Settings window is open'), findsOneWidget);
+    expect(find.textContaining('image_base64'), findsNothing);
+    expect(find.textContaining('image/png'), findsNothing);
     expect(find.byType(Image), findsNothing);
-  });
-
-  testWidgets('does not decode screen observations above the encoded size limit', (tester) async {
-    final oversizedBase64 = List<String>.filled(12 * 1024 * 1024 + 1, 'A').join();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [],
-            proposals: const [
-              {
-                'proposal_id': 'proposal-large-image',
-                'status': 'succeeded',
-                'action': 'read_screen',
-                'parameters': {},
-              },
-            ],
-            executionStates: {
-              'proposal-large-image': {
-                'status': 'succeeded',
-                'result_data': {
-                  'mime_type': 'image/png',
-                  'image_base64': oversizedBase64,
-                },
-              },
-            },
-          ),
-        ),
-      ),
-    );
-
     expect(find.text('Screen observation'), findsNothing);
-    expect(find.byType(Image), findsNothing);
   });
 
 }
