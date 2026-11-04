@@ -1,7 +1,7 @@
 ## ADR-073 — Text-Only Computer Use Interaction Boundary
 
 **Date:** 2026-11-04  
-**Status:** ACCEPTED ARCHITECTURE DECISION / PARTIAL SOURCE IMPLEMENTATION; BATCH 5 TARGETED BACKEND VALIDATION PASS (2026-11-04)  
+**Status:** ACCEPTED ARCHITECTURE DECISION / BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)  
 **Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)  
 **Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries  
 **Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
@@ -30,6 +30,7 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 - Batch 4 provides a read-only macOS Accessibility text observer, a Swift extraction helper and the `OBSERVE_UI_TEXT` action. Traversal/output are bounded, secure text-field values are excluded, and proposal/execution parameter shapes are validated.
 - Batch 5 retires screenshot/window capture routes and the capture-service composition, removes obsolete screen-capture modules/exports, and removes `READ_SCREEN` from adapter support and policy allowlists. The enum identifier remains only for wire compatibility and is rejected fail-closed. The Accessibility text observer remains supported.
 - Desktop Computer Use ingress is now session registration plus bounded UTF-8 text-file upload; the text upload service is not yet wired to a main-chat file-picker UI. Disclosure review APIs remain for the retained text-ingress contract.
+- **Batch 6 source update (2026-11-04):** The main Chat Composer now exposes an allowlisted text-file picker for Local Ollama Computer Use. Selected files are limited to 64 KiB in Desktop, validated as UTF-8 without NUL, staged through the authenticated text-only ingress endpoint, and represented by a request/conversation/provider/model-bound disclosure. The user sees the filename, destination, MIME type, byte length and SHA-256 and must explicitly approve or reject. Only an approved disclosure ID+digest is sent to the Local Ollama inference API; Backend claims and releases the payload once, verifies the exact request identity, and adds bounded UTF-8 content as explicitly untrusted reference text. No file bytes are sent to Flutter logs, WebView or remote Providers. Added Backend and Flutter service regression tests. **All Batch 6 local tests, formatting, analyzer, full suites and macOS end-to-end validation remain NOT RUN.**
 - Developer-reported local macOS Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`: 100 focused tests passed, 2 skipped, 0 failures/errors across disclosure API, text file ingress API, macOS adapter, AgentContainer composition, text contract, Accessibility observer and IDE workflow; compileall and diff-check clean. Exact commands are in `docs/history/VALIDATION_LOG.md`.
 - This remains targeted Backend validation, not full ADR-073/product acceptance. Full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification, and Chat UI integration for text-file upload remain open. Keep `enabled=False` and `execution_enabled=False`.
 
