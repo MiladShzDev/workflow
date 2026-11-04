@@ -1,3 +1,9 @@
+## ADR-073 text-only presentation alignment — 2026-11-04
+
+- Proposal execution details are rendered as text only. The Chat card no longer decodes or displays image/Base64 observations.
+- The only supported UI observation action is `observe_ui_text`; legacy `read_screen` remains compatibility-only and cannot be executed or cancelled as a managed observation.
+- This UI alignment does not enable OS execution. The Backend execution use case remains disabled pending local regression, packaged macOS/TCC and live Local Ollama acceptance.
+
 > **ADR-073 supersession:** Any older image/screenshot attachment or `READ_SCREEN` instructions in this document are historical and must not be used. Computer Use ingress and model interaction are text-only; `OBSERVE_UI_TEXT` is the supported observation action. Keep both execution flags disabled.
 
 ## CU-04B — Local Backend credential lifecycle
