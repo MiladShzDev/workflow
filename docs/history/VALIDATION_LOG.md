@@ -1,3 +1,16 @@
+## 2026-11-04 — ADR-073 Batch 6 file-picker correction (FOCUSED FLUTTER VALIDATION PASS; ANALYZER INFO LINTS REMAIN)
+
+- Developer-reported local macOS commands after fast-forward pull to source tip `55a470989b9a250b7faf982e84ab2ed01073a867`:
+  - `dart format lib/main.dart` — completed; formatter reported **1 file formatted**.
+  - `flutter analyze` — completed with **25 info-level lints, 0 warnings, 0 errors**. No analyzer-clean claim is made. Findings are style/maintainability suggestions: 9 flow-control brace suggestions in `lib/main.dart`, one `prefer_final_fields`, two null-aware-element suggestions, four unnecessary string escapes, and nine string-interpolation suggestions in tests.
+  - `flutter test test/native_inference_service_test.dart` — **30/30 PASS**.
+  - `flutter test test/computer_use_ingress_service_test.dart` — **5/5 PASS**.
+- The earlier blocking `file_picker` API errors (undefined `FilePicker.platform` and invalid result-wrapper access) are absent from this analyzer run. No analyzer warning/error remains.
+- Evidence is developer-reported local output; this environment did not execute the commands. The formatter reported that it changed `lib/main.dart`; inspect local `git status` before pulling further changes to avoid losing or accidentally mixing that working-tree formatting change.
+- Scope is the two focused Flutter suites and analyzer only. Full Flutter/Backend suites, packaged macOS build, TCC checks and live Local Ollama end-to-end validation remain outstanding. Batch 6 remains **PARTIAL / NOT ACCEPTED**. Keep Computer Use `enabled=False` and OS execution `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 file_picker v12 API correction (ANALYZER RERUN PENDING)
 
 - Developer-reported rerun after commit `feb80fd10a1ca7dc3683a08e8e6577a127208728`: `flutter analyze` exposed that `file_picker ^12.1.2` returns `List<PlatformFile>` from `pickFiles()`, not a result wrapper; it also deprecates `allowMultiple` and `withData` for single-file selection.
