@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Batch 6 focused Flutter validation (PARTIAL)
+
+- Developer-reported `dart format lib/main.dart` completed.
+- `flutter analyze`: 25 info-level lints, 0 warnings, 0 errors; no clean-analyzer claim.
+- Focused Flutter tests: native inference service **30/30 PASS**, Computer Use ingress service **5/5 PASS**.
+- The previous blocking file-picker API errors are resolved. This is focused validation only; full suites, packaged macOS/TCC and live Ollama E2E remain outstanding. Batch 6 is not accepted.
+- Exact evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 Chat text-file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Main Chat Composer supports explicit TXT/Markdown/JSON/CSV selection for Computer Use with Local Ollama only; selected files are capped at 64 KiB and validated as UTF-8 without NUL.
