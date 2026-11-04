@@ -1,3 +1,16 @@
+## 2026-11-04 — ADR-073 Batch 6 text-file Chat ingress and explicit disclosure (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
+
+- Source tip: `51630ae807bc217b628f2a55336f115cd4983692` on `main` (Batch 6 source/test changes; documentation commits follow).
+- Desktop Chat Composer now offers explicit selection of `.txt`, `.md`, `.markdown`, `.json` and `.csv` files for Computer Use with Local Ollama only. Desktop rejects empty, over-64-KiB, invalid-UTF-8 and NUL-containing selections before upload.
+- After request-bound session registration, the selected file is uploaded through the authenticated text-only ingress service and a durable disclosure is created with exact request/conversation/provider/model identity, payload reference, digest and idempotency key.
+- A non-dismissible review dialog shows filename, selected Local Ollama destination, MIME type, byte length and SHA-256. Reject/dismiss does not invoke inference with the file. Approval records the exact disclosure decision; the Ollama API accepts only the disclosure ID+digest alongside the matching Computer Use request.
+- Backend performs one-time disclosure release under exact identity checks and injects the bounded UTF-8 file contents into the selected Local Ollama prompt as untrusted reference data. Media/image fields remain unsupported. GGUF, remote/WebView Providers and general attachment paths remain unsupported.
+- Regression source added/updated: `backend/tests/test_native_inference_api.py` (approved disclosure release, exact identity and incomplete disclosure rejection) and `desktop/test/native_inference_service_test.dart` (approved disclosure request binding and malformed disclosure rejection). Existing ingress service tests cover upload and explicit create/decision APIs.
+- **LOCAL VALIDATION NOT RUN:** Python focused test, compileall, `git diff --check`, Dart format, focused Flutter tests, `flutter analyze`, full Backend/Flutter suites, packaged macOS build, TCC checks and real Local Ollama end-to-end validation have not been executed in this environment. No PASS is claimed.
+- Keep Computer Use `enabled=False` and OS execution `execution_enabled=False`. Batch 6 is SOURCE UPDATED / VALIDATION PENDING, not accepted.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 5 text-only ingress retirement (TARGETED LOCAL BACKEND VALIDATION PASS)
 
 - Validated source tip: `cad6f5d5d646b3a9f161a6ce6384a70196ad3775` on `main`. The developer pulled with `git pull --ff-only origin main`; the pull fast-forwarded from `b5b13c830ea8e7e177a7d7f2e63ea76f634a86ad`.
