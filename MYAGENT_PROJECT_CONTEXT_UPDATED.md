@@ -1,3 +1,15 @@
+## 2026-11-04 — ADR-073 Batch 6 Chat text-file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Main Chat Composer now supports explicit TXT/Markdown/JSON/CSV selection for Computer Use with Local Ollama only. Desktop rejects empty files, invalid UTF-8, NUL and selections above 64 KiB.
+- After request-bound Local Ollama session registration, the selected text is uploaded through the authenticated text-only ingress endpoint and recorded as a durable disclosure bound to request, conversation, provider and model.
+- A blocking review dialog displays filename, destination model, MIME, byte count and SHA-256. Reject/dismiss aborts the turn; only explicit approval sends the immutable disclosure ID+digest with the same Local Ollama request.
+- Backend claims/releases the approved payload once after exact identity checks and adds bounded UTF-8 content as untrusted reference text. No media/image transfer, remote/WebView Provider support or GGUF support was added.
+- Regression tests were added in `backend/tests/test_native_inference_api.py` and `desktop/test/native_inference_service_test.dart`. Local Backend/Flutter tests, formatting, analyzer, full suites, packaged macOS/TCC and live Ollama E2E are NOT RUN. No PASS is claimed.
+- Source changes: `f3cc824bc2ba36ef4c38f81f165cbac3cc1bb0ec` through `51630ae807bc217b628f2a55336f115cd4983692`; documentation and roadmap follow in Git history. Keep `enabled=False` and `execution_enabled=False`.
+- Detailed evidence/status: `docs/history/VALIDATION_LOG.md`, `docs/roadmap/CURRENT_PHASE.md`, ADR-073.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 5 text-only ingress retirement (TARGETED BACKEND VALIDATION PASS)
 
 - Validated source tip on `main`: `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`.
