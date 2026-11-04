@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 6 64 KiB ingress-boundary correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source changes on `main`: canonical `MAX_COMPUTER_USE_TEXT_FILE_BYTES = 64 * 1024`; authenticated ingress rejects larger bodies before staging; Flutter ingress client uses the same bound; Local Ollama checks disclosure metadata before consuming its one-time release claim.
+- Added Backend regressions for the exact 64 KiB boundary and for oversized disclosure rejection without calling the release service; updated the Flutter ingress oversize fixture to the canonical bound.
+- **Not run in this environment:** Backend tests/compileall, Dart formatter, focused Flutter tests/analyzer, full suites, packaged macOS build/TCC and live Local Ollama E2E. No PASS is claimed for this correction. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 file-picker correction (FOCUSED FLUTTER VALIDATION PASS; ANALYZER INFO LINTS REMAIN)
 
 - Developer-reported local macOS commands after fast-forward pull to source tip `55a470989b9a250b7faf982e84ab2ed01073a867`:
