@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 3 assertion fix committed; local rerun pending
+
+- Fixed the single reported Batch 3 test mismatch: provider payload test now expects the textual bytes it stages, in line with ADR-073.
+- Source commit: `48f0f67097d213a9159d043f0e2c895a58f7ed67`.
+- Developer's pre-fix run reported 67/68 tests passing; the focused test and full suite must be rerun against the fix. No post-fix PASS is claimed.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 3 text-only payload boundary source migration (LOCAL VALIDATION PENDING)
 
 - Direct-main source migration restricts Computer Use envelopes, payload storage, durable disclosure metadata and macOS payload import to `text/plain`, `text/markdown`, `application/json`, and `text/csv`; UTF-8, NUL and strict JSON checks are enforced at storage.
