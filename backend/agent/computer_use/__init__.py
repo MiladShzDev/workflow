@@ -20,6 +20,13 @@ from agent.computer_use.workflow import IDEWorkflowComposer, WorkflowCapability,
 from agent.computer_use.orchestration import ComputerUseExecutionOrchestrator, ExecutionStatus, StepExecutionResult, WorkflowExecutionResult
 from agent.computer_use.macos_adapter import MacOSComputerAdapter, MacOSPointerKeyboardAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
+from agent.computer_use.text_contract import (
+    ObservedUIElement,
+    TextObservationRequest,
+    TextObservationResult,
+    TextObservationStatus,
+    validate_text_only_payload,
+)
 
 __all__ = [
     "ComputerUseAction",
@@ -58,6 +65,11 @@ __all__ = [
     "ComputerUsePolicy",
     "ComputerUseRequest",
     "ComputerUseResult",
+    "ObservedUIElement",
+    "TextObservationRequest",
+    "TextObservationResult",
+    "TextObservationStatus",
+    "validate_text_only_payload",
     "UnsupportedPlatformAdapter",
 ]
 

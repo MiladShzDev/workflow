@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from agent.computer_use.text_contract import validate_text_only_payload
+
 
 class ComputerUseAction(str, Enum):
     LAUNCH_APPLICATION = "launch_application"
@@ -14,6 +16,8 @@ class ComputerUseAction(str, Enum):
     HOTKEY = "hotkey"
     SCROLL = "scroll"
     DRAG = "drag"
+    # Legacy image-valued action retained only for compatibility with stored proposals.
+    # ComputerUsePolicy rejects it under ADR-073; OBSERVE_UI_TEXT is not advertised yet.
     READ_SCREEN = "read_screen"
     WAIT_FOR = "wait_for"
     CLOSE_APPLICATION = "close_application"
@@ -29,6 +33,17 @@ class ComputerUseRequest:
     destructive: bool = False
     confirmation_required: bool = False
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.action, ComputerUseAction):
+            raise ValueError("action must be a ComputerUseAction")
+        if not isinstance(self.parameters, dict):
+            raise ValueError("computer-use parameters must be an object")
+        validate_text_only_payload(self.parameters)
+        # Timeout policy remains centralized in ComputerUsePolicy so rejected
+        # requests preserve the existing non-throwing engine validation path.
+        if type(self.destructive) is not bool or type(self.confirmation_required) is not bool:
+            raise ValueError("computer-use flags must be booleans")
+
 
 @dataclass(frozen=True)
 class ComputerUseResult:
@@ -36,6 +51,15 @@ class ComputerUseResult:
     message: str
     data: dict[str, Any] = field(default_factory=dict)
     cancelled: bool = False
+
+    def __post_init__(self) -> None:
+        if type(self.success) is not bool or type(self.cancelled) is not bool:
+            raise ValueError("computer-use result flags must be booleans")
+        if not isinstance(self.message, str):
+            raise ValueError("computer-use result message must be text")
+        if not isinstance(self.data, dict):
+            raise ValueError("computer-use result data must be an object")
+        validate_text_only_payload(self.data)
 
 
 @dataclass(frozen=True)
@@ -46,6 +70,8 @@ class ComputerUsePolicy:
     max_timeout_seconds: int = 120
 
     def validate(self, request: ComputerUseRequest) -> str | None:
+        if request.action is ComputerUseAction.READ_SCREEN:
+            return "Image-valued READ_SCREEN is forbidden by the text-only Computer Use contract"
         if request.action not in self.allowed_actions:
             return "Computer-use action is not allowed"
         if not isinstance(request.timeout_seconds, int) or isinstance(request.timeout_seconds, bool):

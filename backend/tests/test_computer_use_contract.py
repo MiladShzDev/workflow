@@ -17,6 +17,7 @@ class ComputerUseContractTests(unittest.TestCase):
                 ComputerUseAction.LAUNCH_APPLICATION,
                 ComputerUseAction.CLICK,
                 ComputerUseAction.TYPE_TEXT,
+                ComputerUseAction.READ_SCREEN,
             })
         )
         self.engine = ComputerUseEngine(UnsupportedPlatformAdapter(), self.policy)
@@ -28,12 +29,15 @@ class ComputerUseContractTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("unsupported on platform", result.message)
 
-    def test_policy_rejects_action_not_allowlisted(self):
+    def test_policy_rejects_legacy_image_read_screen(self):
         result = self.engine.execute(
             ComputerUseRequest(ComputerUseAction.READ_SCREEN)
         )
         self.assertFalse(result.success)
-        self.assertEqual(result.message, "Computer-use action is not allowed")
+        self.assertEqual(
+            result.message,
+            "Image-valued READ_SCREEN is forbidden by the text-only Computer Use contract",
+        )
 
     def test_policy_rejects_timeout_outside_boundary(self):
         result = self.engine.execute(

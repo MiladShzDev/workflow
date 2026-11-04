@@ -146,6 +146,12 @@ The Unicode helper now calls `CGEvent.keyboardSetUnicodeString(stringLength:unic
 
 
 
+## ADR-073 Batch 1 — Text boundary and observation schema (SOURCE ADDED; VALIDATION PENDING)
+
+The Backend now defines a strict structural text-only payload validator and version-1 local UI text-observation request/result data contracts in `agent/computer_use/text_contract.py`. The Computer Use request/result models reject binary/non-JSON values, media-shaped fields and image/audio/video data URIs. The legacy image-valued `READ_SCREEN` action is explicitly denied by `ComputerUsePolicy`; it remains in the enum only to recognize/reject legacy proposals. No `OBSERVE_UI_TEXT` execution action is registered or advertised by this batch.
+
+The schema is preparatory: it does not claim an Accessibility/OCR adapter, Provider transport integration, payload-store MIME migration or runtime text observation. Those remain subsequent migration work. Local Backend tests, compile checks and regression validation have not been run in this environment; do not claim Batch 1 acceptance or enable Computer Use.
+
 ## Implementation status — 2026-11-02 (CU-BD-02 baseline)
 
 The first bounded implementation slice adds the immutable typed envelope and a request-scoped temporary payload store in `backend/agent/computer_use/data_envelope.py` and `payload_store.py`. It enforces opaque references, request ownership, expiry, per-item and aggregate quotas, digest/length verification, restricted temporary-file permissions, explicit cleanup/deletion and basic known-format MIME checks. Developer-reported local validation covers the 10 payload-store tests, compileall, 32 approval/execution tests and the subsequent full Backend suite. This does not validate real macOS transfer or Provider delivery. The store is not yet wired into Action execution or Provider delivery, and all Computer Use activation flags remain disabled.
