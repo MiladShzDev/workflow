@@ -1,6 +1,8 @@
+> **2026-11-04 — Batch 6 source status:** Main Chat's Local Ollama Computer Use path now supports explicit text-file selection, authenticated request-bound staging, a blocking digest-bound approval dialog and one-time Backend release of approved UTF-8 text as untrusted reference content. This is source-only status; focused Backend/Flutter tests, formatter, analyzer, full suites and packaged macOS/TCC/Ollama E2E remain NOT RUN. Keep both Computer Use execution gates disabled.
+
 # Current Computer Use architecture — Text-only OS and application control (2026-11-04)
 
-**Status:** TARGET ARCHITECTURE ACCEPTED; PARTIAL SOURCE MIGRATION; BATCH 5 TARGETED BACKEND VALIDATION PASS (2026-11-04)  
+**Status:** TARGET ARCHITECTURE ACCEPTED; BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)  
 **Decision:** ADR-073 supersedes ADR-072's multimodal transfer scope. ADR-069/070/071 remain binding where compatible.
 
 ## Architectural boundary
