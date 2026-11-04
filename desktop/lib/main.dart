@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -113,6 +114,8 @@ class _AgentShellState extends State<AgentShell> {
   String? selectedChatProviderId;
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
+  Map<String, dynamic>? _pendingComputerUseTextFile;
+  bool _computerUseTextFileBusy = false;
   List<Map<String, dynamic>> computerUseProposals = const [];
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
   final Set<String> _computerUseExecutingProposalIds = {};
@@ -155,6 +158,62 @@ class _AgentShellState extends State<AgentShell> {
     return null;
   }
 
+  Future<void> _pickComputerUseTextFile() async {
+    final provider = _selectedChatProvider();
+    final configuration = provider?['configuration'];
+    if (!_computerUseEnabled ||
+        provider == null ||
+        provider['provider_type'] != 'local' ||
+        (configuration is Map && configuration['model_kind'] == 'gguf')) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Text-file sharing requires Computer Use with a Local Ollama model.'),
+      ));
+      return;
+    }
+    if (_computerUseTextFileBusy || taskRunning) return;
+    setState(() => _computerUseTextFileBusy = true);
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['txt', 'md', 'markdown', 'json', 'csv'],
+        allowMultiple: false,
+        withData: true,
+      );
+      if (!mounted || result == null || result.files.isEmpty) return;
+      final file = result.files.single;
+      final extension = (file.extension ?? '').toLowerCase();
+      const mediaTypes = {
+        'txt': 'text/plain',
+        'md': 'text/markdown',
+        'markdown': 'text/markdown',
+        'json': 'application/json',
+        'csv': 'text/csv',
+      };
+      final mediaType = mediaTypes[extension];
+      final bytes = file.bytes;
+      if (mediaType == null || bytes == null || bytes.isEmpty || bytes.length > 64 * 1024) {
+        throw ArgumentError('Select a supported text file no larger than 64 KiB.');
+      }
+      final decoded = utf8.decode(bytes, allowMalformed: false);
+      if (decoded.contains('\\u0000')) {
+        throw ArgumentError('Text files containing NUL characters cannot be shared.');
+      }
+      setState(() => _pendingComputerUseTextFile = {
+        'name': file.name,
+        'media_type': mediaType,
+        'bytes': bytes,
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not select this text file: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _computerUseTextFileBusy = false);
+    }
+  }
+
   Future<void> loadConversations() async {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
@@ -181,6 +240,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _conversationLoadGeneration++;
       _computerUseEnabled = false;
+      _pendingComputerUseTextFile = null;
       controller.clear();
     });
   }
@@ -314,6 +374,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationLoading = true;
       conversationError = null;
       _computerUseEnabled = false;
+      _pendingComputerUseTextFile = null;
       controller.clear();
     });
     final transcript = await TaskService.getConversation(id);
@@ -452,6 +513,20 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final computerUseEnabled = _computerUseEnabled;
+    final selectedTextFile = _pendingComputerUseTextFile;
+    if (selectedTextFile != null && !computerUseEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Enable Computer Use before sharing a text file.'),
+      ));
+      return;
+    }
+    if (selectedTextFile != null && (selectedProvider['provider_type'] != 'local' ||
+        (selectedProvider['configuration'] is Map && selectedProvider['configuration']['model_kind'] == 'gguf'))) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Text-file sharing currently requires a Local Ollama model.'),
+      ));
+      return;
+    }
     if (computerUseEnabled && selectedProvider['provider_type'] != 'local') {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Computer Use in Chat currently supports Local Ollama only. Select a Local Ollama model or disable Computer Use.'),
@@ -469,10 +544,11 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       conversationStarted = true;
       _computerUseEnabled = false;
+      _pendingComputerUseTextFile = null;
     });
     controller.clear();
     if (selectedProvider['provider_type'] == 'local') {
-      await _sendLocalPrompt(selectedProvider, text, submittedConversationId, computerUseEnabled: computerUseEnabled);
+      await _sendLocalPrompt(selectedProvider, text, submittedConversationId, computerUseEnabled: computerUseEnabled, textFile: selectedTextFile);
       return;
     }
     final queued = await TaskService.queueTask(
@@ -563,7 +639,7 @@ class _AgentShellState extends State<AgentShell> {
     );
   }
 
-  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId, {bool computerUseEnabled = false}) async {
+  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId, {bool computerUseEnabled = false, Map<String, dynamic>? textFile}) async {
     final configuration = provider['configuration'];
     if (configuration is! Map) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
@@ -622,12 +698,128 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted) return;
     setState(() => activeRequestId = requestId);
+    String? disclosureId;
+    String? disclosureDigest;
+    if (textFile != null) {
+      try {
+        if (!computerUseEnabled || conversationId == null) {
+          throw StateError('Text-file disclosure requires an active Computer Use conversation.');
+        }
+        final upload = await ComputerUseIngressService.uploadTextFile(
+          requestId: requestId,
+          conversationId: conversationId,
+          providerId: providerId,
+          modelId: modelId,
+          filename: textFile['name'] as String,
+          mediaType: textFile['media_type'] as String,
+          bytes: List<int>.from(textFile['bytes'] as List<int>),
+        );
+        final ingress = upload['ingress'];
+        if (ingress is! Map<String, dynamic> ||
+            ingress['payload_ref'] is! String ||
+            ingress['sha256'] is! String ||
+            ingress['byte_length'] is! int) {
+          throw const FormatException('Text-file ingress response is incomplete.');
+        }
+        final created = await ComputerUseIngressService.createDisclosure(
+          requestId: requestId,
+          conversationId: conversationId,
+          providerId: providerId,
+          modelId: modelId,
+          payloadRef: ingress['payload_ref'] as String,
+          idempotencyKey: '$requestId-text-file-1',
+        );
+        final disclosure = created['disclosure'];
+        if (disclosure is! Map<String, dynamic> ||
+            disclosure['disclosure_id'] is! String ||
+            disclosure['digest'] is! String ||
+            disclosure['status'] != 'pending_approval') {
+          throw const FormatException('Text-file disclosure response is invalid.');
+        }
+        final decision = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Review text-file sharing'),
+            content: SizedBox(
+              width: 440,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('File: ${textFile['name']}'),
+                  const SizedBox(height: 6),
+                  Text('Destination: ${provider['display_name'] ?? providerId}'),
+                  Text('Type: ${ingress['media_type']} · ${ingress['byte_length']} bytes'),
+                  const SizedBox(height: 12),
+                  const Text('The file content will be sent to this selected Local Ollama model as untrusted text. It will not be sent before you approve.'),
+                  const SizedBox(height: 8),
+                  SelectableText('SHA-256: ${ingress['sha256']}'),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                key: const ValueKey<String>('computer-use-text-file-reject'),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Reject'),
+              ),
+              FilledButton(
+                key: const ValueKey<String>('computer-use-text-file-approve'),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Approve sharing'),
+              ),
+            ],
+          ),
+        );
+        final approved = decision == true;
+        await ComputerUseIngressService.decideDisclosure(
+          disclosureId: disclosure['disclosure_id'] as String,
+          conversationId: conversationId,
+          digest: disclosure['digest'] as String,
+          decision: approved ? 'approved' : 'rejected',
+        );
+        if (!approved) {
+          await TaskService.cancelTask(requestId);
+          if (mounted && activeRequestId == requestId) {
+            setState(() {
+              activeRequestId = null;
+              taskRunning = false;
+              _taskCancellationInProgress = false;
+              conversationMessages = [...conversationMessages, {
+                'role': 'assistant',
+                'content': 'اشتراک فایل رد شد؛ محتوای فایل به مدل ارسال نشد و هیچ اقدام سیستمی اجرا نشد.',
+              }];
+            });
+          }
+          return;
+        }
+        disclosureId = disclosure['disclosure_id'] as String;
+        disclosureDigest = disclosure['digest'] as String;
+      } catch (error) {
+        await TaskService.cancelTask(requestId);
+        if (mounted && activeRequestId == requestId) {
+          setState(() {
+            activeRequestId = null;
+            taskRunning = false;
+            _taskCancellationInProgress = false;
+            conversationMessages = [...conversationMessages, {
+              'role': 'assistant',
+              'content': 'اشتراک فایل انجام نشد و محتوای فایل به مدل ارسال نشد: $error',
+            }];
+          });
+        }
+        return;
+      }
+    }
+    if (!mounted) return;
     try {
       final result = await NativeInferenceService.generateWithLocalOllama(
         model: configuration['model_id']?.toString() ?? '',
         prompt: promptWithContext + computerUsePrompt,
         computerUseEnabled: computerUseEnabled,
         providerId: providerId, conversationId: conversationId, requestId: requestId,
+        disclosureId: disclosureId, disclosureDigest: disclosureDigest,
       );
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
@@ -752,7 +944,13 @@ class _AgentShellState extends State<AgentShell> {
                     providersLoading: loadingChatProviders,
                     conversationStarted: conversationStarted,
                     computerUseEnabled: _computerUseEnabled,
-                    onComputerUseChanged: (enabled) => setState(() => _computerUseEnabled = enabled),
+                    onComputerUseChanged: (enabled) => setState(() {
+                      _computerUseEnabled = enabled;
+                      if (!enabled) _pendingComputerUseTextFile = null;
+                    }),
+                    onPickTextFile: _pickComputerUseTextFile,
+                    pendingTextFileName: _pendingComputerUseTextFile?['name']?.toString(),
+                    onClearTextFile: () => setState(() => _pendingComputerUseTextFile = null),
                     onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
                   ),
                 ),
@@ -792,6 +990,9 @@ class AgentHome extends StatelessWidget {
   final bool conversationStarted;
   final bool computerUseEnabled;
   final ValueChanged<bool> onComputerUseChanged;
+  final VoidCallback onPickTextFile;
+  final String? pendingTextFileName;
+  final VoidCallback onClearTextFile;
 
   const AgentHome({
     super.key,
@@ -819,6 +1020,9 @@ class AgentHome extends StatelessWidget {
     required this.onProviderChanged,
     required this.computerUseEnabled,
     required this.onComputerUseChanged,
+    required this.onPickTextFile,
+    this.pendingTextFileName,
+    required this.onClearTextFile,
     this.conversationStarted = false,
   });
 
@@ -978,6 +1182,22 @@ class AgentHome extends StatelessWidget {
                                       if (!taskRunning) onSend();
                                     },
                                   ),
+                                  if (pendingTextFileName != null)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                                      child: Row(children: [
+                                        const Icon(Icons.attach_file_rounded, size: 16),
+                                        const SizedBox(width: 6),
+                                        Expanded(child: Text(pendingTextFileName!, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                        IconButton(
+                                          key: const ValueKey<String>('computer-use-text-file-clear'),
+                                          tooltip: 'Remove selected file',
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: onClearTextFile,
+                                          icon: const Icon(Icons.close_rounded, size: 16),
+                                        ),
+                                      ]),
+                                    ),
                                   const SizedBox(height: 4),
                                   LayoutBuilder(
                                     builder: (context, constraints) {
@@ -1113,6 +1333,13 @@ class AgentHome extends StatelessWidget {
                                         runSpacing: 4,
                                         crossAxisAlignment: WrapCrossAlignment.center,
                                         children: [
+                                          IconButton(
+                                            key: const ValueKey<String>('computer-use-text-file-picker'),
+                                            tooltip: 'Attach a text file (Computer Use)',
+                                            onPressed: taskRunning ? null : onPickTextFile,
+                                            icon: const Icon(Icons.attach_file_rounded, size: 19),
+                                            visualDensity: VisualDensity.compact,
+                                          ),
                                           const _ComposerToggle(
                                             key: ValueKey<String>('web-search-toggle'),
                                             tooltip: 'Search the web',
