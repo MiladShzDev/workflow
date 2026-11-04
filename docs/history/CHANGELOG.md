@@ -1,3 +1,10 @@
+## 2026-11-04 — Batch 6 Flutter analyzer follow-up
+
+- Fixed the file picker call to use the API exposed by the pinned `file_picker` package instead of `FilePicker.platform`.
+- Added an unmounted-state guard before opening the disclosure review dialog; if the widget is disposed after disclosure creation, the disclosure is explicitly rejected and the request is cancelled.
+- Developer-reported targeted Backend tests: 40/40 PASS; focused Flutter tests: 30/30 and 5/5 PASS. Initial analyzer found the API error plus info-level lints; rerun after the fix is pending.
+- Source commit: 62c09635e1ab55a0bb2e61c4be5ea474afc2aec9.
+
 ## 2026-11-04 — ADR-073 Batch 6 text-only Chat file sharing source update (LOCAL VALIDATION PENDING)
 
 - Added a Composer text-file picker for explicit Local Ollama Computer Use sharing; allowlist: TXT, Markdown, JSON and CSV; selected bytes are capped at 64 KiB in Desktop and validated as UTF-8 without NUL.
