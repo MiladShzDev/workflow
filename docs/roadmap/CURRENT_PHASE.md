@@ -1,3 +1,17 @@
+## 2026-11-04 — ADR-073 Batch 6 text-only Chat file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+**Current scope:** connect the existing bounded text-file ingress and durable disclosure review to the main Chat Composer without restoring image/media transfer.
+
+- Composer picker: TXT, Markdown, JSON and CSV; Local Ollama Computer Use only; Desktop selection limit 64 KiB, strict UTF-8 and NUL rejection.
+- Upload: authenticated request-bound text ingress after exact local session registration.
+- Review: blocking explicit approve/reject dialog with filename, selected destination, MIME, byte count and SHA-256; reject/dismiss aborts the inference turn.
+- Delivery: only approved disclosure ID+digest accompanies the exact Local Ollama request. Backend one-time release rechecks request/conversation/provider/model identity and adds UTF-8 content as untrusted text.
+- Tests added: Backend approved-disclosure release and malformed identity; Flutter NativeInferenceService disclosure request binding and malformed input; existing ingress service tests cover upload and review API.
+- **Local validation NOT RUN:** Backend focused test/compileall/diff-check, Dart format, focused Flutter tests, analyzer, full suites, packaged macOS build, TCC and Local Ollama E2E.
+- Keep Computer Use `enabled=False` and `execution_enabled=False`. Do not mark Batch 6 accepted until local evidence is recorded.
+
+---
+
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 ## CU-BD-04 — Desktop ingress integration (2026-11-03)
