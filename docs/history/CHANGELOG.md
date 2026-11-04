@@ -1,3 +1,10 @@
+## 2026-11-04 — ADR-073 Backend regression tests aligned with text-only boundary
+
+- Updated the stale ActionExecutor fixture to use `OBSERVE_UI_TEXT` and textual result data.
+- Updated the macOS capability matrix to reject legacy `READ_SCREEN` and expect `OBSERVE_UI_TEXT`.
+- Replaced tests importing Batch 5-retired screenshot modules with explicit regression checks that those modules remain absent.
+- First developer-reported full Backend run: 2,354 tests, 1 failure, 3 errors, 11 skipped. Test-only corrections are committed; full rerun remains pending. No runtime implementation or feature gates changed.
+
 ## 2026-11-04 — ADR-073 Batch 6 full Flutter regression suite
 
 - Developer-reported `flutter test` completed with **456 tests passed, 0 failures**.
