@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Batch 4 Accessibility text observation (TARGETED BACKEND VALIDATION PASS)
+
+- Source tip on `main`: `8412ed6123179f089fc40056df8748861482e6e2`.
+- Developer-reported focused macOS Backend validation: text contract 20/20; Accessibility observer 5 passed / 1 opt-in skipped (separate opt-in TextEdit smoke reported 6/6); macOS adapter 41/41; AgentContainer composition 9/9; IDE workflow composition 12/12. `compileall agent tests` and `git diff --check` completed cleanly.
+- Batch 4 adds read-only macOS Accessibility text extraction, bounded textual observation, secure text-field value exclusion and the `OBSERVE_UI_TEXT` action. Legacy image-valued `READ_SCREEN` now fails closed without screen capture.
+- This is targeted Backend validation, not full ADR-073 or product acceptance. Flutter, full Backend, packaged macOS/TCC and end-to-end approval/execution acceptance remain open. Keep `enabled=False` and `execution_enabled=False`.
+- Exact commands and scope: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 3 assertion fix committed; local rerun pending
 
 - Fixed the single reported Batch 3 test mismatch: provider payload test now expects the textual bytes it stages, in line with ADR-073.

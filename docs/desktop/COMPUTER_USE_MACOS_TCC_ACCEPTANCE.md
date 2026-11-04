@@ -1,3 +1,5 @@
+> **2026-11-04 — Batch 4 source update / targeted observer validation:** The source now contains a real macOS Accessibility text-observation path via `OBSERVE_UI_TEXT`; the local developer reports the focused observer suite passed (5 passed, 1 opt-in skipped), and the separate opt-in TextEdit smoke run passed 6/6. This does not establish packaged-app TCC acceptance. Verify Accessibility permission with the actual signed Debug app/Backend and target process during the packaged macOS acceptance steps below. Screen Recording remains outside the text-only observation path. Full macOS build/TCC and end-to-end acceptance remain pending; feature gates stay disabled.
+
 # Computer Use macOS text-only acceptance runbook
 
 **Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary  

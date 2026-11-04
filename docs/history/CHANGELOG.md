@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 4 Accessibility text observation validated locally
+
+- Added the macOS Accessibility text observer and the `OBSERVE_UI_TEXT` action, wired policy/workflow composition, and added bounded-result, secure-field exclusion and execution-boundary regressions.
+- Follow-up fix makes legacy image-valued `READ_SCREEN` fail closed without calling the screenshot observer. The text-only request/result validation remains strict.
+- Source tip validated by developer: `8412ed6123179f089fc40056df8748861482e6e2`.
+- Developer-reported focused results: 20 + 5 (1 skipped opt-in) + 41 + 9 + 12 tests passed; compileall and diff-check clean. The opt-in TextEdit real Accessibility smoke test was separately reported 6/6 PASS.
+- This is targeted Backend validation only, not full ADR-073 or product acceptance. Computer Use flags remain disabled. Full evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-04 — ADR-073 Batch 3 provider payload test assertion corrected
 
 - Fixed `test_provider_read_is_bound_to_exact_request_provider_and_model`: expected bytes now match the textual payload staged by the test, consistent with ADR-073.
