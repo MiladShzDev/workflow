@@ -54,7 +54,8 @@ void main() async {
         'The app bundle resources are unavailable. Rebuild the macOS app.',
       'supervisor_unavailable' =>
         'The native backend supervisor is unavailable. Rebuild and relaunch the latest macOS app.',
-      _ => 'Backend startup failed (${backendResult.code}). Rebuild the latest macOS app and inspect backend startup logs.',
+      _ =>
+        'Backend startup failed (${backendResult.code}). Rebuild the latest macOS app and inspect backend startup logs.',
     };
     runApp(MaterialApp(
       debugShowCheckedModeBanner: false,
