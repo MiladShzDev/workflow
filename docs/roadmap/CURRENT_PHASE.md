@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (REVALIDATION PENDING)
+
+- Latest developer-reported Backend validation: **2,355 tests OK; 11 skipped**; compileall and `git diff --check` clean.
+- Flutter suite failed only at the obsolete >12 MiB image observation widget test, followed by a test-platform stream shutdown error. The test has been replaced with a bounded text-only regression; the UI also suppresses legacy encoded image fields.
+- Commits: `73b615caa8fce80e71cce3ca95b05bbeacba8949`, `33bfbf075ebb5791549003f9f47459d712019edd`.
+- Rerun focused and full Flutter tests. This does not enable OS execution; keep both execution gates disabled pending packaged macOS/TCC and Local Ollama E2E acceptance.
+
+---
+
 ## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment (LOCAL VALIDATION PENDING)
 
 - Chat proposal cards no longer contain the legacy image/Base64 observation renderer; results are presented as text only.
