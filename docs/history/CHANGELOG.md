@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 5 screenshot/capture ingress retired; targeted Backend validation PASS
+
+- Retired legacy screenshot/window capture API routes and the capture-service composition; removed obsolete screen observer modules and stale exports.
+- Removed `READ_SCREEN` from the macOS adapter support set and policy allowlist; the enum remains only for compatibility and is rejected fail-closed.
+- Desktop Computer Use ingress now exposes bounded UTF-8 text-file upload/session registration rather than screenshot/window/file-media capture. The text-upload service is not yet connected to a main-chat picker.
+- Follow-up fixes removed stale container imports/exports and obsolete capture-service assertions from the composition tests.
+- Developer-reported local results against `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`: **100 focused Backend tests passed, 2 skipped, 0 failures/errors**; `compileall agent api tests` and `git diff --check` clean. See `docs/history/VALIDATION_LOG.md`.
+- This is targeted Backend validation, not full ADR-073 or product acceptance. Computer Use flags remain disabled.
+
 ## 2026-11-04 — ADR-073 Batch 4 Accessibility text observation validated locally
 
 - Added the macOS Accessibility text observer and the `OBSERVE_UI_TEXT` action, wired policy/workflow composition, and added bounded-result, secure-field exclusion and execution-boundary regressions.
