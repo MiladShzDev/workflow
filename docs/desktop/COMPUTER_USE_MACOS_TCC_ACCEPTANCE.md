@@ -1,9 +1,11 @@
+> **2026-11-04 — Batch 5 source/validation update:** Screenshot/window capture routes and capture-service composition are retired; the text-only Accessibility observer remains. The legacy `READ_SCREEN` action is rejected. Focused Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775` is developer-reported as 100 passed / 2 skipped, with compileall and diff-check clean. This does not establish packaged-app TCC acceptance. Keep both Computer Use feature gates disabled.
+
 > **2026-11-04 — Batch 4 source update / targeted observer validation:** The source now contains a real macOS Accessibility text-observation path via `OBSERVE_UI_TEXT`; the local developer reports the focused observer suite passed (5 passed, 1 opt-in skipped), and the separate opt-in TextEdit smoke run passed 6/6. This does not establish packaged-app TCC acceptance. Verify Accessibility permission with the actual signed Debug app/Backend and target process during the packaged macOS acceptance steps below. Screen Recording remains outside the text-only observation path. Full macOS build/TCC and end-to-end acceptance remain pending; feature gates stay disabled.
 
 # Computer Use macOS text-only acceptance runbook
 
 **Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary  
-**Status:** target runbook; source migration and local macOS acceptance pending.  
+**Status:** target runbook; screenshot/capture retirement and targeted Backend checks complete; packaged macOS/TCC acceptance pending.  
 **Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
@@ -23,10 +25,10 @@ Local Accessibility/UI Automation/OCR may inspect the UI. The result returned to
 ## Preconditions before running this acceptance
 
 The source migration must first be complete:
-- Flutter screenshot and image-file ingress UI removed.
-- Computer Use capture/disclosure APIs and Ollama image attachment delivery removed or proven unused and safely retired.
-- Image-valued `READ_SCREEN` removed from the action contract and Chat allowlist.
-- Text-only observation implemented through a real local Accessibility/OCR path, or explicitly reported unsupported.
+- Flutter screenshot/image-file ingress controls and capture-service methods removed; the bounded text-file upload service exists but is not yet wired to the main Chat picker.
+- Screenshot/window capture routes and capture-service composition retired; text disclosure review APIs remain only for the retained text-ingress contract. Ollama image attachment delivery has already been removed.
+- `READ_SCREEN` is not supported by the adapter/policy allowlist and is rejected fail-closed; its enum identifier remains for wire compatibility.
+- Text-only observation is implemented through the local macOS Accessibility observer and `OBSERVE_UI_TEXT`; unsupported observations must fail closed.
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
 - Backend execution flags remain disabled until this runbook and all other acceptance gates pass.
 
