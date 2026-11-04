@@ -1,109 +1,85 @@
-# Computer Use macOS TCC acceptance runbook
+# Computer Use macOS text-only acceptance runbook
 
-**Status:** source readiness updated; local macOS build and TCC validation NOT RUN.
+**Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary  
+**Status:** target runbook; source migration and local macOS acceptance pending.  
+**Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
 
-The current macOS pointer/keyboard adapter sends Apple Events to **System Events** through `osascript`. The selected-window capture path invokes the system `screencapture` utility. These are separate macOS privacy boundaries:
+Computer Use controls applications and the operating system locally. The selected model exchanges only text and structured text with the Computer Use runtime. The model must never receive screenshots, image/audio/video bytes, Base64 media, binary attachments or multimodal payload references.
 
-- **Automation / Apple Events:** the Debug/Profile app sandbox must allow Apple Events to the System Events bundle, and the app must declare `NSAppleEventsUsageDescription`.
-- **Screen Recording:** the user must grant the app/process responsible for the selected-window capture permission in macOS Privacy & Security.
-- **Accessibility:** grant only if macOS requests it for the actual responsible app. Do not grant unrelated apps or disable macOS security controls to work around a denial.
-- **File import:** the existing user-selected-file entitlement and explicit file picker remain the access path; no broad filesystem entitlement is added.
+Local Accessibility/UI Automation/OCR may inspect the UI. The result returned to the model must be bounded, sanitized text/structured text. If a UI cannot be observed textually, the operation must return an explicit unsupported/unavailable result; it must not fall back to a screenshot.
 
-The source review found that both macOS entitlements files enable App Sandbox, while the shared Info.plist had no Apple Events usage description and Debug/Profile had no System Events Apple Events exception. The current adapter explicitly targets System Events. The Debug/Profile entitlement now grants only the required System Events bundle identifier; it does not grant Apple Events to arbitrary target applications directly.
+## Permission principles
 
-Apple's App Sandbox documentation distinguishes scripting-targets from the temporary Apple Events exception. System Events does not expose a scripting access group for the UI input operations used here, so the current System Events adapter requires the narrowly named target exception. See:
-- https://developer.apple.com/documentation/BundleResources/Entitlements/com.apple.security.automation.apple-events
-- https://developer.apple.com/library/archive/documentation/Miscellaneous/Reference/EntitlementKeyReference/Chapters/AppSandboxTemporaryExceptionEntitlements.html
+- **Automation / Apple Events:** required only for the actual automation APIs used by the final adapter (for example System Events via Apple Events). Verify the responsible signed app and declared usage description.
+- **Accessibility:** required only if the final implementation uses macOS Accessibility APIs and macOS requests/grants that permission. Verify the actual responsible app and target process behavior.
+- **Screen Recording:** not part of the target Computer Use design after screenshot capture is removed. Do not request or require it for text-only Computer Use. If another independently scoped feature still needs it, document that separate feature and permission boundary explicitly.
+- **File access:** do not add broad filesystem entitlements. Any explicitly supported text import must use a user-mediated file picker or a narrowly scoped authorized path.
+- **Release distribution:** Debug/Profile entitlements do not prove Release acceptance. Review Developer ID/direct distribution versus Mac App Store requirements separately; do not broaden temporary Apple Events exceptions without an explicit distribution/security review.
 
-**Distribution caveat:** the temporary Apple Events exception is present only in `DebugProfile.entitlements` for local Debug/Profile acceptance. `Release.entitlements` is intentionally unchanged. Do not copy this exception into Release or claim packaged Release acceptance until the distribution target (Developer ID/direct distribution versus Mac App Store) and entitlement review are resolved. Apple notes that temporary Apple Events exceptions can be subject to App Review restrictions.
+## Preconditions before running this acceptance
 
-## Source changes in this batch
-
-- `desktop/macos/Runner/Info.plist`: added an explicit, user-facing `NSAppleEventsUsageDescription`.
-- `desktop/macos/Runner/DebugProfile.entitlements`: added `com.apple.security.temporary-exception.apple-events = com.apple.systemevents`.
-- `desktop/test/macos_permission_manifest_test.dart`: added a regression test that guards the Debug permission manifest.
-- Source commits: `d78da28329de80514052d102a7cdf9882985cd77`, `753e58c2999f2faab0885622060d380d499ef508`, `fe293ba3d7cdc0c1e4a730af7e5083847f43e4f7`.
+The source migration must first be complete:
+- Flutter screenshot and image-file ingress UI removed.
+- Computer Use capture/disclosure APIs and Ollama image attachment delivery removed or proven unused and safely retired.
+- Image-valued `READ_SCREEN` removed from the action contract and Chat allowlist.
+- Text-only observation implemented through a real local Accessibility/OCR path, or explicitly reported unsupported.
+- Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
+- Backend execution flags remain disabled until this runbook and all other acceptance gates pass.
 
 ## Local validation sequence
 
-Run each command on the macOS development machine. These commands are not considered passed until their actual output is recorded.
+Run on the macOS development machine and preserve complete output.
 
-### 1. Dart formatting and manifest regression
+### 1. Static and automated checks
 
-From `desktop/`:
+From the repository's established working directories, run the focused tests for:
+- Computer Use action protocol/schema and policy;
+- approval store, digest, identity binding and one-time execution;
+- execution coordinator, cancellation, timeout and terminal fencing;
+- macOS adapter application discovery, keyboard/pointer operations and textual observation;
+- MIME allowlist and rejection of image/audio/video/PDF/binary payloads;
+- API and Flutter Chat proposal/approval/result flows;
+- regression proving no model-facing request or result schema accepts media fields.
 
-```bash
-dart format lib/main.dart lib/services test/macos_permission_manifest_test.dart
-dart format --output=none --set-exit-if-changed lib/main.dart lib/services test/macos_permission_manifest_test.dart
-flutter test test/macos_permission_manifest_test.dart
-flutter analyze
-```
-
-Then run the complete Flutter suite:
-
-```bash
-flutter test
-```
+Then run the relevant full Backend and Flutter suites, formatters, analyzers, compile checks and `git diff --check`. Do not infer success from CI alone.
 
 ### 2. Build and inspect the actual Debug app bundle
 
-From `desktop/`:
+Build the macOS Debug app using the project's current documented command. Inspect the built bundle's Info.plist and signed entitlements, not only source files. Confirm:
+- App Sandbox remains enabled where required.
+- Only the minimum Automation/Apple Events and/or Accessibility permission declarations required by the final implementation are present.
+- No Screen Recording permission is requested for the text-only Computer Use path.
+- No broad filesystem or arbitrary automation entitlement was introduced.
 
-```bash
-flutter build macos --debug
-APP="build/macos/Build/Products/Debug/desktop.app"
-test -d "$APP"
-plutil -lint "$APP/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c 'Print :NSAppleEventsUsageDescription' "$APP/Contents/Info.plist"
-codesign -d --entitlements :- "$APP" 2>/dev/null
-```
+### 3. TCC and real application-control acceptance
 
-Confirm the signed bundle contains:
-- `com.apple.security.app-sandbox = true`
-- `com.apple.security.temporary-exception.apple-events = com.apple.systemevents`
-- `NSAppleEventsUsageDescription` with the expected user-facing reason.
+1. Launch the built Debug app and the corresponding Backend using the established startup procedure.
+2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
+3. Discover running applications/windows using textual metadata.
+4. Exercise a harmless launch/focus operation against an explicitly selected test application.
+5. Exercise click, key and Unicode text input against a disposable test document; verify the actual visible effect independently.
+6. Exercise text observation. Confirm the model-facing result contains only bounded textual/structured-text data and no screenshot, image bytes, Base64 media or binary reference.
+7. If Accessibility/Automation permission is denied or revoked, confirm the operation fails closed with an actionable error and does not switch to screenshot capture or another Provider.
+8. Approve and reject separate actions. Confirm each approval is bound to the exact canonical action digest and that rejection produces no OS side effect.
+9. Exercise cancellation, timeout, duplicate request/idempotency and terminal cleanup. Confirm uncertain outcomes are reported as unknown rather than replayed.
+10. Confirm no process action can execute an unlisted executable, shell command, out-of-scope working directory or unbounded process.
 
-Do not infer the signed entitlements from the source plist alone.
+### 4. Evidence to return
 
-### 3. TCC permission acceptance
+Provide:
+- macOS version, app bundle identifier and build configuration;
+- exact commands and complete output for focused tests, full relevant suites, formatter/analyzer/compile/diff checks and macOS build;
+- inspected Info.plist and signed-entitlement summary;
+- which Automation/Accessibility prompts appeared and the responsible app shown in System Settings;
+- test application and harmless operations exercised;
+- sample sanitized text-observation result (with sensitive content removed);
+- confirmation that no media field/bytes crossed the model boundary;
+- approval/rejection, cancellation, timeout and fail-closed results.
 
-1. Launch the built Debug app and the source-checkout Backend using the existing Debug startup instructions in `docs/backend/COMPUTER_USE_APPROVAL_LIFECYCLE.md`.
-2. In a Local Ollama Chat request, enable Computer Use and select one running application and one of its windows.
-3. Trigger the selected-window capture. When macOS asks, grant Screen Recording to the responsible MYAGENT app/process. If Automation asks, allow MYAGENT to control **System Events**. Grant Accessibility only if the actual prompt or Settings entry requires it.
-4. Retry capture after granting permission. Confirm a PNG capture succeeds and the UI receives only opaque payload metadata, not image bytes.
-5. Reject the disclosure. Confirm no Ollama generation request is sent.
-6. Repeat with a new request, approve the disclosure, and confirm the selected Local Ollama model receives the approved image. The response must be correlated to the same request, conversation, Provider and model.
-7. Repeat the flow with an explicitly selected PNG/JPEG file. Confirm the 8 MiB limit and approval step.
-8. Revoke each permission in System Settings and repeat the corresponding operation. The operation must fail closed with a clear error; it must not silently fall back to full-screen capture, a different Provider, or another transport.
-
-### 4. Live Ollama image test prerequisites
-
-- Ollama must already be running on loopback.
-- Use an already-installed **vision-capable** model. A text-only model is not valid evidence for image understanding.
-- Record the exact `ollama --version`, model identifier and `ollama list` output.
-- Use a non-sensitive test image with a known visual fact, and verify the response reflects that fact.
-- Do not use private screen content for the first smoke test.
-
-### 5. Evidence to return
-
-Provide the complete terminal output for:
-- the two Dart format commands;
-- focused manifest test, full Flutter tests and `flutter analyze`;
-- `flutter build macos --debug`;
-- `plutil` and `codesign` inspection.
-
-For the manual run, report macOS version, app bundle identifier, whether Screen Recording / Automation / Accessibility prompts appeared, which app was listed as the responsible app in System Settings, capture success/failure, rejection behavior, approved Ollama model and whether the known visual fact was recognized.
+Do not include private screen content, credentials, tokens or sensitive application data.
 
 ## Acceptance status
 
-This source update only prepares the Debug/Profile TCC declaration. It does **not** establish:
-- a successful macOS build;
-- that TCC attributes child `screencapture` / `osascript` processes to the expected app;
-- Screen Recording, Automation or Accessibility permission acceptance;
-- live Ollama image understanding;
-- end-to-end approval/rejection correctness on macOS;
-- Release signing, notarization or Mac App Store compatibility.
-
-Computer Use feature gates remain disabled until those local checks and the remaining CU-BD contract gates pass.
+This runbook does not claim the target source implementation exists or has passed. The previous image capture/Ollama vision procedure is obsolete for Computer Use. Feature gates must remain `enabled=False` and `execution_enabled=False` until source migration, local automated validation, macOS build/TCC and real application-control acceptance are complete.
