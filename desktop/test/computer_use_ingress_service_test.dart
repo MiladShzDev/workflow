@@ -92,7 +92,7 @@ void main() {
       () => ComputerUseIngressService.uploadTextFile(
         requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
         filename: 'large.txt', mediaType: 'text/plain',
-        bytes: List<int>.filled(8 * 1024 * 1024 + 1, 65), client: client,
+        bytes: List<int>.filled(ComputerUseIngressService.maxTextFileBytes + 1, 65), client: client,
       ),
       () => ComputerUseIngressService.uploadTextFile(
         requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
