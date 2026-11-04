@@ -38,9 +38,9 @@ class ComputerUseIngressService {
       'application/json': {'.json'},
       'text/csv': {'.csv'},
     };
-    final extension = filename.contains('.') ? '.\${filename.split('.').last.toLowerCase()}' : '';
+    final extension = filename.contains('.') ? '.${filename.split('.').last.toLowerCase()}' : '';
     final validName = filename.trim().isNotEmpty && filename == filename.trim() &&
-        filename.length <= 240 && !filename.contains('/') && !filename.contains(r'\') &&
+        filename.length <= 240 && !filename.contains('/') && !filename.contains(String.fromCharCode(92)) &&
         !filename.contains('..');
     final allowedExtensions = allowed[mediaType];
     if (!validName || allowedExtensions == null ||
@@ -57,7 +57,7 @@ class ComputerUseIngressService {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final uri = Uri.parse('\$_base/ingress/text-file').replace(queryParameters: {
+      final uri = Uri.parse('$_base/ingress/text-file').replace(queryParameters: {
         'request_id': requestId,
         'conversation_id': conversationId,
         'provider_id': providerId,
@@ -74,7 +74,7 @@ class ComputerUseIngressService {
           decodedResponse['success'] != true || decodedResponse['ingress'] is! Map<String, dynamic> ||
           decodedResponse['disclosure_approval_required'] != true) {
         final status = decodedResponse is Map ? decodedResponse['status'] : null;
-        throw FormatException('Selected text file upload failed: \${status ?? 'HTTP_\${response.statusCode}'}');
+        throw FormatException('Selected text file upload failed: ${status ?? 'HTTP_${response.statusCode}'}');
       }
       return decodedResponse;
     } finally {

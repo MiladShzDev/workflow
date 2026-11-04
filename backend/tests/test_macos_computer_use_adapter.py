@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.process_manager import ProcessManager
+from agent.process_manager import ProcessManager, ProcessResult
 
 
 class _RecordingAdapter:

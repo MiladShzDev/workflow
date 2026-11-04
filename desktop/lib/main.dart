@@ -454,7 +454,7 @@ class _AgentShellState extends State<AgentShell> {
     final computerUseEnabled = _computerUseEnabled;
     if (computerUseEnabled && selectedProvider['provider_type'] != 'local') {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Computer Use image ingress currently supports Local Ollama only. Select a Local Ollama model to share screen or image data.'),
+        content: Text('Computer Use in Chat currently supports Local Ollama only. Select a Local Ollama model or disable Computer Use.'),
       ));
       return;
     }
@@ -462,7 +462,7 @@ class _AgentShellState extends State<AgentShell> {
     if (computerUseEnabled && selectedProvider['provider_type'] == 'local' &&
         selectedConfiguration is Map && selectedConfiguration['model_kind'] == 'gguf') {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Approved image ingress is not yet supported by GGUF. Select Local Ollama or disable Computer Use.'),
+        content: Text('Computer Use is not yet wired to the GGUF Chat flow. Select Local Ollama or disable Computer Use.'),
       ));
       return;
     }

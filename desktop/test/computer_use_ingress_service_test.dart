@@ -22,7 +22,7 @@ void main() {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/v1/computer-use/sessions');
-      expect(request.headers['authorization'], 'Bearer \${'a' * 64}');
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
       expect(jsonDecode(request.body), {
         'schema_version': 1,
         'computer_use_enabled': true,
@@ -60,7 +60,7 @@ void main() {
         'model_id': 'qwen2.5:0.5b',
         'filename': 'notes.csv',
       });
-      expect(request.headers['authorization'], 'Bearer \${'a' * 64}');
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
       expect(request.headers['content-type'], 'text/csv');
       expect(request.bodyBytes, bytes);
       return http.Response(jsonEncode({
@@ -120,7 +120,7 @@ void main() {
           'disclosure': {'disclosure_id': 'd' * 32, 'digest': 'b' * 64, 'status': 'pending_approval'},
         }), 201);
       }
-      expect(request.url.path, '/api/v1/computer-use/disclosures/\${'d' * 32}/decision');
+      expect(request.url.path, '/api/v1/computer-use/disclosures/${'d' * 32}/decision');
       expect(body['decision'], 'approved');
       return http.Response(jsonEncode({
         'success': true,
