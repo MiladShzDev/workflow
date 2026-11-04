@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 text-only Computer Use presentation/cancellation alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the legacy PNG/Base64 observation renderer from the Chat proposal card. Computer Use execution details are now rendered as text only, matching the ADR-073 result contract.
+- The managed cancellation allowlist now uses `OBSERVE_UI_TEXT` instead of legacy `READ_SCREEN`. Added Backend regression coverage for cancellation of text observation and rejection of legacy screen-read cancellation; corrected the payload-import cancellation fixture to use `text/plain`.
+- Source commits: `54cc1b0225ba2fe1f3f5ffea04d6da6a68dbdff8`, `69789bdca7fd8c6a4125fd754c013bf58d645353`, `9ae9bcc4c8965fd1c0a20be5f61afba635d50145`, `12f956c342681feca1defab5a0d733a314e2a0dd`.
+- Local validation has NOT been run for these changes. Required: focused Backend approval API tests, full Backend suite, `python -m compileall agent api tests`, `git diff --check`, and full Flutter tests. Existing user-reported 2,354 Backend tests and 456 Flutter tests predate this source update and are not evidence for it.
+- This batch removes stale image-era behavior; it does not enable OS execution. Keep `enabled=False` and `execution_enabled=False` pending packaged macOS/TCC and live Local Ollama acceptance.
+
+---
+
 ## 2026-11-04 — ADR-073 full Backend suite first run (FAIL; TEST ALIGNMENT FIX COMMITTED; RERUN PENDING)
 
 - Developer-reported local command from `backend/`: `python -m unittest discover -s tests -v`.
