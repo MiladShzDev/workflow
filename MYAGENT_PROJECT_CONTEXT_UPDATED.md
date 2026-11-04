@@ -1,3 +1,12 @@
+## 2026-11-04 — Batch 6 local validation report and Flutter analyzer correction
+
+- Developer-reported after fast-forward pull of `823339e297fa460648f29a5e5ed0a9a2dfe8351a`: Backend native inference API suite **40/40 PASS**, `compileall` and `git diff --check` clean; focused Flutter service suites **30/30 PASS** and **5/5 PASS**.
+- Developer-reported initial `flutter analyze`: 1 blocking error (removed `FilePicker.platform` API) plus 17 info-level lints. The blocking API issue and async-gap BuildContext lint are corrected in the follow-up source commit; analyzer rerun is pending.
+- Follow-up commit: `62c09635e1ab55a0bb2e61c4be5ea474afc2aec9`. Validation evidence and scope: `docs/history/VALIDATION_LOG.md`.
+- Do not mark Batch 6 accepted until rerunning analyzer, formatting and broader acceptance gates. Feature gates remain disabled.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 Chat text-file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Main Chat Composer now supports explicit TXT/Markdown/JSON/CSV selection for Computer Use with Local Ollama only. Desktop rejects empty files, invalid UTF-8, NUL and selections above 64 KiB.
