@@ -91,3 +91,10 @@
 - Added/updated regressions for allowed text types, media/binary rejection, invalid UTF-8/JSON, screenshot fail-closed behavior, text file ingress and text-only macOS transfer.
 - **NOT VALIDATED LOCALLY:** focused Backend tests, compileall, formatter and `git diff --check` have not yet been run. No PASS is claimed. Keep Computer Use feature gates disabled.
 
+
+
+## 2026-11-04 — ADR-073 Batch 6 full Backend regression validation
+
+- Developer-reported full Backend suite: **2,354 passed, 11 skipped, 0 failures/errors**.
+- `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
+- This closes the full Backend regression rerun for the Batch 6 test alignment; it does not establish packaged macOS/TCC or live Local Ollama end-to-end acceptance. Flutter formatting follow-up remains separate. Feature gates remain disabled. See `docs/history/VALIDATION_LOG.md`.
