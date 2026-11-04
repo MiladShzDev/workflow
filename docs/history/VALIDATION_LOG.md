@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (SOURCE COMMITTED; REVALIDATION PENDING)
+
+- Developer-reported Backend validation against the preceding source: **2,355 tests; OK (11 skipped)**. `python -m compileall agent api tests` completed without error and `git diff --check` reported no issues.
+- Developer-reported Flutter suite failed in the obsolete widget test `does not decode screen observations above the encoded size limit`; it allocated a Base64 string larger than 12 MiB even though the UI no longer decodes image observations. Flutter reported a test-platform stream shutdown error while that test did not complete. This does not establish a separate Flutter framework defect.
+- Follow-up source commits: `73b615caa8fce80e71cce3ca95b05bbeacba8949` suppresses legacy `image_base64` and associated `mime_type` from text details; `33bfbf075ebb5791549003f9f47459d712019edd` replaces the obsolete oversized-image test with a bounded regression asserting text rendering and no legacy image payload rendering.
+- These latest Flutter changes have NOT yet been validated locally. Run the focused widget test and full Flutter suite after pulling current `main`. The previous full Flutter result is **failed**, not PASS.
+- Backend remains developer-validated PASS for the preceding source revision; the latest changes are Flutter-only. Keep `enabled=False` and `execution_enabled=False` pending packaged macOS/TCC and live Local Ollama acceptance.
+
+---
+
 ## 2026-11-04 — ADR-073 text-only Computer Use presentation/cancellation alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed the legacy PNG/Base64 observation renderer from the Chat proposal card. Computer Use execution details are now rendered as text only, matching the ADR-073 result contract.
