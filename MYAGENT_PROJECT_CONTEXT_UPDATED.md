@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (REVALIDATION PENDING)
+
+- Backend: developer-reported full suite **2,355 OK, 11 skipped**; compileall and `git diff --check` clean.
+- Flutter: the suite failed in the stale oversized image-observation widget test; the follow-on stream-channel shutdown error occurred as that test did not complete. Do not classify this as an independent Flutter framework failure.
+- UI now suppresses legacy encoded image payload fields, and the obsolete >12 MiB test is replaced with a text-only regression.
+- Commits: `73b615caa8fce80e71cce3ca95b05bbeacba8949`, `33bfbf075ebb5791549003f9f47459d712019edd`.
+- Focused and full Flutter validation pending. OS execution remains gated off pending macOS/TCC and live Local Ollama acceptance. Evidence in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Removed legacy image/Base64 rendering from the Chat proposal UI; execution observations are presented as text only.
