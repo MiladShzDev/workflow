@@ -6,6 +6,10 @@ from enum import Enum
 import re
 
 
+# One canonical bound for the Desktop picker, ingress API and Local Ollama release.
+MAX_COMPUTER_USE_TEXT_FILE_BYTES = 64 * 1024
+
+
 COMPUTER_USE_TEXT_MIME_TYPES = frozenset({
     "text/plain",
     "text/markdown",
