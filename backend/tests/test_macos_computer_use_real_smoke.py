@@ -1,4 +1,3 @@
-import base64
 import os
 import platform
 import time
@@ -24,7 +23,7 @@ class MacOSComputerUseRealSmokeTests(unittest.TestCase):
         cls.timeout_seconds = 15
         cls.application_started = False
 
-    def test_real_screen_and_application_lifecycle(self):
+    def test_real_text_observation_and_application_lifecycle(self):
         launch = self.adapter.execute(
             ComputerUseAction.LAUNCH_APPLICATION,
             {"application": self.application},
@@ -43,17 +42,16 @@ class MacOSComputerUseRealSmokeTests(unittest.TestCase):
             )
             self.assertTrue(focus.success, focus.message)
 
-            screen = self.adapter.execute(
-                ComputerUseAction.READ_SCREEN,
-                {},
+            observation = self.adapter.execute(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.calculator"},
                 self.timeout_seconds,
             )
-            self.assertTrue(screen.success, screen.message)
-            image_base64 = screen.data.get("image_base64")
-            self.assertIsInstance(image_base64, str)
-            self.assertGreater(len(image_base64), 0)
-            decoded = base64.b64decode(image_base64, validate=True)
-            self.assertTrue(decoded.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertTrue(observation.success, observation.message)
+            self.assertIn(observation.data.get("status"), {"complete", "truncated"})
+            self.assertIsInstance(observation.data.get("elements"), list)
+            self.assertNotIn("image_base64", observation.data)
+            self.assertNotIn("screenshot", observation.data)
 
             key = self.adapter.execute(
                 ComputerUseAction.PRESS_KEY,

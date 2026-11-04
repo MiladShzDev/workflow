@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:desktop/services/computer_use_ingress_service.dart';
 import 'package:desktop/services/local_backend_auth.dart';
-import 'package:desktop/services/native_inference_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -19,11 +18,11 @@ Future<void> _auth() async {
 void main() {
   setUpAll(_auth);
 
-  test('creates a session with exact request and selected model identity', () async {
+  test('creates a session bound to the selected request and model', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/v1/computer-use/sessions');
-      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+      expect(request.headers['authorization'], 'Bearer \${'a' * 64}');
       expect(jsonDecode(request.body), {
         'schema_version': 1,
         'computer_use_enabled': true,
@@ -31,11 +30,11 @@ void main() {
         'conversation_id': 'c' * 32,
         'provider_id': 'provider-ollama',
         'model_id': 'qwen2.5:0.5b',
-        'prompt': 'inspect this window',
+        'prompt': 'inspect this application',
       });
       return http.Response(jsonEncode({
         'success': true,
-        'session': {'request_id': 'local-request-1', 'status': 'created'},
+        'session': {'request_id': 'local-request-1', 'status': 'created', 'text_ingress_enabled': true},
       }), 201);
     });
     final result = await ComputerUseIngressService.createSession(
@@ -43,123 +42,104 @@ void main() {
       conversationId: 'c' * 32,
       providerId: 'provider-ollama',
       modelId: 'qwen2.5:0.5b',
-      prompt: 'inspect this window',
+      prompt: 'inspect this application',
       client: client,
     );
     expect((result['session'] as Map)['status'], 'created');
   });
 
-  test('lists applications and windows using request-scoped discovery', () async {
+  test('uploads only a bounded UTF-8 text file with local authentication', () async {
+    final bytes = utf8.encode('title,body\nhello,world\n');
     final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
-      if (request.url.path.endsWith('/capture/applications')) {
-        expect(request.url.queryParameters, {'request_id': 'local-request-2'});
-        return http.Response(jsonEncode({
-          'success': true,
-          'applications': [{'application_id': 'com.example.Editor', 'name': 'Editor'}],
-        }), 200);
-      }
-      expect(request.url.path, '/api/v1/computer-use/capture/windows');
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/ingress/text-file');
       expect(request.url.queryParameters, {
-        'request_id': 'local-request-2',
-        'application_id': 'com.example.Editor',
+        'request_id': 'text-file-1',
+        'conversation_id': 'c' * 32,
+        'provider_id': 'provider-ollama',
+        'model_id': 'qwen2.5:0.5b',
+        'filename': 'notes.csv',
       });
+      expect(request.headers['authorization'], 'Bearer \${'a' * 64}');
+      expect(request.headers['content-type'], 'text/csv');
+      expect(request.bodyBytes, bytes);
       return http.Response(jsonEncode({
         'success': true,
-        'windows': [{'window_id': '42', 'title': 'Draft'}],
-      }), 200);
+        'disclosure_approval_required': true,
+        'ingress': {'payload_ref': 'opaque-text-ref', 'media_type': 'text/csv', 'byte_length': bytes.length},
+      }), 201);
     });
-    final apps = await ComputerUseIngressService.listApplications(
-      requestId: 'local-request-2', client: client,
-    );
-    final windows = await ComputerUseIngressService.listWindows(
-      requestId: 'local-request-2',
-      applicationId: 'com.example.Editor',
+    final result = await ComputerUseIngressService.uploadTextFile(
+      requestId: 'text-file-1', conversationId: 'c' * 32,
+      providerId: 'provider-ollama', modelId: 'qwen2.5:0.5b',
+      filename: 'notes.csv', mediaType: 'text/csv', bytes: bytes,
       client: client,
     );
-    expect(apps.single['application_id'], 'com.example.Editor');
-    expect(windows.single['window_id'], '42');
+    expect((result['ingress'] as Map)['payload_ref'], 'opaque-text-ref');
   });
 
-  test('captures opaque metadata, creates disclosure and records explicit approval', () async {
-    var requestCount = 0;
+  test('rejects image, mismatched extension, oversized, invalid UTF-8 and NUL before network access', () async {
+    final client = MockClient((_) async => fail('Invalid file must not be uploaded.'));
+    final invalidInputs = [
+      () => ComputerUseIngressService.uploadTextFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
+        filename: 'image.png', mediaType: 'image/png', bytes: [1], client: client,
+      ),
+      () => ComputerUseIngressService.uploadTextFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
+        filename: 'notes.txt', mediaType: 'text/csv', bytes: [65], client: client,
+      ),
+      () => ComputerUseIngressService.uploadTextFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
+        filename: 'large.txt', mediaType: 'text/plain',
+        bytes: List<int>.filled(8 * 1024 * 1024 + 1, 65), client: client,
+      ),
+      () => ComputerUseIngressService.uploadTextFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
+        filename: 'invalid.txt', mediaType: 'text/plain', bytes: [0xff], client: client,
+      ),
+      () => ComputerUseIngressService.uploadTextFile(
+        requestId: 'r', conversationId: 'c' * 32, providerId: 'p', modelId: 'm',
+        filename: 'nul.txt', mediaType: 'text/plain', bytes: [65, 0, 66], client: client,
+      ),
+    ];
+    for (final input in invalidInputs) {
+      await expectLater(input(), throwsA(isA<ArgumentError>()));
+    }
+  });
+
+  test('creates and decides an explicit disclosure record for a text payload', () async {
+    var count = 0;
     final client = MockClient((request) async {
-      requestCount++;
-      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
-      final body = request.body.isEmpty ? <String, dynamic>{} : jsonDecode(request.body) as Map<String, dynamic>;
-      if (request.url.path.endsWith('/capture/window')) {
-        expect(body['window_id'], '42');
-        expect(body['provider_id'], 'provider-ollama');
-        return http.Response(jsonEncode({
-          'success': true,
-          'disclosure_approval_required': true,
-          'capture': {'payload_ref': 'opaque-payload-ref', 'media_type': 'image/png', 'byte_length': 2048},
-        }), 201);
-      }
+      count++;
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
       if (request.url.path.endsWith('/disclosures')) {
-        expect(body['payload_ref'], 'opaque-payload-ref');
+        expect(body['payload_ref'], 'opaque-text-ref');
         return http.Response(jsonEncode({
           'success': true,
           'disclosure': {'disclosure_id': 'd' * 32, 'digest': 'b' * 64, 'status': 'pending_approval'},
         }), 201);
       }
-      expect(request.url.path, '/api/v1/computer-use/disclosures/${'d' * 32}/decision');
+      expect(request.url.path, '/api/v1/computer-use/disclosures/\${'d' * 32}/decision');
       expect(body['decision'], 'approved');
       return http.Response(jsonEncode({
         'success': true,
         'disclosure': {'disclosure_id': 'd' * 32, 'digest': 'b' * 64, 'status': 'approved'},
       }), 200);
     });
-    final capture = await ComputerUseIngressService.captureWindow(
+    final created = await ComputerUseIngressService.createDisclosure(
       requestId: 'r', conversationId: 'c' * 32, providerId: 'provider-ollama',
-      modelId: 'qwen2.5:0.5b', applicationId: 'com.example.Editor',
-      windowId: '42', idempotencyKey: 'capture-1', client: client,
+      modelId: 'qwen2.5:0.5b', payloadRef: 'opaque-text-ref',
+      idempotencyKey: 'text-disclosure-1', client: client,
     );
-    final metadata = capture['capture'] as Map<String, dynamic>;
-    expect(metadata.containsKey('image_bytes'), isFalse);
-    final disclosure = await ComputerUseIngressService.createDisclosure(
-      requestId: 'r', conversationId: 'c' * 32, providerId: 'provider-ollama',
-      modelId: 'qwen2.5:0.5b', payloadRef: metadata['payload_ref'] as String,
-      idempotencyKey: 'disclosure-1', client: client,
+    final record = created['disclosure'] as Map<String, dynamic>;
+    final decided = await ComputerUseIngressService.decideDisclosure(
+      disclosureId: record['disclosure_id'] as String,
+      conversationId: 'c' * 32, digest: record['digest'] as String,
+      decision: 'approved', client: client,
     );
-    final record = disclosure['disclosure'] as Map<String, dynamic>;
-    final decision = await ComputerUseIngressService.decideDisclosure(
-      disclosureId: record['disclosure_id'] as String, conversationId: 'c' * 32,
-      digest: record['digest'] as String, decision: 'approved', client: client,
-    );
-    expect((decision['disclosure'] as Map)['status'], 'approved');
-    expect(requestCount, 3);
-  });
-
-  test('sends only opaque approved disclosure references to Local Ollama', () async {
-    final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['computer_use_enabled'], isTrue);
-      expect(body['computer_use_disclosures'], [
-        {'disclosure_id': 'd' * 32, 'digest': 'b' * 64},
-      ]);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'qwen2.5:0.5b',
-        'response': 'observed',
-        'generation_enabled': true,
-        'computer_use': {
-          'schema_version': 1, 'status': 'untrusted_model_output',
-          'provider_id': 'provider-ollama', 'conversation_id': 'c' * 32,
-          'request_id': 'r', 'model_id': 'qwen2.5:0.5b',
-          'proposal_available': false, 'execution_enabled': false,
-        },
-      }), 200);
-    });
-    final result = await NativeInferenceService.generateWithLocalOllama(
-      model: 'qwen2.5:0.5b', prompt: 'inspect', computerUseEnabled: true,
-      providerId: 'provider-ollama', conversationId: 'c' * 32, requestId: 'r',
-      computerUseDisclosures: [{'disclosure_id': 'd' * 32, 'digest': 'b' * 64}],
-      client: client,
-    );
-    expect(result['response'], 'observed');
+    expect((decided['disclosure'] as Map)['status'], 'approved');
+    expect(count, 2);
   });
 
   test('rejects malformed disclosure decisions before network access', () async {
@@ -172,49 +152,4 @@ void main() {
       throwsA(isA<ArgumentError>()),
     );
   });
-  test('uploads a user-selected image as bounded raw bytes with local auth', () async {
-    final bytes = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3];
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/capture/file');
-      expect(request.url.queryParameters['request_id'], 'local-file-1');
-      expect(request.url.queryParameters['filename'], 'selected.png');
-      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
-      expect(request.headers['content-type'], 'image/png');
-      expect(request.bodyBytes, bytes);
-      return http.Response(jsonEncode({
-        'success': true,
-        'disclosure_approval_required': true,
-        'capture': {'payload_ref': 'opaque-file-payload', 'media_type': 'image/png', 'byte_length': bytes.length},
-      }), 201);
-    });
-    final result = await ComputerUseIngressService.captureImageFile(
-      requestId: 'local-file-1', conversationId: 'c' * 32,
-      providerId: 'provider-ollama', modelId: 'qwen2.5:0.5b',
-      filename: 'selected.png', mediaType: 'image/png', bytes: bytes,
-      client: client,
-    );
-    expect((result['capture'] as Map)['payload_ref'], 'opaque-file-payload');
-  });
-
-  test('rejects oversized or unsupported file uploads before network access', () async {
-    final client = MockClient((_) async => fail('Invalid file must not be uploaded.'));
-    await expectLater(
-      ComputerUseIngressService.captureImageFile(
-        requestId: 'r', conversationId: 'c' * 32, providerId: 'p',
-        modelId: 'm', filename: 'image.gif', mediaType: 'image/gif',
-        bytes: [1], client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-    await expectLater(
-      ComputerUseIngressService.captureImageFile(
-        requestId: 'r', conversationId: 'c' * 32, providerId: 'p',
-        modelId: 'm', filename: 'large.png', mediaType: 'image/png',
-        bytes: List<int>.filled(8 * 1024 * 1024 + 1, 0), client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
-
 }

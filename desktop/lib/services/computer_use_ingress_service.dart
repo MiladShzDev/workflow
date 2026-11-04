@@ -4,8 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
 
-/// Authenticated Desktop client for inbound Computer Use capture and approval.
-/// Explicit file bytes are uploaded to Backend; capture responses expose opaque refs only.
+/// Authenticated Desktop client for text-only Computer Use ingress and disclosure approval.
 class ComputerUseIngressService {
   ComputerUseIngressService._();
 
@@ -23,56 +22,7 @@ class ComputerUseIngressService {
       'provider_id': providerId, 'model_id': modelId, 'prompt': prompt},
   );
 
-  static Future<List<Map<String, dynamic>>> listApplications({
-    required String requestId, http.Client? client,
-  }) async {
-    final response = await _request(
-      client: client, method: 'GET',
-      uri: Uri.parse('$_base/capture/applications').replace(queryParameters: {'request_id': requestId}),
-      expectedStatus: 200,
-    );
-    final items = response['applications'];
-    if (items is! List) throw const FormatException('Malformed application discovery response.');
-    return items.map((item) {
-      if (item is! Map) throw const FormatException('Malformed application descriptor.');
-      return Map<String, dynamic>.from(item);
-    }).toList(growable: false);
-  }
-
-  static Future<List<Map<String, dynamic>>> listWindows({
-    required String requestId, required String applicationId, http.Client? client,
-  }) async {
-    final response = await _request(
-      client: client, method: 'GET',
-      uri: Uri.parse('$_base/capture/windows').replace(queryParameters: {
-        'request_id': requestId, 'application_id': applicationId,
-      }),
-      expectedStatus: 200,
-    );
-    final items = response['windows'];
-    if (items is! List) throw const FormatException('Malformed window discovery response.');
-    return items.map((item) {
-      if (item is! Map) throw const FormatException('Malformed window descriptor.');
-      return Map<String, dynamic>.from(item);
-    }).toList(growable: false);
-  }
-
-  static Future<Map<String, dynamic>> captureWindow({
-    required String requestId, required String conversationId,
-    required String providerId, required String modelId,
-    required String applicationId, required String windowId,
-    required String idempotencyKey, http.Client? client,
-  }) => _request(
-    client: client, method: 'POST', uri: Uri.parse('$_base/capture/window'),
-    expectedStatus: 201, resultKey: 'capture',
-    body: {'schema_version': 1, 'computer_use_enabled': true,
-      'request_id': requestId, 'conversation_id': conversationId,
-      'provider_id': providerId, 'model_id': modelId,
-      'application_id': applicationId, 'window_id': windowId,
-      'idempotency_key': idempotencyKey},
-  );
-
-  static Future<Map<String, dynamic>> captureImageFile({
+  static Future<Map<String, dynamic>> uploadTextFile({
     required String requestId,
     required String conversationId,
     required String providerId,
@@ -82,15 +32,32 @@ class ComputerUseIngressService {
     required List<int> bytes,
     http.Client? client,
   }) async {
-    if (bytes.isEmpty || bytes.length > 8 * 1024 * 1024 ||
-        !const {'image/png', 'image/jpeg'}.contains(mediaType) ||
-        filename.trim().isEmpty || filename.length > 240) {
-      throw ArgumentError('Only a non-empty PNG/JPEG image up to 8 MiB can be shared.');
+    const allowed = {
+      'text/plain': {'.txt'},
+      'text/markdown': {'.md', '.markdown'},
+      'application/json': {'.json'},
+      'text/csv': {'.csv'},
+    };
+    final extension = filename.contains('.') ? '.\${filename.split('.').last.toLowerCase()}' : '';
+    final validName = filename.trim().isNotEmpty && filename == filename.trim() &&
+        filename.length <= 240 && !filename.contains('/') && !filename.contains(r'\') &&
+        !filename.contains('..');
+    final allowedExtensions = allowed[mediaType];
+    if (!validName || allowedExtensions == null ||
+        !allowedExtensions.contains(extension) || bytes.isEmpty ||
+        bytes.length > 8 * 1024 * 1024) {
+      throw ArgumentError('Only bounded UTF-8 text files with a matching supported extension can be shared.');
+    }
+    try {
+      final decoded = utf8.decode(bytes, allowMalformed: false);
+      if (decoded.contains('\u0000')) throw const FormatException('NUL is forbidden.');
+    } on FormatException {
+      throw ArgumentError('Text file must contain valid UTF-8 without NUL characters.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final uri = Uri.parse('$_base/capture/file').replace(queryParameters: {
+      final uri = Uri.parse('\$_base/ingress/text-file').replace(queryParameters: {
         'request_id': requestId,
         'conversation_id': conversationId,
         'provider_id': providerId,
@@ -102,14 +69,14 @@ class ComputerUseIngressService {
         ..bodyBytes = bytes;
       final streamed = await requestClient.send(request).timeout(const Duration(seconds: 30));
       final response = await http.Response.fromStream(streamed);
-      final decoded = jsonDecode(response.body);
-      if (response.statusCode != 201 || decoded is! Map<String, dynamic> ||
-          decoded['success'] != true || decoded['capture'] is! Map<String, dynamic> ||
-          decoded['disclosure_approval_required'] != true) {
-        final status = decoded is Map ? decoded['status'] : null;
-        throw FormatException('Selected image upload failed: ${status ?? 'HTTP_${response.statusCode}'}');
+      final decodedResponse = jsonDecode(response.body);
+      if (response.statusCode != 201 || decodedResponse is! Map<String, dynamic> ||
+          decodedResponse['success'] != true || decodedResponse['ingress'] is! Map<String, dynamic> ||
+          decodedResponse['disclosure_approval_required'] != true) {
+        final status = decodedResponse is Map ? decodedResponse['status'] : null;
+        throw FormatException('Selected text file upload failed: \${status ?? 'HTTP_\${response.statusCode}'}');
       }
-      return decoded;
+      return decodedResponse;
     } finally {
       if (ownsClient) requestClient.close();
     }

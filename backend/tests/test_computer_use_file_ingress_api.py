@@ -61,7 +61,7 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
     def test_stages_selected_utf8_text_file_and_returns_only_opaque_metadata(self):
         content = b"bounded test text\n"
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(),
             content=content,
             headers={"Content-Type": "text/plain; charset=utf-8"},
@@ -69,14 +69,14 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         body = response.json()
         self.assertTrue(body["disclosure_approval_required"])
-        self.assertEqual(body["capture"]["media_type"], "text/plain")
+        self.assertEqual(body["ingress"]["media_type"], "text/plain")
         self.assertNotIn("payload_bytes", body)
-        envelope = self.payload_store.describe(body["capture"]["payload_ref"], request_id=self.request_id)
+        envelope = self.payload_store.describe(body["ingress"]["payload_ref"], request_id=self.request_id)
         self.assertEqual(self.payload_store.read(envelope.payload_ref, request_id=self.request_id), content)
 
     def test_rejects_extension_media_type_mismatch(self):
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(filename="selected.md"),
             content=b"text",
             headers={"Content-Type": "text/plain"},
@@ -85,7 +85,7 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
 
     def test_rejects_media_upload_before_reading_body(self):
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(filename="selected.png"),
             content=b"not-an-image",
             headers={"Content-Type": "image/png"},
@@ -94,7 +94,7 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
 
     def test_rejects_non_utf8_text_file(self):
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(),
             content=b"\xff\xfe",
             headers={"Content-Type": "text/plain"},
@@ -104,27 +104,27 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
     def test_rejects_wrong_request_destination(self):
         self.state["provider"] = "another-provider"
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(),
-            content=b"\x89PNG\r\n\x1a\n",
+            content=b"not image bytes",
             headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.json()["status"], "request_destination_mismatch")
 
 
     def test_rejects_streamed_file_over_eight_mib(self):
-        image = b"x" * (8 * 1024 * 1024 + 1)
+        content = b"x" * (8 * 1024 * 1024 + 1)
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(),
-            content=image,
+            content=content,
             headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.json()["status"], "file_size_limit")
 
     def test_rejects_path_like_filename(self):
         response = self.client.post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(filename="../selected.txt"),
             content=b"safe text",
             headers={"Content-Type": "text/plain"},
@@ -133,7 +133,7 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
 
     def test_rejects_unauthenticated_file_upload(self):
         response = TestClient(self.app).post(
-            "/api/v1/computer-use/capture/file",
+            "/api/v1/computer-use/ingress/text-file",
             params=self._params(),
             content=b"\x89PNG\r\n\x1a\n",
             headers={"Content-Type": "text/plain"},

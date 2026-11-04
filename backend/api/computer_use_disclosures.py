@@ -57,7 +57,7 @@ def _request_state(payload: CreateDisclosureRequest) -> tuple[dict | None, str |
 
 
 
-def _active_capture_request(request_id: str):
+def _active_ingress_request(request_id: str):
     if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
         return None
     state = container.request_manager.get(request_id)
@@ -72,44 +72,7 @@ def _active_capture_request(request_id: str):
     return state
 
 
-@router.get("/capture/applications")
-async def list_capture_applications(request_id: str = Query(min_length=1, max_length=256)):
-    if _active_capture_request(request_id) is None:
-        return {"success": False, "status": "request_identity_invalid"}
-    try:
-        applications = await run_in_threadpool(container.computer_use_capture_service.list_applications)
-    except (RuntimeError, ValueError):
-        return {"success": False, "status": "capture_discovery_unavailable"}
-    return {"success": True, "applications": applications}
-
-
-@router.get("/capture/windows")
-async def list_capture_windows(
-    request_id: str = Query(min_length=1, max_length=256),
-    application_id: str = Query(min_length=1, max_length=256),
-):
-    if _active_capture_request(request_id) is None:
-        return {"success": False, "status": "request_identity_invalid"}
-    try:
-        windows = await run_in_threadpool(container.computer_use_capture_service.list_windows, application_id)
-    except (RuntimeError, ValueError):
-        return {"success": False, "status": "capture_discovery_unavailable"}
-    return {"success": True, "windows": windows}
-
-
-class CaptureWindowRequest(BaseModel):
-    schema_version: int = Field(default=1, strict=True)
-    computer_use_enabled: bool = Field(default=False, strict=True)
-    conversation_id: str = Field(min_length=32, max_length=32)
-    request_id: str = Field(min_length=1, max_length=256)
-    provider_id: str = Field(min_length=1, max_length=256)
-    model_id: str = Field(min_length=1, max_length=256)
-    application_id: str = Field(min_length=1, max_length=256)
-    window_id: str = Field(min_length=1, max_length=32)
-    idempotency_key: str = Field(min_length=1, max_length=128)
-
-
-@router.post("/capture/file", status_code=201)
+@router.post("/ingress/text-file", status_code=201)
 async def stage_user_selected_text_file(
     request: Request,
     request_id: str = Query(min_length=1, max_length=256),
@@ -121,7 +84,7 @@ async def stage_user_selected_text_file(
     """Stage one explicitly selected UTF-8 text file; media uploads are forbidden."""
     from pathlib import PurePath
 
-    state = _active_capture_request(request_id)
+    state = _active_ingress_request(request_id)
     if state is None:
         return {"success": False, "status": "request_identity_invalid"}
     if state.get("provider") != provider_id or state.get("computer_use_model_id") != model_id:
@@ -177,7 +140,7 @@ async def stage_user_selected_text_file(
             data=data,
             direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
             media_type=media_type,
-            source=f"file:upload:{filename}",
+            source=f"text-file:upload:{filename}",
             destination=container.computer_use_payload_store.provider_destination(provider_id, model_id),
             request_id=request_id,
             sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
@@ -185,13 +148,13 @@ async def stage_user_selected_text_file(
     except (TypeError, ValueError, OSError):
         return {"success": False, "status": "file_staging_failed"}
 
-    current = _active_capture_request(request_id)
+    current = _active_ingress_request(request_id)
     if current is None or current.get("provider") != provider_id or current.get("computer_use_model_id") != model_id:
         container.computer_use_payload_store.delete(envelope.payload_ref, request_id=request_id)
         return {"success": False, "status": "request_terminal"}
     return {
         "success": True,
-        "capture": {
+        "ingress": {
             "payload_ref": envelope.payload_ref,
             "source": envelope.source,
             "media_type": envelope.media_type,
@@ -205,58 +168,6 @@ async def stage_user_selected_text_file(
         "disclosure_approval_required": True,
     }
 
-
-@router.post("/capture/window", status_code=201)
-async def capture_selected_window(payload: CaptureWindowRequest):
-    if payload.schema_version != 1:
-        return {"success": False, "status": "unsupported_schema"}
-    if payload.computer_use_enabled is not True:
-        return {"success": False, "status": "computer_use_disabled"}
-    try:
-        conversation = conversation_api.store.get(payload.conversation_id)
-    except ValueError:
-        return {"success": False, "status": "invalid_conversation_id"}
-    if conversation is None or conversation_api.store.find_request_conversation(payload.request_id) != payload.conversation_id:
-        return {"success": False, "status": "request_conversation_mismatch"}
-    state = _active_capture_request(payload.request_id)
-    if state is None:
-        return {"success": False, "status": "request_identity_invalid"}
-    if state.get("provider") != payload.provider_id or state.get("computer_use_model_id") != payload.model_id:
-        return {"success": False, "status": "request_destination_mismatch"}
-    try:
-        envelope = await run_in_threadpool(
-            container.computer_use_capture_service.capture_window,
-            application_id=payload.application_id,
-            window_id=payload.window_id,
-            request_id=payload.request_id,
-            provider_id=payload.provider_id,
-            model_id=payload.model_id,
-            idempotency_key=payload.idempotency_key,
-        )
-    except LookupError:
-        return {"success": False, "status": "selected_window_unavailable"}
-    except (RuntimeError, ValueError, OSError) as exc:
-        return {"success": False, "status": "capture_failed", "message": str(exc)[:256]}
-    current = _active_capture_request(payload.request_id)
-    if current is None or current.get("provider") != payload.provider_id or current.get("computer_use_model_id") != payload.model_id:
-        container.computer_use_payload_store.delete(envelope.payload_ref, request_id=payload.request_id)
-        return {"success": False, "status": "request_terminal"}
-    return {
-        "success": True,
-        "capture": {
-            "payload_ref": envelope.payload_ref,
-            "source": envelope.source,
-            "media_type": envelope.media_type,
-            "byte_length": envelope.byte_length,
-            "sha256": envelope.sha256,
-            "sensitivity": envelope.sensitivity.value,
-            "direction": envelope.direction.value,
-            "destination": envelope.destination,
-            "request_id": envelope.request_id,
-            "idempotency_key": payload.idempotency_key,
-        },
-        "disclosure_approval_required": True,
-    }
 
 
 class CreateComputerUseSessionRequest(BaseModel):
@@ -308,7 +219,7 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
             "provider_id": payload.provider_id,
             "model_id": payload.model_id,
             "status": "created",
-            "capture_enabled": True,
+            "text_ingress_enabled": True,
             "disclosure_approval_required": True,
         },
     }

@@ -81,10 +81,6 @@ from agent.runtime.software_factory_application_submission import SoftwareFactor
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
-from agent.computer_use.discovery import ComputerDiscoveryEngine
-from agent.computer_use.macos_discovery import MacOSComputerDiscoveryAdapter
-from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
-from agent.computer_use.capture_service import ComputerUseCaptureService
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.disclosure_service import ComputerUseDisclosureService
 from agent.computer_use.engine import ComputerUseEngine
@@ -190,11 +186,6 @@ class AgentContainer:
         self.computer_use_disclosure_store = ComputerUseDisclosureStore()
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
             self.computer_use_disclosure_store, self.computer_use_payload_store,
-        )
-        self.computer_use_capture_service = ComputerUseCaptureService(
-            discovery=ComputerDiscoveryEngine(MacOSComputerDiscoveryAdapter()),
-            screen_observer=MacOSScreenObservationAdapter(self.process_manager),
-            payload_store=self.computer_use_payload_store,
         )
         self.computer_use_payload_transfer = MacOSPayloadTransfer(
             self.computer_use_payload_store,
@@ -507,11 +498,6 @@ class AgentContainer:
         )
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
             self.computer_use_disclosure_store, self.computer_use_payload_store,
-        )
-        self.computer_use_capture_service = ComputerUseCaptureService(
-            discovery=ComputerDiscoveryEngine(MacOSComputerDiscoveryAdapter()),
-            screen_observer=MacOSScreenObservationAdapter(self.process_manager),
-            payload_store=self.computer_use_payload_store,
         )
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
         self._payload_resources_closed = False

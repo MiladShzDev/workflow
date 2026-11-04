@@ -4,9 +4,8 @@ from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
-from agent.computer_use.macos_screen_observer import MacOSScreenObserver, ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.process_manager import ProcessManager, ProcessResult
+from agent.process_manager import ProcessManager
 
 
 class _RecordingAdapter:
@@ -322,35 +321,16 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0], ["open", "-a", "Visual Studio Code"])
         self.assertFalse(run.call_args.kwargs["shell"])
 
-    def test_read_screen_uses_process_manager_and_reports_cancellation(self):
-        manager = Mock()
-        manager.run.return_value = ProcessResult(
-            False,
-            "Process execution cancelled",
-            "",
-            "",
-            -15,
-            cancelled=True,
-        )
-        observer = MacOSScreenObserver(process_manager=manager)
-        with patch("agent.computer_use.macos_screen_observer.platform.system", return_value="Darwin"):
-            with self.assertRaises(ScreenObservationCancelled):
-                observer.capture_png_base64(timeout_seconds=7)
-
-        self.assertEqual(manager.run.call_args.args[0], "screencapture")
-        self.assertEqual(manager.run.call_args.args[1][:3], ["-x", "-t", "png"])
-
-    def test_read_screen_is_rejected_without_capturing_image_data(self):
+    def test_read_screen_is_not_supported_or_executable(self):
         adapter = MacOSComputerAdapter()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
-            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture"
-        ) as capture:
+        request = ComputerUseRequest(ComputerUseAction.READ_SCREEN, {})
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            self.assertFalse(adapter.supports(ComputerUseAction.READ_SCREEN))
+            self.assertEqual(adapter.validate_proposal_request(request), "Image-valued READ_SCREEN is retired; use OBSERVE_UI_TEXT")
             result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
-
         self.assertFalse(result.success)
-        self.assertIn("text-only Computer Use contract", result.message)
-        capture.assert_not_called()
         self.assertEqual(result.data, {})
+        self.assertEqual(result.message, "macOS action is not implemented")
 
 
 
@@ -391,7 +371,7 @@ class MacOSProposalValidationTests(unittest.TestCase):
 
     def test_screen_observation_rejects_parameters(self):
         request = ComputerUseRequest(ComputerUseAction.READ_SCREEN, {"path": "/tmp/file"})
-        self.assertEqual(self.adapter.validate_proposal_request(request), "Screen observation does not accept parameters")
+        self.assertEqual(self.adapter.validate_proposal_request(request), "Image-valued READ_SCREEN is retired; use OBSERVE_UI_TEXT")
 
 
 if __name__ == "__main__":

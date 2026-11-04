@@ -578,4 +578,44 @@ void main() {
     expect(result['result_code'], 'worker_interrupted');
   });
 
+  test('Local Ollama Computer Use request contains no disclosure or media fields', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['computer_use_enabled'], isTrue);
+      expect(body['provider_id'], 'provider-local');
+      expect(body['conversation_id'], 'c' * 32);
+      expect(body['request_id'], 'request-text-only');
+      expect(body.containsKey('computer_use_disclosures'), isFalse);
+      expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_id': 'qwen2.5:0.5b',
+        'response': 'proposal',
+        'generation_enabled': true,
+        'computer_use': {
+          'schema_version': 1,
+          'status': 'untrusted_model_output',
+          'provider_id': 'provider-local',
+          'conversation_id': 'c' * 32,
+          'request_id': 'request-text-only',
+          'model_id': 'qwen2.5:0.5b',
+          'proposal_available': false,
+          'execution_enabled': false,
+        },
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.generateWithLocalOllama(
+      model: 'qwen2.5:0.5b',
+      prompt: 'Use text-only Computer Use.',
+      computerUseEnabled: true,
+      providerId: 'provider-local',
+      conversationId: 'c' * 32,
+      requestId: 'request-text-only',
+      client: client,
+    );
+    expect(result['response'], 'proposal');
+  });
+
 }

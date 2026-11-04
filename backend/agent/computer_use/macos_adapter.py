@@ -10,13 +10,10 @@ from typing import Any
 
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
-from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
-from agent.computer_use.macos_screen_observer import ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
-from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 from agent.process_manager import ProcessManager
 
@@ -218,7 +215,6 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ComputerUseAction.LAUNCH_APPLICATION,
             ComputerUseAction.FOCUS_APPLICATION,
             ComputerUseAction.CLOSE_APPLICATION,
-            ComputerUseAction.READ_SCREEN,
             ComputerUseAction.OBSERVE_UI_TEXT,
             ComputerUseAction.CLICK,
             ComputerUseAction.TYPE_TEXT,
@@ -277,7 +273,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "A valid application name is required"
             return None
         if request.action is ComputerUseAction.READ_SCREEN:
-            return None if not parameters else "Screen observation does not accept parameters"
+            return "Image-valued READ_SCREEN is retired; use OBSERVE_UI_TEXT"
         if request.action is ComputerUseAction.OBSERVE_UI_TEXT:
             expected = {"application_id"}
             if set(parameters) not in (expected, expected | {"window_id"}):
@@ -387,15 +383,6 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                     "cancelled": result.cancelled,
                 },
                 cancelled=result.cancelled,
-            )
-
-        if action is ComputerUseAction.READ_SCREEN:
-            # Legacy action is retained only so old proposals can be rejected
-            # deterministically. Never capture or return image data across the
-            # text-only Computer Use boundary.
-            return ComputerUseResult(
-                False,
-                "Image-valued READ_SCREEN is forbidden by the text-only Computer Use contract",
             )
 
         if action in {

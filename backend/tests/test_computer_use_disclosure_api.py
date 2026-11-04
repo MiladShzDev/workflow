@@ -140,32 +140,23 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "payload_destination_mismatch")
         self.assertEqual(self.disclosure_store._load_all(), {})
 
-    def test_capture_endpoint_returns_only_opaque_metadata_and_requires_disclosure(self):
-        class CaptureStub:
-            def capture_window(self, **kwargs):
-                self.kwargs = kwargs
-                raise ValueError("Computer Use screenshot capture is disabled by the text-only contract")
-        capture_stub = CaptureStub()
-        patches = self._patch_dependencies()
-        for item in patches:
-            item.start()
-        capture_patch = patch.object(disclosure_api.container, "computer_use_capture_service", capture_stub)
-        capture_patch.start()
-        self.addCleanup(capture_patch.stop)
-        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
-        response = self.client.post("/api/v1/computer-use/capture/window", json={
-            "schema_version": 1, "computer_use_enabled": True,
-            "conversation_id": self.conversation_id, "request_id": self.request_id,
-            "provider_id": self.provider_id, "model_id": self.model_id,
-            "application_id": "com.example.Editor", "window_id": "42",
-            "idempotency_key": "capture-window-1",
-        })
-        body = response.json()
-        self.assertFalse(body["success"])
-        self.assertEqual(body["status"], "capture_failed")
-        self.assertEqual(capture_stub.kwargs["idempotency_key"], "capture-window-1")
-        self.assertNotIn("image_base64", body)
-        self.assertNotIn("payload_bytes", body)
+    def test_legacy_capture_and_window_discovery_routes_are_retired(self):
+        responses = [
+            self.client.get("/api/v1/computer-use/capture/applications", params={"request_id": self.request_id}),
+            self.client.get("/api/v1/computer-use/capture/windows", params={"request_id": self.request_id, "application_id": "com.example.Editor"}),
+            self.client.post("/api/v1/computer-use/capture/window", json={
+                "schema_version": 1, "computer_use_enabled": True,
+                "conversation_id": self.conversation_id, "request_id": self.request_id,
+                "provider_id": self.provider_id, "model_id": self.model_id,
+                "application_id": "com.example.Editor", "window_id": "42",
+                "idempotency_key": "capture-window-1",
+            }),
+            self.client.post("/api/v1/computer-use/capture/file", params={
+                "request_id": self.request_id, "conversation_id": self.conversation_id,
+                "provider_id": self.provider_id, "model_id": self.model_id, "filename": "old.png",
+            }, content=b"image", headers={"Content-Type": "image/png"}),
+        ]
+        self.assertTrue(all(response.status_code == 404 for response in responses))
 
     def test_wrong_request_identity_cannot_create_disclosure(self):
         patches = self._patch_dependencies(state={
