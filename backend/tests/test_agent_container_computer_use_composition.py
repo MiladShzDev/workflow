@@ -161,7 +161,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
                 ComputerUseAction.LAUNCH_APPLICATION,
                 ComputerUseAction.FOCUS_APPLICATION,
                 ComputerUseAction.OBSERVE_UI_TEXT,
-                ComputerUseAction.READ_SCREEN,
                 ComputerUseAction.CLICK,
                 ComputerUseAction.TYPE_TEXT,
                 ComputerUseAction.PRESS_KEY,
