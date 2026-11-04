@@ -49,9 +49,12 @@ class TextOnlyBoundaryTests(unittest.TestCase):
     def test_rejects_media_mime_type_and_generic_base64_field(self):
         for payload in (
             {"mime_type": "image/png"},
+            {"mime_type": "image/png; charset=binary"},
             {"content_type": "application/pdf"},
+            {"content_type": "application/octet-stream"},
             {"base64": "AAAA"},
             {"media_base64": "AAAA"},
+            {"metadata": {"content_type": "video/mp4"}},
         ):
             with self.subTest(payload=payload):
                 with self.assertRaises(ValueError):
