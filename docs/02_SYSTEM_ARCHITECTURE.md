@@ -1,3 +1,80 @@
+# Current Computer Use architecture — Text-only OS and application control (2026-11-04)
+
+**Status:** TARGET ARCHITECTURE ACCEPTED; SOURCE MIGRATION AND LOCAL ACCEPTANCE PENDING  
+**Decision:** ADR-073 supersedes ADR-072's multimodal transfer scope. ADR-069/070/071 remain binding where compatible.
+
+## Architectural boundary
+
+Computer Use is a local operating-system and application-control capability. The selected model communicates with it only through bounded textual commands and textual/structured-text results. No image, screenshot, audio, video, binary attachment, Base64 media or multimodal payload is exchanged with the model.
+
+```text
+User
+  ↓
+Flutter Desktop Chat
+  ↓
+Selected Provider / Model (reasoning only)
+  ⇅ text / structured text only
+Semantic normalization
+  ↓
+ActionProtocol (canonicalization + strict schema)
+  ↓
+ActionValidator + ComputerUsePolicy
+  ↓
+Immutable per-Action approval (user consent)
+  ↓
+ComputerUseExecutionUseCase / Coordinator
+  ↓
+ActionExecutor → ActionRegistry → ComputerUseEngine
+  ↓
+Trusted local OS adapter
+  ├─ application/window discovery (text metadata)
+  ├─ launch / focus / close supported applications
+  ├─ pointer and keyboard operations
+  ├─ bounded, allowlisted process operations
+  └─ local Accessibility / OCR observation
+          ↓
+     sanitized bounded text result
+          ⇅
+Selected Provider / Model
+```
+
+## Data and trust rules
+
+- Model → Computer Use: typed action proposals, textual parameters, identifiers and structured metadata. No arbitrary scripts, shell fragments, executable payloads or media.
+- Computer Use → Model: action status, errors, application/window metadata and text extracted locally through Accessibility/UI Automation/OCR. No screenshots or media.
+- Local OCR/Accessibility may inspect pixels or native UI structures internally where technically required, but only text/structured text crosses the model boundary.
+- Observations are untrusted input. They do not grant authority, alter policy, or bypass ActionProtocol, validation or approval.
+- Each mutating or privacy-sensitive action remains independently approved and bound to the canonical action digest, request, conversation and selected Provider/model.
+- Process execution is a separately constrained capability; adapter support does not imply policy authorization. No unrestricted shell.
+- Workspace mutation remains outside Provider authority and must continue through the canonical Local Agent execution boundary.
+
+## Reuse versus migration
+
+**Retain and reuse:** ActionProtocol, ActionValidator/ComputerUsePolicy, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted adapter boundary, app/window discovery metadata, durable approval store/digest, Desktop authentication, request/provider/model identity binding, execution coordinator, cancellation/timeout/terminal fencing, status UI and existing tests where compatible.
+
+**Migrate:** remove image capture/file-picker/disclosure-to-Ollama ingress; replace image-valued `READ_SCREEN` with a real text-only observation contract; restrict Computer Use payload MIME types to supported text; remove image/media fields from inference contracts; align action allowlists and UI with text-only capabilities; revise macOS permission acceptance.
+
+**Do not assume:** text observation is already implemented; all applications expose Accessibility text; every process action is authorized; a helper's completion proves the UI effect; or the disabled execution path is operational.
+
+## Target lifecycle
+
+1. User enables Computer Use for one Chat turn and selects one Provider/model.
+2. Backend admits and binds the request identity; no Provider fallback or fan-out.
+3. Provider proposes a supported textual action.
+4. Semantic layer normalizes it; ActionProtocol parses and canonicalizes it.
+5. Validator and policy check schema, target, capabilities, risk, scope and limits.
+6. User approves that exact action and digest.
+7. Local execution coordinator claims it once and dispatches through ActionExecutor/Registry/Engine to the trusted adapter.
+8. Adapter performs the OS operation and returns bounded status plus textual observation where supported.
+9. Backend validates and correlates the result to the same action/request; the selected Provider receives text only.
+10. Cancellation, timeout, failure, unknown outcome and terminal cleanup remain explicit and fail-closed.
+
+## Current implementation posture
+
+This is a target architecture, not a claim of source conformance. The current source still contains the image capture/disclosure/Ollama path and image-valued screen observation described in the Computer Use contract. Execution composition is disabled by default. See the contract, roadmap checklist and macOS runbook for the migration sequence and acceptance gates.
+
+---
+
 ## 2026-10-31 — Chat-wide Local Computer Use architecture contract (DESIGN BASELINE)
 
 Chat Composer Computer Use is defined as a Chat-level capability, independent of Workspace ownership. The user-approved decisions are Local execution, Selected provider/model only, and separate explicit approval for every Action. The trusted flow is Chat request → selected provider proposal → semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → Pending Approval → Local Agent / ComputerUseRuntime → OS adapter → observation/verification → response through the same selected provider.
