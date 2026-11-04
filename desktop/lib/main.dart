@@ -297,8 +297,7 @@ class _AgentShellState extends State<AgentShell> {
                                       ),
                                       actions: [
                                         TextButton(
-                                          onPressed: () => Navigator.of(confirmContext).pop(false),
-                                          child: const Text('Cancel'),
+                                          onPressed: () => Navigator.of(confirmContext).pop(false),                                          child: const Text('Cancel'),
                                         ),
                                         TextButton(
                                           onPressed: () => Navigator.of(confirmContext).pop(true),
@@ -597,8 +596,7 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = false;
     });
     if (submittedConversationId != null && activeConversationId == submittedConversationId) {
-      await openConversation(submittedConversationId);
-    }
+      await openConversation(submittedConversationId);    }
     if (!mounted) return;
     if (result['data'] != null) {
       // The main surface remains a conversation UI; execution details live under Projects.
@@ -762,7 +760,8 @@ class _AgentShellState extends State<AgentShell> {
                 children: [
                   Text('File: ${textFile['name']}'),
                   const SizedBox(height: 6),
-                  Text('Destination: ${provider['display_name'] ?? providerId}'),
+                  Text('Provider: ${provider['display_name'] ?? providerId}'),
+                  Text('Model: ${modelId.isNotEmpty ? modelId : "Unknown"}'),
                   Text('Type: ${ingress['media_type']} · ${ingress['byte_length']} bytes'),
                   const SizedBox(height: 12),
                   const Text('The file content will be sent to this selected Local Ollama model as untrusted text. It will not be sent before you approve.'),
@@ -898,7 +897,6 @@ class _AgentShellState extends State<AgentShell> {
     });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cancellation accepted')));
   }
-
 
   Future<void> openProjects() async {
     await Navigator.of(context).push<void>(
@@ -1197,8 +1195,7 @@ class AgentHome extends StatelessWidget {
                                   ),
                                   if (pendingTextFileName != null)
                                     Padding(
-                                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                                      child: Row(children: [
+                                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),                                      child: Row(children: [
                                         const Icon(Icons.attach_file_rounded, size: 16),
                                         const SizedBox(width: 6),
                                         Expanded(child: Text(pendingTextFileName!, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -1598,202 +1595,3 @@ class _ComposerToggleState extends State<_ComposerToggle> {
             duration: MyAgentTokens.animationFast,
             height: 36,
             padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
-            decoration: BoxDecoration(
-              color: isActive ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
-              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-              border: isActive
-                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
-                  : Border.all(color: Colors.transparent),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(widget.icon, size: 17, color: color),
-                if (widget.label != null) ...[
-                  const SizedBox(width: 7),
-                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class StatusCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final String? action;
-  final VoidCallback onPressed;
-
-  const StatusCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.action,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: surface,
-      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
-      border: Border.all(color: border),
-    ),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 320;
-        final content = Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: MyAgentTokens.textMuted),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-
-        if (action == null) return content;
-
-        if (compact) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              content,
-              const SizedBox(height: 12),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: ElevatedButton(
-                  onPressed: onPressed,
-                  child: Text(action!),
-                ),
-              ),
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: content),
-            const SizedBox(width: 12),
-            ElevatedButton(
-              onPressed: onPressed,
-              child: Text(action!),
-            ),
-          ],
-        );
-      },
-    ),
-  );
-}
-class AgentSidebar extends StatelessWidget {
-  final VoidCallback onNewChat;
-  final VoidCallback onOpenConversations;
-  final VoidCallback onOpenProjects;
-  final VoidCallback onOpenSettings;
-
-  const AgentSidebar({
-    super.key,
-    required this.onNewChat,
-    required this.onOpenConversations,
-    required this.onOpenProjects,
-    required this.onOpenSettings,
-  });
-
-  Widget _button({
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback onPressed,
-    bool selected = false,
-  }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: selected
-            ? [
-                BoxShadow(
-                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
-                  blurRadius: 16,
-                ),
-              ]
-            : null,
-      ),
-      child: Tooltip(
-        message: tooltip,
-        child: IconButton(
-          onPressed: onPressed,
-          icon: Icon(icon, size: 19),
-          style: IconButton.styleFrom(
-            fixedSize: const Size(42, 42),
-            backgroundColor: selected
-                ? MyAgentTokens.primary.withValues(alpha: 0.22)
-                : Colors.transparent,
-            foregroundColor: selected
-                ? MyAgentTokens.primaryBright
-                : MyAgentTokens.textSecondary,
-            shape: const CircleBorder(),
-          ),
-        ),
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 76,
-    // Transparent: the icons float over the backdrop like the reference.
-    color: Colors.transparent,
-    child: Column(
-      children: [
-        const SizedBox(height: 18),
-        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-        const SizedBox(height: 12),
-        Container(width: 30, height: 1, color: MyAgentTokens.border),
-        const SizedBox(height: 14),
-        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
-        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
-        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
-        const Spacer(),
-        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
-        const SizedBox(height: 18),
-      ],
-    ),
-  );
-}
-
-class TopBar extends StatelessWidget {
-  const TopBar({super.key});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 58,
-    padding: const EdgeInsets.symmetric(horizontal: 22),
-    // Transparent so the backdrop glow shows through, as in the reference.
-    color: Colors.transparent,
-    child: Row(
-      children: [
-        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
-      ],
-    ),
-  );
-}
