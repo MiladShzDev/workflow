@@ -990,9 +990,9 @@ class AgentHome extends StatelessWidget {
   final bool conversationStarted;
   final bool computerUseEnabled;
   final ValueChanged<bool> onComputerUseChanged;
-  final VoidCallback onPickTextFile;
+  final VoidCallback? onPickTextFile;
   final String? pendingTextFileName;
-  final VoidCallback onClearTextFile;
+  final VoidCallback? onClearTextFile;
 
   const AgentHome({
     super.key,
@@ -1020,9 +1020,9 @@ class AgentHome extends StatelessWidget {
     required this.onProviderChanged,
     required this.computerUseEnabled,
     required this.onComputerUseChanged,
-    required this.onPickTextFile,
+    this.onPickTextFile,
     this.pendingTextFileName,
-    required this.onClearTextFile,
+    this.onClearTextFile,
     this.conversationStarted = false,
   });
 
