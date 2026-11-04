@@ -565,7 +565,17 @@ async def generate_with_local_ollama(request: dict):
         try:
             inference_prompt = request["prompt"]
             if disclosure_id is not None:
+                from agent.computer_use.data_envelope import MAX_COMPUTER_USE_TEXT_FILE_BYTES
                 from core.agent_container import container
+                # Reject an oversized disclosure before its one-time claim. The
+                # release operation is at-most-once, so consuming an invalid
+                # payload here would make a harmless size rejection irreversible.
+                disclosure_record = container.computer_use_disclosure_store.get(disclosure_id)
+                if not isinstance(disclosure_record, dict):
+                    raise HTTPException(status_code=409, detail={"code": "TEXT_DISCLOSURE_NOT_RELEASABLE"})
+                disclosure_size = disclosure_record.get("byte_length")
+                if type(disclosure_size) is not int or not 1 <= disclosure_size <= MAX_COMPUTER_USE_TEXT_FILE_BYTES:
+                    raise HTTPException(status_code=413, detail={"code": "TEXT_DISCLOSURE_TOO_LARGE"})
                 try:
                     shared_bytes = container.computer_use_disclosure_service.release(
                         disclosure_id,
