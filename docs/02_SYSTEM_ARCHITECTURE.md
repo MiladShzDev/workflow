@@ -1,6 +1,6 @@
 # Current Computer Use architecture — Text-only OS and application control (2026-11-04)
 
-**Status:** TARGET ARCHITECTURE ACCEPTED; SOURCE MIGRATION AND LOCAL ACCEPTANCE PENDING  
+**Status:** TARGET ARCHITECTURE ACCEPTED; PARTIAL SOURCE MIGRATION; BATCH 5 TARGETED BACKEND VALIDATION PASS (2026-11-04)  
 **Decision:** ADR-073 supersedes ADR-072's multimodal transfer scope. ADR-069/070/071 remain binding where compatible.
 
 ## Architectural boundary
@@ -52,7 +52,7 @@ Selected Provider / Model
 
 **Retain and reuse:** ActionProtocol, ActionValidator/ComputerUsePolicy, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted adapter boundary, app/window discovery metadata, durable approval store/digest, Desktop authentication, request/provider/model identity binding, execution coordinator, cancellation/timeout/terminal fencing, status UI and existing tests where compatible.
 
-**Migrate:** remove image capture/file-picker/disclosure-to-Ollama ingress; replace image-valued `READ_SCREEN` with a real text-only observation contract; restrict Computer Use payload MIME types to supported text; remove image/media fields from inference contracts; align action allowlists and UI with text-only capabilities; revise macOS permission acceptance.
+**Migrated in Batch 5:** screenshot/window capture routes and capture-service composition retired; obsolete screen-capture/observation modules and stale exports removed; `READ_SCREEN` removed from adapter support and policy allowlists (legacy enum retained only for compatibility and rejected fail-closed); Desktop ingress narrowed to session registration and bounded UTF-8 text-file upload. The read-only Accessibility observer and `OBSERVE_UI_TEXT` remain the supported text observation path. The text upload service is not yet connected to the main Chat file-picker UI. Remaining migration/acceptance: full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification and any remaining stale documentation/UI references.
 
 **Do not assume:** text observation is already implemented; all applications expose Accessibility text; every process action is authorized; a helper's completion proves the UI effect; or the disabled execution path is operational.
 
@@ -71,7 +71,7 @@ Selected Provider / Model
 
 ## Current implementation posture
 
-This is a target architecture, not a claim of source conformance. The current source still contains the image capture/disclosure/Ollama path and image-valued screen observation described in the Computer Use contract. Execution composition is disabled by default. See the contract, roadmap checklist and macOS runbook for the migration sequence and acceptance gates.
+The source has completed the Batch 5 screenshot/window capture retirement and retains only bounded text ingress and Accessibility text observation in the Computer Use model boundary. This is partial source conformance, not full product acceptance: text-file upload is not yet wired into the main Chat UI, and full Backend/Flutter validation, packaged macOS/TCC and end-to-end approval/execution/verification remain open. Execution composition remains disabled by default; keep `enabled=False` and `execution_enabled=False`.
 
 ---
 
