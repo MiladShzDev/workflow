@@ -587,7 +587,7 @@ async def generate_with_local_ollama(request: dict):
                     )
                 except (LookupError, PermissionError, ValueError) as exc:
                     raise HTTPException(status_code=409, detail={"code": "TEXT_DISCLOSURE_NOT_RELEASABLE"}) from exc
-                if len(shared_bytes) > 64 * 1024:
+                if len(shared_bytes) > MAX_COMPUTER_USE_TEXT_FILE_BYTES:
                     raise HTTPException(status_code=413, detail={"code": "TEXT_DISCLOSURE_TOO_LARGE"})
                 try:
                     shared_text = shared_bytes.decode("utf-8", errors="strict")
