@@ -1,3 +1,14 @@
+## 2026-11-04 — ADR-073 Batch 6 full Flutter suite report (DEVELOPER-REPORTED PASS; FORMAT CHECK OPEN)
+
+- Developer-reported local command from `desktop/`: `flutter test`.
+- Result: **456 tests passed, 0 failures**; terminal output ended with `All tests passed!`.
+- The earlier focused suites remain developer-reported PASS: `test/native_inference_service_test.dart` **30/30** and `test/computer_use_ingress_service_test.dart` **5/5**.
+- Developer-reported `flutter analyze`: **16 info-level issues, 0 warnings, 0 errors**. Findings are style lints in `native_inference_screen.dart`, `native_inference_service.dart`, `webview_bridge_service.dart`, and `webview_bridge_service_semantic_extraction_test.dart`; analyzer is not clean.
+- Developer-reported `dart format --output=none --set-exit-if-changed lib/main.dart` reported `Changed lib/main.dart`. Because `--output=none` is check-only, it did not modify the file; formatting remains unresolved.
+- This evidence is developer-reported local output; this environment did not execute the commands. Full Backend suite, packaged macOS build/TCC and live Local Ollama E2E remain outstanding. Batch 6 remains **PARTIAL / NOT ACCEPTED**. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 disclosure destination clarity correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Updated the text-file sharing review dialog to identify the selected Provider and exact Local Ollama model separately; an empty model identifier is displayed as `Unknown` rather than leaving the destination ambiguous.
