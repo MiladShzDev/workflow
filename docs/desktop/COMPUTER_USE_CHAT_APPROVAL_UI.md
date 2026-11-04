@@ -59,3 +59,14 @@ Manual macOS validation must confirm proposal display, separate decisions, persi
 ## CU-04C execution client boundary — 2026-11-01
 
 Flutter now has authenticated service-layer calls for one approved proposal's Execute request and durable execution-Status read. Both enforce the Backend's current fail-closed contract (`execution_enabled: false`). The API/runtime remains disabled; these methods do not grant permission to execute OS actions. No Computer Use execution-cancellation endpoint is exposed; the existing Chat Task cancellation path must not be represented as proof that an already-started OS operation stopped. Proposal-card execution-state presentation and end-to-end wiring remain pending local integration validation.
+
+## ADR-073 Batch 6 — text-file ingress and disclosure review (2026-11-04)
+
+- The Composer attachment control is available for Computer Use with a selected Local Ollama model only. GGUF, remote/WebView Providers and ordinary Chat do not accept this ingress.
+- User-selected extensions are restricted to TXT, Markdown, JSON and CSV. Desktop reads the selected bytes into memory only for the current send, rejects empty/invalid UTF-8/NUL content and caps the selected file at 64 KiB. The Backend ingress contract continues to enforce its independent UTF-8, MIME, filename, request identity and 8 MiB transport ceiling.
+- The Chat request first registers the exact local session. The file is then staged through the authenticated text ingress API and converted to a durable disclosure record. No payload bytes are placed in the transcript or sent to the model at this stage.
+- A blocking review dialog displays filename, selected Local Ollama destination, MIME type, byte length and SHA-256. Explicit Reject (or dialog dismissal) records rejection and aborts that inference turn; it does not send the file. Approve records the decision against the immutable digest.
+- Only after approval does Desktop submit the disclosure ID and digest with the exact Local Ollama request identity. Backend performs a one-time release after verifying request, conversation, provider and model binding, validates UTF-8 and size, then appends the content as untrusted reference text. This is text-only; no Base64/media/image route is used.
+- The disclosure is single-use. A failed or uncertain release is not automatically retried. A fresh user selection and new request are required.
+- Source status: Batch 6 implementation and regression source are on `main`; local Flutter/Backend tests, formatting, analyzer, packaged macOS/TCC and real Ollama E2E remain NOT RUN. OS execution remains disabled.
+
