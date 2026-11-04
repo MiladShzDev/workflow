@@ -60,6 +60,9 @@ class TextOnlyBoundaryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_text_only_payload(payload)
 
+    def test_accepts_text_mime_type(self):
+        validate_text_only_payload({"mime_type": "text/plain; charset=utf-8"})
+
     def test_rejects_media_data_uri(self):
         with self.assertRaises(ValueError):
             validate_text_only_payload({"content": "data:image/png;base64,AAAA"})

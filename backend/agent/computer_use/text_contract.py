@@ -29,7 +29,8 @@ _FORBIDDEN_MEDIA_KEYS = frozenset({
     "multimodal", "media", "mediaurl", "mediaref", "base64", "mediabase64",
 })
 _MEDIA_TYPE_KEYS = frozenset({"mimetype", "contenttype"})
-_FORBIDDEN_MEDIA_MIME_TYPES = ("image/", "audio/", "video/", "application/pdf", "application/octet-stream")
+_FORBIDDEN_MEDIA_MIME_PREFIXES = ("image/", "audio/", "video/")
+_FORBIDDEN_MEDIA_MIME_TYPES = frozenset({"application/pdf", "application/octet-stream"})
 _DATA_MEDIA_URI = re.compile(r"^data:(?:image|audio|video)/", re.IGNORECASE)
 
 
@@ -81,9 +82,14 @@ def validate_text_only_payload(value: Any) -> None:
                 normalized_key = _normalized_key(key)
                 if normalized_key in _FORBIDDEN_MEDIA_KEYS:
                     raise ValueError("media fields are forbidden at the text-only boundary")
-                if normalized_key in _MEDIA_TYPE_KEYS and isinstance(child, str):
+                if normalized_key in _MEDIA_TYPE_KEYS:
+                    if not isinstance(child, str):
+                        raise ValueError("MIME metadata must be a string")
                     media_type = child.split(";", 1)[0].strip().lower()
-                    if any(media_type.startswith(prefix) for prefix in _FORBIDDEN_MEDIA_MIME_TYPES):
+                    if (
+                        media_type.startswith(_FORBIDDEN_MEDIA_MIME_PREFIXES)
+                        or media_type in _FORBIDDEN_MEDIA_MIME_TYPES
+                    ):
                         raise ValueError("media MIME types are forbidden at the text-only boundary")
                 visit(child, depth + 1)
             return
