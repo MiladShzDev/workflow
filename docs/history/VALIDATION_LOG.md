@@ -1,3 +1,18 @@
+## 2026-11-04 — ADR-073 Batch 6 developer validation and analyzer follow-up
+
+- Developer-reported local macOS Backend validation against the pulled Batch 6 source:
+  - `python -m unittest tests.test_native_inference_api -v` — **40/40 PASS**.
+  - `python -m compileall agent api tests` — completed successfully.
+  - `git diff --check` — completed without reported errors.
+- Developer-reported focused Flutter validation:
+  - `flutter test test/native_inference_service_test.dart` — **30/30 PASS**.
+  - `flutter test test/computer_use_ingress_service_test.dart` — **5/5 PASS**.
+- Initial `flutter analyze` result: **1 error and 17 info-level lints**. The blocking error was use of the removed `FilePicker.platform` API in `desktop/lib/main.dart`; the same flow also had an async-gap BuildContext lint. Both source issues have been corrected on `main`: use `FilePicker.pickFiles()`, and reject/cancel the pending disclosure if the widget is unmounted before opening the review dialog.
+- Analyzer has NOT yet been rerun against the correction. The 17 info-level findings include pre-existing style lints in unrelated files and null-aware-element suggestions in `native_inference_service.dart`; no clean analyzer result is claimed.
+- Dart formatting, full Flutter/Backend suites, packaged macOS build, TCC checks and live Local Ollama end-to-end validation remain outstanding. Batch 6 remains **PARTIAL / LOCAL VALIDATION IN PROGRESS**, not accepted. Keep Computer Use `enabled=False` and OS execution `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 text-file Chat ingress and explicit disclosure (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
 - Source tip: `51630ae807bc217b628f2a55336f115cd4983692` on `main` (Batch 6 source/test changes; documentation commits follow).
