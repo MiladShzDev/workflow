@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment
+
+- Removed legacy PNG/Base64 rendering from the Chat Computer Use proposal card; result details are text-only.
+- Updated managed cancellation support from `READ_SCREEN` to `OBSERVE_UI_TEXT`; added a regression for rejecting cancellation of legacy `read_screen`.
+- Updated the payload-import cancellation fixture to use `text/plain`.
+- Source commits: `54cc1b0225ba2fe1f3f5ffea04d6da6a68dbdff8`, `69789bdca7fd8c6a4125fd754c013bf58d645353`, `9ae9bcc4c8965fd1c0a20be5f61afba635d50145`, `12f956c342681feca1defab5a0d733a314e2a0dd`.
+- Local validation pending; execution feature gates remain disabled.
+
 ## 2026-11-04 — ADR-073 Backend regression tests aligned with text-only boundary
 
 - Updated the stale ActionExecutor fixture to use `OBSERVE_UI_TEXT` and textual result data.
