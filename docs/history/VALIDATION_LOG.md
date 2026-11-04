@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (NOT VALIDATED)
+
+- Source changes: `backend/api/native_inference.py`, `backend/agent/inference/ollama_inference.py`, `backend/tests/test_native_inference_api.py`, `backend/tests/test_ollama_inference.py`.
+- API now rejects legacy `computer_use_disclosures` and media-shaped fields before request registration; Ollama adapter accepts only text prompt/model and no longer emits Base64 image content.
+- Regression source verifies legacy disclosure/media request rejection and preserves text-only untrusted Computer Use response behavior.
+- **Commands NOT RUN:** `python -m unittest tests.test_native_inference_api tests.test_ollama_inference tests.test_computer_use_text_contract tests.test_computer_use_contract -v`; `python -m compileall agent api tests`; formatter; `git diff --check`.
+- Reason: no local developer checkout/runtime is available in this environment. GitHub source writes are not local test evidence. Treat Batch 2 as SOURCE UPDATED / LOCAL VALIDATION PENDING until the developer runs these commands and returns actual output.
+- Scope limitation: this removes the Local Ollama model image-delivery path only. Capture/disclosure APIs, image payload staging, other Provider integration, screenshot capture and text Accessibility/OCR remain un-migrated. Keep `enabled=False` and `execution_enabled=False`.
+
 ## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold validated (TARGETED BACKEND CHECKS PASS)
 
 - Developer-reported local run from `backend/` (macOS, active `.venv`), against source including fixes through `556e15885498344c025086105f772e8b5b1b5de5`.

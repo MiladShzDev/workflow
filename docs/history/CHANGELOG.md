@@ -1,3 +1,10 @@
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary migrated (LOCAL VALIDATION PENDING)
+
+- Removed the Local Ollama image-disclosure release loop from `/api/v1/native-inference/ollama/generate`; its strict request schema now rejects `computer_use_disclosures`, `images`, Base64 and media URL fields.
+- Removed the `images: list[bytes]` input and Base64 `images` serialization from `OllamaInferenceService.generate`. Local Ollama model interaction is prompt/text only.
+- Replaced image-delivery tests with API regression tests proving legacy disclosure/media fields are rejected before request registration or inference. Retained correlated untrusted Computer Use text response semantics and disabled execution flags.
+- **NOT RUN locally:** focused API/Ollama tests, broader Computer Use regression tests, compileall, formatter and `git diff --check`. No PASS is claimed. Capture/disclosure APIs and other image paths remain outstanding; Computer Use stays disabled.
+
 ## 2026-11-04 — ADR-073 Batch 1 text-boundary validator fixed and targeted checks passed
 
 - Fixed rejection of media MIME metadata in `mime_type`/`content_type`, including nested metadata, and rejected generic `base64`/`media_base64` fields.
