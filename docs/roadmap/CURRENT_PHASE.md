@@ -7,6 +7,15 @@
 
 ---
 
+## 2026-11-04 — ADR-073 Backend full-suite triage (TEST FIXES COMMITTED; RERUN PENDING)
+
+- Developer-reported full Backend suite: **2,354 run; 1 failure, 3 errors, 11 skipped**.
+- Triage identified stale image-era test assumptions: image-bearing result fixture, `READ_SCREEN` capability expectation, and imports of Batch 5-retired screenshot modules.
+- Test-only alignment committed on `main`; no runtime code changed. Full suite rerun plus compileall/diff-check are required before Backend validation can be marked PASS.
+- Keep `enabled=False` and `execution_enabled=False`; Batch 6 remains partial/not accepted.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 full Flutter regression evidence
 
 - Developer-reported local `flutter test`: **456/456 PASS**.
