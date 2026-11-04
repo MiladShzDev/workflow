@@ -9,6 +9,7 @@ class ComputerUseIngressService {
   ComputerUseIngressService._();
 
   static const String _base = 'http://127.0.0.1:8765/api/v1/computer-use';
+  static const int maxTextFileBytes = 64 * 1024;
 
   static Future<Map<String, dynamic>> createSession({
     required String requestId, required String conversationId,
@@ -45,7 +46,7 @@ class ComputerUseIngressService {
     final allowedExtensions = allowed[mediaType];
     if (!validName || allowedExtensions == null ||
         !allowedExtensions.contains(extension) || bytes.isEmpty ||
-        bytes.length > 8 * 1024 * 1024) {
+        bytes.length > maxTextFileBytes) {
       throw ArgumentError('Only bounded UTF-8 text files with a matching supported extension can be shared.');
     }
     try {
