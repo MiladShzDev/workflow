@@ -1291,3 +1291,10 @@ Source now includes explicit PNG/JPEG file selection in addition to selected-win
 The developer reran `python -m unittest discover -s tests -v` from `backend/`: **2,354 tests passed, 11 skipped, 0 failures/errors**. `python -m compileall agent api tests` and `git diff --check` also completed without reported errors. The stale image-era test assumptions were aligned with the text-only contract and retired screenshot modules without restoring media paths.
 
 **Status:** Full Backend regression gate PASS based on developer-reported local evidence. This does not constitute full ADR-073/Batch 6 product acceptance. Flutter formatting follow-up, packaged macOS build/TCC permissions and live Local Ollama end-to-end validation remain outstanding. Keep Computer Use gates `enabled=False` and `execution_enabled=False`.
+
+
+## 2026-11-04 — Desktop formatting discrepancy resolved
+
+The developer ran `dart format lib/main.dart` from `desktop/` and reported **0 changed**. The supplied diff showed only the formatter line-wrap adjustment for the fallback backend startup error string. That exact formatting-only change is now on `main` in commit `c7b676fcf4250c63238bc6347d37f03eb70114db`. No runtime behavior changed.
+
+The developer's local status also shows extensive modified/untracked `backend/data/` runtime/test artifacts. Preserve them; do not clean/reset or stage them wholesale. Remaining Batch 6 validation includes Flutter analyzer follow-up, packaged macOS/TCC checks and live Local Ollama E2E. Computer Use feature gates remain disabled.
