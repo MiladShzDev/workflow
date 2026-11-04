@@ -53,45 +53,53 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id,
             "provider_id": self.provider_id,
             "model_id": self.model_id,
-            "filename": "selected.png",
+            "filename": "selected.txt",
         }
         values.update(overrides)
         return values
 
-    def test_stages_selected_png_and_returns_only_opaque_metadata(self):
-        image = b"\x89PNG\r\n\x1a\n" + b"bounded-test-image"
+    def test_stages_selected_utf8_text_file_and_returns_only_opaque_metadata(self):
+        content = b"bounded test text\n"
         response = self.client.post(
             "/api/v1/computer-use/capture/file",
             params=self._params(),
-            content=image,
-            headers={"Content-Type": "image/png"},
+            content=content,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
         )
         self.assertEqual(response.status_code, 201)
         body = response.json()
         self.assertTrue(body["disclosure_approval_required"])
-        self.assertEqual(body["capture"]["media_type"], "image/png")
-        self.assertNotIn("image_bytes", body)
+        self.assertEqual(body["capture"]["media_type"], "text/plain")
         self.assertNotIn("payload_bytes", body)
         envelope = self.payload_store.describe(body["capture"]["payload_ref"], request_id=self.request_id)
-        self.assertEqual(self.payload_store.read(envelope.payload_ref, request_id=self.request_id), image)
+        self.assertEqual(self.payload_store.read(envelope.payload_ref, request_id=self.request_id), content)
 
     def test_rejects_extension_media_type_mismatch(self):
         response = self.client.post(
             "/api/v1/computer-use/capture/file",
-            params=self._params(filename="selected.jpg"),
-            content=b"\x89PNG\r\n\x1a\n",
+            params=self._params(filename="selected.md"),
+            content=b"text",
+            headers={"Content-Type": "text/plain"},
+        )
+        self.assertEqual(response.json()["status"], "unsupported_file_type")
+
+    def test_rejects_media_upload_before_reading_body(self):
+        response = self.client.post(
+            "/api/v1/computer-use/capture/file",
+            params=self._params(filename="selected.png"),
+            content=b"not-an-image",
             headers={"Content-Type": "image/png"},
         )
         self.assertEqual(response.json()["status"], "unsupported_file_type")
 
-    def test_rejects_non_image_content_even_when_extension_and_type_match(self):
+    def test_rejects_non_utf8_text_file(self):
         response = self.client.post(
             "/api/v1/computer-use/capture/file",
             params=self._params(),
-            content=b"not-a-png",
-            headers={"Content-Type": "image/png"},
+            content=b"\xff\xfe",
+            headers={"Content-Type": "text/plain"},
         )
-        self.assertEqual(response.json()["status"], "file_signature_mismatch")
+        self.assertEqual(response.json()["status"], "file_encoding_invalid")
 
     def test_rejects_wrong_request_destination(self):
         self.state["provider"] = "another-provider"
@@ -99,27 +107,27 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
             "/api/v1/computer-use/capture/file",
             params=self._params(),
             content=b"\x89PNG\r\n\x1a\n",
-            headers={"Content-Type": "image/png"},
+            headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.json()["status"], "request_destination_mismatch")
 
 
     def test_rejects_streamed_file_over_eight_mib(self):
-        image = b"\\x89PNG\\r\\n\\x1a\\n" + (b"x" * (8 * 1024 * 1024))
+        image = b"x" * (8 * 1024 * 1024 + 1)
         response = self.client.post(
             "/api/v1/computer-use/capture/file",
             params=self._params(),
             content=image,
-            headers={"Content-Type": "image/png"},
+            headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.json()["status"], "file_size_limit")
 
     def test_rejects_path_like_filename(self):
         response = self.client.post(
             "/api/v1/computer-use/capture/file",
-            params=self._params(filename="../selected.png"),
-            content=b"\\x89PNG\\r\\n\\x1a\\n",
-            headers={"Content-Type": "image/png"},
+            params=self._params(filename="../selected.txt"),
+            content=b"safe text",
+            headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.json()["status"], "invalid_filename")
 
@@ -128,7 +136,7 @@ class ComputerUseFileIngressApiTests(unittest.TestCase):
             "/api/v1/computer-use/capture/file",
             params=self._params(),
             content=b"\x89PNG\r\n\x1a\n",
-            headers={"Content-Type": "image/png"},
+            headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(response.status_code, 401)
 

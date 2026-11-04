@@ -6,6 +6,21 @@ from enum import Enum
 import re
 
 
+COMPUTER_USE_TEXT_MIME_TYPES = frozenset({
+    "text/plain",
+    "text/markdown",
+    "application/json",
+    "text/csv",
+})
+
+
+def validate_computer_use_text_mime_type(media_type: str) -> str:
+    """Require one exact, normalized textual MIME type supported by ADR-073."""
+    if not isinstance(media_type, str) or media_type not in COMPUTER_USE_TEXT_MIME_TYPES:
+        raise ValueError("Computer Use payload MIME type is not supported by the text-only contract")
+    return media_type
+
+
 class ComputerUseDataDirection(str, Enum):
     COMPUTER_TO_AGENT = "computer_to_agent"
     AGENT_TO_COMPUTER = "agent_to_computer"
@@ -41,10 +56,9 @@ class ComputerUseDataEnvelope:
                 raise ValueError(f"{name} must be a non-empty bounded string")
         if "/" in self.payload_ref or "\\" in self.payload_ref or self.payload_ref in {".", ".."}:
             raise ValueError("payload_ref must be opaque and must not contain path separators")
-        if not isinstance(self.media_type, str) or len(self.media_type) > 127 or not re.fullmatch(
-            r"[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+", self.media_type
-        ):
+        if not isinstance(self.media_type, str) or len(self.media_type) > 127:
             raise ValueError("media_type must be a normalized MIME type")
+        validate_computer_use_text_mime_type(self.media_type)
         if type(self.byte_length) is not int or self.byte_length < 0:
             raise ValueError("byte_length must be a non-negative integer")
         if not isinstance(self.sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", self.sha256):

@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 3 text-only payload boundary source migration (LOCAL VALIDATION PENDING)
+
+- Direct-main source migration restricts Computer Use envelopes, payload storage, durable disclosure metadata and macOS payload import to `text/plain`, `text/markdown`, `application/json`, and `text/csv`; UTF-8, NUL and strict JSON checks are enforced at storage.
+- Legacy screenshot capture fails before invoking the screen observer. The authenticated file-ingress endpoint stages bounded UTF-8 text files and rejects media MIME types before streaming.
+- Regression source covers MIME allowlist, binary/media rejection, text validation, disabled screenshot capture, text file ingress and macOS text import. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+- This does not complete ADR-073. Accessibility/OCR text observation, retirement of legacy disclosure/capture API surface and Flutter image-ingress UI/service cleanup remain. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (TARGETED BACKEND CHECKS PASS)
 
 - Developer-reported local evidence against `main` at source commit `175a2c286bbbc2a4e2ffec6ea051cf82a957faa2`: 65/65 focused API/Ollama/Computer Use tests passed; `python -m compileall agent api tests` completed without reported errors; `git diff --check` produced no reported whitespace errors.

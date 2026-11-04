@@ -110,7 +110,7 @@ class CaptureWindowRequest(BaseModel):
 
 
 @router.post("/capture/file", status_code=201)
-async def capture_user_selected_image_file(
+async def stage_user_selected_text_file(
     request: Request,
     request_id: str = Query(min_length=1, max_length=256),
     conversation_id: str = Query(min_length=32, max_length=32),
@@ -118,7 +118,7 @@ async def capture_user_selected_image_file(
     model_id: str = Query(min_length=1, max_length=256),
     filename: str = Query(min_length=1, max_length=240),
 ):
-    """Stage one explicitly selected PNG/JPEG upload without exposing its bytes."""
+    """Stage one explicitly selected UTF-8 text file; media uploads are forbidden."""
     from pathlib import PurePath
 
     state = _active_capture_request(request_id)
@@ -140,12 +140,14 @@ async def capture_user_selected_image_file(
         return {"success": False, "status": "invalid_filename"}
 
     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    allowed = {
-        "image/png": (".png", b"\x89PNG\r\n\x1a\n"),
-        "image/jpeg": (".jpg", b"\xff\xd8\xff"),
+    allowed_extensions = {
+        "text/plain": (".txt",),
+        "text/markdown": (".md", ".markdown"),
+        "application/json": (".json",),
+        "text/csv": (".csv",),
     }
-    signature = allowed.get(media_type)
-    if signature is None or not filename.lower().endswith(signature[0] if media_type == "image/png" else (".jpg", ".jpeg")):
+    extensions = allowed_extensions.get(media_type)
+    if extensions is None or not filename.lower().endswith(extensions):
         return {"success": False, "status": "unsupported_file_type"}
 
     max_bytes = 8 * 1024 * 1024
@@ -163,9 +165,12 @@ async def capture_user_selected_image_file(
             return {"success": False, "status": "file_size_limit"}
         content.extend(chunk)
     data = bytes(content)
-    if not data or not data.startswith(signature[1]):
-        return {"success": False, "status": "file_signature_mismatch"}
-
+    if not data:
+        return {"success": False, "status": "empty_file"}
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"success": False, "status": "file_encoding_invalid"}
     try:
         envelope = await run_in_threadpool(
             container.computer_use_payload_store.stage,

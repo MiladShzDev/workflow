@@ -56,10 +56,6 @@ class MacOSPayloadTransfer:
     """
 
     _MIME_EXTENSIONS = {
-        "image/png": ".png",
-        "image/jpeg": ".jpg",
-        "image/gif": ".gif",
-        "application/pdf": ".pdf",
         "text/plain": ".txt",
         "text/markdown": ".md",
         "application/json": ".json",

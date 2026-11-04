@@ -8,7 +8,6 @@ import hashlib
 import json
 import logging
 import os
-import re
 import secrets
 import tempfile
 import threading
@@ -21,6 +20,7 @@ from agent.computer_use.data_envelope import (
     ComputerUseDataDirection,
     ComputerUseDataEnvelope,
     ComputerUseDataSensitivity,
+    validate_computer_use_text_mime_type,
 )
 
 
@@ -98,13 +98,13 @@ class ComputerUsePayloadStore:
             raise ValueError("payload data must be bytes")
         if len(data) > self._max_payload_bytes:
             raise ValueError("payload exceeds configured size limit")
-        if not isinstance(media_type, str) or not re.fullmatch(
-            r"[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+", media_type
-        ) or len(media_type) > 127:
+        if not isinstance(media_type, str) or len(media_type) > 127:
             raise ValueError("media_type must be a normalized MIME type")
+        normalized_media_type = media_type.lower()
+        validate_computer_use_text_mime_type(normalized_media_type)
         if not isinstance(direction, ComputerUseDataDirection):
             raise ValueError("invalid data direction")
-        self._validate_content_type(media_type, data)
+        self._validate_content_type(normalized_media_type, data)
         if not isinstance(sensitivity, ComputerUseDataSensitivity):
             raise ValueError("invalid data sensitivity")
         for name, value in (("source", source), ("destination", destination), ("request_id", request_id)):
@@ -116,7 +116,7 @@ class ComputerUsePayloadStore:
         target = self._root / filename
         digest = hashlib.sha256(data).hexdigest()
         envelope = ComputerUseDataEnvelope(
-            direction=direction, payload_ref=payload_ref, media_type=media_type.lower(),
+            direction=direction, payload_ref=payload_ref, media_type=normalized_media_type,
             byte_length=len(data), sha256=digest, source=source, destination=destination,
             request_id=request_id, sensitivity=sensitivity,
         )
@@ -285,23 +285,22 @@ class ComputerUsePayloadStore:
 
     @staticmethod
     def _validate_content_type(media_type: str, data: bytes) -> None:
-        """Reject obvious MIME/signature mismatches; unknown formats remain adapter-validated."""
-        normalized = media_type.lower()
-        signatures = (
-            ("image/png", b"\x89PNG\r\n\x1a\n"),
-            ("image/jpeg", b"\xff\xd8\xff"),
-            ("application/pdf", b"%PDF-"),
-            ("image/gif", b"GIF87a"),
-            ("image/gif", b"GIF89a"),
-        )
-        for expected, signature in signatures:
-            if normalized == expected and not data.startswith(signature):
-                raise ValueError(f"payload bytes do not match declared media type {expected}")
-        if normalized.startswith("text/"):
+        """Validate UTF-8 text bytes for the exact Computer Use MIME allowlist."""
+        validate_computer_use_text_mime_type(media_type)
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError("Computer Use text payload must be valid UTF-8") from exc
+        if "\x00" in text:
+            raise ValueError("Computer Use text payload must not contain NUL characters")
+        if media_type == "application/json":
+            def reject_non_json_constant(value: str):
+                raise ValueError(f"invalid JSON constant: {value}")
+
             try:
-                data.decode("utf-8")
-            except UnicodeDecodeError as exc:
-                raise ValueError("text payload must be valid UTF-8") from exc
+                json.loads(text, parse_constant=reject_non_json_constant)
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise ValueError("application/json payload must contain valid JSON") from exc
 
 
     def cleanup_request(self, request_id: str) -> int:

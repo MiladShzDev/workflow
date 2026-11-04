@@ -13,6 +13,7 @@ from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoun
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
 from agent.computer_use.macos_screen_observer import ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
+from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.screen_observation import ScreenObservationRequest
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
@@ -287,6 +288,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "A valid approved payload digest is required"
             if not isinstance(parameters.get("media_type"), str) or not isinstance(parameters.get("target_application"), str):
                 return "Approved payload MIME and target application are required"
+            if parameters["media_type"] not in COMPUTER_USE_TEXT_MIME_TYPES:
+                return "Payload MIME type is not supported by text-only Computer Use"
             return None
         return "Computer-use proposal action is not supported"
 

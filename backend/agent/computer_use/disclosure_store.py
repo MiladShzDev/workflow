@@ -11,6 +11,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from agent.computer_use.data_envelope import validate_computer_use_text_mime_type
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -98,6 +100,7 @@ class ComputerUseDisclosureStore:
             for value in identities
         ):
             raise ValueError("disclosure identity and metadata fields must be bounded non-empty strings")
+        validate_computer_use_text_mime_type(media_type)
         if type(byte_length) is not int or not 1 <= byte_length <= 100 * 1024 * 1024:
             raise ValueError("byte_length is outside the allowed range")
         if (

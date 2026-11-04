@@ -29,10 +29,10 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         self.provider_id = "provider-local"
         self.model_id = "model-local"
         self.payload = self.payload_store.stage(
-            data=b"\x89PNG\r\n\x1a\n",
+            data=b"approved text",
             direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-            media_type="image/png",
-            source="screen:application:com.example.Editor",
+            media_type="text/plain",
+            source="text:file:selection",
             destination=self.payload_store.provider_destination(self.provider_id, self.model_id),
             request_id=self.request_id,
             sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
@@ -110,7 +110,7 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         record = created.json()["disclosure"]
         self.assertEqual(record["status"], "pending_approval")
-        self.assertEqual(record["source"], "screen:application:com.example.Editor")
+        self.assertEqual(record["source"], "text:file:selection")
         self.assertNotIn("payload_bytes", created.json())
         approved = self.client.post(
             f"/api/v1/computer-use/disclosures/{record['disclosure_id']}/decision",
@@ -121,10 +121,10 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
 
     def test_payload_from_another_provider_is_rejected_before_record_creation(self):
         wrong_payload = self.payload_store.stage(
-            data=b"\x89PNG\r\n\x1a\n",
+            data=b"approved text",
             direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-            media_type="image/png",
-            source="screen:application:com.example.Editor",
+            media_type="text/plain",
+            source="text:file:selection",
             destination=self.payload_store.provider_destination("provider-other", self.model_id),
             request_id=self.request_id,
             sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
@@ -144,9 +144,8 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         class CaptureStub:
             def capture_window(self, **kwargs):
                 self.kwargs = kwargs
-                return self.payload
+                raise ValueError("Computer Use screenshot capture is disabled by the text-only contract")
         capture_stub = CaptureStub()
-        capture_stub.payload = self.payload
         patches = self._patch_dependencies()
         for item in patches:
             item.start()
@@ -161,10 +160,9 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
             "application_id": "com.example.Editor", "window_id": "42",
             "idempotency_key": "capture-window-1",
         })
-        self.assertEqual(response.status_code, 201)
         body = response.json()
-        self.assertTrue(body["disclosure_approval_required"])
-        self.assertEqual(body["capture"]["payload_ref"], self.payload.payload_ref)
+        self.assertFalse(body["success"])
+        self.assertEqual(body["status"], "capture_failed")
         self.assertEqual(capture_stub.kwargs["idempotency_key"], "capture-window-1")
         self.assertNotIn("image_base64", body)
         self.assertNotIn("payload_bytes", body)

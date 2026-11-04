@@ -26,14 +26,14 @@ class MacOSPayloadTransferTests(unittest.TestCase):
             self.store, self.process_manager,
             staging_dir=Path(self.temp.name) / "staging",
         )
-        self.data = b"%PDF-1.7\nfixture"
+        self.data = b"plain text fixture\n"
         self.digest = hashlib.sha256(self.data).hexdigest()
         self.envelope = self.store.stage(
             data=self.data,
             direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-            media_type="application/pdf",
+            media_type="text/plain",
             source="selected-provider:model",
-            destination="Preview",
+            destination="TextEdit",
             request_id="request-1",
             sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
         )
@@ -48,8 +48,8 @@ class MacOSPayloadTransferTests(unittest.TestCase):
             payload_ref=self.envelope.payload_ref,
             request_id="request-1",
             expected_sha256=self.digest,
-            expected_media_type="application/pdf",
-            target_application="Preview",
+            expected_media_type="text/plain",
+            target_application="TextEdit",
             timeout_seconds=10,
         )
         args.update(overrides)
@@ -63,13 +63,13 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertIsNotNone(result.transfer_ref)
         call = self.process_manager.run.call_args.args
         self.assertEqual(call[0], "open")
-        self.assertEqual(call[1][:2], ["-a", "Preview"])
+        self.assertEqual(call[1][:2], ["-a", "TextEdit"])
         staged_path = Path(call[1][2])
         self.assertEqual(staged_path.read_bytes(), self.data)
         self.assertEqual(staged_path.stat().st_mode & 0o777, 0o600)
 
     def test_rejects_wrong_destination_before_dispatch(self):
-        result = self.call_transfer(target_application="TextEdit")
+        result = self.call_transfer(target_application="OtherApp")
         self.assertFalse(result.success)
         self.assertEqual(self.process_manager.run.call_count, 0)
 
@@ -82,7 +82,7 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.store.delete(self.envelope.payload_ref, request_id="request-1")
         self.envelope = self.store.stage(
             data=self.data, direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-            media_type="application/pdf", source="Preview", destination="Preview",
+            media_type="text/plain", source="TextEdit", destination="TextEdit",
             request_id="request-1",
         )
         result = self.call_transfer()
@@ -113,8 +113,8 @@ class MacOSPayloadTransferTests(unittest.TestCase):
 
         other = self.store.stage(
             data=self.data, direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-            media_type="application/pdf", source="provider:model",
-            destination="Preview", request_id="request-2",
+            media_type="text/plain", source="provider:model",
+            destination="TextEdit", request_id="request-2",
         )
         self.call_transfer(
             payload_ref=other.payload_ref, request_id="request-2",
@@ -169,8 +169,8 @@ class MacOSPayloadTransferTests(unittest.TestCase):
             orphan.mkdir(parents=True, mode=0o700)
             lock_file = orphan / ".owner.lock"
             lock_file.touch(mode=0o600)
-            artifact = orphan / ("d" * 64 + ".pdf")
-            artifact.write_bytes(b"%PDF-orphan")
+            artifact = orphan / ("d" * 64 + ".txt")
+            artifact.write_bytes(b"plain orphan text")
             artifact.chmod(0o600)
             old = time.time() - 1000
             os.utime(lock_file, (old, old))
@@ -241,31 +241,27 @@ class MacOSPayloadTransferTests(unittest.TestCase):
                 payload_ref=self.envelope.payload_ref,
                 request_id="request-1",
                 expected_sha256=self.digest,
-                expected_media_type="application/pdf",
-                target_application="Preview",
+                expected_media_type="text/plain",
+                target_application="TextEdit",
                 timeout_seconds=10,
             )
 
-    def test_rejects_unsupported_mime(self):
-        self.envelope = self.store.stage(
-            data=b"plain bytes", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-            media_type="application/octet-stream", source="selected-provider:model",
-            destination="Preview", request_id="request-1",
-        )
-        result = self.call_transfer(
-            payload_ref=self.envelope.payload_ref,
-            expected_sha256=self.envelope.sha256,
-            expected_media_type="application/octet-stream",
-        )
-        self.assertFalse(result.success)
+    def test_rejects_unsupported_mime_before_staging_or_dispatch(self):
+        for media_type in ("application/octet-stream", "text/plain", "image/png"):
+            with self.subTest(media_type=media_type), self.assertRaises(ValueError):
+                self.store.stage(
+                    data=b"plain bytes", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                    media_type=media_type, source="selected-provider:model",
+                    destination="TextEdit", request_id="request-1",
+                )
         self.assertEqual(self.process_manager.run.call_count, 0)
 
     def test_rejects_non_macos_host(self):
         with patch("agent.computer_use.macos_payload_transfer.platform.system", return_value="Linux"):
             result = self.transfer.open_approved_payload(
                 payload_ref=self.envelope.payload_ref, request_id="request-1",
-                expected_sha256=self.digest, expected_media_type="application/pdf",
-                target_application="Preview", timeout_seconds=10,
+                expected_sha256=self.digest, expected_media_type="text/plain",
+                target_application="TextEdit", timeout_seconds=10,
             )
         self.assertFalse(result.success)
         self.assertEqual(self.process_manager.run.call_count, 0)

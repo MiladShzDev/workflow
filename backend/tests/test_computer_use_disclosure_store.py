@@ -26,8 +26,8 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
         self.metadata = {
             **self.identity,
             "payload_ref": "opaque-ref",
-            "source": "screen:application:com.example.Editor",
-            "media_type": "image/png",
+            "source": "text:file:selection",
+            "media_type": "text/plain",
             "byte_length": 7,
             "sha256": "a" * 64,
             "sensitivity": "confidential",
@@ -51,12 +51,16 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
             provider_id=self.identity["provider_id"],
             model_id=self.identity["model_id"],
             payload_ref="opaque-ref",
-            source="screen:application:com.example.Editor",
-            media_type="image/png",
+            source="text:file:selection",
+            media_type="text/plain",
             byte_length=7,
             sha256="a" * 64,
             sensitivity="confidential",
         ))
+
+    def test_create_rejects_media_mime(self):
+        with self.assertRaises(ValueError):
+            self.store.create(**dict(self.metadata, media_type="text/plain"))
 
     def test_exact_idempotent_create_returns_same_record(self):
         first = self._create()
@@ -142,10 +146,10 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as payload_dir:
             payloads = ComputerUsePayloadStore(payload_dir)
             envelope = payloads.stage(
-                data=b"\x89PNG\r\n\x1a\n",
+                data=b"approved text",
                 direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-                media_type="image/png",
-                source="screen:application:com.example.Editor",
+                media_type="text/plain",
+                source="text:file:selection",
                 destination=ComputerUsePayloadStore.provider_destination("provider-a", "model-a"),
                 request_id="request-1",
                 sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
@@ -169,7 +173,7 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
             self.assertEqual(service.release(
                 disclosure["disclosure_id"], expected_digest=disclosure["digest"],
                 **self.identity,
-            ), b"\x89PNG\r\n\x1a\n")
+            ), b"approved text")
             self.assertEqual(self.store.get(disclosure["disclosure_id"])["status"], "released")
             with self.assertRaises(DisclosureConflict):
                 service.release(
@@ -182,10 +186,10 @@ class ComputerUseDisclosureStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as payload_dir:
             payloads = ComputerUsePayloadStore(payload_dir)
             envelope = payloads.stage(
-                data=b"\x89PNG\r\n\x1a\n",
+                data=b"approved text",
                 direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
-                media_type="image/png",
-                source="screen:application:com.example.Editor",
+                media_type="text/plain",
+                source="text:file:selection",
                 destination=ComputerUsePayloadStore.provider_destination("provider-a", "model-a"),
                 request_id="request-1",
                 sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,

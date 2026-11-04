@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 3 text-only payload boundary (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Computer Use envelopes, payload storage and durable disclosure metadata now accept only `text/plain`, `text/markdown`, `application/json`, and `text/csv`. Payload bytes must be UTF-8; NUL is rejected; JSON payloads must parse as strict JSON.
+- macOS payload import/proposal validation uses the same textual MIME allowlist. Legacy screenshot capture fails before observer access; authenticated file ingress stages bounded UTF-8 text files only and rejects media uploads before body streaming.
+- Request ownership, exact Provider/model destination binding, digest integrity, TTL, quota and explicit disclosure approval remain enforced.
+- Local validation is pending. Accessibility/OCR observation, full removal of legacy capture/disclosure API surface and Flutter image-ingress cleanup remain. Keep both Computer Use feature gates disabled.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (TARGETED BACKEND CHECKS PASS)
 
 - Developer-reported local evidence against `main` at source commit `175a2c286bbbc2a4e2ffec6ea051cf82a957faa2`: 65/65 focused API/Ollama/Computer Use tests passed; `python -m compileall agent api tests` completed without reported errors; `git diff --check` produced no reported whitespace errors.

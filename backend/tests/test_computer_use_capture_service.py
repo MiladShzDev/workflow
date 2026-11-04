@@ -1,4 +1,3 @@
-import base64
 import tempfile
 import unittest
 
@@ -7,10 +6,6 @@ from agent.computer_use.discovery import (
     ApplicationDescriptor, ComputerDiscoveryEngine, WindowDescriptor,
 )
 from agent.computer_use.payload_store import ComputerUsePayloadStore
-from agent.computer_use.screen_observation import ScreenObservation
-
-
-PNG = b"\x89PNG\r\n\x1a\n" + b"selected-window-image"
 
 
 class _Discovery:
@@ -31,7 +26,7 @@ class _Observer:
 
     def capture_window(self, window_id, request):
         self.calls.append((window_id, request))
-        return ScreenObservation("image/png", base64.b64encode(PNG).decode("ascii"))
+        raise AssertionError("screen observer must not be invoked")
 
 
 class ComputerUseCaptureServiceTests(unittest.TestCase):
@@ -61,41 +56,16 @@ class ComputerUseCaptureServiceTests(unittest.TestCase):
         args.update(overrides)
         return self.service.capture_window(**args)
 
-    def test_capture_stages_only_currently_discovered_selected_window(self):
-        envelope = self._capture()
-        self.assertEqual(envelope.source, "screen:application:com.example.Editor:window:42")
-        self.assertEqual(envelope.destination, self.payloads.provider_destination("provider-a", "model-a"))
-        self.assertEqual(self.payloads.read(envelope.payload_ref, request_id="request-1"), PNG)
-        self.assertEqual(len(self.observer.calls), 1)
-
-    def test_unknown_window_is_rejected_without_capture(self):
-        with self.assertRaises(LookupError):
-            self._capture(window_id="999")
+    def test_screen_capture_fails_closed_before_observer_access(self):
+        with self.assertRaisesRegex(ValueError, "screenshot capture is disabled"):
+            self._capture()
         self.assertEqual(self.observer.calls, [])
+        self.assertEqual(self.payloads._records, {})
 
-    def test_capture_idempotency_returns_same_payload_for_exact_retry(self):
-        first = self._capture()
-        second = self._capture()
-        self.assertEqual(first.payload_ref, second.payload_ref)
-        self.assertEqual(len(self.observer.calls), 1)
-
-    def test_capture_idempotency_key_cannot_change_source_or_destination(self):
-        self._capture()
-        with self.assertRaises(ValueError):
-            self._capture(model_id="model-b")
-        self.assertEqual(len(self.observer.calls), 1)
-
-    def test_non_png_observation_is_rejected(self):
-        class BadObserver:
-            def capture_window(self, window_id, request):
-                return ScreenObservation("image/png", base64.b64encode(b"not-png-data").decode("ascii"))
-        self.service = ComputerUseCaptureService(
-            discovery=ComputerDiscoveryEngine(_Discovery()),
-            screen_observer=BadObserver(),
-            payload_store=self.payloads,
-        )
-        with self.assertRaises(ValueError):
-            self._capture(idempotency_key="bad-png")
+    def test_discovery_metadata_remains_available_without_screen_capture(self):
+        windows = self.service.list_windows("com.example.Editor")
+        self.assertEqual([window.window_id for window in windows], ["42"])
+        self.assertEqual(self.observer.calls, [])
 
 
 if __name__ == "__main__":

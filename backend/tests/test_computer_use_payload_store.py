@@ -18,6 +18,13 @@ class ComputerUseDataEnvelopeTests(unittest.TestCase):
         with self.assertRaises(Exception):
             envelope.byte_length = 3
 
+    def test_envelope_rejects_non_text_mime(self):
+        base = dict(direction=ComputerUseDataDirection.COMPUTER_TO_AGENT, byte_length=0,
+            sha256=hashlib.sha256(b"").hexdigest(), source="TextEdit", destination="provider:model",
+            request_id="r1", sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL)
+        with self.assertRaises(ValueError):
+            ComputerUseDataEnvelope(payload_ref="opaque", media_type="image/png", **base)
+
     def test_rejects_path_like_reference_and_bad_digest(self):
         base = dict(direction=ComputerUseDataDirection.COMPUTER_TO_AGENT, media_type="text/plain", byte_length=0,
             sha256=hashlib.sha256(b"").hexdigest(), source="TextEdit", destination="provider:model", request_id="r1",
@@ -53,7 +60,7 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
 
     def test_provider_read_is_bound_to_exact_request_provider_and_model(self):
         envelope = self.stage(
-            data=b"approved image metadata",
+            data=b"approved textual metadata",
             destination=ComputerUsePayloadStore.provider_destination("local-ollama", "llava:latest"),
         )
         self.assertEqual(
@@ -113,7 +120,7 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         store = ComputerUsePayloadStore(Path(self.temp.name) / "ttl", ttl_seconds=1, clock=lambda: now[0])
         self.addCleanup(store.close)
         envelope = store.stage(data=b"x", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-            media_type="application/octet-stream", source="provider:model", destination="TextEdit", request_id="r1")
+            media_type="text/plain", source="provider:model", destination="TextEdit", request_id="r1")
         payload_path = store._records[envelope.payload_ref].path
         now[0] += 2
         with self.assertRaises(PayloadNotFound):
@@ -133,11 +140,34 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertNotEqual(path.name, envelope.payload_ref)
 
-    def test_rejects_mime_signature_mismatch(self):
+    def test_accepts_only_supported_utf8_text_mime_types(self):
+        samples = (
+            ("text/plain", b"hello"),
+            ("text/markdown", b"# title\n"),
+            ("application/json", b'{"ok":true}'),
+            ("text/csv", b"name,value\na,1\n"),
+        )
+        for media_type, data in samples:
+            with self.subTest(media_type=media_type):
+                envelope = self.stage(data=data, media_type=media_type)
+                self.assertEqual(envelope.media_type, media_type)
+                self.assertEqual(self.store.read(envelope.payload_ref, request_id="request-1"), data)
+
+    def test_rejects_media_binary_and_unlisted_mime_types(self):
+        for media_type in (
+            "image/png", "image/jpeg", "audio/mpeg", "video/mp4",
+            "application/pdf", "application/octet-stream", "text/html",
+        ):
+            with self.subTest(media_type=media_type), self.assertRaises(ValueError):
+                self.stage(data=b"payload", media_type=media_type)
+
+    def test_rejects_invalid_utf8_nul_and_invalid_json(self):
         with self.assertRaises(ValueError):
-            self.stage(data=b"not a png", media_type="image/png")
+            self.stage(data=b"\xff\xfe")
         with self.assertRaises(ValueError):
-            self.stage(data=b"\xff\xfe", media_type="text/plain")
+            self.stage(data=b"hello\x00world")
+        with self.assertRaises(ValueError):
+            self.stage(data=b'{"broken":}', media_type="application/json")
 
     def test_aggregate_quota_is_enforced(self):
         store = ComputerUsePayloadStore(Path(self.temp.name) / "quota", max_payload_bytes=8,
@@ -228,7 +258,7 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
         store = ComputerUsePayloadStore()
         envelope = store.stage(
             data=b"shutdown", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-            media_type="application/octet-stream", source="provider:model",
+            media_type="text/plain", source="provider:model",
             destination="Preview", request_id="shutdown-request",
         )
         payload_path = store._records[envelope.payload_ref].path

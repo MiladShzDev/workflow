@@ -34,20 +34,20 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                 process_manager,
                 staging_dir=root / "staging",
             )
-            payload_bytes = b"\x89PNG\r\n\x1a\n" + b"approved-image-data"
+            payload_bytes = b"approved textual content\n"
             envelope = payload_store.stage(
                 data=payload_bytes,
                 direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
-                media_type="image/png",
+                media_type="text/plain",
                 source="selected_provider",
-                destination="Preview",
+                destination="TextEdit",
                 request_id="request-1",
             )
             parameters = {
                 "payload_ref": envelope.payload_ref,
                 "sha256": envelope.sha256,
                 "media_type": envelope.media_type,
-                "target_application": "Preview",
+                "target_application": "TextEdit",
             }
 
             approval_store = ComputerUseApprovalStore(str(root / "approvals"))
@@ -128,11 +128,27 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
             self.assertEqual(approval_store.get(proposal["proposal_id"])["status"], "unknown")
             self.assertEqual(dispatched["request_id"], "request-1")
             self.assertEqual(dispatched["executable"], "open")
-            self.assertEqual(dispatched["arguments"][:2], ["-a", "Preview"])
+            self.assertEqual(dispatched["arguments"][:2], ["-a", "TextEdit"])
             self.assertEqual(dispatched["bytes"], payload_bytes)
             self.assertFalse(result.result_data)
             payload_store.close()
             transfer.close()
+
+    def test_payload_import_proposal_rejects_media_mime(self):
+        adapter = MacOSComputerAdapter(payload_transfer=object())
+        request = ComputerUseRequest(
+            action=ComputerUseAction.IMPORT_PAYLOAD,
+            parameters={
+                "payload_ref": "opaque-ref",
+                "sha256": "a" * 64,
+                "media_type": "image/png",
+                "target_application": "TextEdit",
+            },
+        )
+        self.assertEqual(
+            adapter.validate_proposal_request(request),
+            "Payload MIME type is not supported by text-only Computer Use",
+        )
 
     def test_payload_import_proposal_requires_exact_bound_fields(self):
         adapter = MacOSComputerAdapter(payload_transfer=object())
