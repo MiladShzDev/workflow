@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Flutter regression revalidation (LOCAL SUITES PASS; OS ACCEPTANCE OPEN)
+
+- Latest developer-reported local results after pull to `4fd25fcf17e7733dec93362e270e71b942d8d6e7`: focused conversation timeline widget tests **9/9 PASS**; full Flutter suite **455/455 PASS**.
+- Backend full suite **2,355 OK, 11 skipped**; `compileall agent api tests` and `git diff --check` clean.
+- The earlier oversized legacy-image widget test failure and its stream-channel shutdown output are superseded by the successful text-only focused/full reruns.
+- Runtime `TASK SEND/QUEUE/REJECTED: invalid_request` messages appeared in the terminal; their origin is not yet established and they remain a diagnostic follow-up, not a test result.
+- Remaining acceptance: packaged macOS build, Accessibility and Automation TCC permission verification, live Local Ollama end-to-end request/proposal/approval/release/action/result verification, and safety review. Keep `enabled=False` and `execution_enabled=False`; Batch 6 is not accepted yet.
+
 ## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (REVALIDATION PENDING)
 
 - Latest developer-reported Backend validation: **2,355 tests OK; 11 skipped**; compileall and `git diff --check` clean.
