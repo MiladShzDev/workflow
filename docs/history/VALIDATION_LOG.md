@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 6 disclosure destination clarity correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Updated the text-file sharing review dialog to identify the selected Provider and exact Local Ollama model separately; an empty model identifier is displayed as `Unknown` rather than leaving the destination ambiguous.
+- This is a UI transparency correction only. It does not change request identity, upload, disclosure approval, payload release, inference, or feature-gate behavior.
+- Source commits: `7814f01cd8bcc6756fc2ed4f20d8a1957225f573` (initial write) and `6d299227ce5b75a039bd591bed9f5a2b1be4c41d` (complete source restored and corrected). Treat only the latter as the final source state.
+- Local Dart formatting, Flutter tests and analyzer have NOT been run against the final source. No PASS is claimed. Full suites, packaged macOS/TCC and live Local Ollama E2E remain outstanding. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 64 KiB ingress-boundary correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source changes on `main`: canonical `MAX_COMPUTER_USE_TEXT_FILE_BYTES = 64 * 1024`; authenticated ingress rejects larger bodies before staging; Flutter ingress client uses the same bound; Local Ollama checks disclosure metadata before consuming its one-time release claim.
