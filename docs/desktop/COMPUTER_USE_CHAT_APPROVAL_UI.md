@@ -1,3 +1,5 @@
+> **ADR-073 supersession:** Any older image/screenshot attachment or `READ_SCREEN` instructions in this document are historical and must not be used. Computer Use ingress and model interaction are text-only; `OBSERVE_UI_TEXT` is the supported observation action. Keep both execution flags disabled.
+
 ## CU-04B — Local Backend credential lifecycle
 
 - Before Backend readiness checks, Flutter obtains a 256-bit token from the native macOS AppDelegate MethodChannel.
@@ -13,7 +15,7 @@ Run from `desktop/`: `dart format lib/services/local_backend_auth.dart lib/servi
 
 ## Scope
 
-The current CU-03 Desktop path supports Local Ollama/GGUF Chat only. Provider/WebView proposal extraction is not connected. The feature is a review surface, not an OS execution feature.
+The current ADR-073 Chat path supports Local Ollama only. GGUF and Provider/WebView attachment/proposal integration are not connected. The UI is a review surface; OS Action execution remains disabled.
 
 ## Proposal envelope
 
@@ -28,7 +30,7 @@ When the Composer Computer Use toggle is enabled for a Local model, the prompt a
 }
 ```
 
-The supported action names exposed to the model are `launch_application`, `focus_application`, `close_application`, `read_screen`, `click`, `type_text`, and `press_key`. The Backend applies its own allowlist, policy and macOS parameter validation; client parsing is not a trust boundary. Malformed or rejected proposals fail closed. Plain-text responses remain ordinary Chat responses.
+The supported action names exposed to the model are `launch_application`, `focus_application`, `observe_ui_text`, `click`, `type_text`, and `press_key`. The Backend applies its own allowlist, policy and macOS parameter validation; client parsing is not a trust boundary. Malformed or rejected proposals fail closed. Plain-text responses remain ordinary Chat responses.
 
 ## Identity and persistence
 
