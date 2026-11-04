@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 6 text-only Chat file sharing source update (LOCAL VALIDATION PENDING)
+
+- Added a Composer text-file picker for explicit Local Ollama Computer Use sharing; allowlist: TXT, Markdown, JSON and CSV; selected bytes are capped at 64 KiB in Desktop and validated as UTF-8 without NUL.
+- Connected upload to request-bound text ingress and durable disclosure creation. The review dialog presents source/destination/integrity metadata and requires explicit approval or rejection.
+- Local Ollama generation now accepts only an approved disclosure ID and digest; Backend one-time release validates request/conversation/provider/model identity and sends the text as untrusted reference content. No image/media transport was restored.
+- Added Backend and Flutter service regression tests for disclosure release and exact request binding. Tests, formatting, analyzer, full suites and macOS E2E remain NOT RUN; see `docs/history/VALIDATION_LOG.md`.
+- Source commits: `f3cc824bc2ba36ef4c38f81f165cbac3cc1bb0ec`, `c9def891872d0801287ed2fab3d4314a6d7275f5`, `fdbb1f5e2c8fb7297fa7da50d5c0986023eb0a2e`, `a1813509851dcebae5a7f18b60692fae886ec789`, `79fb5b30080723c240addbb9bd127c90ea32adb9`, `100cad522dd52711e521c8d6ae8400b0d4b8ba9e`, `8a845c9c7392097f1d0b22e23c7d5c16c542cedc`, `51630ae807bc217b628f2a55336f115cd4983692`.
+- Feature gates remain disabled.
+
 ## 2026-11-04 — ADR-073 Batch 5 screenshot/capture ingress retired; targeted Backend validation PASS
 
 - Retired legacy screenshot/window capture API routes and the capture-service composition; removed obsolete screen observer modules and stale exports.
