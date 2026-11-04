@@ -11,7 +11,7 @@ class MacOSAdapterCapabilityMatrixTests(unittest.TestCase):
         ComputerUseAction.LAUNCH_APPLICATION,
         ComputerUseAction.FOCUS_APPLICATION,
         ComputerUseAction.CLOSE_APPLICATION,
-        ComputerUseAction.READ_SCREEN,
+        ComputerUseAction.OBSERVE_UI_TEXT,
         ComputerUseAction.CLICK,
         ComputerUseAction.TYPE_TEXT,
         ComputerUseAction.PRESS_KEY,
@@ -25,6 +25,7 @@ class MacOSAdapterCapabilityMatrixTests(unittest.TestCase):
         ComputerUseAction.SCROLL,
         ComputerUseAction.DRAG,
         ComputerUseAction.WAIT_FOR,
+        ComputerUseAction.READ_SCREEN,
     }
 
     def test_supported_capabilities_are_reported_deterministically(self):
