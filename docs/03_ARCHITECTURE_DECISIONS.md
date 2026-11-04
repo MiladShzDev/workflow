@@ -1,7 +1,42 @@
+## ADR-073 — Text-Only Computer Use Interaction Boundary
+
+**Date:** 2026-11-04  
+**Status:** ACCEPTED ARCHITECTURE DECISION / DOCUMENTATION MIGRATION; IMPLEMENTATION PENDING  
+**Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)  
+**Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries  
+**Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+
+### Context
+
+ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/media payloads, between the computer and the selected Provider. The implementation added substantial reusable foundations (trusted adapters, application discovery, ActionProtocol dispatch, durable per-Action approval, request-bound payload storage/disclosure, execution coordination and Desktop ingress UI). The product boundary has now been narrowed: Computer Use is for controlling the operating system and applications, and the model interaction with that environment must be text-only.
+
+### Decision
+
+1. **Text-only model boundary:** all data crossing between the model/Provider and Computer Use MUST be text or structured textual data (for example validated JSON objects containing strings, identifiers, enums, numeric metadata and textual observations).
+2. **No media exchange:** screenshots, image bytes, audio, video, binary attachments, encoded media (including Base64), media URLs intended for model ingestion, and multimodal payload references MUST NOT be sent to the model through Computer Use. This prohibition applies in both directions.
+3. **Local observation is permitted:** the local adapter may use Accessibility APIs, UI Automation metadata, OCR, or other local mechanisms to inspect the OS/application UI. Any result exposed to the model MUST be normalized to bounded text/structured text. Raw screenshots or media must not be retained as a model-facing fallback.
+4. **Textual commands only:** the model may propose supported application/OS operations through the canonical semantic/action protocol. It does not provide arbitrary shell scripts, executable payloads, or unrestricted command strings.
+5. **Preserve trusted execution:** retain request identity, selected Provider/model binding, Desktop authentication, ActionProtocol canonicalization, ActionValidator/ComputerUsePolicy, immutable per-Action approval, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted platform adapters, execution coordinator, cancellation, timeout, idempotency, terminal fencing and audit boundaries.
+6. **Retire multimodal ingress:** remove Computer Use screen/image capture, image-file selection, image disclosure approval/release and Ollama image attachment delivery. Remove image/media MIME support from the Computer Use payload-transfer contract. Do not remove generic storage code until dependency analysis proves it has no other consumer.
+7. **Text payloads only:** if a payload envelope/store remains useful, its Computer Use allowlist is limited to explicitly supported textual MIME types (initially `text/plain`, `text/markdown`, `application/json`, and `text/csv` only where the consumer supports them). Validate UTF-8, byte limits, digest, request ownership, expiry and destination identity. Reject all other MIME types fail-closed.
+8. **Textual observation action:** replace image-returning `READ_SCREEN` semantics with a text-only observation contract (proposed canonical action: `OBSERVE_UI_TEXT`). Its result must contain bounded, sanitized accessibility/OCR text and stable metadata only. Do not advertise or enable this action until a real local extraction implementation and tests exist. If the platform cannot extract text reliably, return an explicit unsupported/unavailable result; never fall back to an image.
+9. **OS command execution:** command execution is not unrestricted shell access. Any supported process operation requires an explicit executable/argument allowlist, no shell interpolation, scoped working directory, environment allowlist, timeout, output/CPU/memory limits, cancellation, audit and approval policy. The existing adapter's process capability is not itself authorization.
+10. **Feature gating:** keep Computer Use disabled (`enabled=False` and `execution_enabled=False`) until implementation, local regression, macOS permission checks and end-to-end acceptance are completed. Documentation migration does not imply runtime compliance.
+
+### Consequences
+
+- ADR-072 is superseded only where it requires multimodal/binary transfer or capture. Its reusable security and execution foundations remain.
+- Computer Use becomes a text-in/text-out control plane over a local OS adapter; local OCR/Accessibility is an implementation detail, not a model media channel.
+- Work is primarily bounded migration and integration, not a greenfield rewrite. Existing approved execution and identity infrastructure should be reused.
+- Screen Recording permission is not a default requirement when screenshot capture is removed. Automation/Apple Events and/or Accessibility permissions must be derived from the final selected control and text-observation APIs and verified on the actual packaged app.
+- This decision defines the target architecture; it does not claim the current source has already been migrated or validated.
+
+---
+
 ## ADR-072 — Bidirectional Computer Interaction and Data Transfer within Computer Use
 
 **Date:** 2026-11-02  
-**Status:** ACCEPTED ARCHITECTURE CONTRACT / IMPLEMENTATION INCREMENTAL  
+**Status:** SUPERSEDED BY ADR-073 FOR MULTIMODAL/BINARY TRANSFER; REUSABLE EXECUTION AND APPROVAL FOUNDATIONS RETAINED  
 **Related:** ADR-069, ADR-070, ADR-071; `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`
 
 ### Context
