@@ -34,12 +34,12 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
                 },
             )])
 
-    def test_action_executor_reaches_computer_use_engine(self):
+    def test_action_executor_reaches_computer_use_engine_with_text_only_result(self):
         engine = Mock()
         engine.execute.return_value = ComputerUseResult(
             True,
-            "screen captured",
-            {"image_base64": "encoded"},
+            "text observed",
+            {"text": "Save dialog is open"},
         )
         registry = ActionRegistry()
         registry.register(ComputerUseActionExecutor(engine))
@@ -48,7 +48,7 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         result = executor.execute(ActionRequest(
             "computer_use",
             {
-                "action": ComputerUseAction.READ_SCREEN.value,
+                "action": ComputerUseAction.OBSERVE_UI_TEXT.value,
                 "parameters": {},
                 "timeout_seconds": 30,
             },
@@ -56,10 +56,10 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
 
         self.assertIsInstance(result, ActionResult)
         self.assertTrue(result.success)
-        self.assertEqual(result.data["image_base64"], "encoded")
+        self.assertEqual(result.data["text"], "Save dialog is open")
         engine.execute.assert_called_once()
         request = engine.execute.call_args.args[0]
-        self.assertEqual(request.action, ComputerUseAction.READ_SCREEN)
+        self.assertEqual(request.action, ComputerUseAction.OBSERVE_UI_TEXT)
         self.assertEqual(request.timeout_seconds, 30)
 
     def test_action_executor_scopes_process_request_identity_and_resets_context(self):
@@ -76,7 +76,7 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         result = executor.execute(ActionRequest(
             "computer_use",
             {
-                "action": ComputerUseAction.READ_SCREEN.value,
+                "action": ComputerUseAction.OBSERVE_UI_TEXT.value,
                 "parameters": {},
                 "timeout_seconds": 5,
             },
