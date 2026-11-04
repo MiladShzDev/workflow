@@ -6738,3 +6738,11 @@ Local Ollama Chat now connects the request-bound macOS selected-window capture f
 ## 2026-11-03 — CU-BD-04 file ingress source update
 
 Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS application window as inbound Computer Use data. Both paths stage opaque request-bound payloads and require explicit disclosure approval before Local Ollama receives the image reference. Backend streams and bounds file uploads to 8 MiB and validates MIME/signature and exact destination. GGUF and remote/WebView Providers remain unsupported. Tests are added but not run; feature gates remain disabled.
+
+
+## 2026-11-04 — ADR-073 Batch 6 full Backend regression validation PASS (DEVELOPER-REPORTED)
+
+- Full Backend discovery from `backend/`: **2,354 tests passed, 11 skipped, 0 failures/errors** (12.370s), reported by the developer.
+- `python -m compileall agent api tests` completed successfully; `git diff --check` produced no reported errors.
+- This confirms the full Backend regression rerun after correcting stale image-era test assumptions and retired screenshot-module expectations. No runtime media ingress or feature gate was re-enabled.
+- Scope remains limited to Backend regression validation. Flutter format follow-up, packaged macOS build/TCC permissions and live Local Ollama E2E remain open; do not mark Batch 6 or ADR-073 fully accepted. Keep `enabled=False` and `execution_enabled=False`.
