@@ -1,3 +1,35 @@
+> # Current normative contract — Text-only Computer Use (2026-11-04)
+>
+> **Status:** TARGET CONTRACT ACCEPTED; SOURCE MIGRATION / LOCAL VALIDATION PENDING  
+> **Supersedes:** ADR-072's multimodal ingress/egress scope. This notice is normative and takes precedence over historical implementation snapshots below.
+>
+> Computer Use controls the local operating system and applications. The model ↔ Computer Use boundary is strictly text/structured-text only. Screenshots, image/audio/video bytes, binary attachments, Base64 media, image URLs and multimodal references MUST NOT cross this boundary in either direction.
+>
+> Local Accessibility/UI Automation/OCR may be used to inspect the environment. Only bounded, sanitized textual or structured-text results may be returned to the model. Replace image-valued `READ_SCREEN` with a real text-only observation action (proposed `OBSERVE_UI_TEXT`); do not advertise it until implemented and tested. No image fallback is permitted.
+>
+> Preserve the existing canonical execution and security path: request/provider/model identity → semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → immutable per-Action approval → execution coordinator → ActionExecutor/Registry/Engine → trusted local adapter. Keep cancellation, timeout, idempotency, terminal fencing and audit controls.
+>
+> Computer Use payload transfer, if retained, is limited to explicitly supported UTF-8 text MIME types (`text/plain`, `text/markdown`, `application/json`, `text/csv` only when supported by the consumer). Reject image, audio, video, PDF and all other binary/non-text MIME types. Remove screenshot/file-image capture, image disclosure review/release and Ollama image attachment delivery. Preserve generic payload infrastructure only if another verified consumer requires it.
+>
+> Process execution is not arbitrary shell access. It requires executable and argument allowlists, shell-free invocation, scoped working directory/environment, bounded time/output/resources, cancellation, approval and audit. Adapter support alone is not authorization.
+>
+> **Implementation status:** the current source still contains image capture, disclosure and Ollama image delivery, and image-valued screen observation. Existing approval/authentication/execution infrastructure is reusable, but target conformance is not yet achieved. Keep `enabled=False` and `execution_enabled=False`.
+>
+> **Migration checklist (ordered):**
+> 1. Update action and inference contracts/tests to prohibit media and define text-only request/result schemas.
+> 2. Remove the Flutter screenshot/image-file ingress UI and its service calls; remove Computer Use image capture/disclosure APIs and Ollama image attachment fields after checking all consumers.
+> 3. Replace image-valued `READ_SCREEN` with locally implemented Accessibility/OCR text observation, bounded and sanitized; otherwise return unsupported.
+> 4. Restrict any retained Computer Use payload envelope/store and transfer APIs to supported UTF-8 text MIME types; add rejection, quota, digest and identity tests.
+> 5. Reconcile Chat action allowlists with the target capability set; keep process execution disabled until its explicit policy/allowlist is implemented.
+> 6. Update Flutter proposal/result UI, API schemas, telemetry and docs so no image/media path is advertised.
+> 7. Revise macOS TCC runbook based on actual Automation/Accessibility APIs; do not require Screen Recording after screenshot capture is removed unless another verified feature needs it.
+> 8. Run focused Backend/Flutter tests, full regression suites as appropriate, compile/format/diff checks, macOS build, permission tests and real text-observation/application-control smoke tests.
+> 9. Record only actual local evidence in `docs/history/VALIDATION_LOG.md`; keep feature gates disabled until all acceptance gates pass.
+>
+> **Reuse inventory:** ActionProtocol/Validator/Executor/Registry, ComputerUseEngine and trusted adapter boundary; app/window metadata discovery; durable approval store/digest; Desktop auth; request and selected Provider/model binding; execution coordinator; cancellation/timeout/terminal fencing; proposal/approval/status UI. These are not a greenfield rewrite.
+>
+> ---
+>
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 - Added a Local Desktop-authenticated Computer Use session-admission route. It registers the exact request, conversation, prompt, Provider ID and model ID before capture; the subsequent Local Ollama request must match that same created request identity.
@@ -105,10 +137,10 @@
 
 The Unicode helper now calls `CGEvent.keyboardSetUnicodeString(stringLength:unicodeString:)` rather than the obsolete C-style API. A source-regression test was added. Developer-reported local validation passed: 52 focused regression tests and all 3 live macOS smoke tests, including insertion of non-Latin, combining-mark and emoji text into TextEdit. `compileall` completed without reported errors and `git diff --check` reported no errors; see `docs/history/VALIDATION_LOG.md`. CU-BD-03A local validation passes for this scope. Computer Use remains disabled.
 
-# Computer Use Bidirectional Interaction & Data Transfer Contract
+# Historical contract — Computer Use Bidirectional Interaction & Data Transfer (SUPERSEDED BY ADR-073)
 
 **Date:** 2026-11-02  
-**Status:** ACCEPTED ARCHITECTURE CONTRACT / PARTIAL IMPLEMENTATION (CU-BD-02 BASELINE; CU-BD-03A UNICODE TEXT LOCALLY VALIDATED; CU-BD-03B RUNTIME + LIFECYCLE SOURCE UPDATED, LOCAL/MACOS VALIDATION PENDING)  
+**Status:** HISTORICAL IMPLEMENTATION RECORD; multimodal data-transfer requirements superseded by ADR-073  
 **Scope owner:** Computer Use (not a separate product capability)  
 **Related:** ADR-069, ADR-070, ADR-071, ADR-072; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
