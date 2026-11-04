@@ -83,7 +83,7 @@ let appElement = AXUIElementCreateApplication(runningApp.processIdentifier)
 AXUIElementSetMessagingTimeout(appElement, Float(timeout))
 
 var rawWindows: CFTypeRef?
-guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &rawWindows) == .success,
+guard AXUIElementCopyAttributeValue(appElement, "AXWindows" as CFString, &rawWindows) == .success,
       let windows = rawWindows as? [AXUIElement], !windows.isEmpty else {
     emit(result("unsupported", applicationID, requestedWindow))
 }
@@ -93,7 +93,7 @@ var selectedID: String? = nil
 if let requestedWindow {
     for window in windows {
         let identifier = stringAttribute(window, "AXIdentifier", 256)
-        let title = stringAttribute(window, kAXTitleAttribute as String, 256)
+        let title = stringAttribute(window, "AXTitle", 256)
         if identifier == requestedWindow || title == requestedWindow {
             selected = [window]
             selectedID = requestedWindow
@@ -136,14 +136,14 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
         return
     }
     visited += 1
-    let role = stringAttribute(node, kAXRoleAttribute as String, 128)
+    let role = stringAttribute(node, "AXRole", 128)
     let title = stringAttribute(node, kAXTitleAttribute as String, 1024)
-    let label = stringAttribute(node, kAXDescriptionAttribute as String, 1024)
+    let label = stringAttribute(node, "AXDescription", 1024)
     let identifier = stringAttribute(node, "AXIdentifier", 256)
     let secure = role == "AXSecureTextField"
-    let value = secure ? "" : stringAttribute(node, kAXValueAttribute as String, 4096)
-    let enabled = boolAttribute(node, kAXEnabledAttribute as String)
-    let focused = boolAttribute(node, kAXFocusedAttribute as String)
+    let value = secure ? "" : stringAttribute(node, "AXValue", 4096)
+    let enabled = boolAttribute(node, "AXEnabled")
+    let focused = boolAttribute(node, "AXFocused")
     let elementID = identifier.isEmpty ? path : identifier
     if !role.isEmpty || !title.isEmpty || !label.isEmpty || !value.isEmpty {
         elements.append([
@@ -160,7 +160,7 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     }
 
     var rawChildren: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(node, kAXChildrenAttribute as CFString, &rawChildren) == .success,
+    guard AXUIElementCopyAttributeValue(node, "AXChildren" as CFString, &rawChildren) == .success,
           let children = rawChildren as? [AXUIElement] else { return }
     for (index, child) in children.enumerated() {
         if elements.count >= maxElements || DispatchTime.now() >= deadline {

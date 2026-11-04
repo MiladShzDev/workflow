@@ -12,6 +12,7 @@ class WorkflowCapability(str, Enum):
     DISCOVER_APPLICATION = "discover_application"
     DISCOVER_WINDOW = "discover_window"
     READ_SCREEN = "read_screen"
+    OBSERVE_UI_TEXT = "observe_ui_text"
     CLICK = "click"
     DOUBLE_CLICK = "double_click"
     TYPE_TEXT = "type_text"
@@ -166,6 +167,7 @@ class IDEWorkflowComposer:
 
     _ACTION_MAP = {
         WorkflowCapability.READ_SCREEN: "computer_use",
+        WorkflowCapability.OBSERVE_UI_TEXT: "computer_use",
         WorkflowCapability.CLICK: "computer_use",
         WorkflowCapability.DOUBLE_CLICK: "computer_use",
         WorkflowCapability.TYPE_TEXT: "computer_use",
@@ -182,6 +184,7 @@ class IDEWorkflowComposer:
     _COMPUTER_ACTION_MAP = {
         WorkflowCapability.DISCOVER_WINDOW: "find_window",
         WorkflowCapability.READ_SCREEN: "read_screen",
+        WorkflowCapability.OBSERVE_UI_TEXT: "observe_ui_text",
         WorkflowCapability.CLICK: "click",
         WorkflowCapability.DOUBLE_CLICK: "double_click",
         WorkflowCapability.TYPE_TEXT: "type_text",

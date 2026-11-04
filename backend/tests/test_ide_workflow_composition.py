@@ -186,6 +186,23 @@ class WorkflowCompositionTests(unittest.TestCase):
         self.assertIn("Unsupported workflow capability", result.message)
         self.assertEqual(action.calls, [])
 
+    def test_observe_ui_text_maps_to_text_only_computer_use_action(self):
+        composer, action = _composer(_RecordingAction())
+        request = composer.to_action_request(
+            WorkflowStep(
+                "observe",
+                WorkflowCapability.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit"},
+            )
+        )
+        self.assertEqual(request.name, "computer_use")
+        self.assertEqual(request.parameters["action"], "observe_ui_text")
+        self.assertEqual(
+            request.parameters["parameters"],
+            {"application_id": "com.apple.TextEdit"},
+        )
+        self.assertEqual(action.calls, [])
+
     def test_wait_maps_to_existing_wait_for_capability(self):
         composer, action = _composer(_RecordingAction())
         request = composer.to_action_request(
