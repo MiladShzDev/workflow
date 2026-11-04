@@ -5,7 +5,11 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
+from agent.computer_use.data_envelope import (
+    MAX_COMPUTER_USE_TEXT_FILE_BYTES,
+    ComputerUseDataDirection,
+    ComputerUseDataSensitivity,
+)
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 from api import computer_use_disclosures as disclosure_api
@@ -113,7 +117,7 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         oversized = self.client.post(
             "/api/v1/computer-use/ingress/text-file",
             params=params,
-            content=b"a" * (64 * 1024 + 1),
+            content=b"a" * (MAX_COMPUTER_USE_TEXT_FILE_BYTES + 1),
             headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(oversized.json()["status"], "file_size_limit")
@@ -122,11 +126,11 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         boundary = self.client.post(
             "/api/v1/computer-use/ingress/text-file",
             params=params,
-            content=b"a" * (64 * 1024),
+            content=b"a" * MAX_COMPUTER_USE_TEXT_FILE_BYTES,
             headers={"Content-Type": "text/plain"},
         )
         self.assertEqual(boundary.status_code, 201, boundary.text)
-        self.assertEqual(boundary.json()["ingress"]["byte_length"], 64 * 1024)
+        self.assertEqual(boundary.json()["ingress"]["byte_length"], MAX_COMPUTER_USE_TEXT_FILE_BYTES)
 
     def test_disclosure_requires_local_desktop_auth(self):
         response = TestClient(self.app).post("/api/v1/computer-use/disclosures", json=self.body)
