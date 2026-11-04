@@ -1,3 +1,5 @@
+> **2026-11-04 — ADR-073 Batch 5 current implementation/validation status:** Screenshot/window capture endpoints and capture-service composition have been retired; obsolete screen-capture modules and stale exports are deleted. `READ_SCREEN` is no longer supported by the macOS adapter or policy allowlist (the enum remains only for compatibility and is rejected fail-closed). The macOS Accessibility text observer/`OBSERVE_UI_TEXT` remains the textual observation path. Desktop ingress is limited to session registration and bounded UTF-8 text-file upload; the upload service is not yet connected to the main Chat file-picker UI. Developer-reported local focused Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`: **100 passed, 2 skipped, 0 failures/errors**; compileall and diff-check clean. This is not full ADR-073/product acceptance. Keep `enabled=False` and `execution_enabled=False`; exact evidence is in `docs/history/VALIDATION_LOG.md`.
+
 > **2026-11-04 — ADR-073 Batch 4 update (TARGETED LOCAL BACKEND VALIDATION PASS):** A read-only macOS Accessibility observer and Swift helper now return bounded textual UI observations; secure text-field values are excluded. The `OBSERVE_UI_TEXT` action is wired through the macOS adapter, AgentContainer policy and IDE workflow capability mapping, with exact parameter validation at proposal and execution boundaries. Legacy image-valued `READ_SCREEN` now fails closed without invoking screenshot capture. Developer-reported focused results at `8412ed6123179f089fc40056df8748861482e6e2`: 20/20 text-contract, observer 5 passed / 1 opt-in skipped (separate real TextEdit smoke reported 6/6), adapter 41/41, AgentContainer 9/9, IDE workflow 12/12; compileall and diff-check clean. This is not full ADR-073/product acceptance; legacy capture/disclosure API and Flutter image-ingress retirement, full suites, macOS packaged build/TCC and end-to-end Chat acceptance remain open. Keep both feature gates disabled.
 
 > **2026-11-04 — ADR-073 Batch 3 source update (LOCAL VALIDATION PENDING):** Computer Use payload envelopes/staging and durable disclosure metadata now accept only `text/plain`, `text/markdown`, `application/json`, and `text/csv`. Payload bytes must decode as UTF-8; NUL is rejected; JSON MIME payloads must parse as strict JSON. macOS import/proposal validation uses the same allowlist. Legacy screenshot capture is blocked before observer access; authenticated file ingress accepts bounded UTF-8 text files only and rejects media MIME types before streaming. Request ownership, destination identity, digest, quota, TTL and approval controls remain. Local validation is pending; keep both feature gates disabled.
@@ -12,7 +14,7 @@
 >
 > # Current normative contract — Text-only Computer Use (2026-11-04)
 >
-> **Status:** TARGET CONTRACT ACCEPTED; SOURCE MIGRATION / LOCAL VALIDATION PENDING  
+> **Status:** TARGET CONTRACT ACCEPTED; BATCH 5 SOURCE MIGRATION PARTIAL; TARGETED BACKEND VALIDATION PASS (2026-11-04)  
 > **Supersedes:** ADR-072's multimodal ingress/egress scope. This notice is normative and takes precedence over historical implementation snapshots below.
 >
 > Computer Use controls the local operating system and applications. The model ↔ Computer Use boundary is strictly text/structured-text only. Screenshots, image/audio/video bytes, binary attachments, Base64 media, image URLs and multimodal references MUST NOT cross this boundary in either direction.
@@ -25,12 +27,12 @@
 >
 > Process execution is not arbitrary shell access. It requires executable and argument allowlists, shell-free invocation, scoped working directory/environment, bounded time/output/resources, cancellation, approval and audit. Adapter support alone is not authorization.
 >
-> **Implementation status:** the current source still contains image capture, disclosure and Ollama image delivery, and image-valued screen observation. Existing approval/authentication/execution infrastructure is reusable, but target conformance is not yet achieved. Keep `enabled=False` and `execution_enabled=False`.
+> **Implementation status:** Batch 5 has retired screenshot/window capture routes and capture-service composition, removed obsolete screen-capture modules/exports, removed `READ_SCREEN` from adapter/policy support, and narrowed Desktop ingress to bounded UTF-8 text files. The enum remains only for compatibility and is rejected. The Accessibility/`OBSERVE_UI_TEXT` observer remains available. Disclosure review APIs are retained for text ingress. The text-upload service is not yet wired to the main Chat picker; full Backend/Flutter, packaged macOS/TCC and end-to-end acceptance remain open. Keep `enabled=False` and `execution_enabled=False`.
 >
 > **Migration checklist (ordered):**
 > 1. Update action and inference contracts/tests to prohibit media and define text-only request/result schemas.
-> 2. Remove the Flutter screenshot/image-file ingress UI and its service calls; remove Computer Use image capture/disclosure APIs and Ollama image attachment fields after checking all consumers.
-> 3. Replace image-valued `READ_SCREEN` with locally implemented Accessibility/OCR text observation, bounded and sanitized; otherwise return unsupported.
+> 2. (Batch 5 complete for screenshot/window capture routes, capture-service composition, screen-capture modules and Desktop image-ingress UI/service methods.) Finish wiring the bounded text-file upload service into the intended Chat UI; retain disclosure review only for supported text ingress.
+> 3. (Implemented for macOS) Use the locally implemented Accessibility/`OBSERVE_UI_TEXT` text observation, bounded and sanitized; the legacy `READ_SCREEN` identifier is compatibility-only and rejected.
 > 4. Restrict any retained Computer Use payload envelope/store and transfer APIs to supported UTF-8 text MIME types; add rejection, quota, digest and identity tests.
 > 5. Reconcile Chat action allowlists with the target capability set; keep process execution disabled until its explicit policy/allowlist is implemented.
 > 6. Update Flutter proposal/result UI, API schemas, telemetry and docs so no image/media path is advertised.
