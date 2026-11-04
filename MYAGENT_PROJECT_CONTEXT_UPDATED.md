@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Removed legacy image/Base64 rendering from the Chat proposal UI; execution observations are presented as text only.
+- Aligned managed cancellation with `OBSERVE_UI_TEXT`, rejected legacy `READ_SCREEN` cancellation, and corrected the payload-import cancellation fixture to use `text/plain`.
+- Source commits: `54cc1b0225ba2fe1f3f5ffea04d6da6a68dbdff8`, `69789bdca7fd8c6a4125fd754c013bf58d645353`, `9ae9bcc4c8965fd1c0a20be5f61afba635d50145`, `12f956c342681feca1defab5a0d733a314e2a0dd`.
+- Focused Backend/full suite and Flutter validation remain pending. Execution gates remain disabled until local macOS/TCC and Local Ollama E2E acceptance.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Backend full-suite triage
 
 - Developer-reported full Backend suite initially failed: 2,354 tests, 1 failure, 3 errors, 11 skipped. Failures traced to stale image-era test assumptions and imports of Batch 5-retired screenshot modules.
