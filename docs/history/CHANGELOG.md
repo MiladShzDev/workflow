@@ -1,3 +1,9 @@
+## 2026-11-04 — ADR-073 Batch 3 provider payload test assertion corrected
+
+- Fixed `test_provider_read_is_bound_to_exact_request_provider_and_model`: expected bytes now match the textual payload staged by the test, consistent with ADR-073.
+- Commit: `48f0f67097d213a9159d043f0e2c895a58f7ed67`.
+- Full local rerun after this fix is pending; see `docs/history/VALIDATION_LOG.md`. This is not a Batch 3 acceptance claim.
+
 ## 2026-11-04 — ADR-073 Batch 3 text-only payload boundary (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added one canonical Computer Use MIME allowlist: `text/plain`, `text/markdown`, `application/json`, and `text/csv`.
