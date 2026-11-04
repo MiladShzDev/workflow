@@ -195,7 +195,7 @@ class _AgentShellState extends State<AgentShell> {
         throw ArgumentError('Select a supported text file no larger than 64 KiB.');
       }
       final decoded = utf8.decode(bytes, allowMalformed: false);
-      if (decoded.contains('\\u0000')) {
+      if (decoded.contains('\u0000')) {
         throw ArgumentError('Text files containing NUL characters cannot be shared.');
       }
       setState(() => _pendingComputerUseTextFile = {
