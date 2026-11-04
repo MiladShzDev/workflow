@@ -256,7 +256,10 @@ class _ComputerUseProposalCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text('Execution details', style: TextStyle(fontWeight: FontWeight.w600)),
                 for (final entry in resultData.entries)
-                  SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
+                  if (entry.key != 'image_base64' &&
+                      !(entry.key == 'mime_type' &&
+                          resultData.containsKey('image_base64')))
+                    SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
               ],
               if (pending) ...[
                 const SizedBox(height: 10),
