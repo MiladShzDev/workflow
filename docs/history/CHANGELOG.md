@@ -98,3 +98,10 @@
 - Developer-reported full Backend suite: **2,354 passed, 11 skipped, 0 failures/errors**.
 - `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
 - This closes the full Backend regression rerun for the Batch 6 test alignment; it does not establish packaged macOS/TCC or live Local Ollama end-to-end acceptance. Flutter formatting follow-up remains separate. Feature gates remain disabled. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-04 — Desktop Dart formatting follow-up
+
+- Applied the formatter-only line wrapping in `desktop/lib/main.dart` to canonical `main` (commit `c7b676fcf4250c63238bc6347d37f03eb70114db`). No runtime behavior changed.
+- Local validation reported `dart format lib/main.dart` with **0 changed**; the remaining local diff was the same formatting adjustment now present upstream.
+- Preserved all generated and modified `backend/data/` files; no runtime/test data was removed or staged.
