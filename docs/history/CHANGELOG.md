@@ -1,3 +1,10 @@
+## 2026-11-04 — ADR-073 Flutter text-only regression follow-up
+
+- Chat execution details now suppress legacy `image_base64` and its associated `mime_type` instead of displaying encoded image data as text.
+- Replaced the obsolete >12 MiB image-decoding widget test with a text-only regression covering visible observation text and suppression of legacy image payload fields.
+- Commits: `73b615caa8fce80e71cce3ca95b05bbeacba8949`, `33bfbf075ebb5791549003f9f47459d712019edd`.
+- Developer-reported Backend suite: 2,355 tests, 11 skipped, OK; compileall and diff check clean. Flutter revalidation after the latest UI/test changes is pending.
+
 ## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment
 
 - Removed legacy PNG/Base64 rendering from the Chat Computer Use proposal card; result details are text-only.
