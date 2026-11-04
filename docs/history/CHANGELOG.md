@@ -1,3 +1,8 @@
+## 2026-11-04 — ADR-073 Batch 6 disclosure destination clarity correction
+
+- Text-file sharing review now shows Provider and exact Local Ollama model as separate destination fields; unknown model identity is explicit.
+- UI-only transparency fix; no ingress, approval, release or execution semantics changed. Local validation pending; Computer Use gates remain disabled.
+
 ## 2026-11-04 — ADR-073 Batch 6 ingress bound hardening
 
 - Aligned Desktop selection, Flutter upload validation, Backend ingress and Local Ollama release preflight to one 64 KiB text-file limit.
