@@ -1,4 +1,8 @@
 import json
+import os
+import platform
+import subprocess
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -82,3 +86,28 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
             with self.assertRaisesRegex(RuntimeError, "mismatched application"):
                 observer.observe(application_id="com.apple.TextEdit")
+
+
+@unittest.skipUnless(
+    os.environ.get("MYAGENT_REAL_ACCESSIBILITY_OBSERVATION") == "1",
+    "set MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1 to run the real macOS Accessibility smoke test",
+)
+class MacOSAccessibilityRealSmokeTests(unittest.TestCase):
+    @unittest.skipUnless(platform.system() == "Darwin", "requires macOS")
+    def test_textedit_accessibility_observation_returns_text_only_metadata(self):
+        subprocess.run(
+            ["open", "-a", "TextEdit"],
+            check=True,
+            capture_output=True,
+            timeout=10,
+            shell=False,
+        )
+        time.sleep(1)
+        result = MacOSAccessibilityObserver().observe(
+            application_id="com.apple.TextEdit",
+            timeout_seconds=15,
+        )
+        self.assertIn(result["status"], {"complete", "truncated"})
+        self.assertGreater(len(result["elements"]), 0)
+        self.assertNotIn("image_base64", result)
+        self.assertNotIn("screenshot", result)
