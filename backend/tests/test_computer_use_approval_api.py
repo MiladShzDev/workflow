@@ -189,8 +189,8 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertIs(response.json()["success"], False)
         self.assertEqual(response.json()["outcome"], "unknown")
 
-    def test_cancel_execution_supports_managed_screen_observation(self):
-        proposal = self._create_executing_proposal(action="read_screen")
+    def test_cancel_execution_supports_managed_text_observation(self):
+        proposal = self._create_executing_proposal(action="observe_ui_text")
         patches = self._patch_dependencies()
         for item in patches:
             item.start()
