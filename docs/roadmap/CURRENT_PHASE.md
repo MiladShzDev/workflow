@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 6 full Flutter regression evidence
+
+- Developer-reported local `flutter test`: **456/456 PASS**.
+- Developer-reported `flutter analyze`: 16 info-level lints, 0 warnings, 0 errors.
+- Dart format check-only command reports that `lib/main.dart` requires formatting; it did not modify the file. Formatting remains open.
+- Next validation gates: full Backend suite and compile/diff checks; then packaged macOS/TCC and live Local Ollama text-file approval/release E2E. Keep `enabled=False` and `execution_enabled=False`; Batch 6 is not accepted yet.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 text ingress size-bound correction (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Unified the Desktop picker, Flutter upload client, authenticated Backend ingress and Local Ollama disclosure-release preflight on a single **64 KiB** maximum.
