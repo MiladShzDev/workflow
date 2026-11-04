@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Backend full-suite triage
+
+- Developer-reported full Backend suite initially failed: 2,354 tests, 1 failure, 3 errors, 11 skipped. Failures traced to stale image-era test assumptions and imports of Batch 5-retired screenshot modules.
+- Test-only corrections committed to `main`; full Backend rerun and compile/diff checks remain pending. No runtime implementation or feature gates changed.
+- Batch 6 remains partial/not accepted. Keep Computer Use `enabled=False` and `execution_enabled=False`.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 full Flutter regression evidence
 
 - Developer-reported local full Flutter suite: **456/456 PASS**.
