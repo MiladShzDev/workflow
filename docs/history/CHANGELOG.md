@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary validated (TARGETED CHECKS PASS)
+
+- Developer-reported local macOS validation from `backend/` after pulling `main` at `175a2c286bbbc2a4e2ffec6ea051cf82a957faa2`.
+- **65/65 targeted Backend tests PASS** across native inference API, Ollama inference, Computer Use text contracts and Computer Use policy/contract suites.
+- `python -m compileall agent api tests` completed without reported errors; `git diff --check` completed without reported whitespace errors.
+- Exact commands, evidence provenance and exclusions are recorded in `docs/history/VALIDATION_LOG.md`.
+- This validates the Batch 2 source slice only. Formatter, full Backend suite, Flutter, macOS/TCC, live Ollama and end-to-end Computer Use remain unvalidated. Feature gates stay disabled.
+
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary migrated (LOCAL VALIDATION PENDING)
 - Source commits: `b311e51c122c09b694270a909dcfb150a3959473` (Batch 2 migration), `48f75c0057410b29c2d528356dcb4898c2a06381` (preserve GGUF bundled-runtime verification helper).
 

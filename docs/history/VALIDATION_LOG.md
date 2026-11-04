@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (TARGETED BACKEND CHECKS PASS)
+
+- Developer-reported local run from `backend/` after fast-forward pull to `175a2c286bbbc2a4e2ffec6ea051cf82a957faa2` (active macOS `.venv`).
+- **PASS:** `python -m unittest tests.test_native_inference_api tests.test_ollama_inference tests.test_computer_use_text_contract tests.test_computer_use_contract -v` — 65 tests ran; all passed (`Ran 65 tests in 1.065s`, `OK`). This includes Local Ollama text-only API rejection tests, Ollama adapter tests, GGUF/runtime API regressions, and Computer Use text-boundary/policy tests.
+- **PASS:** `python -m compileall agent api tests` — completed and listed all package/test directories without reported compilation errors.
+- **PASS:** `git diff --check` — completed with no reported whitespace-error output.
+- Evidence provenance: exact terminal output supplied by the developer in the project conversation on 2026-11-04; not independently re-executed in the documentation environment.
+- Scope: targeted Backend checks only. Formatter, full Backend discovery, Flutter tests/analyzer, macOS build/TCC, live Ollama integration and end-to-end Computer Use acceptance are not covered. This is not full ADR-073 completion.
+- Batch 2 source-slice status: **PASS for the listed targeted checks**. Keep `enabled=False` and `execution_enabled=False` until remaining migration and operational acceptance gates pass.
+
 ## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (NOT VALIDATED)
 - Commits on `main`: `b311e51c122c09b694270a909dcfb150a3959473` and `48f75c0057410b29c2d528356dcb4898c2a06381`.
 

@@ -1,9 +1,18 @@
-## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary source migration (LOCAL VALIDATION PENDING)
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary (TARGETED BACKEND CHECKS PASS)
+
+- Developer-reported local evidence against `main` at source commit `175a2c286bbbc2a4e2ffec6ea051cf82a957faa2`: 65/65 focused API/Ollama/Computer Use tests passed; `python -m compileall agent api tests` completed without reported errors; `git diff --check` produced no reported whitespace errors.
+- Batch 2 is PASS for these targeted Backend checks only. Exact command and scope exclusions are in `docs/history/VALIDATION_LOG.md`.
+- Formatter, full Backend suite, Flutter validation, macOS build/TCC, live Ollama and end-to-end Computer Use acceptance remain outstanding.
+- This does not complete ADR-073. Capture/disclosure APIs outside the Local Ollama generate path, other screenshot/image paths, payload-store MIME restrictions, Accessibility/OCR text observation and other Provider migrations remain. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
+## 2026-11-04 — ADR-073 Batch 2 Local Ollama inference boundary source migration (TARGETED BACKEND CHECKS PASS)
 - Source commits on `main`: `b311e51c122c09b694270a909dcfb150a3959473` and follow-up preservation fix `48f75c0057410b29c2d528356dcb4898c2a06381`.
 
 - Direct-main source update removes image-byte/Base64 support from `OllamaInferenceService.generate` and removes the Local Ollama API's approved image-disclosure release into inference.
 - The Local Ollama generate API now rejects legacy disclosure references and media-shaped request keys; its correlated Computer Use result remains untrusted text with proposal/execution unavailable.
-- Regression tests were updated to guard rejection before request registration/inference. Local tests, compile, formatter and diff checks have not yet been run; see `docs/history/VALIDATION_LOG.md`.
+- Regression tests were updated to guard rejection before request registration/inference. Local targeted tests, compile and diff checks now pass; formatter and broader acceptance checks remain pending. See `docs/history/VALIDATION_LOG.md`.
 - This is only the Local Ollama inference boundary slice. Other disclosure/capture and screenshot/image paths, payload-store MIME restrictions, Accessibility/OCR text observation and other Provider API migration remain. Keep Computer Use disabled.
 
 ---
