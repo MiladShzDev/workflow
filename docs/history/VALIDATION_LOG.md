@@ -1,3 +1,14 @@
+## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold validated (TARGETED BACKEND CHECKS PASS)
+
+- Developer-reported local run from `backend/` (macOS, active `.venv`), against source including fixes through `556e15885498344c025086105f772e8b5b1b5de5`.
+- **PASS:** `python -m unittest tests.test_computer_use_text_contract tests.test_computer_use_contract -v` — 24 tests ran; all 24 passed (`Ran 24 tests in 0.001s`, `OK`).
+- **PASS:** `python -m compileall agent tests` — completed; all listed packages compiled without reported errors.
+- **PASS:** `git diff --check` — completed with no reported whitespace errors.
+- Evidence source: test/command output supplied by the developer in the project conversation on 2026-11-04. These are targeted checks only; no full backend suite, formatter, API integration, Flutter tests, macOS Accessibility/OCR acceptance or end-to-end Computer Use run is claimed.
+- Batch 1 source-slice status: **PASS for the listed targeted checks**. This does not mean ADR-073 runtime migration is complete. No Accessibility/OCR adapter or `OBSERVE_UI_TEXT` execution action exists; inference API/wire schema, payload-store/MIME transport migration, API/UI allowlist alignment and removal of legacy screenshot/image/Ollama paths remain outstanding.
+- Keep `enabled=False` and `execution_enabled=False` until the remaining migration and acceptance criteria are implemented and validated.
+- Source fix commits: `5294630ab271e2c7a309954e49f2440d4b7e85e8` and `556e15885498344c025086105f772e8b5b1b5de5`.
+
 ## 2026-11-04 — ADR-073 Batch 1 source scaffold (NOT VALIDATED)
 
 - Source commit on `main`: `943f12c0214432307bae1bc462893630a75e42a4`.

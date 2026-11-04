@@ -1,3 +1,13 @@
+## 2026-11-04 — ADR-073 Batch 1 targeted validation passed; runtime migration remains incomplete
+
+- Latest source fix commit: `556e15885498344c025086105f772e8b5b1b5de5` (preceded by `5294630ab271e2c7a309954e49f2440d4b7e85e8)); implementation is on `main`.
+- The text-only boundary validator now rejects media-shaped keys including generic Base64 fields and media MIME values in `mime_type`/`content_type`, while allowing text MIME metadata.
+- **Developer-reported local evidence:** 24/24 targeted Computer Use contract tests passed; `python -m compileall agent tests` completed without errors; `git diff --check` completed with no reported whitespace errors. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.
+- This is a targeted Batch 1 source-slice PASS, not full ADR-073 completion. Accessibility/OCR observation adapter, `OBSERVE_UI_TEXT` execution action, inference/API wire contract, payload/MIME transport migration, UI allowlist alignment and removal of legacy image/screenshot/Ollama paths remain.
+- Computer Use remains disabled: `enabled=False`, `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold landed on main (LOCAL VALIDATION PENDING)
 
 - Direct-main commit: `943f12c0214432307bae1bc462893630a75e42a4`.

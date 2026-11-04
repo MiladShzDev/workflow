@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 Batch 1 text-boundary validator fixed and targeted checks passed
+
+- Fixed rejection of media MIME metadata in `mime_type`/`content_type`, including nested metadata, and rejected generic `base64`/`media_base64` fields.
+- Kept supported text MIME metadata such as `text/plain` valid; added regression coverage.
+- Developer-reported local validation from `backend/`: 24/24 targeted Computer Use contract tests passed; `python -m compileall agent tests` completed without errors; `git diff --check` produced no whitespace-error output.
+- Commits: `5294630ab271e2c7a309954e49f2440d4b7e85e8`, `556e15885498344c025086105f772e8b5b1b5de5`.
+- This validates only the Batch 1 source slice. Full ADR-073 migration and runtime acceptance remain incomplete; Computer Use feature gates stay disabled.
+
 ## 2026-11-04 — ADR-073 Batch 1 text-boundary source scaffold landed directly on main (LOCAL VALIDATION PENDING)
 
 - Added bounded structural JSON/UTF-8 validation and version-1 textual UI-observation DTOs in `backend/agent/computer_use/text_contract.py`.
