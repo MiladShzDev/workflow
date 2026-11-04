@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
@@ -215,34 +212,6 @@ class _ComputerUseProposalCard extends StatelessWidget {
     final terminal = const {'succeeded', 'failed', 'unknown', 'disabled', 'cancelled', 'not_found', 'conflict', 'request_failed'};
     final resultCode = executionState?['result_code'] ?? proposal['execution_result_code'];
     final resultData = executionState?['result_data'] ?? proposal['execution_result_data'];
-    Uint8List? observationBytes;
-    if (resultData is Map &&
-        resultData['mime_type'] == 'image/png' &&
-        resultData['image_base64'] is String) {
-      final encodedImage = resultData['image_base64'] as String;
-      // The Backend caps the complete canonical result payload. Apply a
-      // separate UI-side bound before allocating decoded image memory.
-      const maxEncodedImageLength = 12 * 1024 * 1024;
-      const maxDecodedImageBytes = 8 * 1024 * 1024;
-      if (encodedImage.length <= maxEncodedImageLength) {
-        try {
-          final decodedImage = base64Decode(encodedImage);
-          const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
-          final hasPngSignature = decodedImage.length >= pngSignature.length &&
-              List<int>.generate(
-                pngSignature.length,
-                (index) => decodedImage[index],
-              ).toString() ==
-                  pngSignature.toString();
-          if (decodedImage.length <= maxDecodedImageBytes &&
-              hasPngSignature) {
-            observationBytes = decodedImage;
-          }
-        } on FormatException {
-          observationBytes = null;
-        }
-      }
-    }
     final statusLabel = switch (status) {
       'disabled' => 'Execution disabled by backend',
       'busy' => 'Execution busy',
@@ -287,21 +256,7 @@ class _ComputerUseProposalCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Text('Execution details', style: TextStyle(fontWeight: FontWeight.w600)),
                 for (final entry in resultData.entries)
-                  if (entry.key != 'image_base64')
-                    SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
-              ],
-              if (observationBytes != null) ...[
-                const SizedBox(height: 8),
-                const Text('Screen observation', style: TextStyle(fontWeight: FontWeight.w600)),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
-                  child: Image.memory(
-                    observationBytes,
-                    fit: BoxFit.contain,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => const Text('Screen observation could not be displayed.'),
-                  ),
-                ),
+                  SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
               ],
               if (pending) ...[
                 const SizedBox(height: 10),
