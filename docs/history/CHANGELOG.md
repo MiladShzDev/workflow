@@ -1,3 +1,11 @@
+## 2026-11-04 — ADR-073 text-only Flutter regression revalidated
+
+- Replaced the obsolete oversized image-observation widget test with a bounded text-only regression and suppressed legacy encoded image fields from proposal details.
+- Developer-reported local validation after pulling source tip `4fd25fcf17e7733dec93362e270e71b942d8d6e7`: focused `conversation_timeline_test.dart` **9/9 PASS** and full Flutter suite **455/455 PASS**.
+- Backend full suite also reported **2,355 tests OK, 11 skipped**; compileall and `git diff --check` completed cleanly.
+- Earlier Flutter failure and stream-channel shutdown output are superseded by the successful focused and full rerun. Runtime `TASK ... invalid_request` messages remain untriaged and are not classified as test failures.
+- Packaged macOS/TCC and live Local Ollama end-to-end acceptance remain open; execution gates remain disabled.
+
 ## 2026-11-04 — ADR-073 Flutter text-only regression follow-up
 
 - Chat execution details now suppress legacy `image_base64` and its associated `mime_type` instead of displaying encoded image data as text.
