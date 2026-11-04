@@ -1,3 +1,11 @@
+## 2026-11-04 — Batch 6 file_picker API follow-up
+
+- Developer-reported rerun found that the v12.1.2 picker returns a direct list from `pickFiles()`; single selection should use `pickFile()`, and file bytes should be loaded via `readAsBytes()`.
+- Updated Desktop to use `pickFile()`, reject files above 64 KiB using length metadata before reading, and validate loaded byte count. Commit: `7b413bf4cb48d1845b1d1d5b59506bc8f1764800`.
+- Rerun `dart format`, `flutter analyze` and the focused Flutter tests after pulling this correction. Do not mark Batch 6 accepted until validation completes.
+
+---
+
 ## 2026-11-04 — Batch 6 local validation report and Flutter analyzer correction
 
 - Developer-reported after fast-forward pull of `823339e297fa460648f29a5e5ed0a9a2dfe8351a`: Backend native inference API suite **40/40 PASS**, `compileall` and `git diff --check` clean; focused Flutter service suites **30/30 PASS** and **5/5 PASS**.
