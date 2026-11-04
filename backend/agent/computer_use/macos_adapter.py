@@ -390,21 +390,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             )
 
         if action is ComputerUseAction.READ_SCREEN:
-            try:
-                observation = MacOSScreenObservationAdapter(self._process_manager).capture(
-                    ScreenObservationRequest(timeout_seconds=timeout_seconds)
-                )
-            except ScreenObservationCancelled as exc:
-                return ComputerUseResult(False, str(exc), cancelled=True)
-            except (OSError, RuntimeError, ValueError) as exc:
-                return ComputerUseResult(False, str(exc))
+            # Legacy action is retained only so old proposals can be rejected
+            # deterministically. Never capture or return image data across the
+            # text-only Computer Use boundary.
             return ComputerUseResult(
-                True,
-                "macOS screen capture completed",
-                {
-                    "mime_type": observation.mime_type,
-                    "image_base64": observation.image_base64,
-                },
+                False,
+                "Image-valued READ_SCREEN is forbidden by the text-only Computer Use contract",
             )
 
         if action in {

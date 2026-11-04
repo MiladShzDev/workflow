@@ -340,28 +340,17 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertEqual(manager.run.call_args.args[0], "screencapture")
         self.assertEqual(manager.run.call_args.args[1][:3], ["-x", "-t", "png"])
 
-    def test_read_screen_cancellation_is_exposed_in_computer_use_result(self):
-        adapter = MacOSComputerAdapter(process_manager=Mock())
+    def test_read_screen_is_rejected_without_capturing_image_data(self):
+        adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
-            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture",
-            side_effect=ScreenObservationCancelled("Screen capture was cancelled"),
-        ):
+            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture"
+        ) as capture:
             result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
 
         self.assertFalse(result.success)
-        self.assertTrue(result.cancelled)
-
-    def test_read_screen_uses_observation_boundary(self):
-        adapter = MacOSComputerAdapter()
-        observation = type("Observation", (), {"mime_type": "image/png", "image_base64": "encoded"})()
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
-            "agent.computer_use.macos_adapter.MacOSScreenObservationAdapter.capture", return_value=observation
-        ) as capture:
-            result = adapter.execute(ComputerUseAction.READ_SCREEN, {}, 7)
-        self.assertTrue(result.success)
-        self.assertEqual(result.data["mime_type"], "image/png")
-        self.assertEqual(result.data["image_base64"], "encoded")
-        self.assertEqual(capture.call_args.args[0].timeout_seconds, 7)
+        self.assertIn("text-only Computer Use contract", result.message)
+        capture.assert_not_called()
+        self.assertEqual(result.data, {})
 
 
 
@@ -385,15 +374,12 @@ class MacOSProposalValidationTests(unittest.TestCase):
         request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097, "target_application": "TextEdit"})
         self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
 
-    def test_text_proposal_rejects_unpaired_surrogates(self):
-        request = ComputerUseRequest(
-            ComputerUseAction.TYPE_TEXT,
-            {"text": "\ud800", "target_application": "TextEdit"},
-        )
-        self.assertIn(
-            "valid Unicode scalar values",
-            self.adapter.validate_proposal_request(request),
-        )
+    def test_text_proposal_rejects_unpaired_surrogates_at_request_boundary(self):
+        with self.assertRaisesRegex(ValueError, "valid Unicode"):
+            ComputerUseRequest(
+                ComputerUseAction.TYPE_TEXT,
+                {"text": "\ud800", "target_application": "TextEdit"},
+            )
 
     def test_input_proposal_requires_explicit_target_application(self):
         request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "hello"})
@@ -445,15 +431,12 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
         )
         self.assertIsNone(adapter.validate_proposal_request(request))
 
-    def test_text_observation_proposal_rejects_extra_fields(self):
-        adapter = MacOSComputerAdapter()
-        request = ComputerUseRequest(
-            ComputerUseAction.OBSERVE_UI_TEXT,
-            {"application_id": "com.apple.TextEdit", "screenshot": "not-allowed"},
-        )
-        with self.assertRaises(ValueError):
-            # The text-only request boundary rejects media fields before proposal validation.
-            adapter.validate_proposal_request(request)
+    def test_text_observation_proposal_rejects_media_fields_at_request_boundary(self):
+        with self.assertRaisesRegex(ValueError, "media fields are forbidden"):
+            ComputerUseRequest(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit", "screenshot": "not-allowed"},
+            )
 
     def test_text_observation_execution_rejects_unexpected_parameters(self):
         adapter = MacOSComputerAdapter()
