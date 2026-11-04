@@ -1,3 +1,10 @@
+## 2026-11-04 — ADR-073 Batch 6 full Flutter regression suite
+
+- Developer-reported `flutter test` completed with **456 tests passed, 0 failures**.
+- `flutter analyze` reports 16 info-level lints and no warnings/errors; analyzer is not clean.
+- Dart format check still reports `lib/main.dart` would change; the check-only command did not modify the file. Formatting and remaining Backend/macOS/Local Ollama acceptance gates remain open.
+- Evidence: `docs/history/VALIDATION_LOG.md`. Batch 6 remains partial/not accepted; Computer Use feature gates remain disabled.
+
 ## 2026-11-04 — ADR-073 Batch 6 disclosure destination clarity correction
 
 - Text-file sharing review now shows Provider and exact Local Ollama model as separate destination fields; unknown model identity is explicit.
