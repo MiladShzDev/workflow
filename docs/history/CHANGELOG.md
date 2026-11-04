@@ -1,3 +1,10 @@
+## 2026-11-04 — Supersede multimodal Computer Use architecture with text-only OS control
+
+- Added ADR-073, superseding ADR-072's multimodal/binary ingress and egress requirements. The model ↔ Computer Use boundary is text/structured-text only; local Accessibility/OCR may expose bounded text, never screenshots or media.
+- Updated the system architecture, Computer Use contract, Chat integration contract, project context and macOS acceptance runbook. Documented reusable execution/approval/authentication foundations and the bounded source migration checklist.
+- No source code or tests changed. Existing screenshot/image-file ingress, Ollama image disclosure/delivery and image-valued READ_SCREEN remain in source and must be migrated. Computer Use remains disabled.
+- Documentation-only update; no local validation or macOS acceptance is claimed. Validation Log intentionally unchanged because no validation command was run.
+
 ## 2026-11-03 — Prepare Debug macOS Computer Use TCC permissions
 
 - Added the shared `NSAppleEventsUsageDescription` and a Debug/Profile-only App Sandbox temporary Apple Events exception scoped to `com.apple.systemevents`, matching the current `osascript` adapter boundary.
