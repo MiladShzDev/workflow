@@ -1,3 +1,9 @@
+## 2026-11-04 — Batch 6 file_picker v12 single-file API correction
+
+- Replaced deprecated multi-file selection flags and result-wrapper assumptions with `FilePicker.pickFile()` and lazy `PlatformFile.readAsBytes()`.
+- Enforces the 64-KiB limit using `PlatformFile.length()` before loading bytes, then checks the loaded byte count.
+- Source commit: `7b413bf4cb48d1845b1d1d5b59506bc8f1764800`. Local analyzer/test rerun pending.
+
 ## 2026-11-04 — Batch 6 Flutter analyzer follow-up
 
 - Fixed the file picker call to use the API exposed by the pinned `file_picker` package instead of `FilePicker.platform`.
