@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 text-only Computer Use UI/cancellation alignment (LOCAL VALIDATION PENDING)
+
+- Chat proposal cards no longer contain the legacy image/Base64 observation renderer; results are presented as text only.
+- The cancellation API now advertises managed `OBSERVE_UI_TEXT` cancellation and rejects legacy `READ_SCREEN`; regression source was updated accordingly.
+- Source commits: `54cc1b0225ba2fe1f3f5ffea04d6da6a68dbdff8`, `69789bdca7fd8c6a4125fd754c013bf58d645353`, `9ae9bcc4c8965fd1c0a20be5f61afba635d50145`, `12f956c342681feca1defab5a0d733a314e2a0dd`.
+- Focused Backend and Flutter validation must be rerun against this source. This is text-only contract hardening, not OS execution enablement. Keep both feature gates disabled.
+
+---
+
 ## 2026-11-04 — ADR-073 Backend full-suite triage (TEST FIXES COMMITTED; RERUN PENDING)
 
 - Developer-reported full Backend suite: **2,354 run; 1 failure, 3 errors, 11 skipped**.
