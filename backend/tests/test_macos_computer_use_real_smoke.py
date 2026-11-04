@@ -55,7 +55,7 @@ class MacOSComputerUseRealSmokeTests(unittest.TestCase):
 
             key = self.adapter.execute(
                 ComputerUseAction.PRESS_KEY,
-                {"key": "escape"},
+                {"key": "escape", "target_application": self.application},
                 self.timeout_seconds,
             )
             self.assertTrue(key.success, key.message)
