@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 6 text ingress size-bound hardening (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Desktop selection, Flutter upload validation, authenticated Backend staging and Local Ollama disclosure-release preflight now share a strict 64 KiB maximum.
+- Oversized disclosures are rejected before the at-most-once release claim; Backend regressions cover the exact boundary and verify oversized records never reach release/inference.
+- Source and contract documentation are committed on `main`. Local Backend/Flutter validation and formatter/analyzer reruns remain pending. Keep `enabled=False` and `execution_enabled=False`.
+- Evidence: `docs/history/VALIDATION_LOG.md`; contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
+
+---
+
 ## 2026-11-04 — Batch 6 focused Flutter validation update
 
 - Developer-reported local formatting completed for `desktop/lib/main.dart`; both focused Flutter suites passed (**30/30** native inference service; **5/5** Computer Use ingress service).
