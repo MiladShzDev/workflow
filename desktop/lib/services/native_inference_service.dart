@@ -120,10 +120,16 @@ class NativeInferenceService {
     String? providerId,
     String? conversationId,
     String? requestId,
+    String? disclosureId,
+    String? disclosureDigest,
     http.Client? client,
   }) async {
     if (computerUseEnabled && [providerId, conversationId, requestId].any((v) => v == null || v.trim().isEmpty)) {
       throw ArgumentError("Computer Use requires provider, conversation, and request identities.");
+    }
+    if ((disclosureId == null) != (disclosureDigest == null) ||
+        (disclosureId != null && (!computerUseEnabled || disclosureId.trim().isEmpty || !_sha256Pattern.hasMatch(disclosureDigest!)))) {
+      throw ArgumentError('An approved text disclosure requires its id, digest, and Computer Use request.');
     }
     if (model.trim().isEmpty || prompt.trim().isEmpty || prompt.length > 100000) {
       throw ArgumentError('Choose a model and enter a prompt of at most 100,000 characters.');
@@ -135,7 +141,16 @@ class NativeInferenceService {
           .post(
             Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/ollama/generate'),
             headers: const {'content-type': 'application/json'},
-            body: jsonEncode({'model': model.trim(), 'prompt': prompt, 'computer_use_enabled': computerUseEnabled, if (computerUseEnabled) 'provider_id': providerId!.trim(), if (computerUseEnabled) 'conversation_id': conversationId!.trim(), if (requestId != null) 'request_id': requestId.trim()}),
+            body: jsonEncode({
+              'model': model.trim(),
+              'prompt': prompt,
+              'computer_use_enabled': computerUseEnabled,
+              if (computerUseEnabled) 'provider_id': providerId!.trim(),
+              if (computerUseEnabled) 'conversation_id': conversationId!.trim(),
+              if (requestId != null) 'request_id': requestId.trim(),
+              if (disclosureId != null) 'disclosure_id': disclosureId,
+              if (disclosureDigest != null) 'disclosure_digest': disclosureDigest,
+            }),
           )
           .timeout(const Duration(seconds: 125));
       final decoded = jsonDecode(response.body);
