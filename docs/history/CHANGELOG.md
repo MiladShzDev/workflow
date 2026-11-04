@@ -1,3 +1,11 @@
+## 2026-11-04 — Batch 6 focused Flutter validation after picker correction
+
+- Developer-reported local formatting completed for `desktop/lib/main.dart`.
+- `flutter analyze`: 25 info-level lints, zero warnings and zero errors; analyzer is not clean.
+- Focused Flutter suites passed: native inference service **30/30**, Computer Use ingress service **5/5**.
+- The file-picker API errors are resolved. Full suites, macOS build/TCC and live Ollama end-to-end acceptance remain outstanding; Batch 6 is not accepted.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-04 — Batch 6 file_picker v12 single-file API correction
 
 - Replaced deprecated multi-file selection flags and result-wrapper assumptions with `FilePicker.pickFile()` and lazy `PlatformFile.readAsBytes()`.
