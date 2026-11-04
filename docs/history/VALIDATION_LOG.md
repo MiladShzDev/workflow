@@ -1,3 +1,25 @@
+## 2026-11-04 — ADR-073 Batch 5 text-only ingress retirement (TARGETED LOCAL BACKEND VALIDATION PASS)
+
+- Validated source tip: `cad6f5d5d646b3a9f161a6ce6384a70196ad3775` on `main`. The developer pulled with `git pull --ff-only origin main`; the pull fast-forwarded from `b5b13c830ea8e7e177a7d7f2e63ea76f634a86ad`.
+- Developer-reported local macOS Backend commands and results:
+  - `python -m unittest discover -s tests -p 'test_computer_use_disclosure_api.py'` — **6/6 PASS**.
+  - `python -m unittest discover -s tests -p 'test_computer_use_file_ingress_api.py'` — **8/8 PASS**.
+  - `python -m unittest discover -s tests -p 'test_macos_computer_use_adapter.py'` — **40/40 PASS**.
+  - `python -m unittest discover -s tests -p 'test_macos_computer_use_real_smoke.py'` — **0 PASS, 1 SKIP** (opt-in real smoke test not run in this invocation).
+  - `python -m unittest discover -s tests -p 'test_agent_container_computer_use_composition.py'` — **9/9 PASS**.
+  - `python -m unittest discover -s tests -p 'test_computer_use_text_contract.py'` — **20/20 PASS**.
+  - `python -m unittest discover -s tests -p 'test_macos_accessibility_observer.py'` — **5 PASS, 1 SKIP** (opt-in case).
+  - `python -m unittest discover -s tests -p 'test_ide_workflow_composition.py'` — **12/12 PASS**.
+  - `python -m compileall agent api tests` — completed successfully.
+  - `git diff --check` — completed without reported errors.
+- Aggregate for these focused suites: **100 tests passed, 2 skipped, 0 failures, 0 errors**. This is developer-reported local evidence, not CI evidence.
+- The initial post-pull AgentContainer composition run also passed **9/9**; it is included once in the aggregate above.
+- Batch 5 retires screenshot/window capture ingress, removes the capture service and screen-observation implementation, removes the legacy screen action from the adapter/policy allowlist, and changes the Desktop ingress surface to bounded text-file upload/session registration. The legacy `READ_SCREEN` enum identifier remains only for wire compatibility and is rejected by policy/adapter. Disclosure review infrastructure remains for the retained text ingress contract.
+- Commits on `main`: `28227e5cffe2679452234bb1ccce02086a34352b`, `43c18f4161c3d14ed1f1fc76f2a40567e6f8173d`, `43ea281654ff0e9794d6f8707b61e742151f51b4`, `b5b13c830ea8e7e177a7d7f2e63ea76f634a86ad`, and `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`.
+- Scope: targeted Backend regression validation only. This does not establish full Backend/Flutter validation, packaged macOS build/TCC acceptance, end-to-end Chat approval/execution/verification, or complete ADR-073 product acceptance. The text upload service is not yet wired to a main-chat file-picker UI. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 3 text-only payload boundary (INITIAL LOCAL RUN: FAIL; ASSERTION FIX COMMITTED; RERUN PENDING)
 
 - Developer-reported local command: `python -m unittest tests.test_computer_use_payload_store tests.test_computer_use_disclosure_store tests.test_computer_use_disclosure_api tests.test_computer_use_capture_service tests.test_computer_use_file_ingress_api tests.test_macos_payload_transfer tests.test_computer_use_payload_import_action_integration -v`.
