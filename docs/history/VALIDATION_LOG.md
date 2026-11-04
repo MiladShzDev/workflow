@@ -157,3 +157,12 @@
 - Developer-reported `git diff --check` completed without reported errors.
 - This rerun validates the test-alignment commits: `dd3e9b6de938e829178f9b1806ec07f581809899`, `df513cb3a541440500a5215c58119df83f8e479e`, `09d99d90148ddeaa4f0bf34560da14dc2dc1fa50`, and `a61d2b7829cbc28a47bcd677229f721ff4bf36c9`. The earlier run (2,354 tests, 1 failure, 3 errors, 11 skipped) exposed stale image-era test assumptions; the corrections retained the ADR-073 text-only boundary and retired screenshot modules.
 - Evidence is supplied by the developer; the assistant did not execute these local commands. This is full Backend suite evidence only, not complete ADR-073/product acceptance. Flutter formatting/analyzer follow-up, packaged macOS build/TCC permissions, and live Local Ollama end-to-end validation remain separate gates. Keep `enabled=False` and `execution_enabled=False`.
+
+
+## 2026-11-04 — Desktop Dart formatting follow-up
+
+- Developer ran `dart format lib/main.dart` from the `desktop/` directory; formatter reported **Formatted 1 file (0 changed)**.
+- The reported local diff contained only the Dart formatter's line-wrap adjustment for the fallback backend-startup error string in `desktop/lib/main.dart` (no behavior change).
+- Applied that exact formatting-only adjustment to canonical `main` in commit `c7b676fcf4250c63238bc6347d37f03eb70114db`.
+- Developer-reported worktree also contains modified and untracked files under `backend/data/` following local test activity. These are runtime/test data and must be preserved; do not clean, reset, or stage them wholesale.
+- This closes the identified `main.dart` formatting discrepancy only. Flutter analyzer informational findings, packaged macOS/TCC validation, and live Local Ollama E2E remain separate validation items.
