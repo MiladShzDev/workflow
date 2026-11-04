@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 text-only Flutter regression revalidation (DEVELOPER-REPORTED PASS)
+
+- After fast-forward pull to source tip `4fd25fcf17e7733dec93362e270e71b942d8d6e7`, developer reran `flutter test test/widgets/conversation_timeline_test.dart`: **9/9 PASS** (`All tests passed!`).
+- Developer then reran the full `flutter test` suite: **455/455 PASS** (`All tests passed!`). The prior failure in the obsolete oversized image-observation widget test did not reproduce after the text-only regression replacement; the follow-on stream-channel shutdown error is therefore superseded by this successful rerun.
+- Backend full suite: **2,355 tests; OK (11 skipped)**. `python -m compileall agent api tests` completed without error; `git diff --check` reported no issues.
+- These are developer-reported local results; commands were not executed in this environment. The Flutter focused and full suites and Backend suite are validated for the reported source tip.
+- The terminal also displayed `TASK SEND/QUEUE/QUEUED/REJECTED` with `status=invalid_request`; the source and request context for these runtime log lines have not yet been traced, so they remain an open diagnostic item and are not counted as test failures.
+- Batch 6 / ADR-073 is still **PARTIAL / NOT ACCEPTED**: packaged macOS build, Accessibility/Automation TCC checks, live Local Ollama end-to-end proposal/approval/release/action verification, and execution safety acceptance remain outstanding. Keep `enabled=False` and `execution_enabled=False`.
+
 ## 2026-11-04 — ADR-073 Flutter text-only regression follow-up (SOURCE COMMITTED; REVALIDATION PENDING)
 
 - Developer-reported Backend validation against the preceding source: **2,355 tests; OK (11 skipped)**. `python -m compileall agent api tests` completed without error and `git diff --check` reported no issues.
