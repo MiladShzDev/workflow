@@ -1284,3 +1284,10 @@ Added a standalone HTTPS-only package downloader with redirect refusal, finite t
 ### CU-BD-04 update — user-selected file ingress (2026-11-03)
 
 Source now includes explicit PNG/JPEG file selection in addition to selected-window capture. Backend enforces request/provider/model identity, MIME/signature and filename validation, streaming 8 MiB size bound, and opaque payload staging. Desktop sends the file only after a separate disclosure approval. Backend/Flutter regression tests are added but NOT RUN. GGUF and remote/WebView Providers remain unsupported; feature gates remain disabled.
+
+
+## 2026-11-04 — ADR-073 Batch 6 full Backend regression rerun PASS (DEVELOPER-REPORTED)
+
+The developer reran `python -m unittest discover -s tests -v` from `backend/`: **2,354 tests passed, 11 skipped, 0 failures/errors**. `python -m compileall agent api tests` and `git diff --check` also completed without reported errors. The stale image-era test assumptions were aligned with the text-only contract and retired screenshot modules without restoring media paths.
+
+**Status:** Full Backend regression gate PASS based on developer-reported local evidence. This does not constitute full ADR-073/Batch 6 product acceptance. Flutter formatting follow-up, packaged macOS build/TCC permissions and live Local Ollama end-to-end validation remain outstanding. Keep Computer Use gates `enabled=False` and `execution_enabled=False`.
