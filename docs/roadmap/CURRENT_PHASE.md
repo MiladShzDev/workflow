@@ -1,4 +1,11 @@
-## 2026-11-04 — ADR-073 Batch 6 text-only Chat file ingress (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+## 2026-11-04 — ADR-073 Batch 6 text ingress size-bound correction (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Unified the Desktop picker, Flutter upload client, authenticated Backend ingress and Local Ollama disclosure-release preflight on a single **64 KiB** maximum.
+- Oversized disclosures are rejected before the durable one-time release claim, so invalid payloads cannot consume an approval before failing inference.
+- Added Backend boundary tests for 64 KiB acceptance / 64 KiB + 1 rejection and for pre-release rejection. Local Backend/Flutter validation remains pending; feature gates stay disabled.
+
+---
+
 
 **Current scope:** connect the existing bounded text-file ingress and durable disclosure review to the main Chat Composer without restoring image/media transfer.
 
