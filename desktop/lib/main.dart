@@ -173,7 +173,7 @@ class _AgentShellState extends State<AgentShell> {
     if (_computerUseTextFileBusy || taskRunning) return;
     setState(() => _computerUseTextFileBusy = true);
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['txt', 'md', 'markdown', 'json', 'csv'],
         allowMultiple: false,
@@ -735,6 +735,16 @@ class _AgentShellState extends State<AgentShell> {
             disclosure['digest'] is! String ||
             disclosure['status'] != 'pending_approval') {
           throw const FormatException('Text-file disclosure response is invalid.');
+        }
+        if (!mounted) {
+          await ComputerUseIngressService.decideDisclosure(
+            disclosureId: disclosure['disclosure_id'] as String,
+            conversationId: conversationId,
+            digest: disclosure['digest'] as String,
+            decision: 'rejected',
+          );
+          await TaskService.cancelTask(requestId);
+          return;
         }
         final decision = await showDialog<bool>(
           context: context,
