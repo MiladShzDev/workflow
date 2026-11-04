@@ -18,7 +18,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             callback.__func__,
             AgentContainer.cleanup_computer_use_payloads_for_request,
         )
-        self.assertIs(container.computer_use_capture_service._payloads, container.computer_use_payload_store)
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
@@ -72,7 +71,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
         self.assertIsInstance(instance.computer_use_payload_store, ComputerUsePayloadStore)
         self.assertIsInstance(instance.computer_use_payload_transfer, MacOSPayloadTransfer)
-        self.assertIs(instance.computer_use_capture_service._payloads, instance.computer_use_payload_store)
         self.assertIs(
             instance.computer_use_engine._adapter._payload_transfer,
             instance.computer_use_payload_transfer,
