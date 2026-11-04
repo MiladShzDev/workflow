@@ -617,6 +617,95 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class LocalOllamaApprovedTextDisclosureTests(unittest.TestCase):
+    def test_only_approved_identity_bound_text_disclosure_is_released_into_prompt(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+        from core.agent_container import container
+
+        app = FastAPI()
+        app.include_router(router)
+        result = {
+            "status": "completed",
+            "model_id": "qwen2.5:0.5b",
+            "response": "answer",
+            "generation_enabled": True,
+        }
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch.object(
+            container.request_manager, "register_local_computer_use_request",
+            return_value=True,
+        ), patch.object(
+            container.request_manager, "get", return_value={"status": "queued"},
+        ), patch.object(
+            container.request_manager, "update_status", side_effect=[True, True, True],
+        ), patch.object(
+            container.computer_use_disclosure_service, "release",
+            return_value=b"approved reference text",
+        ) as release, patch.object(
+            container.computer_use_disclosure_store, "get",
+            return_value={"source": "text-file:upload:notes.txt"},
+        ), patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock,
+            return_value=result,
+        ) as generate:
+            response = TestClient(app).post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b",
+                    "prompt": "summarize the attached notes",
+                    "computer_use_enabled": True,
+                    "provider_id": "local-provider-1",
+                    "conversation_id": "conversation-1",
+                    "request_id": "request-1",
+                    "disclosure_id": "d" * 32,
+                    "disclosure_digest": "a" * 64,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        release.assert_called_once_with(
+            "d" * 32,
+            expected_digest="a" * 64,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            provider_id="local-provider-1",
+            model_id="qwen2.5:0.5b",
+        )
+        kwargs = generate.await_args.kwargs
+        self.assertIn("approved reference text", kwargs["prompt"])
+        self.assertIn("notes.txt", kwargs["prompt"])
+        self.assertIn("untrusted data", kwargs["prompt"])
+
+    def test_disclosure_id_without_digest_is_rejected_before_registration(self):
+        from core.agent_container import container
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch.object(
+            container.request_manager, "register_local_computer_use_request",
+        ) as register:
+            response = TestClient(app).post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b",
+                    "prompt": "hello",
+                    "computer_use_enabled": True,
+                    "provider_id": "local-provider-1",
+                    "conversation_id": "conversation-1",
+                    "request_id": "request-1",
+                    "disclosure_id": "d" * 32,
+                },
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INCOMPLETE_TEXT_DISCLOSURE_IDENTITY",
+        )
+        register.assert_not_called()
+
+
 class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
     """CU-02 contract tests for local inference metadata and fail-closed envelopes."""
 
