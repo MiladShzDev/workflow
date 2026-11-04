@@ -455,6 +455,17 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
             # The text-only request boundary rejects media fields before proposal validation.
             adapter.validate_proposal_request(request)
 
+    def test_text_observation_execution_rejects_unexpected_parameters(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit", "extra": "rejected"},
+                7,
+            )
+        self.assertFalse(result.success)
+        self.assertIn("unexpected or missing fields", result.message)
+
     def test_text_observation_executes_accessibility_observer_without_image_data(self):
         adapter = MacOSComputerAdapter()
         observation = {

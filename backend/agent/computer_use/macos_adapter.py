@@ -324,6 +324,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return ComputerUseResult(False, "macOS action is not implemented")
 
         if action is ComputerUseAction.OBSERVE_UI_TEXT:
+            expected = {"application_id"}
+            if set(parameters) not in (expected, expected | {"window_id"}):
+                return ComputerUseResult(
+                    False,
+                    "Text observation parameters contain unexpected or missing fields",
+                )
             try:
                 observation = MacOSAccessibilityObserver(self._process_manager).observe(
                     application_id=parameters["application_id"],
