@@ -1,3 +1,9 @@
+## 2026-11-04 — ADR-073 Batch 6 ingress bound hardening
+
+- Aligned Desktop selection, Flutter upload validation, Backend ingress and Local Ollama release preflight to one 64 KiB text-file limit.
+- Oversized disclosures now fail before their one-time release is claimed; added Backend boundary and no-consumption regressions.
+- Source committed on `main`; local validation pending. Feature gates remain disabled.
+
 ## 2026-11-04 — Batch 6 focused Flutter validation after picker correction
 
 - Developer-reported local formatting completed for `desktop/lib/main.dart`.
