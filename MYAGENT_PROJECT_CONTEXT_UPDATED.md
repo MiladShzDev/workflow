@@ -1,3 +1,12 @@
+## 2026-11-04 — ADR-073 Batch 6 full Flutter regression evidence
+
+- Developer-reported local full Flutter suite: **456/456 PASS**.
+- Analyzer: 16 info-level lints, no warnings/errors; Dart format check still identifies `desktop/lib/main.dart` as needing formatting.
+- Remaining gates: resolve formatting, full Backend validation, packaged macOS/TCC and live Local Ollama E2E. Batch 6 remains partial/not accepted; Computer Use feature gates stay disabled.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 disclosure destination clarity correction (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Text-file sharing review now identifies the selected Provider and exact Local Ollama model separately; missing model identity is shown explicitly as `Unknown`.
