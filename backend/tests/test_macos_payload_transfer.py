@@ -247,7 +247,7 @@ class MacOSPayloadTransferTests(unittest.TestCase):
             )
 
     def test_rejects_unsupported_mime_before_staging_or_dispatch(self):
-        for media_type in ("application/octet-stream", "text/plain", "image/png"):
+        for media_type in ("application/octet-stream", "application/pdf", "image/png"):
             with self.subTest(media_type=media_type), self.assertRaises(ValueError):
                 self.store.stage(
                     data=b"plain bytes", direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,

@@ -1,8 +1,7 @@
-"""Explicit, bounded capture of one currently-discovered macOS application window."""
+"""Legacy macOS screen-capture service; screenshot capture is disabled under ADR-073."""
 from __future__ import annotations
 
 
-from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
 from agent.computer_use.discovery import (
     ApplicationDiscoveryRequest,
     ComputerDiscoveryEngine,
