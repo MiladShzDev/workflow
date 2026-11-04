@@ -3,7 +3,11 @@ from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
+from agent.computer_use.data_envelope import (
+    MAX_COMPUTER_USE_TEXT_FILE_BYTES,
+    ComputerUseDataDirection,
+    ComputerUseDataSensitivity,
+)
 from agent.computer_use.disclosure_store import DisclosureConflict, DisclosureNotFound
 from core.agent_container import container
 from api import conversations as conversation_api
@@ -113,7 +117,7 @@ async def stage_user_selected_text_file(
     if extensions is None or not filename.lower().endswith(extensions):
         return {"success": False, "status": "unsupported_file_type"}
 
-    max_bytes = 8 * 1024 * 1024
+    max_bytes = MAX_COMPUTER_USE_TEXT_FILE_BYTES
     declared_length = request.headers.get("content-length")
     if declared_length is not None:
         try:
