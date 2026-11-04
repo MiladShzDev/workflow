@@ -189,12 +189,12 @@ class _AgentShellState extends State<AgentShell> {
       final mediaType = mediaTypes[extension];
       final fileLength = await file.length();
       if (!mounted) return;
-      if (mediaType == null || fileLength <= 0 || fileLength > 64 * 1024) {
+      if (mediaType == null || fileLength <= 0 || fileLength > ComputerUseIngressService.maxTextFileBytes) {
         throw ArgumentError('Select a supported text file no larger than 64 KiB.');
       }
       final bytes = await file.readAsBytes();
       if (!mounted) return;
-      if (bytes.isEmpty || bytes.length != fileLength || bytes.length > 64 * 1024) {
+      if (bytes.isEmpty || bytes.length != fileLength || bytes.length > ComputerUseIngressService.maxTextFileBytes) {
         throw ArgumentError('The selected text file changed or could not be read completely.');
       }
       final decoded = utf8.decode(bytes, allowMalformed: false);
