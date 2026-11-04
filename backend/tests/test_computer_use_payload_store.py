@@ -70,7 +70,7 @@ class ComputerUsePayloadStoreTests(unittest.TestCase):
                 provider_id="local-ollama",
                 model_id="llava:latest",
             ),
-            b"approved image metadata",
+            b"approved textual metadata",
         )
         for identity in (
             {"request_id": "request-2", "provider_id": "local-ollama", "model_id": "llava:latest"},
