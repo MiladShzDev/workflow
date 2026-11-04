@@ -11,6 +11,7 @@ from typing import Any
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_screen_observation import MacOSScreenObservationAdapter
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.macos_screen_observer import ScreenObservationCancelled
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
@@ -218,6 +219,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ComputerUseAction.FOCUS_APPLICATION,
             ComputerUseAction.CLOSE_APPLICATION,
             ComputerUseAction.READ_SCREEN,
+            ComputerUseAction.OBSERVE_UI_TEXT,
             ComputerUseAction.CLICK,
             ComputerUseAction.TYPE_TEXT,
             ComputerUseAction.PRESS_KEY,
@@ -276,6 +278,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return None
         if request.action is ComputerUseAction.READ_SCREEN:
             return None if not parameters else "Screen observation does not accept parameters"
+        if request.action is ComputerUseAction.OBSERVE_UI_TEXT:
+            expected = {"application_id"}
+            if set(parameters) not in (expected, expected | {"window_id"}):
+                return "Text observation parameters contain unexpected or missing fields"
+            application_id = parameters.get("application_id")
+            window_id = parameters.get("window_id")
+            if not isinstance(application_id, str) or not application_id or application_id != application_id.strip() or len(application_id) > 256 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id):
+                return "A valid application bundle identifier is required"
+            if window_id is not None and (not isinstance(window_id, str) or not window_id or window_id != window_id.strip() or len(window_id) > 256 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in window_id)):
+                return "A valid window identifier is required"
+            return None
         if request.action is ComputerUseAction.IMPORT_PAYLOAD:
             expected = {"payload_ref", "sha256", "media_type", "target_application"}
             if set(parameters) != expected:
@@ -309,6 +322,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return ComputerUseResult(False, "macOS adapter used on a non-macOS host")
         if action not in self._SUPPORTED:
             return ComputerUseResult(False, "macOS action is not implemented")
+
+        if action is ComputerUseAction.OBSERVE_UI_TEXT:
+            try:
+                observation = MacOSAccessibilityObserver(self._process_manager).observe(
+                    application_id=parameters["application_id"],
+                    window_id=parameters.get("window_id"),
+                    timeout_seconds=timeout_seconds,
+                )
+                return ComputerUseResult(True, "macOS UI text observation completed", observation)
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                return ComputerUseResult(False, str(exc))
 
         if action is ComputerUseAction.IMPORT_PAYLOAD:
             if self._payload_transfer is None:

@@ -35,8 +35,16 @@ class TextOnlyBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ComputerUseResult(success=True, message="ok", data={"screenshot": "opaque"})
 
-    def test_observe_ui_text_is_not_advertised_before_adapter_exists(self):
-        self.assertFalse(hasattr(ComputerUseAction, "OBSERVE_UI_TEXT"))
+    def test_observe_ui_text_action_is_available_as_text_only_contract(self):
+        self.assertEqual(ComputerUseAction.OBSERVE_UI_TEXT.value, "observe_ui_text")
+
+    def test_observe_ui_text_can_be_allowlisted_by_policy(self):
+        policy = ComputerUsePolicy(allowed_actions=frozenset({ComputerUseAction.OBSERVE_UI_TEXT}))
+        request = ComputerUseRequest(
+            action=ComputerUseAction.OBSERVE_UI_TEXT,
+            parameters={"application_id": "com.apple.TextEdit"},
+        )
+        self.assertIsNone(policy.validate(request))
 
     def test_read_screen_is_denied_even_when_allowlisted(self):
         policy = ComputerUsePolicy(allowed_actions=frozenset({ComputerUseAction.READ_SCREEN}))

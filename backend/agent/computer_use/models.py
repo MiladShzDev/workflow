@@ -17,8 +17,9 @@ class ComputerUseAction(str, Enum):
     SCROLL = "scroll"
     DRAG = "drag"
     # Legacy image-valued action retained only for compatibility with stored proposals.
-    # ComputerUsePolicy rejects it under ADR-073; OBSERVE_UI_TEXT is not advertised yet.
+    # ComputerUsePolicy rejects it under ADR-073.
     READ_SCREEN = "read_screen"
+    OBSERVE_UI_TEXT = "observe_ui_text"
     WAIT_FOR = "wait_for"
     CLOSE_APPLICATION = "close_application"
     RUN_PROCESS = "run_process"

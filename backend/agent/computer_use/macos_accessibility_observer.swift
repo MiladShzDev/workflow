@@ -1,0 +1,187 @@
+import ApplicationServices
+import AppKit
+import Foundation
+
+func emit(_ object: [String: Any]) -> Never {
+    guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+          let text = String(data: data, encoding: .utf8) else {
+        FileHandle.standardError.write(Data("observer_json_encoding_failed".utf8))
+        exit(2)
+    }
+    print(text)
+    exit(0)
+}
+
+func clean(_ value: String, limit: Int) -> String {
+    let filtered = value.unicodeScalars.filter {
+        !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t"
+    }
+    return String(String.UnicodeScalarView(filtered)).prefix(limit).description
+}
+
+func stringAttribute(_ element: AXUIElement, _ name: String, _ limit: Int) -> String {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &raw) == .success,
+          let value = raw as? String else { return "" }
+    return clean(value, limit: limit)
+}
+
+func boolAttribute(_ element: AXUIElement, _ name: String) -> Bool? {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &raw) == .success,
+          let value = raw as? NSNumber else { return nil }
+    return value.boolValue
+}
+
+func result(
+    _ status: String,
+    _ applicationID: String,
+    _ windowID: String?,
+    _ text: String = "",
+    _ elements: [[String: Any]] = []
+) -> [String: Any] {
+    return [
+        "status": status,
+        "application_id": applicationID,
+        "window_id": windowID as Any? ?? NSNull(),
+        "observed_at": ISO8601DateFormatter().string(from: Date()),
+        "text": text,
+        "elements": elements
+    ]
+}
+
+let input = FileHandle.standardInput.readDataToEndOfFile()
+guard input.count <= 4096,
+      let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+      Set(object.keys) == Set(["application_id", "window_id", "timeout_seconds", "max_text_chars", "max_elements"]),
+      let applicationID = object["application_id"] as? String,
+      !applicationID.isEmpty,
+      applicationID == applicationID.trimmingCharacters(in: .whitespacesAndNewlines),
+      let timeout = object["timeout_seconds"] as? Int,
+      (1...30).contains(timeout),
+      let maxText = object["max_text_chars"] as? Int,
+      (1...16384).contains(maxText),
+      let maxElements = object["max_elements"] as? Int,
+      (0...256).contains(maxElements) else {
+    FileHandle.standardError.write(Data("invalid_accessibility_observation_request".utf8))
+    exit(2)
+}
+let requestedWindow = object["window_id"] as? String
+if let requestedWindow, requestedWindow.isEmpty || requestedWindow.count > 256 {
+    FileHandle.standardError.write(Data("invalid_window_identifier".utf8))
+    exit(2)
+}
+
+guard AXIsProcessTrusted() else {
+    emit(result("unavailable", applicationID, requestedWindow))
+}
+let matches = NSRunningApplication.runningApplications(withBundleIdentifier: applicationID)
+guard matches.count == 1, let runningApp = matches.first, !runningApp.isTerminated else {
+    emit(result("unavailable", applicationID, requestedWindow))
+}
+let appElement = AXUIElementCreateApplication(runningApp.processIdentifier)
+AXUIElementSetMessagingTimeout(appElement, Float(timeout))
+
+var rawWindows: CFTypeRef?
+guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &rawWindows) == .success,
+      let windows = rawWindows as? [AXUIElement], !windows.isEmpty else {
+    emit(result("unsupported", applicationID, requestedWindow))
+}
+
+var selected: [AXUIElement] = []
+var selectedID: String? = nil
+if let requestedWindow {
+    for window in windows {
+        let identifier = stringAttribute(window, "AXIdentifier", 256)
+        let title = stringAttribute(window, kAXTitleAttribute as String, 256)
+        if identifier == requestedWindow || title == requestedWindow {
+            selected = [window]
+            selectedID = requestedWindow
+            break
+        }
+    }
+    guard !selected.isEmpty else {
+        emit(result("unsupported", applicationID, requestedWindow))
+    }
+} else {
+    selected = windows
+    selectedID = stringAttribute(windows[0], "AXIdentifier", 256)
+    if selectedID?.isEmpty ?? true {
+        selectedID = stringAttribute(windows[0], kAXTitleAttribute as String, 256)
+    }
+    if selectedID?.isEmpty ?? true { selectedID = nil }
+}
+
+let deadline = DispatchTime.now() + .seconds(timeout)
+var elements: [[String: Any]] = []
+var textParts: [String] = []
+var textLength = 0
+var visited = 0
+var truncated = false
+
+func appendText(_ candidate: String) {
+    guard !candidate.isEmpty, textLength < maxText else { return }
+    let remaining = maxText - textLength
+    let bounded = String(candidate.prefix(remaining))
+    if !bounded.isEmpty {
+        textParts.append(bounded)
+        textLength += bounded.count
+    }
+    if bounded.count < candidate.count { truncated = true }
+}
+
+func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
+    if visited >= 1024 || elements.count >= maxElements || DispatchTime.now() >= deadline || depth > 32 {
+        truncated = true
+        return
+    }
+    visited += 1
+    let role = stringAttribute(node, kAXRoleAttribute as String, 128)
+    let title = stringAttribute(node, kAXTitleAttribute as String, 1024)
+    let label = stringAttribute(node, kAXDescriptionAttribute as String, 1024)
+    let identifier = stringAttribute(node, "AXIdentifier", 256)
+    let secure = role == "AXSecureTextField"
+    let value = secure ? "" : stringAttribute(node, kAXValueAttribute as String, 4096)
+    let enabled = boolAttribute(node, kAXEnabledAttribute as String)
+    let focused = boolAttribute(node, kAXFocusedAttribute as String)
+    let elementID = identifier.isEmpty ? path : identifier
+    if !role.isEmpty || !title.isEmpty || !label.isEmpty || !value.isEmpty {
+        elements.append([
+            "element_id": clean(elementID, limit: 256),
+            "role": role.isEmpty ? "unknown" : role,
+            "label": label.isEmpty ? title : label,
+            "value": value,
+            "enabled": enabled as Any? ?? NSNull(),
+            "focused": focused as Any? ?? NSNull()
+        ])
+        appendText(label)
+        appendText(title)
+        appendText(value)
+    }
+
+    var rawChildren: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(node, kAXChildrenAttribute as CFString, &rawChildren) == .success,
+          let children = rawChildren as? [AXUIElement] else { return }
+    for (index, child) in children.enumerated() {
+        if elements.count >= maxElements || DispatchTime.now() >= deadline {
+            truncated = true
+            break
+        }
+        walk(child, "\(path).\(index)", depth + 1)
+    }
+}
+
+for (index, window) in selected.enumerated() {
+    walk(window, "window.\(index)", 0)
+    if elements.count >= maxElements || DispatchTime.now() >= deadline { truncated = true; break }
+}
+guard !elements.isEmpty else {
+    emit(result("unsupported", applicationID, selectedID))
+}
+emit(result(
+    truncated ? "truncated" : "complete",
+    applicationID,
+    selectedID,
+    textParts.joined(separator: "\n"),
+    elements
+))

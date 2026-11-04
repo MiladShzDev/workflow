@@ -1,0 +1,141 @@
+"""Read-only, bounded macOS Accessibility text observation."""
+from __future__ import annotations
+
+import json
+import platform
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from agent.computer_use.text_contract import (
+    ObservedUIElement,
+    TextObservationResult,
+    TextObservationStatus,
+)
+from agent.process_manager import ProcessManager
+
+
+class MacOSAccessibilityObserver:
+    """Extract textual AX metadata from one running application; never captures pixels."""
+
+    def __init__(self, process_manager: ProcessManager | None = None):
+        self._process_manager = process_manager
+
+    def observe(
+        self,
+        *,
+        application_id: str,
+        window_id: str | None = None,
+        timeout_seconds: int = 15,
+    ) -> dict[str, Any]:
+        if platform.system() != "Darwin":
+            raise RuntimeError("macOS Accessibility observation is available only on macOS")
+        if (
+            not isinstance(application_id, str)
+            or not application_id
+            or application_id != application_id.strip()
+            or len(application_id) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+        ):
+            raise ValueError("A valid application bundle identifier is required")
+        if window_id is not None and (
+            not isinstance(window_id, str)
+            or not window_id
+            or window_id != window_id.strip()
+            or len(window_id) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in window_id)
+        ):
+            raise ValueError("A valid window identifier is required")
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 30:
+            raise ValueError("Accessibility observation timeout must be between 1 and 30 seconds")
+
+        payload = json.dumps(
+            {
+                "application_id": application_id,
+                "window_id": window_id,
+                "timeout_seconds": timeout_seconds,
+                "max_text_chars": 16_384,
+                "max_elements": 256,
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        helper = Path(__file__).with_name("macos_accessibility_observer.swift")
+        if helper.is_symlink() or not helper.is_file():
+            raise RuntimeError("Trusted macOS Accessibility observer helper is unavailable")
+
+        if self._process_manager is not None:
+            managed = self._process_manager.run(
+                "/usr/bin/swift",
+                [str(helper)],
+                Path.cwd(),
+                timeout_seconds,
+                input_data=payload,
+            )
+            if managed.cancelled:
+                raise RuntimeError("macOS Accessibility observation was cancelled")
+            if managed.timed_out:
+                raise RuntimeError("macOS Accessibility observation timed out")
+            if not managed.success:
+                detail = (managed.stderr or managed.stdout).strip()
+                raise RuntimeError(detail or "macOS Accessibility observer failed")
+            output = managed.stdout
+        else:
+            try:
+                completed = subprocess.run(
+                    ["/usr/bin/swift", str(helper)],
+                    input=payload,
+                    check=False,
+                    capture_output=True,
+                    timeout=timeout_seconds,
+                    shell=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError("macOS Accessibility observation timed out") from exc
+            if completed.returncode != 0:
+                detail = (completed.stderr or completed.stdout).decode(
+                    "utf-8", errors="replace"
+                ).strip()
+                raise RuntimeError(detail or "macOS Accessibility observer failed")
+            output = completed.stdout.decode("utf-8", errors="strict")
+
+        try:
+            raw = json.loads(output)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise RuntimeError("macOS Accessibility observer returned invalid JSON") from exc
+        if not isinstance(raw, dict) or set(raw) != {
+            "status", "application_id", "window_id", "observed_at", "text", "elements"
+        }:
+            raise RuntimeError("macOS Accessibility observer returned an invalid result shape")
+        if raw["application_id"] != application_id:
+            raise RuntimeError("macOS Accessibility observer returned a mismatched application identity")
+        if window_id is not None and raw["window_id"] != window_id:
+            raise RuntimeError("macOS Accessibility observer returned a mismatched window identity")
+        try:
+            if not isinstance(raw["elements"], list):
+                raise ValueError("elements must be a list")
+            status = TextObservationStatus(raw["status"])
+            elements = tuple(
+                ObservedUIElement(
+                    element_id=item["element_id"],
+                    role=item["role"],
+                    label=item.get("label", ""),
+                    value=item.get("value", ""),
+                    enabled=item.get("enabled"),
+                    focused=item.get("focused"),
+                )
+                for item in raw["elements"]
+                if isinstance(item, dict)
+            )
+            if len(elements) != len(raw["elements"]):
+                raise ValueError("element must be an object")
+            result = TextObservationResult(
+                status=status,
+                application_id=raw["application_id"],
+                window_id=raw["window_id"],
+                observed_at=raw["observed_at"],
+                text=raw["text"],
+                elements=elements,
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError("macOS Accessibility observer returned invalid bounded content") from exc
+        return result.to_model_payload()

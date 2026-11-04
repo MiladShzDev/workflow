@@ -429,3 +429,53 @@ class TerminalProcessIntegrationTests(unittest.TestCase):
             result = adapter.execute(ComputerUseAction.RUN_PROCESS, {"executable": "flutter", "arguments": []}, 10)
         self.assertFalse(result.success)
         self.assertIn("boundary is not configured", result.message)
+
+
+class MacOSAccessibilityActionTests(unittest.TestCase):
+    def test_text_observation_proposal_requires_bundle_identifier(self):
+        adapter = MacOSComputerAdapter()
+        request = ComputerUseRequest(ComputerUseAction.OBSERVE_UI_TEXT, {})
+        self.assertIn("unexpected or missing fields", adapter.validate_proposal_request(request))
+
+    def test_text_observation_proposal_accepts_application_and_window(self):
+        adapter = MacOSComputerAdapter()
+        request = ComputerUseRequest(
+            ComputerUseAction.OBSERVE_UI_TEXT,
+            {"application_id": "com.apple.TextEdit", "window_id": "Document"},
+        )
+        self.assertIsNone(adapter.validate_proposal_request(request))
+
+    def test_text_observation_proposal_rejects_extra_fields(self):
+        adapter = MacOSComputerAdapter()
+        request = ComputerUseRequest(
+            ComputerUseAction.OBSERVE_UI_TEXT,
+            {"application_id": "com.apple.TextEdit", "screenshot": "not-allowed"},
+        )
+        with self.assertRaises(ValueError):
+            # The text-only request boundary rejects media fields before proposal validation.
+            adapter.validate_proposal_request(request)
+
+    def test_text_observation_executes_accessibility_observer_without_image_data(self):
+        adapter = MacOSComputerAdapter()
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": None,
+            "observed_at": "2026-11-04T12:00:00Z",
+            "text": "Document",
+            "elements": [],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe",
+            return_value=observation,
+        ) as observe:
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit"},
+                7,
+            )
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["text"], "Document")
+        self.assertNotIn("image_base64", result.data)
+        self.assertEqual(observe.call_args.kwargs["timeout_seconds"], 7)
