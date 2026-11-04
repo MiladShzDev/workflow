@@ -569,6 +569,11 @@ async def generate_with_local_ollama(request: dict):
     return await _run_registered_local_inference(request_id, run_inference)
 
 
+def _verify_bundled_runtime(registry: RuntimeRegistry):
+    from agent.inference.bundled_runtime import BundledRuntimeVerifier
+    return BundledRuntimeVerifier(os.environ.get("MYAGENT_APP_BUNDLE_PATH"), registry.executable_path).verify()
+
+
 @router.post("/gguf/generate")
 async def generate_with_local_gguf(
     payload: dict,
