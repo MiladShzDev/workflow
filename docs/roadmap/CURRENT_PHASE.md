@@ -12,6 +12,8 @@
 
 ---
 
+> **Scope correction:** The older CU-BD-04 image-delivery material below is historical and superseded by ADR-073. Do not implement or validate PNG/JPEG/screenshot ingress for Computer Use. The active scope is the text-only Batch 6 flow described above.
+
 ## 2026-11-03 — CU-BD-04 approved image delivery to selected Local Ollama model (LOCAL VALIDATION PENDING)
 
 ## CU-BD-04 — Desktop ingress integration (2026-11-03)
