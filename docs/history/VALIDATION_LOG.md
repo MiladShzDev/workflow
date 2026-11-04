@@ -148,3 +148,12 @@
 - The first Batch 4 adapter run exposed three test/contract expectation mismatches. They were corrected without weakening the text-only validator: media-shaped request fields and invalid Unicode are rejected at request construction; legacy image-valued `READ_SCREEN` now fails closed without invoking screen capture. The corrected adapter suite passed 41/41.
 - Scope: this is targeted Backend validation for Batch 4, not full Backend/Flutter/product acceptance. The one skipped test in the normal observer run is opt-in; the separately reported real macOS smoke run is evidence only for the TextEdit Accessibility observation path.
 - Remaining gates: full Backend suite, Flutter tests/analyzer/format, packaged macOS build and TCC review, end-to-end Chat proposal/approval/execution/verification, and broader ADR-073 migration/retirement of legacy capture/disclosure API and Flutter image-ingress surfaces. Keep `enabled=False` and `execution_enabled=False`.
+
+
+## 2026-11-04 — ADR-073 Batch 6 full Backend regression validation PASS (DEVELOPER-REPORTED)
+
+- Developer-reported local command from `backend/`: `python -m unittest discover -s tests -v` — **2,354 tests passed, 11 skipped, 0 failures, 0 errors** (12.370s).
+- Developer-reported `python -m compileall agent api tests` completed successfully.
+- Developer-reported `git diff --check` completed without reported errors.
+- This rerun validates the test-alignment commits: `dd3e9b6de938e829178f9b1806ec07f581809899`, `df513cb3a541440500a5215c58119df83f8e479e`, `09d99d90148ddeaa4f0bf34560da14dc2dc1fa50`, and `a61d2b7829cbc28a47bcd677229f721ff4bf36c9`. The earlier run (2,354 tests, 1 failure, 3 errors, 11 skipped) exposed stale image-era test assumptions; the corrections retained the ADR-073 text-only boundary and retired screenshot modules.
+- Evidence is supplied by the developer; the assistant did not execute these local commands. This is full Backend suite evidence only, not complete ADR-073/product acceptance. Flutter formatting/analyzer follow-up, packaged macOS build/TCC permissions, and live Local Ollama end-to-end validation remain separate gates. Keep `enabled=False` and `execution_enabled=False`.
