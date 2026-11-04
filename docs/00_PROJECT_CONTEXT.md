@@ -1,3 +1,14 @@
+## 2026-11-04 — ADR-073 Batch 5 text-only ingress retirement (TARGETED BACKEND VALIDATION PASS)
+
+- Validated source tip on `main`: `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`.
+- Batch 5 removes screenshot/window capture routes and capture-service composition, deletes obsolete screen-capture/observation modules and stale exports, and removes `READ_SCREEN` from adapter/policy support. The legacy enum identifier remains for compatibility but is rejected fail-closed.
+- Desktop Computer Use ingress has been narrowed to session registration and bounded UTF-8 text-file upload. The text upload service is not yet connected to a main-chat file-picker UI. Text disclosure review APIs remain for the supported text-ingress contract.
+- Developer-reported local focused Backend evidence: **100 passed, 2 skipped, 0 failures/errors** across disclosure API (6), text file ingress API (8), macOS adapter (40), real smoke (1 skipped), AgentContainer composition (9), text contract (20), Accessibility observer (5 passed / 1 skipped), and IDE workflow composition (12). `python -m compileall agent api tests` and `git diff --check` completed cleanly.
+- Commits: `28227e5cffe2679452234bb1ccce02086a34352b`, `43c18f4161c3d14ed1f1fc76f2a40567e6f8173d`, `43ea281654ff0e9794d6f8707b61e742151f51b4`, `b5b13c830ea8e7e177a7d7f2e63ea76f634a86ad`, `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`.
+- This is targeted Backend validation only, not full ADR-073/product acceptance. Full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification, and wiring the text-file service into the Chat UI remain open. Keep `enabled=False` and `execution_enabled=False`. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 4 Accessibility text observation (TARGETED BACKEND VALIDATION PASS)
 
 - Source tip on `main`: `8412ed6123179f089fc40056df8748861482e6e2`.
