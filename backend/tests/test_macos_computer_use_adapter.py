@@ -20,7 +20,7 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
     def test_click_is_bounded_and_delegated_once(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
-        boundary.execute(PointerKeyboardRequest("click", {"x": 10, "y": 20, "target_application": "TextEdit", "expected_pid": 4321, "process_id": 4321}), 5)
+        boundary.execute(PointerKeyboardRequest("click", {"x": 10, "y": 20, "target_application": "TextEdit", "expected_pid": 4321 }), 5)
         self.assertEqual(len(adapter.calls), 1)
         self.assertEqual(adapter.calls[0][1], 5)
 
@@ -28,21 +28,21 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("click", {"x": -1, "y": 2, "target_application": "TextEdit", "expected_pid": 4321, "process_id": 4321}), 5)
+            boundary.execute(PointerKeyboardRequest("click", {"x": -1, "y": 2, "target_application": "TextEdit", "expected_pid": 4321 }), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_text_is_bounded(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000", "process_id": 4321}), 5)
+            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000" }), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_key_allowlist_is_enforced(self):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("press_key", {"key": "command-q", "target_application": "TextEdit", "process_id": 4321}), 5)
+            boundary.execute(PointerKeyboardRequest("press_key", {"key": "command-q", "target_application": "TextEdit" }), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_input_requires_an_explicit_target_application(self):
@@ -66,7 +66,7 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("click", {"x": 1, "y": 1, "target_application": "TextEdit", "expected_pid": 4321, "process_id": 4321}), 31)
+            boundary.execute(PointerKeyboardRequest("click", {"x": 1, "y": 1, "target_application": "TextEdit", "expected_pid": 4321 }), 31)
 
 
 class MacOSComputerAdapterInputTests(unittest.TestCase):
