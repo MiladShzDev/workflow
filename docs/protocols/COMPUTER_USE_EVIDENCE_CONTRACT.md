@@ -61,7 +61,7 @@ Focused contract tests: `backend/tests/test_computer_use_evidence_contract.py`.
 Required local commands from `backend/`:
 
 ```bash
-python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract -v
+python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_capability_contracts tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_computer_use_adapter -v
 python -m compileall agent api tests
 git diff --check
 ```
