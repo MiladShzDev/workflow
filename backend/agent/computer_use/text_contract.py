@@ -165,6 +165,10 @@ class ObservedUIElement:
                     raise ValueError("bounds coordinates must be finite numbers")
             if self.bounds["width"] <= 0 or self.bounds["height"] <= 0:
                 raise ValueError("bounds dimensions must be positive")
+            if abs(self.bounds["x"]) > 1_000_000 or abs(self.bounds["y"]) > 1_000_000:
+                raise ValueError("bounds origin exceeds the allowed range")
+            if self.bounds["width"] > 100_000 or self.bounds["height"] > 100_000:
+                raise ValueError("bounds dimensions exceed the allowed range")
 
     def to_dict(self) -> dict[str, Any]:
         return {
