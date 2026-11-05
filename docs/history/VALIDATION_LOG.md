@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2A full Backend regression validation PASS (DEVELOPER-REPORTED)
+
+- Developer-reported local full Backend discovery from `backend/`: `python -m unittest discover -s tests -v` completed with **2,457 tests, OK, 11 skipped, 0 failures/errors** in 14.933s.
+- This full-suite result follows the previously reported Batch 2A focused validation (**126/126 OK**), `python -m compileall agent api tests` success and clean `git diff --check`; the later CLICK fixture correction was also locally validated by the developer (**59/59 focused macOS adapter/verification/input tests OK**). The full suite confirms the two previously failing CLICK fixture tests no longer fail in discovery.
+- Acceptance review against current implementation/tests: PRESS_KEY binds one explicit allowlisted key and exact target from the latest User turn; shortcut/multi-target/ambiguous requests fail closed. Return/Enter/Delete/Backspace are denied before approval persistence with `press_key_requires_separate_confirmation`; ordinary accepted keys still use existing per-action approval. IMPORT_PAYLOAD binds explicit import intent, request-owned payload bytes, AGENT_TO_COMPUTER direction, exact destination/MIME/SHA-256 and trusted envelope source through the existing approval digest and transfer recheck. The target application's successful import remains unverified.
+- Evidence provenance: terminal summary supplied by the developer in this conversation. The output did not include `git rev-parse HEAD`, so no exact local source SHA is asserted here. The 11 skipped tests are retained as skipped; their reasons were not included in the supplied summary.
+- **Batch 2A: IMPLEMENTATION + LOCAL REGRESSION VALIDATION COMPLETE (DEVELOPER-REPORTED).** This does not close ADR-075 overall, does not establish real macOS/TCC or ADR-073 E2E acceptance, and does not verify an IMPORT_PAYLOAD postcondition. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and all Computer Use execution gates disabled; preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 macOS CLICK fixture follow-up validation PASS (DEVELOPER-REPORTED)
 
 - Developer pulled `main` at `27d638557610e0d7135a574230970e94f933928d`.
