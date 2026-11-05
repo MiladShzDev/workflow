@@ -3,7 +3,7 @@ from unittest.mock import Mock, patch
 
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction
-from agent.process_manager import ProcessResult
+from agent.process_manager import ProcessManager, ProcessResult
 
 
 class MacOSPostActionVerificationTests(unittest.TestCase):
@@ -72,9 +72,23 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
     def test_pointer_action_reports_helper_completion_not_visual_verification(self):
         manager = self._manager(self._ok("4321\n"))
         adapter = MacOSComputerAdapter(process_manager=manager)
+        parameters = {
+            "x": 10,
+            "y": 20,
+            "target_application": "TextEdit",
+            "observation_ref": "o" * 43,
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "button-1",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+        }
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 10, "y": 20, "target_application": "TextEdit"}, 5)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch.object(adapter, "revalidate_observation_target", return_value=True):
+            result = adapter.execute(ComputerUseAction.CLICK, parameters, 5)
 
         self.assertTrue(result.success)
         self.assertEqual(result.data["verification"]["status"], "helper_completed")
