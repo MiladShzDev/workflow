@@ -1,3 +1,10 @@
+## 2026-11-05 — Local GGUF Backend launch environment correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Repository audit found that a manually started Backend (`uvicorn main:app`) does not inherit `MYAGENT_APP_BUNDLE_PATH` that macOS `AppDelegate` supplies to the packaged Backend process. Without this environment value or an activated managed runtime, `RuntimeRegistry` correctly returns `RUNTIME_NOT_INSTALLED` even when a candidate was previously executed directly.
+- Added `backend/scripts/run_local_backend.sh` to select a complete standard Debug/Release app bundle (or accept an explicit absolute path), export `MYAGENT_APP_BUNDLE_PATH`, and launch the Backend. The API's bundled-runtime verifier remains mandatory; no security gates or runtime acquisition behavior changed.
+- Project history records a developer-reported successful direct candidate GGUF generation on Apple M4 on 2026-11-02. This does not prove the current app bundle is staged or signed correctly.
+- Local script execution, Backend tests, macOS app build/signing and real GGUF generation are pending. Native inference readiness remains unaccepted until local end-to-end evidence is recorded.
+
 ## 2026-11-04 — Local Chat GGUF runtime routing correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed the Desktop Local Chat dispatch: providers with `configuration.model_kind == "gguf"` now use `/api/v1/native-inference/gguf/generate` with the configured absolute `model_path`; Ollama providers continue to use the Ollama endpoint and `model_id`.
