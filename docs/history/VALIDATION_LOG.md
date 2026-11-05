@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-073 focused-window observer hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Updated `backend/agent/computer_use/macos_accessibility_observer.swift` to require the target app to be frontmost, obtain only `kAXFocusedWindowAttribute`, verify that the focused AX element belongs to the app's window list, and reject ambiguous identifier/title matches.
+- The helper rechecks frontmost application and focused-window identity after traversal; focus drift returns `unavailable` with no partial text. An explicit `window_id` must uniquely identify that same focused window; when omitted, the helper selects the focused window rather than traversing every window.
+- Updated the Python observer to require a non-empty focused-window identity and corrected stale text-contract module/request documentation.
+- Added mocked Python regressions for default focused-window selection, missing identity rejection and mismatched requested window rejection, plus Swift source assertions for frontmost/focus checks.
+- Source commits: `ea8859e7ba98cf15a21ddc9674540ada3670d5cb`, `32fa34daeafb905d38e9e8761f0b330cf92d1e70`, `841713bdc663a913b5465300a83187adf1326411`, `0b084d069b680f980a27149e5a129b1966c204d6`, `ac20c12a673a3e5efaad082314e57744b7f6b799`.
+- No local tests, Swift type-check or real macOS observation have been run for this change. Validation is pending; no real OS action was dispatched. Keep execution gates disabled and preserve the prior unknown-action no-retry rule.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS focused Backend and Swift type-check revalidation (DEVELOPER-REPORTED PASS; REAL OS ACCEPTANCE OPEN)
 
 - Validated source tip: `15b379e6412d9b04178a12d61993a9ca6ac7cad5` on `main`.
