@@ -53,7 +53,7 @@ AX identifiers are application-provided locators, not globally durable OS object
 For `CLICK` and `TYPE_TEXT`, the proposal parameters must include the observation reference, exact application/window/element identity and process identity in addition to the action input.
 
 Admission checks:
-- `CLICK`: the element was enabled and the approved coordinate is exactly the center derived from its observed bounds.
+- `CLICK`: the element was enabled and the approved integer coordinate is the rounded center derived from its observed bounds.
 - `TYPE_TEXT`: the element was focused, editable and has an allowed editable AX role.
 - both actions: the registry resolves the binding under the current request ID and the submitted PID/instance identity matches the registry.
 
@@ -67,7 +67,7 @@ The macOS adapter also enforces the same target binding at its trusted input bou
 - same app bundle, PID and process-instance discriminator;
 - same focused window;
 - exactly one current element with the same AX identifier, element ID and role;
-- for `CLICK`, the element is still enabled and the approved center coordinate is still exactly derived from its current bounds;
+- for `CLICK`, the element is still enabled and the approved rounded center coordinate is still exactly derived from its current bounds;
 - for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role; the Unicode helper independently verifies the approved PID, process-instance discriminator and exact focused AXIdentifier before posting events.
 
 Only a complete current observation can satisfy revalidation. A truncated, unavailable or unsupported re-observation is not sufficient.
