@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 observation snapshot registry foundation (LOCAL VALIDATION PENDING)
+
+- Added a bounded, request-scoped in-memory registry for validated UI observation snapshots, with opaque references, exact app/window binding, 30-second default expiry, capacity bound and owner-scoped cleanup.
+- Stored data is minimized to element metadata; full observation text is not retained. Registry unit tests are committed but not yet run locally.
+- This is a foundation only: OBSERVE_UI_TEXT wiring, request lifecycle cleanup integration, proposal/approval binding, pre-dispatch revalidation, CLICK and TYPE_TEXT implementation remain open. Keep Computer Use execution gates disabled.
+- Details: ADR-075 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 slice B source implementation (LOCAL VALIDATION PENDING)
 
 - Backend proposal admission now binds `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` to explicit latest-User-turn intent and exact application identity; rejected proposals are not persisted.
