@@ -208,7 +208,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             confirmed_units = int(raw_units)
         except (TypeError, ValueError) as exc:
             raise RuntimeError(
-                "macOS Unicode text helper did not confirm the target process identity"
+                "macOS Unicode text helper did not confirm target and payload length"
             ) from exc
         if target_pid <= 0 or confirmed_units != expected_units:
             raise RuntimeError(
@@ -354,12 +354,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 else {"key", "target_application"}
             )
             expected = input_fields | binding_fields if operation in {"click", "type_text"} else input_fields
+            if set(parameters) != expected:
+                return "Computer-use parameters contain unexpected or missing fields"
             try:
                 PointerKeyboardBoundary._validate_target_application(parameters)
             except (TypeError, ValueError) as exc:
                 return str(exc)
-            if set(parameters) != expected:
-                return "Computer-use parameters contain unexpected or missing fields"
             try:
                 input_parameters = {key: parameters[key] for key in input_fields}
                 if operation in {"click", "type_text"}:
