@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 1B: shared Evidence Envelope / provenance contract
+
+- Added immutable schema-v1 `EvidenceEnvelope` for request, source, target, locator, timestamp, content reference/digest, text MIME, completeness and trust provenance.
+- Added explicit local source categories and trust classes that keep all referenced content untrusted. The DTO validates metadata only; it does not resolve or verify content or authorize Actions.
+- Kept payload-transfer `ComputerUseDataEnvelope` and request-scoped `ObservationSnapshotRegistry` separate and unchanged. No runtime integration, approval binding, revalidation, routing or dispatch was added.
+- Added focused contract tests and package exports. Local developer validation is pending; no runtime/macOS PASS is claimed.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1A: shared capability and result contracts (FOCUSED LOCAL VALIDATION PASS)
 
 - Added declarative `CapabilityDescriptor` and structural `ComputerUseCapabilityAdapter` Protocol for trusted local adapters. The protocol exposes capability metadata only and does not add an execution/dispatch entrypoint.
