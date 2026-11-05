@@ -3859,3 +3859,10 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Observation elements now include optional AX bounds and explicit editability. Missing geometry stays unknown; secure text fields remain redacted. Registry retains bounded element metadata, not the full observed text.
 - Source tests cover enriched observer metadata and registry handoff, but no local Python tests, compileall, diff check, Swift type-check or live macOS observation has been run for this slice.
 - `OBSERVE_UI_TEXT` is not universal. Use separate workspace/filesystem, terminal/process, IDE and local-application adapters for local project files, test execution/results and IDE diagnostics. Website content remains exclusively with Web Search and is outside ADR-075. See ADR-075 and the Computer Use contracts. Keep all execution gates disabled.
+
+
+## 2026-11-05 — ADR-075 live macOS Accessibility smoke
+
+- Developer-reported opt-in TextEdit smoke: **14/14 observer tests PASS**, including live macOS Accessibility observation; 0 failures/errors (2.084s). Text-only observation returned at least one element; no image/screenshot payload was produced.
+- This validates the TextEdit observer smoke only. No UI action dispatch, approval-to-dispatch path, packaged-app TCC acceptance or ADR-073 E2E acceptance is implied. Computer Use execution gates remain disabled.
+- Exact evidence and command: `docs/history/VALIDATION_LOG.md`. Preserve local `backend/data/` artifacts.
