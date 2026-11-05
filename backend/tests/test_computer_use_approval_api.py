@@ -964,5 +964,51 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             payload_store.close()
 
 
+    def test_import_payload_rejects_wrong_direction_and_mime_before_persistence(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            payload_store = ComputerUsePayloadStore(temp_dir)
+            wrong_direction = payload_store.stage(
+                data=b"approved text payload",
+                direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
+                media_type="text/plain",
+                source="local-app",
+                destination="TextEdit",
+                request_id=self.payload["request_id"],
+            )
+            wrong_mime = payload_store.stage(
+                data=b"approved text payload",
+                direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                media_type="text/plain",
+                source="provider-local:model.gguf",
+                destination="TextEdit",
+                request_id=self.payload["request_id"],
+            )
+            with patch.object(approval_api.container, "computer_use_payload_store", payload_store):
+                direction_response = self._post_intent_bound_action(
+                    "import_payload",
+                    {
+                        "payload_ref": wrong_direction.payload_ref,
+                        "sha256": wrong_direction.sha256,
+                        "media_type": wrong_direction.media_type,
+                        "target_application": "TextEdit",
+                    },
+                    "User: import this into TextEdit",
+                )
+                mime_response = self._post_intent_bound_action(
+                    "import_payload",
+                    {
+                        "payload_ref": wrong_mime.payload_ref,
+                        "sha256": wrong_mime.sha256,
+                        "media_type": "text/markdown",
+                        "target_application": "TextEdit",
+                    },
+                    "User: import this into TextEdit",
+                )
+            self.assertEqual(direction_response.json()["reason"], "payload_import_direction_mismatch")
+            self.assertEqual(mime_response.json()["reason"], "payload_import_media_type_mismatch")
+            self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+            payload_store.close()
+
+
 if __name__ == "__main__":
     unittest.main()
