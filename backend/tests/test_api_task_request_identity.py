@@ -112,6 +112,10 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                 self.assertFalse(response.json()["success"])
                 self.assertEqual(response.json()["status"], "invalid_request")
                 self.assertEqual(
+                    response.json()["error_code"],
+                    "computer_use_requires_one_provider",
+                )
+                self.assertEqual(
                     response.json()["message"],
                     "computer_use_enabled requires exactly one selected provider",
                 )
