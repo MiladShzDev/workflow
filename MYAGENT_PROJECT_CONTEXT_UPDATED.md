@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 focused macOS validation revalidated (DEVELOPER-REPORTED PASS; OS ACCEPTANCE OPEN)
+
+- Developer-reported at source tip `15b379e6412d9b04178a12d61993a9ca6ac7cad5`: focused Backend suites **50 tests OK, 3 opt-in real-smoke skips**; `python -m compileall agent tests` completed cleanly; Swift type-check returned explicit `SWIFT_TYPECHECK_PASS`.
+- This closes focused source validation only. Real TextEdit insertion/read-back, Debug TCC/helper identity and ADR-073 end-to-end acceptance remain open. Keep all Computer Use execution gates disabled and do not retry the prior unknown action.
+- Detailed command/evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS local validation failure and source correction (SOURCE UPDATED; REVALIDATION PENDING)
 
 - Developer-reported macOS run at source tip `515c6b6b7cffb5affaaadd287d49149d88f391b5`: the focused Backend command ran 50 tests with 1 failure and 3 opt-in real-smoke skips. `python -m compileall agent tests` completed successfully.
