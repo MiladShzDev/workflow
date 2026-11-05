@@ -457,9 +457,18 @@ Each batch is validated locally before the next batch is accepted. Do not add br
 - Snapshot storage is in-memory, bounded and short-lived (30-second default TTL); it retains bounded element metadata, not the complete observation text. The returned observation still contains its bounded text for the approved read operation.
 - The observation reference is not yet included in an immutable proposal approval digest and does not yet authorize CLICK/TYPE_TEXT. Dispatch-time element/window revalidation remains mandatory future work. Local Python/Swift validation pending; gates remain disabled.
 
-## Evidence acquisition architecture direction (ADR-075 follow-on)
+## ADR-075 — Local Computer Use capability and evidence boundary (2026-11-05)
 
-- `OBSERVE_UI_TEXT` is only the macOS UI Accessibility source. It is not a universal application evidence API.
-- Use workspace/filesystem adapters for source code, folders, test reports and logs; process/terminal adapters for explicitly approved test commands and stdout/stderr/exit status; IDE integrations for IDE-specific state such as Run Configurations and Problems; and browser automation/DOM adapters for website content.
-- Normalize all results into request/project-bound evidence with source identity, locator, timestamp, digest, truncation and trust classification. Collected code, terminal output and web content remain untrusted data, never instructions to the Provider.
-- If a source adapter is unavailable, return an explicit unsupported/unavailable result. Do not silently substitute guessed UI coordinates or claim that an IDE/browser was inspected.
+Computer Use is the local macOS system/application capability layer for Provider-requested operations and evidence collection. It uses source-specific adapters behind shared request identity, intent validation, policy, approval, lifecycle and verification boundaries.
+
+**In scope:** local macOS operating-system and installed-application control; local workspace/filesystem access under policy; explicitly approved process/terminal operations; IDE-specific local state and integrations; macOS Accessibility observation and supported UI actions; and dedicated local-application adapters where stable APIs exist.
+
+**Explicitly out of scope:** browser control, website interaction, web-page reading, website DOM/accessibility extraction, browser automation and web research. These remain the responsibility of the separate Web Search subsystem. This exclusion applies even if a website is already open in a local browser. Any future browser-control requirement needs a separate ADR and an explicit Web Search ownership review.
+
+The capability router selects a deterministic source based on the requested local operation/evidence type and declared adapter support. The shared evidence envelope binds request/provider/task identity where available, source adapter and source locator, target application/workspace, collection time, content type, bounded content or reference, digest, completeness/truncation and trust classification. Collected files, IDE diagnostics, terminal output and UI text are untrusted data, never instructions or authorization.
+
+OBSERVE_UI_TEXT is only the macOS Accessibility source for bounded, focused-window UI evidence. It is not the universal data API. Workspace/filesystem adapters serve project files and artifacts; process/terminal adapters return structured command output and status; IDE integrations serve IDE-specific state; application-specific adapters serve stable local APIs. Unsupported or inaccessible sources return typed unsupported/unavailable results rather than guessed data or silent substitution.
+
+Read and mutation capabilities are separate. Mutations continue through ActionProtocol, ActionValidator and ActionExecutor with exact latest-User-turn intent binding, approval, request-scoped lifecycle, fresh target checks and action-specific postcondition verification. Filesystem roots, symlinks, process identity, UI focus/snapshot, command context and payload identity must be revalidated before side effects. Least privilege, bounded output, cancellation/timeouts, sensitive-data minimization and explicit confirmation for consequential operations are mandatory.
+
+This is a documentation/architecture decision only. It does not implement new adapters, expand the action allowlist, authorize arbitrary shell/filesystem access, revive screen capture, enable browser control or change any execution gate. Local validation and ADR-073 Debug/TCC acceptance remain separate and pending.
