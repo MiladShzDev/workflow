@@ -223,6 +223,8 @@ class TextObservationResult:
             _validate_identifier("process_instance_id", self.process_instance_id)
         if (self.process_id is None) != (self.process_instance_id is None):
             raise ValueError("process identity must be complete")
+        if self.process_id is not None and not self.process_instance_id.startswith(f"{self.process_id}:"):
+            raise ValueError("process-instance identity does not match process_id")
         _validate_text("text", self.text, MAX_OBSERVATION_TEXT_CHARS)
         if not isinstance(self.elements, tuple) or len(self.elements) > MAX_OBSERVATION_ELEMENTS:
             raise ValueError("elements must be a bounded tuple")
