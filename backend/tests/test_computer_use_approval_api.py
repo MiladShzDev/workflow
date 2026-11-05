@@ -52,7 +52,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
-                "prompt": "User: click at the requested coordinates",
+                "prompt": "User: focus TextEdit",
             }),
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
