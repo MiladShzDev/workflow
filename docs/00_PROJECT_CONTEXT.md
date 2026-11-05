@@ -1,9 +1,9 @@
-## 2026-11-06 — Computer Use launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-06 — Computer Use launch intent binding (FOCUSED LOCAL VALIDATION PASS; ADR-073 ACCEPTANCE OPEN)
 
-- Backend proposal admission now binds `launch_application` targets to the latest explicit User turn registered with the request. Persian Calculator aliases map to Calculator; mismatched or unresolved targets are rejected before proposal persistence.
-- Desktop model instructions prohibit example/default application substitution. Resolver and API regression tests were added; local validation is pending.
-- The first developer-reported focused run exposed an `UnboundLocalError` in the API guard; corrected the lookup to use validated proposal parameters in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514`. Post-fix local regression validation remains pending.
-- Scope is launch-target semantic binding only; non-launch Computer Use actions still need action-specific intent checks. Execution gates remain disabled and ADR-073 OS/TCC acceptance remains open.
+- Backend proposal admission binds `launch_application` targets to the latest explicit User turn registered with the request. Persian Calculator aliases map to Calculator; mismatched or unresolved targets are rejected before proposal persistence.
+- Desktop model instructions prohibit example/default application substitution. Developer-reported focused local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: **29/29 resolver and approval API tests passed**; `python -m compileall agent api tests` completed without errors.
+- The first focused run exposed an `UnboundLocalError`; the lookup was corrected to use validated proposal parameters in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514`, then the focused suites passed. Evidence and provenance: `docs/history/VALIDATION_LOG.md` and `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`.
+- Scope is launch-target semantic binding only; non-launch Computer Use actions still need action-specific intent checks. Execution gates remain disabled; live macOS/TCC and ADR-073 end-to-end acceptance remain open.
 - Details: ADR-074 in `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, and `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
 
 ---
