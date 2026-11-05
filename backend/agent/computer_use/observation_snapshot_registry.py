@@ -135,6 +135,10 @@ class ObservationSnapshotRegistry:
                         raise ValueError("observation element bounds must be finite numbers")
                 if bounds["width"] <= 0 or bounds["height"] <= 0:
                     raise ValueError("observation element bounds dimensions must be positive")
+                if abs(bounds["x"]) > 1_000_000 or abs(bounds["y"]) > 1_000_000:
+                    raise ValueError("observation element bounds origin exceeds the allowed range")
+                if bounds["width"] > 100_000 or bounds["height"] > 100_000:
+                    raise ValueError("observation element bounds dimensions exceed the allowed range")
             normalized.append({
                 "element_id": element_id,
                 "role": role,
