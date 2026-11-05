@@ -123,6 +123,9 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             "User: press Tab",
             "User: maybe press Tab in TextEdit",
             "User: press Tab in TextEdit and Calculator",
+            "User: press Tab in TextEdit or Calculator",
+            "User: press Tab in TextEdit, Calculator",
+            "User: کلید Tab را در TextEdit و Calculator فشار بده",
         ):
             with self.subTest(prompt=prompt):
                 self.assertIsNone(requested_press_key_intent(prompt))
