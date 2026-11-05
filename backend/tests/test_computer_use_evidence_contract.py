@@ -51,7 +51,7 @@ class EvidenceEnvelopeContractTests(unittest.TestCase):
         self.assertEqual(payload["source_kind"], "macos_accessibility")
         self.assertEqual(payload["completeness"], "truncated")
         self.assertEqual(payload["trust_class"], "unverified_source_untrusted_content")
-        self.assertNotIn("trusted", payload["trust_class"])
+        self.assertEqual(payload["trust_class"], "unverified_source_untrusted_content")
 
     def test_supports_each_declared_local_source_family(self):
         for source_kind in EvidenceSourceKind:
