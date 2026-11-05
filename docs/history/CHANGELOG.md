@@ -258,3 +258,10 @@
 - Defined specialized local adapters for macOS Accessibility/UI, workspace/filesystem, process/terminal, IDE-specific state and stable local application APIs, all behind shared intent, policy, approval, lifecycle, evidence provenance and outcome verification.
 - Explicitly excluded browser control, website interaction, DOM/accessibility extraction and web research. These remain owned by the separate Web Search subsystem; no Browser adapter is in ADR-075.
 - Updated System Architecture, Backend bidirectional contract, Chat integration contract and project context. This is documentation/design only; no runtime code, action allowlist, execution gate or local validation status changed.
+
+
+## 2026-11-05 — ADR-075 real macOS Accessibility / TextEdit smoke PASS
+
+- Developer-reported local smoke from `backend/`: **14/14 tests PASS**, including the opt-in live TextEdit Accessibility observation (not skipped); 0 failures/errors, 2.084s.
+- The smoke confirmed a live text-only Accessibility result with at least one element and no image/screenshot payload. It did not dispatch UI actions or establish Computer Use/ADR-073 end-to-end acceptance.
+- Detailed command, evidence and scope limits: `docs/history/VALIDATION_LOG.md`. Execution gates remain disabled; preserve all local `backend/data/` artifacts.
