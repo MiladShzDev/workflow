@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source changes committed on `main`: process-aware observation metadata; unique AXIdentifier-only actionable identity; frozen `ObservationTargetBinding`; request/app/window/element/process-scoped registry resolution; CLICK/TYPE_TEXT proposal admission and canonical approval-digest binding; pre-ActionExecutor freshness callback; repeated macOS adapter live revalidation.
+- Focused regressions added/updated in `tests.test_computer_use_observation_snapshot_registry`, `tests.test_computer_use_text_contract`, `tests.test_macos_accessibility_observer`, `tests.test_macos_computer_use_adapter`, `tests.test_computer_use_execution_use_case` and `tests.test_computer_use_approval_api`.
+- **No local validation evidence has been supplied or executed in this session.** The test suites, compileall and diff check are therefore PENDING; source commits and authored tests are not evidence of PASS.
+- Required developer-local command from `backend/`:
+  `python -m unittest tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_accessibility_observer tests.test_macos_computer_use_adapter tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`
+- Then run `python -m compileall agent api tests` and `git diff --check`. On macOS, additionally run `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` and perform only the separately approved Debug/TCC validation procedure; no live OS action or App Build is authorized by this batch.
+- Residual limitation: Accessibility revalidation and OS input are not atomic; a narrow OS-level TOCTOU race remains. TYPE_TEXT has no verified postcondition until a separate approved read-back. All Computer Use execution gates remain disabled; ADR-073 acceptance remains open.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
 
 - Validated source/test tip: `743d9f6e51f9703365c7519ca7b28f9692ac3a5a` on `main` (Batch 1B source and focused regression suite).
