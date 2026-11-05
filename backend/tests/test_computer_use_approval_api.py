@@ -627,6 +627,81 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             payload = dict(self.payload, action=action, parameters=parameters)
             return self.client.post("/api/v1/computer-use/proposals", json=payload)
 
+
+    def test_click_proposal_requires_a_live_request_owned_observation_binding(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        payload = dict(
+            self.payload,
+            action="click",
+            parameters={
+                "x": 15, "y": 25, "target_application": "TextEdit",
+                "observation_ref": "missing-observation",
+                "application_id": "com.apple.TextEdit",
+                "window_id": "Document",
+                "element_id": "save-button",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+        )
+        denied = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(denied.json()["status"], "denied")
+        self.assertIn("ui_observation_binding", denied.json()["reason"])
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_click_proposal_digest_binds_exact_observation_and_element_identity(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-05T10:00:00+00:00",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Save",
+            "elements": [{
+                "element_id": "save-button",
+                "ax_identifier": "save-button",
+                "identity_stable": True,
+                "role": "AXButton",
+                "label": "Save",
+                "value": "",
+                "enabled": True,
+                "focused": False,
+                "editable": False,
+                "bounds": {"x": 10, "y": 20, "width": 100, "height": 40},
+            }],
+        }
+        reference = approval_api.container.computer_use_observation_registry.register(
+            request_id=self.payload["request_id"],
+            observation=observation,
+        )
+        payload = dict(
+            self.payload,
+            action="click",
+            parameters={
+                "x": 15, "y": 25, "target_application": "TextEdit",
+                "observation_ref": reference,
+                "application_id": "com.apple.TextEdit",
+                "window_id": "Document",
+                "element_id": "save-button",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+        )
+        created = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(created.status_code, 201)
+        approved = created.json()["proposal"]
+        self.assertEqual(approved["parameters"]["observation_ref"], reference)
+        self.assertEqual(approved["parameters"]["element_id"], "save-button")
+        self.assertEqual(approved["parameters"]["process_id"], 4321)
+
     def test_focus_application_requires_explicit_matching_focus_intent(self):
         denied = self._post_intent_bound_action(
             "focus_application", {"application": "TextEdit"}, "User: open TextEdit"
