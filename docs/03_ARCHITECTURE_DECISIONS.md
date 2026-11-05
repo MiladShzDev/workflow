@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05  
-**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; REQUEST-SCOPED SNAPSHOT REGISTRY); LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
+**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; REQUEST-SCOPED SNAPSHOT REGISTRY; SHARED EVIDENCE ENVELOPE CONTRACT); BATCH 1A FOCUSED LOCAL VALIDATION PASS; BATCH 1B LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -72,6 +72,12 @@ F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any exe
 - The Python text contract validates the new fields. The registry retains only bounded element metadata (including optional geometry/editability), not the full observation text. Snapshot data is process-local and is not written to disk.
 - Added regressions for observation schema, geometry/editability validation and the real adapter-to-registry handoff. These tests are source-added only; local Python/Swift validation has not been run.
 - This slice does not yet bind observation_ref to proposal approval digests, revalidate the exact element/window immediately before dispatch, or authorize CLICK/TYPE_TEXT. It also does not implement IDE, terminal, filesystem or other local-application evidence adapters. Browser and website capabilities are outside ADR-075. Keep execution gates disabled.
+
+### Shared Evidence Envelope / provenance contract (Batch 1B; source implemented, local validation pending)
+
+The shared local-evidence metadata contract is `backend/agent/computer_use/evidence.py`, specified in `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`. Schema v1 binds request identity, source adapter/category, exact target identity, source locator, timezone-aware observation time, opaque content reference and SHA-256 digest, text-only content type, completeness and trust classification.
+
+The envelope is metadata, not proof by itself: its constructor validates shape but does not resolve content, recompute the digest, attest an adapter, establish freshness or authorize an Action. Referenced UI/file/terminal/IDE/application content remains untrusted under every trust class. The existing `ComputerUseDataEnvelope` remains the separate text-payload transfer contract. The snapshot registry, proposal/approval lifecycle, digest binding, pre-dispatch revalidation, adapter routing and execution gates are not changed by Batch 1B. Browser evidence remains out of scope.
 
 ### System-control and evidence-acquisition architecture (ADR-075 decision)
 
