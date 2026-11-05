@@ -234,6 +234,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
 
     def cancel(self, request_id: str) -> bool:
+        self._observation_registry.clear_request(request_id)
         if self._process_manager is None:
             return False
         return self._process_manager.cancel(request_id) > 0
