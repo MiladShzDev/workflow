@@ -269,6 +269,12 @@ class ObservationSnapshotRegistry:
         Index-path fallback IDs remain useful for displaying observations, but are
         deliberately ineligible for an actionable target binding.
         """
+        if (
+            not isinstance(application_id, str) or not application_id
+            or not isinstance(window_id, str) or not window_id
+            or not isinstance(element_id, str) or not element_id
+        ):
+            return None
         snapshot = self.get(
             observation_ref,
             request_id=request_id,
