@@ -42,13 +42,15 @@ class ProcessAction(Action):
             return ActionResult(False, "Process working directory is outside workspace")
         if not target.exists() or not target.is_dir():
             return ActionResult(False, "Process working directory is not a directory")
-        result = self._process_manager.run(
-            executable,
-            arguments,
-            target,
-            timeout,
-            capture_terminal_evidence=True,
+        capture_run = getattr(
+            self._process_manager, "run_with_terminal_evidence", None
         )
+        if callable(capture_run):
+            result = capture_run(executable, arguments, target, timeout)
+        else:
+            # Non-ProcessManager test doubles retain the original run() contract;
+            # only the trusted ProcessManager wrapper can opt into evidence capture.
+            result = self._process_manager.run(executable, arguments, target, timeout)
         return ActionResult(
             result.success,
             result.message,
