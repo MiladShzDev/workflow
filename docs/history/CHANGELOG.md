@@ -4,7 +4,7 @@
 - Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition) and `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (explicit ProcessAction opt-in and output-retention scope). Latest implementation HEAD: `375eccf8faaf11389ce8963a75c0a4be5e0bfda2`.
 - ProcessManager evidence retention is in-memory only, capped at 512 UTF-8 bytes per stream, four terminal records per request, 128 globally and a 120-second TTL; request-terminal cleanup clears retained results.
 - Terminal output from internal OS helpers/default ProcessManager calls is not retained. No process execution/control method was added to the evidence adapter. No system-wide process enumeration, argv/cwd/environment capture or terminal input is exposed.
-- Added explicit ProcessAction-only terminal capture opt-in and physical TTL purge through the existing periodic cleanup hook. Internal OS helper output and default ProcessManager calls are not retained.
+- Added explicit ProcessAction-only terminal capture opt-in and physical TTL purge through the existing Computer Use cleanup hook. Internal OS helper output and default ProcessManager calls are not retained.
 - Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition), `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (ProcessAction-only capture opt-in), and `36d7e10a299601862a10d46f2d29542ab9456856` (physical TTL purge integration). Latest implementation HEAD: `36d7e10a299601862a10d46f2d29542ab9456856`.
 - Computer Use RUN_PROCESS remains absent from the effective policy allowlist; execution gates remain disabled.
 - Local focused/full validation, compileall and diff-check are pending developer execution. No PASS is claimed.

@@ -26,7 +26,7 @@
   - `read_terminal_results`: bounded, short-lived stdout/stderr excerpts only from existing allowlisted `ProcessAction` runs that explicitly opt into evidence capture under the exact request context. Internal OS helper processes and ordinary ProcessManager calls are not retained as terminal transcripts.
 - Process metadata includes PID, executable basename, running/exited state and start timestamp only.
 - Terminal records include PID, executable basename, return code, bounded stdout/stderr excerpts, timeout/cancellation flags, truncation indicator and completion timestamp.
-- Request-owned terminal excerpts expire after 120 seconds, are capped at four records per request and 128 records globally, and are cleared when the owning request becomes terminal. The existing periodic Computer Use cleanup hook physically purges expired records.
+- Request-owned terminal excerpts expire after 120 seconds, are capped at four records per request and 128 records globally, and are cleared when the owning request becomes terminal. The existing `cleanup_expired_computer_use_payloads` hook physically purges expired records when invoked.
 - Each stdout/stderr stream is capped at 512 UTF-8 bytes. Serialized evidence is capped at 32 KiB.
 - Evidence is captured through the existing registry as `PROCESS_TERMINAL`, `application/json`, and `LOCAL_SOURCE_UNTRUSTED_CONTENT`.
 
