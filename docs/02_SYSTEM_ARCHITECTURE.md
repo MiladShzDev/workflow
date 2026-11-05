@@ -67,9 +67,9 @@ Selected Provider / Model
 5. Validator and policy check schema, target, capabilities, risk, scope and limits.
 6. User approves that exact action and digest.
 7. Local execution coordinator claims it once and dispatches through ActionExecutor/Registry/Engine to the trusted adapter.
-8. Adapter performs the OS operation and returns bounded status plus textual observation where supported.
-9. Backend validates and correlates the result to the same action/request; the selected Provider receives text only.
-10. Cancellation, timeout, failure, unknown outcome and terminal cleanup remain explicit and fail-closed.
+8. Adapter performs only the explicitly approved Action and returns its bounded result. It must not invoke a hidden observer as a side effect.
+9. If read-back is required, `OBSERVE_UI_TEXT` is proposed as a separate read-only Action and requires its own explicit approval; the macOS observer reads only the unique focused window of the frontmost target app and rechecks focus after traversal.
+10. Backend validates and correlates each Action result to its own action/request identity; the selected Provider receives bounded text only. Cancellation, timeout, failure, unknown outcome and terminal cleanup remain explicit and fail-closed.
 
 ## Current implementation posture
 
