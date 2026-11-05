@@ -133,6 +133,46 @@ class TextObservationContractTests(unittest.TestCase):
         self.assertNotIn("image", payload)
         self.assertNotIn("screenshot", payload)
 
+
+    def test_process_identity_must_be_complete(self):
+        with self.assertRaisesRegex(ValueError, "process identity must be complete"):
+            TextObservationResult(
+                status=TextObservationStatus.COMPLETE,
+                application_id="com.apple.TextEdit",
+                window_id="window-1",
+                observed_at="2026-11-05T10:00:00Z",
+                process_id=4321,
+            )
+
+    def test_actionable_element_requires_ax_identifier(self):
+        with self.assertRaisesRegex(ValueError, "unique AX identifier"):
+            ObservedUIElement(
+                element_id="path.0.1",
+                role="AXButton",
+                identity_stable=True,
+            )
+
+    def test_serialization_preserves_process_and_ax_identity_metadata(self):
+        result = TextObservationResult(
+            status=TextObservationStatus.COMPLETE,
+            application_id="com.apple.TextEdit",
+            window_id="window-1",
+            observed_at="2026-11-05T10:00:00Z",
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+            elements=(ObservedUIElement(
+                element_id="save-button",
+                role="AXButton",
+                ax_identifier="save-button",
+                identity_stable=True,
+            ),),
+        )
+        payload = result.to_model_payload()
+        self.assertEqual(payload["process_id"], 4321)
+        self.assertEqual(payload["process_instance_id"], "4321:1793872800000")
+        self.assertTrue(payload["elements"][0]["identity_stable"])
+        self.assertEqual(payload["elements"][0]["ax_identifier"], "save-button")
+
     def test_unsupported_observation_is_explicit_and_empty(self):
         result = TextObservationResult(
             status=TextObservationStatus.UNSUPPORTED,
