@@ -1,3 +1,15 @@
+## 2026-11-05 — Action-specific semantic intent binding design (ADR-075; PROPOSED)
+
+- The latest Backend-registered User turn is the sole source of user intent. Model-authored intent metadata, confidence or examples cannot authorize an Action.
+- Proposal admission must produce a deterministic action-specific binding result: MATCH, MISMATCH, AMBIGUOUS or UNSUPPORTED. Only MATCH may proceed; ambiguity requires clarification and creates no approval record.
+- Bind the exact normalized parameters, request identity and Backend-generated intent evidence into a versioned immutable approval record/digest. The review UI must show the exact target, content, element and scope.
+- Revalidate the binding and live target immediately before dispatch. UI Actions require fresh observation evidence; stale app/window/element identity fails closed.
+- A helper dispatch receipt is not proof of effect. Verified success requires an independent action-specific postcondition; otherwise preserve unconfirmed/unknown and never retry automatically.
+- The current action matrix and test strategy are normative in ADR-075. The first rollout covers FOCUS_APPLICATION, OBSERVE_UI_TEXT, CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD in bounded slices. CLOSE_APPLICATION and RUN_PROCESS remain excluded by effective policy; READ_SCREEN remains retired.
+- **Design only:** no implementation, local test, live OS operation or execution-gate change is claimed. Keep Computer Use gates disabled.
+
+---
+
 ## 2026-11-06 — Exact application target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - For `launch_application`, the original latest User turn stored in the registered request is authoritative. Proposal-supplied intent text is not accepted as evidence.
