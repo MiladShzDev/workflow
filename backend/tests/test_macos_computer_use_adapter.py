@@ -87,7 +87,9 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         ) as execute:
             execute.return_value = 4321
             result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello", "target_application": "TextEdit"}, 5)
-        self.assertTrue(result.success)
+        self.assertFalse(result.success)
+        self.assertEqual(result.data["verification"]["status"], "dispatch_unverified")
+        self.assertIn("separate OBSERVE_UI_TEXT proposal", result.message)
         execute.assert_called_once()
 
     def test_press_key_is_routed_through_input_boundary(self):
@@ -164,7 +166,9 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
                 5,
             )
 
-        self.assertTrue(result.success)
+        self.assertFalse(result.success)
+        self.assertEqual(result.data["verification"]["status"], "dispatch_unverified")
+        self.assertIn("document content was not read back", result.data["verification"]["claim"])
         manager.run.assert_called_once()
         executable, arguments, cwd, timeout = manager.run.call_args.args
         self.assertEqual(executable, "/usr/bin/swift")
@@ -204,6 +208,10 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "keyDown.keyboardSetUnicodeString(",
             source,
         )
+        self.assertIn("AXUIElementCopyAttributeValue(", source)
+        self.assertIn("kAXFocusedUIElementAttribute", source)
+        self.assertIn("AXUIElementIsAttributeSettable(", source)
+        self.assertIn("target_application_focused_element_is_not_editable", source)
         self.assertIn("stringLength: buffer.count", source)
         self.assertIn("unicodeString: buffer.baseAddress!", source)
         self.assertNotIn("CGEventKeyboardSetUnicodeString(", source)

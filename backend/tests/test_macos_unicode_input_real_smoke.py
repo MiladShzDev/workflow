@@ -55,7 +55,7 @@ class MacOSUnicodeInputRealSmokeTests(unittest.TestCase):
 
         self.assertFalse(result.success)
 
-    def test_inserts_non_latin_combining_and_emoji_text_into_frontmost_textedit(self):
+    def test_dispatches_unicode_only_to_a_focused_editable_textedit(self):
         text = "سلام 👋 e\u0301 — € £ 漢字"
         token = self.process_manager.set_request_id("manual-cu-unicode-smoke")
         try:
@@ -67,11 +67,12 @@ class MacOSUnicodeInputRealSmokeTests(unittest.TestCase):
         finally:
             self.process_manager.reset_request_id(token)
 
-        self.assertTrue(result.success, result.message)
+        self.assertFalse(result.success, result.message)
         self.assertEqual(
             result.data["verification"]["status"],
-            "helper_completed",
+            "dispatch_unverified",
         )
+        self.assertIn("separate OBSERVE_UI_TEXT proposal", result.message)
         self.assertEqual(
             result.data["verification"]["method"],
             "system_events_frontmost_check_coregraphics_unicode_event",
