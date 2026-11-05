@@ -249,6 +249,59 @@ class NativeInferenceService {
     }
   }
 
+  /// Extracts one typed Computer Use action from untrusted model text.
+  ///
+  /// Models may wrap JSON in Markdown fences or short explanatory text. This
+  /// parser only returns the exact typed action object; Backend protocol
+  /// validation remains authoritative and no action is executed here.
+  static Map<String, dynamic>? extractComputerUseAction(String response) {
+    for (var start = 0; start < response.length; start++) {
+      if (response.codeUnitAt(start) != 0x7B) continue; // {
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+      var end = -1;
+      for (var index = start; index < response.length; index++) {
+        final unit = response.codeUnitAt(index);
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (unit == 0x5C) {
+            escaped = true;
+          } else if (unit == 0x22) {
+            inString = false;
+          }
+          continue;
+        }
+        if (unit == 0x22) {
+          inString = true;
+        } else if (unit == 0x7B) {
+          depth++;
+        } else if (unit == 0x7D) {
+          depth--;
+          if (depth == 0) {
+            end = index + 1;
+            break;
+          }
+        }
+      }
+      if (end < 0) continue;
+      try {
+        final candidate = jsonDecode(response.substring(start, end));
+        if (candidate is Map<String, dynamic> &&
+            candidate['type'] == 'computer_use_action' &&
+            candidate['action'] is String &&
+            (candidate['action'] as String).trim().isNotEmpty &&
+            candidate['parameters'] is Map) {
+          return candidate;
+        }
+      } on FormatException {
+        // Continue scanning; arbitrary model text is never trusted.
+      }
+    }
+    return null;
+  }
+
   /// Routes a Local Chat turn to the selected bundled local inference engine.
   /// GGUF Computer Use uses the native GGUF endpoint and the same untrusted-output
   /// envelope as the legacy Ollama adapter. Text-file disclosures remain unsupported.
