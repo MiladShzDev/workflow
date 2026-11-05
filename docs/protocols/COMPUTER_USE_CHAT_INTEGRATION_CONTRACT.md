@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 implementation slice B (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- `FOCUS_APPLICATION` proposal admission now requires an explicit focus/bring-to-front intent in the latest registered User turn and an exact normalized application match. Launch/observe intent cannot authorize focus.
+- `OBSERVE_UI_TEXT` proposal admission now requires an explicit read/inspect/observe intent and a recognized exact bundle-ID match. Model-supplied `window_id` is rejected because it is not backed by trusted fresh observation evidence; absent a selector, the focused-window observer retains sole window selection.
+- Rejections occur before approval persistence. Resolver/API regression tests were added.
+- Supported observation bundle mappings in this slice: TextEdit, Calculator, Finder and Safari. Unknown bundle IDs fail closed pending a trusted app-identity registry.
+- The immutable intent-binding digest and pre-dispatch revalidation in ADR-075 are not implemented in this slice. Local validation pending; execution gates unchanged.
+
+---
+
 ## 2026-11-05 — Action-specific semantic intent binding design (ADR-075; PROPOSED)
 
 - The latest Backend-registered User turn is the sole source of user intent. Model-authored intent metadata, confidence or examples cannot authorize an Action.
