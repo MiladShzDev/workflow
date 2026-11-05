@@ -7095,3 +7095,8 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Developer-reported opt-in TextEdit smoke: **14/14 observer tests PASS**, including live macOS Accessibility observation; 0 failures/errors (2.084s). Text-only observation returned at least one element; no image/screenshot payload was produced.
 - This validates the TextEdit observer smoke only. No UI action dispatch, approval-to-dispatch path, packaged-app TCC acceptance or ADR-073 E2E acceptance is implied. Computer Use execution gates remain disabled.
 - Exact evidence and command: `docs/history/VALIDATION_LOG.md`. Preserve local `backend/data/` artifacts.
+
+
+### Batch 2D validation correction (2026-11-05)
+- Developer-reported focused validation at `72daecb4958c278fb1b047dbb78b6ced530dc7d8`: 70 tests, 4 errors, all caused by missing `time` import in ProcessManager TTL cleanup.
+- Added the missing `time` import on `main`; no behavior/policy change intended. Revalidation on resulting HEAD is pending; do not claim PASS.

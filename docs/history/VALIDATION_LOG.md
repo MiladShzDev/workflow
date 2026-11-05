@@ -663,3 +663,11 @@
 - Developer ran `git diff --check` against Batch base; it reported trailing whitespace in newly added ADR/action-intent contract lines.
 - Developer ran full Backend discovery: 2398 tests, **FAILED** with 3 failures, 10 errors and 11 skipped. The invalid regex caused multiple import/startup errors. Additional failures were reported in `test_pointer_action_reports_helper_completion_not_visual_verification` and `test_click_uses_osascript_without_shell`; these require separate triage after the import blocker is fixed.
 - Follow-up source fix: corrected the regex character class, added a regression for backslash-containing application paths, and normalized trailing whitespace in affected documentation. Local revalidation is pending; no PASS is claimed. Keep the execution gate unset.
+
+
+## 2026-11-05 — ADR-075 Batch 2D developer validation report (BLOCKED; FIX COMMITTED, REVALIDATION PENDING)
+
+- Developer pulled `main` and reported checkout `72daecb4958c278fb1b047dbb78b6ced530dc7d8`.
+- The focused Batch 2D command ran 70 tests and failed with 4 errors. All four errors share one root cause: `ProcessManager._purge_terminal_results_locked()` calls `time.monotonic()`, but `backend/agent/process_manager.py` did not import `time`. The failing cases were physical TTL purge, request-scoped result retention/cleanup, per-stream truncation, and default no-retention behavior.
+- Source correction: add the missing standard-library `time` import. This is a direct runtime fix; no process execution policy, allowlist, capture opt-in, retention limits, or evidence contract is changed.
+- Focused tests, compileall, diff-check and full Backend discovery must be rerun on the corrected commit. No PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.

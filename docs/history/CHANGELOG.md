@@ -366,3 +366,5 @@
 - Developer-reported: both previously failing CLICK tests passed independently; the focused macOS adapter/verification/input suites passed **59/59** with no failures/errors.
 - The test fixtures now satisfy the required request-owned Accessibility observation/process binding while retaining assertions for helper completion (not visual verification) and non-shell osascript execution.
 - Full Backend discovery remains to be rerun. No execution gate was enabled. See `docs/history/VALIDATION_LOG.md`.
+
+- Fixed Batch 2D ProcessManager TTL cleanup runtime error by importing `time` for monotonic expiry checks; local revalidation pending.
