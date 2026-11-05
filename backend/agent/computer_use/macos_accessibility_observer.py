@@ -25,7 +25,7 @@ class MacOSAccessibilityObserver:
         """Re-observe the live focused window and require the exact process/AX target."""
         required = (
             "request_id", "application_id", "window_id", "element_id",
-            "process_id", "process_instance_id", "ax_identifier", "role",
+            "process_id", "process_instance_id", "ax_identifier", "role", "label",
         )
         if any(not hasattr(binding, name) for name in required):
             return None
@@ -52,6 +52,7 @@ class MacOSAccessibilityObserver:
             and item.get("ax_identifier") == binding.ax_identifier
             and item.get("element_id") == binding.element_id
             and item.get("role") == binding.role
+            and item.get("label", "") == binding.label
         ]
         return matches[0] if len(matches) == 1 else None
 
