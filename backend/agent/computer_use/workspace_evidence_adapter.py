@@ -1,0 +1,283 @@
+"""Read-only, request-owned workspace evidence acquisition.
+
+This adapter deliberately has no Action dispatch or mutation API. Workspace
+bytes are evidence, not trusted instructions.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import stat
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
+from agent.computer_use.capability_registry import TrustedCapabilityRegistry
+from agent.computer_use.evidence import (
+    EvidenceCompleteness,
+    EvidenceEnvelope,
+    EvidenceSourceKind,
+)
+from agent.workspace import WorkspaceManager
+
+
+class WorkspaceEvidenceAdapter:
+    """Acquire bounded text evidence from one explicitly identified project workspace."""
+
+    ADAPTER_ID = "workspace.filesystem"
+    CAPABILITY_ID = "workspace.files"
+    MAX_FILE_BYTES = 256 * 1024
+    MAX_DIRECTORY_ENTRIES = 256
+    MAX_DIRECTORY_BYTES = 64 * 1024
+    _DIRECTORY_FLAGS = (
+        os.O_RDONLY
+        | getattr(os, "O_DIRECTORY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+    )
+    _FILE_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+
+    def __init__(
+        self,
+        workspace_manager: WorkspaceManager,
+        capability_registry: TrustedCapabilityRegistry,
+    ) -> None:
+        if not isinstance(workspace_manager, WorkspaceManager):
+            raise TypeError("workspace_manager must be a WorkspaceManager")
+        if not isinstance(capability_registry, TrustedCapabilityRegistry):
+            raise TypeError("capability_registry must be a TrustedCapabilityRegistry")
+        self._workspace_manager = workspace_manager
+        self._registry = capability_registry
+
+    @property
+    def adapter_id(self) -> str:
+        return self.ADAPTER_ID
+
+    @property
+    def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
+        return (
+            CapabilityDescriptor(
+                capability_id=self.CAPABILITY_ID,
+                operations=("read_text_file", "list_directory"),
+                target_kinds=("workspace",),
+                access_mode=CapabilityAccessMode.READ_ONLY,
+            ),
+        )
+
+    @staticmethod
+    def _required_identity(value: Any, name: str) -> str:
+        if (
+            not isinstance(value, str)
+            or not value
+            or value != value.strip()
+            or len(value) > 128
+            or value in {".", ".."}
+            or "/" in value
+            or "\\" in value
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+        ):
+            raise ValueError(f"{name} is invalid")
+        return value
+
+    @staticmethod
+    def _relative_parts(relative_path: str, *, allow_root: bool) -> tuple[str, ...]:
+        if not isinstance(relative_path, str) or not relative_path or relative_path != relative_path.strip():
+            raise ValueError("workspace-relative path is required")
+        if any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in relative_path):
+            raise ValueError("workspace path contains control characters")
+        candidate = Path(relative_path)
+        if candidate.is_absolute() or "\\" in relative_path:
+            raise ValueError("absolute paths and alternate separators are not allowed")
+        parts = candidate.parts
+        if any(part in {"..", ""} for part in parts):
+            raise ValueError("parent traversal is not allowed")
+        normalized = tuple(part for part in parts if part != ".")
+        if not normalized and not allow_root:
+            raise ValueError("a file path is required")
+        if any("\x00" in part for part in normalized):
+            raise ValueError("workspace path contains NUL")
+        return normalized
+
+    @staticmethod
+    def _reject_symlinked_root(root: Path) -> None:
+        if not root.is_absolute():
+            raise ValueError("workspace root must be absolute")
+        current = Path(root.anchor)
+        for part in root.parts[1:]:
+            current = current / part
+            try:
+                if current.is_symlink():
+                    raise ValueError("workspace root contains a symlink")
+            except OSError as exc:
+                raise ValueError("workspace root cannot be validated") from exc
+
+    def _workspace_root(self, project_id: str, workspace_id: str) -> tuple[Path, str]:
+        project_id = self._required_identity(project_id, "project_id")
+        workspace_id = self._required_identity(workspace_id, "workspace_id")
+        workspace = self._workspace_manager.get_project_workspace(project_id, workspace_id)
+        if workspace.project_id != project_id or workspace.workspace_id != workspace_id:
+            raise ValueError("project/workspace identity mismatch")
+        if workspace.lifecycle.value != "ready":
+            raise ValueError("project workspace is not ready")
+        root = workspace.root_path
+        self._reject_symlinked_root(root)
+        if root.is_symlink() or not root.is_dir():
+            raise ValueError("project workspace root is not a safe directory")
+        # EvidenceEnvelope target_id has a deliberately narrower identifier grammar.
+        if not workspace_id[0].isalnum() or any(
+            not (char.isascii() and (char.isalnum() or char in "._:-"))
+            for char in workspace_id
+        ):
+            raise ValueError("workspace_id is not a valid evidence target identifier")
+        return root, workspace_id
+
+    @classmethod
+    def _open_directory_chain(cls, root_fd: int, parts: tuple[str, ...]) -> int:
+        current_fd = os.dup(root_fd)
+        try:
+            for component in parts:
+                next_fd = os.open(component, cls._DIRECTORY_FLAGS, dir_fd=current_fd)
+                os.close(current_fd)
+                current_fd = next_fd
+            return current_fd
+        except Exception:
+            os.close(current_fd)
+            raise
+
+    def _open_workspace_root(self, root: Path) -> int:
+        if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+            raise OSError("platform lacks required no-follow directory primitives")
+        self._reject_symlinked_root(root)
+        return os.open(root, self._DIRECTORY_FLAGS)
+
+    def read_text_file(
+        self,
+        *,
+        request_id: str,
+        project_id: str,
+        workspace_id: str,
+        relative_path: str,
+    ) -> EvidenceEnvelope:
+        request_id = self._required_identity(request_id, "request_id")
+        parts = self._relative_parts(relative_path, allow_root=False)
+        root, target_id = self._workspace_root(project_id, workspace_id)
+        root_fd = self._open_workspace_root(root)
+        parent_fd = -1
+        file_fd = -1
+        try:
+            parent_fd = self._open_directory_chain(root_fd, parts[:-1])
+            file_fd = os.open(parts[-1], self._FILE_FLAGS, dir_fd=parent_fd)
+            info = os.fstat(file_fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("evidence target must be a regular file")
+            if info.st_size < 0 or info.st_size > self.MAX_FILE_BYTES:
+                raise ValueError("workspace evidence file exceeds the byte limit")
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                chunk = os.read(file_fd, min(64 * 1024, self.MAX_FILE_BYTES + 1 - total))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > self.MAX_FILE_BYTES:
+                    raise ValueError("workspace evidence file exceeds the byte limit")
+                chunks.append(chunk)
+            raw = b"".join(chunks)
+            # Strict UTF-8 validation; never silently discard invalid bytes.
+            raw.decode("utf-8", errors="strict")
+            if len(raw) != info.st_size:
+                raise ValueError("workspace file changed during evidence acquisition")
+        except OSError as exc:
+            if exc.errno in {getattr(os, "ELOOP", 40), getattr(os, "ENOTDIR", 20)}:
+                raise ValueError("symlink or non-directory path component is not allowed") from exc
+            raise
+        finally:
+            if file_fd >= 0:
+                os.close(file_fd)
+            if parent_fd >= 0:
+                os.close(parent_fd)
+            os.close(root_fd)
+
+        return self._registry.capture_evidence(
+            self,
+            capability_id=self.CAPABILITY_ID,
+            operation="read_text_file",
+            request_id=request_id,
+            source_kind=EvidenceSourceKind.WORKSPACE_FILESYSTEM,
+            target_kind="workspace",
+            target_id=target_id,
+            locator="/".join(parts),
+            observed_at=datetime.now(timezone.utc).isoformat(),
+            content=raw,
+            content_type="text/plain",
+            completeness=EvidenceCompleteness.COMPLETE,
+        )
+
+    def list_directory(
+        self,
+        *,
+        request_id: str,
+        project_id: str,
+        workspace_id: str,
+        relative_path: str = ".",
+    ) -> EvidenceEnvelope:
+        request_id = self._required_identity(request_id, "request_id")
+        parts = self._relative_parts(relative_path, allow_root=True)
+        root, target_id = self._workspace_root(project_id, workspace_id)
+        root_fd = self._open_workspace_root(root)
+        directory_fd = -1
+        try:
+            directory_fd = self._open_directory_chain(root_fd, parts)
+            entries: list[dict[str, str]] = []
+            with os.scandir(directory_fd) as iterator:
+                for entry in iterator:
+                    if len(entries) >= self.MAX_DIRECTORY_ENTRIES:
+                        raise ValueError("workspace directory exceeds the entry limit")
+                    if entry.is_symlink():
+                        raise ValueError("workspace directory contains a symlink")
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            kind = "directory"
+                        elif entry.is_file(follow_symlinks=False):
+                            kind = "file"
+                        else:
+                            raise ValueError("workspace directory contains a special entry")
+                    except OSError as exc:
+                        raise ValueError("workspace directory entry cannot be validated") from exc
+                    entries.append({"name": entry.name, "type": kind})
+            entries.sort(key=lambda item: (item["type"] != "directory", item["name"].casefold()))
+            raw = json.dumps(
+                {"path": "/".join(parts) if parts else ".", "entries": entries},
+                ensure_ascii=False,
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode("utf-8")
+            if len(raw) > self.MAX_DIRECTORY_BYTES:
+                raise ValueError("workspace directory listing exceeds the byte limit")
+        except OSError as exc:
+            if exc.errno in {getattr(os, "ELOOP", 40), getattr(os, "ENOTDIR", 20)}:
+                raise ValueError("symlink or non-directory path component is not allowed") from exc
+            raise
+        finally:
+            if directory_fd >= 0:
+                os.close(directory_fd)
+            os.close(root_fd)
+
+        return self._registry.capture_evidence(
+            self,
+            capability_id=self.CAPABILITY_ID,
+            operation="list_directory",
+            request_id=request_id,
+            source_kind=EvidenceSourceKind.WORKSPACE_FILESYSTEM,
+            target_kind="workspace",
+            target_id=target_id,
+            locator="/".join(parts) if parts else ".",
+            observed_at=datetime.now(timezone.utc).isoformat(),
+            content=raw,
+            content_type="application/json",
+            completeness=EvidenceCompleteness.COMPLETE,
+        )
+
+    def read_evidence(self, *, request_id: str, content_ref: str) -> bytes | None:
+        return self._registry.read_evidence(request_id=request_id, content_ref=content_ref)
