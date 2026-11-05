@@ -26,6 +26,46 @@ func stringAttribute(_ element: AXUIElement, _ name: String, _ limit: Int) -> St
     return clean(value, limit: limit)
 }
 
+func boundsAttribute(_ element: AXUIElement) -> [String: Double]? {
+    var rawPosition: CFTypeRef?
+    var rawSize: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, "AXPosition" as CFString, &rawPosition) == .success,
+          AXUIElementCopyAttributeValue(element, "AXSize" as CFString, &rawSize) == .success,
+          let positionValue = rawPosition,
+          let sizeValue = rawSize,
+          CFGetTypeID(positionValue) == AXValueGetTypeID(),
+          CFGetTypeID(sizeValue) == AXValueGetTypeID() else { return nil }
+    let positionAX = unsafeBitCast(positionValue, to: AXValue.self)
+    let sizeAX = unsafeBitCast(sizeValue, to: AXValue.self)
+    var point = CGPoint.zero
+    var size = CGSize.zero
+    guard AXValueGetValue(positionAX, .cgPoint, &point),
+          AXValueGetValue(sizeAX, .cgSize, &size),
+          point.x.isFinite, point.y.isFinite,
+          size.width.isFinite, size.height.isFinite,
+          size.width > 0, size.height > 0,
+          abs(point.x) <= 1_000_000, abs(point.y) <= 1_000_000,
+          size.width <= 100_000, size.height <= 100_000 else { return nil }
+    return [
+        "x": Double(point.x),
+        "y": Double(point.y),
+        "width": Double(size.width),
+        "height": Double(size.height)
+    ]
+}
+
+func editableAttribute(_ element: AXUIElement, _ role: String, _ secure: Bool) -> Bool {
+    guard !secure,
+          ["AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"].contains(role) else {
+        return false
+    }
+    var settable = DarwinBoolean(false)
+    guard AXUIElementIsAttributeSettable(element, "AXValue" as CFString, &settable) == .success else {
+        return false
+    }
+    return settable.boolValue
+}
+
 func boolAttribute(_ element: AXUIElement, _ name: String) -> Bool? {
     var raw: CFTypeRef?
     guard AXUIElementCopyAttributeValue(element, name as CFString, &raw) == .success,
@@ -41,6 +81,7 @@ func result(
     _ elements: [[String: Any]] = []
 ) -> [String: Any] {
     return [
+        "schema_version": 1,
         "status": status,
         "application_id": applicationID,
         "window_id": windowID as Any? ?? NSNull(),
@@ -166,6 +207,8 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     let value = secure ? "" : stringAttribute(node, "AXValue", 4096)
     let enabled = boolAttribute(node, "AXEnabled")
     let focused = boolAttribute(node, "AXFocused")
+    let editable = editableAttribute(node, role, secure)
+    let bounds = boundsAttribute(node)
     let elementID = identifier.isEmpty ? path : identifier
     if !role.isEmpty || !title.isEmpty || !label.isEmpty || !value.isEmpty {
         elements.append([
@@ -174,7 +217,9 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
             "label": label.isEmpty ? title : label,
             "value": value,
             "enabled": enabled as Any? ?? NSNull(),
-            "focused": focused as Any? ?? NSNull()
+            "focused": focused as Any? ?? NSNull(),
+            "editable": editable,
+            "bounds": bounds as Any? ?? NSNull()
         ])
         appendText(label)
         appendText(title)
