@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Computer Use semantic validation design (PROPOSED)
+
+- Reviewed current Computer Use source, effective action policy, macOS adapter, proposal admission and approval/execution lifecycle.
+- ADR-074 currently protects application-launch target matching only. ADR-075 defines the next action-specific semantic validation design for focus, observation, click, text input, key input and payload import.
+- Binding must use the latest Backend-registered User turn, trusted current UI evidence, exact parameters and a Backend-generated immutable approval digest. Dispatch receipts alone cannot prove UI effects.
+- CLOSE_APPLICATION and RUN_PROCESS remain disabled; READ_SCREEN remains retired. Computer Use execution gates remain disabled.
+- Design only: no runtime implementation, local test or live macOS action is claimed. See ADR-075, the Computer Use Chat Integration Contract and Backend bidirectional data contract.
+
+---
+
 ## 2026-11-06 — Computer Use launch intent binding (FOCUSED LOCAL VALIDATION PASS; ADR-073 ACCEPTANCE OPEN)
 
 - Backend checks every `launch_application` proposal against the latest explicit User turn registered for that request. Persian `ماشین حساب` / `حسابگر` resolve to Calculator; mismatched, ambiguous and path-based targets fail closed before proposal persistence.
