@@ -401,3 +401,11 @@
 - Corrected the test-file line endings only; no production behavior, action policy, or feature gate changed. Fix commit: `3f17f39b30deed529192f7ab7d57ebf34fcc6f15`.
 - The reported `python -m compileall agent api tests` also identified the same syntax error. The application-intent and approval API source modules compiled in that run; this does not constitute test-suite validation.
 - Rerun the focused intent, approval API, and macOS adapter suites, then `python -m compileall agent api tests` and `git diff --check` from `backend/`. Results remain **PENDING** until developer-reported output is received. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and do not perform live OS actions.
+
+
+## 2026-11-05 — ADR-075 FOCUS_APPLICATION / OBSERVE_UI_TEXT targeted validation PASS (DEVELOPER-REPORTED)
+
+- Developer pulled `main` at `49ecab793077973d6dd3f0fb63b5e4318a1e1cf3`, including the application-intent test syntax correction (`3f17f39b30deed529192f7ab7d57ebf34fcc6f15`).
+- From `backend/`, with `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, the developer reported: `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — **82 tests PASS, 0 failures, 0 errors**; `python -m compileall agent api tests` completed without reported errors; `git diff --check` completed without reported errors.
+- This closes targeted local Backend validation for the ADR-075 FOCUS_APPLICATION and OBSERVE_UI_TEXT intent guards, including macOS adapter regressions. Evidence is developer-supplied; the assistant did not execute these local commands.
+- Scope limitation: CLICK, TYPE_TEXT, PRESS_KEY, IMPORT_PAYLOAD semantic binding, immutable approval binding/digest, dispatch-time revalidation, live macOS Accessibility/TCC behavior, and end-to-end action outcome verification remain unvalidated. ADR-075 remains PARTIAL / IN PROGRESS; ADR-073 acceptance is not established. Keep Computer Use execution gates disabled.
