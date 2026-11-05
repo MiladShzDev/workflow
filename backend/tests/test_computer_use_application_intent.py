@@ -9,7 +9,7 @@ from agent.computer_use.application_intent import (
 
 class ApplicationIntentBindingTests(unittest.TestCase):
     def test_resolves_persian_calculator_alias(self):
-        prompt = "User: ماشین حساب را باز کن\\n\\nCOMPUTER USE OUTPUT CONTRACT"
+        prompt = "User: ماشین حساب را باز کن\n\nCOMPUTER USE OUTPUT CONTRACT"
         self.assertEqual(requested_application(prompt), "calculator")
         self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
 
@@ -25,8 +25,8 @@ class ApplicationIntentBindingTests(unittest.TestCase):
 
     def test_latest_user_turn_wins_over_prior_conversation(self):
         prompt = (
-            "User: open TextEdit\\n\\nAssistant: okay\\n\\n"
-            "User: ماشین حساب را باز کن\\n\\nCOMPUTER USE OUTPUT CONTRACT"
+            "User: open TextEdit\n\nAssistant: okay\n\n"
+            "User: ماشین حساب را باز کن\n\nCOMPUTER USE OUTPUT CONTRACT"
         )
         self.assertEqual(latest_user_turn(prompt), "ماشین حساب را باز کن")
         self.assertFalse(proposal_matches_launch_intent(prompt, "TextEdit"))
