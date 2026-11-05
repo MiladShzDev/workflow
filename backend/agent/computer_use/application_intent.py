@@ -80,21 +80,21 @@ def proposal_matches_launch_intent(request_prompt: str, proposed_application: st
     return expected is not None and actual is not None and expected == actual
 
 _FOCUS_ENGLISH = (
-    re.compile(r"(?:please\\s+)?focus\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?[.!?]*", re.IGNORECASE),
-    re.compile(r"(?:please\\s+)?bring\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?\\s+to\\s+the\\s+front[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\s+)?focus\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\s+)?bring\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?\s+to\s+the\s+front[.!?]*", re.IGNORECASE),
 )
 _FOCUS_PERSIAN = (
-    re.compile(r"(?:برنامه\\s+)?(.+?)\\s+را\\s+(?:فعال|فوکوس)\\s+کن[.!؟]*"),
-    re.compile(r"(?:برنامه\\s+)?(.+?)\\s+را\\s+بیار\\s+جلو[.!؟]*"),
-    re.compile(r"پنجره\\s+(.+?)\\s+را\\s+بیار\\s+جلو[.!؟]*"),
+    re.compile(r"(?:برنامه\s+)?(.+?)\s+را\s+(?:فعال|فوکوس)\s+کن[.!؟]*"),
+    re.compile(r"(?:برنامه\s+)?(.+?)\s+را\s+بیار\s+جلو[.!؟]*"),
+    re.compile(r"پنجره\s+(.+?)\s+را\s+بیار\s+جلو[.!؟]*"),
 )
 _OBSERVE_ENGLISH = (
-    re.compile(r"(?:please\\s+)?(?:read|inspect|observe)\\s+(?:the\\s+)?(?:ui\\s+text|text|ui)\\s+(?:in|of)\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?[.!?]*", re.IGNORECASE),
-    re.compile(r"(?:please\\s+)?(?:inspect|observe)\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?\\s+ui[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\s+)?(?:read|inspect|observe)\s+(?:the\s+)?(?:ui\s+text|text|ui)\s+(?:in|of)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\s+)?(?:inspect|observe)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?\s+ui[.!?]*", re.IGNORECASE),
 )
 _OBSERVE_PERSIAN = (
-    re.compile(r"(?:متن|محتوای)\\s+(?:پنجره\\s+)?(?:برنامه\\s+)?(.+?)\\s+را\\s+بخوان[.!؟]*"),
-    re.compile(r"(?:رابط\\s+کاربری|صفحه|پنجره)\\s+(.+?)\\s+را\\s+(?:مشاهده|بررسی)\\s+کن[.!؟]*"),
+    re.compile(r"(?:متن|محتوای)\s+(?:پنجره\s+)?(?:برنامه\s+)?(.+?)\s+را\s+بخوان[.!؟]*"),
+    re.compile(r"(?:رابط\s+کاربری|صفحه|پنجره)\s+(.+?)\s+را\s+(?:مشاهده|بررسی)\s+کن[.!؟]*"),
 )
 _BUNDLE_TO_NAME = {
     "com.apple.textedit": "textedit",
