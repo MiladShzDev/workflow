@@ -429,3 +429,11 @@
 - Source commits: `37869b9c45bce3d24289c20ff3bd6add9f03218f`, `413880895a68de99bc6e4e028226a00d830e6b94`, `ec9b2170f4f8003f380e5b176029c5f73ff34fa9`, `8e5961a73ab134280e7c62b50a7a919e71ea5299`, `6a67620d3a8392aba672dea4cc5888783fb9e8b1`, `a78c1685a00d1d23bd1700a727cb467cae205ed6`, `b6e7bdf5ef810912935f33ff7ae0aec9894edcd7`, `4d67ba10e4913c8df302c7ee3f520f6d00873e8e`, `bd244df0b0f1271f6a237cb1ebc07e57c9e0b9fa`, `b10ebea8eb4ea8dc0f9a77f4a2212cc982622430`.
 - **NOT RUN:** focused Python unittest suites, `python -m compileall agent api tests`, `git diff --check`, and Swift `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`. No real macOS Accessibility/TCC observation was performed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and all Computer Use gates disabled.
 - Architectural clarification: `OBSERVE_UI_TEXT` is not a universal application evidence API. IDE/workspace/terminal/browser data require source-specific adapters; details are recorded in ADR-075 and the Computer Use contracts.
+
+
+### Follow-up hardening for the 2026-11-05 snapshot integration
+
+- Added explicit request-cancellation cleanup for request-owned observation snapshots and regression coverage for missing request identity.
+- Applied numeric bounds to AX geometry: finite values, bounded origin and bounded positive dimensions are required by both the text DTO and registry.
+- Additional source commits: `10e2aaf7eae5bcf802e14a7f262de9d917588914`, `0e3b1bb7ff70665ca6408acaea17d5b3064a94ef`, `47c6848b8d60b02d9fba36d7508d84f8f7ff98a3`, `a5b236765a90e5ca993124266d59b58f2f1c7b50`, `545da45f2b43fa8b066a7f21ff5f17d5e1b7f40a`.
+- Validation status remains **NOT RUN / PENDING** for all commands listed above.
