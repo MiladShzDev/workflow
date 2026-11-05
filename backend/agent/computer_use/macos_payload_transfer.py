@@ -108,6 +108,7 @@ class MacOSPayloadTransfer:
         expected_sha256: str,
         expected_media_type: str,
         target_application: str,
+        expected_source: str | None = None,
         timeout_seconds: int,
     ) -> MacOSPayloadTransferResult:
         """Stage and dispatch an already-approved payload; never verifies UI state."""
@@ -125,6 +126,11 @@ class MacOSPayloadTransfer:
             return MacOSPayloadTransferResult(False, "An approved SHA-256 digest is required")
         if not isinstance(expected_media_type, str):
             return MacOSPayloadTransferResult(False, "An approved MIME type is required")
+        if expected_source is not None and (
+            not isinstance(expected_source, str) or not expected_source.strip()
+            or len(expected_source) > 256
+        ):
+            return MacOSPayloadTransferResult(False, "An approved payload source identity is required")
 
         try:
             envelope = self._store.describe(payload_ref, request_id=request_id)
@@ -132,6 +138,8 @@ class MacOSPayloadTransfer:
                 return MacOSPayloadTransferResult(False, "Payload direction is not approved for computer egress")
             if envelope.destination != target_application:
                 return MacOSPayloadTransferResult(False, "Payload destination does not match the approved application")
+            if expected_source is not None and envelope.source != expected_source:
+                return MacOSPayloadTransferResult(False, "Payload source does not match the approved source identity")
             if envelope.media_type != expected_media_type.lower():
                 return MacOSPayloadTransferResult(False, "Payload MIME type does not match the approved MIME type")
             if not secrets.compare_digest(envelope.sha256, expected_sha256):
