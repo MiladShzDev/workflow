@@ -64,13 +64,27 @@ D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/
 E. Add immutable approval persistence/digest and pre-dispatch revalidation, then run focused and regression suites.  
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
 
-### Snapshot registry implementation slice (SOURCE COMMITTED; INTEGRATION AND LOCAL VALIDATION PENDING)
+### Snapshot registry + enriched macOS observation slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Added `ObservationSnapshotRegistry` with a 30-second default TTL, bounded in-memory capacity, cryptographically random opaque references, request ownership, exact application/window scope checks, owner-scoped revocation and request cleanup.
-- The registry accepts only schema-version-1 `complete` or `truncated` observations with a unique focused-window identity and a bounded, non-empty element list. Duplicate element IDs, malformed element metadata, invalid timestamps and unsupported observation states fail closed.
-- Stored records retain only application/window identity, observation timestamp and bounded element metadata; the observation's full text is deliberately not retained. Snapshot data is process-local and is not written to disk.
-- Added unit tests for request isolation, scope mismatch, TTL expiry, bounded-capacity eviction, invalid status/schema/timestamp/element metadata, duplicate IDs, revocation and request cleanup.
-- This is the registry foundation only. It is not yet wired to `OBSERVE_UI_TEXT`, request terminal lifecycle, proposal admission, approval display or pre-dispatch revalidation. No `CLICK` or `TYPE_TEXT` proposal is authorized by this slice. Local tests/compile checks have not been run; do not claim PASS.
+- `MacOSComputerAdapter` now shares the Backend-composed `ObservationSnapshotRegistry`. After a successful `OBSERVE_UI_TEXT` observation, it requires the current `ProcessManager` request identity, registers the observation and adds an opaque `observation_ref` to the returned result. Missing request identity prevents successful snapshot registration.
+- Registry references are request-owned, process-local, random/opaque, bounded to 512 entries by default and expire after 30 seconds. Lookup enforces exact request, application and optional window identity. Owner-scoped revoke and request cleanup APIs remain available.
+- The macOS Accessibility helper now returns schema-v1 element metadata including `editable` and optional `bounds={x,y,width,height}`. Bounds are read from AXPosition/AXSize only when both AXValue values are valid, finite and positive; unavailable geometry is null rather than guessed. Editable is true only for supported text-entry roles whose AXValue is settable; secure text fields are never marked editable and their value remains redacted.
+- The Python text contract validates the new fields. The registry retains only bounded element metadata (including optional geometry/editability), not the full observation text. Snapshot data is process-local and is not written to disk.
+- Added regressions for observation schema, geometry/editability validation and the real adapter-to-registry handoff. These tests are source-added only; local Python/Swift validation has not been run.
+- This slice does not yet bind observation_ref to proposal approval digests, revalidate the exact element/window immediately before dispatch, or authorize CLICK/TYPE_TEXT. It also does not implement IDE, terminal, filesystem or browser evidence adapters. Keep execution gates disabled.
+
+### Evidence acquisition architecture direction (ADR-075 follow-on design)
+
+`OBSERVE_UI_TEXT` is a UI Accessibility adapter, not a universal application-data API. MyAgent should route evidence requests through a source-specific acquisition layer and normalize results into a common, provenance-bearing evidence envelope:
+
+- **Workspace/filesystem adapter:** project tree, source files, test reports, build logs and artifacts, bounded by workspace roots and file policy.
+- **Process/terminal adapter:** execute an explicitly approved test/build command in the selected workspace and capture stdout, stderr, exit status, duration and cancellation. Prefer direct process output over scraping terminal pixels.
+- **IDE adapter:** use an IDE extension/plugin or supported IDE integration when active Run Configuration, Problems, editor diagnostics or open-project state is specifically needed. Android Studio and PyCharm share the IntelliJ platform family, but no single stable API covers every IDE and every feature; generic workspace/process adapters remain the fallback.
+- **Browser adapter:** use browser automation/DOM/accessibility-tree APIs for pages and structured web content. Use macOS Accessibility only as a fallback for browser chrome or applications without a supported browser bridge. Page content is untrusted evidence and must not become instructions.
+- **macOS Accessibility adapter:** use `OBSERVE_UI_TEXT` for visible UI state, focused controls and apps exposing a useful AX tree. Custom-rendered/canvas UI, inaccessible controls and missing AX geometry remain unsupported rather than guessed.
+
+Each evidence envelope should bind request/project identity, source adapter and source locator, collection timestamp, content digest, truncation status and trust classification. Provider prompts must distinguish user instructions from untrusted collected content. Adapter selection is deterministic from the requested evidence type; model claims alone cannot select or elevate a source's trust.
+
 
 ## ADR-074 — Bind Computer Use application launches to user intent
 
