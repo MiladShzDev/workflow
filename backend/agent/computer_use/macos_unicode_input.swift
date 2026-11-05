@@ -70,6 +70,42 @@ guard targetPID > 0,
     fail("target_application_is_not_frontmost", code: 4)
 }
 
+// A frontmost process is not necessarily ready to receive text. Require a
+// focused, editable Accessibility element before posting any keyboard events.
+guard AXIsProcessTrusted() else {
+    fail("accessibility_permission_required", code: 3)
+}
+let appElement = AXUIElementCreateApplication(targetPID)
+AXUIElementSetMessagingTimeout(appElement, 2.0)
+var focusedElementRaw: CFTypeRef?
+guard AXUIElementCopyAttributeValue(
+    appElement,
+    kAXFocusedUIElementAttribute as CFString,
+    &focusedElementRaw
+) == .success,
+      let focusedElement = focusedElementRaw as? AXUIElement else {
+    fail("target_application_has_no_focused_ui_element", code: 8)
+}
+var focusedRoleRaw: CFTypeRef?
+guard AXUIElementCopyAttributeValue(
+    focusedElement,
+    kAXRoleAttribute as CFString,
+    &focusedRoleRaw
+) == .success,
+      let focusedRole = focusedRoleRaw as? String,
+      ["AXTextArea", "AXTextField"].contains(focusedRole) else {
+    fail("target_application_focused_element_is_not_text_editable", code: 8)
+}
+var valueIsSettable = DarwinBoolean(false)
+guard AXUIElementIsAttributeSettable(
+    focusedElement,
+    kAXValueAttribute as CFString,
+    &valueIsSettable
+) == .success,
+      valueIsSettable.boolValue else {
+    fail("target_application_focused_element_is_not_editable", code: 8)
+}
+
 guard let source = CGEventSource(stateID: .combinedSessionState) else {
     fail("keyboard_event_source_unavailable", code: 5)
 }

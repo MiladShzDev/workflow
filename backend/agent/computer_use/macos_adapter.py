@@ -413,6 +413,18 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 if action is ComputerUseAction.TYPE_TEXT
                 else "osascript_target_process_frontmost_check"
             )
+            if action is ComputerUseAction.TYPE_TEXT:
+                return ComputerUseResult(
+                    False,
+                    "macOS Unicode input was dispatched to the focused editable element, but text insertion is unverified; submit a separate OBSERVE_UI_TEXT proposal to inspect the result",
+                    {"verification": {
+                        "status": "dispatch_unverified",
+                        "method": verification_method,
+                        "target_application": parameters["target_application"],
+                        "target_pid": target_pid,
+                        "claim": "the helper confirmed a focused editable element and posted Unicode events; document content was not read back",
+                    }},
+                )
             return ComputerUseResult(
                 True,
                 "macOS input helper completed for the selected application; UI effect was not independently observed",
