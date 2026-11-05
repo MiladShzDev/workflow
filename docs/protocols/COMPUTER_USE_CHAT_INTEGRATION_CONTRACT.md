@@ -1,3 +1,14 @@
+## 2026-11-06 — Exact application target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- For `launch_application`, the original latest User turn stored in the registered request is authoritative. Proposal-supplied intent text is not accepted as evidence.
+- Backend admission resolves only explicit English/Persian launch requests and compares the resolved application target with `parameters.application` before storing a proposal.
+- Mismatch, unresolved intent, or path-based application substitution is rejected before a review record is created. No fallback/default application is selected.
+- The Chat model prompt requires the exact named application and forbids substituting the example application.
+- This semantic guard currently covers application launch only. Do not treat other action proposals as semantically matched until equivalent action-specific validators are implemented and tested.
+- Tests are source-added and local validation is pending; execution remains disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 focused-window read-back boundary (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - `OBSERVE_UI_TEXT` is a separate read-only Action and must be proposed and approved independently; it is never an implicit verification side effect of `TYPE_TEXT`.
