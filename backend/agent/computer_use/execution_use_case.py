@@ -34,6 +34,7 @@ class ComputerUseExecutionUseCase:
         request_state_getter: Callable[[str], dict | None],
         conversation_id_for_request: Callable[[str], str | None],
         request_admission: Callable[[str, Callable[[], object]], tuple[bool, object]],
+        target_revalidator: Callable[[str, dict, int], bool] | None = None,
         enabled: bool = False,
     ):
         if not callable(request_state_getter):
@@ -42,6 +43,8 @@ class ComputerUseExecutionUseCase:
             raise TypeError("conversation_id_for_request must be callable")
         if not callable(request_admission):
             raise TypeError("request_admission must be callable")
+        if target_revalidator is not None and not callable(target_revalidator):
+            raise TypeError("target_revalidator must be callable")
         if type(enabled) is not bool:
             raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
@@ -50,6 +53,7 @@ class ComputerUseExecutionUseCase:
         self._request_state_getter = request_state_getter
         self._conversation_id_for_request = conversation_id_for_request
         self._request_admission = request_admission
+        self._target_revalidator = target_revalidator
         self._enabled = enabled
 
     @property
@@ -210,6 +214,26 @@ class ComputerUseExecutionUseCase:
                     request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
                     "computer_use_disabled_before_dispatch",
                 )
+
+            if claim["action"] in {"click", "type_text"}:
+                try:
+                    target_is_fresh = (
+                        self._target_revalidator is not None
+                        and self._target_revalidator(
+                            claim["action"],
+                            dict(claim["parameters"]),
+                            claim["timeout_seconds"],
+                        ) is True
+                    )
+                except Exception:
+                    target_is_fresh = False
+                if not target_is_fresh:
+                    return self._finish_before_dispatch(
+                        request,
+                        claim["execution_id"],
+                        ComputerUseExecutionStatus.CONFLICT,
+                        "ui_target_stale_or_ambiguous_before_dispatch",
+                    )
 
             action_request = ActionRequest(
                 name="computer_use",
