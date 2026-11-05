@@ -4,7 +4,7 @@ The macOS observation wire contract and request-scoped snapshot registry now car
 
 The frozen `ObservationTargetBinding` binds request, observation reference, application, focused window, element, process instance and the element's observed capabilities/geometry. `ObservationSnapshotRegistry.bind_target` enforces request ownership, exact app/window scope, TTL, complete process identity and unique stable element identity.
 
-For `CLICK` and `TYPE_TEXT`, proposal admission resolves that binding and persists the canonical parameters—including all observation and process identity fields—through the existing approval store/digest. CLICK requires an enabled target and coordinates inside its observed bounds. TYPE_TEXT requires the observed element to be focused/editable with an allowed AX role.
+For `CLICK` and `TYPE_TEXT`, proposal admission resolves that binding and persists the canonical parameters—including all observation and process identity fields—through the existing approval store/digest. CLICK requires a complete observation, an enabled target and the rounded integer center coordinate derived from its observed bounds. TYPE_TEXT requires the observed element to be focused/editable with an allowed AX role.
 
 Immediately before canonical dispatch, the execution use case revalidates the target. The trusted macOS adapter repeats live re-observation and checks exact process instance, focused window, AX identifier, element ID and role. CLICK rechecks current enabled state and requires the approved rounded integer center coordinate to match current bounds; TYPE_TEXT rechecks current focus/editability. The click AppleScript checks the approved PID before clicking; the Unicode helper verifies PID, process-instance discriminator and exact focused AXIdentifier before posting text. Missing, expired, truncated, unavailable, ambiguous or changed targets fail closed. The existing ActionProtocol → ActionValidator → ActionExecutor path and approval store remain canonical.
 
@@ -30,7 +30,7 @@ Both trust classes explicitly keep referenced content untrusted. The envelope va
 
 This is intentionally distinct from the existing `ComputerUseDataEnvelope`, which describes bounded text-payload transfer metadata. The existing `ObservationSnapshotRegistry` and macOS observation result schema remain unchanged; Batch 1B does not yet bind the new envelope into snapshot registration, proposal/approval digests or pre-dispatch revalidation. Existing ActionProtocol → ActionValidator → ActionExecutor and approval boundaries remain canonical.
 
-Contract tests: `tests.test_computer_use_evidence_contract`. Local validation is pending; no runtime or macOS acceptance is claimed.
+Contract tests: `tests.test_computer_use_evidence_contract`. Developer-reported focused local validation: 93/93 tests passed; compileall and diff check completed cleanly. This does not establish live macOS/TCC or ADR-073 acceptance.
 
 ---
 
