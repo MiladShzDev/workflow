@@ -17,7 +17,7 @@ A mismatch, missing intent, ambiguous phrase, unsupported key, foreign/expired p
 - Only the existing PointerKeyboardBoundary single-key allowlist is accepted: return, enter, tab, escape, space, delete, backspace, arrows, home/end and page-up/page-down.
 - The latest User turn must explicitly name exactly one key and one target application (English and the bounded Persian form are supported).
 - The proposal key and target application must match that turn. The canonical key spelling is normalized before approval persistence and therefore included in the existing approval digest.
-- Shortcut combinations, implicit sequences, missing target applications and ambiguous/multi-target instructions are rejected. No key is inferred from screen content.
+- Shortcut combinations, implicit sequences, missing target applications and ambiguous/multi-target instructions are rejected. Target phrases containing conjunctions (`and`/`or`/`و`), list separators or commas fail closed rather than being normalized as one synthetic application name. No key is inferred from screen content.
 - Every accepted key action continues to require its own explicit approval. Return/Enter/Delete/Backspace are classified as context-sensitive and denied before approval persistence until the Desktop approval surface provides a distinct second-confirmation control. This is fail-closed behavior, not an implicit approval.
 
 ## 3. IMPORT_PAYLOAD
