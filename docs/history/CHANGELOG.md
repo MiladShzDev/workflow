@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 action-specific Computer Use intent validation design
+
+- Audited the current effective Computer Use action allowlist, macOS adapter validation/dispatch paths, request admission, approval persistence and execution outcome reporting.
+- Identified that ADR-074 semantic binding currently covers only LAUNCH_APPLICATION. Other admitted Actions have structural checks but lack complete binding to the latest registered User intent and/or fresh target evidence.
+- Proposed ADR-075 with per-action requirements for FOCUS_APPLICATION, OBSERVE_UI_TEXT, CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD; CLOSE_APPLICATION and RUN_PROCESS remain policy-disabled, and READ_SCREEN remains retired.
+- Defined immutable Backend-generated intent evidence, approval digest binding, pre-dispatch revalidation, independent postcondition verification and a focused regression matrix.
+- Documentation/design only. No runtime code, effective allowlist, execution gate or macOS state was changed. Local validation is not applicable to this documentation-only change; implementation and local tests remain pending.
+
 ## 2026-11-06 — ADR-074 focused launch-intent validation revalidated
 
 - Developer-reported local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: **29/29 focused Backend tests passed** across the application-intent resolver and approval API suites.
