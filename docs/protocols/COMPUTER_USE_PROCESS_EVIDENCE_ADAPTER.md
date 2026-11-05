@@ -5,7 +5,7 @@
 **Parent:** Batch 2B trusted capability registry and evidence store; Batch 2C workspace evidence adapter  
 **Access:** READ_ONLY only
 
-- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition) and `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (explicit ProcessAction opt-in and output-retention scope). Latest implementation HEAD: `375eccf8faaf11389ce8963a75c0a4be5e0bfda2`.
+- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition), `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (ProcessAction-only capture opt-in), and `36d7e10a299601862a10d46f2d29542ab9456856` (physical TTL purge integration). Latest implementation HEAD: `36d7e10a299601862a10d46f2d29542ab9456856`.
 
 ## 1. Repository audit
 
@@ -94,7 +94,7 @@
 Run from `backend/`:
 
 ```bash
-python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v
+python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_process_action tests.test_process_integration tests.test_terminal_process_boundary tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v
 python -m compileall agent api tests
 git diff --check
 python -m unittest discover -s tests -v

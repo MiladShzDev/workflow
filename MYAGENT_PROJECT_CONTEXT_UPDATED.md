@@ -1,7 +1,7 @@
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Branch: `main`. Added a trusted READ_ONLY ProcessEvidenceAdapter over the existing ProcessManager.
-- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition) and `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (explicit ProcessAction opt-in and output-retention scope). Latest implementation HEAD: `375eccf8faaf11389ce8963a75c0a4be5e0bfda2`.
+- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition), `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (ProcessAction-only capture opt-in), and `36d7e10a299601862a10d46f2d29542ab9456856` (physical TTL purge integration). Latest implementation HEAD: `36d7e10a299601862a10d46f2d29542ab9456856`.
 - Evidence is limited to exact-request active managed-process metadata and bounded, short-lived stdout/stderr excerpts from existing allowlisted ProcessAction runs that explicitly opt in. Default ProcessManager calls/internal OS helpers do not retain terminal output. It omits argv, cwd, environment and system-wide process inventory.
 - ProcessManager retains at most 512 UTF-8 bytes per output stream, four results per request, 128 globally and 120 seconds; request-terminal cleanup clears retained excerpts.
 - AgentContainer registers the exact adapter instance in the existing capability registry. No Action dispatch, process-control method, approval or execution path was added.
