@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2A local validation completed
+
+- Developer-reported full Backend suite: **2,457 tests, OK, 11 skipped, 0 failures/errors** (14.933s) using `python -m unittest discover -s tests -v` from `backend/`.
+- Combined with the previously reported 126/126 Batch 2A focused tests, compileall and diff-check, plus the post-fixture-fix 59/59 focused macOS suite, this completes Batch 2A source/regression validation. The two earlier CLICK fixture failures are resolved in the reported full run.
+- PRESS_KEY high-impact keys Return/Enter/Delete/Backspace remain fail-closed pending distinct second confirmation; IMPORT_PAYLOAD dispatch remains outcome-unverified. ADR-075 overall and macOS/TCC/ADR-073 acceptance remain open. No execution gate enabled.
+- The supplied full-suite summary did not include the local HEAD SHA or skipped-test reasons; neither is inferred.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target hardening
 
 - PRESS_KEY intent binding now fails closed when the target phrase contains multiple application candidates joined by English/Persian conjunctions, ampersands, commas or list separators. Added focused resolver regressions and synchronized the action-intent contract.
