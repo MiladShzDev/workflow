@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2D ProcessAction legacy override compatibility
+
+- Replaced the new keyword-argument opt-in at the ProcessAction call site with `ProcessManager.run_with_terminal_evidence()`.
+- The wrapper scopes evidence capture with a ContextVar and calls `run(executable, arguments, cwd, timeout)` using the original four-argument contract. Existing ProcessManager subclasses overriding `run()` remain compatible; base ProcessManager still performs explicit, request-owned, bounded capture when the wrapper is active.
+- Added a regression using a legacy-signature ProcessManager override. No action allowlist, Computer Use RUN_PROCESS policy, process-control API, approval path or execution gate was changed.
+- Source commits: `27e145fa1c2996dae85169df043d4fdcfc911619`, `b88edeb7b5eb45d2b01a8b70d1d24fcb954ccdea`, `94ec4d9c22081392c86cdcf5897f8a642042b252`. Full focused/full-suite revalidation is pending.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a trusted READ_ONLY ProcessEvidenceAdapter for request-scoped metadata of ProcessManager-owned child processes and bounded stdout/stderr excerpts only from existing allowlisted ProcessAction runs that explicitly opt in.
