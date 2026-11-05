@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-073 macOS focused Backend and Swift type-check revalidation (DEVELOPER-REPORTED PASS; REAL OS ACCEPTANCE OPEN)
+
+- Validated source tip: `15b379e6412d9b04178a12d61993a9ca6ac7cad5` on `main`.
+- From `backend/`, developer-reported command `python -m unittest tests.test_macos_computer_use_adapter tests.test_macos_computer_use_verification tests.test_macos_unicode_input_real_smoke -v`: **50 tests ran, OK, 3 skipped, 0 failures**. The three opt-in real macOS smoke tests were not enabled.
+- Developer-reported `python -m compileall agent tests`: completed without errors.
+- Developer-reported `swiftc -typecheck agent/computer_use/macos_unicode_input.swift && echo "SWIFT_TYPECHECK_PASS"`: explicit **SWIFT_TYPECHECK_PASS** marker observed.
+- This closes the focused Python regression and Swift source type-check rerun for the latest correction. It does not establish real TextEdit insertion/read-back, live Accessibility/Automation TCC, helper responsible-process identity, or full ADR-073 acceptance.
+- No real smoke opt-in was enabled, no OS action was dispatched in this validation, and no prior unknown `type_text` action was retried. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and all Computer Use execution gates disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS local validation failure and source correction (SOURCE UPDATED; REVALIDATION PENDING)
 
 - Developer-reported macOS run at source tip `515c6b6b7cffb5affaaadd287d49149d88f391b5`: the focused Backend command ran 50 tests with 1 failure and 3 opt-in real-smoke skips. `python -m compileall agent tests` completed successfully.
