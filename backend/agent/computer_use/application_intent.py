@@ -243,3 +243,12 @@ def proposal_matches_import_intent(request_prompt: str, proposed_application: st
     expected = requested_import_application(request_prompt)
     actual = _normalize_name(proposed_application)
     return expected is not None and actual is not None and expected == actual
+
+
+_SENSITIVE_PRESS_KEYS = frozenset({"return", "enter", "delete", "backspace"})
+
+
+def press_key_requires_stronger_confirmation(key: str) -> bool:
+    """Identify keys withheld until a distinct high-risk confirmation UI exists."""
+    normalized = _normalize_key(key)
+    return normalized in _SENSITIVE_PRESS_KEYS
