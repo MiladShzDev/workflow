@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 macOS pointer regression fixture alignment (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported full Backend discovery at source tip `44616cc6bdfa7a0c149081ce2bf585b1d95d8015`: **2,457 tests, 2 failures, 11 skipped**. Both failures were independently reproduced:
+  - `test_pointer_action_reports_helper_completion_not_visual_verification`
+  - `test_click_uses_osascript_without_shell`
+- Source review of `macos_adapter.py` confirmed both tests used pre-Batch-1C CLICK fixtures. CLICK now fails closed before dispatch unless it carries an approved observation binding (observation reference, application/window/element identity and process identity) and dispatch-time observation revalidation succeeds. The fixtures omitted this binding; the first also lacked the managed request/process context. The tests therefore failed at the intended target-revalidation boundary, before reaching their asserted helper/osascript behavior.
+- Updated only the two test fixtures to provide representative approved-binding metadata, a request identity, and a mocked successful freshness check. The tests continue to assert helper completion is not visual verification and that osascript is invoked without a shell. No production code, action policy, approval boundary or execution gate was weakened.
+- Test commits: `6b422f37a842a865a9d7e570078b702e2e718e9b` and `55c2ed2ba46518426a0183eba7a3adbf29bb5a94`.
+- **LOCAL REVALIDATION PENDING.** Rerun both tests independently, then the focused macOS adapter/verification/input suites and full Backend discovery. Do not mark the two failures resolved until developer-local output confirms the updated fixtures pass. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused run at `eff62aa934ba66c40aed27ce407cc1f2dcf1a0c1`: **126 tests, 1 failure, 0 errors**. The only failure was `test_press_key_rejects_shortcuts_ambiguous_and_non_key_intent`: `press Tab in TextEdit and Calculator` was parsed as key `tab` with synthetic target `textedit and calculator`, instead of being rejected as ambiguous.
