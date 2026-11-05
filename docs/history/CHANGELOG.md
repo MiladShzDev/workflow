@@ -1,3 +1,9 @@
+## 2026-11-04 — Task admission diagnostics and macOS execution gate audit
+
+- Task API validation failures now include stable error codes; Desktop TaskService logs the code alongside the generic status without logging prompt text. Added a regression assertion for the Computer Use single-provider admission rule.
+- Source commits: `696acb705379d9f57107064cb3ef6e74a77b3220`, `23931f10a1899221e27df3e932a421a826550613`, `efc6d3ac00d6cfdce9c8e0184b461a9358240514`.
+- Audit finding: Local Ollama Computer Use already registers its request identity in RequestStateManager. The actual OS execution use case remains disabled; Accessibility/TCC and packaged Release entitlement acceptance remain unverified.
+
 ## 2026-11-04 — ADR-073 text-only Flutter regression revalidated
 
 - Replaced the obsolete oversized image-observation widget test with a bounded text-only regression and suppressed legacy encoded image fields from proposal details.
