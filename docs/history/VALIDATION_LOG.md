@@ -1,17 +1,29 @@
-## 2026-11-05 — ADR-075 Batch 1C validation regression correction (LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1C regression correction and focused local validation (DEVELOPER-REPORTED PASS; REAL MACOS SMOKE SKIPPED)
 
-- Implementation commit: `3491d0891b14d804872925bf84324c85481f7f7e`; focused test-fixture commit: `33b8296117963e3bd259ff74a9758919830523b4`, both on `main`.
-- Corrected proposal validation order so missing/extra fields are rejected by the schema boundary before target-application value validation. Normalized malformed/empty Unicode-helper receipt errors to the same fail-closed target-and-payload-length confirmation failure. Removed obsolete `expected_pid` / `expected_process_instance_id` fields from the bounded TYPE_TEXT proposal fixture; the canonical Batch 1C binding already carries process identity.
-- No local tests, compile check or diff check were run from this repository session. Run the six-module Batch 1C validation command below from the developer's macOS checkout; report exact output before recording PASS.
+- Implementation commit: `3491d0891b14d804872925bf84324c85481f7f7e`; focused test-fixture commit: `33b8296117963e3bd259ff74a9758919830523b4`; validated checkout was fast-forwarded to `d5226ca7e62645b751888c0a2467d5a0f6005fdf` on `main`.
+- From the developer's macOS checkout, working directory `backend/`, the six focused unittest modules ran **150 tests, OK, 0 failures/errors, 1 skipped**. The skipped test is the opt-in real macOS Accessibility smoke test (`MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1` was not enabled).
+- `python -m compileall agent api tests` completed successfully.
+- Both `git diff --check 3491d0891b14d804872925bf84324c85481f7f7e^..33b8296117963e3bd259ff74a9758919830523b4` and `git diff --check` completed without reported errors.
+- `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed successfully.
+- Focused Batch 1C Python regression, Python compilation, whitespace/diff checks and Swift type-check are therefore developer-reported PASS. The real macOS Accessibility/TCC smoke test, live UI action and ADR-073 end-to-end acceptance remain unverified/open. No OS action was run. All Computer Use execution gates remain disabled.
+- Evidence provenance: developer-provided terminal output in the conversation dated 2026-11-05. The initial `git status` also showed modified and untracked local `backend/data/` artifacts; these were not staged, reset or deleted.
 
 ---
 
-## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1C validation regression correction (DEVELOPER-REPORTED FOCUSED LOCAL VALIDATION PASS; REAL MACOS SMOKE OPEN)
+
+- Implementation commit: `3491d0891b14d804872925bf84324c85481f7f7e`; focused test-fixture commit: `33b8296117963e3bd259ff74a9758919830523b4`, both on `main`.
+- Corrected proposal validation order so missing/extra fields are rejected by the schema boundary before target-application value validation. Normalized malformed/empty Unicode-helper receipt errors to the same fail-closed target-and-payload-length confirmation failure. Removed obsolete `expected_pid` / `expected_process_instance_id` fields from the bounded TYPE_TEXT proposal fixture; the canonical Batch 1C binding already carries process identity.
+- Developer-reported validation from the macOS checkout: six focused modules ran **150 tests, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**; `python -m compileall agent api tests`, both scoped and working-tree `git diff --check` commands, and `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed successfully. The real macOS Accessibility/TCC smoke remains open; no live OS action was run and all execution gates remain disabled.
+
+---
+
+## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (FOCUSED LOCAL VALIDATION PASS; REAL MACOS/TCC ACCEPTANCE OPEN)
 
 - Source/test tip: `509b1b1dc26db9424f4cdc3502cd642823b3accd` (source) and `1f6c2813a875b15e45bcf41b613da3a3910ee0d6` (tests) on `main`. Changes include process-aware observation metadata; complete-snapshot and unique-AXIdentifier-only actionable identity; frozen `ObservationTargetBinding`; request/app/window/element/process-scoped registry resolution; CLICK/TYPE_TEXT proposal admission and canonical approval-digest binding; pre-ActionExecutor freshness callback; repeated macOS adapter live revalidation.
 - CLICK uses the rounded integer center derived from observed bounds and rechecks the same center against live bounds. Its AppleScript verifies the approved PID before clicking. TYPE_TEXT verifies the approved PID, launch-time process-instance discriminator and exact focused AXIdentifier inside the Unicode helper before posting events. Freshness matching also requires the same AX role and label.
 - Focused regressions added/updated in `tests.test_computer_use_observation_snapshot_registry`, `tests.test_computer_use_text_contract`, `tests.test_macos_accessibility_observer`, `tests.test_macos_computer_use_adapter`, `tests.test_computer_use_execution_use_case` and `tests.test_computer_use_approval_api`.
-- **No local validation evidence has been supplied or executed in this session.** The test suites, compileall and diff check are therefore PENDING; source commits and authored tests are not evidence of PASS.
+- Developer-reported focused local validation on the macOS checkout: **150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**; compileall, scoped/current diff checks and Swift type-check all completed successfully. Evidence and exact commands are recorded in the Batch 1C validation entry above. This is focused local regression/type-check evidence, not live macOS/TCC or ADR-073 acceptance.
 - Required developer-local command from `backend/`:
   `python -m unittest tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_accessibility_observer tests.test_macos_computer_use_adapter tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`
 - Then run `python -m compileall agent api tests` and `git diff --check`. On macOS, additionally run `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` and perform only the separately approved Debug/TCC validation procedure; no live OS action or App Build is authorized by this batch.

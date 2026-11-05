@@ -1,11 +1,11 @@
-## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (FOCUSED LOCAL VALIDATION PASS; REAL MACOS/TCC ACCEPTANCE OPEN)
 
 - Implemented process-aware Accessibility observation metadata: PID plus process-instance discriminator, AXIdentifier uniqueness and display-only fallback IDs. Missing/duplicate AX identifiers cannot be used as actionable targets.
 - Added immutable `ObservationTargetBinding` and request-scoped registry resolution across request, observation reference, app, focused window, element and process instance.
 - Follow-up correction on `main`: proposal key-shape validation now precedes target-value validation, malformed Unicode-helper receipts use a consistent fail-closed confirmation error, and the bounded TYPE_TEXT regression fixture follows the canonical Batch 1C binding schema. Local validation is still pending.
 - CLICK/TYPE_TEXT proposal admission now requires exact observation/element/process binding. The canonical approved parameters include the binding and are covered by the existing approval-store digest.
 - Execution revalidates the live target before ActionExecutor; the trusted macOS adapter repeats revalidation immediately before input. CLICK uses the rounded observed element center, checks live bounds/enabled state and verifies the approved PID before the click. TYPE_TEXT checks live focus/editability and the native Unicode helper verifies PID, process-instance discriminator and exact focused AXIdentifier before posting. Missing, expired, truncated, unavailable, ambiguous or changed targets fail closed.
-- Added/updated focused tests. **Local validation has not yet been run/reported**; no PASS is claimed. Required commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- Added/updated focused tests. Developer-reported local validation: **150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**; compileall, scoped/current diff checks and Swift type-check succeeded. The real macOS Accessibility/TCC smoke remains open. Exact evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
 - No Browser/DOM, new adapter router, approval-store replacement, gate activation, live macOS/TCC acceptance or App Build. A narrow OS-level TOCTOU interval remains; TYPE_TEXT postcondition remains unverified pending separate approved read-back.
 - Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`.
 

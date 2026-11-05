@@ -1,11 +1,11 @@
-## 2026-11-05 — ADR-075 Batch 1C: UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1C: UI Observation Binding and Dispatch-time Freshness (FOCUSED LOCAL VALIDATION PASS; REAL MACOS/TCC ACCEPTANCE OPEN)
 
 - Extended macOS Accessibility observation metadata with PID/process-instance identity and explicit AXIdentifier uniqueness. Missing/duplicate identifiers remain displayable but non-actionable.
 - Added frozen `ObservationTargetBinding` and registry resolution requiring exact request, app, focused window, process instance and unique stable element identity.
-- Follow-up regression fixes on `main`: check exact proposal keys before target values, unify malformed Unicode-helper receipt failure wording without relaxing fail-closed behavior, and align the bounded TYPE_TEXT test fixture with the current observation/process binding contract. Local validation is pending.
+- Follow-up regression fixes on `main`: check exact proposal keys before target values, unify malformed Unicode-helper receipt failure wording without relaxing fail-closed behavior, and align the bounded TYPE_TEXT test fixture with the current observation/process binding contract. Developer-reported local validation: **150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**; compileall, scoped/current diff checks and Swift type-check completed successfully. The live macOS/TCC smoke remains open.
 - CLICK/TYPE_TEXT proposal admission now requires observation/target binding fields and persists canonical parameters—including the binding—through the existing approval digest. CLICK uses the rounded integer center of the observed enabled element; TYPE_TEXT requires a focused editable AX element.
 - Added pre-ActionExecutor live target revalidation and a second trusted adapter-boundary check. CLICK rechecks current center/bounds and the AppleScript verifies the approved PID before clicking. The Unicode helper verifies PID, process-instance discriminator and exact focused AXIdentifier before posting text. Stale/ambiguous targets fail closed.
-- Added/updated focused Backend regressions. Local tests, compileall, diff check, Swift type-check and live macOS/TCC validation remain pending; no PASS is claimed. No execution gate was enabled.
+- Added/updated focused Backend regressions. The focused Python suite, compileall, diff checks and Swift type-check are developer-reported PASS; live macOS/TCC validation remains open. No execution gate was enabled.
 - Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`.
 
 ---
