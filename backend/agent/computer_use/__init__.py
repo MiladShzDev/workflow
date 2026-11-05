@@ -5,6 +5,12 @@ from agent.computer_use.capability import (
     ComputerUseCapabilityAdapter,
 )
 from agent.computer_use.results import CapabilityResult, CapabilityResultStatus
+from agent.computer_use.evidence import (
+    EvidenceCompleteness,
+    EvidenceEnvelope,
+    EvidenceSourceKind,
+    EvidenceTrustClass,
+)
 from agent.computer_use.data_envelope import (
     ComputerUseDataDirection,
     ComputerUseDataEnvelope,
@@ -78,6 +84,10 @@ __all__ = [
 ]
 
 __all__.extend([
+    "EvidenceCompleteness",
+    "EvidenceEnvelope",
+    "EvidenceSourceKind",
+    "EvidenceTrustClass",
     "ComputerUseDataDirection",
     "ComputerUseDataEnvelope",
     "ComputerUseDataSensitivity",
