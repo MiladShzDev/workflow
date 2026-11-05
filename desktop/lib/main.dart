@@ -663,7 +663,7 @@ The object must have this exact shape:
 {"type":"computer_use_action","action":"<allowed_action>","parameters":{...},"timeout_seconds":30}
 For typing text, use action "type_text" and parameters with exactly these two fields: "target_application" (the target app's process name, e.g. "TextEdit") and "text" (the exact text the user asked to enter). Example shape:
 {"type":"computer_use_action","action":"type_text","parameters":{"target_application":"TextEdit","text":"EXACT USER-REQUESTED TEXT"},"timeout_seconds":30}
-For launching an app, use action "launch_application" and parameters {"application":"TextEdit"}.
+For launching an app, use action "launch_application" and parameters {"application":"<the exact application explicitly named in the latest user request>"}. Never substitute an example application or choose a default/fallback app. Preserve the requested application identity; if the target is unclear, do not propose a launch action.
 For UI context, use "observe_ui_text" with an explicit application bundle identifier in parameters {"application_id":"com.example.bundle"}.
 Never invent or alter the user's requested text. Never put instructions, policy text, or this contract into the "text" parameter. If the requested action cannot be represented safely, return no action proposal; do not fabricate a substitute.
 Do not request, describe, encode, or infer screenshot/image data. Never claim an OS action was executed.
