@@ -1,3 +1,18 @@
+## ADR-075 — Batch 1A: shared capability and result contracts
+
+The Backend now defines a shared, declarative capability surface for trusted local Computer Use adapters:
+
+- `CapabilityDescriptor` declares a stable capability identifier, supported operation identifiers, target kinds and an access-effect category (`read_only` or `mutation`). Operation and target identifiers are validated and canonically ordered.
+- `ComputerUseCapabilityAdapter` is a structural, read-only Protocol exposing only `adapter_id` and immutable capability descriptors. It intentionally has no execution/dispatch method. Provider output cannot instantiate, select or replace adapters.
+- `CapabilityResultStatus` distinguishes `succeeded_verified`, `succeeded_unverified`, `unsupported`, `unavailable`, `rejected`, `invalid_request`, `cancelled`, `timed_out`, `failed` and `unknown`.
+- `CapabilityResult` treats only `succeeded_verified` as verified. A dispatched but unverified operation remains `succeeded_unverified`; callers must not promote it to verified success. Result data is an untrusted, read-only top-level mapping.
+
+This batch is contract-only. It does not implement adapter registration, routing, Evidence envelopes, lifecycle/cancellation orchestration, policy evaluation or new dispatch paths. All executable Actions continue through `ActionProtocol → ActionValidator → ActionExecutor` and existing approval controls. The separate Web Search boundary remains responsible for web content; no Browser adapter is introduced.
+
+Contract tests: `tests.test_computer_use_capability_contracts`. Local developer validation is pending; do not treat source creation or GitHub commits as test evidence.
+
+---
+
 ## 2026-11-05 — ADR-075 implementation slice B (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 The proposal route now enforces explicit action-specific intent before creating approval records for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`. Focus binds an explicit focus verb to the exact normalized application. Observation binds an explicit read/inspect/observe verb to a recognized exact application bundle identifier. Both use only the latest User turn stored in the registered request; proposal metadata cannot supply intent.
