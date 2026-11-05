@@ -392,7 +392,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "A valid window identifier is required"
             return None
         if request.action is ComputerUseAction.IMPORT_PAYLOAD:
-            expected = {"payload_ref", "sha256", "media_type", "target_application"}
+            expected = {"payload_ref", "sha256", "media_type", "target_application", "payload_source"}
             if set(parameters) != expected:
                 return "Payload import parameters contain unexpected or missing fields"
             if self._payload_transfer is None:
@@ -405,6 +405,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "Approved payload MIME and target application are required"
             if parameters["media_type"] not in COMPUTER_USE_TEXT_MIME_TYPES:
                 return "Payload MIME type is not supported by text-only Computer Use"
+            if not isinstance(parameters.get("payload_source"), str) or not parameters["payload_source"].strip() or len(parameters["payload_source"]) > 256:
+                return "A trusted payload source identity is required"
             return None
         return "Computer-use proposal action is not supported"
 
@@ -462,6 +464,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 request_id=request_id,
                 expected_sha256=parameters.get("sha256"),
                 expected_media_type=parameters.get("media_type"),
+                expected_source=parameters.get("payload_source"),
                 target_application=parameters.get("target_application"),
                 timeout_seconds=timeout_seconds,
             )
