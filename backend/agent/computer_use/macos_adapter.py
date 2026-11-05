@@ -409,7 +409,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "Approved payload MIME and target application are required"
             if parameters["media_type"] not in COMPUTER_USE_TEXT_MIME_TYPES:
                 return "Payload MIME type is not supported by text-only Computer Use"
-            if not isinstance(parameters.get("payload_source"), str) or not parameters["payload_source"].strip() or len(parameters["payload_source"]) > 256:
+            if (
+                not isinstance(parameters.get("payload_source"), str)
+                or not parameters["payload_source"].strip()
+                or len(parameters["payload_source"]) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in parameters["payload_source"])
+            ):
                 return "A trusted payload source identity is required"
             return None
         return "Computer-use proposal action is not supported"
