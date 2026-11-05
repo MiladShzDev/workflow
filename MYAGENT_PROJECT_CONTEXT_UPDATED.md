@@ -15,7 +15,7 @@
 - The new adapter Protocol does not bypass ActionProtocol → ActionValidator → ActionExecutor or approval. No registry, router, Evidence Envelope, lifecycle integration or new dispatch path has been added.
 - Developer-reported local validation from `backend/`: **64/64 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. Exact evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
 - No Browser adapter, App Build, macOS operation or execution-gate change. Web Search boundary and ADR-073 acceptance requirements remain unchanged; all Computer Use execution gates stay disabled.
-- Next: Batch 1B shared Evidence Envelope, following this focused contract-validation pass.
+- Next: complete local validation for Batch 1B; only then select the next bounded ADR-075 slice from a fresh source/dependency review.
 
 ---
 
