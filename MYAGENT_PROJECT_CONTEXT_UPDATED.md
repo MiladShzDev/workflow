@@ -2,6 +2,7 @@
 
 - Backend now checks every `launch_application` proposal against the latest explicit User turn registered for that request. Persian `ماشین حساب` / `حسابگر` resolve to Calculator; mismatched, ambiguous and path-based targets fail closed before proposal persistence.
 - Desktop model prompt forbids substituting example/default apps. Added resolver and API regression tests; local validation is pending.
+- The first developer-reported focused run found and isolated an `UnboundLocalError` in the API guard; fixed the proposal parameter lookup in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514`. Post-fix local regression rerun is pending.
 - Scope currently covers application-launch target binding only. Other actions require their own semantic intent checks. Computer Use execution gates remain disabled; ADR-073 Debug TCC and live E2E acceptance remain open.
 - Details: ADR-074, Computer Use Backend/Chat contracts and `docs/history/VALIDATION_LOG.md`.
 
