@@ -94,6 +94,9 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         element = dict(_observation()["elements"][0], bounds={"x": 1, "y": 2, "width": float("nan"), "height": 4})
         with self.assertRaisesRegex(ValueError, "finite numbers"):
             registry.register(request_id="request-1", observation=_observation(elements=[element]))
+        element = dict(_observation()["elements"][0], bounds={"x": 1_000_001, "y": 2, "width": 10, "height": 10})
+        with self.assertRaisesRegex(ValueError, "origin exceeds"):
+            registry.register(request_id="request-1", observation=_observation(elements=[element]))
         element = dict(_observation()["elements"][0], editable="yes")
         with self.assertRaisesRegex(ValueError, "editable flag"):
             registry.register(request_id="request-1", observation=_observation(elements=[element]))
