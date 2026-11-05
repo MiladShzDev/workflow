@@ -267,5 +267,11 @@ class MacOSPayloadTransferTests(unittest.TestCase):
         self.assertEqual(self.process_manager.run.call_count, 0)
 
 
+    def test_rejects_wrong_approved_source_before_dispatch(self):
+        result = self.call_transfer(expected_source="other-provider:other-model")
+        self.assertFalse(result.success)
+        self.assertEqual(self.process_manager.run.call_count, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
