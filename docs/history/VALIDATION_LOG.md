@@ -1,11 +1,13 @@
-## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 2C macOS workspace-root alias correction (LOCAL REVALIDATION PENDING)
 
-- Source and focused tests are present on feature branch `feature/adr-075-batch-2c-workspace-evidence`; implementation has not been locally executed by the developer in this session.
-- Required focused tests, `compileall`, `git diff --check` and full Backend discovery are pending. No PASS is claimed and no tested HEAD SHA is recorded.
-- Acceptance includes descriptor-relative no-follow traversal, exact workspace identity, strict UTF-8, bounded reads/listings, request-owned evidence, no mutation/dispatch and trusted AgentContainer registration. Full criteria: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`.
-- Keep execution gate unset; preserve all `backend/data/` artifacts.
+- Developer-reported focused run from `backend/`: **47 tests, 4 errors** (43 passed, 4 errors, 0 failures). All four errors shared one root cause: the adapter rejected the trusted macOS `/var` ancestor alias (resolved by macOS to `/private/var`) while validating the WorkspaceManager-provided temporary workspace root. The failure occurred before file/listing behavior was exercised.
+- Corrected `WorkspaceEvidenceAdapter` on `main`: canonicalize trusted ancestor aliases, reject a symlink at the workspace root itself, then pin the canonical path component-by-component with `O_NOFOLLOW`. Added a regression asserting that a workspace root which is itself a symlink is rejected.
+- Source commits: `0614aa2dac7886e115e9f6b22022718a42c59779` (adapter correction), `1df0075791229a411b9b77b34b6f7c5ac9f57ebe` (root-symlink regression).
+- The developer has not yet rerun the focused suite against the corrected `main` HEAD. Compileall, diff-check and full Backend discovery also remain pending. **No PASS is claimed.**
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve all `backend/data/` artifacts.
 
 ---
+
 
 ## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
 
