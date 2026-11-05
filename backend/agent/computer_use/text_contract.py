@@ -145,6 +145,8 @@ class ObservedUIElement:
     focused: bool | None = None
     editable: bool | None = None
     bounds: dict[str, float] | None = None
+    ax_identifier: str | None = None
+    identity_stable: bool = False
 
     def __post_init__(self) -> None:
         _validate_identifier("element_id", self.element_id)
@@ -157,6 +159,10 @@ class ObservedUIElement:
             raise ValueError("focused must be a boolean or null")
         if self.editable is not None and type(self.editable) is not bool:
             raise ValueError("editable must be a boolean or null")
+        if self.ax_identifier is not None:
+            _validate_identifier("ax_identifier", self.ax_identifier)
+        if type(self.identity_stable) is not bool or (self.identity_stable and not self.ax_identifier):
+            raise ValueError("identity_stable requires a unique AX identifier")
         if self.bounds is not None:
             if not isinstance(self.bounds, dict) or set(self.bounds) != {"x", "y", "width", "height"}:
                 raise ValueError("bounds must contain x, y, width and height")
@@ -180,6 +186,8 @@ class ObservedUIElement:
             "focused": self.focused,
             "editable": self.editable,
             "bounds": self.bounds,
+            "ax_identifier": self.ax_identifier,
+            "identity_stable": self.identity_stable,
         }
 
 
@@ -193,6 +201,8 @@ class TextObservationResult:
     observed_at: str
     text: str = ""
     elements: tuple[ObservedUIElement, ...] = field(default_factory=tuple)
+    process_id: int | None = None
+    process_instance_id: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.status, TextObservationStatus):
@@ -207,6 +217,12 @@ class TextObservationResult:
             raise ValueError("observed_at must be an ISO-8601 timestamp") from exc
         if timestamp.tzinfo is None or timestamp.utcoffset() is None:
             raise ValueError("observed_at must include a timezone")
+        if self.process_id is not None and (type(self.process_id) is not int or self.process_id <= 0):
+            raise ValueError("process_id must be a positive integer")
+        if self.process_instance_id is not None:
+            _validate_identifier("process_instance_id", self.process_instance_id)
+        if (self.process_id is None) != (self.process_instance_id is None):
+            raise ValueError("process identity must be complete")
         _validate_text("text", self.text, MAX_OBSERVATION_TEXT_CHARS)
         if not isinstance(self.elements, tuple) or len(self.elements) > MAX_OBSERVATION_ELEMENTS:
             raise ValueError("elements must be a bounded tuple")
@@ -223,6 +239,8 @@ class TextObservationResult:
             "application_id": self.application_id,
             "window_id": self.window_id,
             "observed_at": self.observed_at,
+            "process_id": self.process_id,
+            "process_instance_id": self.process_instance_id,
             "text": self.text,
             "elements": [item.to_dict() for item in self.elements],
         }
