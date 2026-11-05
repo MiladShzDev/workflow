@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 focused-window observer correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- macOS `OBSERVE_UI_TEXT` now selects only the unique focused window of the frontmost target app, rejects ambiguous/mismatched selectors and rechecks focus after reading. Focus drift or missing identity fails closed.
+- Added Python regression tests and Swift source assertions. Local validation and real Debug TCC/read-back acceptance remain pending. Each observation requires a separate explicit approval; Computer Use execution gates remain disabled.
+- Details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-073 focused macOS validation revalidated (DEVELOPER-REPORTED PASS; OS ACCEPTANCE OPEN)
 
 - Developer-reported at source tip `15b379e6412d9b04178a12d61993a9ca6ac7cad5`: focused Backend suites **50 tests OK, 3 opt-in real-smoke skips**; `python -m compileall agent tests` completed cleanly; Swift type-check returned explicit `SWIFT_TYPECHECK_PASS`.
