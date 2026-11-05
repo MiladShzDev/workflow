@@ -20,6 +20,23 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         )
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
+    def test_container_registers_exact_workspace_evidence_adapter(self):
+        from agent.computer_use.capability import CapabilityAccessMode
+
+        adapter = container.computer_use_workspace_evidence_adapter
+        registration = container.computer_use_capability_registry.resolve(
+            "workspace.files",
+            operation="read_text_file",
+            target_kind="workspace",
+            read_only=True,
+        )
+
+        self.assertIsNotNone(registration)
+        self.assertIs(registration.adapter, adapter)
+        self.assertEqual(registration.adapter_id, "workspace.filesystem")
+        self.assertEqual(registration.capability.access_mode, CapabilityAccessMode.READ_ONLY)
+        self.assertFalse(hasattr(adapter, "execute"))
+
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 
