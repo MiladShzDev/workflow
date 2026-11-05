@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused run at `eff62aa934ba66c40aed27ce407cc1f2dcf1a0c1`: **126 tests, 1 failure, 0 errors**. The only failure was `test_press_key_rejects_shortcuts_ambiguous_and_non_key_intent`: `press Tab in TextEdit and Calculator` was parsed as key `tab` with synthetic target `textedit and calculator`, instead of being rejected as ambiguous.
+- The other 125 focused tests passed. The two `PermissionError: temporarily locked` traces in cleanup tests were expected mocked failure paths; those tests completed `ok`.
+- Follow-up source change rejects PRESS_KEY target phrases containing English/Persian conjunctions (`and`, `or`, `و`), ampersands, commas and list separators before application normalization. Added regressions for English conjunction, disjunction, comma-separated and Persian multi-target prompts. Updated the action-intent contract.
+- Follow-up commits: `1560e1c2069674275f4b41e774692958ccd0f3a0` (resolver), `318313dc75c15a8a4cb4c58c1acfa8c73124de04` (regressions), `fbe57f3c2a1d21e46a63b7bc21eccaf363a21dc6` (contract).
+- **LOCAL REVALIDATION PENDING.** No PASS is claimed for the follow-up. Rerun the full focused Batch 2A command, compileall and diff-check; only then proceed to full Backend discovery. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A (SOURCE IMPLEMENTED; LOCAL VALIDATION NOT RUN)
 
 - Source changes: PRESS_KEY latest-User-turn binding; IMPORT_PAYLOAD request-owned envelope/bytes, direction, MIME, digest, source and target binding; source identity recheck at trusted macOS transfer boundary.
