@@ -36,7 +36,7 @@ class WorkspaceEvidenceAdapter:
         | getattr(os, "O_DIRECTORY", 0)
         | getattr(os, "O_NOFOLLOW", 0)
     )
-    _FILE_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    _FILE_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
 
     def __init__(
         self,
@@ -167,6 +167,56 @@ class WorkspaceEvidenceAdapter:
             os.close(descriptor)
             raise
 
+    @staticmethod
+    def _verify_pinned_workspace_identity(
+        root_fd: int, project_id: str, workspace_id: str
+    ) -> None:
+        """Verify identity from the already-pinned root, not a re-resolved path."""
+        metadata_dir_fd = os.open(
+            ".myagent",
+            WorkspaceEvidenceAdapter._DIRECTORY_FLAGS,
+            dir_fd=root_fd,
+        )
+        metadata_fd = -1
+        try:
+            metadata_fd = os.open(
+                "project.json",
+                WorkspaceEvidenceAdapter._FILE_FLAGS,
+                dir_fd=metadata_dir_fd,
+            )
+            info = os.fstat(metadata_fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 16 * 1024:
+                raise ValueError("workspace identity metadata is not a bounded regular file")
+            chunks = []
+            remaining = 16 * 1024 + 1
+            while remaining:
+                chunk = os.read(metadata_fd, min(4096, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > 16 * 1024:
+                raise ValueError("workspace identity metadata exceeds its size limit")
+            try:
+                data = json.loads(raw.decode("utf-8", errors="strict"))
+                project = data.get("project") if isinstance(data, dict) else None
+                actual = (
+                    project.get("id"), project.get("workspace_id")
+                ) if isinstance(project, dict) else None
+            except (UnicodeDecodeError, ValueError, TypeError) as exc:
+                raise ValueError("workspace identity metadata is invalid") from exc
+            if actual != (project_id, workspace_id):
+                raise ValueError("pinned project/workspace identity mismatch")
+        except OSError as exc:
+            if exc.errno in {getattr(os, "ELOOP", 40), getattr(os, "ENOTDIR", 20)}:
+                raise ValueError("workspace identity metadata path is unsafe") from exc
+            raise
+        finally:
+            if metadata_fd >= 0:
+                os.close(metadata_fd)
+            os.close(metadata_dir_fd)
+
     def read_text_file(
         self,
         *,
@@ -180,6 +230,7 @@ class WorkspaceEvidenceAdapter:
         root, target_id = self._workspace_root(project_id, workspace_id)
         root_fd = self._open_workspace_root(root)
         parent_fd = -1
+        self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
         file_fd = -1
         try:
             parent_fd = self._open_directory_chain(root_fd, parts[:-1])
@@ -243,6 +294,7 @@ class WorkspaceEvidenceAdapter:
         root, target_id = self._workspace_root(project_id, workspace_id)
         root_fd = self._open_workspace_root(root)
         directory_fd = -1
+        self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
         try:
             directory_fd = self._open_directory_chain(root_fd, parts)
             entries: list[dict[str, str]] = []
