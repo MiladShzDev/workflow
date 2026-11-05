@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-073 Debug macOS entitlement manifest validation (DEVELOPER-REPORTED PASS)
+
+- Command: `cd desktop && flutter test test/macos_permission_manifest_test.dart`.
+- Result: **1 test passed, 0 failures** (developer-reported from the Debug development checkout).
+- This proves the source Info.plist contains `NSAppleEventsUsageDescription` and both Debug/Release entitlement manifests declare App Sandbox and Apple Events automation without the temporary exception. It does not prove a TCC grant, live responsible-process identity, Accessibility/Automation prompt behavior, or OS Action execution.
+- User clarified that the acceptance target is **Debug runtime only** via `cd desktop && flutter run -d macos`; Release/package build, distribution signing and codesign acceptance are out of scope.
+- Debug launches the Backend as a separate source process. The responsible TCC identity for `/usr/bin/swift` and `osascript` helpers must be observed rather than assumed to be Runner. The Debug-only runbook now records this boundary.
+- Execution gate remains disabled. Next validation is live Debug process/TCC identity and permission behavior, followed by a disposable-target action and independent post-action verification.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source change: Debug/Profile and Release entitlements now both declare `com.apple.security.automation.apple-events=true` while retaining App Sandbox. Removed the Debug-only `com.apple.security.temporary-exception.apple-events` entitlement.
