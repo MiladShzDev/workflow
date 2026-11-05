@@ -203,3 +203,10 @@
 - Developer-reported local Backend validation: **82/82 targeted tests PASS** across application-intent, approval API and macOS adapter suites; `compileall agent api tests` and `git diff --check` completed without reported errors.
 - Validation was performed with `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset. No Computer Use execution gate was enabled.
 - This validates only the implemented focus/observation intent-guard slice. ADR-075 remains in progress; remaining action bindings, immutable approval binding and dispatch-time revalidation are not covered. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-05 — ADR-075 request-scoped observation snapshot registry
+
+- Added a bounded, thread-safe in-memory registry for validated Accessibility observations with opaque request-owned references, exact application/window scoping, TTL expiry, capacity eviction, revocation and request cleanup.
+- Snapshot retention is minimized to element metadata; full observed text is not retained. Added focused unit coverage. Local validation and integration with OBSERVE_UI_TEXT/proposal admission remain pending.
+- Source commits: `9663727d1c353887977e3c658122ad66313d9bb8`, `e74ded5e87fed939e3c7246e5154f6171ea93840`, `37f4d83eb4cdf8fd6a138906c93d51555a3ff465`, `19cc3301df0cec8f5039f1ec7e8e0c96829d9612`.
