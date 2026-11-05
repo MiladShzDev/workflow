@@ -1,3 +1,11 @@
+## 2026-11-04 — Task admission diagnostics / macOS execution audit (SOURCE UPDATED; ACCEPTANCE PENDING)
+
+- Added stable Task API `error_code` fields and Desktop diagnostic logging so the next rejection identifies its validation branch without exposing prompt text.
+- Local Ollama Chat Computer Use uses the native inference endpoint, not the Task queue. The Task queue logs should be traced separately from Local Ollama proposal admission.
+- Local Ollama request registration is present in `backend/api/native_inference.py`; stale lifecycle documentation is corrected in the next documentation sync.
+- OS execution remains disabled in `backend/api/computer_use_approvals.py` (`enabled=False`). The Accessibility helper currently checks trust but does not prompt; Debug/Release entitlements differ for Apple Events. macOS packaged/TCC and real Ollama action acceptance remain required.
+- Local validation of these latest commits is pending. Keep `enabled=False` and `execution_enabled=False`.
+
 ## 2026-11-04 — ADR-073 Flutter regression revalidation (LOCAL SUITES PASS; OS ACCEPTANCE OPEN)
 
 - Latest developer-reported local results after pull to `4fd25fcf17e7733dec93362e270e71b942d8d6e7`: focused conversation timeline widget tests **9/9 PASS**; full Flutter suite **455/455 PASS**.
