@@ -29,7 +29,13 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             provider_id="provider-1",
             model_id="model-1",
             action="click",
-            parameters={"x": 10, "y": 20},
+            parameters={
+                "x": 10, "y": 20, "target_application": "TextEdit",
+                "observation_ref": "o" * 43,
+                "application_id": "com.apple.TextEdit", "window_id": "window-1",
+                "element_id": "element-1", "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
             timeout_seconds=2,
             destructive=False,
             idempotency_key="request-1-action-1",
@@ -49,6 +55,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
+            target_revalidator=lambda _action, _parameters, _timeout: True,
             enabled=True,
         )
 
@@ -120,7 +127,13 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(action.request_id, "request-1")
         self.assertEqual(action.parameters, {
             "action": "click",
-            "parameters": {"x": 10, "y": 20},
+            "parameters": {
+                "x": 10, "y": 20, "target_application": "TextEdit",
+                "observation_ref": "o" * 43,
+                "application_id": "com.apple.TextEdit", "window_id": "window-1",
+                "element_id": "element-1", "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
             "timeout_seconds": 2,
             "destructive": False,
             "confirmation_required": False,
@@ -152,7 +165,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         engine.execute.assert_called_once()
         computer_request = engine.execute.call_args.args[0]
         self.assertEqual(computer_request.action.value, "click")
-        self.assertEqual(computer_request.parameters, {"x": 10, "y": 20})
+        self.assertEqual(computer_request.parameters, self.proposal["parameters"])
 
     def test_replay_does_not_dispatch_twice(self):
         first = self.use_case.execute(self._request())
