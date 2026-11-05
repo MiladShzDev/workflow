@@ -138,6 +138,14 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_import_intent(prompt, "Preview"))
         self.assertIsNone(requested_import_application("User: open TextEdit"))
         self.assertIsNone(requested_import_application("User: import this"))
+    def test_rejects_backslash_path_based_application_substitution(self):
+        self.assertFalse(
+            proposal_matches_launch_intent(
+                "User: open Calculator",
+                r"\\Applications\\TextEdit.app",
+            )
+        )
+
     def test_context_sensitive_keys_require_stronger_confirmation(self):
         from agent.computer_use.application_intent import press_key_requires_stronger_confirmation
         for key in ("return", "enter", "delete", "backspace"):
