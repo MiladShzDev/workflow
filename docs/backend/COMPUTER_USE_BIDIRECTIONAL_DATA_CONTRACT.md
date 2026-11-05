@@ -1,3 +1,23 @@
+## ADR-075 — Batch 1B: shared Evidence Envelope and provenance contract
+
+The Backend now defines `EvidenceEnvelope` in `agent.computer_use.evidence` and exports it from the Computer Use package. The version-1 immutable contract normalizes:
+
+- owning `request_id`;
+- stable `source_adapter_id` and enumerated local `source_kind`;
+- exact `target_kind` / `target_id` and bounded source `locator`;
+- timezone-aware source observation timestamp;
+- opaque `content_ref`, lowercase SHA-256 digest and ADR-073 text-only MIME type;
+- `complete`, `partial` or `truncated` completeness;
+- explicit source/content trust classification.
+
+Both trust classes explicitly keep referenced content untrusted. The envelope validates metadata syntax only: it does not resolve references, recompute digests, attest adapter identity, establish freshness, authorize Actions or expose execution. The content reference is not a bearer capability. No Browser/Web source kind exists.
+
+This is intentionally distinct from the existing `ComputerUseDataEnvelope`, which describes bounded text-payload transfer metadata. The existing `ObservationSnapshotRegistry` and macOS observation result schema remain unchanged; Batch 1B does not yet bind the new envelope into snapshot registration, proposal/approval digests or pre-dispatch revalidation. Existing ActionProtocol → ActionValidator → ActionExecutor and approval boundaries remain canonical.
+
+Contract tests: `tests.test_computer_use_evidence_contract`. Local validation is pending; no runtime or macOS acceptance is claimed.
+
+---
+
 ## ADR-075 — Batch 1A: shared capability and result contracts
 
 The Backend now defines a shared, declarative capability surface for trusted local Computer Use adapters:
