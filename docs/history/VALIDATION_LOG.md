@@ -409,3 +409,12 @@
 - From `backend/`, with `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, the developer reported: `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v` — **82 tests PASS, 0 failures, 0 errors**; `python -m compileall agent api tests` completed without reported errors; `git diff --check` completed without reported errors.
 - This closes targeted local Backend validation for the ADR-075 FOCUS_APPLICATION and OBSERVE_UI_TEXT intent guards, including macOS adapter regressions. Evidence is developer-supplied; the assistant did not execute these local commands.
 - Scope limitation: CLICK, TYPE_TEXT, PRESS_KEY, IMPORT_PAYLOAD semantic binding, immutable approval binding/digest, dispatch-time revalidation, live macOS Accessibility/TCC behavior, and end-to-end action outcome verification remain unvalidated. ADR-075 remains PARTIAL / IN PROGRESS; ADR-073 acceptance is not established. Keep Computer Use execution gates disabled.
+
+
+## 2026-11-05 — ADR-075 request-scoped observation snapshot registry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/computer_use/observation_snapshot_registry.py` and `backend/tests/test_computer_use_observation_snapshot_registry.py`.
+- The in-memory registry issues opaque random references for schema-v1 `complete`/`truncated` observations, binds each reference to its owning request and exact app/window identity, expires entries after the default 30-second TTL, bounds capacity, and supports owner-scoped revocation/request cleanup.
+- Stored snapshots contain bounded element metadata only; the observation's full text is not retained. Invalid/unsupported status, schema, timestamp, duplicate element IDs and malformed metadata are rejected.
+- Source commits: `9663727d1c353887977e3c658122ad66313d9bb8`, `e74ded5e87fed939e3c7246e5154f6171ea93840`, `37f4d83eb4cdf8fd6a138906c93d51555a3ff465`, `19cc3301df0cec8f5039f1ec7e8e0c96829d9612`.
+- **NOT RUN:** local unit tests, `python -m compileall agent api tests`, and `git diff --check`. This registry is not yet integrated into the observer/API/request lifecycle; CLICK and TYPE_TEXT admission remain unchanged. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and all Computer Use execution gates disabled.
