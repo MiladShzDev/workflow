@@ -703,6 +703,109 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(approved["parameters"]["element_id"], "save-button")
         self.assertEqual(approved["parameters"]["process_id"], 4321)
 
+
+    def test_type_text_proposal_requires_exact_focused_editable_observation(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-05T10:00:00+00:00",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Document",
+            "elements": [{
+                "element_id": "document-field",
+                "ax_identifier": "document-field",
+                "identity_stable": True,
+                "role": "AXTextArea",
+                "label": "Document",
+                "value": "Existing",
+                "enabled": True,
+                "focused": True,
+                "editable": True,
+                "bounds": {"x": 10, "y": 20, "width": 300, "height": 200},
+            }],
+        }
+        reference = approval_api.container.computer_use_observation_registry.register(
+            request_id=self.payload["request_id"],
+            observation=observation,
+        )
+        payload = dict(
+            self.payload,
+            action="type_text",
+            parameters={
+                "text": "Approved exact text",
+                "target_application": "TextEdit",
+                "observation_ref": reference,
+                "application_id": "com.apple.TextEdit",
+                "window_id": "Document",
+                "element_id": "document-field",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+        )
+        created = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(
+            created.json()["proposal"]["parameters"]["text"],
+            "Approved exact text",
+        )
+
+    def test_type_text_proposal_rejects_nonfocused_observed_element(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-05T10:00:00+00:00",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Document",
+            "elements": [{
+                "element_id": "document-field",
+                "ax_identifier": "document-field",
+                "identity_stable": True,
+                "role": "AXTextArea",
+                "label": "Document",
+                "value": "Existing",
+                "enabled": True,
+                "focused": False,
+                "editable": True,
+                "bounds": {"x": 10, "y": 20, "width": 300, "height": 200},
+            }],
+        }
+        reference = approval_api.container.computer_use_observation_registry.register(
+            request_id=self.payload["request_id"],
+            observation=observation,
+        )
+        payload = dict(
+            self.payload,
+            action="type_text",
+            parameters={
+                "text": "Do not dispatch",
+                "target_application": "TextEdit",
+                "observation_ref": reference,
+                "application_id": "com.apple.TextEdit",
+                "window_id": "Document",
+                "element_id": "document-field",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+        )
+        denied = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(denied.json()["status"], "denied")
+        self.assertEqual(denied.json()["reason"], "ui_text_target_not_focused_and_editable")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
     def test_focus_application_requires_explicit_matching_focus_intent(self):
         denied = self._post_intent_bound_action(
             "focus_application", {"application": "TextEdit"}, "User: open TextEdit"
