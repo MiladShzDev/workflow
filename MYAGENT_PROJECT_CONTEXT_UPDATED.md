@@ -1,9 +1,9 @@
-## 2026-11-05 — Local GGUF Backend launch environment correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — Local GGUF Backend launch correction and Desktop generation/readiness verified (DEVELOPER-REPORTED PASS)
 
-- Repository audit found that a manually started Backend (`uvicorn main:app`) does not inherit `MYAGENT_APP_BUNDLE_PATH` that macOS `AppDelegate` supplies to the packaged Backend process. Without this environment value or an activated managed runtime, `RuntimeRegistry` correctly returns `RUNTIME_NOT_INSTALLED` even when a candidate was previously executed directly.
-- Added `backend/scripts/run_local_backend.sh` to select a complete standard Debug/Release app bundle (or accept an explicit absolute path), export `MYAGENT_APP_BUNDLE_PATH`, and launch the Backend. The API's bundled-runtime verifier remains mandatory; no security gates or runtime acquisition behavior changed.
-- Project history records a developer-reported successful direct candidate GGUF generation on Apple M4 on 2026-11-02. This does not prove the current app bundle is staged or signed correctly.
-- Local script execution, Backend tests, macOS app build/signing and real GGUF generation are pending. Native inference readiness remains unaccepted until local end-to-end evidence is recorded.
+- Root cause: a manually started Backend did not inherit `MYAGENT_APP_BUNDLE_PATH` from the packaged macOS app process, so the app-bundled runtime could be invisible to `RuntimeRegistry`. Added `backend/scripts/run_local_backend.sh` to select a complete standard Debug/Release app bundle (or accept an explicit absolute path), export the required variable and launch the Backend. The API's bundled-runtime verifier remains mandatory; no runtime download/install or security-gate bypass was introduced.
+- Developer-reported status on Apple M4: `runtime.supported=true`, `runtime_id=llama.cpp-cli`, `BUNDLED_RUNTIME_VERIFIED`, signature and artifact digest verified, `generation_enabled=true`, target `darwin/arm64`, Metal supported.
+- Developer selected `dolphin3.gguf` in Desktop and received the exact generated response `GGUF runtime is working.` to the test prompt. A subsequent status response reported `verified_for_generation=true`, `ready_for_generation=true`, `bundled_runtime_verified=true` and `setup_required=false`.
+- This developer-reported evidence confirms the local launcher → bundle verification → Desktop GGUF Chat generation → readiness path for the tested app bundle/model. The assistant did not run the macOS commands or inference. Full Backend/Flutter suites and Release package acceptance are not established by this smoke test. GGUF Chat remains text-inference-only; Computer Use gates remain `enabled=false` and `execution_enabled=false`. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`.
 
 ## 2026-11-04 — Local Chat GGUF runtime routing correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
