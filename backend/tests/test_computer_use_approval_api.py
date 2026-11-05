@@ -609,5 +609,69 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(self.store.get(created["proposal_id"])["status"], "pending_approval")
 
 
+
+    def _post_intent_bound_action(self, action, parameters, prompt):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        request_state = {
+            "request_id": self.payload["request_id"],
+            "status": "running",
+            "computer_use_enabled": True,
+            "provider": self.payload["provider_id"],
+            "computer_use_model_id": self.payload["model_id"],
+            "prompt": prompt,
+        }
+        with patch.object(approval_api.container.request_manager, "get", return_value=request_state):
+            payload = dict(self.payload, action=action, parameters=parameters)
+            return self.client.post("/api/v1/computer-use/proposals", json=payload)
+
+    def test_focus_application_requires_explicit_matching_focus_intent(self):
+        denied = self._post_intent_bound_action(
+            "focus_application", {"application": "TextEdit"}, "User: open TextEdit"
+        )
+        self.assertEqual(denied.json()["status"], "denied")
+        self.assertEqual(
+            denied.json()["reason"], "focus_target_does_not_match_explicit_user_intent"
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_focus_application_accepts_exact_explicit_focus_intent(self):
+        accepted = self._post_intent_bound_action(
+            "focus_application", {"application": "TextEdit"}, "User: focus TextEdit"
+        )
+        self.assertEqual(accepted.status_code, 201)
+        self.assertEqual(accepted.json()["proposal"]["action"], "focus_application")
+
+    def test_observe_ui_text_requires_explicit_matching_application_intent(self):
+        denied = self._post_intent_bound_action(
+            "observe_ui_text", {"application_id": "com.apple.TextEdit"},
+            "User: focus TextEdit",
+        )
+        self.assertEqual(denied.json()["status"], "denied")
+        self.assertEqual(
+            denied.json()["reason"], "observation_target_does_not_match_explicit_user_intent"
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_observe_ui_text_accepts_exact_app_and_focused_window_scope(self):
+        accepted = self._post_intent_bound_action(
+            "observe_ui_text", {"application_id": "com.apple.TextEdit"},
+            "User: read the text in TextEdit",
+        )
+        self.assertEqual(accepted.status_code, 201)
+        self.assertEqual(accepted.json()["proposal"]["action"], "observe_ui_text")
+
+    def test_observe_ui_text_rejects_model_supplied_window_selector(self):
+        denied = self._post_intent_bound_action(
+            "observe_ui_text",
+            {"application_id": "com.apple.TextEdit", "window_id": "Document"},
+            "User: read the text in TextEdit",
+        )
+        self.assertEqual(denied.json()["status"], "denied")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+
 if __name__ == "__main__":
     unittest.main()
