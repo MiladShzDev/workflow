@@ -95,5 +95,7 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         from agent.computer_use.application_intent import proposal_matches_observation_intent
         self.assertFalse(proposal_matches_observation_intent("User: focus TextEdit", "com.apple.TextEdit"))
         self.assertFalse(proposal_matches_observation_intent("User: open TextEdit", "com.apple.TextEdit"))
-\n\nif __name__ == "__main__":
+
+
+if __name__ == "__main__":
     unittest.main()
