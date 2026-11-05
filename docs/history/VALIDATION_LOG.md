@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source change: Debug/Profile and Release entitlements now both declare `com.apple.security.automation.apple-events=true` while retaining App Sandbox. Removed the Debug-only `com.apple.security.temporary-exception.apple-events` entitlement.
+- Added/updated `desktop/test/macos_permission_manifest_test.dart` to assert the exact sandbox and Apple Events entitlement values in both configurations and the existing `NSAppleEventsUsageDescription`.
+- Updated `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md` with the actual source findings: bundle identifier remains placeholder `com.example.desktop`, project signing includes ad-hoc identity configuration, the Accessibility helper uses `AXIsProcessTrusted()`, and packaged TCC identity remains unverified.
+- No macOS build, Flutter test, signed bundle inspection, TCC prompt, Accessibility/Automation grant, or real OS Action was executed in this environment. This entry is source-change tracking, **not a validation PASS**.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset. Before TCC acceptance, select an owned production bundle identifier and Developer ID signing identity, then inspect effective signed entitlements and designated requirement for Debug/Release.
+- Commands pending on macOS: `cd desktop && flutter test test/macos_permission_manifest_test.dart`; Debug/Release builds; `codesign -dv --verbose=4`, `codesign -dr -`, `codesign -d --entitlements :-`, `codesign --verify --deep --strict --verbose=2`; then the real TCC and disposable-app procedure in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+
+---
+
 ## 2026-11-05 — ADR-073 Chat Composer persistence and robust GGUF action extraction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Computer Use Composer mode now remains enabled after sending a turn and is cleared only by an explicit user toggle or conversation reset. The previous send handler forcibly set the mode to false, matching the user's report that the control switched itself off.
