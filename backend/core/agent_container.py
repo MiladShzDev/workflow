@@ -479,9 +479,9 @@ class AgentContainer:
             request_state_getter=self.request_manager.get,
             conversation_id_for_request=conversation_id_for_request,
             request_admission=self.request_manager.run_if_computer_use_active,
-            target_revalidator=lambda action, parameters, timeout: (
+            target_revalidator=lambda request_id, action, parameters, timeout: (
                 self.computer_use_engine._adapter.revalidate_observation_target(
-                    ComputerUseAction(action), parameters, timeout
+                    request_id, ComputerUseAction(action), parameters, timeout
                 )
             ),
             enabled=enabled,
