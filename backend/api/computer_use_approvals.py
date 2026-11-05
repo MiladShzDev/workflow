@@ -53,7 +53,9 @@ def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, para
     if binding is None:
         return "ui_observation_binding_missing_expired_or_ambiguous"
     if (
-        parameters.get("process_id") != binding.process_id
+        type(parameters.get("process_id")) is not int
+        or parameters.get("process_id") != binding.process_id
+        or not isinstance(parameters.get("process_instance_id"), str)
         or parameters.get("process_instance_id") != binding.process_instance_id
     ):
         return "ui_observation_process_identity_mismatch"
