@@ -132,7 +132,7 @@ if let requestedWindow {
 }
 
 let selected = [focusedWindow]
-let selectedID = focusedStableID
+let selectedID = requestedWindow ?? focusedStableID
 
 let deadline = DispatchTime.now() + .seconds(timeout)
 var elements: [[String: Any]] = []
