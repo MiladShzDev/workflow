@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
-**Date:** 2026-11-05  
-**Status:** PARTIAL SOURCE IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A PRESS_KEY + IMPORT_PAYLOAD SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN  
+**Date:** 2026-11-05
+**Status:** PARTIAL SOURCE IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A PRESS_KEY + IMPORT_PAYLOAD SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -57,12 +57,12 @@ This decision makes semantic intent a first-class admission boundary instead of 
 
 ### Implementation sequence
 
-A. Define the versioned intent-binding model and deterministic result taxonomy without changing the effective action allowlist.  
-B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.  
+A. Define the versioned intent-binding model and deterministic result taxonomy without changing the effective action allowlist.
+B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.
 C. **Source implemented in Batch 1C; local validation pending:** process-aware observation-to-element binding, exact request/app/window/element identity, stable AXIdentifier policy, approval-digest binding and dispatch-time live target revalidation for CLICK/TYPE_TEXT. This does not close postcondition verification or ADR-073 acceptance.
-- Batch 1C regression correction on `main`: validate the exact parameter-key set before validating `target_application`; normalize malformed Unicode-helper receipts to the same fail-closed target/payload-length confirmation error; update the bounded TYPE_TEXT fixture to use only the canonical process/observation binding fields. Developer-reported focused local validation: 150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped; compileall, diff checks and Swift type-check succeeded. Real macOS/TCC and ADR-073 acceptance remain open.  
-D. **Batch 2A source implemented; local validation pending:** bind PRESS_KEY to one explicit allowlisted key and exact application in the latest User turn; bind IMPORT_PAYLOAD to explicit import intent, request-owned payload bytes, direction, digest, MIME, trusted source and exact destination. Source identity is included in the existing approval digest and rechecked by the trusted transfer boundary. Return/Enter/Delete/Backspace are currently denied before persistence until distinct second-confirmation UI is implemented; every other accepted key still requires existing per-action approval.  
-E. **Existing approval digest reused and Batch 1C source implemented; local validation pending:** the canonical proposal parameters include the observation/process/element binding, and pre-dispatch revalidation runs before ActionExecutor. Do not create a second approval digest/store.  
+- Batch 1C regression correction on `main`: validate the exact parameter-key set before validating `target_application`; normalize malformed Unicode-helper receipts to the same fail-closed target/payload-length confirmation error; update the bounded TYPE_TEXT fixture to use only the canonical process/observation binding fields. Developer-reported focused local validation: 150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped; compileall, diff checks and Swift type-check succeeded. Real macOS/TCC and ADR-073 acceptance remain open.
+D. **Batch 2A source implemented; local validation pending:** bind PRESS_KEY to one explicit allowlisted key and exact application in the latest User turn; bind IMPORT_PAYLOAD to explicit import intent, request-owned payload bytes, direction, digest, MIME, trusted source and exact destination. Source identity is included in the existing approval digest and rechecked by the trusted transfer boundary. Return/Enter/Delete/Backspace are currently denied before persistence until distinct second-confirmation UI is implemented; every other accepted key still requires existing per-action approval.
+E. **Existing approval digest reused and Batch 1C source implemented; local validation pending:** the canonical proposal parameters include the observation/process/element binding, and pre-dispatch revalidation runs before ActionExecutor. Do not create a second approval digest/store.
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
 
 ### ADR-075 Batch 2A — PRESS_KEY / IMPORT_PAYLOAD (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
@@ -140,14 +140,14 @@ The envelope is metadata, not proof by itself: its constructor validates shape b
 
 #### Delivery sequence
 
-A. Complete the versioned action-intent binding and deterministic result taxonomy.  
-B. Complete request-scoped UI observation binding, snapshot identity and dispatch-time freshness checks.  
-C. Implement and validate CLICK/TYPE_TEXT against fresh UI element identity, exact content approval and independent postconditions.  
-D. Implement PRESS_KEY and IMPORT_PAYLOAD semantic/risk binding and postcondition contracts.  
-E. Define the shared capability/evidence envelope and deterministic adapter registry/router without changing the current effective action allowlist.  
-F. Deliver Workspace/Filesystem read capabilities, then approved Process/Terminal execution and structured result capture.  
-G. Add IDE-specific integrations incrementally, with an explicit supported-app/version capability matrix.  
-H. Add other local application adapters only when a stable source is justified and validated.  
+A. Complete the versioned action-intent binding and deterministic result taxonomy.
+B. Complete request-scoped UI observation binding, snapshot identity and dispatch-time freshness checks.
+C. Implement and validate CLICK/TYPE_TEXT against fresh UI element identity, exact content approval and independent postconditions.
+D. Implement PRESS_KEY and IMPORT_PAYLOAD semantic/risk binding and postcondition contracts.
+E. Define the shared capability/evidence envelope and deterministic adapter registry/router without changing the current effective action allowlist.
+F. Deliver Workspace/Filesystem read capabilities, then approved Process/Terminal execution and structured result capture.
+G. Add IDE-specific integrations incrementally, with an explicit supported-app/version capability matrix.
+H. Add other local application adapters only when a stable source is justified and validated.
 I. Run local focused/regression validation for each slice; then separate Debug macOS/TCC and real action-outcome acceptance under ADR-073 before reconsidering any execution gate.
 
 Web/browser control and website information extraction are expressly excluded from this delivery sequence and remain with Web Search. No implementation status or validation is implied by this architecture decision.
@@ -155,8 +155,8 @@ Web/browser control and website information extraction are expressly excluded fr
 
 ## ADR-074 — Bind Computer Use application launches to user intent
 
-**Date:** 2026-11-06  
-**Status:** SOURCE UPDATED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); ADR-073 ACCEPTANCE OPEN  
+**Date:** 2026-11-06
+**Status:** SOURCE UPDATED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); ADR-073 ACCEPTANCE OPEN
 **Related:** ADR-069, ADR-073; `backend/agent/computer_use/application_intent.py`, `backend/api/computer_use_approvals.py`
 
 ### Context
@@ -207,10 +207,10 @@ A model-generated `launch_application` proposal can be structurally valid and st
 
 ## ADR-073 — Text-Only Computer Use Interaction Boundary
 
-**Date:** 2026-11-04  
-**Status:** ACCEPTED ARCHITECTURE DECISION / BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)  
-**Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)  
-**Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries  
+**Date:** 2026-11-04
+**Status:** ACCEPTED ARCHITECTURE DECISION / BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)
+**Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)
+**Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries
 **Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -253,8 +253,8 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 
 ## ADR-072 — Bidirectional Computer Interaction and Data Transfer within Computer Use
 
-**Date:** 2026-11-02  
-**Status:** SUPERSEDED BY ADR-073 FOR MULTIMODAL/BINARY TRANSFER; REUSABLE EXECUTION AND APPROVAL FOUNDATIONS RETAINED  
+**Date:** 2026-11-02
+**Status:** SUPERSEDED BY ADR-073 FOR MULTIMODAL/BINARY TRANSFER; REUSABLE EXECUTION AND APPROVAL FOUNDATIONS RETAINED
 **Related:** ADR-069, ADR-070, ADR-071; `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`
 
 ### Context
@@ -295,8 +295,8 @@ This gives Computer Use one coherent ownership boundary; preserves Local executi
 
 ## ADR-071 — Single-Action Chat Computer Use Execution Runtime
 
-**Date:** 2026-10-31  
-**Status:** PROPOSED — contract review and local validation pending; disabled Backend use-case source added  
+**Date:** 2026-10-31
+**Status:** PROPOSED — contract review and local validation pending; disabled Backend use-case source added
 **Related:** ADR-069, ADR-070; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`
 
 ### Context
@@ -330,8 +330,8 @@ Reusing the existing multi-step workflow orchestrator would violate ADR-069 beca
 
 ## ADR-070 — Per-launch local Desktop authentication for Computer Use API
 
-**Date:** 2026-10-31  
-**Status:** SOURCE IMPLEMENTED; LOCAL DEBUG VALIDATION USER-REPORTED PASS  
+**Date:** 2026-10-31
+**Status:** SOURCE IMPLEMENTED; LOCAL DEBUG VALIDATION USER-REPORTED PASS
 **Related:** ADR-067, ADR-069; `backend/api/local_client_auth.py`, `desktop/lib/services/local_backend_auth.dart`
 
 ### Context
@@ -358,8 +358,8 @@ Binding FastAPI to loopback and checking the Backend health identity does not au
 
 ## ADR-069 — Chat-wide Local Computer Use with Selected Provider and Per-Action Approval
 
-**Date:** 2026-10-31  
-**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; Chat proposal/review and disabled execution foundation source-implemented; end-to-end Chat execution NOT ACCEPTED  
+**Date:** 2026-10-31
+**Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; Chat proposal/review and disabled execution foundation source-implemented; end-to-end Chat execution NOT ACCEPTED
 **Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -393,8 +393,8 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 
 ## ADR-067 — External backend lifecycle for macOS Debug
 
-**Date:** 2026-10-28  
-**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION REQUIRED  
+**Date:** 2026-10-28
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION REQUIRED
 **Related:** ADR-066; `desktop/lib/services/backend_supervisor.dart`, `desktop/macos/Runner/AppDelegate.swift`
 
 ### Decision
@@ -414,8 +414,8 @@ Computer Use must be available from Chat, not only from Workspace-oriented flows
 
 ## ADR-066 — Bundle inference engines in the macOS Apple Silicon application
 
-**Date:** 2026-10-27  
-**Status:** DECIDED; SOURCE IMPLEMENTATION PARTIAL; BINARY PACKAGING AND VALIDATION OPEN  
+**Date:** 2026-10-27
+**Status:** DECIDED; SOURCE IMPLEMENTATION PARTIAL; BINARY PACKAGING AND VALIDATION OPEN
 **Related:** ADR-064, ADR-065; docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md
 
 ### Context
@@ -453,8 +453,8 @@ The toolchain values in the lock file are a **pinned candidate baseline, not a v
 
 ## ADR-065 — Evidence-based Metal runtime target selection
 
-**Date:** 2026-10-27  
-**Status:** SOURCE IMPLEMENTED; VALIDATION AND RELEASE ACCEPTANCE OPEN  
+**Date:** 2026-10-27
+**Status:** SOURCE IMPLEMENTED; VALIDATION AND RELEASE ACCEPTANCE OPEN
 **Related:** ADR-062, ADR-060; `docs/protocols/LLAMA_CPP_MACOS_ARM64_RELEASE_RUNBOOK.md`
 
 ### Context
@@ -479,7 +479,7 @@ The runtime catalog matches exact OS, architecture, backend and ABI dimensions. 
 
 ## ADR-064 — Independent model source and storage lifecycles
 
-**Date:** 2026-10-26  
+**Date:** 2026-10-26
 **Status:** ACCEPTED DESIGN; BACKEND IMPLEMENTATION PARTIAL; LOCAL VALIDATION PENDING
 
 ### Context
@@ -507,7 +507,7 @@ MYAGENT supports read-only model discovery for Hugging Face and the Ollama Libra
 
 ## ADR-063 — Durable Runtime Install Operation Records (IMPLEMENTED; VALIDATION PENDING)
 
-**Date:** 2026-10-25  
+**Date:** 2026-10-25
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING
 
 The runtime-install operation API now stores sanitized operation status, progress, result/error code, timestamps, and cancellation intent in SQLite under the configured per-user app-state root. The store must already exist and pass private-directory checks; no implicit provisioning occurs. At startup, queued/running records are marked failed with RUNTIME_INSTALL_INTERRUPTED_BY_RESTART rather than resuming an installer whose in-flight trust/download/extraction/activation state cannot be safely reconstructed. This restores status observability, not execution resumption. Multi-worker cancellation delivery and full crash recovery remain open. Focused backend validation is pending; runtime acquisition remains fail-closed and Phase 25.7 remains OPEN / NOT ACCEPTED.
@@ -532,8 +532,8 @@ This helper is not an authorization boundary and must only receive a contract re
 
 ## ADR-062 — Declarative Runtime Manifest Contract v2
 
-**Date:** 2026-10-24  
-**Status:** V2 PARSER/LOADER/CATALOG INTEGRATED FOR REVIEW ONLY; INSTALLER INTEGRATION AND LOCAL VALIDATION OPEN  
+**Date:** 2026-10-24
+**Status:** V2 PARSER/LOADER/CATALOG INTEGRATED FOR REVIEW ONLY; INSTALLER INTEGRATION AND LOCAL VALIDATION OPEN
 **Related:** ADR-058, ADR-060, ADR-061; docs/protocols/RUNTIME_PACKAGING_AUDIT.md
 
 ### Context
@@ -564,8 +564,8 @@ An additive parser avoids breaking schema-v1 callers and permits the new contrac
 
 ## ADR-060 — Release-owned Runtime acquisition configuration delivery
 
-**Date:** 2026-10-24  
-**Status:** ACCEPTED DESIGN; IMPLEMENTATION AND RELEASE VALIDATION OPEN  
+**Date:** 2026-10-24
+**Status:** ACCEPTED DESIGN; IMPLEMENTATION AND RELEASE VALIDATION OPEN
 **Related:** ADR-058, ADR-059; `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`
 
 ### Context
@@ -596,8 +596,8 @@ A signed release bundle provides a reviewable ownership boundary for trust polic
 
 ## ADR-059 — Explicit application-state-root handoff for runtime replay state
 
-**Date:** 2026-10-23  
-**Status:** PARTIALLY IMPLEMENTED ON macOS; VALIDATION AND CROSS-PLATFORM INTEGRATION OPEN  
+**Date:** 2026-10-23
+**Status:** PARTIALLY IMPLEMENTED ON macOS; VALIDATION AND CROSS-PLATFORM INTEGRATION OPEN
 **Related:** ADR-058; docs/desktop/RUNTIME_REPLAY_STATE_OWNERSHIP.md
 
 ### Context and source evidence
@@ -629,8 +629,8 @@ The process boundary now exists for macOS, so the earlier blanket claim that the
 
 ## ADR-058 — Install-Time Host Detection and Consent-Gated Runtime Acquisition
 
-**Date:** 2026-10-23  
-**Status:** ACCEPTED; IMPLEMENTATION NOT COMPLETE  
+**Date:** 2026-10-23
+**Status:** ACCEPTED; IMPLEMENTATION NOT COMPLETE
 **Supersedes:** ADR-057's requirement to bundle a native inference baseline in each distribution. ADR-057's trust, consent, staging, health-check, offline and rollback safeguards remain applicable.
 
 ### Context
@@ -661,7 +661,7 @@ A native inference dependency can vary by operating system, CPU architecture, AB
 
 ## ADR-057 — Bundled Baseline Runtime and Consent-Gated Platform Updates
 
-**Date:** 2026-10-23  
+**Date:** 2026-10-23
 **Status:** ACCEPTED AS TARGET ARCHITECTURE; IMPLEMENTATION NOT COMPLETE
 
 ### Decision
@@ -705,7 +705,7 @@ A bundled baseline provides immediate offline usability and a known-good recover
 
 ## ADR-056 — Release-controlled Runtime Trust Store and Durable Replay State
 
-**Date:** 2026-10-23  
+**Date:** 2026-10-23
 **Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
 
 ### Decision
@@ -731,7 +731,7 @@ Source and regression tests have been committed. Local execution of the new trus
 
 ## ADR-054 — Request-scoped WebView Network/SSE capture
 
-**Date:** 2026-10-22  
+**Date:** 2026-10-22
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
 
 ### Decision
@@ -756,7 +756,7 @@ Unit tests were added for provider-session serialization predicates and exact ca
 
 ## ADR-053 — Correlated Provider response lifecycle and terminal-once semantics
 
-**Date:** 2026-10-22  
+**Date:** 2026-10-22
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
 
 ### Decision
@@ -786,7 +786,7 @@ Regression tests were added for event ordering, invalid transitions, identity va
 
 ## ADR-052 — Isolated request classification before response generation
 
-**Date:** 2026-10-21  
+**Date:** 2026-10-21
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
 
 ### Decision
@@ -810,7 +810,7 @@ Regression tests were added for classification scope, direct CHAT/PROJECT routin
 
 ## ADR-051 — Terminal-gated ChatGPT response publication
 
-**Date:** 2026-10-21  
+**Date:** 2026-10-21
 **Status:** IMPLEMENTED IN SOURCE; LOCAL VALIDATION REQUIRED
 
 ### Decision
@@ -834,7 +834,7 @@ Source/test changes were committed, but local Flutter tests, formatter/analyzer,
 
 ---
 
-**Date:** 2026-10-19  
+**Date:** 2026-10-19
 **Status:** IMPLEMENTED IN SOURCE; VALIDATION PENDING
 
 ### Decision
@@ -860,7 +860,7 @@ Source and regression tests have been added. Flutter tests, dependency resolutio
 
 ## ADR-050 — Provider-First Semantic Request Classification
 
-**Date:** 2026-10-19  
+**Date:** 2026-10-19
 **Status:** ACCEPTED DESIGN; IMPLEMENTATION IN PROGRESS
 
 ### Decision
@@ -2452,7 +2452,7 @@ A runtime-adapter boundary avoids coupling agent routing to a single inference l
 
 ## ADR-055 — Trusted Runtime Manifest Verification Boundary
 
-**Date:** 2026-10-23  
+**Date:** 2026-10-23
 **Status:** DESIGN ACCEPTED; SIGNATURE VERIFIER IMPLEMENTED IN SOURCE; LOCAL VALIDATION PENDING
 
 ### Decision
@@ -2477,8 +2477,8 @@ The side-effect-free verifier and focused tests are now present in source. This 
 
 ## ADR-061 — App-managed native runtime and dependency lifecycle
 
-**Date:** 2026-10-24  
-**Status:** PRODUCT DIRECTION ACCEPTED; IMPLEMENTATION AND RELEASE VALIDATION OPEN  
+**Date:** 2026-10-24
+**Status:** PRODUCT DIRECTION ACCEPTED; IMPLEMENTATION AND RELEASE VALIDATION OPEN
 **Related:** ADR-054, ADR-055, ADR-060; `docs/protocols/RUNTIME_PACKAGING_AUDIT.md`, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`
 
 ### Context
@@ -2517,7 +2517,7 @@ This ADR records the product direction and implementation plan only. It does **n
 
 ## ADR-068 — قرارداد یکپارچهٔ Local AI Setup و lifecycle مدل‌ها
 
-**Date:** 2026-10-28  
+**Date:** 2026-10-28
 **Status:** ACCEPTED AS PRODUCT/ARCHITECTURE CONTRACT; IMPLEMENTATION NOT STARTED
 
 ### Decision
