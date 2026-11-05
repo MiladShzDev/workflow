@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Added trusted, read-only `WorkspaceEvidenceAdapter` for explicit project/workspace-scoped bounded UTF-8 file evidence and non-recursive directory listing. Reuses `TrustedCapabilityRegistry` and `EvidenceEnvelope`; registered in `AgentContainer` beside macOS Accessibility.
+- Added descriptor-relative no-follow traversal, strict UTF-8, symlink/special-file rejection, and file/directory output limits. No mutation, Action dispatch, approval or execution-gate changes.
+- Focused regression tests added; local execution/compile/full-suite validation remains pending. See `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
 
 - Developer-reported validation at exact implementation checkout `62a0473a11f8a6d6d9fa663a87bb207afcc0d639`: focused capability/evidence/macOS adapter/AgentContainer suites **83/83 OK**; full Backend discovery **2,464 tests OK, 11 skipped, 0 failures/errors**; compileall succeeded and `git diff --check` was clean.
