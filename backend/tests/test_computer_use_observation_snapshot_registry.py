@@ -122,5 +122,91 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         self.assertIsNone(registry.get(second, request_id="request-1"))
 
 
+    def test_bind_target_requires_process_identity_and_unique_ax_identifier(self):
+        registry = ObservationSnapshotRegistry()
+        observation = _observation(
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+            elements=[dict(
+                _observation()["elements"][0],
+                ax_identifier="save-button",
+                identity_stable=True,
+            )],
+        )
+        reference = registry.register(request_id="request-1", observation=observation)
+        binding = registry.bind_target(
+            reference,
+            request_id="request-1",
+            application_id="com.apple.TextEdit",
+            window_id="window-1",
+            element_id="element-1",
+        )
+        self.assertIsNotNone(binding)
+        self.assertEqual(binding.process_id, 4321)
+        self.assertEqual(binding.process_instance_id, "4321:1793872800000")
+        self.assertEqual(binding.ax_identifier, "save-button")
+        with self.assertRaises(Exception):
+            binding.process_id = 9999
+
+    def test_bind_target_rejects_wrong_owner_scope_and_expired_observation(self):
+        now = [10.0]
+        registry = ObservationSnapshotRegistry(ttl_seconds=2, clock=lambda: now[0])
+        observation = _observation(
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+            elements=[dict(_observation()["elements"][0], ax_identifier="save-button", identity_stable=True)],
+        )
+        reference = registry.register(request_id="request-1", observation=observation)
+        arguments = {
+            "application_id": "com.apple.TextEdit",
+            "window_id": "window-1",
+            "element_id": "element-1",
+        }
+        self.assertIsNone(registry.bind_target(reference, request_id="request-2", **arguments))
+        self.assertIsNone(registry.bind_target(reference, request_id="request-1", **{**arguments, "window_id": "window-2"}))
+        now[0] = 12.0
+        self.assertIsNone(registry.bind_target(reference, request_id="request-1", **arguments))
+
+    def test_bind_target_rejects_index_path_and_duplicate_ax_identifiers(self):
+        registry = ObservationSnapshotRegistry()
+        fallback = _observation(
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+        )
+        fallback_ref = registry.register(request_id="request-1", observation=fallback)
+        arguments = {
+            "request_id": "request-1",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "window-1",
+            "element_id": "element-1",
+        }
+        self.assertIsNone(registry.bind_target(fallback_ref, **arguments))
+
+        first = dict(_observation()["elements"][0], ax_identifier="duplicate", identity_stable=True)
+        second = dict(first, element_id="element-2")
+        duplicate_ref = registry.register(
+            request_id="request-1",
+            observation=_observation(
+                process_id=4321,
+                process_instance_id="4321:1793872800000",
+                elements=[first, second],
+            ),
+        )
+        self.assertIsNone(registry.bind_target(duplicate_ref, **arguments))
+
+    def test_process_identity_must_be_complete_and_valid(self):
+        registry = ObservationSnapshotRegistry()
+        with self.assertRaisesRegex(ValueError, "process identity must be complete"):
+            registry.register(
+                request_id="request-1",
+                observation=_observation(process_id=4321),
+            )
+        with self.assertRaisesRegex(ValueError, "process_id"):
+            registry.register(
+                request_id="request-1",
+                observation=_observation(process_id=True, process_instance_id="instance-1"),
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
