@@ -394,3 +394,10 @@
 - Applied that exact formatting-only adjustment to canonical `main` in commit `c7b676fcf4250c63238bc6347d37f03eb70114db`.
 - Developer-reported worktree also contains modified and untracked files under `backend/data/` following local test activity. These are runtime/test data and must be preserved; do not clean, reset, or stage them wholesale.
 - This closes the identified `main.dart` formatting discrepancy only. Flutter analyzer informational findings, packaged macOS/TCC validation, and live Local Ollama E2E remain separate validation items.
+
+## 2026-11-05 — ADR-075 FOCUS_APPLICATION / OBSERVE_UI_TEXT test syntax correction (LOCAL VALIDATION PENDING)
+
+- The first developer-reported local validation attempt against source tip `4c802053160dfe790312dde0a71a77dccf5bdff3` stopped before running the suites: `backend/tests/test_computer_use_application_intent.py:98` contained a literal `\\n\\n` token before the `__main__` guard, causing `SyntaxError: unexpected character after line continuation character`.
+- Corrected the test-file line endings only; no production behavior, action policy, or feature gate changed. Fix commit: `3f17f39b30deed529192f7ab7d57ebf34fcc6f15`.
+- The reported `python -m compileall agent api tests` also identified the same syntax error. The application-intent and approval API source modules compiled in that run; this does not constitute test-suite validation.
+- Rerun the focused intent, approval API, and macOS adapter suites, then `python -m compileall agent api tests` and `git diff --check` from `backend/`. Results remain **PENDING** until developer-reported output is received. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and do not perform live OS actions.
