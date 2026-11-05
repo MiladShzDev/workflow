@@ -289,8 +289,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 or not isinstance(bounds, dict)
                 or isinstance(x, bool) or not isinstance(x, (int, float))
                 or isinstance(y, bool) or not isinstance(y, (int, float))
-                or not (bounds.get("x", float("inf")) <= x <= bounds.get("x", 0) + bounds.get("width", 0))
-                or not (bounds.get("y", float("inf")) <= y <= bounds.get("y", 0) + bounds.get("height", 0))
+                or x != bounds.get("x", float("inf")) + bounds.get("width", 0) / 2
+                or y != bounds.get("y", float("inf")) + bounds.get("height", 0) / 2
             ):
                 return False
         elif (
