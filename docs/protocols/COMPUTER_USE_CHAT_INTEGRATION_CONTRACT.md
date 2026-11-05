@@ -3,7 +3,7 @@
 - PRESS_KEY proposals must match one explicit allowlisted key and exact target application in the latest Backend-registered User turn. Shortcut combinations and ambiguous/mismatched requests fail closed.
 - IMPORT_PAYLOAD proposals must match explicit import intent and exact target; Backend verifies request ownership, egress direction, MIME, digest and actual bytes, then binds the trusted envelope source identity into the existing approval digest. Trusted macOS transfer rechecks that source identity.
 - Detailed contract and local validation commands: docs/protocols/COMPUTER_USE_ACTION_INTENT_BINDING.md.
-- Existing per-action approval and ActionProtocol → ActionValidator → ActionExecutor path remain canonical. No execution gate is enabled. Distinct second-confirmation UI for context-sensitive keys remains open.
+- Existing per-action approval and ActionProtocol → ActionValidator → ActionExecutor path remain canonical. No execution gate is enabled. Return/Enter/Delete/Backspace are denied before persistence until a distinct second-confirmation UI is implemented.
 
 ---
 
