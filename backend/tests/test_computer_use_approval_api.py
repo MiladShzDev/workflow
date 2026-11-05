@@ -638,7 +638,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             self.payload,
             action="click",
             parameters={
-                "x": 15, "y": 25, "target_application": "TextEdit",
+                "x": 60, "y": 40, "target_application": "TextEdit",
                 "observation_ref": "missing-observation",
                 "application_id": "com.apple.TextEdit",
                 "window_id": "Document",
@@ -687,7 +687,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             self.payload,
             action="click",
             parameters={
-                "x": 15, "y": 25, "target_application": "TextEdit",
+                "x": 60, "y": 40, "target_application": "TextEdit",
                 "observation_ref": reference,
                 "application_id": "com.apple.TextEdit",
                 "window_id": "Document",
