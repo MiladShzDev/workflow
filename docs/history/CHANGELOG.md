@@ -196,3 +196,10 @@
 
 ### Fixed
 - Corrected a literal escaped-newline token in the ADR-075 application-intent test module that prevented Python from importing the test file. No runtime behavior or Computer Use execution gate changed; local validation remains pending.
+
+
+## 2026-11-05 — ADR-075 FOCUS_APPLICATION / OBSERVE_UI_TEXT validation PASS
+
+- Developer-reported local Backend validation: **82/82 targeted tests PASS** across application-intent, approval API and macOS adapter suites; `compileall agent api tests` and `git diff --check` completed without reported errors.
+- Validation was performed with `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset. No Computer Use execution gate was enabled.
+- This validates only the implemented focus/observation intent-guard slice. ADR-075 remains in progress; remaining action bindings, immutable approval binding and dispatch-time revalidation are not covered. See `docs/history/VALIDATION_LOG.md`.
