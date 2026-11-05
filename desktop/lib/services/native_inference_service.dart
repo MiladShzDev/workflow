@@ -265,17 +265,14 @@ class NativeInferenceService {
     http.Client? client,
   }) {
     if (modelKind == 'gguf') {
-      if (disclosureId != null || disclosureDigest != null) {
+      if (computerUseEnabled || disclosureId != null || disclosureDigest != null) {
         throw ArgumentError(
-          'GGUF Chat does not yet support text-file disclosures.',
+          'GGUF Chat currently supports text inference only; Computer Use and text disclosures require Local Ollama.',
         );
       }
       return generateWithLocalGGUF(
         modelPath: modelPath,
         prompt: prompt,
-        computerUseEnabled: computerUseEnabled,
-        providerId: providerId,
-        conversationId: conversationId,
         requestId: requestId,
         client: client,
       );
