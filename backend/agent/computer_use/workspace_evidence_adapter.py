@@ -172,13 +172,14 @@ class WorkspaceEvidenceAdapter:
         root_fd: int, project_id: str, workspace_id: str
     ) -> None:
         """Verify identity from the already-pinned root, not a re-resolved path."""
-        metadata_dir_fd = os.open(
-            ".myagent",
-            WorkspaceEvidenceAdapter._DIRECTORY_FLAGS,
-            dir_fd=root_fd,
-        )
+        metadata_dir_fd = -1
         metadata_fd = -1
         try:
+            metadata_dir_fd = os.open(
+                ".myagent",
+                WorkspaceEvidenceAdapter._DIRECTORY_FLAGS,
+                dir_fd=root_fd,
+            )
             metadata_fd = os.open(
                 "project.json",
                 WorkspaceEvidenceAdapter._FILE_FLAGS,
@@ -215,7 +216,8 @@ class WorkspaceEvidenceAdapter:
         finally:
             if metadata_fd >= 0:
                 os.close(metadata_fd)
-            os.close(metadata_dir_fd)
+            if metadata_dir_fd >= 0:
+                os.close(metadata_dir_fd)
 
     def read_text_file(
         self,
