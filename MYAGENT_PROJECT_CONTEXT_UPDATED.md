@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-073 Debug macOS TCC acceptance scope and manifest test (DEVELOPER-REPORTED PASS)
+
+- User clarified Computer Use macOS acceptance must target the source checkout running with `cd desktop && flutter run -d macos`; Release/package build and distribution signing are explicitly out of scope.
+- Developer reported `cd desktop && flutter test test/macos_permission_manifest_test.dart`: **1/1 PASS**. This validates source declarations only, not runtime TCC permissions.
+- Debug Backend is launched separately from the source checkout. The Accessibility/Apple Events TCC responsible identity of its spawned Swift/osascript helpers must be established from live process/prompt evidence; do not assume Runner owns those permissions.
+- Updated the macOS acceptance runbook to Debug-only. Execution remains disabled pending live Debug TCC and real OS Action verification.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Debug/Profile and Release now declare sandboxed Apple Events automation entitlement; removed the Debug-only temporary exception. Added Flutter manifest regression coverage for both configurations.
