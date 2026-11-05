@@ -25,7 +25,7 @@ This is a Computer Use API caller-authentication boundary, not general authentic
 
 # Computer Use Chat Approval Lifecycle — Backend
 
-> **Current Source status (2026-11-01):** This document's historical CU-03/CU-04A descriptions are retained, but statements below that there is no Execute endpoint or no caller authentication have been superseded. The current router has authenticated proposal and Execute/Status routes; AgentContainer constructs the execution use case, and the API keeps it disabled with `enabled=False`. Provider/WebView proposal extraction and full end-to-end OS activation remain incomplete. Full audit: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
+> **Current Source status (2026-11-04):** The router has authenticated proposal and Execute/Status routes; AgentContainer constructs the typed execution use case. Local Ollama Chat registers the Computer Use request identity in RequestStateManager through `register_local_computer_use_request`. However, the API still constructs the use case with `enabled=False`, so an approved proposal cannot dispatch an OS Action. Packaged macOS/TCC, Release entitlement behavior and live Local Ollama Action acceptance remain incomplete. Older statements below that Local request identity registration is absent are superseded. Full audit: `docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md`.
 
 
 ## Scope
