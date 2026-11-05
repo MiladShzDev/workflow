@@ -1,4 +1,16 @@
-## 2026-11-05 — ADR-075 Batch 1C regression correction and focused local validation (DEVELOPER-REPORTED PASS; REAL MACOS SMOKE SKIPPED)
+## 2026-11-05 — ADR-075 Batch 1C CLOSED: focused validation and live TextEdit Accessibility smoke PASS (DEVELOPER-REPORTED)
+
+- Scope accepted: request-scoped UI observation/target binding, canonical approval-digest binding, and dispatch-time freshness checks for `CLICK` / `TYPE_TEXT`. Implementation commits: `3491d0891b14d804872925bf84324c85481f7f7e` (macOS adapter validation ordering and fail-closed receipt error) and `33b8296117963e3bd259ff74a9758919830523b4` (canonical bounded TYPE_TEXT test fixture).
+- Focused Backend validation from the developer's macOS checkout, working directory `backend/`: six focused unittest modules ran **150 tests, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**. The skipped smoke was subsequently run separately as recorded below.
+- Reported successful commands: `python -m compileall agent api tests`; scoped and working-tree `git diff --check`; and `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`.
+- Live read-only Accessibility smoke command: `MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1 python -m unittest tests.test_macos_accessibility_observer -v` — **14 tests ran, OK, 0 failures/errors (2.084s)**. This included `MacOSAccessibilityRealSmokeTests.test_textedit_accessibility_observation_returns_text_only_metadata`; TextEdit returned at least one text element and no image/screenshot payload.
+- Evidence provenance: developer-provided terminal output in this conversation. These local commands were not re-executed by the documentation update. The smoke establishes live TextEdit Accessibility observation only; it did not dispatch click/type or any other UI action.
+- Acceptance boundary: Batch 1C's bounded source, regression and live-observation criteria are complete. The residual Accessibility-to-OS-input TOCTOU interval and unverified TYPE_TEXT postcondition remain documented limitations, not claims of verified action outcome. Packaged-app TCC identity and ADR-073 end-to-end acceptance remain open. ADR-075 overall remains `PARTIAL / IN PROGRESS`.
+- All Computer Use execution gates remain disabled. Preserve all local `backend/data/` artifacts; none were staged, reset or deleted.
+
+---
+
+## 2026-11-05 — ADR-075 Batch 1C initial regression validation (HISTORICAL; REAL MACOS SMOKE WAS SKIPPED IN THIS RUN)
 
 - Implementation commit: `3491d0891b14d804872925bf84324c85481f7f7e`; focused test-fixture commit: `33b8296117963e3bd259ff74a9758919830523b4`; validated checkout was fast-forwarded to `d5226ca7e62645b751888c0a2467d5a0f6005fdf` on `main`.
 - From the developer's macOS checkout, working directory `backend/`, the six focused unittest modules ran **150 tests, OK, 0 failures/errors, 1 skipped**. The skipped test is the opt-in real macOS Accessibility smoke test (`MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1` was not enabled).
