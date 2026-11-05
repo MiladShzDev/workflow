@@ -41,7 +41,7 @@ AX identifiers are application-provided locators, not globally durable OS object
 - `request_id`;
 - `observation_ref`;
 - `application_id` and `window_id`;
-- `element_id` and `ax_identifier`;
+- `element_id`, `ax_identifier`, exact observed role and label;
 - `process_id` and `process_instance_id`;
 - source observation time and element role;
 - observed enabled/focused/editable state and immutable geometry metadata.
