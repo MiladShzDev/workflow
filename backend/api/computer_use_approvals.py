@@ -39,6 +39,44 @@ def _execution_enabled() -> bool:
     return execution_use_case.enabled is True
 
 
+def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, parameters: dict) -> str | None:
+    """Bind CLICK/TYPE_TEXT proposals to one request-owned observed AX element."""
+    if action not in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT}:
+        return None
+    binding = container.computer_use_observation_registry.bind_target(
+        parameters.get("observation_ref"),
+        request_id=request_id,
+        application_id=parameters.get("application_id"),
+        window_id=parameters.get("window_id"),
+        element_id=parameters.get("element_id"),
+    )
+    if binding is None:
+        return "ui_observation_binding_missing_expired_or_ambiguous"
+    if (
+        parameters.get("process_id") != binding.process_id
+        or parameters.get("process_instance_id") != binding.process_instance_id
+    ):
+        return "ui_observation_process_identity_mismatch"
+    if action is ComputerUseAction.CLICK:
+        bounds = binding.bounds
+        x, y = parameters.get("x"), parameters.get("y")
+        if (
+            binding.enabled is not True or bounds is None
+            or isinstance(x, bool) or not isinstance(x, (int, float))
+            or isinstance(y, bool) or not isinstance(y, (int, float))
+            or not (bounds["x"] <= x <= bounds["x"] + bounds["width"])
+            or not (bounds["y"] <= y <= bounds["y"] + bounds["height"])
+        ):
+            return "ui_click_target_not_enabled_or_coordinate_outside_observed_element"
+    elif (
+        binding.focused is not True
+        or binding.editable is not True
+        or binding.role not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
+    ):
+        return "ui_text_target_not_focused_and_editable"
+    return None
+
+
 @router.get("/auth-check")
 async def local_client_auth_check():
     """Confirm that the caller possesses the current Desktop launch credential."""
@@ -135,6 +173,13 @@ async def create_proposal(payload: ProposalRequest):
                 "status": "denied",
                 "reason": "observation_target_does_not_match_explicit_user_intent",
             }
+    binding_error = _validate_ui_target_binding(
+        payload.request_id,
+        action,
+        dict(canonical.parameters["parameters"]),
+    )
+    if binding_error is not None:
+        return {"success": False, "status": "denied", "reason": binding_error}
     destructive = action is ComputerUseAction.CLOSE_APPLICATION
     request = ComputerUseRequest(
         action=action,
