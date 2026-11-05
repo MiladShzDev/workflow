@@ -1,3 +1,12 @@
+## 2026-11-05 — Computer Use action-specific intent validation design (ADR-075 PROPOSED)
+
+- Repository review confirms ADR-074 binds LAUNCH_APPLICATION only. The effective macOS Chat allowlist additionally admits FOCUS_APPLICATION, OBSERVE_UI_TEXT, CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD; structural validation does not prove semantic intent for these Actions.
+- ADR-075 proposes deterministic per-Action binding to the latest registered User turn, exact target/parameters, fresh UI evidence, immutable approval evidence and independent postcondition verification.
+- CLOSE_APPLICATION and RUN_PROCESS remain excluded by policy; READ_SCREEN remains retired. No execution policy or feature gate changed.
+- This is a design-only milestone. Implementation, local regression validation and ADR-073 Debug/TCC acceptance remain open.
+
+---
+
 ## 2026-11-06 — Computer Use launch intent binding (FOCUSED LOCAL VALIDATION PASS; ADR-073 ACCEPTANCE OPEN)
 
 - Backend proposal admission binds `launch_application` targets to the latest explicit User turn registered with the request. Persian Calculator aliases map to Calculator; mismatched or unresolved targets are rejected before proposal persistence.
