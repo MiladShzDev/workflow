@@ -230,6 +230,9 @@ class MacOSAccessibilityObserverFreshnessTests(unittest.TestCase):
         changed = dict(self.element, role="AXTextField")
         with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[changed])):
             self.assertIsNone(self.observer.revalidate_target(self.binding))
+        changed_label = dict(self.element, label="Different control")
+        with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[changed_label])):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
 
 
 
