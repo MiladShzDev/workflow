@@ -75,7 +75,7 @@ def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, para
     elif (
         binding.focused is not True
         or binding.editable is not True
-        or binding.role not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
+        or binding.role not in {"AXTextField", "AXTextArea"}
     ):
         return "ui_text_target_not_focused_and_editable"
     return None
