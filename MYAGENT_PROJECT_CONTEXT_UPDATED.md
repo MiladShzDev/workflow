@@ -1,10 +1,10 @@
-## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (FOCUSED FLUTTER SERVICE VALIDATION PASS; LIVE E2E OPEN)
 
 - Removed the Desktop Chat preflight rejection for local providers configured with `model_kind=gguf`. GGUF Computer Use prompts now include the same text-only instruction boundary as other supported local inference.
 - `generateForLocalChat` now routes GGUF Computer Use directly to the bundled `/api/v1/native-inference/gguf/generate` endpoint, forwarding the exact provider, conversation and request identities. The existing response envelope validator still requires `untrusted_model_output`, matching identities/model filename, `proposal_available=false` and `execution_enabled=false`.
 - The existing Chat response parser continues to convert a typed textual action response into a Backend proposal; it does not execute model output. Backend validation, explicit per-proposal approval and the separate execution gate remain mandatory.
 - GGUF text-file disclosure remains rejected before inference; this change does not broaden the text-ingress contract. Non-local Providers remain unsupported for Chat Computer Use.
-- Added a positive native-GGUF routing/envelope regression and a separate fail-closed GGUF disclosure regression. Updated the Chat/service implementation and this contract. Local Flutter tests, formatter/analyzer, full suites and macOS live execution have not been run by the assistant.
+- Added a positive native-GGUF routing/envelope regression and a separate fail-closed GGUF disclosure regression. Developer then reported `flutter test test/native_inference_service_test.dart` **34/34 PASS** on `88d7a2a0f223348b1ab31588b7107d7c301f81df`. Formatter/analyzer, full suites and macOS live execution remain unverified.
 - No execution gate was enabled. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset until local acceptance and macOS permission checks.
 
 ---
