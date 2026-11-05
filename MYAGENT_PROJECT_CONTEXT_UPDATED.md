@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-075 Batch 2D legacy ProcessManager override compatibility (REVALIDATION PENDING)
+
+- Developer validation at `a3124433e967b732edcc36e3126260c7d70e437d`: focused Batch 2D **70/70 OK**, compileall and diff-check clean; full Backend suite **2,487 tests with 8 failures, 3 errors, 11 skipped**.
+- Root cause identified in ProcessAction: new keyword argument `capture_terminal_evidence=True` broke existing ProcessManager subclasses overriding `run(executable, arguments, cwd, timeout)`.
+- Corrected on `main` using `ProcessManager.run_with_terminal_evidence()`, a ContextVar-scoped opt-in that delegates through the original four-argument override contract. Added regression coverage.
+- Commits: `27e145fa1c2996dae85169df043d4fdcfc911619`, `b88edeb7b5eb45d2b01a8b70d1d24fcb954ccdea`, `94ec4d9c22081392c86cdcf5897f8a642042b252`.
+- Focused/full revalidation is pending. The replan/checkpoint failures must be reassessed after this compatibility fix; do not mark Batch 2D validated until the full suite is clean.
+- Preserve `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Branch: `main`. Added a trusted READ_ONLY ProcessEvidenceAdapter over the existing ProcessManager.
