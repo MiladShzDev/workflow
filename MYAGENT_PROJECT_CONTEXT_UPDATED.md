@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 slice B: focus/observe admission source updated (LOCAL VALIDATION PENDING)
+
+- Added Backend semantic intent admission for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`, using the latest registered User turn and exact normalized application target.
+- Observation rejects untrusted model-supplied window selectors and currently recognizes TextEdit, Calculator, Finder and Safari bundle IDs.
+- Added focused resolver/API regressions. Local validation pending. Immutable intent digest, pre-dispatch revalidation and ADR-073 Debug/TCC acceptance remain open; keep Computer Use gates disabled.
+
+---
+
 ## 2026-11-05 — ADR-075 Computer Use semantic validation design (PROPOSED)
 
 - Reviewed current Computer Use source, effective action policy, macOS adapter, proposal admission and approval/execution lifecycle.
