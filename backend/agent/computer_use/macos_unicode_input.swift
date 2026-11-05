@@ -12,14 +12,17 @@ guard !input.isEmpty, input.count <= 32_768,
       let object = try? JSONSerialization.jsonObject(with: input),
       let payload = object as? [String: Any],
       Set(payload.keys) == Set([
-          "target_application", "text", "expected_process_id", "expected_process_instance_id"
+          "target_application", "text", "expected_process_id",
+          "expected_process_instance_id", "expected_ax_identifier"
       ]),
       let targetApplication = payload["target_application"] as? String,
       let text = payload["text"] as? String,
       let expectedProcessID = payload["expected_process_id"] as? Int,
       let expectedProcessInstanceID = payload["expected_process_instance_id"] as? String,
+      let expectedAXIdentifier = payload["expected_ax_identifier"] as? String,
       expectedProcessID > 0,
       expectedProcessInstanceID.hasPrefix("\(expectedProcessID):"),
+      !expectedAXIdentifier.isEmpty,
       !text.isEmpty,
       text.utf8.count <= 16_384 else {
     fail("invalid_or_oversized_unicode_input")
@@ -100,6 +103,16 @@ guard AXUIElementCopyAttributeValue(
     fail("target_application_has_no_focused_ui_element", code: 8)
 }
 let focusedElement = unsafeBitCast(focusedElementRaw, to: AXUIElement.self)
+var focusedIdentifierRaw: CFTypeRef?
+guard AXUIElementCopyAttributeValue(
+    focusedElement,
+    "AXIdentifier" as CFString,
+    &focusedIdentifierRaw
+) == .success,
+      let focusedIdentifier = focusedIdentifierRaw as? String,
+      focusedIdentifier == expectedAXIdentifier else {
+    fail("target_application_focused_element_identity_changed", code: 8)
+}
 var focusedRoleRaw: CFTypeRef?
 guard AXUIElementCopyAttributeValue(
     focusedElement,
