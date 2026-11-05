@@ -439,6 +439,62 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("unexpected or missing fields", result.message)
 
+    def test_text_observation_does_not_register_without_request_identity(self):
+        adapter = MacOSComputerAdapter()
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-04T12:00:00Z",
+            "text": "Document",
+            "elements": [{
+                "element_id": "field-1", "role": "AXTextArea", "label": "Document",
+                "value": "hello", "enabled": True, "focused": True, "editable": True,
+                "bounds": {"x": 10.0, "y": 20.0, "width": 300.0, "height": 200.0},
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id", return_value=None
+        ), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe",
+            return_value=observation,
+        ):
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit"},
+                7,
+            )
+        self.assertFalse(result.success)
+        self.assertIn("Owning request identity is unavailable", result.message)
+
+    def test_cancel_clears_request_owned_observation_snapshots(self):
+        adapter = MacOSComputerAdapter()
+        observation = {
+            "schema_version": 1, "status": "complete",
+            "application_id": "com.apple.TextEdit", "window_id": "Document",
+            "observed_at": "2026-11-04T12:00:00Z", "text": "Document",
+            "elements": [{
+                "element_id": "field-1", "role": "AXTextArea", "label": "Document",
+                "value": "hello", "enabled": True, "focused": True, "editable": True,
+                "bounds": {"x": 10.0, "y": 20.0, "width": 300.0, "height": 200.0},
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id", return_value="request-1"
+        ), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe",
+            return_value=observation,
+        ):
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_UI_TEXT,
+                {"application_id": "com.apple.TextEdit"},
+                7,
+            )
+        reference = result.data["observation_ref"]
+        self.assertTrue(adapter.cancel("request-1") is False)
+        self.assertIsNone(adapter._observation_registry.get(reference, request_id="request-1"))
+
     def test_text_observation_executes_accessibility_observer_without_image_data(self):
         adapter = MacOSComputerAdapter()
         observation = {
