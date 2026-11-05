@@ -638,6 +638,28 @@ void main() {
     expect(result['execution_enabled'], isFalse);
   });
 
+  test('accepts an explicitly enabled execution gate from the authenticated Backend', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-enabled/execute');
+      return http.Response(jsonEncode({
+        'success': true,
+        'proposal_id': 'proposal-enabled',
+        'status': 'succeeded',
+        'result_code': 'action_succeeded',
+        'execution_enabled': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.executeComputerUseProposal(
+      proposalId: 'proposal-enabled',
+      digest: 'b' * 64,
+      client: client,
+    );
+    expect(result['status'], 'succeeded');
+    expect(result['execution_enabled'], isTrue);
+  });
+
   test('requests cancellation through the authenticated proposal endpoint and preserves unknown outcome', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {

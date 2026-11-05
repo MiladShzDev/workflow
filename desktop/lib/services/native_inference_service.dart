@@ -864,7 +864,7 @@ class NativeInferenceService {
       final response = await requestClient.get(uri, headers: LocalBackendAuth.headers()).timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['success'] != true || decoded['execution_enabled'] != false || decoded['proposals'] is! List) {
+          decoded['success'] != true || decoded['execution_enabled'] is! bool || decoded['proposals'] is! List) {
         throw const FormatException('Computer Use proposal list violates the review-only contract.');
       }
       return (decoded['proposals'] as List).whereType<Map<String, dynamic>>().toList(growable: false);
@@ -901,7 +901,7 @@ class NativeInferenceService {
       final decoded = jsonDecode(response.body);
       final proposal = decoded is Map<String, dynamic> ? decoded['proposal'] : null;
       if (response.statusCode != 201 || decoded is! Map<String, dynamic> ||
-          decoded['success'] != true || decoded['execution_enabled'] != false ||
+          decoded['success'] != true || decoded['execution_enabled'] is! bool ||
           proposal is! Map<String, dynamic> || proposal['status'] != 'pending_approval') {
         throw FormatException('Computer Use proposal rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
       }
@@ -930,7 +930,7 @@ class NativeInferenceService {
       final decoded = jsonDecode(response.body);
       final proposal = decoded is Map<String, dynamic> ? decoded['proposal'] : null;
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['success'] != true || decoded['execution_enabled'] != false ||
+          decoded['success'] != true || decoded['execution_enabled'] is! bool ||
           proposal is! Map<String, dynamic> || proposal['status'] != decision) {
         throw FormatException('Computer Use decision rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
       }
@@ -968,7 +968,7 @@ class NativeInferenceService {
       final status = decoded['status'];
       if (status is! String ||
           !const {'disabled', 'busy', 'not_found', 'cancelled', 'conflict', 'succeeded', 'failed', 'unknown'}.contains(status) ||
-          decoded['execution_enabled'] != false) {
+          decoded['execution_enabled'] is! bool) {
         throw const FormatException('Computer Use execution response violates the fail-closed runtime contract.');
       }
       return decoded;
@@ -1024,7 +1024,7 @@ class NativeInferenceService {
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
           decoded['success'] != true || decoded['proposal_id'] != proposalId ||
-          decoded['status'] is! String || decoded['execution_enabled'] != false) {
+          decoded['status'] is! String || decoded['execution_enabled'] is! bool) {
         throw const FormatException('Computer Use execution status violates the fail-closed runtime contract.');
       }
       return decoded;

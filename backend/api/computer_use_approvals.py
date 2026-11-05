@@ -27,6 +27,11 @@ execution_use_case = container.build_computer_use_execution_use_case(
 )
 
 
+def _execution_enabled() -> bool:
+    """Return the actual composed execution gate, never a duplicated constant."""
+    return execution_use_case.enabled is True
+
+
 @router.get("/auth-check")
 async def local_client_auth_check():
     """Confirm that the caller possesses the current Desktop launch credential."""
@@ -131,7 +136,7 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "request_cancelled"}
     return JSONResponse(
         status_code=201,
-        content={"success": True, "proposal": record, "execution_enabled": False},
+        content={"success": True, "proposal": record, "execution_enabled": _execution_enabled()},
     )
 
 
@@ -171,7 +176,7 @@ async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
         "result_code": result.result_code,
         "execution_id": getattr(result, "execution_id", None),
         "result_data": getattr(result, "result_data", None),
-        "execution_enabled": False,
+        "execution_enabled": _execution_enabled(),
     }
 
 
@@ -247,7 +252,7 @@ async def get_proposal_execution_status(proposal_id: str):
         "result_data": proposal.get("execution_result_data"),
         "started_at": proposal.get("execution_started_at"),
         "finished_at": proposal.get("execution_finished_at"),
-        "execution_enabled": False,
+        "execution_enabled": _execution_enabled(),
     }
 
 
@@ -261,7 +266,7 @@ async def list_proposals(conversation_id: str):
         return {"success": False, "status": "invalid_request"}
     if conversation is None:
         return {"success": False, "status": "not_found"}
-    return {"success": True, "proposals": approval_store.list_for_conversation(conversation_id), "execution_enabled": False}
+    return {"success": True, "proposals": approval_store.list_for_conversation(conversation_id), "execution_enabled": _execution_enabled()}
 
 
 @router.post("/proposals/{proposal_id}/decision")
@@ -280,7 +285,7 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
     request_state = container.request_manager.get(existing.get("request_id"))
     if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
         approval_store.cancel_unconsumed_for_request(existing.get("request_id"))
-        return {"success": False, "status": "cancelled", "execution_enabled": False}
+        return {"success": False, "status": "cancelled", "execution_enabled": _execution_enabled()}
     try:
         record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)
     except ApprovalNotFound:
@@ -290,4 +295,4 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     # CU-03 records a review decision only. Approval is not an execution trigger.
-    return {"success": True, "proposal": record, "execution_enabled": False}
+    return {"success": True, "proposal": record, "execution_enabled": _execution_enabled()}

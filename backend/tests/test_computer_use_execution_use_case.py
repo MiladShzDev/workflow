@@ -82,6 +82,18 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
         self.executor.execute.assert_not_called()
 
+    def test_enabled_property_reflects_the_composed_runtime_gate(self):
+        self.assertIs(self.use_case.enabled, True)
+        disabled = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running"},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+        )
+        self.assertIs(disabled.enabled, False)
+
     def test_request_level_computer_use_flag_is_required(self):
         disabled_request = ComputerUseExecutionUseCase(
             approval_store=self.store,

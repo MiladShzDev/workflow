@@ -21,8 +21,8 @@ from agent.computer_use.execution_models import (
 class ComputerUseExecutionUseCase:
     """Consumes one approved proposal and dispatches exactly one canonical Action.
 
-    Disabled by default. This class is not wired into FastAPI or application
-    startup in this implementation slice.
+    Disabled by default. FastAPI composes this use case and reports its gate
+    state; only an explicitly enabled instance can dispatch an Action.
     """
 
     def __init__(
@@ -51,6 +51,11 @@ class ComputerUseExecutionUseCase:
         self._conversation_id_for_request = conversation_id_for_request
         self._request_admission = request_admission
         self._enabled = enabled
+
+    @property
+    def enabled(self) -> bool:
+        """Expose the immutable runtime gate for truthful API capability reporting."""
+        return self._enabled
 
     def execute(self, request: ComputerUseExecutionRequest) -> ComputerUseExecutionResult:
         if not isinstance(request, ComputerUseExecutionRequest):
