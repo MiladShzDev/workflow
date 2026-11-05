@@ -55,6 +55,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                 timeout_seconds,
                 expected_pid=expected_pid,
                 expected_process_instance_id=request.parameters.get("expected_process_instance_id"),
+                expected_ax_identifier=request.parameters.get("expected_ax_identifier"),
             )
 
         escaped_target = self._escape_applescript(target_application)
@@ -133,6 +134,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         *,
         expected_pid: int,
         expected_process_instance_id: str,
+        expected_ax_identifier: str,
     ) -> int:
         try:
             text_bytes = text.encode("utf-8", errors="strict")
@@ -143,6 +145,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                     "text": text,
                     "expected_process_id": expected_pid,
                     "expected_process_instance_id": expected_process_instance_id,
+                    "expected_ax_identifier": expected_ax_identifier,
                 },
                 ensure_ascii=False,
                 separators=(",", ":"),
@@ -350,6 +353,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                     input_parameters["expected_pid"] = parameters["process_id"]
                 if operation == "type_text":
                     input_parameters["expected_process_instance_id"] = parameters["process_instance_id"]
+                    input_parameters["expected_ax_identifier"] = parameters["element_id"]
                 PointerKeyboardBoundary.validate_request(
                     PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
                 )
@@ -521,7 +525,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                             {"expected_pid": parameters["process_id"]}
                             if operation in {"click", "type_text"} else {}
                         ) | (
-                            {"expected_process_instance_id": parameters["process_instance_id"]}
+                            {
+                                "expected_process_instance_id": parameters["process_instance_id"],
+                                "expected_ax_identifier": parameters["element_id"],
+                            }
                             if operation == "type_text" else {}
                         ),
                     ),
