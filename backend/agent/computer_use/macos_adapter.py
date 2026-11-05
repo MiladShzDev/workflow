@@ -250,6 +250,53 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return self._payload_transfer is not None
         return action in self._SUPPORTED
 
+    def revalidate_observation_target(self, action, parameters: dict[str, Any], timeout_seconds: int) -> bool:
+        """Fail closed unless the approved element still exists in the same live UI scope."""
+        if not isinstance(parameters, dict):
+            return False
+        request_id = ProcessManager.current_request_id()
+        if not isinstance(request_id, str) or not request_id:
+            return False
+        binding = self._observation_registry.bind_target(
+            parameters.get("observation_ref"),
+            request_id=request_id,
+            application_id=parameters.get("application_id"),
+            window_id=parameters.get("window_id"),
+            element_id=parameters.get("element_id"),
+        )
+        if binding is None:
+            return False
+        if (
+            parameters.get("process_id") != binding.process_id
+            or parameters.get("process_instance_id") != binding.process_instance_id
+        ):
+            return False
+        if action is ComputerUseAction.CLICK:
+            bounds = binding.bounds
+            x, y = parameters.get("x"), parameters.get("y")
+            if (
+                binding.enabled is not True
+                or bounds is None
+                or isinstance(x, bool) or not isinstance(x, (int, float))
+                or isinstance(y, bool) or not isinstance(y, (int, float))
+                or not (bounds["x"] <= x <= bounds["x"] + bounds["width"])
+                or not (bounds["y"] <= y <= bounds["y"] + bounds["height"])
+            ):
+                return False
+        elif action is ComputerUseAction.TYPE_TEXT:
+            if (
+                binding.focused is not True
+                or binding.editable is not True
+                or binding.role not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
+            ):
+                return False
+        else:
+            return False
+        return MacOSAccessibilityObserver(self._process_manager).revalidate_target(
+            binding,
+            timeout_seconds=min(max(timeout_seconds, 1), 30),
+        )
+
     def validate_proposal_request(self, request) -> str | None:
         parameters = request.parameters
         if not isinstance(parameters, dict):
