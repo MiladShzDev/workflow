@@ -149,7 +149,23 @@ class WorkspaceEvidenceAdapter:
         if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
             raise OSError("platform lacks required no-follow directory primitives")
         self._reject_symlinked_root(root)
-        return os.open(root, self._DIRECTORY_FLAGS)
+        if not root.is_absolute():
+            raise ValueError("workspace root must be absolute")
+        # Pin every component from the filesystem anchor. O_NOFOLLOW on only
+        # the final root path would still permit an ancestor to be swapped for
+        # a symlink between the path check and open.
+        descriptor = os.open(root.anchor, self._DIRECTORY_FLAGS)
+        try:
+            for component in root.parts[1:]:
+                next_descriptor = os.open(
+                    component, self._DIRECTORY_FLAGS, dir_fd=descriptor
+                )
+                os.close(descriptor)
+                descriptor = next_descriptor
+            return descriptor
+        except Exception:
+            os.close(descriptor)
+            raise
 
     def read_text_file(
         self,
