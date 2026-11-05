@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05  
-**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; REQUEST-SCOPED SNAPSHOT REGISTRY; SHARED EVIDENCE ENVELOPE CONTRACT); BATCH 1A FOCUSED LOCAL VALIDATION PASS; BATCH 1B LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
+**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; PROCESS-AWARE UI OBSERVATION BINDING; LIVE CLICK/TYPE_TEXT TARGET REVALIDATION); BATCH 1A FOCUSED LOCAL VALIDATION PASS; BATCH 1B FOCUSED LOCAL VALIDATION PASS; BATCH 1C LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -59,9 +59,9 @@ This decision makes semantic intent a first-class admission boundary instead of 
 
 A. Define the versioned intent-binding model and deterministic result taxonomy without changing the effective action allowlist.  
 B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.  
-C. Design the observation-to-element identity contract, then implement `CLICK` and `TYPE_TEXT` bindings with stale-snapshot rejection and exact-content approval.  
+C. **Source implemented in Batch 1C; local validation pending:** process-aware observation-to-element binding, exact request/app/window/element identity, stable AXIdentifier policy, approval-digest binding and dispatch-time live target revalidation for CLICK/TYPE_TEXT. This does not close postcondition verification or ADR-073 acceptance.  
 D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/destination binding.  
-E. Add immutable approval persistence/digest and pre-dispatch revalidation, then run focused and regression suites.  
+E. **Existing approval digest reused and Batch 1C source implemented; local validation pending:** the canonical proposal parameters include the observation/process/element binding, and pre-dispatch revalidation runs before ActionExecutor. Do not create a second approval digest/store.  
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
 
 ### Snapshot registry + enriched macOS observation slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
@@ -71,9 +71,19 @@ F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any exe
 - The macOS Accessibility helper now returns schema-v1 element metadata including `editable` and optional `bounds={x,y,width,height}`. Bounds are read from AXPosition/AXSize only when both AXValue values are valid, finite, within explicit numeric limits and have positive dimensions; unavailable geometry is null rather than guessed. Editable is true only for supported text-entry roles whose AXValue is settable; secure text fields are never marked editable and their value remains redacted.
 - The Python text contract validates the new fields. The registry retains only bounded element metadata (including optional geometry/editability), not the full observation text. Snapshot data is process-local and is not written to disk.
 - Added regressions for observation schema, geometry/editability validation and the real adapter-to-registry handoff. These tests are source-added only; local Python/Swift validation has not been run.
-- This slice does not yet bind observation_ref to proposal approval digests, revalidate the exact element/window immediately before dispatch, or authorize CLICK/TYPE_TEXT. It also does not implement IDE, terminal, filesystem or other local-application evidence adapters. Browser and website capabilities are outside ADR-075. Keep execution gates disabled.
+- The limitations above describe the original snapshot-registry slice and are superseded by the Batch 1C implementation below. Batch 1C adds process-aware target binding and pre-dispatch revalidation; it does not implement IDE, terminal, filesystem or other local-application evidence adapters. Browser and website capabilities remain outside ADR-075. Keep execution gates disabled.
 
-### Shared Evidence Envelope / provenance contract (Batch 1B; source implemented, local validation pending)
+### UI Observation Binding and Dispatch-time Freshness (Batch 1C; source implemented, local validation pending)
+
+- The observer now reports PID and a launch-time process-instance discriminator. Each element carries its AXIdentifier and an explicit stable-identity flag. Missing identifiers use display-only path IDs; duplicate AXIdentifiers remain visible with unique fallback IDs but cannot be action-bound.
+- `ObservationTargetBinding` is a frozen, request-owned binding across observation reference, application, focused window, element, process instance and observed target capabilities/geometry. Registry binding requires exact scope, an unexpired snapshot, complete process identity and one unique AXIdentifier.
+- CLICK/TYPE_TEXT proposal admission requires the binding fields. CLICK coordinates must fall within the observed enabled element; TYPE_TEXT requires the observed target to be focused and editable. The canonical parameter object—including observation and process identity—is stored by the existing approval store and covered by its existing digest.
+- The execution use case invokes the trusted revalidator after approval claim and final request checks, before ActionExecutor. The macOS adapter enforces the same check again at its input boundary. Fresh re-observation requires the same app, PID/process instance, focused window, unique AXIdentifier, element ID and role; CLICK rechecks current enabled state and current bounds, while TYPE_TEXT rechecks current focus/editability.
+- Missing/expired/truncated/unavailable/ambiguous/changed targets fail closed. A stale target is persisted as a pre-dispatch failure and ActionExecutor is not called. The check narrows but cannot eliminate the OS-level TOCTOU interval; TYPE_TEXT remains postcondition-unverified pending separate approved read-back.
+- Focused regressions were added/updated for registry ownership/TTL/identity, wire metadata, observer freshness, proposal admission, adapter boundary and no-dispatch-on-stale-target. Local validation is pending. No live macOS/TCC acceptance, Swift type-check, App Build or gate activation is claimed.
+- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`.
+
+### Shared Evidence Envelope / provenance contract (Batch 1B; source implemented, focused local validation PASS)
 
 The shared local-evidence metadata contract is `backend/agent/computer_use/evidence.py`, specified in `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`. Schema v1 binds request identity, source adapter/category, exact target identity, source locator, timezone-aware observation time, opaque content reference and SHA-256 digest, text-only content type, completeness and trust classification.
 
