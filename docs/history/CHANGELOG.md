@@ -3,7 +3,8 @@
 - Added immutable schema-v1 `EvidenceEnvelope` for request, source, target, locator, timestamp, content reference/digest, text MIME, completeness and trust provenance.
 - Added explicit local source categories and trust classes that keep all referenced content untrusted. The DTO validates metadata only; it does not resolve or verify content or authorize Actions.
 - Kept payload-transfer `ComputerUseDataEnvelope` and request-scoped `ObservationSnapshotRegistry` separate and unchanged. No runtime integration, approval binding, revalidation, routing or dispatch was added.
-- Added focused contract tests and package exports. Local developer validation is pending; no runtime/macOS PASS is claimed.
+- Added focused contract tests and package exports. Developer-reported local validation from `backend/`: **93/93 focused tests passed** across the Evidence, Capability, Snapshot Registry, Text Contract and macOS Adapter suites; `python -m compileall agent api tests` and `git diff --check` completed cleanly. Evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused Python contract/regression validation only; no live macOS operation, TCC acceptance, Swift type-check, App Build or ADR-073 end-to-end acceptance is claimed. All Computer Use execution gates remain disabled.
 
 ---
 
