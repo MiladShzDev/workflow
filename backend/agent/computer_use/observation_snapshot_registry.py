@@ -13,6 +13,7 @@ import secrets
 import threading
 import time
 from datetime import datetime
+from types import MappingProxyType
 from typing import Any, Callable
 
 
@@ -292,7 +293,7 @@ class ObservationSnapshotRegistry:
             enabled=element.enabled,
             focused=element.focused,
             editable=element.editable,
-            bounds=dict(element.bounds) if element.bounds is not None else None,
+            bounds=MappingProxyType(dict(element.bounds)) if element.bounds is not None else None,
         )
 
     def revoke(self, observation_ref: str, *, request_id: str) -> bool:
