@@ -1,4 +1,7 @@
 """Chat Computer Use proposal review and fail-closed execution API."""
+import hashlib
+import re
+import secrets
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -7,7 +10,11 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.data_envelope import ComputerUseDataDirection
+from agent.computer_use.payload_store import PayloadAccessDenied, PayloadNotFound
 from agent.computer_use.application_intent import (
+    proposal_matches_import_intent,
+    proposal_matches_press_key_intent,
     proposal_matches_focus_intent,
     proposal_matches_launch_intent,
     proposal_matches_observation_intent,
@@ -37,6 +44,55 @@ execution_use_case = container.build_computer_use_execution_use_case(
 def _execution_enabled() -> bool:
     """Return the actual composed execution gate, never a duplicated constant."""
     return execution_use_case.enabled is True
+
+
+def _validate_payload_import_binding(
+    request_id: str, request_prompt: str, parameters: dict
+) -> tuple[str | None, str | None]:
+    """Validate request-owned egress bytes and return their trusted source identity."""
+    if set(parameters) != {"payload_ref", "sha256", "media_type", "target_application"}:
+        return None, "payload_import_parameters_invalid"
+    if not proposal_matches_import_intent(
+        request_prompt, parameters.get("target_application")
+    ):
+        return None, "payload_import_target_does_not_match_explicit_user_intent"
+    digest = parameters.get("sha256")
+    media_type = parameters.get("media_type")
+    target = parameters.get("target_application")
+    if (
+        not isinstance(digest, str)
+        or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+        or not isinstance(media_type, str)
+        or not isinstance(target, str)
+    ):
+        return None, "payload_import_metadata_invalid"
+    try:
+        envelope = container.computer_use_payload_store.describe(
+            parameters.get("payload_ref"), request_id=request_id
+        )
+        if envelope.direction is not ComputerUseDataDirection.AGENT_TO_COMPUTER:
+            return None, "payload_import_direction_mismatch"
+        if envelope.destination != target:
+            return None, "payload_import_destination_mismatch"
+        if envelope.media_type != media_type:
+            return None, "payload_import_media_type_mismatch"
+        if not secrets.compare_digest(envelope.sha256, digest):
+            return None, "payload_import_digest_mismatch"
+        # read() rechecks request ownership, byte length and actual SHA-256
+        # against the immutable envelope; proposal metadata alone is not proof.
+        data = container.computer_use_payload_store.read(
+            parameters.get("payload_ref"), request_id=request_id
+        )
+        if (
+            len(data) != envelope.byte_length
+            or not secrets.compare_digest(hashlib.sha256(data).hexdigest(), digest)
+        ):
+            return None, "payload_import_integrity_check_failed"
+        if not isinstance(envelope.source, str) or not envelope.source.strip():
+            return None, "payload_import_source_identity_missing"
+        return envelope.source, None
+    except (PayloadNotFound, PayloadAccessDenied, OSError, TypeError, ValueError):
+        return None, "payload_import_reference_unavailable_or_untrusted"
 
 
 def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, parameters: dict) -> str | None:
@@ -147,8 +203,30 @@ async def create_proposal(payload: ProposalRequest):
         action = ComputerUseAction(canonical.parameters["action"])
     except (IndexError, KeyError, TypeError, ValueError):
         return {"success": False, "status": "unsupported_action"}
+    canonical_parameters = dict(canonical.parameters["parameters"])
+    registered_prompt = request_state.get("prompt")
+    if action is ComputerUseAction.PRESS_KEY:
+        if not proposal_matches_press_key_intent(
+            registered_prompt,
+            canonical_parameters.get("key"),
+            canonical_parameters.get("target_application"),
+        ):
+            return {
+                "success": False,
+                "status": "denied",
+                "reason": "press_key_does_not_match_explicit_user_intent",
+            }
+        # Store one normalized spelling in the immutable approval digest.
+        canonical_parameters["key"] = canonical_parameters["key"].strip().casefold()
+    if action is ComputerUseAction.IMPORT_PAYLOAD:
+        payload_source, payload_error = _validate_payload_import_binding(
+            payload.request_id, registered_prompt, canonical_parameters
+        )
+        if payload_error is not None:
+            return {"success": False, "status": "denied", "reason": payload_error}
+        # Trusted request-owned envelope metadata, never Provider-authored.
+        canonical_parameters["payload_source"] = payload_source
     if action is ComputerUseAction.LAUNCH_APPLICATION:
-        registered_prompt = request_state.get("prompt")
         proposed_application = payload.parameters.get("application")
         if not proposal_matches_launch_intent(registered_prompt, proposed_application):
             return {
@@ -180,14 +258,14 @@ async def create_proposal(payload: ProposalRequest):
     binding_error = _validate_ui_target_binding(
         payload.request_id,
         action,
-        dict(canonical.parameters["parameters"]),
+        canonical_parameters,
     )
     if binding_error is not None:
         return {"success": False, "status": "denied", "reason": binding_error}
     destructive = action is ComputerUseAction.CLOSE_APPLICATION
     request = ComputerUseRequest(
         action=action,
-        parameters=dict(canonical.parameters["parameters"]),
+        parameters=canonical_parameters,
         timeout_seconds=canonical.parameters["timeout_seconds"],
         destructive=destructive,
         confirmation_required=destructive,
@@ -202,7 +280,7 @@ async def create_proposal(payload: ProposalRequest):
             provider_id=payload.provider_id,
             model_id=payload.model_id,
             action=action.value,
-            parameters=dict(canonical.parameters["parameters"]),
+            parameters=canonical_parameters,
             timeout_seconds=payload.timeout_seconds,
             destructive=destructive,
             idempotency_key=payload.idempotency_key,
