@@ -1,3 +1,10 @@
+## 2026-11-04 — Local Chat GGUF inference routing defect (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Root cause: `_sendLocalPrompt` derived the correct GGUF filename for request identity but unconditionally called `generateWithLocalOllama` using `configuration.model_id`. A managed GGUF provider has `model_path`, not an Ollama `model_id`, so the Desktop client rejected the empty model before making an inference request.
+- Correction: dispatch Local Chat by `configuration.model_kind`: GGUF uses the verified `/api/v1/native-inference/gguf/generate` client with `model_path`; Ollama continues through its existing endpoint. Added regression coverage for GGUF routing and fail-closed rejection of GGUF Computer Use/disclosure.
+- GGUF Chat is text-inference-only. Computer Use and approved text disclosures remain Local Ollama-only; both Computer Use execution gates remain disabled.
+- Local Flutter test, full suite, macOS build and real `dolphin3.gguf` generation have not been run in this environment. Await developer-reported local validation; do not claim acceptance.
+
 ## 2026-11-04 — Task admission diagnostics and macOS execution gate audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source inspection established that `TASK SEND` / `TASK QUEUED` messages originate in `desktop/lib/services/task_service.dart` and POST `/api/v1/task`. The ADR-073 Local Ollama Chat path instead uses `_sendLocalPrompt` and `/api/v1/native-inference/ollama/generate`; the Task queue log alone therefore does not prove a Local Ollama Computer Use request failed.
