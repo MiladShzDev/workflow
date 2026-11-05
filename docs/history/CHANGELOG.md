@@ -1,3 +1,9 @@
+## 2026-11-05 — ADR-073 focused-window observation hardening
+
+- macOS `OBSERVE_UI_TEXT` now reads only the unique focused window of the frontmost target app, rejects ambiguous/mismatched window identities and rechecks focus after traversal.
+- Python validates the returned focused-window identity; regression coverage added for missing identity and requested-window mismatch.
+- Local validation pending. No real UI observation or OS action performed; Computer Use gates remain disabled.
+
 ## 2026-11-05 — ADR-073 macOS focused validation revalidated
 
 - Revalidated the focused macOS Backend suites at source tip `15b379e6412d9b04178a12d61993a9ca6ac7cad5`: **50 tests passed, 3 opt-in real-smoke tests skipped**.
