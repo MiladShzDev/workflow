@@ -36,7 +36,7 @@ The source migration must first be complete:
 - Flutter screenshot/image-file ingress controls and capture-service methods removed; the bounded text-file upload service exists but is not yet wired to the main Chat picker.
 - Screenshot/window capture routes and capture-service composition retired; text disclosure review APIs remain only for the retained text-ingress contract. Ollama image attachment delivery has already been removed.
 - `READ_SCREEN` is not supported by the adapter/policy allowlist and is rejected fail-closed; its enum identifier remains for wire compatibility.
-- Text-only observation is implemented through the local macOS Accessibility observer and `OBSERVE_UI_TEXT`; unsupported observations must fail closed.
+- Text-only observation is implemented through the local macOS Accessibility observer and `OBSERVE_UI_TEXT`; it reads only the unique `AXFocusedWindow` of the frontmost target app, rechecks focus after traversal, and fails closed on missing/ambiguous identity or focus drift. A requested window must uniquely match that focused window. Unsupported observations must fail closed.
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
 - Backend execution flags remain disabled until this runbook and all other acceptance gates pass.
 
