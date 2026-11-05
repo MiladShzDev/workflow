@@ -56,7 +56,7 @@ Selected Provider / Model
 
 **Migrated in Batch 5:** screenshot/window capture routes and capture-service composition retired; obsolete screen-capture/observation modules and stale exports removed; `READ_SCREEN` removed from adapter support and policy allowlists (legacy enum retained only for compatibility and rejected fail-closed); Desktop ingress narrowed to session registration and bounded UTF-8 text-file upload. The read-only Accessibility observer and `OBSERVE_UI_TEXT` remain the supported text observation path. The text upload service is not yet connected to the main Chat file-picker UI. Remaining migration/acceptance: full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification and any remaining stale documentation/UI references.
 
-**Do not assume:** text observation is already implemented; all applications expose Accessibility text; every process action is authorized; a helper's completion proves the UI effect; or the disabled execution path is operational.
+**Do not assume:** all applications expose Accessibility text; every process action is authorized; a helper's completion proves a UI mutation; or the disabled execution path is operational. The current macOS observer reads only the unique frontmost focused window and fails closed when focus/identity is absent, ambiguous or changes during traversal.
 
 ## Target lifecycle
 
