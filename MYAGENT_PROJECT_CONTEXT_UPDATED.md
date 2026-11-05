@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 macOS CLICK regression fixture follow-up (LOCAL REVALIDATION PENDING)
+
+- The developer-reported full Backend run had 2 failures among 2,457 tests. Both were stale CLICK fixtures that predated Batch 1C's mandatory observation/process binding and dispatch-time freshness check; no production regression was established by the tracebacks.
+- Updated only the tests to provide approved binding metadata and request identity and to mock the freshness boundary for the helper/osascript-specific assertions.
+- Commits: `6b422f37a842a865a9d7e570078b702e2e718e9b`, `55c2ed2ba46518426a0183eba7a3adbf29bb5a94`. Rerun pending. Keep Computer Use execution gates disabled and preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target follow-up (LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused validation at `eff62aa934ba66c40aed27ce407cc1f2dcf1a0c1` found 125/126 tests passing; the single failure exposed acceptance of a multi-application target phrase for PRESS_KEY.
