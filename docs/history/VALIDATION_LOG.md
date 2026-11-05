@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 1C validation regression correction (LOCAL VALIDATION PENDING)
+
+- Implementation commit: `3491d0891b14d804872925bf84324c85481f7f7e`; focused test-fixture commit: `33b8296117963e3bd259ff74a9758919830523b4`, both on `main`.
+- Corrected proposal validation order so missing/extra fields are rejected by the schema boundary before target-application value validation. Normalized malformed/empty Unicode-helper receipt errors to the same fail-closed target-and-payload-length confirmation failure. Removed obsolete `expected_pid` / `expected_process_instance_id` fields from the bounded TYPE_TEXT proposal fixture; the canonical Batch 1C binding already carries process identity.
+- No local tests, compile check or diff check were run from this repository session. Run the six-module Batch 1C validation command below from the developer's macOS checkout; report exact output before recording PASS.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source/test tip: `509b1b1dc26db9424f4cdc3502cd642823b3accd` (source) and `1f6c2813a875b15e45bcf41b613da3a3910ee0d6` (tests) on `main`. Changes include process-aware observation metadata; complete-snapshot and unique-AXIdentifier-only actionable identity; frozen `ObservationTargetBinding`; request/app/window/element/process-scoped registry resolution; CLICK/TYPE_TEXT proposal admission and canonical approval-digest binding; pre-ActionExecutor freshness callback; repeated macOS adapter live revalidation.
