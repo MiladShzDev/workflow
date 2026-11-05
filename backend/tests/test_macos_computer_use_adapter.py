@@ -145,6 +145,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         script = run.call_args.args[0][2]
         self.assertIn('whose name is "TextEdit"', script)
         self.assertIn("frontmost of targetProcess", script)
+        self.assertIn("if targetPid is not 4321 then error", script)
         self.assertIn("tell targetProcess to click at {1, 2}", script)
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
 
@@ -215,6 +216,11 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         payload = manager.run.call_args.kwargs["input_data"].decode("utf-8")
         self.assertIn('"target_application":"TextEdit"', payload)
         self.assertIn(text, payload)
+        self.assertEqual(json.loads(payload)["expected_process_id"], 4321)
+        self.assertEqual(
+            json.loads(payload)["expected_process_instance_id"],
+            "4321:1793872800000",
+        )
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
         self.assertEqual(
             result.data["verification"]["method"],
@@ -246,6 +252,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn("unsafeBitCast(focusedElementRaw, to: AXUIElement.self)", source)
         self.assertIn("stringLength: buffer.count", source)
         self.assertIn("unicodeString: buffer.baseAddress!", source)
+        self.assertIn("expected_process_instance_id", source)
+        self.assertIn("actualProcessInstanceID == expectedProcessInstanceID", source)
         self.assertNotIn("CGEventKeyboardSetUnicodeString(", source)
 
     def test_unicode_helper_rejects_unconfirmed_payload_length(self):
