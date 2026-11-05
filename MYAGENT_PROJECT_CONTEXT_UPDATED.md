@@ -1,9 +1,9 @@
-## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (FOCUSED LOCAL VALIDATION PASS)
 
 - Added the shared immutable schema-v1 `EvidenceEnvelope` and focused contract tests for local evidence provenance: request/source/target identity, locator, source timestamp, content reference/digest, text MIME, completeness and trust classification.
 - All referenced content remains untrusted. The DTO validates metadata only; it does not fetch/verify bytes, establish freshness, authorize Actions or expose execution.
 - Existing payload-transfer `ComputerUseDataEnvelope` and request-scoped UI `ObservationSnapshotRegistry` remain separate and unchanged. No runtime integration, approval binding, routing, lifecycle or dispatch change was made.
-- Local validation is pending. Run the exact focused commands in `docs/history/VALIDATION_LOG.md` from `backend/`; do not treat GitHub source commits as test evidence.
+- Developer-reported local validation from `backend/`: **93/93 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. This closes Batch 1B's focused Python validation only. Live macOS/TCC, Swift type-check, App Build and ADR-073 end-to-end acceptance remain unverified. Evidence provenance and exact command are recorded in `docs/history/VALIDATION_LOG.md`.
 - No Browser adapter, App Build, macOS operation or execution-gate change. All Computer Use execution gates remain disabled.
 - Contract: `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`.
 
@@ -15,7 +15,7 @@
 - The new adapter Protocol does not bypass ActionProtocol → ActionValidator → ActionExecutor or approval. No registry, router, Evidence Envelope, lifecycle integration or new dispatch path has been added.
 - Developer-reported local validation from `backend/`: **64/64 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. Exact evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
 - No Browser adapter, App Build, macOS operation or execution-gate change. Web Search boundary and ADR-073 acceptance requirements remain unchanged; all Computer Use execution gates stay disabled.
-- Next: complete local validation for Batch 1B; only then select the next bounded ADR-075 slice from a fresh source/dependency review.
+- Next: select the next bounded ADR-075 slice only after a fresh source/dependency review; keep runtime execution gates disabled.
 
 ---
 
