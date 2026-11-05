@@ -34,7 +34,7 @@ class ComputerUseExecutionUseCase:
         request_state_getter: Callable[[str], dict | None],
         conversation_id_for_request: Callable[[str], str | None],
         request_admission: Callable[[str, Callable[[], object]], tuple[bool, object]],
-        target_revalidator: Callable[[str, dict, int], bool] | None = None,
+        target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         enabled: bool = False,
     ):
         if not callable(request_state_getter):
@@ -220,6 +220,7 @@ class ComputerUseExecutionUseCase:
                     target_is_fresh = (
                         self._target_revalidator is not None
                         and self._target_revalidator(
+                            request.request_id,
                             claim["action"],
                             dict(claim["parameters"]),
                             claim["timeout_seconds"],
