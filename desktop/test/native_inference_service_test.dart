@@ -368,18 +368,61 @@ void main() {
     expect(result['response'], 'GGUF chat response');
   });
 
-  test('does not route GGUF Computer Use or disclosures to the Ollama endpoint', () async {
-    final client = MockClient((_) async => fail('Unsupported GGUF Computer Use must not reach inference.'));
+  test('routes native GGUF Computer Use through bundled inference with correlated untrusted output', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['model_path'], '/app/models/dolphin3.gguf');
+      expect(body['prompt'], contains('text-only boundary'));
+      expect(body['computer_use_enabled'], isTrue);
+      expect(body['provider_id'], 'provider-gguf');
+      expect(body['conversation_id'], 'c' * 32);
+      expect(body['request_id'], 'local-gguf-cu-1');
+      expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_path': '/app/models/dolphin3.gguf',
+        'response': '{"type":"computer_use_action","action":"OBSERVE_UI_TEXT","parameters":{"application_bundle_id":"com.apple.TextEdit"}}',
+        'generation_enabled': true,
+        'model_loaded': true,
+        'computer_use': {
+          'schema_version': 1,
+          'status': 'untrusted_model_output',
+          'provider_id': 'provider-gguf',
+          'conversation_id': 'c' * 32,
+          'request_id': 'local-gguf-cu-1',
+          'model_id': 'dolphin3.gguf',
+          'proposal_available': false,
+          'execution_enabled': false,
+        },
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.generateForLocalChat(
+      modelKind: 'gguf',
+      model: '',
+      modelPath: '/app/models/dolphin3.gguf',
+      prompt: 'hello\\n\\nComputer Use is enabled with a text-only boundary.',
+      computerUseEnabled: true,
+      providerId: 'provider-gguf',
+      conversationId: 'c' * 32,
+      requestId: 'local-gguf-cu-1',
+      client: client,
+    );
+    expect(result['response'], contains('computer_use_action'));
+    expect((result['computer_use'] as Map)['execution_enabled'], isFalse);
+  });
+
+  test('rejects native GGUF text-file disclosure before network access', () async {
+    final client = MockClient((_) async => fail('GGUF disclosure must not reach inference.'));
     expect(
       () => NativeInferenceService.generateForLocalChat(
         modelKind: 'gguf',
         model: '',
         modelPath: '/app/models/dolphin3.gguf',
         prompt: 'hello',
-        computerUseEnabled: true,
-        providerId: 'provider-gguf',
-        conversationId: 'c' * 32,
-        requestId: 'local-gguf-cu-1',
+        disclosureId: 'd' * 32,
+        disclosureDigest: 'a' * 64,
         client: client,
       ),
       throwsA(isA<ArgumentError>()),

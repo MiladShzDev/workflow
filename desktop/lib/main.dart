@@ -526,21 +526,13 @@ class _AgentShellState extends State<AgentShell> {
     if (selectedTextFile != null && (selectedProvider['provider_type'] != 'local' ||
         (selectedProvider['configuration'] is Map && selectedProvider['configuration']['model_kind'] == 'gguf'))) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Text-file sharing currently requires a Local Ollama model.'),
+        content: Text('Text-file sharing is not yet supported with this local model type.'),
       ));
       return;
     }
     if (computerUseEnabled && selectedProvider['provider_type'] != 'local') {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Computer Use in Chat currently supports Local Ollama only. Select a Local Ollama model or disable Computer Use.'),
-      ));
-      return;
-    }
-    final selectedConfiguration = selectedProvider['configuration'];
-    if (computerUseEnabled && selectedProvider['provider_type'] == 'local' &&
-        selectedConfiguration is Map && selectedConfiguration['model_kind'] == 'gguf') {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Computer Use is not yet wired to the GGUF Chat flow. Select Local Ollama or disable Computer Use.'),
+        content: Text('Computer Use in Chat requires a bundled local inference model.'),
       ));
       return;
     }
@@ -830,16 +822,16 @@ class _AgentShellState extends State<AgentShell> {
     try {
       final modelKind = configuration['model_kind']?.toString() ?? 'ollama';
       final isGguf = modelKind == 'gguf';
-      if (isGguf && (computerUseEnabled || textFile != null)) {
+      if (isGguf && textFile != null) {
         throw StateError(
-          'GGUF Chat currently supports text inference only; select Local Ollama for Computer Use.',
+          'Text-file disclosure is not yet supported by the native GGUF inference path.',
         );
       }
       final result = await NativeInferenceService.generateForLocalChat(
         modelKind: modelKind,
         model: configuration['model_id']?.toString() ?? '',
         modelPath: configuration['model_path']?.toString() ?? '',
-        prompt: promptWithContext + (isGguf ? '' : computerUsePrompt),
+        prompt: promptWithContext + computerUsePrompt,
         computerUseEnabled: computerUseEnabled,
         providerId: providerId,
         conversationId: conversationId,

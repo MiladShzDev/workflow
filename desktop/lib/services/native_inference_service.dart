@@ -249,8 +249,9 @@ class NativeInferenceService {
     }
   }
 
-  /// Routes a Local Chat turn to the runtime matching the selected model kind.
-  /// GGUF generation is intentionally text-only; Computer Use remains Ollama-only.
+  /// Routes a Local Chat turn to the selected bundled local inference engine.
+  /// GGUF Computer Use uses the native GGUF endpoint and the same untrusted-output
+  /// envelope as the legacy Ollama adapter. Text-file disclosures remain unsupported.
   static Future<Map<String, dynamic>> generateForLocalChat({
     required String modelKind,
     required String model,
@@ -265,14 +266,15 @@ class NativeInferenceService {
     http.Client? client,
   }) {
     if (modelKind == 'gguf') {
-      if (computerUseEnabled || disclosureId != null || disclosureDigest != null) {
-        throw ArgumentError(
-          'GGUF Chat currently supports text inference only; Computer Use and text disclosures require Local Ollama.',
-        );
+      if (disclosureId != null || disclosureDigest != null) {
+        throw ArgumentError('Native GGUF Chat does not support text-file disclosures yet.');
       }
       return generateWithLocalGGUF(
         modelPath: modelPath,
         prompt: prompt,
+        computerUseEnabled: computerUseEnabled,
+        providerId: providerId,
+        conversationId: conversationId,
         requestId: requestId,
         client: client,
       );

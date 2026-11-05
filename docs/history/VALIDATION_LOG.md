@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the Desktop Chat preflight rejection for local providers configured with `model_kind=gguf`. GGUF Computer Use prompts now include the same text-only instruction boundary as other supported local inference.
+- `generateForLocalChat` now routes GGUF Computer Use directly to the bundled `/api/v1/native-inference/gguf/generate` endpoint, forwarding the exact provider, conversation and request identities. The existing response envelope validator still requires `untrusted_model_output`, matching identities/model filename, `proposal_available=false` and `execution_enabled=false`.
+- The existing Chat response parser continues to convert a typed textual action response into a Backend proposal; it does not execute model output. Backend validation, explicit per-proposal approval and the separate execution gate remain mandatory.
+- GGUF text-file disclosure remains rejected before inference; this change does not broaden the text-ingress contract. Non-local Providers remain unsupported for Chat Computer Use.
+- Added a positive native-GGUF routing/envelope regression and a separate fail-closed GGUF disclosure regression. Updated the Chat/service implementation and this contract. Local Flutter tests, formatter/analyzer, full suites and macOS live execution have not been run by the assistant.
+- No execution gate was enabled. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset until local acceptance and macOS permission checks.
+
+---
+
 ## 2026-11-05 — ADR-073 execution opt-in focused local validation (DEVELOPER-REPORTED PASS)
 
 - `python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`: **40 tests passed, 0 failures** (4 execution-config, 16 execution-use-case, 20 approval API).
