@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-073 execution-gate reporting alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The execution runtime gate is now exposed through a read-only `ComputerUseExecutionUseCase.enabled` property. Backend Computer Use API responses report the actual composed gate state consistently; Desktop validates a boolean instead of hard-coding review-only false responses.
+- API composition remains explicitly `enabled=False` and `execution_enabled=False`. No OS Action dispatch was activated. This source slice prepares the end-to-end API/UI contract for controlled acceptance without bypassing the ADR-073 feature gate.
+- Regression source added for gate-property reporting and Desktop acceptance of an enabled execution response. Local validation has not been run by the assistant and remains pending.
+- Source commit: `a31cc7f9969de09e2fc42275d7f6f1b842f079bd`. Full end-to-end acceptance still requires developer-local tests, packaged macOS Accessibility/Automation TCC validation, and live Local Ollama proposal/approval/execution/independent UI verification.
+
+---
+
 ## 2026-11-05 — Local GGUF Backend launch correction and Desktop generation/readiness verified (DEVELOPER-REPORTED PASS)
 
 - Root cause: a manually started Backend did not inherit `MYAGENT_APP_BUNDLE_PATH` from the packaged macOS app process, so the app-bundled runtime could be invisible to `RuntimeRegistry`. Added `backend/scripts/run_local_backend.sh` to select a complete standard Debug/Release app bundle (or accept an explicit absolute path), export the required variable and launch the Backend. The API's bundled-runtime verifier remains mandatory; no runtime download/install or security-gate bypass was introduced.

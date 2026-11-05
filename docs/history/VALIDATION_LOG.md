@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-073 execution-gate reporting alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Backend exposes the composed `ComputerUseExecutionUseCase.enabled` gate as a read-only property. Proposal, decision, list, execute and execution-status responses derive their `execution_enabled` field from that single runtime source rather than duplicated hard-coded values.
+- Desktop Computer Use clients now validate that `execution_enabled` is a boolean, allowing a future explicitly enabled Backend to be represented without weakening authentication, response-shape checks, proposal digest binding or explicit execution.
+- The API composition remains explicitly `enabled=False`; no OS Action execution was enabled or run. This is contract plumbing only, not end-to-end acceptance.
+- Added Backend gate-property and Flutter enabled-response regression tests.
+- **LOCAL VALIDATION PENDING:** run focused Backend approval/execution tests, focused Flutter native inference service tests, full Backend/Flutter suites as appropriate, `python -m compileall agent api tests`, Dart format/analyze and `git diff --check`. Packaged macOS TCC and live Local Ollama → proposal → explicit approval → execute → independent verification remain outstanding.
+
+---
+
 ## 2026-11-05 — GGUF Desktop generation و readiness نهایی (DEVELOPER-REPORTED PASS)
 
 - توسعه‌دهنده گزارش کرد Backend را با `bash backend/scripts/run_local_backend.sh` اجرا کرده و status پیش از inference شامل `BUNDLED_RUNTIME_VERIFIED`، `signature_verified=true`، `artifact_digest_verified=true` و `generation_enabled=true` بوده است.
