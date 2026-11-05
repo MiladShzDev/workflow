@@ -64,6 +64,7 @@ class WorkspaceEvidenceAdapterTests(unittest.TestCase):
         )
         payload = json.loads(self.adapter.read_evidence(request_id="request-1", content_ref=envelope.content_ref))
         self.assertEqual(payload["path"], ".")
+        self.assertNotIn(".myagent", {entry["name"] for entry in payload["entries"]})
         self.assertEqual(payload["entries"], [
             {"name": "folder", "type": "directory"},
             {"name": "file.txt", "type": "file"},
