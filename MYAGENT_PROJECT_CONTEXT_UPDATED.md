@@ -1,10 +1,10 @@
-## 2026-11-05 — ADR-075 Batch 1A source implementation (LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1A capability/result contracts (FOCUSED LOCAL VALIDATION PASS)
 
-- Added the first shared Computer Use contracts: immutable capability descriptors, a read-only structural adapter capability Protocol, and a typed result taxonomy that distinguishes verified from unverified success.
-- The new adapter Protocol is declaration-only and does not bypass ActionProtocol → ActionValidator → ActionExecutor or approval. No registry, router, Evidence Envelope, lifecycle integration or new dispatch path has been added yet.
-- Added focused contract tests and package exports. Local macOS developer validation remains pending; see `docs/history/VALIDATION_LOG.md`.
-- No Browser adapter, App Build, macOS operation or execution-gate change. Web Search boundary and ADR-073 acceptance requirements remain unchanged.
-- Next: Batch 1B shared Evidence Envelope, after Batch 1A local validation.
+- Added immutable capability descriptors, a declaration-only structural adapter capability Protocol, and a typed result taxonomy distinguishing verified from unverified success.
+- The new adapter Protocol does not bypass ActionProtocol → ActionValidator → ActionExecutor or approval. No registry, router, Evidence Envelope, lifecycle integration or new dispatch path has been added.
+- Developer-reported local validation from `backend/`: **64/64 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. Exact evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- No Browser adapter, App Build, macOS operation or execution-gate change. Web Search boundary and ADR-073 acceptance requirements remain unchanged; all Computer Use execution gates stay disabled.
+- Next: Batch 1B shared Evidence Envelope, following this focused contract-validation pass.
 
 ---
 
