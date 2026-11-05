@@ -179,6 +179,7 @@ _PRESS_PERSIAN = re.compile(
     r"\s+را\s+در\s+(.+?)\s+فشار\s+بده[.!؟]*",
     re.IGNORECASE,
 )
+_PRESS_AMBIGUOUS_TARGET = re.compile(r"(?:\\s+(?:and|or)\\s+|\\s*&\\s*|[,،;؛]|\\s+و\\s+)", re.IGNORECASE)
 
 
 def requested_press_key_intent(request_prompt: str) -> tuple[str, str] | None:
@@ -193,7 +194,12 @@ def requested_press_key_intent(request_prompt: str) -> tuple[str, str] | None:
     if match is None:
         return None
     key = _normalize_key(match.group(1))
-    target = _normalize_name(match.group(2))
+    raw_target = match.group(2).strip()
+    # A conjunction/list separator means the User named multiple possible
+    # applications; never collapse that phrase into one synthetic target.
+    if _PRESS_AMBIGUOUS_TARGET.search(raw_target):
+        return None
+    target = _normalize_name(raw_target)
     if key is None or target is None:
         return None
     return key, target
