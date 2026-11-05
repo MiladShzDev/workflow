@@ -144,6 +144,7 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                 "sha256": "a" * 64,
                 "media_type": "image/png",
                 "target_application": "TextEdit",
+                "payload_source": "selected_provider",
             },
         )
         self.assertEqual(
