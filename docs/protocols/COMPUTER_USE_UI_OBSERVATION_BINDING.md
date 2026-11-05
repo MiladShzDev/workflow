@@ -54,7 +54,7 @@ For `CLICK` and `TYPE_TEXT`, the proposal parameters must include the observatio
 
 Admission checks:
 - `CLICK`: the element was enabled and the approved integer coordinate is the rounded center derived from its observed bounds.
-- `TYPE_TEXT`: the element was focused, editable and has an allowed editable AX role.
+- `TYPE_TEXT`: the element was focused, editable and has an editable AXTextField or AXTextArea.
 - both actions: the registry resolves the binding under the current request ID and the submitted PID/instance identity matches the registry.
 
 The API persists the canonical normalized parameter object, including every binding field, through the existing `ComputerUseApprovalStore`. The existing digest therefore covers the exact observation reference and target identity. No second digest or approval store is introduced.
@@ -68,7 +68,7 @@ The macOS adapter also enforces the same target binding at its trusted input bou
 - same focused window;
 - exactly one current element with the same AX identifier, element ID and role;
 - for `CLICK`, the element is still enabled and the approved rounded center coordinate is still exactly derived from its current bounds;
-- for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role; the Unicode helper independently verifies the approved PID, process-instance discriminator and exact focused AXIdentifier before posting events.
+- for `TYPE_TEXT`, the same element is still focused and editable with AXTextField or AXTextArea; the Unicode helper independently verifies the approved PID, process-instance discriminator and exact focused AXIdentifier before posting events.
 
 Only a complete current observation can satisfy revalidation. A truncated, unavailable or unsupported re-observation is not sufficient.
 
