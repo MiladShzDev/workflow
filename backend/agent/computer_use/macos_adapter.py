@@ -301,10 +301,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return False
         request_token = ProcessManager.set_request_id(request_id)
         try:
-            fresh_element = MacOSAccessibilityObserver(self._process_manager).revalidate_target(
-                binding,
-                timeout_seconds=min(max(timeout_seconds, 1), 30),
-            )
+            try:
+                fresh_element = MacOSAccessibilityObserver(self._process_manager).revalidate_target(
+                    binding,
+                    timeout_seconds=min(max(timeout_seconds, 1), 30),
+                )
+            except (OSError, RuntimeError, TypeError, ValueError):
+                return False
         finally:
             ProcessManager.reset_request_id(request_token)
         if not isinstance(fresh_element, dict):
