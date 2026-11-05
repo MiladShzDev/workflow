@@ -101,6 +101,27 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn("separate OBSERVE_UI_TEXT proposal", result.message)
         execute.assert_called_once()
 
+
+    def test_input_helper_pid_must_match_approved_observation_process(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", "9999\n", "", 0
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter, "revalidate_observation_target", return_value=True
+        ):
+            result = adapter.execute(
+                ComputerUseAction.CLICK,
+                {
+                    "x": 12, "y": 34, "target_application": "TextEdit",
+                    "process_id": 4321,
+                },
+                5,
+            )
+        self.assertFalse(result.success)
+        self.assertEqual(result.data["verification"]["status"], "target_process_changed")
+
     def test_press_key_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
