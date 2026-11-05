@@ -288,3 +288,10 @@
 - Full Backend validation reported 2 failures among 2,457 tests. Source review traced both to old CLICK test fixtures that omitted the now-required approved Accessibility observation/process binding and request context; the adapter correctly failed closed before helper dispatch.
 - Updated the two test fixtures to supply bound target metadata, request identity and a mocked successful dispatch-time freshness check. Production behavior and security boundaries are unchanged.
 - Commits: `6b422f37a842a865a9d7e570078b702e2e718e9b`, `55c2ed2ba46518426a0183eba7a3adbf29bb5a94`. Local revalidation pending; no PASS claimed.
+
+
+## 2026-11-05 — ADR-075 macOS CLICK fixture follow-up targeted validation PASS
+
+- Developer-reported: both previously failing CLICK tests passed independently; the focused macOS adapter/verification/input suites passed **59/59** with no failures/errors.
+- The test fixtures now satisfy the required request-owned Accessibility observation/process binding while retaining assertions for helper completion (not visual verification) and non-shell osascript execution.
+- Full Backend discovery remains to be rerun. No execution gate was enabled. See `docs/history/VALIDATION_LOG.md`.
