@@ -1,7 +1,7 @@
 ## 2026-11-05 — ADR-075 Batch 1A source update (LOCAL VALIDATION PENDING)
 
-- Code source tip after Batch 1A implementation: `008cd60d539de5266f9d04bf9b7c46338b76d91a` (main).
-- Added `agent.computer_use.capability` with validated immutable capability descriptors and a read-only structural adapter Protocol; added `agent.computer_use.results` with typed verified/unverified and failure outcome statuses.
+- Code source tip after Batch 1A implementation: `0cacd36d885b89c091baf32296f497bc64535f7b` (main).
+- Added `agent.computer_use.capability` with validated immutable capability descriptors and a read-only structural adapter Protocol; added `agent.computer_use.results` with typed verified/unverified and failure outcome statuses. The result's `succeeded` property is true only for independently verified success; unverified dispatch is exposed separately as `completed`.
 - Added `tests.test_computer_use_capability_contracts` covering descriptor validation/canonicalization, structural Protocol shape, verified-vs-unverified semantics, non-success outcomes and result-data isolation.
 - Updated package exports. No adapter dispatch, registry, routing, Evidence envelope, lifecycle, policy integration or execution gate was added.
 - Required local validation from the developer's macOS checkout, working directory `backend/`:
