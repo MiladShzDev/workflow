@@ -3,7 +3,10 @@
 - Added `backend/agent/computer_use/application_intent.py` to extract the latest registered User turn, recognize explicit English/Persian application-launch commands, normalize Calculator aliases, and compare the proposed application target.
 - `backend/api/computer_use_approvals.py` now rejects mismatched or unresolved `launch_application` proposals before creating a durable approval record.
 - Added resolver regressions and API regressions for Persian Calculator → Calculator acceptance, Persian Calculator → TextEdit rejection, latest-turn selection, ambiguous-intent rejection and path substitution rejection. Updated the Desktop prompt to prohibit app substitution.
-- **Commands:** not run in this environment.  
+- **Developer-reported pre-fix validation:** `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v` ran 29 tests: 26 passed and 3 API launch-proposal tests errored with `UnboundLocalError` because the admission guard referenced the local `request` before construction. `python -m compileall agent api tests` completed successfully.  
+- Corrected the admission guard to read the proposed target from `payload.parameters`; source fix commit: `4c3c111406302c4301bf5abdc45a4ec2c6497514`.  
+- **Required local revalidation after the fix:** rerun the focused unittest command above and `python -m compileall agent api tests`.  
+- **Status:** REVALIDATION PENDING — the pre-fix test run is not a PASS for the corrected source.
   **Required local command:** `cd backend && python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v`  
   **Additional check:** `cd backend && python -m compileall agent api tests`  
   **Result:** no local evidence available.  
