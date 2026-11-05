@@ -1,3 +1,9 @@
+## 2026-11-04 — Local Chat GGUF runtime routing correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Fixed the Desktop Local Chat dispatch: providers with `configuration.model_kind == "gguf"` now use `/api/v1/native-inference/gguf/generate` with the configured absolute `model_path`; Ollama providers continue to use the Ollama endpoint and `model_id`.
+- Added a regression test for GGUF Chat dispatch and a fail-closed test that prevents GGUF Computer Use/text disclosures from being sent through Ollama. GGUF Chat remains text-inference-only; Computer Use and approved text disclosures remain Local Ollama-only.
+- No Computer Use execution gate or macOS permission behavior was changed. Local Flutter/Backend validation and live GGUF generation remain pending.
+
 ## 2026-11-04 — Task admission diagnostics and macOS execution gate audit
 
 - Task API validation failures now expose stable `error_code` values and Desktop TaskService logs the code. Source commits: `696acb705379d9f57107064cb3ef6e74a77b3220`, `23931f10a1899221e27df3e932a421a826550613`, `efc6d3ac00d6cfdce9c8e0184b461a9358240514`.
