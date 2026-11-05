@@ -1,10 +1,10 @@
-## 2026-11-05 — ADR-075 Batch 1B Evidence Envelope source implementation (LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1B Evidence Envelope (FOCUSED LOCAL VALIDATION PASS)
 
 - Added immutable schema-v1 `EvidenceEnvelope` for normalized provenance across local Accessibility, Workspace/filesystem, process/terminal, IDE and local-application evidence.
 - Contract fields bind request, source adapter/category, target, locator, source timestamp, opaque content reference/digest, text MIME, completeness and trust class. All referenced content remains untrusted.
 - This is a metadata contract only. It does not integrate the existing UI snapshot registry, recompute content digests, attest adapters, bind approval digests, revalidate freshness, route adapters or dispatch Actions.
 - Existing `ComputerUseDataEnvelope` remains the separate payload-transfer contract. No Browser evidence source or execution-gate change was introduced.
-- Focused local validation is pending; required commands and evidence scope are recorded in `docs/history/VALIDATION_LOG.md`. Keep all Computer Use execution gates disabled.
+- Developer-reported local validation from `backend/`: **93/93 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. This closes the requested focused Python validation only; live macOS/TCC, Swift type-check, App Build and ADR-073 acceptance remain unverified. Keep all Computer Use execution gates disabled.
 - Contract: `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`.
 
 ---
