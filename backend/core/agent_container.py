@@ -88,6 +88,7 @@ from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordin
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
+from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.context.context_event_listener import ContextEventListener
@@ -191,6 +192,7 @@ class AgentContainer:
             self.computer_use_payload_store,
             self.process_manager,
         )
+        self.computer_use_observation_registry = ObservationSnapshotRegistry()
         self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
@@ -228,6 +230,7 @@ class AgentContainer:
                 process_manager=self.process_manager,
                 workspace_manager=self.workspace_manager,
                 payload_transfer=self.computer_use_payload_transfer,
+                observation_registry=self.computer_use_observation_registry,
             ),
             ComputerUsePolicy(
                 # Keep the effective policy aligned with the currently approved
