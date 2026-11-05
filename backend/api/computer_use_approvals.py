@@ -90,7 +90,12 @@ def _validate_payload_import_binding(
             or not secrets.compare_digest(hashlib.sha256(data).hexdigest(), digest)
         ):
             return None, "payload_import_integrity_check_failed"
-        if not isinstance(envelope.source, str) or not envelope.source.strip():
+        if (
+            not isinstance(envelope.source, str)
+            or not envelope.source.strip()
+            or len(envelope.source) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in envelope.source)
+        ):
             return None, "payload_import_source_identity_missing"
         return envelope.source, None
     except (PayloadNotFound, PayloadAccessDenied, OSError, TypeError, ValueError):
