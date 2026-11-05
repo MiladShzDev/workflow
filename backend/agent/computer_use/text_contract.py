@@ -1,8 +1,8 @@
 """Strict text-only Computer Use boundary and UI observation schemas.
 
-This module defines wire contracts only. It does not implement or advertise an
-OS observation capability; OBSERVE_UI_TEXT remains unavailable until a trusted
-local Accessibility/OCR adapter is implemented and accepted.
+These DTOs define the bounded wire contract. The macOS Accessibility observer is
+implemented separately; runtime permission, per-action approval and product
+acceptance remain independent requirements.
 """
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ class TextObservationStatus(str, Enum):
 
 @dataclass(frozen=True)
 class TextObservationRequest:
-    """Bounded request schema for a future local text-observation adapter."""
+    """Bounded request schema for the local text-observation adapter."""
 
     application_id: str
     window_id: str | None = None
