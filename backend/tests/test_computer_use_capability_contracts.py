@@ -94,9 +94,11 @@ class CapabilityResultTests(unittest.TestCase):
 
         self.assertTrue(verified.succeeded)
         self.assertTrue(verified.verified)
-        self.assertTrue(unverified.succeeded)
+        self.assertFalse(unverified.succeeded)
+        self.assertTrue(unverified.completed)
         self.assertFalse(unverified.verified)
         self.assertFalse(unknown.succeeded)
+        self.assertFalse(unknown.completed)
         self.assertFalse(unknown.verified)
 
     def test_all_non_success_outcomes_remain_non_success(self):
@@ -114,6 +116,7 @@ class CapabilityResultTests(unittest.TestCase):
             with self.subTest(status=status):
                 result = CapabilityResult(status, "operation_not_completed", "Not completed")
                 self.assertFalse(result.succeeded)
+                self.assertFalse(result.completed)
                 self.assertFalse(result.verified)
 
     def test_result_data_is_copied_and_top_level_read_only(self):
