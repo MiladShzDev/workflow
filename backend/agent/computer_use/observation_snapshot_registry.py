@@ -26,6 +26,8 @@ class SnapshotElement:
     focused: bool | None
     editable: bool | None
     bounds: dict[str, float] | None
+    ax_identifier: str | None = None
+    identity_stable: bool = False
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,24 @@ class ObservationSnapshot:
     window_id: str
     observed_at: str
     elements: tuple[SnapshotElement, ...]
+    process_id: int | None = None
+    process_instance_id: str | None = None
+
+
+@dataclass(frozen=True)
+class ObservationTargetBinding:
+    """Immutable request-scoped identity for one uniquely addressable AX element."""
+
+    request_id: str
+    observation_ref: str
+    application_id: str
+    window_id: str
+    element_id: str
+    process_id: int
+    process_instance_id: str
+    observed_at: str
+    role: str
+    ax_identifier: str
 
 
 @dataclass(frozen=True)
@@ -45,6 +65,8 @@ class _StoredSnapshot:
     window_id: str
     observed_at: str
     elements_json: str
+    process_id: int | None
+    process_instance_id: str | None
     expires_at: float
     created_at: float
 
@@ -95,6 +117,14 @@ class ObservationSnapshotRegistry:
             raise ValueError("observation timestamp must be ISO-8601") from exc
         if parsed_timestamp.tzinfo is None or parsed_timestamp.utcoffset() is None:
             raise ValueError("observation timestamp must include a timezone")
+        process_id = observation.get("process_id")
+        process_instance_id = observation.get("process_instance_id")
+        if process_id is not None and (type(process_id) is not int or process_id <= 0):
+            raise ValueError("observation process_id is invalid")
+        if process_instance_id is not None:
+            process_instance_id = self._identifier(process_instance_id, "process_instance_id")
+        if (process_id is None) != (process_instance_id is None):
+            raise ValueError("observation process identity must be complete")
         elements = observation.get("elements")
         if not isinstance(elements, list) or not elements or len(elements) > 256:
             raise ValueError("observation elements must be a non-empty bounded list")
@@ -115,6 +145,12 @@ class ObservationSnapshotRegistry:
             focused = item.get("focused")
             editable = item.get("editable")
             bounds = item.get("bounds")
+            ax_identifier = item.get("ax_identifier")
+            identity_stable = item.get("identity_stable", False)
+            if ax_identifier is not None:
+                ax_identifier = self._identifier(ax_identifier, "ax_identifier")
+            if type(identity_stable) is not bool or (identity_stable and not ax_identifier):
+                raise ValueError("observation stable element identity is invalid")
             if not isinstance(role, str) or not role or len(role) > 128:
                 raise ValueError("observation element role is invalid")
             if not isinstance(label, str) or len(label) > 1024:
@@ -148,6 +184,8 @@ class ObservationSnapshotRegistry:
                 "focused": focused,
                 "editable": editable,
                 "bounds": bounds,
+                "ax_identifier": ax_identifier,
+                "identity_stable": identity_stable,
             })
 
         elements_json = json.dumps(normalized, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -164,6 +202,8 @@ class ObservationSnapshotRegistry:
                 window_id=window_id,
                 observed_at=observed_at,
                 elements_json=elements_json,
+                process_id=process_id,
+                process_instance_id=process_instance_id,
                 expires_at=now + self._ttl_seconds,
                 created_at=now,
             )
@@ -199,7 +239,53 @@ class ObservationSnapshotRegistry:
                 window_id=stored.window_id,
                 observed_at=stored.observed_at,
                 elements=elements,
+                process_id=stored.process_id,
+                process_instance_id=stored.process_instance_id,
             )
+
+    def bind_target(
+        self,
+        observation_ref: str,
+        *,
+        request_id: str,
+        application_id: str,
+        window_id: str,
+        element_id: str,
+    ) -> ObservationTargetBinding | None:
+        """Bind only a unique AXIdentifier-backed element in a live registry entry.
+
+        Index-path fallback IDs remain useful for displaying observations, but are
+        deliberately ineligible for an actionable target binding.
+        """
+        snapshot = self.get(
+            observation_ref,
+            request_id=request_id,
+            application_id=application_id,
+            window_id=window_id,
+        )
+        if snapshot is None or snapshot.process_id is None or snapshot.process_instance_id is None:
+            return None
+        matches = [item for item in snapshot.elements if item.element_id == element_id]
+        if len(matches) != 1:
+            return None
+        element = matches[0]
+        if not element.identity_stable or not element.ax_identifier:
+            return None
+        identifier_matches = [item for item in snapshot.elements if item.ax_identifier == element.ax_identifier]
+        if len(identifier_matches) != 1:
+            return None
+        return ObservationTargetBinding(
+            request_id=snapshot.request_id,
+            observation_ref=snapshot.observation_ref,
+            application_id=snapshot.application_id,
+            window_id=snapshot.window_id,
+            element_id=element.element_id,
+            process_id=snapshot.process_id,
+            process_instance_id=snapshot.process_instance_id,
+            observed_at=snapshot.observed_at,
+            role=element.role,
+            ax_identifier=element.ax_identifier,
+        )
 
     def revoke(self, observation_ref: str, *, request_id: str) -> bool:
         """Revoke a snapshot only when called by its owning request."""
