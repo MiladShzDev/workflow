@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter local Backend validation PASS (DEVELOPER-REPORTED)
+
+- Exact local checkout reported by developer: `9ac5afae35b9c414b6ac35128b242af329f3dbde` (after fast-forward pull from `origin/main`).
+- Focused command from `backend/`: `python -m unittest tests.test_computer_use_workspace_evidence_adapter tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v` — **48 tests, OK, 0 failures/errors** (0.020s).
+- Full Backend discovery: `python -m unittest discover -s tests -v` — **2,476 tests, OK, 11 skipped, 0 failures/errors** (13.588s).
+- `python -m compileall agent api tests` completed successfully; `git diff --check` completed without reported errors.
+- Evidence provenance: exact terminal output and `git rev-parse HEAD` were supplied by the developer in this conversation. Commands were not independently re-executed by the assistant. PASS applies to local Backend focused/full regression, compileall and diff validation at the reported checkout.
+- Batch 2C's bounded read-only workspace evidence adapter, root `.myagent` metadata exclusion, exact AgentContainer registration, request-owned evidence and existing registry lifecycle are covered by the focused run. This does not establish live macOS/TCC or ADR-073 end-to-end acceptance, nor does it close ADR-075 overall.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C reserved workspace metadata listing correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused run against `f720b7aae62f00b46c777e68546d9553160f77fd`: **48 tests, 1 failure**. The only failure was `test_lists_one_level_as_bounded_json_evidence`; the root listing included the Agent-owned `.myagent` metadata directory in addition to user workspace entries.
