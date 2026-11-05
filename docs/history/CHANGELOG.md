@@ -1,7 +1,7 @@
 ## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target hardening
 
 - PRESS_KEY intent binding now fails closed when the target phrase contains multiple application candidates joined by English/Persian conjunctions, ampersands, commas or list separators. Added focused resolver regressions and synchronized the action-intent contract.
-- Source commits: `1560e1c2069674275f4b41e774692958ccd0f3a0`, `318313dc75c15a8a4cb4c58c1acfa8c73124de04`, `fbe57f3c2a1d21e46a63b7bc21eccaf363a21dc6`.
+- Source commits: `1560e1c2069674275f4b41e774692958ccd0f3a0`, `318313dc75c15a8a4cb4c58c1acfa8c73124de04`, `fbe57f3c2a1d21e46a63b7bc21eccaf363a21dc6`, `e4fa915eda37232741b966a9e8e6f9093f803e0d` (regex escaping correction).
 - Local revalidation is pending; no test PASS is claimed. See `docs/history/VALIDATION_LOG.md`. Computer Use execution gates remain disabled.
 
 ## 2026-11-05 — ADR-075 Batch 2A (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
