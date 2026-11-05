@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (LOCAL BACKEND VALIDATION PASS)
+
+- Branch: `main`; developer-reported exact checkout: `9ac5afae35b9c414b6ac35128b242af329f3dbde`.
+- Developer-reported focused Batch 2C/registry/contracts/composition tests: **48/48 OK**; full Backend suite: **2,476 tests OK, 11 skipped**. `python -m compileall agent api tests` succeeded and `git diff --check` was clean.
+- The earlier Batch 2C local-revalidation-pending notes below are superseded for this checkout. Detailed commands, duration and evidence provenance: `docs/history/VALIDATION_LOG.md`.
+- Batch 2C Backend implementation and regression validation are complete. This is not live macOS/TCC or ADR-073 E2E acceptance; ADR-075 remains IN PROGRESS. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Branch: `main`; Batch 2C source and tests are committed directly to main.
