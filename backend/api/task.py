@@ -53,6 +53,7 @@ async def create_task(
         return {
             "success": False,
             "status": "invalid_request",
+            "error_code": "invalid_computer_use_flag",
             "message": "computer_use_enabled must be a boolean",
         }
 
@@ -61,17 +62,18 @@ async def create_task(
         return {
             "success": False,
             "status": "invalid_request",
+            "error_code": "empty_task",
             "message": "task must be a non-empty string",
         }
 
     conversation_id = payload.get("conversation_id")
     if conversation_id is not None:
         if not isinstance(conversation_id, str) or not conversation_id.strip():
-            return {"success": False, "status": "invalid_request", "message": "conversation_id must be a non-empty string"}
+            return {"success": False, "status": "invalid_request", "error_code": "invalid_conversation_id", "message": "conversation_id must be a non-empty string"}
         try:
             conversation = conversation_store.get(conversation_id)
         except ValueError as exc:
-            return {"success": False, "status": "invalid_request", "message": str(exc)}
+            return {"success": False, "status": "invalid_request", "error_code": "invalid_conversation_id", "message": "conversation_id is invalid"}
         if conversation is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
@@ -83,6 +85,7 @@ async def create_task(
             return {
                 "success": False,
                 "status": "invalid_request",
+                "error_code": "invalid_provider_name",
                 "message": "provider_name must be a non-empty string",
             }
 
@@ -91,6 +94,7 @@ async def create_task(
             return {
                 "success": False,
                 "status": "invalid_request",
+                "error_code": "invalid_provider_names_type",
                 "message": "provider_names must be a list of strings",
             }
 
@@ -101,6 +105,7 @@ async def create_task(
             return {
                 "success": False,
                 "status": "invalid_request",
+                "error_code": "invalid_provider_names_values",
                 "message": "provider_names must be a non-empty list of strings",
             }
 
@@ -108,7 +113,8 @@ async def create_task(
         return {
             "success": False,
             "status": "invalid_request",
-            "message": "provider_name and provider_names cannot be used together",
+            "error_code": "conflicting_provider_selection",
+                "message": "provider_name and provider_names cannot be used together",
         }
 
     if computer_use_enabled:
@@ -119,6 +125,7 @@ async def create_task(
             return {
                 "success": False,
                 "status": "invalid_request",
+                "error_code": "computer_use_requires_one_provider",
                 "message": "computer_use_enabled requires exactly one selected provider",
             }
 
@@ -126,8 +133,8 @@ async def create_task(
     if conversation_id is not None:
         try:
             appended = conversation_store.append_message(conversation_id, "user", task.strip(), status="pending", request_id=request_id)
-        except ValueError as exc:
-            return {"success": False, "status": "invalid_request", "message": str(exc)}
+        except ValueError:
+            return {"success": False, "status": "invalid_request", "error_code": "conversation_append_rejected", "message": "conversation message could not be attached"}
         if appended is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
