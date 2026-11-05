@@ -437,3 +437,11 @@
 - Applied numeric bounds to AX geometry: finite values, bounded origin and bounded positive dimensions are required by both the text DTO and registry.
 - Additional source commits: `10e2aaf7eae5bcf802e14a7f262de9d917588914`, `0e3b1bb7ff70665ca6408acaea17d5b3064a94ef`, `47c6848b8d60b02d9fba36d7508d84f8f7ff98a3`, `a5b236765a90e5ca993124266d59b58f2f1c7b50`, `545da45f2b43fa8b066a7f21ff5f17d5e1b7f40a`.
 - Validation status remains **NOT RUN / PENDING** for all commands listed above.
+
+
+## 2026-11-05 — ADR-075 local Computer Use architecture decision (DOCUMENTATION ONLY)
+
+- Updated ADR-075 to define Computer Use as the local macOS operating-system and installed-application capability/evidence layer, with specialized macOS UI, workspace/filesystem, process/terminal, IDE and local-application adapters behind shared intent, policy, approval, lifecycle, provenance and verification boundaries.
+- Explicitly excluded browser control, website interaction, website DOM/accessibility extraction and web research; these remain the responsibility of the separate Web Search subsystem. No Browser adapter is part of ADR-075.
+- Synchronized the System Architecture, Backend bidirectional contract, Chat integration contract, project context, root project context and changelog.
+- Documentation-only change. No Python/Flutter/Swift tests, compile checks, macOS runtime actions or builds were run or required for this design update. This is not implementation validation. Existing snapshot/observer source validation remains pending; ADR-073 Debug/TCC and live action acceptance remain open. All Computer Use execution gates remain disabled.
