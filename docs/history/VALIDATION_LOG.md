@@ -7,10 +7,6 @@
 - Corrected the admission guard to read the proposed target from `payload.parameters`; source fix commit: `4c3c111406302c4301bf5abdc45a4ec2c6497514`.  
 - **Required local revalidation after the fix:** rerun the focused unittest command above and `python -m compileall agent api tests`.  
 - **Status:** REVALIDATION PENDING — the pre-fix test run is not a PASS for the corrected source.
-  **Required local command:** `cd backend && python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v`  
-  **Additional check:** `cd backend && python -m compileall agent api tests`  
-  **Result:** no local evidence available.  
-  **Status:** PENDING — do not mark PASS until the developer runs the commands on macOS and reports the actual output.
 - No OS action was executed. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset; ADR-073 end-to-end acceptance remains open.
 
 ---
