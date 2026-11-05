@@ -1,3 +1,12 @@
+## 2026-11-05 — Native GGUF Chat service validation (DEVELOPER-REPORTED PASS; LIVE E2E OPEN)
+
+- Developer-reported local command from `desktop/`: `flutter test test/native_inference_service_test.dart` — **34/34 PASS** on source tip `88d7a2a0f223348b1ab31588b7107d7c301f81df`.
+- The result validates the Flutter service routing/envelope regression only. Real model proposal generation, Backend admission, approval UI, macOS TCC, OS dispatch and independent result verification remain to be exercised.
+- Native GGUF uses MYAGENT's bundled inference endpoint; Ollama is not a runtime dependency. GGUF text-file disclosure remains explicitly unsupported and fail-closed.
+- Keep the macOS execution opt-in unset during the initial proposal-only smoke test. Execution acceptance requires a separately reviewed local macOS test.
+
+---
+
 ## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the Desktop Chat preflight rejection for local providers configured with `model_kind=gguf`. GGUF Computer Use prompts now include the same text-only instruction boundary as other supported local inference.
