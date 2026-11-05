@@ -84,13 +84,9 @@ func result(
     let process = processMatches.count == 1 ? processMatches.first : nil
     let processID: Any
     let processInstanceID: Any
-    if let process {
+    if let process, let launchDate = process.launchDate {
         processID = Int(process.processIdentifier)
-        if let launchDate = process.launchDate {
-            processInstanceID = "\(process.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
-        } else {
-            processInstanceID = NSNull()
-        }
+        processInstanceID = "\(process.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
     } else {
         processID = NSNull()
         processInstanceID = NSNull()
