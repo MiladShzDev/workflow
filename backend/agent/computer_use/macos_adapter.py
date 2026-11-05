@@ -269,7 +269,9 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         if binding is None:
             return False
         if (
-            parameters.get("process_id") != binding.process_id
+            type(parameters.get("process_id")) is not int
+            or parameters.get("process_id") != binding.process_id
+            or not isinstance(parameters.get("process_instance_id"), str)
             or parameters.get("process_instance_id") != binding.process_instance_id
         ):
             return False
