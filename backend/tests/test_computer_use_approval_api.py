@@ -52,6 +52,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
+                "prompt": "User: click at the requested coordinates",
             }),
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
@@ -351,6 +352,92 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         response = self.client.post("/api/v1/computer-use/proposals", json=payload)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "computer_use_disabled")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_launch_proposal_rejects_application_that_differs_from_user_request(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "request_id": self.payload["request_id"],
+                "status": "running",
+                "computer_use_enabled": True,
+                "provider": self.payload["provider_id"],
+                "computer_use_model_id": self.payload["model_id"],
+                "prompt": "User: ماشین حساب را باز کن",
+            },
+        ):
+            payload = dict(
+                self.payload,
+                action="launch_application",
+                parameters={"application": "TextEdit"},
+            )
+            response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(
+            response.json()["reason"],
+            "launch_target_does_not_match_explicit_user_intent",
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_launch_proposal_accepts_exact_requested_application(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "request_id": self.payload["request_id"],
+                "status": "running",
+                "computer_use_enabled": True,
+                "provider": self.payload["provider_id"],
+                "computer_use_model_id": self.payload["model_id"],
+                "prompt": "User: ماشین حساب را باز کن",
+            },
+        ):
+            payload = dict(
+                self.payload,
+                action="launch_application",
+                parameters={"application": "Calculator"},
+            )
+            response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(
+            response.json()["proposal"]["parameters"]["application"],
+            "Calculator",
+        )
+
+    def test_launch_proposal_fails_closed_when_user_intent_is_not_explicit(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "request_id": self.payload["request_id"],
+                "status": "running",
+                "computer_use_enabled": True,
+                "provider": self.payload["provider_id"],
+                "computer_use_model_id": self.payload["model_id"],
+                "prompt": "User: please help me with my work",
+            },
+        ):
+            payload = dict(
+                self.payload,
+                action="launch_application",
+                parameters={"application": "TextEdit"},
+            )
+            response = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(response.json()["status"], "denied")
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
 
     def test_destructive_close_application_is_denied_by_trusted_policy(self):
