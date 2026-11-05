@@ -62,13 +62,18 @@ class PointerKeyboardBoundary:
         parameters = request.parameters
         if request.operation == "click":
             cls._validate_target_application(parameters)
-            if set(parameters) != {"x", "y", "target_application"}:
+            if set(parameters) != {"x", "y", "target_application", "expected_pid"}:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
+            cls._validate_expected_pid(parameters)
             cls._validate_coordinates(parameters)
         elif request.operation == "type_text":
             cls._validate_target_application(parameters)
-            if set(parameters) != {"text", "target_application"}:
+            if set(parameters) != {"text", "target_application", "expected_pid", "expected_process_instance_id"}:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
+            cls._validate_expected_pid(parameters)
+            instance_id = parameters.get("expected_process_instance_id")
+            if not isinstance(instance_id, str) or not instance_id.startswith(f"{parameters['expected_pid']}:"):
+                raise ValueError("A valid expected process-instance identity is required")
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
@@ -83,6 +88,11 @@ class PointerKeyboardBoundary:
             key = parameters.get("key")
             if not isinstance(key, str) or key.lower() not in cls._ALLOWED_KEYS:
                 raise ValueError("Key is not in the allowed key set")
+
+    @staticmethod
+    def _validate_expected_pid(parameters: dict[str, Any]) -> None:
+        if type(parameters.get("expected_pid")) is not int or parameters["expected_pid"] <= 0:
+            raise ValueError("A positive expected process PID is required")
 
     @classmethod
     def _validate_target_application(cls, parameters: dict[str, Any]) -> None:
