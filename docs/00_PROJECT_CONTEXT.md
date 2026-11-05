@@ -1,11 +1,10 @@
-## 2026-11-05 — ADR-075 Batch 1A source implementation (LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1A capability/result contracts (FOCUSED LOCAL VALIDATION PASS)
 
 - Added shared local-adapter capability declarations (`CapabilityDescriptor`, `CapabilityAccessMode`, `ComputerUseCapabilityAdapter`) and typed result outcomes (`CapabilityResult`, `CapabilityResultStatus`).
 - Adapter capability Protocol is declarative only; it has no execution/dispatch method. Existing ActionProtocol, Validator, Executor and approval path remain canonical.
-- Added focused contract tests and package exports. This does not yet implement registry/routing, shared Evidence Envelope, lifecycle/cancellation or policy integration.
-- No Browser adapter, new action allowlist or runtime execution capability was added. Web Search remains the sole web-information subsystem.
-- Local validation is pending on the developer's macOS checkout. Keep all Computer Use execution gates disabled.
-- Details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Added focused contract tests and package exports. Registry/routing, shared Evidence Envelope, lifecycle/cancellation and policy integration are not part of Batch 1A.
+- Developer-reported local validation from `backend/`: **64/64 focused tests passed**; `python -m compileall agent api tests` and `git diff --check` completed cleanly. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence scope.
+- No Browser adapter, new action allowlist, live macOS operation or runtime execution capability was added. Web Search remains the sole web-information subsystem; all Computer Use execution gates remain disabled.
 
 ---
 
