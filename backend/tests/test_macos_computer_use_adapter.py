@@ -187,8 +187,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn(text, payload)
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
         self.assertEqual(
-            result.data["verification"]["status"],
-            "helper_completed",
+            result.data["verification"]["method"],
+            "system_events_frontmost_check_coregraphics_unicode_event",
         )
         self.assertEqual(
             result.data["verification"]["method"],
@@ -212,6 +212,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn("kAXFocusedUIElementAttribute", source)
         self.assertIn("AXUIElementIsAttributeSettable(", source)
         self.assertIn("target_application_focused_element_is_not_editable", source)
+        self.assertIn("CFGetTypeID(focusedElementRaw) == AXUIElementGetTypeID()", source)
+        self.assertIn("unsafeBitCast(focusedElementRaw, to: AXUIElement.self)", source)
         self.assertIn("stringLength: buffer.count", source)
         self.assertIn("unicodeString: buffer.baseAddress!", source)
         self.assertNotIn("CGEventKeyboardSetUnicodeString(", source)
