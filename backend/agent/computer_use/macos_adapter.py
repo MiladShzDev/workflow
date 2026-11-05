@@ -41,11 +41,20 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         ):
             raise ValueError("A valid target application process name is required")
 
+        if request.operation in {"click", "type_text"}:
+            expected_pid = request.parameters.get("expected_pid")
+            if type(expected_pid) is not int or expected_pid <= 0:
+                raise ValueError("A positive approved target process PID is required")
+        else:
+            expected_pid = None
+
         if request.operation == "type_text":
             return self._send_unicode_text(
                 request.parameters["text"],
                 target_application,
                 timeout_seconds,
+                expected_pid=expected_pid,
+                expected_process_instance_id=request.parameters.get("expected_process_instance_id"),
             )
 
         escaped_target = self._escape_applescript(target_application)
@@ -64,6 +73,8 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             ' if frontmost of targetProcess is not true then error "Target application is not frontmost"',
             ' set targetPid to unix id of targetProcess',
         ]
+        if expected_pid is not None:
+            script_lines.append(f' if targetPid is not {expected_pid} then error "Target application process identity changed before input"')
         if input_statement is not None:
             script_lines.append(f" {input_statement}")
         script_lines.extend([
@@ -119,12 +130,20 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         text: str,
         target_application: str,
         timeout_seconds: int,
+        *,
+        expected_pid: int,
+        expected_process_instance_id: str,
     ) -> int:
         try:
             text_bytes = text.encode("utf-8", errors="strict")
             expected_units = len(text.encode("utf-16-le", errors="strict")) // 2
             payload = json.dumps(
-                {"target_application": target_application, "text": text},
+                {
+                    "target_application": target_application,
+                    "text": text,
+                    "expected_process_id": expected_pid,
+                    "expected_process_instance_id": expected_process_instance_id,
+                },
                 ensure_ascii=False,
                 separators=(",", ":"),
             ).encode("utf-8")
