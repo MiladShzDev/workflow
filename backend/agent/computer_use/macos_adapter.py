@@ -458,6 +458,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 cancelled=result.cancelled,
             )
 
+        if action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT}:
+            request_id = ProcessManager.current_request_id()
+            if not self.revalidate_observation_target(
+                request_id, action, parameters, timeout_seconds
+            ):
+                return ComputerUseResult(
+                    False,
+                    "UI target is stale, ambiguous, or no longer matches the approved observation",
+                    {"verification": {"status": "target_revalidation_failed"}},
+                )
+
         if action in {
             ComputerUseAction.CLICK,
             ComputerUseAction.TYPE_TEXT,
