@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 slice B source implementation (LOCAL VALIDATION PENDING)
+
+- Backend proposal admission now binds `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` to explicit latest-User-turn intent and exact application identity; rejected proposals are not persisted.
+- Observation accepts only recognized bundle IDs in this slice and rejects model-supplied window selectors without trusted observation evidence.
+- Resolver/API regression tests added. Local macOS validation pending; immutable intent-binding digest/pre-dispatch revalidation and ADR-073 OS acceptance remain open. Execution gates remain disabled.
+
+---
+
 ## 2026-11-05 — Computer Use action-specific intent validation design (ADR-075 PROPOSED)
 
 - Repository review confirms ADR-074 binds LAUNCH_APPLICATION only. The effective macOS Chat allowlist additionally admits FOCUS_APPLICATION, OBSERVE_UI_TEXT, CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD; structural validation does not prove semantic intent for these Actions.
