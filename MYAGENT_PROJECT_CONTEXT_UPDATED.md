@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2A FULL BACKEND VALIDATION PASS (DEVELOPER-REPORTED)
+
+- Developer-reported local Backend discovery: **2,457 tests, OK, 11 skipped, 0 failures/errors** in 14.933s (`python -m unittest discover -s tests -v`, from `backend/`).
+- Together with the previously reported Batch 2A focused validation (126/126), compileall/diff-check, and post-fixture-fix focused macOS validation (59/59), Batch 2A implementation and local regression validation are complete.
+- PRESS_KEY Return/Enter/Delete/Backspace remain denied pending distinct second confirmation. IMPORT_PAYLOAD open dispatch remains unverified as an application import. ADR-075 overall, live macOS/TCC and ADR-073 acceptance remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve local `backend/data/` artifacts.
+- Full-suite output did not include local HEAD SHA or skipped-test reasons; no SHA is inferred. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 macOS CLICK fixture follow-up targeted validation PASS (DEVELOPER-REPORTED)
 
 - Developer pulled source tip `27d638557610e0d7135a574230970e94f933928d`; both previously failing CLICK tests passed individually and the focused macOS adapter/verification/input suites passed **59/59** (0 failures/errors, 0.023s).
