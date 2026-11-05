@@ -504,3 +504,12 @@
 - Explicitly excluded browser control, website interaction, website DOM/accessibility extraction and web research; these remain the responsibility of the separate Web Search subsystem. No Browser adapter is part of ADR-075.
 - Synchronized the System Architecture, Backend bidirectional contract, Chat integration contract, project context, root project context and changelog.
 - Documentation-only change. No Python/Flutter/Swift tests, compile checks, macOS runtime actions or builds were run or required for this design update. This is not implementation validation. Existing snapshot/observer source validation remains pending; ADR-073 Debug/TCC and live action acceptance remain open. All Computer Use execution gates remain disabled.
+
+
+## 2026-11-05 — ADR-075 real macOS Accessibility / TextEdit smoke validation PASS (DEVELOPER-REPORTED)
+
+- Developer ran from `backend/`: `MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1 python -m unittest tests.test_macos_accessibility_observer -v`.
+- Result: **14/14 tests PASS**, 0 failures, 0 errors, elapsed **2.084s**. The opt-in `MacOSAccessibilityRealSmokeTests.test_textedit_accessibility_observation_returns_text_only_metadata` ran (not skipped): it opened TextEdit, performed a live Accessibility observation, received `complete` or `truncated` status with at least one element, and verified no image/screenshot payload was returned.
+- This is evidence for live TextEdit Accessibility observation and the focused observer/freshness regressions only. It does not validate downstream proposal approval, CLICK/TYPE_TEXT/PRESS_KEY dispatch, action outcome verification, packaged-app TCC behavior, or ADR-073 end-to-end acceptance. No UI action was dispatched by this smoke test.
+- The accompanying `git status --short --branch` reported `main...origin/main`; existing modified/untracked `backend/data/` artifacts remain local and must be preserved, not staged or cleaned.
+- Only the unittest command is evidenced in this run; compileall and diff-check were not reported. Keep all Computer Use execution gates disabled. ADR-075 remains PARTIAL / IN PROGRESS and ADR-073 acceptance remains open.
