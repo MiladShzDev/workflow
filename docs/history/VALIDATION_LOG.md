@@ -1,3 +1,13 @@
+## 2026-11-04 — Task admission diagnostics and macOS execution gate audit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source inspection established that `TASK SEND` / `TASK QUEUED` messages originate in `desktop/lib/services/task_service.dart` and POST `/api/v1/task`. The ADR-073 Local Ollama Chat path instead uses `_sendLocalPrompt` and `/api/v1/native-inference/ollama/generate`; the Task queue log alone therefore does not prove a Local Ollama Computer Use request failed.
+- The Task API already returned human-readable validation messages, but Desktop logs retained only the generic `invalid_request` status. Added stable `error_code` values for Task admission validation branches and included that code in Desktop queue/rejection diagnostics without logging prompt content or raw exception text.
+- Added Backend regression assertion for `computer_use_requires_one_provider`. Source commits: `696acb705379d9f57107064cb3ef6e74a77b3220`, `23931f10a1899221e27df3e932a421a826550613`, `efc6d3ac00d6cfdce9c8e0184b461a9358240514`.
+- Not locally run here: focused Task API tests, Flutter TaskService tests, full Backend/Flutter suites, macOS packaging/TCC and live Local Ollama/OS action E2E. No validation PASS is claimed for these source changes.
+- Source audit confirms Local Ollama Computer Use registration now binds the request into `RequestStateManager` through `register_local_computer_use_request`; the older lifecycle document statement that this integration is absent is stale. However, the approval API still constructs `ComputerUseExecutionUseCase(enabled=False)`, and returns `execution_enabled: false`; no approved Action can currently dispatch.
+- macOS Accessibility uses a Swift helper calling `AXIsProcessTrusted()`; it fails closed when untrusted. The observer does not itself prompt for Accessibility access. Debug entitlements contain a System Events Apple Events exception; Release entitlements currently do not. Actual responsible-process identity, signed bundle entitlements, Accessibility/Automation prompts and Release behavior require on-device inspection.
+- Keep execution gates disabled. Real macOS acceptance cannot be completed from repository-only access: it requires a signed/local app build, System Settings TCC decisions, a running Ollama model and a disposable target application on the developer's Mac.
+
 ## 2026-11-04 — ADR-073 text-only Flutter regression revalidation (DEVELOPER-REPORTED PASS)
 
 - After fast-forward pull to source tip `4fd25fcf17e7733dec93362e270e71b942d8d6e7`, developer reran `flutter test test/widgets/conversation_timeline_test.dart`: **9/9 PASS** (`All tests passed!`).
