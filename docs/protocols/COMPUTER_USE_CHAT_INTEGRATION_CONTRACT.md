@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-073 focused-window read-back boundary (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- `OBSERVE_UI_TEXT` is a separate read-only Action and must be proposed and approved independently; it is never an implicit verification side effect of `TYPE_TEXT`.
+- macOS observation is scoped to the unique `AXFocusedWindow` of the target app only when that app is frontmost. An omitted window selector means the focused window, not all app windows.
+- An explicit window identifier/title must resolve uniquely to that same focused window. Missing or ambiguous identity fails closed.
+- The helper rechecks frontmost-app and focused-window identity after reading. Focus drift returns `unavailable` without returning partial UI text. The Backend also rejects successful helper payloads without a non-empty focused-window identity.
+- Local validation of this source correction is pending. Computer Use execution gates remain disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS local validation failure and source correction (SOURCE UPDATED; REVALIDATION PENDING)
 
 - Developer-reported macOS run at source tip `515c6b6b7cffb5affaaadd287d49149d88f391b5`: the focused Backend command ran 50 tests with 1 failure and 3 opt-in real-smoke skips. `python -m compileall agent tests` completed successfully.
