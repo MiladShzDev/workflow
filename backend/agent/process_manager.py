@@ -340,6 +340,14 @@ class ProcessManager:
         with self._lock:
             return len(self._terminal_results.pop(request_id, ()))
 
+    def cleanup_expired_terminal_results(self) -> int:
+        """Physically purge expired excerpts during the existing periodic cleanup."""
+        with self._lock:
+            before = sum(len(records) for records in self._terminal_results.values())
+            self._purge_terminal_results_locked()
+            after = sum(len(records) for records in self._terminal_results.values())
+            return before - after
+
     def cancel(self, request_id: str) -> int:
         if not isinstance(request_id, str) or not request_id.strip():
             return 0

@@ -126,9 +126,11 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.computer_use_payload_store.cleanup.return_value = 2
         instance.computer_use_payload_transfer.cleanup_expired.return_value = 3
         instance.request_manager = Mock()
+        instance.process_manager = Mock()
 
         self.assertEqual(instance.cleanup_expired_computer_use_payloads(), (2, 3))
         instance.request_manager.retry_terminal_cleanup.assert_called_once_with()
+        instance.process_manager.cleanup_expired_terminal_results.assert_called_once_with()
 
     def test_container_cleans_source_but_retains_app_staged_copy_until_ttl(self):
         from core.agent_container import AgentContainer

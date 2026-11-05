@@ -544,6 +544,7 @@ class AgentContainer:
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:
         """Retry failed terminal cleanup, then purge expired payload artifacts."""
         self.request_manager.retry_terminal_cleanup()
+        self.process_manager.cleanup_expired_terminal_results()
         return (
             self.computer_use_payload_store.cleanup(),
             self.computer_use_payload_transfer.cleanup_expired(),

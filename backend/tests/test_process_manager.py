@@ -172,6 +172,26 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertEqual(manager.active_count(), 0)
         self.assertEqual(len(results), 1)
 
+    def test_expired_terminal_results_are_physically_purged(self):
+        manager = ProcessManager()
+        manager.TERMINAL_RESULTS_TTL_SECONDS = 0.0
+        with tempfile.TemporaryDirectory() as directory:
+            token = manager.set_request_id("request-expired")
+            try:
+                result = manager.run(
+                    sys.executable,
+                    ["-c", "print('expires')"],
+                    Path(directory),
+                    10,
+                    capture_terminal_evidence=True,
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        self.assertTrue(result.success)
+        self.assertEqual(manager.cleanup_expired_terminal_results(), 1)
+        self.assertEqual(manager.read_terminal_results("request-expired"), ())
+
     def test_terminal_results_are_not_retained_without_explicit_opt_in(self):
         manager = ProcessManager()
         with tempfile.TemporaryDirectory() as directory:

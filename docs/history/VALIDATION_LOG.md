@@ -4,7 +4,7 @@
 - Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition) and `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (explicit ProcessAction opt-in and output-retention scope). Latest implementation HEAD: `375eccf8faaf11389ce8963a75c0a4be5e0bfda2`.
 - Added request-scoped active-process metadata snapshots and short-lived bounded terminal-result excerpts, explicitly opted in only by the existing allowlisted ProcessAction; added the READ_ONLY ProcessEvidenceAdapter and exact AgentContainer registration.
 - Focused command from `backend/`:
-  `python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v`
+  `python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_process_action tests.test_process_integration tests.test_terminal_process_boundary tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v`
 - Additional commands:
   `python -m compileall agent api tests`
   `git diff --check`
