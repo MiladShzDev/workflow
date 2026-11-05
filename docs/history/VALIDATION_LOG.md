@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (VALIDATION PENDING)
+
+- Source and focused tests are present on feature branch `feature/adr-075-batch-2c-workspace-evidence`; implementation has not been locally executed by the developer in this session.
+- Required focused tests, `compileall`, `git diff --check` and full Backend discovery are pending. No PASS is claimed and no tested HEAD SHA is recorded.
+- Acceptance includes descriptor-relative no-follow traversal, exact workspace identity, strict UTF-8, bounded reads/listings, request-owned evidence, no mutation/dispatch and trusted AgentContainer registration. Full criteria: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`.
+- Keep execution gate unset; preserve all `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
 
 - Validated checkout: `62a0473a11f8a6d6d9fa663a87bb207afcc0d639` (developer supplied `git rev-parse HEAD`; exact match to the Batch 2B implementation commit).
