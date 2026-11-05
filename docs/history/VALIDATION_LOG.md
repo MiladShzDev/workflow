@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
+
+- Validated checkout: `62a0473a11f8a6d6d9fa663a87bb207afcc0d639` (developer supplied `git rev-parse HEAD`; exact match to the Batch 2B implementation commit).
+- Developer-reported focused command from `backend/`: `python -m unittest tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_macos_computer_use_adapter tests.test_agent_container_computer_use_composition -v` — **83 tests, OK, 0 failures/errors** (0.009s).
+- Developer-reported `python -m compileall agent api tests`: completed successfully; `git diff --check`: completed without output/errors.
+- Developer-reported full Backend discovery: `python -m unittest discover -s tests -v` — **2,464 tests, OK, 11 skipped, 0 failures/errors** (13.049s).
+- Evidence provenance: terminal output and checkout SHA were supplied by the developer in this conversation; commands were not independently re-executed in this documentation update. PASS applies to local Backend regression/compile/diff validation only.
+- Working-tree status showed modified and untracked runtime artifacts exclusively under `backend/data/` (projects, requests, conversations, providers and computer-use approvals). These were intentionally preserved and not staged or modified.
+- `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` was reported as `unset`. Live macOS/TCC acceptance, packaged-app identity and ADR-073 end-to-end acceptance remain pending; ADR-075 and Batch 2B are not thereby fully closed. Keep all execution gates disabled.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Source adds TrustedCapabilityRegistry for exact Backend-registered adapter object identity and immutable capability declarations; exact operation/target resolution; read-only evidence admission; bounded request-owned byte storage; SHA-256 computation and read-time verification; TTL expiry and request cleanup.
