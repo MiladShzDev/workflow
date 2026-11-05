@@ -42,7 +42,13 @@ class ProcessAction(Action):
             return ActionResult(False, "Process working directory is outside workspace")
         if not target.exists() or not target.is_dir():
             return ActionResult(False, "Process working directory is not a directory")
-        result = self._process_manager.run(executable, arguments, target, timeout)
+        result = self._process_manager.run(
+            executable,
+            arguments,
+            target,
+            timeout,
+            capture_terminal_evidence=True,
+        )
         return ActionResult(
             result.success,
             result.message,

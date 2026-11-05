@@ -20,7 +20,7 @@ class _RecordingProcessManager(ProcessManager):
         super().__init__()
         self.seen_request_id = None
 
-    def run(self, executable, arguments, cwd, timeout):
+    def run(self, executable, arguments, cwd, timeout, *, capture_terminal_evidence=False):
         self.seen_request_id = self._request_id.get()
         return super()._failure("test execution intercepted")
 

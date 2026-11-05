@@ -36,9 +36,16 @@ class ProcessActionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             workspace = WorkspaceManager(); workspace.set_workspace(directory)
             class FakeManager:
-                def run(self, executable, arguments, cwd, timeout):
+                def __init__(self):
+                    self.capture_terminal_evidence = False
+
+                def run(self, executable, arguments, cwd, timeout, *, capture_terminal_evidence=False):
                     from agent.process_manager import ProcessResult
+                    self.capture_terminal_evidence = capture_terminal_evidence
                     return ProcessResult(True, "Process completed successfully", "created", "", 0)
-            result = ProcessAction(FakeManager(), workspace).execute(ActionRequest("process", {"executable": "flutter", "arguments": ["create", "demo"]}))
+
+            fake_manager = FakeManager()
+            result = ProcessAction(fake_manager, workspace).execute(ActionRequest("process", {"executable": "flutter", "arguments": ["create", "demo"]}))
         self.assertTrue(result.success)
         self.assertEqual(result.data["stdout"], "created")
+        self.assertTrue(fake_manager.capture_terminal_evidence)

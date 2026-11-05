@@ -96,6 +96,7 @@ class ProcessManagerTests(unittest.TestCase):
                     ["-c", "print('terminal evidence')"],
                     Path(directory),
                     10,
+                    capture_terminal_evidence=True,
                 )
             finally:
                 manager.reset_request_id(token)
@@ -120,6 +121,7 @@ class ProcessManagerTests(unittest.TestCase):
                     ["-c", "print('x' * 4096)"],
                     Path(directory),
                     10,
+                    capture_terminal_evidence=True,
                 )
             finally:
                 manager.reset_request_id(token)
@@ -169,6 +171,23 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertFalse(worker.is_alive())
         self.assertEqual(manager.active_count(), 0)
         self.assertEqual(len(results), 1)
+
+    def test_terminal_results_are_not_retained_without_explicit_opt_in(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            token = manager.set_request_id("request-no-capture")
+            try:
+                result = manager.run(
+                    sys.executable,
+                    ["-c", "print('private helper output')"],
+                    Path(directory),
+                    10,
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        self.assertTrue(result.success)
+        self.assertEqual(manager.read_terminal_results("request-no-capture"), ())
 
     def test_runs_with_bounded_stdin_without_shell(self):
         payload = "سلام 👋 e\u0301".encode("utf-8")

@@ -21,7 +21,7 @@
 - Register the exact adapter instance in `AgentContainer` using the existing capability registry and existing `ProcessManager`.
 - Support only:
   - `list_managed_processes`: metadata for currently active child processes tracked by `ProcessManager` and owned by the exact request.
-  - `read_terminal_results`: bounded, short-lived stdout/stderr excerpts from processes already run by the trusted `ProcessManager` under the exact request context.
+  - `read_terminal_results`: bounded, short-lived stdout/stderr excerpts only from existing allowlisted `ProcessAction` runs that explicitly opt into evidence capture under the exact request context. Internal OS helper processes and ordinary ProcessManager calls are not retained as terminal transcripts.
 - Process metadata includes PID, executable basename, running/exited state and start timestamp only.
 - Terminal records include PID, executable basename, return code, bounded stdout/stderr excerpts, timeout/cancellation flags, truncation indicator and completion timestamp.
 - Request-owned terminal excerpts expire after 120 seconds, are capped at four records per request and 128 records globally, and are cleared when the owning request becomes terminal.
@@ -35,7 +35,7 @@
 - System-wide process enumeration; only children currently tracked by the existing `ProcessManager` are visible.
 - Provider-selected executable, arguments, cwd, environment, PID or process target.
 - Capturing or returning argv, cwd, environment variables, stdin, inherited file descriptors or full process metadata.
-- Unbounded terminal transcript retention, files, persistent logs, secrets/configuration, shell history or terminal input.
+- Unbounded terminal transcript retention, files, persistent logs, secrets/configuration, shell history or terminal input. No redaction guarantee is made; terminal excerpts may contain sensitive text and remain untrusted.
 - Any ActionProtocol, ActionValidator, ActionExecutor, approval, digest, allowlist, dispatch or execution-gate change.
 
 ## 3. Security and lifecycle requirements
@@ -81,7 +81,7 @@
 ## 6. Planned files
 
 - Add `backend/agent/computer_use/process_evidence_adapter.py`.
-- Extend `backend/agent/process_manager.py` with bounded request-owned snapshots/results and lifecycle cleanup; no new process execution API.
+- Extend `backend/agent/process_manager.py` with bounded request-owned snapshots/results and lifecycle cleanup; terminal output capture is opt-in from the existing ProcessAction, with no new process execution API.
 - Update `backend/core/agent_container.py` for exact adapter registration and terminal-result cleanup.
 - Export the adapter from `backend/agent/computer_use/__init__.py`.
 - Add `backend/tests/test_computer_use_process_evidence_adapter.py` and ProcessManager/composition regressions.

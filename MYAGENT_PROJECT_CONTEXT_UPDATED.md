@@ -1,7 +1,7 @@
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Branch: `main`. Added a trusted READ_ONLY ProcessEvidenceAdapter over the existing ProcessManager.
-- Evidence is limited to exact-request active managed-process metadata and bounded, short-lived stdout/stderr excerpts from existing trusted ProcessManager runs. It omits argv, cwd, environment and system-wide process inventory.
+- Evidence is limited to exact-request active managed-process metadata and bounded, short-lived stdout/stderr excerpts from existing allowlisted ProcessAction runs that explicitly opt in. Default ProcessManager calls/internal OS helpers do not retain terminal output. It omits argv, cwd, environment and system-wide process inventory.
 - ProcessManager retains at most 512 UTF-8 bytes per output stream, four results per request, 128 globally and 120 seconds; request-terminal cleanup clears retained excerpts.
 - AgentContainer registers the exact adapter instance in the existing capability registry. No Action dispatch, process-control method, approval or execution path was added.
 - Computer Use RUN_PROCESS remains denied by the effective policy. Local focused/full tests, compileall and diff-check are pending developer execution; no PASS claimed. Contract: `docs/protocols/COMPUTER_USE_PROCESS_EVIDENCE_ADAPTER.md`. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve local `backend/data/` artifacts.

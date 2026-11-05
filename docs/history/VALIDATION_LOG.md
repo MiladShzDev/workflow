@@ -1,7 +1,7 @@
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (LOCAL VALIDATION PENDING)
 
 - Source implementation committed directly to `main`; local validation has not yet been supplied.
-- Added request-scoped active-process metadata snapshots and short-lived bounded terminal-result excerpts to the existing ProcessManager; added the READ_ONLY ProcessEvidenceAdapter and exact AgentContainer registration.
+- Added request-scoped active-process metadata snapshots and short-lived bounded terminal-result excerpts, explicitly opted in only by the existing allowlisted ProcessAction; added the READ_ONLY ProcessEvidenceAdapter and exact AgentContainer registration.
 - Focused command from `backend/`:
   `python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v`
 - Additional commands:

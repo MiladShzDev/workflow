@@ -93,6 +93,7 @@ class ProcessManager:
         timeout: int,
         *,
         input_data: bytes | None = None,
+        capture_terminal_evidence: bool = False,
     ) -> ProcessResult:
         if not isinstance(executable, str) or not executable:
             return self._failure("Executable is required")
@@ -102,6 +103,8 @@ class ProcessManager:
             not isinstance(input_data, bytes) or len(input_data) > self.MAX_INPUT_BYTES
         ):
             return self._failure("Process input must be bytes within the configured size limit")
+        if type(capture_terminal_evidence) is not bool:
+            return self._failure("capture_terminal_evidence must be a boolean")
         if not isinstance(cwd, Path) or not cwd.is_absolute() or not cwd.exists() or not cwd.is_dir():
             return self._failure("Process working directory is invalid")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS:
@@ -163,6 +166,7 @@ class ProcessManager:
                             process.returncode,
                             cancelled=True,
                         ),
+                        enabled=capture_terminal_evidence,
                     )
                 return self._record_terminal_result(
                     request_id,
@@ -175,6 +179,7 @@ class ProcessManager:
                         self._decode_output(stderr),
                         process.returncode,
                     ),
+                    enabled=capture_terminal_evidence,
                 )
             except subprocess.TimeoutExpired:
                 self._terminate_process_group(process)
@@ -191,11 +196,15 @@ class ProcessManager:
                         process.returncode,
                         timed_out=True,
                     ),
+                    enabled=capture_terminal_evidence,
                 )
         except OSError as exc:
             result = self._failure(str(exc))
             return (
-                self._record_terminal_result(request_id, executable, process, result)
+                self._record_terminal_result(
+                    request_id, executable, process, result,
+                    enabled=capture_terminal_evidence,
+                )
                 if process is not None else result
             )
         finally:
@@ -260,9 +269,15 @@ class ProcessManager:
         executable: str,
         process: subprocess.Popen,
         result: ProcessResult,
+        *,
+        enabled: bool,
     ) -> ProcessResult:
-        """Retain a tiny request-owned terminal excerpt; never retain argv, cwd or env."""
-        if request_id is None or not self._valid_evidence_request_id(request_id):
+        """Retain an explicitly opted-in request-owned terminal excerpt only."""
+        if (
+            not enabled
+            or request_id is None
+            or not self._valid_evidence_request_id(request_id)
+        ):
             return result
         stdout, stdout_truncated = self._bounded_terminal_text(result.stdout)
         stderr, stderr_truncated = self._bounded_terminal_text(result.stderr)
