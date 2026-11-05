@@ -1,13 +1,11 @@
-## 2026-11-06 — Computer Use launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-06 — ADR-074 focused launch-intent regression revalidation (DEVELOPER-REPORTED PASS)
 
-- Added `backend/agent/computer_use/application_intent.py` to extract the latest registered User turn, recognize explicit English/Persian application-launch commands, normalize Calculator aliases, and compare the proposed application target.
-- `backend/api/computer_use_approvals.py` now rejects mismatched or unresolved `launch_application` proposals before creating a durable approval record.
-- Added resolver regressions and API regressions for Persian Calculator → Calculator acceptance, Persian Calculator → TextEdit rejection, latest-turn selection, ambiguous-intent rejection and path substitution rejection. Updated the Desktop prompt to prohibit app substitution.
-- **Developer-reported pre-fix validation:** `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v` ran 29 tests: 26 passed and 3 API launch-proposal tests errored with `UnboundLocalError` because the admission guard referenced the local `request` before construction. `python -m compileall agent api tests` completed successfully.  
-- Corrected the admission guard to read the proposed target from `payload.parameters`; source fix commit: `4c3c111406302c4301bf5abdc45a4ec2c6497514`.  
-- **Required local revalidation after the fix:** rerun the focused unittest command above and `python -m compileall agent api tests`.  
-- **Status:** REVALIDATION PENDING — the pre-fix test run is not a PASS for the corrected source.
-- No OS action was executed. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset; ADR-073 end-to-end acceptance remains open.
+- Validated source tip: `1b378b4bc1eb75af7754a984f0e0e784aa4152fd` on `main`, containing the proposal-parameter lookup correction from `4c3c111406302c4301bf5abdc45a4ec2c6497514`.
+- From the repository's `backend/` directory, the developer reported running `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v`: **29 tests ran, OK, 0 failures/errors** (7 application-intent resolver tests and 22 approval API tests).
+- The developer also reported `python -m compileall agent api tests`: completed without errors.
+- The attempted `cd backend` returned `No such file or directory` because the shell prompt already showed the current directory as `backend`; both validation commands then ran successfully from that directory.
+- This evidence validates the focused Backend resolver/admission regressions and Python compilation only. It does not establish full Backend suite acceptance, a live macOS action, Debug TCC readiness or ADR-073 end-to-end acceptance. Computer Use execution gates remain disabled; no OS action was executed.
+- Evidence provenance: `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`.
 
 ---
 
