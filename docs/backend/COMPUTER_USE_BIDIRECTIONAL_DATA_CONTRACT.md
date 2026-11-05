@@ -1,3 +1,19 @@
+## ADR-075 — Batch 1C: UI Observation Binding and Dispatch-time Freshness
+
+The macOS observation wire contract and request-scoped snapshot registry now carry process identity (`process_id` plus a launch-time-based `process_instance_id`) and per-element Accessibility identity metadata. Only a unique non-empty `AXIdentifier` is actionable. Path-derived fallback IDs remain display-only; duplicate AX identifiers remain observable but cannot be bound.
+
+The frozen `ObservationTargetBinding` binds request, observation reference, application, focused window, element, process instance and the element's observed capabilities/geometry. `ObservationSnapshotRegistry.bind_target` enforces request ownership, exact app/window scope, TTL, complete process identity and unique stable element identity.
+
+For `CLICK` and `TYPE_TEXT`, proposal admission resolves that binding and persists the canonical parameters—including all observation and process identity fields—through the existing approval store/digest. CLICK requires an enabled target and coordinates inside its observed bounds. TYPE_TEXT requires the observed element to be focused/editable with an allowed AX role.
+
+Immediately before canonical dispatch, the execution use case revalidates the target. The trusted macOS adapter repeats live re-observation and checks exact process instance, focused window, AX identifier, element ID and role. CLICK rechecks current enabled state and current bounds; TYPE_TEXT rechecks current focus/editability. Missing, expired, truncated, unavailable, ambiguous or changed targets fail closed. The existing ActionProtocol → ActionValidator → ActionExecutor path and approval store remain canonical.
+
+The observation check reduces but cannot eliminate the OS-level time-of-check/time-of-use race. TYPE_TEXT remains postcondition-unverified until a separate approved read-back observation. No Browser/DOM, adapter router, approval store replacement, gate activation or live macOS acceptance is included.
+
+Focused tests were added/updated for snapshot binding, process identity, observer revalidation, proposal admission, and no-dispatch-on-stale-target. **Local validation is pending**; do not infer PASS from source changes. See `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-075 — Batch 1B: shared Evidence Envelope and provenance contract
 
 The Backend now defines `EvidenceEnvelope` in `agent.computer_use.evidence` and exports it from the Computer Use package. The version-1 immutable contract normalizes:
