@@ -103,7 +103,7 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "unsupported_action"}
     if action is ComputerUseAction.LAUNCH_APPLICATION:
         registered_prompt = request_state.get("prompt")
-        proposed_application = request.parameters.get("application")
+        proposed_application = payload.parameters.get("application")
         if not proposal_matches_launch_intent(registered_prompt, proposed_application):
             return {
                 "success": False,
