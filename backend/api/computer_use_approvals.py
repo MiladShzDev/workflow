@@ -64,10 +64,10 @@ def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, para
             binding.enabled is not True or bounds is None
             or isinstance(x, bool) or not isinstance(x, (int, float))
             or isinstance(y, bool) or not isinstance(y, (int, float))
-            or not (bounds["x"] <= x <= bounds["x"] + bounds["width"])
-            or not (bounds["y"] <= y <= bounds["y"] + bounds["height"])
+            or x != bounds["x"] + bounds["width"] / 2
+            or y != bounds["y"] + bounds["height"] / 2
         ):
-            return "ui_click_target_not_enabled_or_coordinate_outside_observed_element"
+            return "ui_click_target_not_enabled_or_coordinate_not_derived_from_element_center"
     elif (
         binding.focused is not True
         or binding.editable is not True
