@@ -100,17 +100,26 @@ class WorkspaceEvidenceAdapter:
         return normalized
 
     @staticmethod
-    def _reject_symlinked_root(root: Path) -> None:
+    def _canonical_workspace_root(root: Path) -> Path:
+        """Resolve trusted OS path aliases, but never accept a symlink as the workspace root.
+
+        macOS exposes system paths such as /var through aliases to /private/var.
+        Rejecting every ancestor symlink incorrectly rejects valid temporary and
+        user workspace paths. The WorkspaceManager supplies this trusted root;
+        resolve its ancestors once, reject a symlink at the root itself, then
+        pin the canonical path component-by-component with O_NOFOLLOW.
+        """
         if not root.is_absolute():
             raise ValueError("workspace root must be absolute")
-        current = Path(root.anchor)
-        for part in root.parts[1:]:
-            current = current / part
-            try:
-                if current.is_symlink():
-                    raise ValueError("workspace root contains a symlink")
-            except OSError as exc:
-                raise ValueError("workspace root cannot be validated") from exc
+        try:
+            if root.is_symlink():
+                raise ValueError("workspace root cannot be a symlink")
+            canonical_root = root.resolve(strict=True)
+            if not canonical_root.is_dir():
+                raise ValueError("workspace root is not a directory")
+            return canonical_root
+        except OSError as exc:
+            raise ValueError("workspace root cannot be validated") from exc
 
     def _workspace_root(self, project_id: str, workspace_id: str) -> tuple[Path, str]:
         project_id = self._required_identity(project_id, "project_id")
@@ -120,10 +129,7 @@ class WorkspaceEvidenceAdapter:
             raise ValueError("project/workspace identity mismatch")
         if workspace.lifecycle.value != "ready":
             raise ValueError("project workspace is not ready")
-        root = workspace.root_path
-        self._reject_symlinked_root(root)
-        if root.is_symlink() or not root.is_dir():
-            raise ValueError("project workspace root is not a safe directory")
+        root = self._canonical_workspace_root(workspace.root_path)
         # EvidenceEnvelope target_id has a deliberately narrower identifier grammar.
         if not workspace_id[0].isalnum() or any(
             not (char.isascii() and (char.isalnum() or char in "._:-"))
@@ -148,9 +154,7 @@ class WorkspaceEvidenceAdapter:
     def _open_workspace_root(self, root: Path) -> int:
         if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
             raise OSError("platform lacks required no-follow directory primitives")
-        self._reject_symlinked_root(root)
-        if not root.is_absolute():
-            raise ValueError("workspace root must be absolute")
+        root = self._canonical_workspace_root(root)
         # Pin every component from the filesystem anchor. O_NOFOLLOW on only
         # the final root path would still permit an ancestor to be swapped for
         # a symlink between the path check and open.
