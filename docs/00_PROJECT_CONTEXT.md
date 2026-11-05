@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-075 Batch 1B Evidence Envelope source implementation (LOCAL VALIDATION PENDING)
+
+- Added immutable schema-v1 `EvidenceEnvelope` for normalized provenance across local Accessibility, Workspace/filesystem, process/terminal, IDE and local-application evidence.
+- Contract fields bind request, source adapter/category, target, locator, source timestamp, opaque content reference/digest, text MIME, completeness and trust class. All referenced content remains untrusted.
+- This is a metadata contract only. It does not integrate the existing UI snapshot registry, recompute content digests, attest adapters, bind approval digests, revalidate freshness, route adapters or dispatch Actions.
+- Existing `ComputerUseDataEnvelope` remains the separate payload-transfer contract. No Browser evidence source or execution-gate change was introduced.
+- Focused local validation is pending; required commands and evidence scope are recorded in `docs/history/VALIDATION_LOG.md`. Keep all Computer Use execution gates disabled.
+- Contract: `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1A capability/result contracts (FOCUSED LOCAL VALIDATION PASS)
 
 - Added shared local-adapter capability declarations (`CapabilityDescriptor`, `CapabilityAccessMode`, `ComputerUseCapabilityAdapter`) and typed result outcomes (`CapabilityResult`, `CapabilityResultStatus`).
