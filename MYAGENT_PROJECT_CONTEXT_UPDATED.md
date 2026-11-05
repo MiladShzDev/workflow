@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 macOS CLICK fixture follow-up targeted validation PASS (DEVELOPER-REPORTED)
+
+- Developer pulled source tip `27d638557610e0d7135a574230970e94f933928d`; both previously failing CLICK tests passed individually and the focused macOS adapter/verification/input suites passed **59/59** (0 failures/errors, 0.023s).
+- This is targeted test validation only. Full Backend discovery remains pending; no live UI outcome verification or ADR-073 acceptance is claimed. Keep Computer Use execution gates disabled and preserve local `backend/data/` artifacts.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 macOS CLICK regression fixture follow-up (LOCAL REVALIDATION PENDING)
 
 - The developer-reported full Backend run had 2 failures among 2,457 tests. Both were stale CLICK fixtures that predated Batch 1C's mandatory observation/process binding and dispatch-time freshness check; no production regression was established by the tracebacks.
