@@ -273,31 +273,33 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or parameters.get("process_instance_id") != binding.process_instance_id
         ):
             return False
-        if action is ComputerUseAction.CLICK:
-            bounds = binding.bounds
-            x, y = parameters.get("x"), parameters.get("y")
-            if (
-                binding.enabled is not True
-                or bounds is None
-                or isinstance(x, bool) or not isinstance(x, (int, float))
-                or isinstance(y, bool) or not isinstance(y, (int, float))
-                or not (bounds["x"] <= x <= bounds["x"] + bounds["width"])
-                or not (bounds["y"] <= y <= bounds["y"] + bounds["height"])
-            ):
-                return False
-        elif action is ComputerUseAction.TYPE_TEXT:
-            if (
-                binding.focused is not True
-                or binding.editable is not True
-                or binding.role not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
-            ):
-                return False
-        else:
+        if action not in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT}:
             return False
-        return MacOSAccessibilityObserver(self._process_manager).revalidate_target(
+        fresh_element = MacOSAccessibilityObserver(self._process_manager).revalidate_target(
             binding,
             timeout_seconds=min(max(timeout_seconds, 1), 30),
         )
+        if not isinstance(fresh_element, dict):
+            return False
+        if action is ComputerUseAction.CLICK:
+            bounds = fresh_element.get("bounds")
+            x, y = parameters.get("x"), parameters.get("y")
+            if (
+                fresh_element.get("enabled") is not True
+                or not isinstance(bounds, dict)
+                or isinstance(x, bool) or not isinstance(x, (int, float))
+                or isinstance(y, bool) or not isinstance(y, (int, float))
+                or not (bounds.get("x", float("inf")) <= x <= bounds.get("x", 0) + bounds.get("width", 0))
+                or not (bounds.get("y", float("inf")) <= y <= bounds.get("y", 0) + bounds.get("height", 0))
+            ):
+                return False
+        elif (
+            fresh_element.get("focused") is not True
+            or fresh_element.get("editable") is not True
+            or fresh_element.get("role") not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
+        ):
+            return False
+        return True
 
     def validate_proposal_request(self, request) -> str | None:
         parameters = request.parameters
