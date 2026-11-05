@@ -97,5 +97,47 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_observation_intent("User: open TextEdit", "com.apple.TextEdit"))
 
 
+    def test_press_key_binds_exact_key_and_application(self):
+        from agent.computer_use.application_intent import (
+            requested_press_key_intent, proposal_matches_press_key_intent,
+        )
+        prompt = "User: press Tab in TextEdit"
+        self.assertEqual(requested_press_key_intent(prompt), ("tab", "textedit"))
+        self.assertTrue(proposal_matches_press_key_intent(prompt, "TAB", "TextEdit"))
+        self.assertFalse(proposal_matches_press_key_intent(prompt, "return", "TextEdit"))
+        self.assertFalse(proposal_matches_press_key_intent(prompt, "tab", "Calculator"))
+
+    def test_press_key_resolves_persian_explicit_request(self):
+        from agent.computer_use.application_intent import requested_press_key_intent
+        self.assertEqual(
+            requested_press_key_intent("User: کلید Enter را در TextEdit فشار بده"),
+            ("enter", "textedit"),
+        )
+
+    def test_press_key_rejects_shortcuts_ambiguous_and_non_key_intent(self):
+        from agent.computer_use.application_intent import (
+            requested_press_key_intent, proposal_matches_press_key_intent,
+        )
+        for prompt in (
+            "User: press Command+Q in TextEdit",
+            "User: press Tab",
+            "User: maybe press Tab in TextEdit",
+            "User: press Tab in TextEdit and Calculator",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertIsNone(requested_press_key_intent(prompt))
+                self.assertFalse(proposal_matches_press_key_intent(prompt, "tab", "TextEdit"))
+
+    def test_import_intent_requires_explicit_import_and_target(self):
+        from agent.computer_use.application_intent import (
+            requested_import_application, proposal_matches_import_intent,
+        )
+        prompt = "User: import this into TextEdit"
+        self.assertEqual(requested_import_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_import_intent(prompt, "TextEdit"))
+        self.assertFalse(proposal_matches_import_intent(prompt, "Preview"))
+        self.assertIsNone(requested_import_application("User: open TextEdit"))
+        self.assertIsNone(requested_import_application("User: import this"))
+
 if __name__ == "__main__":
     unittest.main()
