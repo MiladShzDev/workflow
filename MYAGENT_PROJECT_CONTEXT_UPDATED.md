@@ -1,8 +1,8 @@
-## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
-- Branch: `feature/adr-075-batch-2c-workspace-evidence`; parent main after Batch 2B validation documentation.
+- Branch: `main`; Batch 2C source and tests are committed directly to main.
 - Added bounded read-only project-workspace text-file and one-level directory evidence acquisition using the existing trusted capability/evidence registry. Adapter is registered in `AgentContainer`; no Action dispatch or mutation path was added.
-- Exact scope, audit findings, limits and acceptance criteria: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`. Source files and tests are committed on the feature branch; local validation is pending and no PASS is claimed.
+- Corrected macOS `/var` ancestor-alias handling by canonicalizing trusted path aliases before descriptor pinning; a symlink at the workspace root itself remains rejected. Developer-reported initial focused run had 47 tests with 4 errors sharing this root-cause; correction and regression test are committed on main. Local revalidation is pending; no PASS is claimed. Scope and acceptance: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`.
 - Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve all local `backend/data/` artifacts. Batch 2C is not closed; ADR-075 remains PARTIAL / IN PROGRESS.
 
 ---
