@@ -1,16 +1,16 @@
-## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (FOCUSED LOCAL VALIDATION PASS; REAL MACOS/TCC ACCEPTANCE OPEN)
+## 2026-11-05 — ADR-075 Batch 1C CLOSED: UI Observation Binding and Dispatch-time Freshness
 
-- Implemented process-aware Accessibility observation metadata: PID plus process-instance discriminator, AXIdentifier uniqueness and display-only fallback IDs. Missing/duplicate AX identifiers cannot be used as actionable targets.
+- Implemented process-aware Accessibility observation metadata: PID/process-instance discriminator, AXIdentifier uniqueness and display-only fallback IDs. Missing/duplicate AX identifiers cannot be used as actionable targets.
 - Added immutable `ObservationTargetBinding` and request-scoped registry resolution across request, observation reference, app, focused window, element and process instance.
-- Follow-up correction on `main`: proposal key-shape validation now precedes target-value validation, malformed Unicode-helper receipts use a consistent fail-closed confirmation error, and the bounded TYPE_TEXT regression fixture follows the canonical Batch 1C binding schema. Local validation is still pending.
-- CLICK/TYPE_TEXT proposal admission now requires exact observation/element/process binding. The canonical approved parameters include the binding and are covered by the existing approval-store digest.
-- Execution revalidates the live target before ActionExecutor; the trusted macOS adapter repeats revalidation immediately before input. CLICK uses the rounded observed element center, checks live bounds/enabled state and verifies the approved PID before the click. TYPE_TEXT checks live focus/editability and the native Unicode helper verifies PID, process-instance discriminator and exact focused AXIdentifier before posting. Missing, expired, truncated, unavailable, ambiguous or changed targets fail closed.
-- Added/updated focused tests. Developer-reported local validation: **150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**; compileall, scoped/current diff checks and Swift type-check succeeded. The real macOS Accessibility/TCC smoke remains open. Exact evidence and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
-- No Browser/DOM, new adapter router, approval-store replacement, gate activation, live macOS/TCC acceptance or App Build. A narrow OS-level TOCTOU interval remains; TYPE_TEXT postcondition remains unverified pending separate approved read-back.
-- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`.
+- CLICK/TYPE_TEXT proposal admission requires exact observation/element/process binding; canonical approved parameters, including the binding, are covered by the existing approval-store digest.
+- Execution revalidates the live target before ActionExecutor; the trusted macOS adapter repeats revalidation immediately before input. CLICK rechecks enabled state/current bounds and approved PID. TYPE_TEXT rechecks focus/editability and the native helper verifies PID, process instance and focused AXIdentifier before posting.
+- Developer-reported local validation: six focused Backend modules **150 tests, 0 failures/errors**; `python -m compileall agent api tests`, scoped/current `git diff --check` and Swift Accessibility observer type-check succeeded.
+- Live read-only TextEdit Accessibility smoke: **14/14 tests PASS**, including `test_textedit_accessibility_observation_returns_text_only_metadata`; at least one text element was returned and no image/screenshot payload was produced. No UI action was dispatched.
+- **Batch 1C: COMPLETED / CLOSED.** Residual OS-level TOCTOU and unverified TYPE_TEXT postcondition remain documented. Packaged-app TCC identity and ADR-073 end-to-end acceptance remain open. ADR-075 overall remains PARTIAL / IN PROGRESS. No Browser/DOM, new router, approval-store replacement, App Build or execution-gate activation.
+- All Computer Use execution gates remain disabled. Preserve local `backend/data/` artifacts.
+- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
-
 ## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (FOCUSED LOCAL VALIDATION PASS)
 
 - Added the shared immutable schema-v1 `EvidenceEnvelope` and focused contract tests for local evidence provenance: request/source/target identity, locator, source timestamp, content reference/digest, text MIME, completeness and trust classification.
