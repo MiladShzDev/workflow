@@ -19,6 +19,8 @@ def _observation(**overrides):
                 "value": "",
                 "enabled": True,
                 "focused": False,
+                "editable": True,
+                "bounds": {"x": 10.0, "y": 20.0, "width": 300.0, "height": 40.0},
             }
         ],
     }
@@ -35,6 +37,8 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         self.assertEqual(snapshot.application_id, "com.apple.TextEdit")
         self.assertEqual(snapshot.window_id, "window-1")
         self.assertEqual(snapshot.elements[0].element_id, "element-1")
+        self.assertTrue(snapshot.elements[0].editable)
+        self.assertEqual(snapshot.elements[0].bounds["width"], 300.0)
         self.assertFalse(hasattr(snapshot, "text"))
 
     def test_snapshot_is_not_visible_to_another_request(self):
@@ -83,6 +87,15 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         registry = ObservationSnapshotRegistry()
         element = dict(_observation()["elements"][0], enabled=1)
         with self.assertRaisesRegex(ValueError, "enabled flag"):
+            registry.register(request_id="request-1", observation=_observation(elements=[element]))
+
+    def test_invalid_geometry_and_editable_metadata_are_rejected(self):
+        registry = ObservationSnapshotRegistry()
+        element = dict(_observation()["elements"][0], bounds={"x": 1, "y": 2, "width": float("nan"), "height": 4})
+        with self.assertRaisesRegex(ValueError, "finite numbers"):
+            registry.register(request_id="request-1", observation=_observation(elements=[element]))
+        element = dict(_observation()["elements"][0], editable="yes")
+        with self.assertRaisesRegex(ValueError, "editable flag"):
             registry.register(request_id="request-1", observation=_observation(elements=[element]))
 
     def test_registry_capacity_evicts_oldest_snapshot(self):
