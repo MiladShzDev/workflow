@@ -1,3 +1,12 @@
+## 2026-11-06 — Computer Use launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Backend now checks every `launch_application` proposal against the latest explicit User turn registered for that request. Persian `ماشین حساب` / `حسابگر` resolve to Calculator; mismatched, ambiguous and path-based targets fail closed before proposal persistence.
+- Desktop model prompt forbids substituting example/default apps. Added resolver and API regression tests; local validation is pending.
+- Scope currently covers application-launch target binding only. Other actions require their own semantic intent checks. Computer Use execution gates remain disabled; ADR-073 Debug TCC and live E2E acceptance remain open.
+- Details: ADR-074, Computer Use Backend/Chat contracts and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-073 focused-window observer correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - macOS `OBSERVE_UI_TEXT` now selects only the unique focused window of the frontmost target app, rejects ambiguous/mismatched selectors and rechecks focus after reading. Focus drift or missing identity fails closed.
