@@ -168,8 +168,10 @@ class TaskService {
       return null;
     }
 
+    final admissionErrorCode = queued['error_code'];
     debugPrint(
-      'TASK QUEUED: success=${queued['success']} status=${queued['status']}',
+      'TASK QUEUED: success=${queued['success']} status=${queued['status']}'
+      '${admissionErrorCode is String ? ' error_code=$admissionErrorCode' : ''}',
     );
 
     if (queued['success'] != true) {
@@ -177,7 +179,8 @@ class TaskService {
       // Backend messages may echo user-controlled task content. Never log them.
       debugPrint(
         'TASK REJECTED: success=false'
-        '${status is String ? ' status=$status' : ''}',
+        '${status is String ? ' status=$status' : ''}'
+        '${admissionErrorCode is String ? ' error_code=$admissionErrorCode' : ''}',
       );
       return queued;
     }
