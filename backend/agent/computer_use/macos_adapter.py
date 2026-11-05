@@ -502,6 +502,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, str(exc))
             if not isinstance(target_pid, int) or isinstance(target_pid, bool) or target_pid <= 0:
                 return ComputerUseResult(False, "macOS input helper did not confirm the target process identity")
+            if action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT} and target_pid != parameters.get("process_id"):
+                return ComputerUseResult(
+                    False,
+                    "Target process identity changed between Accessibility revalidation and input dispatch",
+                    {"verification": {"status": "target_process_changed"}},
+                )
             verification_method = (
                 "system_events_frontmost_check_coregraphics_unicode_event"
                 if action is ComputerUseAction.TYPE_TEXT
