@@ -21,7 +21,7 @@ _USER_TURN = re.compile(
     r"(?:^|\n)User:\s*(.*?)(?=\n\n(?:Assistant|User):|\Z)",
     re.DOTALL,
 )
-_CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\]")
+_CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\\]")
 
 
 def _normalize_name(value: str) -> str | None:
