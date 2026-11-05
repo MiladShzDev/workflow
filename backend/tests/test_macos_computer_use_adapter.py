@@ -347,21 +347,41 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
 class MacOSProposalValidationTests(unittest.TestCase):
     def setUp(self):
         self.adapter = MacOSComputerAdapter()
+        self.binding = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+        }
 
     def test_click_proposal_validates_coordinates_without_executing(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit"})
+        request = ComputerUseRequest(
+            ComputerUseAction.CLICK,
+            {"x": 12, "y": 34, "target_application": "TextEdit", **self.binding},
+        )
         self.assertIsNone(self.adapter.validate_proposal_request(request))
 
     def test_click_proposal_rejects_out_of_range_coordinates(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": -1, "y": 34, "target_application": "TextEdit"})
+        request = ComputerUseRequest(
+            ComputerUseAction.CLICK,
+            {"x": -1, "y": 34, "target_application": "TextEdit", **self.binding},
+        )
         self.assertIn("outside the allowed range", self.adapter.validate_proposal_request(request))
 
     def test_click_proposal_rejects_extra_parameters(self):
-        request = ComputerUseRequest(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "script": "ignored"})
+        request = ComputerUseRequest(
+            ComputerUseAction.CLICK,
+            {"x": 12, "y": 34, "target_application": "TextEdit", **self.binding, "script": "ignored"},
+        )
         self.assertIn("unexpected or missing fields", self.adapter.validate_proposal_request(request))
 
     def test_text_proposal_is_bounded(self):
-        request = ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {"text": "x" * 4097, "target_application": "TextEdit"})
+        request = ComputerUseRequest(
+            ComputerUseAction.TYPE_TEXT,
+            {"text": "x" * 4097, "target_application": "TextEdit", **self.binding},
+        )
         self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
 
     def test_text_proposal_rejects_unpaired_surrogates_at_request_boundary(self):
