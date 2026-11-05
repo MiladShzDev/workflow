@@ -57,6 +57,7 @@ class ObservationTargetBinding:
     process_instance_id: str
     observed_at: str
     role: str
+    label: str
     ax_identifier: str
     enabled: bool | None
     focused: bool | None
@@ -300,6 +301,7 @@ class ObservationSnapshotRegistry:
             process_instance_id=snapshot.process_instance_id,
             observed_at=snapshot.observed_at,
             role=element.role,
+            label=element.label,
             ax_identifier=element.ax_identifier,
             enabled=element.enabled,
             focused=element.focused,
