@@ -1,4 +1,10 @@
 from agent.computer_use.adapter import ComputerUseAdapter, UnsupportedPlatformAdapter
+from agent.computer_use.capability import (
+    CapabilityAccessMode,
+    CapabilityDescriptor,
+    ComputerUseCapabilityAdapter,
+)
+from agent.computer_use.results import CapabilityResult, CapabilityResultStatus
 from agent.computer_use.data_envelope import (
     ComputerUseDataDirection,
     ComputerUseDataEnvelope,
@@ -27,6 +33,11 @@ from agent.computer_use.text_contract import (
 )
 
 __all__ = [
+    "CapabilityAccessMode",
+    "CapabilityDescriptor",
+    "ComputerUseCapabilityAdapter",
+    "CapabilityResult",
+    "CapabilityResultStatus",
     "ComputerUseAction",
     "ComputerUseAdapter",
     "ComputerUseEngine",
