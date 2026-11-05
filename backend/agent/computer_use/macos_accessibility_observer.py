@@ -21,14 +21,14 @@ class MacOSAccessibilityObserver:
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
 
-    def revalidate_target(self, binding, *, timeout_seconds: int = 10) -> bool:
+    def revalidate_target(self, binding, *, timeout_seconds: int = 10) -> dict[str, Any] | None:
         """Re-observe the live focused window and require the exact process/AX target."""
         required = (
             "request_id", "application_id", "window_id", "element_id",
             "process_id", "process_instance_id", "ax_identifier", "role",
         )
         if any(not hasattr(binding, name) for name in required):
-            return False
+            return None
         try:
             current = self.observe(
                 application_id=binding.application_id,
@@ -36,7 +36,7 @@ class MacOSAccessibilityObserver:
                 timeout_seconds=timeout_seconds,
             )
         except (OSError, RuntimeError, TypeError, ValueError):
-            return False
+            return None
         if (
             current.get("status") != "complete"
             or current.get("application_id") != binding.application_id
@@ -44,7 +44,7 @@ class MacOSAccessibilityObserver:
             or current.get("process_id") != binding.process_id
             or current.get("process_instance_id") != binding.process_instance_id
         ):
-            return False
+            return None
         matches = [
             item for item in current.get("elements", [])
             if isinstance(item, dict)
@@ -53,7 +53,7 @@ class MacOSAccessibilityObserver:
             and item.get("element_id") == binding.element_id
             and item.get("role") == binding.role
         ]
-        return len(matches) == 1
+        return matches[0] if len(matches) == 1 else None
 
     def observe(
         self,
