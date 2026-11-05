@@ -194,6 +194,28 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         )
         self.assertIsNone(registry.bind_target(duplicate_ref, **arguments))
 
+
+    def test_truncated_snapshot_cannot_produce_actionable_binding(self):
+        registry = ObservationSnapshotRegistry()
+        observation = _observation(
+            status="truncated",
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+            elements=[dict(
+                _observation()["elements"][0],
+                ax_identifier="save-button",
+                identity_stable=True,
+            )],
+        )
+        reference = registry.register(request_id="request-1", observation=observation)
+        self.assertIsNone(registry.bind_target(
+            reference,
+            request_id="request-1",
+            application_id="com.apple.TextEdit",
+            window_id="window-1",
+            element_id="element-1",
+        ))
+
     def test_process_identity_must_be_complete_and_valid(self):
         registry = ObservationSnapshotRegistry()
         with self.assertRaisesRegex(ValueError, "process identity must be complete"):
