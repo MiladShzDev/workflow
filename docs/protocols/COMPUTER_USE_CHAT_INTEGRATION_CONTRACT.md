@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-073 execution opt-in focused local validation (DEVELOPER-REPORTED PASS)
+
+- `python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`: **40 tests passed, 0 failures** (4 execution-config, 16 execution-use-case, 20 approval API).
+- `python -m compileall agent api tests`: completed cleanly.
+- Combined with the earlier developer-reported Flutter `flutter test test/native_inference_service_test.dart`: **33/33 PASS**.
+- These results validate the default-off macOS opt-in helper and focused Backend execution/approval contracts. They do not validate packaged-app TCC permissions or live OS Action execution. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; do not claim end-to-end acceptance.
+
+---
+
 > **2026-11-05 — ADR-073 controlled execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING):** The API's execution composition now reads a dedicated `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` operator setting through a strict helper. The setting is effective only on macOS; unset, malformed/truthy-alternative values and non-macOS platforms remain disabled. It is deliberately not a remote API toggle. Keep it unset until packaged-app Accessibility/Automation TCC and local end-to-end acceptance pass. This does not assert TCC readiness or authorize arbitrary actions.
 
 > **2026-11-05 — ADR-073 execution-gate reporting alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING):** Backend API responses now derive `execution_enabled` from the composed `ComputerUseExecutionUseCase.enabled` property instead of repeating a hard-coded false value. Desktop accepts either boolean gate state while continuing to require authenticated, typed execution responses. The API composition remains explicitly `enabled=False`; this change does not activate OS execution. Regression coverage checks the read-only gate property and the Desktop enabled-response contract. Local Backend/Flutter tests and macOS E2E remain pending.

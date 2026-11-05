@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-073 execution opt-in focused local validation (DEVELOPER-REPORTED PASS)
+
+- `python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`: **40 tests passed, 0 failures** (4 execution-config, 16 execution-use-case, 20 approval API).
+- `python -m compileall agent api tests`: completed cleanly.
+- Combined with the earlier developer-reported Flutter `flutter test test/native_inference_service_test.dart`: **33/33 PASS**.
+- These results validate the default-off macOS opt-in helper and focused Backend execution/approval contracts. They do not validate packaged-app TCC permissions or live OS Action execution. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; do not claim end-to-end acceptance.
+
+---
+
 ## 2026-11-05 — ADR-073 controlled execution opt-in source slice (LOCAL VALIDATION PENDING)
 
 - Developer-reported focused Backend tests: 36/36 PASS; Backend compileall clean.
