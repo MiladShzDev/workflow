@@ -48,6 +48,7 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                 "sha256": envelope.sha256,
                 "media_type": envelope.media_type,
                 "target_application": "TextEdit",
+                "payload_source": envelope.source,
             }
 
             approval_store = ComputerUseApprovalStore(str(root / "approvals"))
