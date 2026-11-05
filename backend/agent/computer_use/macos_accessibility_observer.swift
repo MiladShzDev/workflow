@@ -88,29 +88,51 @@ guard AXUIElementCopyAttributeValue(appElement, "AXWindows" as CFString, &rawWin
     emit(result("unsupported", applicationID, requestedWindow))
 }
 
-var selected: [AXUIElement] = []
-var selectedID: String? = nil
+guard NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier else {
+    emit(result("unavailable", applicationID, requestedWindow))
+}
+
+var rawFocusedWindow: CFTypeRef?
+guard AXUIElementCopyAttributeValue(
+    appElement,
+    kAXFocusedWindowAttribute as CFString,
+    &rawFocusedWindow
+) == .success,
+      let focusedWindowRaw = rawFocusedWindow,
+      CFGetTypeID(focusedWindowRaw) == AXUIElementGetTypeID() else {
+    emit(result("unsupported", applicationID, requestedWindow))
+}
+let focusedWindow = unsafeBitCast(focusedWindowRaw, to: AXUIElement.self)
+guard windows.contains(where: { CFEqual($0, focusedWindow) }) else {
+    emit(result("unsupported", applicationID, requestedWindow))
+}
+
+let focusedIdentifier = stringAttribute(focusedWindow, "AXIdentifier", 256)
+let focusedTitle = stringAttribute(focusedWindow, kAXTitleAttribute as String, 256)
+let focusedStableID = focusedIdentifier.isEmpty ? focusedTitle : focusedIdentifier
+guard !focusedStableID.isEmpty else {
+    emit(result("unsupported", applicationID, requestedWindow))
+}
+let stableIDMatches = windows.filter {
+    stringAttribute($0, "AXIdentifier", 256) == focusedStableID
+        || stringAttribute($0, kAXTitleAttribute as String, 256) == focusedStableID
+}
+guard stableIDMatches.count == 1, CFEqual(stableIDMatches[0], focusedWindow) else {
+    emit(result("unsupported", applicationID, requestedWindow))
+}
+
 if let requestedWindow {
-    for window in windows {
-        let identifier = stringAttribute(window, "AXIdentifier", 256)
-        let title = stringAttribute(window, "AXTitle", 256)
-        if identifier == requestedWindow || title == requestedWindow {
-            selected = [window]
-            selectedID = requestedWindow
-            break
-        }
+    let requestedMatches = windows.filter {
+        stringAttribute($0, "AXIdentifier", 256) == requestedWindow
+            || stringAttribute($0, kAXTitleAttribute as String, 256) == requestedWindow
     }
-    guard !selected.isEmpty else {
+    guard requestedMatches.count == 1, CFEqual(requestedMatches[0], focusedWindow) else {
         emit(result("unsupported", applicationID, requestedWindow))
     }
-} else {
-    selected = windows
-    selectedID = stringAttribute(windows[0], "AXIdentifier", 256)
-    if selectedID?.isEmpty ?? true {
-        selectedID = stringAttribute(windows[0], kAXTitleAttribute as String, 256)
-    }
-    if selectedID?.isEmpty ?? true { selectedID = nil }
 }
+
+let selected = [focusedWindow]
+let selectedID = focusedStableID
 
 let deadline = DispatchTime.now() + .seconds(timeout)
 var elements: [[String: Any]] = []
@@ -178,6 +200,20 @@ for (index, window) in selected.enumerated() {
 guard !elements.isEmpty else {
     emit(result("unsupported", applicationID, selectedID))
 }
+
+var rawFocusedWindowAfter: CFTypeRef?
+guard NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier,
+      AXUIElementCopyAttributeValue(
+        appElement,
+        kAXFocusedWindowAttribute as CFString,
+        &rawFocusedWindowAfter
+      ) == .success,
+      let focusedWindowAfterRaw = rawFocusedWindowAfter,
+      CFGetTypeID(focusedWindowAfterRaw) == AXUIElementGetTypeID(),
+      CFEqual(unsafeBitCast(focusedWindowAfterRaw, to: AXUIElement.self), focusedWindow) else {
+    emit(result("unavailable", applicationID, selectedID))
+}
+
 emit(result(
     truncated ? "truncated" : "complete",
     applicationID,
