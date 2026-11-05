@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 implementation slice B (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+The proposal route now enforces explicit action-specific intent before creating approval records for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`. Focus binds an explicit focus verb to the exact normalized application. Observation binds an explicit read/inspect/observe verb to a recognized exact application bundle identifier. Both use only the latest User turn stored in the registered request; proposal metadata cannot supply intent.
+
+For observation, a model-supplied `window_id` is rejected because this request contract has no trusted observation-reference provenance. When no selector is supplied, the existing macOS Accessibility observer selects and rechecks the unique focused window. Bundle IDs currently recognized by this resolver are TextEdit, Calculator, Finder and Safari; unknown IDs fail closed.
+
+Regression coverage verifies matching and mismatching intents and that rejected proposals are not persisted. This slice does not yet persist an immutable Backend-generated intent-binding record/digest or revalidate it immediately before dispatch. Local validation remains pending; no OS operation or execution-gate change is authorized.
+
+---
+
 ## 2026-11-05 — Action semantic binding design (ADR-075; PROPOSED)
 
 The current launch-intent guard is action-specific and intentionally narrow. It does not establish semantic correctness for other Computer Use Actions. Structural parameter validation, a trusted adapter, an immutable approval and a successful helper call are separate properties; none substitutes for binding the Action to the registered User request.
