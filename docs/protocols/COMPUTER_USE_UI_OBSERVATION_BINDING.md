@@ -68,7 +68,7 @@ The macOS adapter also enforces the same target binding at its trusted input bou
 - same focused window;
 - exactly one current element with the same AX identifier, element ID and role;
 - for `CLICK`, the element is still enabled and the approved center coordinate is still exactly derived from its current bounds;
-- for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role.
+- for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role; the Unicode helper independently verifies the approved PID, process-instance discriminator and exact focused AXIdentifier before posting events.
 
 Only a complete current observation can satisfy revalidation. A truncated, unavailable or unsupported re-observation is not sufficient.
 
@@ -77,7 +77,7 @@ Only a complete current observation can satisfy revalidation. A truncated, unava
 - All UI text and labels remain untrusted content; this contract only establishes target provenance and freshness.
 - No model-supplied field can grant permission, change the owning request or upgrade an adapter.
 - No fallback to coordinates without a binding, path-derived IDs, a different window, another process instance or another element is allowed for `CLICK`/`TYPE_TEXT`.
-- The check narrows the time-of-check/time-of-use interval but cannot make Accessibility observation and OS input atomic. The adapter performs a second check immediately before invoking the OS helper and compares the helper-reported PID with the approved PID; a residual OS scheduling race remains.
+- The check narrows the time-of-check/time-of-use interval but cannot make Accessibility observation and OS input atomic. The adapter performs a second check immediately before invoking the OS helper. The click AppleScript checks the approved PID before clicking; the Unicode helper checks PID, launch-time process-instance discriminator and exact focused AXIdentifier before posting text. A residual OS scheduling race remains for coordinate-based clicks.
 - `TYPE_TEXT` still has an unverified postcondition unless a separate approved observation reads back the resulting content.
 - No Browser/DOM source, action router, new adapter selection mechanism or gate activation is included.
 
