@@ -21,6 +21,10 @@ from agent.computer_use.payload_store import (
     PayloadAccessDenied,
     PayloadNotFound,
 )
+from agent.computer_use.observation_snapshot_registry import (
+    ObservationSnapshotRegistry,
+    ObservationTargetBinding,
+)
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.discovery import ApplicationDescriptor, ApplicationDiscoveryRequest, ComputerDiscoveryAdapter, ComputerDiscoveryEngine, DiscoveryLimits, WindowDescriptor, WindowDiscoveryRequest
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
@@ -44,6 +48,8 @@ __all__ = [
     "ComputerUseCapabilityAdapter",
     "CapabilityResult",
     "CapabilityResultStatus",
+    "ObservationSnapshotRegistry",
+    "ObservationTargetBinding",
     "ComputerUseAction",
     "ComputerUseAdapter",
     "ComputerUseEngine",
