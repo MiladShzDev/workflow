@@ -6926,3 +6926,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - The local diff supplied for review contained only the formatter's line-wrap change to the fallback backend-startup error message. Applied the exact line-wrap to canonical `desktop/lib/main.dart` on `main`: `c7b676fcf4250c63238bc6347d37f03eb70114db`.
 - No runtime behavior changed. The developer's local modified/untracked `backend/data/` files are preserved runtime/test artifacts; do not remove/reset/stage them indiscriminately.
 - This resolves the identified formatting discrepancy, not overall Batch 6 acceptance. Packaged macOS/TCC validation and live Local Ollama E2E remain outstanding; feature gates stay disabled.
+
+
+## 2026-11-05 — ADR-075 FOCUS_APPLICATION / OBSERVE_UI_TEXT targeted validation PASS
+
+- Developer pulled `main` at `49ecab793077973d6dd3f0fb63b5e4318a1e1cf3` and reported **82/82 PASS** across the application-intent, approval API and macOS adapter unittest suites from `backend/`.
+- `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
+- `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` was unset. This is targeted validation of FOCUS_APPLICATION and OBSERVE_UI_TEXT only; ADR-075 remains in progress and no live Computer Use or full ADR-073 acceptance is claimed.
+- Full evidence: `docs/history/VALIDATION_LOG.md`.
