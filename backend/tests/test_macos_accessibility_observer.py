@@ -19,6 +19,8 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             "application_id": "com.apple.TextEdit",
             "window_id": "Document",
             "observed_at": "2026-11-04T12:00:00Z",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
             "text": "Hello",
             "elements": [{
                 "element_id": "field-1",
@@ -84,6 +86,8 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             "application_id": "com.apple.TextEdit",
             "window_id": None,
             "observed_at": "2026-11-05T12:00:00Z",
+            "process_id": None,
+            "process_instance_id": None,
             "text": "",
             "elements": [],
         }
@@ -123,6 +127,10 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         self.assertIn("AXUIElementIsAttributeSettable", helper)
         self.assertIn('"editable": editable', helper)
         self.assertIn('"bounds": bounds', helper)
+        self.assertIn('"process_id": processID', helper)
+        self.assertIn('"process_instance_id": processInstanceID', helper)
+        self.assertIn('identifierCounts[identifier] == 1', helper)
+        self.assertIn('elements[index]["identity_stable"] = true', helper)
 
     def test_non_macos_host_fails_closed(self):
         observer = MacOSAccessibilityObserver()
@@ -157,6 +165,7 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             json.dumps({
                 "schema_version": 1, "status": "complete", "application_id": "com.other.App",
                 "window_id": None, "observed_at": "2026-11-04T12:00:00Z",
+                "process_id": None, "process_instance_id": None,
                 "text": "", "elements": [],
             }), "", 0
         )
@@ -164,6 +173,63 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
             with self.assertRaisesRegex(RuntimeError, "mismatched application"):
                 observer.observe(application_id="com.apple.TextEdit")
+
+
+
+class MacOSAccessibilityObserverFreshnessTests(unittest.TestCase):
+    def setUp(self):
+        self.observer = MacOSAccessibilityObserver()
+        self.binding = type("Binding", (), {
+            "request_id": "request-1",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "ax_identifier": "save-button",
+            "role": "AXButton",
+        })()
+        self.element = {
+            "element_id": "save-button",
+            "ax_identifier": "save-button",
+            "identity_stable": True,
+            "role": "AXButton",
+            "enabled": True,
+            "focused": False,
+            "editable": False,
+            "bounds": {"x": 10, "y": 20, "width": 100, "height": 40},
+        }
+        self.current = {
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "elements": [self.element],
+        }
+
+    def test_revalidation_returns_exact_unique_live_element(self):
+        with patch.object(self.observer, "observe", return_value=self.current):
+            self.assertEqual(self.observer.revalidate_target(self.binding), self.element)
+
+    def test_revalidation_rejects_process_restart_and_window_change(self):
+        restarted = dict(self.current, process_id=4322, process_instance_id="4322:1793872800001")
+        with patch.object(self.observer, "observe", return_value=restarted):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
+        changed_window = dict(self.current, window_id="Other")
+        with patch.object(self.observer, "observe", return_value=changed_window):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
+
+    def test_revalidation_rejects_missing_duplicate_or_changed_element(self):
+        with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[])):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
+        with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[self.element, dict(self.element)])):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
+        changed = dict(self.element, role="AXTextField")
+        with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[changed])):
+            self.assertIsNone(self.observer.revalidate_target(self.binding))
+
+
 
 
 @unittest.skipUnless(
