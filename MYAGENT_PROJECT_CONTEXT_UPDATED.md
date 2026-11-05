@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 1A source implementation (LOCAL VALIDATION PENDING)
+
+- Added the first shared Computer Use contracts: immutable capability descriptors, a read-only structural adapter capability Protocol, and a typed result taxonomy that distinguishes verified from unverified success.
+- The new adapter Protocol is declaration-only and does not bypass ActionProtocol → ActionValidator → ActionExecutor or approval. No registry, router, Evidence Envelope, lifecycle integration or new dispatch path has been added yet.
+- Added focused contract tests and package exports. Local macOS developer validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+- No Browser adapter, App Build, macOS operation or execution-gate change. Web Search boundary and ADR-073 acceptance requirements remain unchanged.
+- Next: Batch 1B shared Evidence Envelope, after Batch 1A local validation.
+
+---
+
 ## 2026-11-05 — ADR-075 local Computer Use architecture boundary (DESIGN RECORDED; IMPLEMENTATION PENDING)
 
 - Computer Use is the local macOS system/application capability layer for Providers: specialized UI Accessibility, workspace/filesystem, process/terminal, IDE and local-application adapters share intent, policy, approval, lifecycle, provenance and verification boundaries.
