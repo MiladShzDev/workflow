@@ -1,6 +1,6 @@
 # Computer Use Evidence Envelope Contract
 
-**Status:** SOURCE CONTRACT IMPLEMENTED; LOCAL VALIDATION PENDING  
+**Status:** SOURCE CONTRACT IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS  
 **Scope:** ADR-075 Batch 1B — shared local evidence provenance metadata  
 **Implementation:** `backend/agent/computer_use/evidence.py`
 
