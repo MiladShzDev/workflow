@@ -1,3 +1,8 @@
+## 2026-11-04 — Local Chat GGUF dispatch fix (SOURCE UPDATED; VALIDATION PENDING)
+
+- Local Chat now dispatches managed GGUF models through the GGUF inference endpoint using the configured model path; Ollama models retain their existing path.
+- GGUF Computer Use/disclosure remains explicitly unsupported and fail-closed. Local test/build and live model validation are pending.
+
 ## 2026-11-04 — Task admission diagnostics / macOS execution audit (SOURCE UPDATED; ACCEPTANCE PENDING)
 
 - Added stable Task API `error_code` fields and Desktop diagnostic logging so the next rejection identifies its validation branch without exposing prompt text.
