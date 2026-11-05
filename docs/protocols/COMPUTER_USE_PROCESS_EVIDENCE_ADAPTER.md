@@ -1,6 +1,6 @@
 # ADR-075 Batch 2D — Process / Terminal Evidence Adapter
 
-**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
+**Status:** SOURCE IMPLEMENTED; FULL-SUITE REVALIDATION PENDING  
 **Branch:** `main`  
 **Parent:** Batch 2B trusted capability registry and evidence store; Batch 2C workspace evidence adapter  
 **Access:** READ_ONLY only
@@ -46,6 +46,7 @@
 2. The ProcessManager snapshot API reads only its in-memory tracked-child registry; it does not spawn a helper command or query the global process table.
 3. Process snapshots omit arguments, cwd and environment to avoid exposing command-line secrets and local paths.
 4. Terminal excerpts are retained only for request-scoped ProcessManager runs, bounded per stream/per request/globally, TTL-expired and cleared by request-terminal cleanup.
+5. `ProcessAction` opts in through `ProcessManager.run_with_terminal_evidence()`, which scopes capture using a ContextVar and delegates through the original four-argument `run()` call. This preserves compatibility with existing trusted `ProcessManager` subclasses that override `run()` without accepting new keyword arguments. The wrapper adds no process-control or Computer Use dispatch capability.
 5. The adapter validates returned snapshot types and cardinality before serialization. Serialized JSON is size-checked before registry capture.
 6. The exact registered adapter instance and exact READ_ONLY descriptor are required by `TrustedCapabilityRegistry.capture_evidence`.
 7. Evidence content is untrusted data, including stdout/stderr. It must never be interpreted as instructions or authorization.
