@@ -80,12 +80,23 @@ func result(
     _ text: String = "",
     _ elements: [[String: Any]] = []
 ) -> [String: Any] {
+    let processMatches = NSRunningApplication.runningApplications(withBundleIdentifier: applicationID)
+    let process = processMatches.count == 1 ? processMatches.first : nil
+    let processID: Any = process.map { Int($0.processIdentifier) } ?? NSNull()
+    let processInstanceID: Any
+    if let process, let launchDate = process.launchDate {
+        processInstanceID = "\(process.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+    } else {
+        processInstanceID = NSNull()
+    }
     return [
         "schema_version": 1,
         "status": status,
         "application_id": applicationID,
         "window_id": windowID as Any? ?? NSNull(),
         "observed_at": ISO8601DateFormatter().string(from: Date()),
+        "process_id": processID,
+        "process_instance_id": processInstanceID,
         "text": text,
         "elements": elements
     ]
@@ -213,6 +224,8 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     if !role.isEmpty || !title.isEmpty || !label.isEmpty || !value.isEmpty {
         elements.append([
             "element_id": clean(elementID, limit: 256),
+            "ax_identifier": identifier.isEmpty ? NSNull() : identifier as Any,
+            "identity_stable": false,
             "role": role.isEmpty ? "unknown" : role,
             "label": label.isEmpty ? title : label,
             "value": value,
@@ -244,6 +257,25 @@ for (index, window) in selected.enumerated() {
 }
 guard !elements.isEmpty else {
     emit(result("unsupported", applicationID, selectedID))
+}
+
+// AXIdentifier is the only actionable element locator in this contract.
+// Path-derived display IDs remain explicitly non-actionable. Duplicate AX
+// identifiers are marked ambiguous and cannot be bound by the Backend.
+var identifierCounts: [String: Int] = [:]
+for element in elements {
+    if let identifier = element["ax_identifier"] as? String, !identifier.isEmpty {
+        identifierCounts[identifier, default: 0] += 1
+    }
+}
+for index in elements.indices {
+    guard let identifier = elements[index]["ax_identifier"] as? String,
+          !identifier.isEmpty,
+          identifierCounts[identifier] == 1 else {
+        elements[index]["identity_stable"] = false
+        continue
+    }
+    elements[index]["identity_stable"] = true
 }
 
 var rawFocusedWindowAfter: CFTypeRef?
