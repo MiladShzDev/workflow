@@ -23,6 +23,8 @@ class SnapshotElement:
     value: str
     enabled: bool | None
     focused: bool | None
+    editable: bool | None
+    bounds_json: str | None
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,8 @@ class ObservationSnapshotRegistry:
             value = item.get("value", "")
             enabled = item.get("enabled")
             focused = item.get("focused")
+            editable = item.get("editable")
+            bounds = item.get("bounds")
             if not isinstance(role, str) or not role or len(role) > 128:
                 raise ValueError("observation element role is invalid")
             if not isinstance(label, str) or len(label) > 1024:
@@ -120,6 +124,16 @@ class ObservationSnapshotRegistry:
                 raise ValueError("observation element enabled flag is invalid")
             if focused is not None and type(focused) is not bool:
                 raise ValueError("observation element focused flag is invalid")
+            if editable is not None and type(editable) is not bool:
+                raise ValueError("observation element editable flag is invalid")
+            if bounds is not None:
+                if not isinstance(bounds, dict) or set(bounds) != {"x", "y", "width", "height"}:
+                    raise ValueError("observation element bounds are invalid")
+                for coordinate in bounds.values():
+                    if isinstance(coordinate, bool) or not isinstance(coordinate, (int, float)) or not __import__("math").isfinite(coordinate):
+                        raise ValueError("observation element bounds must be finite numbers")
+                if bounds["width"] <= 0 or bounds["height"] <= 0:
+                    raise ValueError("observation element bounds dimensions must be positive")
             normalized.append({
                 "element_id": element_id,
                 "role": role,
@@ -127,6 +141,8 @@ class ObservationSnapshotRegistry:
                 "value": value,
                 "enabled": enabled,
                 "focused": focused,
+                "editable": editable,
+                "bounds_json": json.dumps(bounds, separators=(",", ":"), allow_nan=False) if bounds is not None else None,
             })
 
         elements_json = json.dumps(normalized, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -170,7 +186,10 @@ class ObservationSnapshotRegistry:
             if window_id is not None and stored.window_id != window_id:
                 return None
             raw_elements = json.loads(stored.elements_json)
-            elements = tuple(SnapshotElement(**item) for item in raw_elements)
+            elements = tuple(
+                SnapshotElement(**{**item, "bounds": item.pop("bounds_json")})
+                for item in raw_elements
+            )
             return ObservationSnapshot(
                 observation_ref=observation_ref,
                 request_id=stored.request_id,
