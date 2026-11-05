@@ -1,3 +1,17 @@
+## 2026-11-05 — ADR-075 Batch 2A (SOURCE IMPLEMENTED; LOCAL VALIDATION NOT RUN)
+
+- Source changes: PRESS_KEY latest-User-turn binding; IMPORT_PAYLOAD request-owned envelope/bytes, direction, MIME, digest, source and target binding; source identity recheck at trusted macOS transfer boundary.
+- Focused test coverage added/updated in test_computer_use_application_intent.py, test_computer_use_approval_api.py, test_computer_use_payload_import_action_integration.py and test_macos_payload_transfer.py.
+- Required local commands from backend/:
+  - python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api tests.test_computer_use_payload_import_action_integration tests.test_macos_payload_transfer tests.test_macos_computer_use_adapter -v
+  - python -m compileall agent api tests
+  - git diff --check
+  - Then: python -m unittest discover -s tests -v
+- **NOT RUN BY IMPLEMENTATION SESSION.** No test count, compile PASS or diff-check PASS is claimed. Await developer-provided command output and exit codes before closing Batch 2A.
+- No live macOS action or execution-gate change. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1C CLOSED: focused validation and live TextEdit Accessibility smoke PASS (DEVELOPER-REPORTED)
 
 - Scope accepted: request-scoped UI observation/target binding, canonical approval-digest binding, and dispatch-time freshness checks for `CLICK` / `TYPE_TEXT`. Implementation commits: `3491d0891b14d804872925bf84324c85481f7f7e` (macOS adapter validation ordering and fail-closed receipt error) and `33b8296117963e3bd259ff74a9758919830523b4` (canonical bounded TYPE_TEXT test fixture).
