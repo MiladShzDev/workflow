@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 Debug macOS manifest validation (DEVELOPER-REPORTED PASS)
+
+- Developer-reported: `cd desktop && flutter test test/macos_permission_manifest_test.dart` — **1/1 PASS**.
+- This validates the source permission manifest only. Live Debug runtime TCC, helper responsible-process identity and OS Action acceptance remain pending.
+- Computer Use macOS acceptance is Debug-only via `cd desktop && flutter run -d macos`; Release/package build is out of scope. Execution gate stays disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Debug/Profile and Release declare the sandboxed Apple Events automation entitlement; Debug temporary exception removed. Flutter manifest regression added for both configurations.
