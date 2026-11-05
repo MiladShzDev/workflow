@@ -21,7 +21,7 @@ _USER_TURN = re.compile(
     r"(?:^|\n)User:\s*(.*?)(?=\n\n(?:Assistant|User):|\Z)",
     re.DOTALL,
 )
-_CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\\]")
+_CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\]")
 
 
 def _normalize_name(value: str) -> str | None:
@@ -168,15 +168,15 @@ def _normalize_key(value: str) -> str | None:
 
 
 _PRESS_ENGLISH = re.compile(
-    r"(?:please\\s+)?press\\s+(?:the\\s+)?"
-    r"(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\\s+up|page\\s+down)"
-    r"\\s+(?:key\\s+)?(?:in|on)\\s+(?:the\\s+)?(.+?)"
-    r"(?:\\s+(?:app|application))?[.!?]*",
+    r"(?:please\s+)?press\s+(?:the\s+)?"
+    r"(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\s+up|page\s+down)"
+    r"\s+(?:key\s+)?(?:in|on)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?[.!?]*",
     re.IGNORECASE,
 )
 _PRESS_PERSIAN = re.compile(
-    r"(?:کلید\\s+)?(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\\s+up|page\\s+down)"
-    r"\\s+را\\s+در\\s+(.+?)\\s+فشار\\s+بده[.!؟]*",
+    r"(?:کلید\s+)?(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\s+up|page\s+down)"
+    r"\s+را\s+در\s+(.+?)\s+فشار\s+بده[.!؟]*",
     re.IGNORECASE,
 )
 
@@ -214,14 +214,14 @@ def proposal_matches_press_key_intent(
 
 
 _IMPORT_ENGLISH = re.compile(
-    r"(?:please\\s+)?(?:import|open|send|put|write|paste)\\s+"
-    r"(?:this|the\\s+(?:text|content|file|payload))\\s+"
-    r"(?:into|in)\\s+(?:the\\s+)?(.+?)"
-    r"(?:\\s+(?:app|application))?[.!?]*",
+    r"(?:please\s+)?(?:import|open|send|put|write|paste)\s+"
+    r"(?:this|the\s+(?:text|content|file|payload))\s+"
+    r"(?:into|in)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?[.!?]*",
     re.IGNORECASE,
 )
 _IMPORT_PERSIAN = re.compile(
-    r"(?:این|محتوا|متن|فایل)\\s+را\\s+در\\s+(.+?)\\s+(?:وارد|باز|قرار)\\s+کن[.!؟]*",
+    r"(?:این|محتوا|متن|فایل)\s+را\s+در\s+(.+?)\s+(?:وارد|باز|قرار)\s+کن[.!؟]*",
 )
 
 
