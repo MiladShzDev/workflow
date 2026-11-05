@@ -422,7 +422,7 @@ class MacOSProposalValidationTests(unittest.TestCase):
     def test_text_proposal_is_bounded(self):
         request = ComputerUseRequest(
             ComputerUseAction.TYPE_TEXT,
-            {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000", **self.binding},
+            {"text": "x" * 4097, "target_application": "TextEdit", **self.binding},
         )
         self.assertIn("allowed length", self.adapter.validate_proposal_request(request))
 
