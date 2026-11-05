@@ -14,6 +14,7 @@ from agent.process_manager import ProcessResult
 class MacOSAccessibilityObserverTests(unittest.TestCase):
     def _output(self):
         return json.dumps({
+            "schema_version": 1,
             "status": "complete",
             "application_id": "com.apple.TextEdit",
             "window_id": "Document",
@@ -26,6 +27,8 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
                 "value": "Hello",
                 "enabled": True,
                 "focused": False,
+                "editable": True,
+                "bounds": {"x": 10.0, "y": 20.0, "width": 300.0, "height": 40.0},
             }],
         })
 
@@ -40,6 +43,8 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         self.assertEqual(result["status"], "complete")
         self.assertEqual(result["text"], "Hello")
         self.assertEqual(result["elements"][0]["value"], "Hello")
+        self.assertTrue(result["elements"][0]["editable"])
+        self.assertEqual(result["elements"][0]["bounds"]["width"], 300.0)
         self.assertNotIn("image", result)
         self.assertNotIn("screenshot", result)
         self.assertEqual(manager.run.call_args.args[0], "/usr/bin/swift")
@@ -74,6 +79,7 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
     def test_unavailable_without_focused_window_remains_an_unavailable_result(self):
         manager = Mock()
         output = {
+            "schema_version": 1,
             "status": "unavailable",
             "application_id": "com.apple.TextEdit",
             "window_id": None,
@@ -112,6 +118,11 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         self.assertIn("focusedWindowAfterRaw", helper)
         self.assertIn("CFEqual(unsafeBitCast(focusedWindowAfterRaw, to: AXUIElement.self), focusedWindow)", helper)
         self.assertIn("stableIDMatches.count == 1", helper)
+        self.assertIn("AXPosition", helper)
+        self.assertIn("AXSize", helper)
+        self.assertIn("AXUIElementIsAttributeSettable", helper)
+        self.assertIn('"editable": editable', helper)
+        self.assertIn('"bounds": bounds', helper)
 
     def test_non_macos_host_fails_closed(self):
         observer = MacOSAccessibilityObserver()
@@ -144,7 +155,7 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         manager.run.return_value = ProcessResult(
             True, "Process completed successfully",
             json.dumps({
-                "status": "complete", "application_id": "com.other.App",
+                "schema_version": 1, "status": "complete", "application_id": "com.other.App",
                 "window_id": None, "observed_at": "2026-11-04T12:00:00Z",
                 "text": "", "elements": [],
             }), "", 0
