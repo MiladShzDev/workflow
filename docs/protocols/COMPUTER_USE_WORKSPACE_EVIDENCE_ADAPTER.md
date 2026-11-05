@@ -1,6 +1,6 @@
 # ADR-075 Batch 2C — Workspace / Filesystem Evidence Adapter
 
-**Status:** SCOPE ACCEPTED; IMPLEMENTATION IN PROGRESS  
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
 **Branch:** `feature/adr-075-batch-2c-workspace-evidence`  
 **Parent:** Batch 2B trusted capability registry and evidence store  
 **Access:** READ_ONLY only
@@ -107,3 +107,7 @@ python -m unittest discover -s tests -v
 ```
 
 No validation is claimed until the developer runs these commands on the resulting checkout and supplies exact output plus `git rev-parse HEAD`. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all `backend/data/` artifacts.
+
+## 8. Source implementation note
+
+The first source slice adds `WorkspaceEvidenceAdapter` with bounded strict-UTF-8 file reads and one-level JSON directory listings. It uses descriptor-relative `O_NOFOLLOW` traversal from the filesystem anchor, explicit project/workspace identity, and the existing registry. `AgentContainer` registers the adapter beside macOS Accessibility. Focused validation remains pending; no PASS is claimed.
