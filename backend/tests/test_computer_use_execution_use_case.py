@@ -144,6 +144,24 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         persisted = self.store.get(self.proposal["proposal_id"])
         self.assertEqual(persisted["execution_result_data"], {"sensitive": "not returned"})
 
+
+    def test_stale_ui_target_is_rejected_before_action_executor(self):
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            target_revalidator=lambda _action, _parameters, _timeout: False,
+            enabled=True,
+        )
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
+        self.assertEqual(result.result_code, "ui_target_stale_or_ambiguous_before_dispatch")
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "failed")
+        self.executor.execute.assert_not_called()
+
     def test_use_case_dispatches_through_canonical_action_executor(self):
         engine = Mock()
         engine.execute.return_value = ComputerUseResult(True, "done", {})
