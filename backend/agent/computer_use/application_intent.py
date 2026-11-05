@@ -93,7 +93,7 @@ _OBSERVE_ENGLISH = (
     re.compile(r"(?:please\\s+)?(?:inspect|observe)\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?\\s+ui[.!?]*", re.IGNORECASE),
 )
 _OBSERVE_PERSIAN = (
-    re.compile(r"(?:متن|محتوای)\\s+(?:پنجره\\s+)?(.+?)\\s+را\\s+بخوان[.!؟]*"),
+    re.compile(r"(?:متن|محتوای)\\s+(?:پنجره\\s+)?(?:برنامه\\s+)?(.+?)\\s+را\\s+بخوان[.!؟]*"),
     re.compile(r"(?:رابط\\s+کاربری|صفحه|پنجره)\\s+(.+?)\\s+را\\s+(?:مشاهده|بررسی)\\s+کن[.!؟]*"),
 )
 _BUNDLE_TO_NAME = {
