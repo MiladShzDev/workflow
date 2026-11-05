@@ -7,7 +7,11 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.computer_use.application_intent import (\n    proposal_matches_focus_intent,\n    proposal_matches_launch_intent,\n    proposal_matches_observation_intent,\n)
+from agent.computer_use.application_intent import ( 
+    proposal_matches_focus_intent,
+    proposal_matches_launch_intent,
+    proposal_matches_observation_intent,
+)
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
 from agent.computer_use.execution_config import computer_use_execution_enabled
 from starlette.concurrency import run_in_threadpool
