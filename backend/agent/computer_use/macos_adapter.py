@@ -326,7 +326,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         elif (
             fresh_element.get("focused") is not True
             or fresh_element.get("editable") is not True
-            or fresh_element.get("role") not in {"AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"}
+            or fresh_element.get("role") not in {"AXTextField", "AXTextArea"}
         ):
             return False
         return True
