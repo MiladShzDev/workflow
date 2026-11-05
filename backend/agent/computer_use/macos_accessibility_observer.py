@@ -133,6 +133,8 @@ class MacOSAccessibilityObserver:
                     focused=item.get("focused"),
                     editable=item.get("editable"),
                     bounds=item.get("bounds"),
+                    ax_identifier=item.get("ax_identifier"),
+                    identity_stable=item.get("identity_stable", False),
                 )
                 for item in raw["elements"]
                 if isinstance(item, dict)
@@ -146,6 +148,8 @@ class MacOSAccessibilityObserver:
                 observed_at=raw["observed_at"],
                 text=raw["text"],
                 elements=elements,
+                process_id=raw.get("process_id"),
+                process_instance_id=raw.get("process_instance_id"),
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise RuntimeError("macOS Accessibility observer returned invalid bounded content") from exc
