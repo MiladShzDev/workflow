@@ -37,6 +37,27 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertEqual(registration.capability.access_mode, CapabilityAccessMode.READ_ONLY)
         self.assertFalse(hasattr(adapter, "execute"))
 
+    def test_container_registers_exact_read_only_process_evidence_adapter(self):
+        from agent.computer_use.capability import CapabilityAccessMode
+
+        adapter = container.computer_use_process_evidence_adapter
+        registration = container.computer_use_capability_registry.resolve(
+            "process.terminal",
+            operation="read_terminal_results",
+            target_kind="request",
+            read_only=True,
+        )
+
+        self.assertIsNotNone(registration)
+        self.assertIs(registration.adapter, adapter)
+        self.assertEqual(registration.adapter_id, "process.manager")
+        self.assertEqual(registration.capability.access_mode, CapabilityAccessMode.READ_ONLY)
+        self.assertFalse(hasattr(adapter, "execute"))
+        self.assertNotIn(
+            ComputerUseAction.RUN_PROCESS,
+            container.computer_use_engine._policy.allowed_actions,
+        )
+
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 
@@ -116,6 +137,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.computer_use_payload_store = Mock()
         instance.computer_use_payload_transfer = Mock()
         instance.computer_use_disclosure_store = Mock()
+        instance.process_manager = Mock()
         instance.computer_use_payload_store.cleanup_request.return_value = 2
 
         self.assertEqual(
@@ -124,6 +146,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         )
         instance.computer_use_payload_store.cleanup_request.assert_called_once_with("request-1")
         instance.computer_use_disclosure_store.cancel_unconsumed_for_request.assert_called_once_with("request-1")
+        instance.process_manager.clear_terminal_results.assert_called_once_with("request-1")
         # open -a may return before the target application has finished reading
         # its staged file; only the bounded TTL sweep may remove it automatically.
         instance.computer_use_payload_transfer.cleanup_request.assert_not_called()

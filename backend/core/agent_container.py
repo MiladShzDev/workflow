@@ -88,6 +88,7 @@ from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordin
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
+from agent.computer_use.process_evidence_adapter import ProcessEvidenceAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.payload_store import ComputerUsePayloadStore
@@ -239,6 +240,13 @@ class AgentContainer:
         )
         self.computer_use_capability_registry.register(
             self.computer_use_workspace_evidence_adapter
+        )
+        self.computer_use_process_evidence_adapter = ProcessEvidenceAdapter(
+            self.process_manager,
+            self.computer_use_capability_registry,
+        )
+        self.computer_use_capability_registry.register(
+            self.computer_use_process_evidence_adapter
         )
         self.computer_use_engine = ComputerUseEngine(
             self.computer_use_adapter,
@@ -530,6 +538,7 @@ class AgentContainer:
         capability_registry = getattr(self, "computer_use_capability_registry", None)
         if capability_registry is not None:
             capability_registry.clear_request(request_id)
+        self.process_manager.clear_terminal_results(request_id)
         return self.computer_use_payload_store.cleanup_request(request_id)
 
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:

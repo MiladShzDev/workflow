@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a trusted READ_ONLY ProcessEvidenceAdapter for request-scoped metadata of ProcessManager-owned child processes and bounded stdout/stderr excerpts from existing trusted ProcessManager runs.
+- ProcessManager evidence retention is in-memory only, capped at 512 UTF-8 bytes per stream, four terminal records per request, 128 globally and a 120-second TTL; request-terminal cleanup clears retained results.
+- No process execution/control method was added to the evidence adapter. No system-wide process enumeration, argv/cwd/environment capture or terminal input is exposed.
+- Computer Use RUN_PROCESS remains absent from the effective policy allowlist; execution gates remain disabled.
+- Local focused/full validation, compileall and diff-check are pending developer execution. No PASS is claimed.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter local validation
 
 - Developer-reported local validation at checkout `9ac5afae35b9c414b6ac35128b242af329f3dbde`: focused suite **48/48 OK**; full Backend suite **2,476 tests OK, 11 skipped**; `compileall` succeeded and `git diff --check` was clean.

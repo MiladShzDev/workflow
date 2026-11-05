@@ -35,6 +35,7 @@ from agent.computer_use.workflow import IDEWorkflowComposer, WorkflowCapability,
 from agent.computer_use.orchestration import ComputerUseExecutionOrchestrator, ExecutionStatus, StepExecutionResult, WorkflowExecutionResult
 from agent.computer_use.macos_adapter import MacOSComputerAdapter, MacOSPointerKeyboardAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
+from agent.computer_use.process_evidence_adapter import ProcessEvidenceAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 from agent.computer_use.text_contract import (
     ObservedUIElement,
@@ -69,6 +70,7 @@ __all__ = [
     "MacOSPointerKeyboardAdapter",
     "TerminalProcessBoundary",
     "TerminalProcessRequest",
+    "ProcessEvidenceAdapter",
     "IDEWorkflowComposer",
     "WorkflowCapability",
     "WorkflowRequest",

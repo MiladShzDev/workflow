@@ -86,6 +86,90 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertEqual(result.message, "Invalid process timeout")
 
+    def test_request_scoped_terminal_results_are_bounded_and_cleaned(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            token = manager.set_request_id("request-terminal")
+            try:
+                result = manager.run(
+                    sys.executable,
+                    ["-c", "print('terminal evidence')"],
+                    Path(directory),
+                    10,
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        self.assertTrue(result.success)
+        records = manager.read_terminal_results("request-terminal")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].executable, Path(sys.executable).name)
+        self.assertIn("terminal evidence", records[0].stdout)
+        self.assertFalse(records[0].output_truncated)
+        self.assertEqual(manager.read_terminal_results("another-request"), ())
+        self.assertEqual(manager.clear_terminal_results("request-terminal"), 1)
+        self.assertEqual(manager.read_terminal_results("request-terminal"), ())
+
+    def test_terminal_result_output_is_truncated_per_stream(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            token = manager.set_request_id("request-large-output")
+            try:
+                result = manager.run(
+                    sys.executable,
+                    ["-c", "print('x' * 4096)"],
+                    Path(directory),
+                    10,
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        self.assertTrue(result.success)
+        record, = manager.read_terminal_results("request-large-output")
+        self.assertLessEqual(len(record.stdout.encode("utf-8")), manager.MAX_TERMINAL_STREAM_BYTES)
+        self.assertTrue(record.output_truncated)
+
+    def test_active_process_snapshot_is_request_scoped_and_metadata_only(self):
+        manager = ProcessManager()
+        results = []
+
+        def run_process(directory):
+            token = manager.set_request_id("request-snapshot")
+            try:
+                results.append(
+                    manager.run(
+                        sys.executable,
+                        ["-c", "import time; time.sleep(30)"],
+                        Path(directory),
+                        30,
+                    )
+                )
+            finally:
+                manager.reset_request_id(token)
+
+        with tempfile.TemporaryDirectory() as directory:
+            worker = threading.Thread(target=run_process, args=(directory,))
+            worker.start()
+            deadline = time.monotonic() + 5
+            snapshots = ()
+            while not snapshots and time.monotonic() < deadline:
+                snapshots = manager.snapshot_active_processes("request-snapshot")
+                time.sleep(0.01)
+            self.assertEqual(len(snapshots), 1)
+            snapshot, = snapshots
+            self.assertEqual(snapshot.executable, Path(sys.executable).name)
+            self.assertEqual(snapshot.state, "running")
+            self.assertGreater(snapshot.process_id, 0)
+            self.assertEqual(manager.snapshot_active_processes("other-request"), ())
+            self.assertFalse(hasattr(snapshot, "arguments"))
+            self.assertFalse(hasattr(snapshot, "cwd"))
+            self.assertEqual(manager.cancel("request-snapshot"), 1)
+            worker.join(timeout=5)
+
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(manager.active_count(), 0)
+        self.assertEqual(len(results), 1)
+
     def test_runs_with_bounded_stdin_without_shell(self):
         payload = "سلام 👋 e\u0301".encode("utf-8")
         with tempfile.TemporaryDirectory() as directory:

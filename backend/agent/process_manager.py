@@ -6,6 +6,7 @@ import signal
 import subprocess
 import threading
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -20,6 +21,31 @@ class ProcessResult:
     cancelled: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class ManagedProcessSnapshot:
+    """Metadata-only view of a child currently owned by ProcessManager."""
+
+    process_id: int
+    executable: str
+    state: str
+    started_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class TerminalResultSnapshot:
+    """Short-lived, bounded output from one request-owned managed process."""
+
+    process_id: int
+    executable: str
+    return_code: int | None
+    stdout: str
+    stderr: str
+    timed_out: bool
+    cancelled: bool
+    output_truncated: bool
+    completed_at: str
+
+
 class ProcessManager:
     """Run trusted, non-shell processes with bounded resources and cleanup."""
 
@@ -27,6 +53,10 @@ class ProcessManager:
     MAX_TIMEOUT_SECONDS = 600
     MAX_OUTPUT_BYTES = 1_048_576
     MAX_INPUT_BYTES = 65_536
+    MAX_TERMINAL_STREAM_BYTES = 512
+    MAX_TERMINAL_RESULTS_PER_REQUEST = 4
+    MAX_TERMINAL_RESULTS_TOTAL = 128
+    TERMINAL_RESULTS_TTL_SECONDS = 120.0
     _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
 
     def __init__(self, max_concurrent: int = MAX_CONCURRENT_PROCESSES):
@@ -35,6 +65,12 @@ class ProcessManager:
         self._semaphore = threading.BoundedSemaphore(max_concurrent)
         self._lock = threading.Lock()
         self._processes: dict[str | None, set[subprocess.Popen]] = {}
+        self._process_metadata: dict[
+            str | None, dict[subprocess.Popen, tuple[str, str]]
+        ] = {}
+        self._terminal_results: dict[
+            str, list[tuple[float, TerminalResultSnapshot]]
+        ] = {}
         self._cancelled_requests: set[str] = set()
 
     @classmethod
@@ -94,6 +130,16 @@ class ProcessManager:
                     start_new_session=True,
                 )
                 self._processes.setdefault(request_id, set()).add(process)
+                executable_name = Path(executable).name or "unknown"
+                if (
+                    len(executable_name) > 128
+                    or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in executable_name)
+                ):
+                    executable_name = "unknown"
+                self._process_metadata.setdefault(request_id, {})[process] = (
+                    executable_name,
+                    datetime.now(timezone.utc).isoformat(),
+                )
 
             if request_id is not None and self._is_cancelled(request_id):
                 self._terminate_process_group(process)
@@ -105,34 +151,53 @@ class ProcessManager:
                     stdout, stderr = process.communicate(input=input_data, timeout=timeout)
                 cancelled = self._is_cancelled(request_id)
                 if cancelled:
-                    return ProcessResult(
-                        False,
-                        "Process execution cancelled",
+                    return self._record_terminal_result(
+                        request_id,
+                        executable,
+                        process,
+                        ProcessResult(
+                            False,
+                            "Process execution cancelled",
+                            self._decode_output(stdout),
+                            self._decode_output(stderr),
+                            process.returncode,
+                            cancelled=True,
+                        ),
+                    )
+                return self._record_terminal_result(
+                    request_id,
+                    executable,
+                    process,
+                    ProcessResult(
+                        process.returncode == 0,
+                        "Process completed successfully" if process.returncode == 0 else "Process exited with a non-zero status",
                         self._decode_output(stdout),
                         self._decode_output(stderr),
                         process.returncode,
-                        cancelled=True,
-                    )
-                return ProcessResult(
-                    process.returncode == 0,
-                    "Process completed successfully" if process.returncode == 0 else "Process exited with a non-zero status",
-                    self._decode_output(stdout),
-                    self._decode_output(stderr),
-                    process.returncode,
+                    ),
                 )
             except subprocess.TimeoutExpired:
                 self._terminate_process_group(process)
                 stdout, stderr = process.communicate()
-                return ProcessResult(
-                    False,
-                    "Process execution timed out",
-                    self._decode_output(stdout),
-                    self._decode_output(stderr),
-                    process.returncode,
-                    timed_out=True,
+                return self._record_terminal_result(
+                    request_id,
+                    executable,
+                    process,
+                    ProcessResult(
+                        False,
+                        "Process execution timed out",
+                        self._decode_output(stdout),
+                        self._decode_output(stderr),
+                        process.returncode,
+                        timed_out=True,
+                    ),
                 )
         except OSError as exc:
-            return self._failure(str(exc))
+            result = self._failure(str(exc))
+            return (
+                self._record_terminal_result(request_id, executable, process, result)
+                if process is not None else result
+            )
         finally:
             if process is not None:
                 with self._lock:
@@ -141,10 +206,124 @@ class ProcessManager:
                         processes.discard(process)
                         if not processes:
                             self._processes.pop(request_id, None)
+                    metadata = self._process_metadata.get(request_id)
+                    if metadata is not None:
+                        metadata.pop(process, None)
+                        if not metadata:
+                            self._process_metadata.pop(request_id, None)
             if request_id is not None:
                 with self._lock:
                     self._cancelled_requests.discard(request_id)
             self._semaphore.release()
+
+    @staticmethod
+    def _valid_evidence_request_id(request_id: str) -> bool:
+        return (
+            isinstance(request_id, str)
+            and 1 <= len(request_id) <= 256
+            and request_id == request_id.strip()
+            and all(ord(char) >= 32 and not 127 <= ord(char) <= 159 for char in request_id)
+        )
+
+    def snapshot_active_processes(
+        self, request_id: str
+    ) -> tuple[ManagedProcessSnapshot, ...]:
+        """Return metadata for this request's currently managed child processes only."""
+        if not self._valid_evidence_request_id(request_id):
+            raise ValueError("A normalized request identity is required")
+        with self._lock:
+            metadata = self._process_metadata.get(request_id, {})
+            snapshots = tuple(
+                ManagedProcessSnapshot(
+                    process_id=process.pid,
+                    executable=details[0],
+                    state="running" if process.poll() is None else "exited",
+                    started_at=details[1],
+                )
+                for process, details in metadata.items()
+                if isinstance(process.pid, int) and process.pid > 0
+            )
+        return tuple(sorted(snapshots, key=lambda item: item.process_id))
+
+    @classmethod
+    def _bounded_terminal_text(cls, value: str) -> tuple[str, bool]:
+        raw = value.encode("utf-8", errors="replace")
+        truncated = len(raw) > cls.MAX_TERMINAL_STREAM_BYTES
+        return (
+            raw[: cls.MAX_TERMINAL_STREAM_BYTES].decode("utf-8", errors="ignore"),
+            truncated,
+        )
+
+    def _record_terminal_result(
+        self,
+        request_id: str | None,
+        executable: str,
+        process: subprocess.Popen,
+        result: ProcessResult,
+    ) -> ProcessResult:
+        """Retain a tiny request-owned terminal excerpt; never retain argv, cwd or env."""
+        if request_id is None or not self._valid_evidence_request_id(request_id):
+            return result
+        stdout, stdout_truncated = self._bounded_terminal_text(result.stdout)
+        stderr, stderr_truncated = self._bounded_terminal_text(result.stderr)
+        executable_name = Path(executable).name or "unknown"
+        if (
+            len(executable_name) > 128
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in executable_name)
+        ):
+            executable_name = "unknown"
+        snapshot = TerminalResultSnapshot(
+            process_id=process.pid,
+            executable=executable_name,
+            return_code=result.return_code,
+            stdout=stdout,
+            stderr=stderr,
+            timed_out=result.timed_out,
+            cancelled=result.cancelled,
+            output_truncated=stdout_truncated or stderr_truncated,
+            completed_at=datetime.now(timezone.utc).isoformat(),
+        )
+        with self._lock:
+            self._purge_terminal_results_locked()
+            records = self._terminal_results.setdefault(request_id, [])
+            records.append((time.monotonic() + self.TERMINAL_RESULTS_TTL_SECONDS, snapshot))
+            if len(records) > self.MAX_TERMINAL_RESULTS_PER_REQUEST:
+                del records[:-self.MAX_TERMINAL_RESULTS_PER_REQUEST]
+            while sum(len(items) for items in self._terminal_results.values()) > self.MAX_TERMINAL_RESULTS_TOTAL:
+                oldest_request = min(
+                    self._terminal_results,
+                    key=lambda key: self._terminal_results[key][0][0],
+                )
+                self._terminal_results[oldest_request].pop(0)
+                if not self._terminal_results[oldest_request]:
+                    del self._terminal_results[oldest_request]
+        return result
+
+    def _purge_terminal_results_locked(self) -> None:
+        now = time.monotonic()
+        for request_id, records in tuple(self._terminal_results.items()):
+            fresh = [record for record in records if record[0] > now]
+            if fresh:
+                self._terminal_results[request_id] = fresh
+            else:
+                del self._terminal_results[request_id]
+
+    def read_terminal_results(
+        self, request_id: str
+    ) -> tuple[TerminalResultSnapshot, ...]:
+        """Read recent bounded terminal results owned by exactly one request."""
+        if not self._valid_evidence_request_id(request_id):
+            raise ValueError("A normalized request identity is required")
+        with self._lock:
+            self._purge_terminal_results_locked()
+            return tuple(item for _, item in self._terminal_results.get(request_id, ()))
+
+    def clear_terminal_results(self, request_id: str) -> int:
+        """Erase retained terminal excerpts when their owning request becomes terminal."""
+        if not isinstance(request_id, str) or not request_id:
+            return 0
+        with self._lock:
+            return len(self._terminal_results.pop(request_id, ()))
 
     def cancel(self, request_id: str) -> int:
         if not isinstance(request_id, str) or not request_id.strip():

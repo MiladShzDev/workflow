@@ -1,3 +1,18 @@
+## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (LOCAL VALIDATION PENDING)
+
+- Source implementation committed directly to `main`; local validation has not yet been supplied.
+- Added request-scoped active-process metadata snapshots and short-lived bounded terminal-result excerpts to the existing ProcessManager; added the READ_ONLY ProcessEvidenceAdapter and exact AgentContainer registration.
+- Focused command from `backend/`:
+  `python -m unittest tests.test_computer_use_process_evidence_adapter tests.test_process_manager tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v`
+- Additional commands:
+  `python -m compileall agent api tests`
+  `git diff --check`
+  `python -m unittest discover -s tests -v`
+- **STATUS: SOURCE IMPLEMENTED / LOCAL REVALIDATION PENDING.** No test PASS is claimed. Record exact checkout SHA and terminal output after developer execution.
+- RUN_PROCESS remains denied by the effective Computer Use policy; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter local Backend validation PASS (DEVELOPER-REPORTED)
 
 - Exact local checkout reported by developer: `9ac5afae35b9c414b6ac35128b242af329f3dbde` (after fast-forward pull from `origin/main`).
